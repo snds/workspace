@@ -20,7 +20,7 @@ confidence: high
 
 | Phrase | Means |
 |---|---|
-| **Brain / vault / this checkout** | `~/Projects/Workspace` (`snds/workspace`). Skills, frameworks, living-spec *protocol*. Not a product codebase. |
+| **Brain / vault / this checkout** | `~/Projects/workspace` (`snds/workspace`). Skills, frameworks, living-spec *protocol*. Not a product codebase. |
 | **Product repo** | A real git repo under the machine `Projects/` dir (Legion, ShadeGraph, LCARS, centric-ui, …). Code agents write here. |
 | **Intent task** | What Intent.app labels a "workspace": one isolated git worktree for one job. |
 

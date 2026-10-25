@@ -39,9 +39,9 @@ _Last updated: 2026-09-04 08:10 — checkpoint (project seeded + scaffolded)_
 - **Context profile**: `personal-solo` (direct commits expected; ShadeGraph is a personal repo).
 - **Machine**: `Voyager-2.local` (Personal MacBook Pro)
 - **OS context**: macOS (Darwin 25.5.0)
-- **Workspace root**: `/Users/snds/Projects/Workspace`
+- **Workspace root**: `/Users/snds/Projects/workspace`
 - **Project root (code)**: `/Users/snds/Projects/ShadeGraph`
-- **Project root (docs/baton)**: `/Users/snds/Projects/Workspace/07-projects/21-shadegraph`
+- **Project root (docs/baton)**: `/Users/snds/Projects/workspace/07-projects/21-shadegraph`
 
 ### Active servers and processes
 - **Dev server**: not running (`vite` on :5180 once deps installed)

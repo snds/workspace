@@ -7,7 +7,7 @@
 #
 # Run any of:
 #   curl -fsSL https://raw.githubusercontent.com/snds/workspace/main/00-bootstrap/setup/bootstrap.sh | bash
-#   ./bootstrap.sh                 # clones to ~/Projects/Workspace
+#   ./bootstrap.sh                 # clones to ~/Projects/workspace
 #   ./bootstrap.sh ~/some/path     # custom target
 #
 # Overrides (env): CLAUDE_WORKSPACE_REPO, CLAUDE_WORKSPACE_DIR, CLAUDE_WORKSPACE_BRANCH
@@ -15,7 +15,7 @@
 set -euo pipefail
 
 REPO_URL="${CLAUDE_WORKSPACE_REPO:-https://github.com/snds/workspace.git}"
-TARGET="${1:-${CLAUDE_WORKSPACE_DIR:-$HOME/Projects/Workspace}}"
+TARGET="${1:-${CLAUDE_WORKSPACE_DIR:-$HOME/Projects/workspace}}"
 BRANCH="${CLAUDE_WORKSPACE_BRANCH:-main}"
 
 say()  { printf '\n\033[1m%s\033[0m\n' "$1"; }
