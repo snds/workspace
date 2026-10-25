@@ -39,7 +39,8 @@ and the overflow belongs in `memory/` or a framework._
      stay in their repo. Employer project memories and context may live in the workspace (private
      from 2026-10-24); customer or critical data never does. Employer work may read the workspace. Every surface, Claude
      included, follows the device and the repo: Centric repos run under `centric-engineering`
-     (branch → PR → human review) on the Work MBP or in a cloud session, where each repo's owner
+     (branch → PR → human review) on any declared device or in a cloud session (P40 retired 2026-10-24,
+     [[decision-employer-work-any-device]]), where each repo's owner
      decides (a mixed session is allowed); credentials stay scoped per repo
      ([[decision-claude-employer-surface]], [[decision-remote-sessions-both-contexts]],
      [[feedback-credential-scoping]]).

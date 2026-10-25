@@ -35,7 +35,8 @@ So the rule blocked real work in the tool the employer now provides.
 
 1. **Claude is an employer-approved surface.** It joins Cursor and Codex in the employer rules
    (P30–P32). It works in employer repos on the Work MBP only (P40 still denies employer authoring
-   on the Personal MBP; an unknown or cloud device falls to the default deny).
+   on the Personal MBP; an unknown or cloud device falls to the default deny). _(2026-10-24: P40 is
+   retired by [[decision-employer-work-any-device]]; employer work runs on every declared device.)_
 2. **Conduct follows the repo remote, for every surface.** `snds/*` is `personal-solo`. Centric
    owners, and any owner that is not declared, are `centric-engineering`: no auto-commit, no
    self-merge, no push to the default branch. Work goes branch → PR → human engineer review. The

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "doc": "Action-class policy, DECISIONS-2 item 9 (binding, confirmed 2026-09-22; P19/P21/P22/P40 set by Sean 2026-09-23; Claude joined the employer-approved surfaces 2026-10-06, decision-claude-employer-surface: P11-P14 retired, P30-P33 cover claude; 2026-10-12: P34-P36 give an undeclared owner under projects_root on the Work MBP the same centric-engineering conduct). 2026-10-12: P29 lets Claude merge through the vetted pr-desk script after Sean's review. First matching rule wins. 2026-10-13 (Sean: build the allowed-unless-blocked fix): file writes are class `edit`, never branch-checked, so editing a file on an employer default branch is allowed; committing and pushing there stay denied (P31). P40 keeps edit off the Personal MBP.",
+  "doc": "Action-class policy, DECISIONS-2 item 9 (binding, confirmed 2026-09-22; P19/P21/P22/P40 set by Sean 2026-09-23; Claude joined the employer-approved surfaces 2026-10-06, decision-claude-employer-surface: P11-P14 retired, P30-P33 cover claude; 2026-10-12: P34-P36 give an undeclared owner under projects_root on the Work MBP the same centric-engineering conduct). 2026-10-12: P29 lets Claude merge through the vetted pr-desk script after Sean's review. First matching rule wins. 2026-10-13 (Sean: build the allowed-unless-blocked fix): file writes are class `edit`, never branch-checked, so editing a file on an employer default branch is allowed; committing and pushing there stay denied (P31). 2026-10-24 (decision-employer-work-any-device): P40 is retired; P10 and P29-P32 cover every declared device, so employer work runs under the same centric-engineering conduct on the Personal MBP and the enterprise PC; an unknown device stays denied.",
   "action_classes": [
     "meta",
     "housekeeping",
@@ -180,7 +180,9 @@
           "claude"
         ],
         "device": [
-          "work-mbp"
+          "work-mbp",
+          "personal-mbp",
+          "enterprise-pc"
         ],
         "owner_class": [
           "employer"
@@ -198,34 +200,15 @@
       "note": "Sean 2026-09-22: vetted housekeeping keeps its receipts; since 2026-10-06 the rest of Claude's employer work falls to P30-P32"
     },
     {
-      "id": "P40-agent-personal-mbp-employer",
-      "when": {
-        "chain_has_agent": true,
-        "device": [
-          "personal-mbp"
-        ],
-        "owner_class": [
-          "employer"
-        ],
-        "action_class": [
-          "edit",
-          "author",
-          "publish",
-          "merge"
-        ]
-      },
-      "outcome": "deny",
-      "reason": "employer work stays on the Work MBP",
-      "note": "Sean 2026-09-23"
-    },
-    {
       "id": "P29-claude-employer-vetted-merge",
       "when": {
         "walls_family": [
           "claude"
         ],
         "device": [
-          "work-mbp"
+          "work-mbp",
+          "personal-mbp",
+          "enterprise-pc"
         ],
         "owner_class": [
           "employer"
@@ -250,7 +233,9 @@
           "codex"
         ],
         "device": [
-          "work-mbp"
+          "work-mbp",
+          "personal-mbp",
+          "enterprise-pc"
         ],
         "owner_class": [
           "employer"
@@ -271,7 +256,9 @@
           "codex"
         ],
         "device": [
-          "work-mbp"
+          "work-mbp",
+          "personal-mbp",
+          "enterprise-pc"
         ],
         "owner_class": [
           "employer"
@@ -297,14 +284,16 @@
           "codex"
         ],
         "device": [
-          "work-mbp"
+          "work-mbp",
+          "personal-mbp",
+          "enterprise-pc"
         ],
         "owner_class": [
           "employer"
         ]
       },
       "outcome": "allow",
-      "note": "Sean 2026-10-06: Claude, Cursor and Codex are the employer-approved surfaces on the Work MBP (centric-engineering: branch -> PR -> human review)"
+      "note": "Sean 2026-10-06: Claude, Cursor and Codex are the employer-approved surfaces on the Work MBP (centric-engineering: branch -> PR -> human review) 2026-10-24 (decision-employer-work-any-device): every declared device, not only the Work MBP; P40 retired."
     },
     {
       "id": "P33-cc-no-remote-outside-root",

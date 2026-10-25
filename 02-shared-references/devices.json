@@ -127,6 +127,22 @@
       "override_suppresses": "non-employer-repos-only"
     },
     {
+      "id": "IR7",
+      "family": "*",
+      "device": "personal-mbp",
+      "repo_class": "employer",
+      "identity": "centric",
+      "mismatch": "flag"
+    },
+    {
+      "id": "IR8",
+      "family": "*",
+      "device": "enterprise-pc",
+      "repo_class": "employer",
+      "identity": "centric",
+      "mismatch": "flag"
+    },
+    {
       "id": "IR3",
       "family": "*",
       "device": "personal-mbp",
