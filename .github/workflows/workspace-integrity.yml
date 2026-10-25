@@ -174,10 +174,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0  # the session-status and render_shims oracles read 2ff02e7; a shallow clone SKIPs them
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.x"
       - name: Git >= 2.54 (config hooks; the floor fixtures SKIP, never pass, below it)
