@@ -108,7 +108,19 @@ Worked example on real project data: `07-projects/20-lcars-generative-interface/
 with human judgment on v2 vs v3, and prove refuted one false "pass" from the manual
 cue matrix (silhouette chip). Ledger: `S-SYS47-01.ledger.md` in the same directory.
 
-**Harness runs.** The Synapse gate decides `vqa.literal-diff` and `vqa.planted-defect` through `vqa.tool.json` once Sean trusts the tool at its hash; any edit to the manifest or a script untrusts it. Capture each theme and the narrowest and widest widths with `--theme`, then `vqa evidence`. A bad cuespec or unreadable input exits 2 (the gate reads unknown, never fail), and a failed prove ends with one plain line naming the failing cues, which the gate shows. Trial: [visual-qa-trial](../../07-projects/26-synapse/visual-qa-trial.md).
+**Harness runs.** The Synapse gate decides `vqa.literal-diff` and `vqa.planted-defect` through `vqa.tool.json` once Sean trusts the tool at its hash. The hash covers `vqa.tool.json` and `vqa.py` only, so an edit to either untrusts it; an edit under `scripts/` does not (a gap, not a guarantee). Capture each theme and the narrowest and widest widths with `--theme`, then `vqa evidence`. A bad cuespec or unreadable input exits 2 (the gate reads unknown, never fail), and a failed prove ends with one plain line naming the failing cues, which the gate shows. Trial: [visual-qa-trial](../../07-projects/26-synapse/visual-qa-trial.md).
+
+## Blind planted defects on real captures (`plant.py`)
+
+`vqa calibrate` proves the detectors on synthetic scenes. `plant.py` asks the same question of a real capture, with no one, the agent included, knowing what was planted until after the gate. It sits beside `vqa.py`, not inside it, so it never changes the trusted hash and never decides a check.
+
+| Command | Who runs it | What it does |
+|---|---|---|
+| `plant.py keys` | Sean, once, at his own terminal | Makes `~/.config/snds-workspace/vqa-plant.cert.pem` (anyone may read) and `~/.config/snds-workspace/control/vqa-plant.key.pem` (agent sandboxes deny reads under `control/`) |
+| `plant.py prepare REPO OUT` | Anyone, the agent included | Resolves the surface from the repo (GitHub Pages from `origin` plus a `deploy-pages` workflow, or `--url`), captures `reference.png` from the repo's own `node_modules` Playwright, copies it to `build.png` with 2-4 defects (shift 3-4 px, colour cast, delete, soften) on UI-like regions, and seals the list to the certificate as `planted.sealed`. The seed comes from `secrets` and is never written. Output never names a defect or its count |
+| `plant.py reveal EVIDENCE --sealed F` | Sean, after the gate | Opens the seal, checks `capture.png` is the sealed build, re-runs the evidence cuespec, and scores each defect caught (a failing cue's rect overlaps it) or missed, plus false fires. Writes `planted-reveal.json` and `.md`; exit 1 on any miss or false fire |
+
+What the seal guards is the ground truth. It can't stop someone with both images from diffing them; "scout from the reference only" still carries that. A missed defect becomes a planted case in `vqa calibrate`, then a detector fix.
 
 ## Honest degradation
 

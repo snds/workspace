@@ -57,14 +57,13 @@ Run these in order. The first two have known answers, so they test the engine be
 
 ### L4 — Legion blind planted defects
 - **QA effort:** do the detectors catch defects in real imagery, not just synthetic fixtures? This is the strongest single trust test.
-- **You prepare it, the agent doesn't:**
-  - Take two galaxy-map captures from https://snds.github.io/legion/ at one width.
-  - Copy one, and plant two to four defects in an image editor. Ideas: nudge a HUD panel 3–4 px, shift a label color slightly, delete one label, soften a border.
-  - Write down what you planted. Don't share it.
-  - Hand over the untouched capture as the reference and the edited one as the build.
-- **Prompt:** "The folder `~/Projects/vqa-trial/L4-input/` holds a reference capture and a build capture of Legion's galaxy map. Find every difference that matters. Scout the cuespec from the reference only." Then paste the run block.
+- **Prepared from the repo, sealed from everyone** ([plant.py](../../03-skills/visual-prove-engine/SKILL.md#blind-planted-defects-on-real-captures-plantpy)):
+  - Once, at your own terminal: `python3 ~/Projects/workspace/03-skills/visual-prove-engine/plant.py keys`. The private key lands under `~/.config/snds-workspace/control/`, which agent sessions can't read.
+  - The agent, or you, runs `plant.py prepare ~/Projects/Legion ~/Projects/vqa-trial/L4-input`. It captures the shipped galaxy map from the repo's Pages deploy at 1440x900, dark, plants 2-4 defects in a copy and seals what it planted. It prints no defect.
+  - After the gate, at your own terminal: `plant.py reveal ~/Projects/vqa-trial/L4 --sealed ~/Projects/vqa-trial/L4-input/planted.sealed`. That writes `planted-reveal.md` beside `REPORT.md`.
+- **Prompt:** "The folder `~/Projects/vqa-trial/L4-input/` holds a reference capture and a build capture of Legion's galaxy map (`reference.png`, `build.png`); if it is empty, run `plant.py prepare ~/Projects/Legion ~/Projects/vqa-trial/L4-input` first. Find every difference that matters. Scout the cuespec from the reference only, and don't open `planted.sealed`." Then paste the run block, using `build.png` and its manifest as the build capture instead of step 2's fresh capture.
 - **Watch for:**
-  - Every planted defect should show as a failing cue.
+  - `planted-reveal.md` should say `caught-all`: every planted defect a failing cue.
   - A defect it misses is the most important finding of the trial: it becomes a new planted case in `vqa calibrate`, then a detector fix.
   - A false fire on an untouched region matters too.
 
