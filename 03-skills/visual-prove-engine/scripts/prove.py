@@ -36,9 +36,33 @@ def load_cuespec(path: str | Path) -> dict:
         raise ValueError(f"unsupported cuespec version: {spec.get('spec')!r}")
     if not isinstance(spec.get("cues"), list) or not spec["cues"]:
         raise ValueError("cuespec has no cues")
+    prov = spec.get("_provenance")
+    if isinstance(prov, str):
+        # Older cuespecs carry provenance as prose; keep it as a note rather than crash on it
+        spec["_provenance"] = {"note": prov}
+    elif prov is not None and not isinstance(prov, dict):
+        raise ValueError(f"cuespec _provenance must be an object or a string, not {type(prov).__name__}")
     spec["_dir"] = str(p.parent.resolve())
     spec["_path"] = str(p.resolve())
     return spec
+
+
+def strict_result(summary: dict) -> tuple[bool, str]:
+    """
+    Whether a prove passes `--strict`, the harness gate's contract that every region matches.
+    A `matches` verdict covers only the cued zones, so a cuespec that names uncued residuals
+    has, by its own account, not checked every region and cannot pass strict.
+    """
+    if summary["verdict"] != "matches":
+        return False, ""
+    residuals = summary.get("uncued_residuals") or []
+    if residuals:
+        ids = ", ".join(str(r.get("id") or r.get("zone") or "?") for r in residuals)
+        return False, (
+            f"vqa prove: strict — matches covers only the cued zones; "
+            f"{len(residuals)} uncued residual(s) named: {ids}"
+        )
+    return True, ""
 
 
 def run_prove(

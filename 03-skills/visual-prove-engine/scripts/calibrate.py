@@ -445,6 +445,55 @@ def run_calibration(out_dir: Optional[str | Path] = None, keep_images: bool = Fa
         and res_payload["summary"]["uncued_residuals"][0]["id"] == "hole"
         and res_payload["summary"]["altitudes_in_contract"] == ["A"])
 
+    # ...but strict (the gate's "every region matches") fails on them; a clean spec still passes
+    strict_res, strict_line = prove.strict_result(res_payload["summary"])
+    strict_clean, _ = prove.strict_result(cap["summary"])
+    add("residuals", "strict_fails_on_residual", "strict fail naming hole; clean strict pass",
+        f"residual_ok={strict_res} clean_ok={strict_clean}",
+        not strict_res and "hole" in strict_line
+        and (strict_clean or cap["summary"]["verdict"] != "matches"))
+
+    # Prose _provenance (older cuespecs) loads as a note instead of crashing prove
+    prose_spec = base_cuespec()
+    prose_spec["_provenance"] = "measured from the reference by scout probes"
+    prose_path = out / "prose-provenance.cuespec.json"
+    write_json(prose_spec, prose_path)
+    prose_payload = prove.run_prove(out / "clean.png", prose_path)
+    add("cuespec", "prose_provenance_loads", "runs; provenance kept as note",
+        f"verdict={prose_payload['summary']['verdict']}",
+        prose_payload["summary"]["verdict"] in ("matches", "partial", "fail"))
+
+    # OCR: condensed light-on-dark text in a tight crop (the LCARS timestamp case) reads,
+    # and a wrong expectation fails. Skips honestly without tesseract.
+    from PIL import Image as _Image
+    from PIL import ImageDraw as _Draw
+    from PIL import ImageFont as _Font
+
+    from . import ocr_probe
+    if ocr_probe.available()["tesseract"] or ocr_probe.available()["pytesseract"]:
+        font = _Font.load_default(size=60)
+        canvas = _Image.new("RGB", (360, 84), (0, 0, 0))
+        _Draw.Draw(canvas).text((6, 6), "11.30/AM", font=font, fill=(210, 183, 133))
+        box = canvas.getbbox()
+        canvas = canvas.crop((box[0] - 6, box[1] - 6, box[2] + 6, box[3] + 6))
+        canvas = canvas.resize((int(canvas.width * 0.6), canvas.height), _Image.LANCZOS)
+        canvas.save(out / "ocr.png")
+        ocr_spec = base_cuespec()
+        ocr_spec["cues"] = [
+            {"id": "ocr_hit", "name": "reads condensed text", "probe": "ocr_text",
+             "rect": [0, 0, 1, 1], "expect": "11.30/AM"},
+            {"id": "ocr_miss", "name": "wrong text fails", "probe": "ocr_text",
+             "rect": [0, 0, 1, 1], "expect": "11.30/PM"},
+        ]
+        ocr_path = out / "ocr.cuespec.json"
+        write_json(ocr_spec, ocr_path)
+        ocr = {c["id"]: c for c in prove.run_prove(out / "ocr.png", ocr_path)["cues"]}
+        add("ocr", "condensed_light_on_dark_reads", "pass '11.30/AM'",
+            f"{ocr['ocr_hit']['status']} {ocr['ocr_hit']['value']!r}",
+            ocr["ocr_hit"]["status"] == "pass")
+        add("ocr", "wrong_text_fails", "fail",
+            ocr["ocr_miss"]["status"], ocr["ocr_miss"]["status"] == "fail")
+
     # Optional DreamSim: skip or pass, never a hard error
     opt_spec = base_cuespec()
     opt_spec["cues"].append({

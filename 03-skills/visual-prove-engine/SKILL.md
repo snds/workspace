@@ -107,8 +107,21 @@ Worked example on real project data: `07-projects/20-lcars-generative-interface/
 (13/16, movement improved, 7 newly passing, 2 newly failing flagged). Ranking agreed
 with human judgment on v2 vs v3, and prove refuted one false "pass" from the manual
 cue matrix (silhouette chip). Ledger: `S-SYS47-01.ledger.md` in the same directory.
+Then v4 passed 16/16 while a person could see a missing left rail, mid band, navy sweep
+and timestamp: the four named residuals. Cuespec v2 (2026-10-25, 37 cues, 34 measured with OCR)
+cues them from the reference, and v4 drops to 0.53 (18/34).
 
-**Harness runs.** The Synapse gate decides `vqa.literal-diff` and `vqa.planted-defect` through `vqa.tool.json` once Sean trusts the tool at its hash; any edit to the manifest or a script untrusts it. Capture each theme and the narrowest and widest widths with `--theme`, then `vqa evidence`. A bad cuespec or unreadable input exits 2 (the gate reads unknown, never fail), and a failed prove ends with one plain line naming the failing cues, which the gate shows. Trial: [visual-qa-trial](../../07-projects/26-synapse/visual-qa-trial.md).
+**Scouting an SSIM floor.** The reference against itself always scores 1.0, so a floor
+comes from changed copies of it. Score benign changes (DPR-1 resample, 1–2 px offset,
+blur r=1) and planted ones (8 px shift, blur r=4, 3% scale). Set the floor under the
+worst benign score and above every planted one, and record the numbers in `_provenance`
+(SYS47 cue 12: 0.80). Removing an element barely moves region SSIM, so cue missing parts
+with targeted probes, not a lower floor.
+
+**OCR.** `ocr_text` inverts light-on-dark crops, enlarges, binarizes and pads before
+tesseract (`psm`, default 6). Raw, condensed UI text in a tight crop read as empty.
+
+**Harness runs.** The Synapse gate decides `vqa.literal-diff` and `vqa.planted-defect` through `vqa.tool.json` once Sean trusts the tool at its hash; any edit to the manifest or a script untrusts it. Capture each theme and the narrowest and widest widths with `--theme`, then `vqa evidence`. A bad cuespec, unreadable input or an engine crash exits 2 (the gate reads unknown, never fail), and a failed prove ends with one plain line naming the failing cues, which the gate shows. `--strict` also fails a `matches` whose cuespec names `uncued_residuals`: those zones were never checked, so "every region matches" doesn't hold (X1-v4, 2026-10-25). Cue the zone, or have the owner sign off its exclusion (c5). Trial: [visual-qa-trial](../../07-projects/26-synapse/visual-qa-trial.md).
 
 ## Honest degradation
 

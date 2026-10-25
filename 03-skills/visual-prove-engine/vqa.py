@@ -18,13 +18,15 @@ Subcommands:
   score           — append a prove result to an improvement-loop ledger
   calibrate       — self-test: planted defects + clean fixtures, FP/FN report
 
-Exit codes: 0 ok · 1 failed verdict / regression / calibration miss · 2 usage error.
+Exit codes: 0 ok · 1 failed verdict / regression / calibration miss · 2 usage error,
+unreadable input or an engine crash (a gate reads 2 as unknown, never fail).
 """
 from __future__ import annotations
 
 import argparse
 import json
 import sys
+import traceback
 from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent
@@ -149,8 +151,12 @@ def cmd_prove(args) -> int:
               file=sys.stderr)
     if summary["verdict"] == "fail":
         return 1
-    if args.strict and summary["verdict"] != "matches":
-        return 1
+    if args.strict:
+        ok, line = prove.strict_result(summary)
+        if not ok:
+            if line:
+                print(line, file=sys.stderr)
+            return 1
     return 0
 
 
@@ -273,7 +279,7 @@ def main(argv=None) -> int:
     p.add_argument("--output", help="write prove.json + prove.md here")
     p.add_argument("--manifest", help="explicit capture manifest path")
     p.add_argument("--strict", action="store_true",
-                   help="exit 1 unless verdict is matches")
+                   help="exit 1 unless verdict is matches with no uncued residuals")
 
     p = sub.add_parser("compare", help="rank builds against a reference")
     p.add_argument("reference")
@@ -333,7 +339,13 @@ def main(argv=None) -> int:
         "score": cmd_score,
         "calibrate": cmd_calibrate,
     }
-    return handlers[args.cmd](args)
+    try:
+        return handlers[args.cmd](args)
+    except Exception as exc:  # noqa: BLE001
+        # An engine crash is not a failed verdict: exit 2, so a gate reads unknown, never fail
+        traceback.print_exc()
+        print(f"vqa {args.cmd}: internal error — {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

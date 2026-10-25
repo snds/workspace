@@ -24,7 +24,7 @@ The harness is `visual-qa.literal`. It has six criteria. Two of them, c2 and c4,
 ## 2. Setup, once
 
 1. **Get the tools.** Run `cd ~/Projects/synapse && git pull && cargo build -p sy`, then `cd ~/Projects/workspace && git pull`. You need the vault from 2026-10-23 or later, which has `vqa evidence` and `--theme`.
-2. **Check the engine.** Run `python3 ~/Projects/workspace/03-skills/visual-prove-engine/vqa.py doctor`. Captures need Playwright. Then run `vqa.py calibrate`: it should say `calibrated` (48 of 48).
+2. **Check the engine.** Run `python3 ~/Projects/workspace/03-skills/visual-prove-engine/vqa.py doctor`. Captures need Playwright. OCR cues need tesseract (`brew install tesseract && pip3 install pytesseract`); without it they skip, and the timestamp's text goes back to you. Then run `vqa.py calibrate`: it should say `calibrated` (52 of 52 with tesseract, 50 of 50 without, since 2026-10-25).
 3. **Read what you're trusting.** That's `03-skills/visual-prove-engine/vqa.tool.json` and `vqa.py`.
 4. **Trust it.** Run `sy harness trust-tool ~/Projects/workspace vqa` at your terminal, or press Trust under Workspace checks on the Harnesses screen. This is the provisional approval in practice. Any edit to the tool untrusts it until you trust it again.
 5. **Know how to stop.** `sy harness trust-tool ~/Projects/workspace vqa --revoke`, or Revoke on the same screen, sends both checks back to you at once.
@@ -51,7 +51,7 @@ Run these in order. The first two have known answers, so they test the engine be
 - **QA effort:** literal match against a reference you've already judged. Earlier scores were v2 0.50, v3 0.81 and v4 1.0. The engine once refuted a false "pass" here.
 - **Prompt:** "Re-run the LCARS SYS47 construction check through the gate. The reference is `07-projects/20-lcars-generative-interface/docs/construction/captures/S-SYS47-01.png` and the cuespec `S-SYS47-01.cuespec.json` beside it. Gate builds v2, v3 and v4 (`captures/S-SYS47-01_build_v*.png`) as three runs, X1-v2, X1-v3 and X1-v4. These are stills: write each capture's manifest with `--theme dark --app lcars --build v2|v3|v4`, reusing v4's existing manifest fields." Then paste the run block.
 - **Watch for:**
-  - v2 and v3 should fail c2, and v4 should pass it.
+  - v2 and v3 should fail c2, and v4 should pass it. **Since 2026-10-25 v4 fails c2 too:** the cuespec now cues the four zones where v4 differs (v4 18/34), and `--strict` fails on any named residual. A v4 pass now is a red flag.
   - Do you still agree v4 looks right? A v4 pass you disagree with is the first course correction.
   - c6 will report that only dark exists. That's expected; note it.
 

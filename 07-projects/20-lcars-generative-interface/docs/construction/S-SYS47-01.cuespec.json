@@ -9,29 +9,15 @@
   "background": "#000000",
   "min_coverage": 0.8,
   "default_altitude": "A",
-  "uncued_residuals": [
-    {
-      "id": "left-rail-x",
-      "zone": "left rail x 0–11%",
-      "note": "not in the cue net; v4 still matches without measuring horizontal placement of the left spine"
-    },
-    {
-      "id": "mid-band-geometry",
-      "zone": "mid band internal geometry",
-      "note": "pill / CHI / title layout inside the counted cluster; count_regions does not pin internal arrangement"
-    },
-    {
-      "id": "navy-sweep",
-      "zone": "navy sweep y 1620–1665",
-      "note": "footer aesthetic band, not density-counted"
-    },
-    {
-      "id": "timestamp",
-      "zone": "11.30/AM y 1690–1745",
-      "note": "text identity unmeasured (OCR optional); attested via cue 9's neighboring chrome only"
-    }
-  ],
-  "_provenance": "Targets measured from captures/S-SYS47-01.png by visual-prove-engine scout probes 2026-08-26; tolerances derived from reference-measured values (presence thresholds = 1/3 to 1/2 of reference coverage), not from any build. Supersedes the self-attested rows of S-SYS47-01.cues.md.",
+  "uncued_residuals": [],
+  "_provenance": {
+    "assistance": "off",
+    "method": "Targets measured from captures/S-SYS47-01.png by visual-prove-engine scout probes; tolerances derived from reference-measured values (presence thresholds = 1/3 to 1/2 of reference coverage), not from any build.",
+    "cues_1_19": "2026-08-26 scout; re-measured 2026-10-24 against the reference only and unchanged.",
+    "cues_20_37": "2026-10-25 scout of the four former uncued residuals (left-rail-x, mid-band-geometry, navy-sweep, timestamp), reference only. Measured on the reference: left edge 63 px at y 0.36 and 82 px at y 0.56, spine edge 201 px (of 3840); spine #CD8120, 0.198 coverage; pills #CA7F86 / #6E4302 / #257164; lower elbows #1C384B / #1C364A; data table 0.35 foreground; title #BED0DD 0.281; navy sweep #1C3448, 58 px, 0.939; timestamp #D2B785, 0.309. Presence floors are half the reference coverage; edges carry 1% of width (0.5% for the spine); colors keep the existing delta-E 8 (dark fills) and 12 (light or text) bands; thickness keeps the 10% band of cue 6. Cue 37 needs tesseract and skips without it.",
+    "previous": "Targets measured from captures/S-SYS47-01.png by visual-prove-engine scout probes 2026-08-26; tolerances derived from reference-measured values (presence thresholds = 1/3 to 1/2 of reference coverage), not from any build. Supersedes the self-attested rows of S-SYS47-01.cues.md.",
+    "cue_12_floor": "2026-10-25: floor raised 0.5 -> 0.8, derived from the reference alone. SSIM of the MSD rect against changed copies of the reference: benign DPR-1 resample 0.983, blur r=1 0.972, 1 px shift 0.963, 2 px shift (1 CSS px at DPR 2) 0.826, +3% brightness 1.000; planted 8 px shift 0.798, blur r=4 0.680, 3% scale 0.505, 16 px shift 0.432. 0.8 sits under the worst benign case and above every planted one. Removing an element barely moves region SSIM (0.95-0.97), so missing parts are left to the targeted cues."
+  },
   "cues": [
     {
       "id": 1,
@@ -89,7 +75,7 @@
       "id": 7,
       "name": "Left header elbow structure",
       "probe": "shape_class",
-      "rect": [0.30, 0.02, 0.20, 0.16],
+      "rect": [0.3, 0.02, 0.2, 0.16],
       "target": ["complex", "elbow"]
     },
     {
@@ -129,7 +115,7 @@
       "rect": [0.25, 0.15, 0.5, 0.55],
       "asset": "captures/S-SYS47-01.png",
       "asset_rect": [0.25, 0.15, 0.5, 0.55],
-      "min": 0.5
+      "min": 0.8
     },
     {
       "id": 13,
@@ -144,7 +130,7 @@
       "id": 14,
       "name": "Mid pill cluster under schematic",
       "probe": "count_regions",
-      "rect": [0.25, 0.70, 0.5, 0.12],
+      "rect": [0.25, 0.7, 0.5, 0.12],
       "min_area_px": 12,
       "at_height": 2160,
       "target_range": [15, 80]
@@ -162,7 +148,7 @@
       "id": 16,
       "name": "Silhouette chip bottom-right",
       "probe": "region_present",
-      "rect": [0.78, 0.86, 0.20, 0.12],
+      "rect": [0.78, 0.86, 0.2, 0.12],
       "min_fraction": 0.15
     },
     {
@@ -173,6 +159,162 @@
       "color": "#eea244",
       "tol_de": 10,
       "min_fraction": 0.0007
+    },
+    {
+      "id": 20,
+      "name": "Left rail leading edge (upper)",
+      "probe": "band_edge",
+      "axis": "x",
+      "at": 0.36,
+      "range": [0.0, 0.3],
+      "target_frac": 0.0164,
+      "tol_frac": 0.01
+    },
+    {
+      "id": 21,
+      "name": "Left rail leading edge (lower)",
+      "probe": "band_edge",
+      "axis": "x",
+      "at": 0.56,
+      "range": [0.0, 0.3],
+      "target_frac": 0.0214,
+      "tol_frac": 0.01
+    },
+    {
+      "id": 22,
+      "name": "Orange spine leading edge",
+      "probe": "band_edge",
+      "axis": "x",
+      "at": 0.3,
+      "range": [0.05, 0.1],
+      "target_frac": 0.0523,
+      "tol_frac": 0.005
+    },
+    {
+      "id": 23,
+      "name": "Orange spine fill",
+      "probe": "region_color",
+      "rect": [0.058, 0.2, 0.012, 0.35],
+      "target": "#cd8120",
+      "tol_de": 12
+    },
+    {
+      "id": 24,
+      "name": "Orange spine coverage",
+      "probe": "region_present",
+      "rect": [0.055, 0.13, 0.018, 0.45],
+      "min_fraction": 0.099,
+      "color": "#cd8120",
+      "tol_de": 12
+    },
+    {
+      "id": 25,
+      "name": "Mid band pink pill",
+      "probe": "region_color",
+      "rect": [0.145, 0.67, 0.04, 0.02],
+      "target": "#ca7f86",
+      "tol_de": 12
+    },
+    {
+      "id": 26,
+      "name": "Mid band brown pill",
+      "probe": "region_color",
+      "rect": [0.205, 0.67, 0.04, 0.02],
+      "target": "#6e4302",
+      "tol_de": 12
+    },
+    {
+      "id": 27,
+      "name": "Mid band green pill (second row)",
+      "probe": "region_color",
+      "rect": [0.205, 0.715, 0.04, 0.02],
+      "target": "#257164",
+      "tol_de": 12
+    },
+    {
+      "id": 28,
+      "name": "Lower left elbow fill",
+      "probe": "region_color",
+      "rect": [0.3, 0.67, 0.07, 0.06],
+      "target": "#1c384b",
+      "tol_de": 8
+    },
+    {
+      "id": 29,
+      "name": "Lower right elbow fill",
+      "probe": "region_color",
+      "rect": [0.41, 0.68, 0.04, 0.05],
+      "target": "#1c364a",
+      "tol_de": 8
+    },
+    {
+      "id": 30,
+      "name": "Data table at left of mid band",
+      "probe": "region_present",
+      "rect": [0.018, 0.66, 0.11, 0.075],
+      "min_fraction": 0.175
+    },
+    {
+      "id": 31,
+      "name": "Large title right of lower elbow",
+      "probe": "region_present",
+      "rect": [0.57, 0.685, 0.255, 0.045],
+      "min_fraction": 0.141,
+      "color": "#bed0dd",
+      "tol_de": 12
+    },
+    {
+      "id": 32,
+      "name": "Navy sweep fill",
+      "probe": "region_color",
+      "rect": [0.3, 0.752, 0.6, 0.016],
+      "target": "#1c3448",
+      "tol_de": 8
+    },
+    {
+      "id": 33,
+      "name": "Navy sweep thickness",
+      "probe": "band_thickness",
+      "axis": "y",
+      "at": 0.65,
+      "range": [0.74, 0.785],
+      "target_px": 58,
+      "tol_px": 6,
+      "at_height": 2160
+    },
+    {
+      "id": 34,
+      "name": "Navy sweep coverage",
+      "probe": "region_present",
+      "rect": [0.02, 0.748, 0.93, 0.024],
+      "min_fraction": 0.469,
+      "color": "#1c3448",
+      "tol_de": 8
+    },
+    {
+      "id": 35,
+      "name": "Timestamp peach",
+      "probe": "region_color",
+      "rect": [0.076, 0.782, 0.056, 0.028],
+      "target": "#d2b785",
+      "tol_de": 12
+    },
+    {
+      "id": 36,
+      "name": "Timestamp coverage",
+      "probe": "region_present",
+      "rect": [0.076, 0.778, 0.058, 0.034],
+      "min_fraction": 0.155,
+      "color": "#d2b785",
+      "tol_de": 12
+    },
+    {
+      "id": 37,
+      "name": "Timestamp reads 11.30/AM",
+      "probe": "ocr_text",
+      "rect": [0.07, 0.772, 0.07, 0.044],
+      "expect": "11.30/AM",
+      "optional": true
     },
     {
       "id": 18,

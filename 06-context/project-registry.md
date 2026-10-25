@@ -203,7 +203,7 @@ centric-ui component work, and the `ai-knowledge/mappings` layer against the C8â
 **Summary:** LLM-forward adaptive LCARS console/shell â€” natural-language intent + combadge role context recomposes legal Okudagram surfaces via typed Scene IR; immutable constitution; v1 hybrid recipes with plumbing toward v2 dynamic topology; data-first 3D viewports; APCA primary contrast with WCAG AA fallback. App at https://github.com/snds/LCARS.
 **Folder:** `07-projects/20-lcars-generative-interface/`
 **Triggers:** lcars, generative lcars, okudagram, scene ir, literal match, construction ir
-**Next:** Measure the four named uncued residuals on S-SYS47-01 (left rail, mid-band geometry, navy sweep, timestamp), then build to them. App lives in the platform `Projects` directory, not this vault.
+**Next:** Build to S-SYS47-01 cuespec v2 (2026-10-25): the four former residuals (left rail, mid-band geometry, navy sweep, timestamp) are now cued, and v4 scores 0.53 (18/34). App lives in the platform `Projects` directory, not this vault.
 
 ---
 
