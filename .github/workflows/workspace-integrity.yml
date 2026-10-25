@@ -52,6 +52,7 @@ on:
       - "09-tools/figma-bind-probe.py"
       - "06-context/artifact-registry.md"
       - "ruff.toml"
+      - ".github/workflows/workspace-integrity.yml"
       - "02-shared-references/surface-trajectory-cases.jsonl"
       - "02-shared-references/skill-routing-cases.jsonl"
       - "02-shared-references/trigger-routes.json"
@@ -131,6 +132,7 @@ on:
       - "09-tools/figma-bind-probe.py"
       - "06-context/artifact-registry.md"
       - "ruff.toml"
+      - ".github/workflows/workspace-integrity.yml"
       - "02-shared-references/surface-trajectory-cases.jsonl"
       - "02-shared-references/skill-routing-cases.jsonl"
       - "02-shared-references/trigger-routes.json"
@@ -187,9 +189,10 @@ jobs:
           sudo apt-get install -y -q git
           git --version
       - name: Lint the automation layer (CI-only; never a vault runtime dep)
-        uses: astral-sh/ruff-action@v3
-        with:
-          args: check
+        # Plain pip install, not astral-sh/ruff-action: that action still runs on Node 20
+        run: |
+          python3 -m pip install ruff
+          ruff check --output-format github
       - name: Archive provenance + memory index
         run: python3 09-tools/validate-workspace.py
       - name: Write-quality + cross-link continuity + anti-zombie
