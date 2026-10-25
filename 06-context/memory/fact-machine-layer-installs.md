@@ -42,5 +42,5 @@ candidate list, testing for `AGENTS.md`:
 
 | OS | Expected checkout |
 |---|---|
-| macOS (all Macs) | `~/Projects/Workspace` (case-insensitive APFS also accepts `workspace`) |
+| macOS (all Macs) | `~/Projects/workspace` (case-insensitive APFS also accepts `Workspace`) |
 | Windows (`Enterprise`) | not yet installed post-migration — location TBD at install time (record here); shims are bash and need the Windows install route first |
