@@ -145,6 +145,10 @@ could tell it to do something harmful.* Lead with that sentence next time.
   where I am fails. **Re-stated 2026-10-13** after an agent gave `~/...` paths and no `cd`
   (Fontface session): this applies to every command for me, including one-liners like `gh auth
   switch` whose folder doesn't matter. Start them with the `cd` to the related project anyway.
+- **Take the home folder from `02-shared-references/devices.json`** (set 2026-10-25), using the
+  `home` of the machine the command is for: Personal MBP `/Users/snds`, Work MBP
+  `/Users/sean.sands`, Windows `/c/Users/SNDS`. Never guess one; there is no `/Users/sean`.
+  **Why:** on 2026-10-25 a cloud session wrote `/Users/sean/...` commands for the Personal MBP.
 - **Run it yourself before you give it to me** (set 2026-10-14). Paste the exact line into your own
   shell first and fix whatever stops it (a script that isn't executable, a wrong path, a missing
   install or pin) before it reaches me. Where only a human may finish it (a TTY + human-verdict
