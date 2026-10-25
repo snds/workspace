@@ -378,6 +378,25 @@
       "note": "Sean 2026-10-12: an undeclared owner under projects_root on the Work MBP gets centric-engineering conduct (context-remotes unknown_owner), like P30-P32, instead of P20's flat deny"
     },
     {
+      "id": "P41-cc-personal-unknown-under-root",
+      "when": {
+        "walls_family": [
+          "claude",
+          "cursor",
+          "codex"
+        ],
+        "device": [
+          "personal-mbp"
+        ],
+        "owner_class": [
+          "unknown"
+        ],
+        "under_projects_root": true
+      },
+      "outcome": "allow",
+      "note": "Sean 2026-10-24: work on the Personal MBP is personal first, so an undeclared owner under projects_root (a folder not cloned yet, a repo with no remote) gets personal-solo conduct instead of P20's flat deny. Written as P37 on an unmerged branch (181f8bb); renumbered because main's P37-P39 are the cloud rules."
+    },
+    {
       "id": "P37-cc-cloud-employer-merge",
       "when": {
         "walls_family": [

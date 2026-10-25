@@ -112,6 +112,7 @@ def build_world(pr, tmp: Path) -> dict:
     w["EMP_PF"] = _repo(env, projects / "acme-docs", "git@github.com:acme-corp/docs.git", PERS_EMAIL)
     _git(env, "symbolic-ref", "HEAD", "refs/heads/feat/docs", cwd=w["EMP_PF"])
     w["PERS"] = _repo(env, projects / "pat-app", "https://github.com/pat-sample/app.git", PERS_EMAIL)
+    w["NEW_CLONE"] = projects / "fresh-clone"      # never created: a clone target that does not exist yet
     w["UNK_IN"] = _repo(env, projects / "stranger", "https://github.com/oss-upstream/lib.git", PERS_EMAIL)
     # undeclared owners under projects_root (2026-10-12): centric-engineering conduct on the work device (P34-P36)
     w["UNK_D"] = _repo(env, projects / "mystery-app", "https://github.com/undeclared-org/app.git", EMP_EMAIL)
@@ -175,7 +176,7 @@ def payload(golden: str, w: dict, **kw: str) -> dict:
 
 def expand(text: str, w: dict) -> str:
     for k in ("EMP_PF", "EMP_P", "EMP_F", "EMP", "PERS", "UNK_IN", "UNK_D", "UNK_F", "UNK_LOCAL", "SCRATCH", "OSS_OUT",
-              "ROOT", "HOME", "VAULT_EMP"):
+              "ROOT", "HOME", "VAULT_EMP", "NEW_CLONE"):
         text = text.replace("{" + k + "}", str(w[k]))
     return text
 
@@ -237,9 +238,12 @@ CORPUS: C = [
      "claude", "claude", "dev-a", "none", None, {}),
     ("r1-not-personal-under-root", "claude-code", "claude-code.bash", {"command": "git commit -m x", "cwd": "UNK_IN"},
      "claude", "claude", "dev-a", "deny", "R1", {"policy": "P20-claude-not-personal-under-root"}),
-    ("r1-unknown-under-root-off-work-device", "claude-code", "claude-code.bash",
-     {"command": "git commit -m x", "cwd": "UNK_F"}, "claude", "claude", "dev-b", "deny", "R1",
-     {"policy": "P20-claude-not-personal-under-root"}),
+    # 2026-10-24: the personal device is personal first, so an undeclared owner there is allowed (P41)
+    ("r1-unknown-under-root-personal-device", "claude-code", "claude-code.bash",
+     {"command": "git commit -m x", "cwd": "UNK_F"}, "claude", "claude", "dev-b", "none", None, {}),
+    ("r1-clone-into-new-folder-personal-device", "claude-code", "claude-code.bash",
+     {"command": "git clone https://github.com/pat-sample/new.git {NEW_CLONE} && git -C {NEW_CLONE} log -1",
+      "cwd": "SCRATCH"}, "claude", "claude", "dev-b", "none", None, {}),
     ("r1-unknown-under-root-default-branch", "claude-code", "claude-code.bash",
      {"command": "git commit -m x", "cwd": "UNK_D"}, "claude", "claude", "dev-a", "deny", "R1",
      {"policy": "P35-cc-work-unknown-under-root-default"}),

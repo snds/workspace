@@ -4613,7 +4613,7 @@ def _fixture_root(tmp: Path) -> Path:
 
 AP_FIXTURES = TOOLS / "fixtures" / "action_policy"
 CLAUDE_ANC = [{"comm": "claude"}]
-_ORACLE_ORDER = ("P00", "P05", "P10", "P29", "P30", "P31", "P32", "P33", "P34", "P35", "P36", "P37", "P38", "P39",
+_ORACLE_ORDER = ("P00", "P05", "P10", "P29", "P30", "P31", "P32", "P33", "P34", "P35", "P36", "P41", "P37", "P38", "P39",
                  "P20", "P19", "P21",
                  "P22", "P50")
 
@@ -4665,6 +4665,8 @@ def _oracle(f: dict) -> str:
         return "allow"
     if fam in approved and not f["under_projects_root"] and not f["has_remote"]:
         return "allow"  # P33 (Sean 2026-09-24): local scratch dirs, as P19 is for Claude
+    if fam in approved and dev == "dev-b" and oc == "unknown" and f["under_projects_root"]:
+        return "allow"  # P41 (Sean 2026-10-24): the personal device is personal first
     if fam == "claude":
         if not f["positively_personal"] and f["under_projects_root"]:
             return "deny"
