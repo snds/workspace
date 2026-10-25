@@ -567,7 +567,7 @@ def probe_ocr_text(cue: dict, ctx: ProbeContext) -> CueResult:
         region = crop(ctx.img.rgb, rect)
     else:
         region = ctx.img.rgb
-    text = ocr_probe.read_text(region, lang=str(cue.get("lang", "eng")))
+    text = ocr_probe.read_text(region, lang=str(cue.get("lang", "eng")), psm=int(cue.get("psm", 6)))
     if text is None:
         return _skip_or_error(cue, "tesseract/pytesseract unavailable — text not measured")
     expect = str(cue.get("expect") or cue.get("target") or "")
