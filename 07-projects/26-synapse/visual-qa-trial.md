@@ -24,7 +24,7 @@ The harness is `visual-qa.literal`. It has six criteria. Two of them, c2 and c4,
 ## 2. Setup, once
 
 1. **Get the tools.** Run `cd ~/Projects/synapse && git pull && cargo build -p sy`, then `cd ~/Projects/workspace && git pull`. You need the vault from 2026-10-23 or later, which has `vqa evidence` and `--theme`.
-2. **Check the engine.** Run `python3 ~/Projects/workspace/03-skills/visual-prove-engine/vqa.py doctor`. Captures need Playwright. Then run `vqa.py calibrate`: it should say `calibrated` (48 of 48).
+2. **Check the engine.** Run `python3 ~/Projects/workspace/03-skills/visual-prove-engine/vqa.py doctor`. Captures need Playwright. Then run `vqa.py calibrate`: it should say `calibrated` (50 of 50 since 2026-10-25).
 3. **Read what you're trusting.** That's `03-skills/visual-prove-engine/vqa.tool.json` and `vqa.py`.
 4. **Trust it.** Run `sy harness trust-tool ~/Projects/workspace vqa` at your terminal, or press Trust under Workspace checks on the Harnesses screen. This is the provisional approval in practice. Any edit to the tool untrusts it until you trust it again.
 5. **Know how to stop.** `sy harness trust-tool ~/Projects/workspace vqa --revoke`, or Revoke on the same screen, sends both checks back to you at once.

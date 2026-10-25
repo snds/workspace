@@ -108,7 +108,7 @@ Worked example on real project data: `07-projects/20-lcars-generative-interface/
 with human judgment on v2 vs v3, and prove refuted one false "pass" from the manual
 cue matrix (silhouette chip). Ledger: `S-SYS47-01.ledger.md` in the same directory.
 
-**Harness runs.** The Synapse gate decides `vqa.literal-diff` and `vqa.planted-defect` through `vqa.tool.json` once Sean trusts the tool at its hash; any edit to the manifest or a script untrusts it. Capture each theme and the narrowest and widest widths with `--theme`, then `vqa evidence`. A bad cuespec or unreadable input exits 2 (the gate reads unknown, never fail), and a failed prove ends with one plain line naming the failing cues, which the gate shows. Trial: [visual-qa-trial](../../07-projects/26-synapse/visual-qa-trial.md).
+**Harness runs.** The Synapse gate decides `vqa.literal-diff` and `vqa.planted-defect` through `vqa.tool.json` once Sean trusts the tool at its hash; any edit to the manifest or a script untrusts it. Capture each theme and the narrowest and widest widths with `--theme`, then `vqa evidence`. A bad cuespec, unreadable input or an engine crash exits 2 (the gate reads unknown, never fail), and a failed prove ends with one plain line naming the failing cues, which the gate shows. `--strict` also fails a `matches` whose cuespec names `uncued_residuals`: those zones were never checked, so "every region matches" doesn't hold (X1-v4, 2026-10-25). Cue the zone, or have the owner sign off its exclusion (c5). Trial: [visual-qa-trial](../../07-projects/26-synapse/visual-qa-trial.md).
 
 ## Honest degradation
 

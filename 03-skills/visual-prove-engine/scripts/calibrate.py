@@ -445,6 +445,24 @@ def run_calibration(out_dir: Optional[str | Path] = None, keep_images: bool = Fa
         and res_payload["summary"]["uncued_residuals"][0]["id"] == "hole"
         and res_payload["summary"]["altitudes_in_contract"] == ["A"])
 
+    # ...but strict (the gate's "every region matches") fails on them; a clean spec still passes
+    strict_res, strict_line = prove.strict_result(res_payload["summary"])
+    strict_clean, _ = prove.strict_result(cap["summary"])
+    add("residuals", "strict_fails_on_residual", "strict fail naming hole; clean strict pass",
+        f"residual_ok={strict_res} clean_ok={strict_clean}",
+        not strict_res and "hole" in strict_line
+        and (strict_clean or cap["summary"]["verdict"] != "matches"))
+
+    # Prose _provenance (older cuespecs) loads as a note instead of crashing prove
+    prose_spec = base_cuespec()
+    prose_spec["_provenance"] = "measured from the reference by scout probes"
+    prose_path = out / "prose-provenance.cuespec.json"
+    write_json(prose_spec, prose_path)
+    prose_payload = prove.run_prove(out / "clean.png", prose_path)
+    add("cuespec", "prose_provenance_loads", "runs; provenance kept as note",
+        f"verdict={prose_payload['summary']['verdict']}",
+        prose_payload["summary"]["verdict"] in ("matches", "partial", "fail"))
+
     # Optional DreamSim: skip or pass, never a hard error
     opt_spec = base_cuespec()
     opt_spec["cues"].append({

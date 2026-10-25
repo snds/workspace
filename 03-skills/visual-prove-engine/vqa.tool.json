@@ -20,7 +20,7 @@
   "run": {
     "vqa.literal-diff": {
       "args": ["prove", "{evidence}/capture.png", "{evidence}/cuespec.json", "--manifest", "{evidence}/capture.json", "--strict"],
-      "description": "Every cue matches: exit 0 matches, 1 a failed or partial verdict"
+      "description": "Every cue matches and the cuespec names no uncued residual: exit 0 matches, 1 a failed or partial verdict or a named residual, 2 unreadable input or an engine crash"
     },
     "vqa.planted-defect": {
       "args": ["calibrate"],
