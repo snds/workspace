@@ -25,6 +25,6 @@ Session summaries and saved notes from claude-mem, mirrored by `python3 09-tools
 | scratch-2026-10-25-792300 | unknown | [2026-10](scratch-2026-10-25-792300/2026-10.md) (3) |
 | ShadeGraph | personal | [2026-09](ShadeGraph/2026-09.md) (3) |
 | SNDS | personal | [2026-05](SNDS/2026-05.md) (44) |
-| synapse | personal | [2026-10](synapse/2026-10.md) (8) |
-| unicron | unknown | [2026-10](unicron/2026-10.md) (5) |
+| synapse | personal | [2026-10](synapse/2026-10.md) (11) |
+| unicron | unknown | [2026-10](unicron/2026-10.md) (6) |
 | Workspace | personal | [2026-09](Workspace/2026-09.md) (6), [2026-07](Workspace/2026-07.md) (81), [2026-06](Workspace/2026-06.md) (3) |

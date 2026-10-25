@@ -1,38 +1,43 @@
 #!/usr/bin/env python3
 """memory-mirror — copy what memory helpers capture into the workspace (decision-memory-helpers-mirrored).
 
-A memory helper (claude-mem today) may keep its own store on any surface. The workspace must hold
-the same content, marked as also stored by the helper. This tool reads claude-mem's database
-read-only and writes its session summaries and saved notes ("Manual memory") to
-`06-context/agent-memory/claude-mem/<project>/YYYY-MM.md`, with a generated `README.md` index.
-Automatic per-tool observations are not mirrored.
+A memory helper may keep its own store on any surface. The workspace must hold the same content,
+marked as also stored by the helper. The helpers are declared in
+`02-shared-references/memory-helpers.json` (one row each: reader, store, output folder); this tool
+is surface-neutral and runs in the nightly fold phase. The one reader today, `claude-mem-sqlite`,
+reads claude-mem's database read-only and writes its session summaries and saved notes ("Manual
+memory") to `<out>/<project>/YYYY-MM.md`, with a generated `README.md` index. Automatic per-tool
+observations are not mirrored.
 
 Merge, never prune: records already in a month file are kept even after the helper drops them, so
 the workspace never holds less than the helper did. Each record is keyed by an HTML comment
 (`<!-- cm:summary:123 -->`, `<!-- cm:note:456 -->`).
 
 Scrubbing at the boundary (every record, personal or employer):
-- a record matching a term in the held list `.claude/state/held/memory-mirror-deny.txt`
-  (one term per line, `#` comments; customer names and the like) is dropped;
+- a record matching a term in the machine-local held list (the table's `deny_list`, one term per
+  line, `#` comments; customer names and the like) is dropped;
 - employer code, files, deep links, paths, slugs and mail addresses are masked with the H25 rules
   from `check-secrets.py`, then rescanned, so H25's baseline cannot grow;
 - secret shapes, email addresses and phone numbers are masked;
 - `[[` is escaped so a record never adds a wikilink to the vault graph.
 
 Gate: nothing is written until GitHub reports the workspace repo private (`gh api`). `--dry-run`
-works either way.
+works either way. `--skip-unavailable` (the nightly form) turns "no store on this device" and "gate
+not confirmed" into a skip notice and exit 0, so a device or CI runner without the helper passes.
 
 Usage:
-  python3 09-tools/memory-mirror.py [--dry-run] [--json] [--db PATH] [--repo OWNER/NAME]
+  python3 09-tools/memory-mirror.py [--dry-run] [--skip-unavailable] [--json] [--helper ID]
+                                    [--store PATH] [--repo OWNER/NAME]
   python3 09-tools/memory-mirror.py --self-test
 
-Exit codes: 0 ok · 1 refused (repo not confirmed private) · 2 usage or unreadable input.
+Exit codes: 0 ok or skipped · 1 refused (repo not confirmed private) · 2 usage or unreadable input.
 """
 from __future__ import annotations
 
 import argparse
 import importlib.util
 import json
+import os
 import re
 import sqlite3
 import subprocess
@@ -44,10 +49,7 @@ from typing import Any, Callable, Optional
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
-HELPER = "claude-mem"
-OUT_REL = "06-context/agent-memory/claude-mem"
-DENY_REL = ".claude/state/held/memory-mirror-deny.txt"
-DEFAULT_DB = Path.home() / ".claude-mem" / "claude-mem.db"
+HELPERS_REL = "02-shared-references/memory-helpers.json"
 DEFAULT_REPO = "snds/workspace"
 SKIP_TYPES = frozenset({"security_alert", "security_note", "sensitive"})
 SUMMARY_FIELDS = (("request", "Request"), ("investigated", "Investigated"), ("learned", "Learned"),
@@ -111,8 +113,15 @@ class Scrubber:
         return out
 
 
-def load_deny(root: Path) -> list[str]:
-    p = root / DENY_REL
+def _home_path(raw: str) -> Path:
+    return Path(os.path.expanduser(raw))
+
+
+def load_helpers(root: Path) -> dict:
+    return json.loads((root / HELPERS_REL).read_text(encoding="utf-8"))
+
+
+def load_deny(p: Path) -> list[str]:
     if not p.is_file():
         return []
     return [t.strip() for t in p.read_text(encoding="utf-8").splitlines()
@@ -127,7 +136,7 @@ def _project_key(name: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "-", head)
 
 
-def read_records(db: Path) -> list[dict]:
+def read_claude_mem(db: Path) -> list[dict]:
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     try:
@@ -202,13 +211,13 @@ def repo_private(repo: str) -> tuple[bool, str]:
 
 # ---- writing --------------------------------------------------------------------------------
 
-def render_block(rec: dict, scrub: Scrubber, device: str) -> str:
+def render_block(rec: dict, scrub: Scrubber, device: str, helper: str) -> str:
     when = _when(rec["epoch"]).strftime("%Y-%m-%d %H:%M UTC")
     ref = f"{'summary' if rec['kind'] == 'summary' else 'observation'} #{rec['id']}"
     title = scrub.scrub(rec["title"]).replace("\n", " ")
     return (f"<!-- cm:{rec['kind']}:{rec['id']} -->\n"
             f"### {when} · {title}\n"
-            f"_Also stored by {HELPER} ({ref}, local database on {device})._\n\n"
+            f"_Also stored by {helper} ({ref}, local store on {device})._\n\n"
             f"{scrub.scrub(rec['body'])}\n")
 
 
@@ -229,24 +238,24 @@ def parse_blocks(text: str) -> dict[tuple[str, int], str]:
     return blocks
 
 
-def month_file(project: str, context: str, month: str, blocks: list[str]) -> str:
+def month_file(helper: str, project: str, context: str, month: str, blocks: list[str]) -> str:
     return ("---\n"
             "type: agent-memory-mirror\n"
-            f"helper: {HELPER}\n"
+            f"helper: {helper}\n"
             f"project: {project}\n"
             f"context: {context}\n"
             f"month: {month}\n"
             "generated_by: 09-tools/memory-mirror.py\n"
             "---\n\n"
-            f"# {HELPER} · {project} · {month}\n\n"
+            f"# {helper} · {project} · {month}\n\n"
             f"> Generated by `09-tools/memory-mirror.py`; do not hand-edit. Every record below is **also "
-            f"stored by {HELPER}**. Employer repo detail, secrets, emails and phone numbers are masked; "
+            f"stored by {helper}**. Employer repo detail, secrets, emails and phone numbers are masked; "
             "records with a held customer term are left out (decision-memory-helpers-mirrored).\n\n"
             + "\n".join(blocks))
 
 
 def mirror(records: list[dict], out: Path, scrub: Scrubber, device: str,
-           context_of: Callable[[str], str], *, write: bool) -> dict:
+           context_of: Callable[[str], str], *, write: bool, helper: str) -> dict:
     groups: dict[tuple[str, str], list[dict]] = {}
     stats = {"summaries": 0, "notes": 0, "dropped_held_term": 0, "dropped_type": 0, "files": 0, "new": 0}
     for rec in records:
@@ -269,9 +278,9 @@ def mirror(records: list[dict], out: Path, scrub: Scrubber, device: str,
             key = (rec["kind"], rec["id"])
             if key not in merged:
                 stats["new"] += 1
-            merged[key] = render_block(rec, scrub, device)
+            merged[key] = render_block(rec, scrub, device, helper)
         order = sorted(merged, key=lambda k: (merged[k].splitlines()[1], k))
-        text = month_file(project, ctx, month, [merged[k] for k in order])
+        text = month_file(helper, project, ctx, month, [merged[k] for k in order])
         stats["files"] += 1
         index.setdefault(project, {"context": ctx, "months": {}})["months"][month] = len(merged)
         if write:
@@ -280,12 +289,12 @@ def mirror(records: list[dict], out: Path, scrub: Scrubber, device: str,
                 path.write_text(text, encoding="utf-8")
     if write and index:
         out.mkdir(parents=True, exist_ok=True)
-        (out / "README.md").write_text(readme(index), encoding="utf-8")
+        (out / "README.md").write_text(readme(index, helper), encoding="utf-8")
     stats["projects"] = len(index)
     return stats
 
 
-def readme(index: dict[str, dict]) -> str:
+def readme(index: dict[str, dict], helper: str) -> str:
     rows = []
     for project in sorted(index, key=str.lower):
         months = index[project]["months"]
@@ -294,61 +303,98 @@ def readme(index: dict[str, dict]) -> str:
                     + " |")
     return ("---\n"
             "type: agent-memory-mirror-index\n"
-            f"helper: {HELPER}\n"
+            f"helper: {helper}\n"
             "generated_by: 09-tools/memory-mirror.py\n"
             "---\n\n"
-            f"# {HELPER} mirror — index\n\n"
-            f"Session summaries and saved notes from {HELPER}, mirrored by `python3 09-tools/memory-mirror.py`. "
-            f"Every record is also stored by {HELPER}. Generated; do not hand-edit. Long-term memory tier: "
+            f"# {helper} mirror — index\n\n"
+            f"Session summaries and saved notes from {helper}, mirrored by `python3 09-tools/memory-mirror.py`. "
+            f"Every record is also stored by {helper}. Generated; do not hand-edit. Long-term memory tier: "
             "query on demand, never load at session start (decision-memory-helpers-mirrored).\n\n"
             "| Project | Context | Months (records) |\n|---|---|---|\n" + "\n".join(rows) + "\n")
 
 
 # ---- entry points ---------------------------------------------------------------------------
 
-def _scrubber(root: Path) -> Scrubber:
+READERS: dict[str, Callable[[Path], list[dict]]] = {"claude-mem-sqlite": read_claude_mem}
+
+
+def _scrubber(root: Path, deny: Path) -> Scrubber:
     cs = _load_check_secrets()
     emp = cs.load_emp_rules(cs._resolver(), root)
-    return Scrubber(cs, emp, load_deny(root))
+    return Scrubber(cs, emp, load_deny(deny))
+
+
+def _say(stats: dict, as_json: bool) -> None:
+    if as_json:
+        print(json.dumps(stats, indent=2))
+        return
+    if stats.get("skipped"):
+        print(f"memory-mirror: {stats['helper']}: skipped ({stats['skipped']}).")
+        return
+    verb = "wrote" if stats["written"] else "would write"
+    print(f"memory-mirror: {stats['helper']}: {verb} {stats['files']} files for {stats['projects']} projects "
+          f"({stats['summaries']} summaries, {stats['notes']} saved notes, {stats['new']} new); "
+          f"left out {stats['dropped_held_term']} with a held term, {stats['dropped_type']} sensitive. "
+          f"Gate: {stats['gate']}.")
 
 
 def main(argv: Optional[list[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dry-run", action="store_true", help="count what would be written; write nothing")
+    ap.add_argument("--skip-unavailable", action="store_true",
+                    help="no store on this device, or the gate not confirmed: a skip notice and exit 0")
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--db", type=Path, default=DEFAULT_DB)
+    ap.add_argument("--helper", help="mirror only this helper id")
+    ap.add_argument("--store", type=Path, help="read this store instead of the table's (needs --helper)")
     ap.add_argument("--repo", default=DEFAULT_REPO)
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
-    if not a.db.is_file():
-        print(f"memory-mirror: no {HELPER} database at {a.db}", file=sys.stderr)
-        return 2
+    if a.store and not a.helper:
+        ap.error("--store needs --helper")
     try:
-        scrub = _scrubber(ROOT)
-        records = read_records(a.db)
+        table = load_helpers(ROOT)
+        scrub = _scrubber(ROOT, _home_path(table.get("deny_list") or ""))
     except Exception as exc:  # noqa: BLE001
         print(f"memory-mirror: cannot read inputs ({type(exc).__name__}: {exc})", file=sys.stderr)
         return 2
+    helpers = [h for h in table.get("helpers") or [] if not a.helper or h.get("id") == a.helper]
+    if a.helper and not helpers:
+        print(f"memory-mirror: no helper {a.helper!r} in {HELPERS_REL}", file=sys.stderr)
+        return 2
     private, why = repo_private(a.repo)
-    write = private and not a.dry_run
-    root_p = _projects_root()
-    stats = mirror(records, ROOT / OUT_REL, scrub, _device(), lambda p: classify(p, root_p), write=write)
-    stats.update(repo=a.repo, private=private, gate=why, written=write)
-    if a.json:
-        print(json.dumps(stats, indent=2))
-    else:
-        verb = "wrote" if write else "would write"
-        print(f"memory-mirror: {verb} {stats['files']} files for {stats['projects']} projects "
-              f"({stats['summaries']} summaries, {stats['notes']} saved notes, {stats['new']} new); "
-              f"left out {stats['dropped_held_term']} with a held term, {stats['dropped_type']} sensitive. "
-              f"Gate: {why}.")
-    if not private and not a.dry_run:
-        print("memory-mirror: refused — the workspace repo is not confirmed private; nothing written.",
+    if not private and not a.dry_run and not a.skip_unavailable:
+        print(f"memory-mirror: refused — the workspace repo is not confirmed private ({why}); nothing written.",
               file=sys.stderr)
         return 1
-    return 0
+    write = private and not a.dry_run
+    root_p, device, rc = _projects_root(), _device(), 0
+    for h in helpers:
+        hid, reader = h.get("id", "?"), READERS.get(h.get("reader", ""))
+        store = a.store or _home_path(h.get("store") or "")
+        base = {"helper": hid, "repo": a.repo, "private": private, "gate": why, "written": False}
+        if reader is None:
+            _say({**base, "skipped": f"no reader {h.get('reader')!r} in memory-mirror.py; not mirrored yet"}, a.json)
+            continue
+        if not store.is_file():
+            _say({**base, "skipped": f"no store at {store} on this device"}, a.json)
+            if not a.skip_unavailable:
+                rc = 2
+            continue
+        if not private and not a.dry_run:
+            _say({**base, "skipped": f"gate not confirmed: {why}"}, a.json)
+            continue
+        try:
+            records = reader(store)
+        except Exception as exc:  # noqa: BLE001
+            print(f"memory-mirror: {hid}: cannot read its store ({type(exc).__name__}: {exc})", file=sys.stderr)
+            rc = 2
+            continue
+        stats = mirror(records, ROOT / h["out"], scrub, device, lambda p: classify(p, root_p),
+                       write=write, helper=hid)
+        _say({**base, **stats, "written": write}, a.json)
+    return rc
 
 
 def self_test() -> int:
@@ -393,16 +439,16 @@ def self_test() -> int:
             "INSERT INTO observations VALUES (8,'Legion',NULL,'auto','Bash','not mirrored',NULL,'discovery',1761350600000);")
         con.commit()
         con.close()
-        recs = read_records(db)
+        recs = read_claude_mem(db)
         ok(len(recs) == 3, "summaries + saved notes only")
         out_dir = Path(d) / "out"
-        st = mirror(recs, out_dir, s, "test device", lambda p: "personal", write=True)
+        st = mirror(recs, out_dir, s, "test device", lambda p: "personal", write=True, helper="claude-mem")
         f = out_dir / "Legion" / "2025-10.md"
         ok(f.is_file() and st["dropped_held_term"] == 1, "worktree folds into repo; held term dropped")
         body = f.read_text() if f.is_file() else ""
         ok(body.count("Also stored by claude-mem") == 2, "each record annotated")
         # merge, never prune: a record the helper dropped stays in the mirror
-        st2 = mirror([r for r in recs if r["id"] != 7], out_dir, s, "test device", lambda p: "personal", write=True)
+        st2 = mirror([r for r in recs if r["id"] != 7], out_dir, s, "test device", lambda p: "personal", write=True, helper="claude-mem")
         ok("cm:note:7" in f.read_text() and st2["new"] == 0, "merge keeps dropped records")
         ok((out_dir / "README.md").is_file(), "index written")
     print("memory-mirror self-test: " + ("ok" if not fails else "FAIL " + "; ".join(fails)))

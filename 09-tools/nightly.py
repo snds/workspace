@@ -86,6 +86,10 @@ GIT_TIMEOUT = 10.0
 PHASES: list[dict] = [
     {"phase": "fold", "tool": "compact-sessions.py", "args": [], "check_args": ["--check"],
      "mutating": True, "advisory": False},
+    # Memory helpers' captures land in the workspace on every device and surface
+    # (decision-memory-helpers-mirrored); a device without the helper skips.
+    {"phase": "fold", "tool": "memory-mirror.py", "args": ["--skip-unavailable"],
+     "check_args": ["--dry-run", "--skip-unavailable"], "mutating": True, "advisory": True},
     {"phase": "rebuild", "tool": "build-registry.py", "args": [], "check_args": ["--check"],
      "mutating": True, "advisory": False},
     {"phase": "rebuild", "tool": "build-related.py", "args": [], "check_args": ["--check"],

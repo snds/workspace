@@ -1,0 +1,14 @@
+{
+  "doc": "Memory helpers whose captures the workspace mirrors (decision-memory-helpers-mirrored). Read by 09-tools/memory-mirror.py, which runs in the nightly fold phase on every device and surface. One row per helper: `reader` names a reader in memory-mirror.py; `store` is the helper's local store (a leading ~ is the device's home); `out` is where its records land. A helper with no row, or a row whose reader memory-mirror.py does not know, is not mirrored yet and does not count as mirrored. The held deny list (customer names and the like, one per line) is machine-local, never tracked: deny_list, under the workspace config base.",
+  "schema_version": 1,
+  "deny_list": "~/.config/snds-workspace/held/memory-mirror-deny.txt",
+  "helpers": [
+    {
+      "id": "claude-mem",
+      "reader": "claude-mem-sqlite",
+      "store": "~/.claude-mem/claude-mem.db",
+      "records": ["session summaries", "saved notes"],
+      "out": "06-context/agent-memory/claude-mem"
+    }
+  ]
+}

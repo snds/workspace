@@ -15,8 +15,8 @@ relations:
   does this for claude-mem. Employer project memories and context may live in the workspace once the
   repo is private. Employer code, files, deep links and paths stay in the employer repo. Customer
   and critical data never enter the workspace.
-- **As of:** 2026-10 · **Status:** current. The repo's switch to private is Sean's step. Until
-  GitHub reports it private, the mirror writes nothing (`--dry-run` still works).
+- **As of:** 2026-10 · **Status:** current. GitHub reports the repo private (2026-10-24), and Sean
+  confirmed the employer allows its context there (2026-10-24).
 
 ## Context — what forced a choice
 
@@ -44,7 +44,11 @@ workspace.
    copy, never the only one.
 3. **What gets mirrored: summaries and saved notes.** For claude-mem these are session summaries and
    notes saved on purpose (`save_memory`, marked "Manual memory"). The automatic per-tool
-   observations are not mirrored. They are many and small, and the summaries already carry what
+   observations are not mirrored.
+   - **The workspace runs it, not any one tool.** The helpers are declared in
+     `02-shared-references/memory-helpers.json`; `09-tools/memory-mirror.py` reads that table and
+     runs in the nightly fold phase on every device and surface. A device without a helper's store
+     skips it. They are many and small, and the summaries already carry what
    they found.
 4. **Where it goes:** `06-context/agent-memory/<helper>/<project>/YYYY-MM.md`, one file per project
    per month, with a generated `README.md` index. This is long-term memory in
@@ -60,7 +64,7 @@ workspace.
    and file paths inside an employer repo do not move into the workspace. The mirror masks them with
    the same rules the employer-substance check (H25) uses, so H25 keeps guarding the vault unchanged.
 8. **Customer and critical data never enter the workspace.** The mirror drops any record that
-   matches a held customer term list, drops claude-mem records typed as security alerts or sensitive,
+   matches the machine-local held term list (`~/.config/snds-workspace/held/memory-mirror-deny.txt`), drops claude-mem records typed as security alerts or sensitive,
    and masks email addresses, phone numbers and anything shaped like a secret.
 9. **Unchanged walls:** no personal-workspace content goes into an employer repo; workspace content
    is not pasted into employer surfaces; `centric-engineering` conduct, identity and one credential
@@ -81,11 +85,12 @@ workspace.
 
 ## Consequences — what this commits us to
 
-- Sean checks with his employer that its context may live in a private repo on a personal GitHub
-  account. If not, step 6 is withdrawn and the mirror's employer gate stays closed.
+- Sean confirmed (2026-10-24) that the employer allows its context in this private repo on his
+  personal GitHub account.
 - Anything pushed while the repo was public may already be copied. Going private only protects what
   comes after.
-- A new memory helper needs a reader in `memory-mirror.py` before it counts as mirrored.
-- The held term list (`.claude/state/held/memory-mirror-deny.txt`) is local and untracked. It must
-  be kept on each device that runs the mirror.
+- A new memory helper needs a row in `memory-helpers.json` and a reader in `memory-mirror.py` before
+  it counts as mirrored.
+- The held term list is machine-local and never tracked. It must be kept on each device that runs
+  the mirror; an empty list filters nothing by name.
 - GitHub's free plan limits Actions minutes on private repos, and the workspace runs seven workflows.

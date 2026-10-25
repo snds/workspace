@@ -91,8 +91,8 @@ python3 09-tools/artifact-ingest.py --check
 
 If this session produced a durable fact that only exists in Cursor private memory, route it per
 [[workspace-ontology]] / [[decision-externalize-everything-to-workspace]] before writing the Session
-Block. claude-mem summaries and saved notes are mirrored by `python3 09-tools/memory-mirror.py`
-([[decision-memory-helpers-mirrored]]); run it here. Other vendor Canvas/Artifact/HTML panels follow the vendor-surface
+Block. Memory helpers' captures (claude-mem today) are mirrored by the nightly fold phase
+(`python3 09-tools/memory-mirror.py`, [[decision-memory-helpers-mirrored]]); run it here to mirror now. Other vendor Canvas/Artifact/HTML panels follow the vendor-surface
 row in [[workspace-ontology]] / [[decision-vendor-surface-artifacts]] (write-through; harvest
 CLIs above; do not fake harvest in CI — A10).
 
