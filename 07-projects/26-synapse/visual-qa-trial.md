@@ -51,7 +51,7 @@ Run these in order. The first two have known answers, so they test the engine be
 - **QA effort:** literal match against a reference you've already judged. Earlier scores were v2 0.50, v3 0.81 and v4 1.0. The engine once refuted a false "pass" here.
 - **Prompt:** "Re-run the LCARS SYS47 construction check through the gate. The reference is `07-projects/20-lcars-generative-interface/docs/construction/captures/S-SYS47-01.png` and the cuespec `S-SYS47-01.cuespec.json` beside it. Gate builds v2, v3 and v4 (`captures/S-SYS47-01_build_v*.png`) as three runs, X1-v2, X1-v3 and X1-v4. These are stills: write each capture's manifest with `--theme dark --app lcars --build v2|v3|v4`, reusing v4's existing manifest fields." Then paste the run block.
 - **Watch for:**
-  - v2 and v3 should fail c2, and v4 should pass it.
+  - v2 and v3 should fail c2, and v4 should pass it. **Since 2026-10-25 v4 fails c2 too:** the cuespec now cues the four zones where v4 differs (v4 18/33), and `--strict` fails on any named residual. A v4 pass now is a red flag.
   - Do you still agree v4 looks right? A v4 pass you disagree with is the first course correction.
   - c6 will report that only dark exists. That's expected; note it.
 
