@@ -5,6 +5,10 @@ created: 2026-06-30
 confidence: high
 ---
 
+> **Amended 2026-10-24** by [[decision-memory-helpers-mirrored]]: a memory helper may keep its
+> own copy on any surface, as long as what it captures is mirrored into the workspace and marked as
+> also stored by the helper. The rule is now "never *only* in private memory".
+
 **Directive (standing, set by Sean 2026-06-30).** Nothing durable lives inside any single agent's
 private/internal memory. Every learning, insight, workflow, decision, project context, and asset
 routes to the **workspace** (this git checkout) at its correct layer, or — for actual code/working

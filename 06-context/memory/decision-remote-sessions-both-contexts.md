@@ -22,7 +22,7 @@ A Remote Control session runs on a real machine and is driven from another devic
 
 1. **The repos decide.** In a cloud session, each attached repo's owner decides its rules and identity. This is the rule the workspace already uses locally. The session is recognised by a marker the platform sets (`CLAUDE_CODE_REMOTE=true`), or by `WS_CLOUD_SESSION=1` set in the vendor's environment settings for Cursor and Codex. A declared machine's hostname always wins, so a marker can't turn the Personal MBP into a cloud session.
 2. **A mixed session is allowed.** Personal and Centric repos may be attached to one session. Each repo keeps its own rules.
-3. **The workspace is readable in employer sessions.** Skills, frameworks and context may load while doing Centric work. Nothing employer goes back into the workspace: H25's employer-substance check still guards it.
+3. **The workspace is readable in employer sessions.** Skills, frameworks and context may load while doing Centric work. Nothing employer goes back into the workspace: H25's employer-substance check still guards it. _(2026-10-24: amended by [[decision-memory-helpers-mirrored]]: employer project memories and context may now be written to the private workspace; H25 still keeps employer code, files and paths out.)_
 4. **Either account, when the work is marked.** Sean's personal Claude, Cursor or Codex account may run Centric work in the cloud, as it already may locally, when the work is clearly Centric and stays in Centric repos. The Centric-issued account works too.
 
 ## What changed in the harness
@@ -43,7 +43,7 @@ A Remote Control session runs on a real machine and is driven from another devic
 
 ## The walls that stay
 
-- **Content.** No personal-workspace content is written into a Centric repo, and no Centric content is written into the workspace, personal memory, claude.ai Projects or artifacts.
+- **Content.** No personal-workspace content is written into a Centric repo, and no Centric content is written into the workspace, personal memory, claude.ai Projects or artifacts. _(Amended 2026-10-24 by [[decision-memory-helpers-mirrored]] for memories and context, not repo content.)_
 - **Conduct.** `centric-engineering` binds every agent in a Centric repo, wherever it runs.
 - **Identity and credentials.** I1 stays, and so does one credential per repo. The cloud platform's GitHub connection decides which account pushes. A Centric repo needs a GitHub connection that reaches Centric's org.
 

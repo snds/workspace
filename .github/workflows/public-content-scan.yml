@@ -1,6 +1,8 @@
 name: public-content-scan
 
-# This repository is public. The secret-shape scan and the employer-substance baseline (H25) run on
+# This repository was public until 2026-10-24 and is now private (decision-memory-helpers-mirrored).
+# The scans still matter: secrets never belong here, and H25 keeps employer code, files and paths in
+# their repos. The secret-shape scan and the employer-substance baseline (H25) run on
 # EVERY push to main and every pull request, with no path filter: workspace-integrity.yml only runs
 # when a watched path changes, so a leak in any other file would otherwise reach CI unscanned.
 

@@ -103,6 +103,22 @@ python3 09-tools/project-recall.py unicron "contrast misses" --limit 5
 python3 09-tools/project-recall.py 29 "release" --tier long --json
 ```
 
+## memory-mirror.py
+
+Copies what memory helpers capture into the workspace, so a helper's store is never the only copy
+([decision-memory-helpers-mirrored](../06-context/memory/decision-memory-helpers-mirrored.md)). Today
+it reads claude-mem's database read-only and writes its session summaries and saved notes to
+`06-context/agent-memory/claude-mem/<project>/YYYY-MM.md`, each marked as also stored by claude-mem.
+It merges and never prunes. It masks employer repo detail (the H25 rules), secrets, emails and phone
+numbers, and leaves out records with a term from the held list
+`.claude/state/held/memory-mirror-deny.txt`. It writes nothing until GitHub reports the repo private.
+
+```
+python3 09-tools/memory-mirror.py --dry-run
+python3 09-tools/memory-mirror.py
+python3 09-tools/memory-mirror.py --self-test
+```
+
 ## externals.py
 
 Installs, updates in place, runs, verifies and removes **externals**: other people's repos and packages
