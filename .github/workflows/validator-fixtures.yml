@@ -137,5 +137,16 @@ jobs:
           python-version: "3.x"
       - name: Install measurement substrate
         run: python3 -m pip install numpy Pillow
+      # OCR cases skip without tesseract; install it so CI measures them
+      - name: Install OCR (tesseract)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q tesseract-ocr tesseract-ocr-eng
+          python3 -m pip install pytesseract
       - name: Visual prove engine calibration (planted defects, zero miss / zero false-fire)
-        run: python3 03-skills/visual-prove-engine/vqa.py calibrate
+        run: |
+          set -o pipefail
+          python3 03-skills/visual-prove-engine/vqa.py calibrate | tee calibrate.json
+      - name: OCR cases ran (not skipped)
+        run: |
+          python3 -c "import json,sys; o=json.load(open('calibrate.json'))['per_detector'].get('ocr'); print('ocr', o); sys.exit(0 if o and o['cases'] == o['ok'] == 2 else 1)"
