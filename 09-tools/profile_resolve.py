@@ -361,8 +361,9 @@ def _validate_identity_keys(obj: dict, errors: List[str], device_ids: set, alias
                 errors.append(f"devices[{i}].default_identity: {di!r} is not a declared identity")
     pm = obj.get("personal_markers")
     if isinstance(pm, dict):
-        _check_row(pm, "personal_markers", {"emails": (_LIST, True), "email_domains": (_LIST, True)}, errors)
-        for k in ("emails", "email_domains"):
+        _check_row(pm, "personal_markers", {"emails": (_LIST, True), "email_domains": (_LIST, True),
+                                            "terms": (_LIST, False)}, errors)
+        for k in ("emails", "email_domains", "terms"):
             if not _str_list(pm.get(k, [])):
                 errors.append(f"personal_markers.{k}: must be a list of strings")
     ea = obj.get("employer_allowlist")
@@ -3403,7 +3404,7 @@ OVERRIDE_MAX_TTL_S = 24 * 3600
 _TTL_RE = re.compile(r"^(\d+)([mh])$")
 _TASK_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 FLOOR_EVENTS = ("pre-commit", "commit-msg", "pre-merge-commit", "pre-push")
-FLOOR_RULES = ("I1", "I2", "IR1", "housekeeping-shape", "not-positively-personal")
+FLOOR_RULES = ("I1", "I2", "I3", "IR1", "housekeeping-shape", "not-positively-personal")
 _ZERO_SHA_RE = re.compile(r"^0{40}(?:0{24})?$")
 _PY_COMM_RE = re.compile(r"^(?:python3?|Python|python3\.\d+)$")
 _INTENT_TAIL_LINES = 2000
@@ -4347,7 +4348,49 @@ def _floor(event: str, hook_args: List[str], stdin_lines: List[str], *, env: Opt
             return _floor_block("I2", f"pre-push: '{ref}' is the default branch (or the default cannot be read); "
                                       "an agent never pushes it on an employer repo (centric-engineering: "
                                       "branch -> PR -> human review)")
-    return _floor_allow(notice)
+    blocked, pc_notice = _floor_personal(top if top is not None else here, lines, remote, genv, git, gitdir, root)
+    if blocked:
+        return _floor_block("I3", blocked)
+    return _floor_allow("; ".join(m for m in (notice, pc_notice) if m) or None)
+
+
+def _floor_personal(top: Path, lines: List[dict], remote: str, env: dict, git: str, gitdir: Optional[Path],
+                    root: Optional[Path]) -> Tuple[Optional[str], Optional[str]]:
+    """I3 (2026-10-23): the personal-content scan over every commit a push to an employer remote publishes.
+    (block reason, notice). The scanner is the sibling check-secrets.py (the pinned copy in production);
+    when it or a range can't be read the push is allowed with a notice, as the floor does for I1."""
+    import importlib.util
+    try:
+        spec = importlib.util.spec_from_file_location("_ws_check_secrets", Path(__file__).resolve().parent /
+                                                      "check-secrets.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    except Exception:  # noqa: BLE001 - a missing or broken scanner never blocks a push
+        return None, "I3 personal-content scan unavailable"
+    commits: List[str] = []
+    for ln in lines:
+        if ln.get("bad"):
+            continue
+        idents = _range_idents(top, ln, remote, env, git, gitdir)
+        if idents is None:
+            return None, "I3 personal-content scan unavailable (range unreadable)"
+        commits += [sha for sha, _ae, _ce in idents if sha not in commits]
+    if not commits:
+        return None, None
+    res = mod.personal_scan_commits(top, commits, root=root)
+    if res["blocking"]:
+        shown = "; ".join(mod.personal_hit_words(h) for h in res["blocking"][:3])
+        more = f" and {len(res['blocking']) - 3} more" if len(res["blocking"]) > 3 else ""
+        return (f"pre-push: personal-workspace content in a commit for an employer repo: {shown}{more}. "
+                "Remove it and amend, then push again (I3; check: python3 09-tools/check-secrets.py "
+                "--class personal-content --repo <this repo>)"), None
+    words = []
+    if res["notices"]:
+        words.append(f"I3: {len(res['notices'])} possible personal reference(s), not blocking: "
+                     + "; ".join(mod.personal_hit_words(h) for h in res["notices"][:3]))
+    if res.get("error"):
+        words.append(f"I3: {res['error']}")
+    return None, "; ".join(words) or None
 
 
 # --------------------------------------------------------------------------- CLI
@@ -5508,6 +5551,27 @@ def _t8_self_test(tmp: Path, ok: Callable[[Any, str], None]) -> None:
     d = floor("pre-push", emp, ["origin", "git@github.com:acme-corp/w.git"],
               [f"refs/heads/feat/x {head} refs/heads/feat/x {zero}"])
     ok(d["decision"] == "allow", f"floor: an employer feature-branch push with employer commits is allowed: {d}")
+    # I3 (2026-10-23): personal-workspace content in a pushed commit blocks; a notice-only term does not.
+    was = _g(fenv, "rev-parse", "--abbrev-ref", "HEAD", cwd=emp).stdout.strip()
+    _g(fenv, "checkout", "-q", "-b", "feat/pc", head, cwd=emp)
+    _write(emp / "notes.md", "Context: 07-projects/99-sample/SESSION-STATE.md\n")
+    _g(fenv, "add", "notes.md", cwd=emp)
+    _g(fenv, "commit", "-q", "-m", "notes", cwd=emp)
+    pcsha = _g(fenv, "rev-parse", "HEAD", cwd=emp).stdout.strip()
+    d = floor("pre-push", emp, ["origin", "git@github.com:acme-corp/w.git"],
+              [f"refs/heads/feat/pc {pcsha} refs/heads/feat/pc {zero}"])
+    ok(d["decision"] == "block" and d["rule"] == "I3" and "notes.md:1 pc-vault-path" in d["reason"]
+       and "07-projects/99" not in d["reason"], f"floor: a vault path in a pushed employer commit blocks I3: {d}")
+    _g(fenv, "checkout", "-q", "-b", "feat/pc-ok", head, cwd=emp)
+    _write(emp / "page.md", "A [[wiki]] link and personal-solo prose.\n")
+    _g(fenv, "add", "page.md", cwd=emp)
+    _g(fenv, "commit", "-q", "-m", "page", cwd=emp)
+    oksha = _g(fenv, "rev-parse", "HEAD", cwd=emp).stdout.strip()
+    d = floor("pre-push", emp, ["origin", "git@github.com:acme-corp/w.git"],
+              [f"refs/heads/feat/pc-ok {oksha} refs/heads/feat/pc-ok {zero}"])
+    ok(d["decision"] == "allow" and "I3" in (d.get("notice") or ""),
+       f"floor: a notice-only personal reference allows with an I3 notice: {d}")
+    _g(fenv, "checkout", "-q", was, cwd=emp)
     _g(fenv, "-c", f"user.email={pat_mail}", "commit", "-q", "--allow-empty", "-m", "personal", cwd=emp)
     top = _g(fenv, "rev-parse", "HEAD", cwd=emp).stdout.strip()
     d = floor("pre-push", emp, ["origin", "git@github.com:acme-corp/w.git"],
@@ -5575,7 +5639,7 @@ def _t8_self_test(tmp: Path, ok: Callable[[Any, str], None]) -> None:
     d = floor("pre-push", emp, ["origin", "u"], [f"refs/heads/feat/a {head} refs/heads/feat/a {zero}",
                                                   f"refs/heads/main {head} refs/heads/main {zero}"])
     ok(d["decision"] == "block" and d["rule"] == "I2", f"floor: one default-branch line blocks the whole push: {d}")
-    ok(all(r in FLOOR_RULES for r in ("I1", "I2", "IR1", "housekeeping-shape", "not-positively-personal")),
+    ok(all(r in FLOOR_RULES for r in ("I1", "I2", "I3", "IR1", "housekeeping-shape", "not-positively-personal")),
        "floor rule ids")
 
 
