@@ -60,7 +60,7 @@ might need to satisfy **literal** (matches the approved comp), **standard**
 Native side-by-side plus at least one instrumented check are part of the review,
 not a later `/verify`. Spirit heuristic review is not a Literal done-claim.
 
-## Context-bound review (the default, D146)
+## Context-bound review (the default, D148)
 
 When you're given a project to QA, review it on the whole. Sean doesn't write a plan, so the context bound to the project is the plan. The Synapse harness `visual-qa.review` gates each step.
 
