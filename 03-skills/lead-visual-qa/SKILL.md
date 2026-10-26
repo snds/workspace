@@ -60,6 +60,48 @@ might need to satisfy **literal** (matches the approved comp), **standard**
 Native side-by-side plus at least one instrumented check are part of the review,
 not a later `/verify`. Spirit heuristic review is not a Literal done-claim.
 
+## Context-bound review (the default, D146)
+
+When you're given a project to QA, review it on the whole. Sean doesn't write a plan, so the context bound to the project is the plan. The Synapse harness `visual-qa.review` gates each step.
+
+1. **Gather the bound context.** Read everything that defines the desired result:
+   - the project's baton, README and plan documents;
+   - northstars and reference images;
+   - specs and design files;
+   - the code: components, routes, styles, tokens and event handlers;
+   - earlier reviews.
+
+   Write `context.json` with these parts:
+   - `sources`: each source's id, kind and path;
+   - `expectations`: each one citing its sources;
+   - `interactive`: how many interactive elements the code has;
+   - `triggers`: how many triggers the code has (clicks, submits, keys, timers, routes).
+2. **Derive every state that context implies,** and write `states.json`:
+   - `default` for each screen or view;
+   - for each interactive element: `hover`, `focus`, `active` and `disabled`;
+   - for each trigger: `triggered` and `intermediate` (transitions, loading), plus `empty` and `error` where they exist;
+   - theme and width variants.
+
+   Each state says how it's reached (the `vqa capture --steps` it used), or why it's skipped.
+3. **Capture each state** with `--freeze --state-id --state-kind --theme --app --build`. Use a density at which the smallest detail you'll judge spans at least 4 device pixels. Capture 3D scenes at native resolution.
+4. **Judge each capture against the expectations.** Write `findings.json`. Each finding names:
+   - its state and its region;
+   - what was expected, and from which source;
+   - what was seen;
+   - its severity;
+   - the size of the detail it rests on;
+   - what to do.
+
+   Also give each finding a **class**:
+   - `visual`: the pixels are wrong;
+   - `implementation`: the code does something other than the plan;
+   - `technical`: a platform, renderer or performance limit;
+   - `solution-risk`: the chosen approach can't reach the target.
+
+   A call the capture can't support is `inconclusive`. Recapture at a higher density, don't guess.
+5. **Literal checks where a reference exists.** For a state with a reference, also prove it with [[visual-prove-engine]], using a cuespec scouted from that reference (`visual-qa.literal`).
+6. **Gate, then hand over verdict-first.** Run `sy harness gate <workspace> visual-qa.review --evidence <dir>`. Write REPORT.md, then say only "done" in chat. The owner records a verdict before reading the report.
+
 ---
 
 ## Delta Analysis Framework

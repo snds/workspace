@@ -399,6 +399,16 @@ def find_manifest(image_path: Path) -> Optional[Path]:
     return cand2 if cand2.exists() else None
 
 
+def _flat_image(image_path: Path) -> bool:
+    """True when every pixel is within 2 levels of one colour (a blank page)."""
+    try:
+        with Image.open(image_path) as im:
+            lo, hi = zip(*im.convert("RGB").getextrema())
+    except Exception:  # noqa: BLE001 - an unreadable image is reported elsewhere
+        return False
+    return max(h - l for l, h in zip(lo, hi)) <= 2
+
+
 def verify_capture(image_path: str | Path, manifest_path: Optional[str | Path] = None) -> dict:
     """
     Verify a capture against its manifest. Returns a dict with
@@ -439,6 +449,8 @@ def verify_capture(image_path: str | Path, manifest_path: Optional[str | Path] =
         result["reasons"].append(
             f"dimensions {width}x{height} != viewport*dpr {exp_w}x{exp_h}"
         )
+    if _flat_image(image_path):
+        result["reasons"].append("the capture is blank (one flat colour): a crashed or unloaded page, never a verified capture")
     if str(manifest.get("format", "")).lower() not in ("png", ""):
         result["reasons"].append("manifest declares non-png capture")
     if not manifest.get("frozen", False):

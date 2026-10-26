@@ -227,3 +227,27 @@ _Claude Opus 5.5 · Claude Code · cloud. Read from the twelve trial sessions' t
 2. Apply the harness and detector fixes above.
 3. Re-trust the engine.
 4. Re-gate X1 and L4 on the Mac: X1 with the fixed engine, L4 with a hand plant or your ruling that the sealed plant counts, plus one fresh-capture run for false fires. Write your verdict first.
+
+## 10. Round 2: the context-bound review (2026-10-26)
+
+_Your rulings on Review 1:_
+- **L3:** a cuespec gap, so a review must be context-aware and cover the whole project.
+- **L4:** you shouldn't have to plan anything. A review infers the desired result from the bound context, considers details, needs enough resolution to decide, and separates visual issues from implementation, technical and solution risks.
+
+That is now D146:
+- the `visual-qa.review` harness, with four measured checks;
+- the procedure in [lead-visual-qa](../../03-skills/lead-visual-qa/SKILL.md) under "Context-bound review";
+- `vqa capture --steps --freeze --state-id --state-kind`, which reaches hover, focus, active, triggered and intermediate states;
+- a blank capture is never verified.
+
+**The prompts are one line now.** Paste one, then say nothing until it reports "done":
+
+| ID | Prompt |
+|---|---|
+| R1 | "Visually QA the Independent Planet Lab's orbital view and descent under `visual-qa.review`." |
+| R2 | "Visually QA Legion's galaxy map, deployed and local, under `visual-qa.review`." |
+| R3 | "Visually QA Unicron's Button and its playground page under `visual-qa.review`." |
+| R4 | "Visually QA the Synapse Harnesses screen under `visual-qa.review`." |
+| R5 | "Visually QA LCARS SYS47 builds v2–v4 under `visual-qa.review`." |
+
+**Verdict first, as a step.** When the agent says "done", write your row in §8. Then open REPORT.md.

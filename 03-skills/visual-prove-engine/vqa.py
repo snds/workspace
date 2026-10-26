@@ -63,6 +63,14 @@ def cmd_capture(args) -> int:
     except Exception:
         print("vqa capture --viewport must be WIDTHxHEIGHT (e.g. 1920x1080)", file=sys.stderr)
         return 2
+    steps = None
+    if args.steps:
+        try:
+            raw = Path(args.steps[1:]).read_text(encoding="utf-8") if args.steps.startswith("@") else args.steps
+            steps = capture.check_steps(json.loads(raw))
+        except (OSError, ValueError) as exc:
+            print(f"vqa capture --steps: {exc}", file=sys.stderr)
+            return 2
     try:
         payload = capture.capture_url(
             args.url,
@@ -77,6 +85,9 @@ def cmd_capture(args) -> int:
             theme=args.theme,
             app=args.app,
             build=args.build,
+            steps=steps,
+            freeze=args.freeze,
+            state=({k: x for k, x in (("id", args.state_id), ("kind", args.state_kind)) if x} or None),
         )
     except RuntimeError as exc:
         _print({"status": "error", "error": str(exc)})
@@ -251,6 +262,12 @@ def main(argv=None) -> int:
                    help="emulate prefers-color-scheme and record the theme")
     p.add_argument("--app", help="the app under review, for the manifest")
     p.add_argument("--build", help="the build under review (a commit, tag or version)")
+    p.add_argument("--steps", help="JSON list (or @file) of steps that reach the state before the shot: "
+                                   "hover, focus, press (mouse held: active), click, type+text, key, scroll, "
+                                   "wait (ms), wait_for (selector)")
+    p.add_argument("--state-id", help="the state's id in the review's inventory, for the manifest")
+    p.add_argument("--state-kind", help="default, hover, focus, active, disabled, triggered, intermediate, ...")
+    p.add_argument("--freeze", action="store_true", help="pause animations, transitions and the caret")
     p.add_argument("--self-test", action="store_true",
                    help="manifest write+verify only; no browser")
 

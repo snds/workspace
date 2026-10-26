@@ -2,8 +2,9 @@
 
 _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once it passed 12 KB. Generated; don't edit by hand. Newest month first._
 
-## [2026-10](2026-10.md) — 66 entries
+## [2026-10](2026-10.md) — 67 entries
 
+- 2026-10-26 — Visual QA review 1 and the I3 scan
 - 2026-10-26 — D145 set up; the visual QA trial begins
 - 2026-10-24 — Remote sessions serve both kinds of work, asks to Sean
 - 2026-10-23 — Visual QA trial under D144
