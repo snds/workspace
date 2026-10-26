@@ -227,9 +227,9 @@ CORPUS: C = [
      "claude", "claude", "dev-a", "none", None, {}),
     ("r1-not-personal-under-root", "claude-code", "claude-code.bash", {"command": "git commit -m x", "cwd": "UNK_IN"},
      "claude", "claude", "dev-a", "deny", "R1", {"policy": "P20-claude-not-personal-under-root"}),
-    ("r1-unknown-under-root-off-work-device", "claude-code", "claude-code.bash",
-     {"command": "git commit -m x", "cwd": "UNK_F"}, "claude", "claude", "dev-b", "deny", "R1",
-     {"policy": "P20-claude-not-personal-under-root"}),
+    # 2026-10-26 (P41): on the personal device an undeclared owner under projects_root is personal first
+    ("r1-unknown-under-root-personal-device", "claude-code", "claude-code.bash",
+     {"command": "git commit -m x", "cwd": "UNK_F"}, "claude", "claude", "dev-b", "none", None, {}),
     ("r1-unknown-under-root-default-branch", "claude-code", "claude-code.bash",
      {"command": "git commit -m x", "cwd": "UNK_D"}, "claude", "claude", "dev-a", "deny", "R1",
      {"policy": "P35-cc-work-unknown-under-root-default"}),

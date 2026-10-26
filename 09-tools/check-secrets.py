@@ -29,12 +29,20 @@ Usage:
   python3 09-tools/check-secrets.py --class employer-substance [--report|--baseline-check|--write-baseline]
       [--staged] [--json] [--root DIR]
   python3 09-tools/check-secrets.py --class workspace-leak [PATH ...] [--stdin] [--json] [--root DIR]
+  python3 09-tools/check-secrets.py --class personal-content [--repo DIR] [--range A..B] [PATH ...] [--stdin] [--json]
   python3 09-tools/check-secrets.py --self-test
 
 Third class, `workspace-leak` (H4): flags workspace-only content (vault paths, `^pc-` ids,
 vault refs, workspace taxonomy keys such as `profile:`, context-profile names, beacon text)
 in a neutral employer render or a fixture of one. Default targets: tracked `*.neutral.md`.
 `intent-run init --frame` pre-scans every neutral render with it. Exit 1 on any hit.
+
+Fourth class, `personal-content` (I3, 2026-10-23): flags personal-workspace content in what an agent
+commits to an employer repo — the added lines and message of each commit in a range: vault paths,
+beacon text, `vault:` refs, session markers, full addresses on a personal mail domain and URLs of
+personal-owner repos block; wikilinks (Markdown only), `^pc-` ids, context-profile names and the
+personal terms in devices.json `personal_markers.terms` are notices. The Claude git floor runs it at
+pre-push on an employer remote. Exit 1 on a blocking hit, 2 when unreadable.
 
 Exit codes (employer-substance): 0 ok · 1 baseline exceeded / growth refused ·
 2 usage or tables unreadable · 3 baseline absent.
@@ -861,10 +869,183 @@ def run_workspace_leak(args: argparse.Namespace) -> int:
     return 1 if total else 0
 
 
+# ---------------------------------------------------------------------------
+# Fourth class: personal-content (I3, decision-remote-sessions-both-contexts). Personal-workspace
+# content in what an agent commits to an employer repo: the reverse of employer-substance.
+# ---------------------------------------------------------------------------
+
+PC_CLASS = "personal-content"
+# (rule, blocks): a blocking rule is a signal no employer repo has a reason to carry; a notice rule can
+# fire on ordinary code, so it is shown and never refuses a push.
+PC_RULES: tuple[tuple[str, bool], ...] = (
+    ("pc-vault-path", True), ("pc-beacon", True), ("pc-vault-ref", True), ("pc-session-marker", True),
+    ("pc-personal-email", True), ("pc-personal-repo", True),
+    ("pc-wikilink", False), ("pc-id", False), ("pc-taxonomy-term", False), ("pc-personal-term", False),
+)
+PC_BLOCKING = frozenset(r for r, b in PC_RULES if b)
+_PC_RX = {
+    "pc-vault-path": WS_LEAK_RULES[0][1],
+    "pc-beacon": WS_LEAK_RULES[4][1],
+    "pc-vault-ref": re.compile(r"\bvault:[A-Za-z0-9_.-]+"),
+    "pc-session-marker": re.compile(r"^\s*SessionID:\s*\S|--- SESSION BLOCK ---|\bLive handoff\b"),
+    "pc-wikilink": re.compile(r"\[\[[^\]\n]+\]\]"),
+    "pc-id": re.compile(r"(?<![\w-])\^pc-\d{1,4}\b"),
+}
+_EMAIL_RX = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
+PC_MAX_COMMITS = 500
+
+
+class PcRules:
+    """The personal markers from the declared tables: devices.json `personal_markers` (emails,
+    email_domains, terms) and context-remotes.json (personal owners, the context-profile names)."""
+
+    def __init__(self, root: Path) -> None:
+        def load(rel: str) -> dict:
+            try:
+                return json.loads((root / rel).read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                return {}
+        dev, rem = load(DEVICES_REL), load(REMOTES_REL)
+        pm = dev.get("personal_markers") if isinstance(dev.get("personal_markers"), dict) else {}
+        self.emails = {str(e).casefold() for e in pm.get("emails") or [] if isinstance(e, str)}
+        self.domains = {str(d).casefold() for d in pm.get("email_domains") or [] if isinstance(d, str)}
+        terms = [t for t in pm.get("terms") or [] if isinstance(t, str) and t.strip()]
+        self.term_rx = re.compile(r"(?<![\w-])(?:" + "|".join(re.escape(t) for t in terms) + r")(?![\w-])",
+                                  re.IGNORECASE) if terms else None
+        conduct = [t for t in rem.get("conduct_order") or [] if isinstance(t, str) and t]
+        self.conduct_rx = re.compile(r"(?<![\w-])(?:" + "|".join(re.escape(t) for t in conduct) + r")(?![\w-])") \
+            if conduct else None
+        pairs = [(str(o.get("host") or "").casefold(), str(o.get("owner") or "")) for o in rem.get("owners") or []
+                 if isinstance(o, dict) and o.get("class") == "personal" and o.get("owner")]
+        alts = [re.escape(h) + r"[/:]" + re.escape(o) + r"/" for h, o in pairs if h]
+        self.repo_rx = re.compile(r"(?i)(?:" + "|".join(alts) + r")") if alts else None
+        self.ok = bool(self.emails or self.domains or alts)
+
+    def line_hits(self, line: str, *, markdown: bool) -> list[str]:
+        out = [r for r in ("pc-vault-path", "pc-beacon", "pc-vault-ref", "pc-session-marker", "pc-id")
+               if _PC_RX[r].search(line)]
+        if markdown and _PC_RX["pc-wikilink"].search(line):
+            out.append("pc-wikilink")  # TOML and Lua use [[...]] too, so only Markdown counts
+        for m in _EMAIL_RX.finditer(line):
+            if m.group(0).casefold() in self.emails or m.group(1).casefold() in self.domains:
+                out.append("pc-personal-email")
+                break
+        if self.repo_rx is not None and self.repo_rx.search(line):
+            out.append("pc-personal-repo")
+        if self.conduct_rx is not None and self.conduct_rx.search(line):
+            out.append("pc-taxonomy-term")
+        if self.term_rx is not None and self.term_rx.search(line):
+            out.append("pc-personal-term")
+        return out
+
+    def scan_text(self, text: str, *, markdown: bool = True) -> list[tuple[int, str]]:
+        return [(i, r) for i, line in enumerate(text.splitlines(), 1) for r in self.line_hits(line, markdown=markdown)]
+
+
+def _is_md(path: str) -> bool:
+    return path.lower().endswith((".md", ".markdown", ".mdx"))
+
+
+def _scan_patch(rules: PcRules, patch: str, where: str) -> list[dict]:
+    """Hits on the lines a unified diff (-U0) adds; deleted and unchanged lines never count."""
+    hits: list[dict] = []
+    path, line_no = None, 0
+    for raw in patch.splitlines():
+        if raw.startswith("+++ "):
+            tgt = raw[4:].strip()
+            path = None if tgt == "/dev/null" else (tgt[2:] if tgt.startswith("b/") else tgt)
+            continue
+        if raw.startswith("@@"):
+            m = re.search(r"\+(\d+)", raw)
+            line_no = int(m.group(1)) if m else 0
+            continue
+        if path is None or raw.startswith(("--- ", "diff ", "index ", "\\")):
+            continue
+        if raw.startswith("+"):
+            if not (Path(path).name in SKIP_NAMES or Path(path).suffix.lower() in SKIP_SUFFIXES):
+                for r in rules.line_hits(raw[1:], markdown=_is_md(path)):
+                    hits.append({"where": where, "path": path, "line": line_no, "rule": r})
+            line_no += 1
+    return hits
+
+
+def personal_scan_commits(repo: Path, commits: list[str], *, root: Optional[Path] = None) -> dict:
+    """{ok, blocking: [hit], notices: [hit], commits, error}: the added lines and the message of each commit.
+    A hit is {where (commit sha), path (or 'message'), line, rule}; matched text is never kept."""
+    rules = PcRules(root or ROOT)
+    out: dict = {"ok": True, "blocking": [], "notices": [], "commits": 0, "error": None}
+    if not rules.ok:
+        out.update(ok=False, error="personal markers unreadable (devices.json / context-remotes.json)")
+        return out
+    for sha in commits[:PC_MAX_COMMITS]:
+        msg = _decode_text(_git_out(repo, "log", "-1", "--format=%B", sha))
+        patch = _decode_text(_git_out(repo, "show", "--format=", "--no-color", "--no-ext-diff", "-U0", sha))
+        if msg is None and patch is None:
+            out.update(ok=False, error=f"commit {sha[:12]} unreadable")
+            continue
+        out["commits"] += 1
+        hits = [{"where": sha, "path": "message", "line": ln, "rule": r}
+                for ln, r in rules.scan_text(msg or "", markdown=False)]
+        hits += _scan_patch(rules, patch or "", sha)
+        for h in hits:
+            out["blocking" if h["rule"] in PC_BLOCKING else "notices"].append(h)
+    if len(commits) > PC_MAX_COMMITS:
+        out["error"] = f"only the first {PC_MAX_COMMITS} of {len(commits)} commits were scanned"
+    return out
+
+
+def personal_hit_words(h: dict) -> str:
+    where = "message" if h["path"] == "message" else f"{h['path']}:{h['line']}"
+    return f"{h['where'][:12]} {where} {h['rule']}"
+
+
+def run_personal(args: argparse.Namespace) -> int:
+    root = Path(args.root).resolve() if args.root else ROOT
+    rules = PcRules(root)
+    if not rules.ok:
+        print("personal-content: personal markers unreadable", file=sys.stderr)
+        return 2
+    if args.stdin or args.paths:
+        sources = [("<stdin>", sys.stdin.read())] if args.stdin else []
+        for t in args.paths:
+            try:
+                sources.append((t, Path(t).read_text(encoding="utf-8")))
+            except (OSError, UnicodeDecodeError):
+                print(f"{t}: unreadable", file=sys.stderr)
+                return 2
+        hits = [{"where": "-", "path": n, "line": ln, "rule": r}
+                for n, text in sources for ln, r in rules.scan_text(text, markdown=_is_md(n) or n == "<stdin>")]
+        res = {"ok": True, "commits": 0, "error": None,
+               "blocking": [h for h in hits if h["rule"] in PC_BLOCKING],
+               "notices": [h for h in hits if h["rule"] not in PC_BLOCKING]}
+    else:
+        repo = Path(args.repo or ".").resolve()
+        rng = args.range or "@{upstream}..HEAD"
+        raw = _git_out(repo, "rev-list", "--reverse", rng)
+        if raw is None:
+            print(f"personal-content: cannot read the range {rng} in {repo}", file=sys.stderr)
+            return 2
+        res = personal_scan_commits(repo, raw.decode().split(), root=root)
+    if args.json:
+        print(_dump({"schema_version": 1, "cmd": PC_CLASS, **res}), end="")
+    else:
+        for h in res["blocking"]:
+            print(f"BLOCK  {personal_hit_words(h)}")
+        for h in res["notices"]:
+            print(f"notice {personal_hit_words(h)}")
+        if res["error"]:
+            print(f"personal-content: {res['error']}", file=sys.stderr)
+        print(f"personal-content: {res['commits']} commit(s), {len(res['blocking'])} blocking, "
+              f"{len(res['notices'])} notice(s)")
+    if res["blocking"]:
+        return 1
+    return 2 if not res["ok"] else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Secret shape scan on tracked files")
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--class", dest="klass", choices=["secrets", EMP_CLASS, WS_LEAK_CLASS], default="secrets")
+    parser.add_argument("--class", dest="klass", choices=["secrets", EMP_CLASS, WS_LEAK_CLASS, PC_CLASS], default="secrets")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--report", action="store_true")
     mode.add_argument("--baseline-check", action="store_true")
@@ -874,7 +1055,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--root", default="")
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--stdin", action="store_true", help="workspace-leak: scan stdin")
-    parser.add_argument("paths", nargs="*", help="workspace-leak: files to scan (default: tracked *.neutral.md)")
+    parser.add_argument("paths", nargs="*", help="workspace-leak / personal-content: files to scan")
+    parser.add_argument("--repo", default="", help="personal-content: the employer checkout (default: here)")
+    parser.add_argument("--range", default="", help="personal-content: commits to scan (default: @{upstream}..HEAD)")
     return parser
 
 
@@ -888,8 +1071,14 @@ def main(argv: Optional[list[str]] = None, *, resolver: Any = "auto", home: Opti
         if args.report or args.baseline_check or args.write_baseline or args.staged:
             parser.error("workspace-leak takes paths, --stdin, --json and --root only")
         return run_workspace_leak(args)
+    if args.klass == PC_CLASS:
+        if args.report or args.baseline_check or args.write_baseline or args.staged:
+            parser.error("personal-content takes --repo/--range, paths, --stdin, --json and --root only")
+        return run_personal(args)
+    if args.repo or args.range:
+        parser.error("--repo and --range need --class personal-content")
     if args.paths or args.stdin:
-        parser.error("paths and --stdin need --class workspace-leak")
+        parser.error("paths and --stdin need --class workspace-leak or personal-content")
     if args.klass == EMP_CLASS:
         return run_employer(args, resolver=_resolver() if resolver == "auto" else resolver, home=home)
     if emp_only:
@@ -1198,6 +1387,51 @@ def self_test() -> int:
     rc, _ = _run_captured(["--class", WS_LEAK_CLASS, str(leak_dir / "clean.neutral.txt")], None,
                           Path(tempfile.gettempdir()))
     check("workspace-leak CLI: clean → exit 0", rc == 0, f"rc={rc}")
+
+    # personal-content (I3): synthetic tables from the identity fixtures; a real git range in a temp repo.
+    with tempfile.TemporaryDirectory() as td:
+        troot = Path(td) / "ws"
+        id_fx = TOOLS / "fixtures" / "identity"
+        for rel, src in ((DEVICES_REL, "devices.json"), (REMOTES_REL, "context-remotes.json")):
+            (troot / rel).parent.mkdir(parents=True, exist_ok=True)
+            (troot / rel).write_text((id_fx / src).read_text(encoding="utf-8"), encoding="utf-8")
+        pcr = PcRules(troot)
+        want = {1: {"pc-vault-path"}, 2: {"pc-personal-email"}, 3: {"pc-personal-repo"}, 4: {"pc-beacon"},
+                5: {"pc-vault-ref"}, 6: {"pc-session-marker"}, 7: {"pc-wikilink"}, 8: {"pc-taxonomy-term"}}
+        planted = ("See 06-context/x.md\nmail me@pat-sample.example\nhttps://github.com/pat-sample/ws/pull/1\n"
+                   "<!-- WORKSPACE-BEACON v3 -->\nvault:99-sample\nSessionID: 2026-01-01-x\n[[note]]\n"
+                   "personal-solo applies\n")
+        got: dict = {}
+        for ln, r in pcr.scan_text(planted, markdown=True):
+            got.setdefault(ln, set()).add(r)
+        check("personal-content: every planted marker is flagged", got == want, f"got {got}")
+        clean = ('[[package]]\nname = "x"\nuser@acme-mail.example\nhttps://github.com/acme-corp/w\n'
+                 "const profile = 1;\n")
+        check("personal-content: TOML, employer addresses and employer URLs pass",
+              pcr.scan_text(clean, markdown=False) == [], f"got {pcr.scan_text(clean, markdown=False)}")
+        repo = Path(td) / "emp"
+        genv = dict(os.environ, GIT_CONFIG_NOSYSTEM="1", HOME=td, GIT_AUTHOR_NAME="F", GIT_AUTHOR_EMAIL="f@x.invalid",
+                    GIT_COMMITTER_NAME="F", GIT_COMMITTER_EMAIL="f@x.invalid")
+
+        def g(*a: str) -> str:
+            return subprocess.run(["git", "-C", str(repo), *a], env=genv, capture_output=True, text=True,
+                                  check=True).stdout.strip()
+        repo.mkdir()
+        g("init", "-q")
+        (repo / "a.md").write_text("one\nSee 07-projects/x\n", encoding="utf-8")
+        g("add", "a.md")
+        g("commit", "-q", "-m", "first")
+        (repo / "a.md").write_text("one\nclean now\n", encoding="utf-8")
+        g("commit", "-q", "-am", "SessionID: 2026-01-01-x")
+        shas = g("rev-list", "--reverse", "HEAD").split()
+        res = personal_scan_commits(repo, shas, root=troot)
+        hits = sorted((h["where"] == shas[0], h["path"], h["line"], h["rule"]) for h in res["blocking"])
+        check("personal-content: added lines and messages per commit, deletions never count",
+              hits == [(False, "message", 1, "pc-session-marker"), (True, "a.md", 2, "pc-vault-path")], f"got {hits}")
+        res = personal_scan_commits(repo, shas[1:2], root=troot)
+        check("personal-content: a commit that removes the path is not blamed for it",
+              [h["rule"] for h in res["blocking"]] == ["pc-session-marker"], f"got {res['blocking']}")
+        check("personal-content: unreadable markers refuse to judge", not PcRules(Path(td) / "none").ok)
 
     # Usage: employer-only flags without the class → exit 2.
     rc, _ = _run_captured(["--report"], None, Path(tempfile.gettempdir()))
