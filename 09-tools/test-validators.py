@@ -1762,6 +1762,20 @@ class TestActionPolicy(unittest.TestCase):
         self.assertEqual(self.mod.identity_rule("codex", "cloud", dev, "personal")["identity"], "snds")
         self.assertEqual(self.mod.identity_rule("claude", "cloud", dev, "personal")["id"], "IR1")
 
+    def test_personal_device_is_personal_first(self):
+        """2026-10-26 (P41): on the Personal MBP an undeclared owner under projects_root is personal; a
+        declared employer owner is still refused (P40) and a third-party one still falls to P20."""
+        t = self.mod.load_table("action-policy")
+        base = {"walls_family": "claude", "device": "personal-mbp", "positively_personal": False,
+                "under_projects_root": True, "chain_has_agent": True, "hook_bypass": False, "has_remote": True,
+                "target_ref": "non-default"}
+        for oc, ac, want in (("unknown", "author", ("P41", "allow")), ("unknown", "edit", ("P41", "allow")),
+                             ("employer", "author", ("P40", "deny")), ("third-party", "author", ("P20", "deny"))):
+            d = self.mod.policy_decide(dict(base, owner_class=oc, action_class=ac), t)
+            self.assertEqual((d["rule_id"][:3], d["outcome"]), want, (oc, ac))
+        d = self.mod.policy_decide(dict(base, owner_class="unknown", action_class="author", device="work-mbp"), t)
+        self.assertNotEqual(d["rule_id"][:3], "P41")
+
     def test_verb_map_and_hook_bypass(self):
         tmp = self._tmp()
         root = self.mod._t7_fixture_root(tmp)

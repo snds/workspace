@@ -446,6 +446,24 @@
       "outcome": "allow"
     },
     {
+      "id": "P41-cc-personal-unknown-under-root",
+      "when": {
+        "walls_family": [
+          "claude",
+          "cursor",
+          "codex"
+        ],
+        "device": [
+          "dev-b"
+        ],
+        "owner_class": [
+          "unknown"
+        ],
+        "under_projects_root": true
+      },
+      "outcome": "allow"
+    },
+    {
       "id": "P20-claude-not-personal-under-root",
       "when": {
         "walls_family": [

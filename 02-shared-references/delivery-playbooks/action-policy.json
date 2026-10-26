@@ -454,6 +454,25 @@
       "note": "Sean 2026-10-23: cloud and remote sessions may do employer work; each repo's owner decides its rules, so an employer repo gets the Work MBP's conduct (P30-P32) and a personal repo in the same session stays personal (decision-remote-sessions-both-contexts)"
     },
     {
+      "id": "P41-cc-personal-unknown-under-root",
+      "when": {
+        "walls_family": [
+          "claude",
+          "cursor",
+          "codex"
+        ],
+        "device": [
+          "personal-mbp"
+        ],
+        "owner_class": [
+          "unknown"
+        ],
+        "under_projects_root": true
+      },
+      "outcome": "allow",
+      "note": "Sean 2026-10-25/26: on the Personal MBP all work is personal first, so an undeclared owner under projects_root (a fresh clone, a trial folder with no remote) is personal; a declared employer owner still meets P40"
+    },
+    {
       "id": "P20-claude-not-personal-under-root",
       "when": {
         "walls_family": [
