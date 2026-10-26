@@ -62,7 +62,8 @@ PINNED_PATHS = [
     # W1-6 (H20, walls F-11): the heal sources and the unattended doctor. The doctor heals the
     # Claude injectors only from these pinned copies, and SessionStart/launchd run the pinned doctor
     # (bin/ws-doctor), which executes only the pinned helpers below. installers.py is not pinned:
-    # it runs only by hand (TTY + human verdict), from the checkout it installs from.
+    # it runs only by hand (TTY + human verdict) or with the workspace app's approval (D147,
+    # approval.py), from the checkout it installs from.
     "00-bootstrap/dist/workspace-sessionstart.sh",
     "00-bootstrap/dist/workspace-reassert.sh",
     "00-bootstrap/dist/workspace-audit.sh",
@@ -137,19 +138,42 @@ def verdict_reasons(verdict, label: str) -> list:
     return []
 
 
-def check_writer(home, *, confirm_real_home=False, agent_check=None) -> list:
-    """Every reason the guard refuses a write under `home` (empty list = allowed)."""
+# D147: an approval from the workspace app stands in for the terminal, and only for the terminal.
+APP_WAIVED = frozenset({"no-tty:stdin", "no-tty:stdout"})
+APP_WAIVED_UNDETERMINED = "undetermined: the ancestry reaches launchd through no known terminal or login process"
+
+
+def app_verdict_reasons(verdict, label: str) -> list:
+    """Refusal reasons for a run approved in the workspace app: the terminal checks are waived,
+    every sign of an agent still refuses."""
+    if not isinstance(verdict, dict):
+        return [f"{label} verdict unusable"]
+    reasons = [str(r) for r in (verdict.get("reasons") or [])]
+    if verdict.get("determined") is not True:
+        return [] if reasons == [APP_WAIVED_UNDETERMINED] else [f"{label} verdict: undetermined"]
+    if verdict.get("human") is True:
+        return []
+    rest = [r for r in reasons if r not in APP_WAIVED]
+    if rest or not reasons:
+        return [f"{label} verdict: agent ({', '.join(rest) or 'agent evidence'})"]
+    return []
+
+
+def check_writer(home, *, confirm_real_home=False, agent_check=None, approved=False) -> list:
+    """Every reason the guard refuses a write under `home` (empty list = allowed). `approved`: the
+    run carries an approval from the workspace app (D147), so only the terminal checks are waived."""
     reasons = []
+    judge = app_verdict_reasons if approved else verdict_reasons
     if is_real_home(home):
         if confirm_real_home is not True:
             reasons.append("real home without confirm_real_home")
         try:
-            reasons += verdict_reasons(_PR_LOADER().agent_check(), "vault")
+            reasons += judge(_PR_LOADER().agent_check(), "vault")
         except Exception as e:  # noqa: BLE001 — ImportError or any error refuses
             reasons.append(f"profile_resolve unavailable ({type(e).__name__})")
     if agent_check is not None:
         try:
-            reasons += verdict_reasons(_call_verdict(agent_check), "injected")
+            reasons += judge(_call_verdict(agent_check), "injected")
         except Exception as e:  # noqa: BLE001
             reasons.append(f"injected verdict error ({type(e).__name__})")
     return reasons
@@ -325,8 +349,9 @@ def _vetted_lock(repo, sha: str) -> dict:
 
 # --------------------------------------------------------------------------- API
 
-def pin(sha="HEAD", *, repo, home, confirm_real_home=False, agent_check=None) -> dict:
-    reasons = check_writer(home, confirm_real_home=confirm_real_home, agent_check=agent_check)
+def pin(sha="HEAD", *, repo, home, confirm_real_home=False, agent_check=None, approved=False) -> dict:
+    reasons = check_writer(home, confirm_real_home=confirm_real_home, agent_check=agent_check,
+                           approved=approved)
     if reasons:
         raise RefusedError("; ".join(reasons))
     with armed(home) if is_real_home(home) else _null():
