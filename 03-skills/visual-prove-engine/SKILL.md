@@ -121,7 +121,19 @@ with targeted probes, not a lower floor.
 **OCR.** `ocr_text` inverts light-on-dark crops, enlarges, binarizes and pads before
 tesseract (`psm`, default 6). Raw, condensed UI text in a tight crop read as empty.
 
-**Harness runs.** The Synapse gate decides `vqa.literal-diff` and `vqa.planted-defect` through `vqa.tool.json` once Sean trusts the tool at its hash; any edit to the manifest or a script untrusts it. Capture each theme and the narrowest and widest widths with `--theme`, then `vqa evidence`. A bad cuespec, unreadable input or an engine crash exits 2 (the gate reads unknown, never fail), and a failed prove ends with one plain line naming the failing cues, which the gate shows. `--strict` also fails a `matches` whose cuespec names `uncued_residuals`: those zones were never checked, so "every region matches" doesn't hold (X1-v4, 2026-10-25). Cue the zone, or have the owner sign off its exclusion (c5). Trial: [visual-qa-trial](../../07-projects/26-synapse/visual-qa-trial.md).
+**Harness runs.** The Synapse gate decides `vqa.literal-diff` and `vqa.planted-defect` through `vqa.tool.json` once Sean trusts the tool at its hash. The hash covers every file in this folder except Markdown and caches (Synapse, 2026-10-26; before that it covered only `vqa.tool.json` and `vqa.py`, so an edit under `scripts/` kept the trust), so any edit to code here untrusts it. Capture each theme and the narrowest and widest widths with `--theme`, then `vqa evidence`. A bad cuespec, unreadable input or an engine crash exits 2 (the gate reads unknown, never fail), and a failed prove ends with one plain line naming the failing cues, which the gate shows. `--strict` also fails a `matches` whose cuespec names `uncued_residuals`: those zones were never checked, so "every region matches" doesn't hold (X1-v4, 2026-10-25). Cue the zone, or have the owner sign off its exclusion (c5). Trial: [visual-qa-trial](../../07-projects/26-synapse/visual-qa-trial.md).
+
+## Blind planted defects on real captures (`plant.py`)
+
+`vqa calibrate` proves the detectors on synthetic scenes. `plant.py` asks the same question of a real capture, with no one, the agent included, knowing what was planted until after the gate. It sits beside `vqa.py` and never decides a check on its own; it's in the engine's folder, so an edit to it untrusts the engine like any other.
+
+| Command | Who runs it | What it does |
+|---|---|---|
+| `plant.py keys` | Sean, once, at his own terminal | Makes `~/.config/snds-workspace/vqa-plant.cert.pem` (anyone may read) and `~/.config/snds-workspace/control/vqa-plant.key.pem` (agent sandboxes deny reads under `control/`) |
+| `plant.py prepare REPO OUT` | Anyone, the agent included | Resolves the surface from the repo (GitHub Pages from `origin` plus a `deploy-pages` workflow, or `--url`), captures `reference.png` from the repo's own `node_modules` Playwright, copies it to `build.png` with 2-4 defects (shift 3-4 px, colour cast, delete, soften) on UI-like regions, and seals the list to the certificate as `planted.sealed`. The seed comes from `secrets` and is never written. Output never names a defect or its count |
+| `plant.py reveal EVIDENCE --sealed F` | Sean, after the gate | Opens the seal, checks `capture.png` is the sealed build, re-runs the evidence cuespec, and scores each defect caught (a failing cue's rect overlaps it) or missed, plus false fires. Writes `planted-reveal.json` and `.md`; exit 1 on any miss or false fire |
+
+What the seal guards is the ground truth. It can't stop someone with both images from diffing them; "scout from the reference only" still carries that. A missed defect becomes a planted case in `vqa calibrate`, then a detector fix.
 
 ## Honest degradation
 
