@@ -32,10 +32,12 @@ and the overflow belongs in `memory/` or a framework._
   checkout is the source of truth** (portable, not Google Drive; see [[decision-portable-workspace-refactor]]).
 - **The three standing walls** (in force even before loading):
   1. Figma work uses **real library components**, never hand-built shapes.
-  2. Durable context / learnings / decisions go to the **workspace**, never to local agent memory
-     (see [[decision-externalize-everything-to-workspace]]).
-  3. **Employer repos never receive personal-workspace content**, and the workspace never
-     receives employer content; employer work may read the workspace. Every surface, Claude
+  2. Durable context / learnings / decisions go to the **workspace**. A memory helper (claude-mem)
+     may keep a copy on any surface if what it captures is mirrored here, marked as also stored by
+     the helper ([[decision-memory-helpers-mirrored]], [[decision-externalize-everything-to-workspace]]).
+  3. **Employer repos never receive personal-workspace content.** Employer code, files and paths
+     stay in their repo. Employer project memories and context may live in the workspace (private
+     from 2026-10-24); customer or critical data never does. Employer work may read the workspace. Every surface, Claude
      included, follows the device and the repo: Centric repos run under `centric-engineering`
      (branch → PR → human review) on the Work MBP or in a cloud session, where each repo's owner
      decides (a mixed session is allowed); credentials stay scoped per repo

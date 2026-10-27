@@ -175,7 +175,7 @@ def case_budget(c: fx.Checks, base: Path, tmp: Path, env: dict) -> None:
             "budget exhaustion gives exit 3", str(r.returncode))
     if rep:
         st = [(e["phase"], e["status"]) for e in rep["phases"]]
-        c.check(all(s == "SKIPPED" for _p, s in st) and len(st) == 7,
+        c.check(all(s == "SKIPPED" for _p, s in st) and len(st) == 8,
                 "budget exhaustion marks every remaining step SKIPPED", str(st))
         c.check(any(s["reason"] == "budget exhausted" for s in rep["skipped"]),
                 "skipped[] names the budget as the reason")

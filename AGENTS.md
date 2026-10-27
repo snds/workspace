@@ -50,14 +50,15 @@ The workspace is both a knowledge base and an execution environment.
   to that line: the project's status page with `#<item id>`, or a GitHub link with an anchor. It
   must open on Sean's Macs, the Windows PC and his iPhone, so a local path or app link never stands
   alone. Full rule: [user-preferences.md](04-preferences/user-preferences.md) (Linked references).
-- **Externalize everything; keep nothing durable in private memory.** No durable content — learnings,
-  insights, workflows, decisions, project context, assets — may live inside any single agent's
+- **Externalize everything; nothing durable lives only in private memory.** No durable content — learnings,
+  insights, workflows, decisions, project context, assets — may live only inside any single agent's
   private/internal memory (Claude Code's `.claude` memory, a Chat profile, a Design session, a
   per-tool store). Route every durable thing to the workspace at its correct layer per the
   [routing map](02-shared-references/workspace-ontology.md). **Actual repos, codebases, and non-Figma
   working files/assets** go to the platform-relative `Projects` directory (resolve to the local
-  checkout per device; never hardcode a path, never store them inside this portable workspace). The
-  only thing an agent keeps internally is a *pointer* back here. Vendor Canvas/Artifact/HTML
+  checkout per device; never hardcode a path, never store them inside this portable workspace). A
+  memory helper may keep a copy if it is mirrored here; employer memories may too, never customer data
+  ([decision-memory-helpers-mirrored](06-context/memory/decision-memory-helpers-mirrored.md)). Vendor Canvas/Artifact/HTML
   panels are not durable — write the vault file, or on web emit a copy-ready path
   ([decision-vendor-surface-artifacts](06-context/memory/decision-vendor-surface-artifacts.md)).
   Rationale + full routing:

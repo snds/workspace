@@ -2811,7 +2811,8 @@ class TestNightly(unittest.TestCase):
         tools = [s["tool"] for s in self.n.PHASES if s["phase"] == "rebuild"]
         self.assertEqual(tools, ["build-registry.py", "build-related.py", "build-registry.py",
                                  "build-trigger-routes.py", "build-area-index.py", "build-history-index.py"])
-        self.assertTrue(self.n.PHASES[3]["fixpoint"])
+        rebuild = [s for s in self.n.PHASES if s["phase"] == "rebuild"]
+        self.assertTrue(rebuild[2]["fixpoint"])
 
     def test_lane_matches_only_skill_sources(self):
         m = self.n._lane_matches

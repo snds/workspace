@@ -52,7 +52,9 @@ So the rule blocked real work in the tool the employer now provides.
      from committing in employer repos at all.
 4. **The walls that stay:**
    - **Personal content never lands in an employer repo, and employer content never lands in a
-     personal surface.** This covers personal claude.ai memory, Projects, artifacts and this
+     personal surface.** _(2026-10-24: amended by [[decision-memory-helpers-mirrored]]. Employer
+     project memories and context may live in the private workspace; employer code, files and paths
+     still stay in their repo; customer or critical data never enter the workspace.)_ This covers personal claude.ai memory, Projects, artifacts and this
      public vault. I1 still blocks a personal identity on any employer commit or push. The overlay
      still withholds the `snds` identity from any repo with an employer remote, and the
      employer-substance check (H25) still guards this vault.
