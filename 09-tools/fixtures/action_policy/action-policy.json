@@ -179,7 +179,8 @@
           "claude"
         ],
         "device": [
-          "dev-a"
+          "dev-a",
+          "dev-b"
         ],
         "owner_class": [
           "employer"
@@ -196,33 +197,14 @@
       "receipt": true
     },
     {
-      "id": "P40-agent-personal-mbp-employer",
-      "when": {
-        "chain_has_agent": true,
-        "device": [
-          "dev-b"
-        ],
-        "owner_class": [
-          "employer"
-        ],
-        "action_class": [
-          "edit",
-          "author",
-          "publish",
-          "merge"
-        ]
-      },
-      "outcome": "deny",
-      "reason": "employer work stays on the Work MBP"
-    },
-    {
       "id": "P29-claude-employer-vetted-merge",
       "when": {
         "walls_family": [
           "claude"
         ],
         "device": [
-          "dev-a"
+          "dev-a",
+          "dev-b"
         ],
         "owner_class": [
           "employer"
@@ -246,7 +228,8 @@
           "codex"
         ],
         "device": [
-          "dev-a"
+          "dev-a",
+          "dev-b"
         ],
         "owner_class": [
           "employer"
@@ -267,7 +250,8 @@
           "codex"
         ],
         "device": [
-          "dev-a"
+          "dev-a",
+          "dev-b"
         ],
         "owner_class": [
           "employer"
@@ -293,13 +277,15 @@
           "codex"
         ],
         "device": [
-          "dev-a"
+          "dev-a",
+          "dev-b"
         ],
         "owner_class": [
           "employer"
         ]
       },
-      "outcome": "allow"
+      "outcome": "allow",
+      "note": " 2026-10-24 (decision-employer-work-any-device): every declared device, not only the Work MBP; P40 retired."
     },
     {
       "id": "P33-cc-no-remote-outside-root",

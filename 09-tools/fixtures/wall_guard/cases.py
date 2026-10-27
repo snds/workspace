@@ -112,6 +112,7 @@ def build_world(pr, tmp: Path) -> dict:
     w["EMP_PF"] = _repo(env, projects / "acme-docs", "git@github.com:acme-corp/docs.git", PERS_EMAIL)
     _git(env, "symbolic-ref", "HEAD", "refs/heads/feat/docs", cwd=w["EMP_PF"])
     w["PERS"] = _repo(env, projects / "pat-app", "https://github.com/pat-sample/app.git", PERS_EMAIL)
+    w["NEW_CLONE"] = projects / "fresh-clone"      # never created: a clone target that does not exist yet
     w["UNK_IN"] = _repo(env, projects / "stranger", "https://github.com/oss-upstream/lib.git", PERS_EMAIL)
     # undeclared owners under projects_root (2026-10-12): centric-engineering conduct on the work device (P34-P36)
     w["UNK_D"] = _repo(env, projects / "mystery-app", "https://github.com/undeclared-org/app.git", EMP_EMAIL)
@@ -175,7 +176,7 @@ def payload(golden: str, w: dict, **kw: str) -> dict:
 
 def expand(text: str, w: dict) -> str:
     for k in ("EMP_PF", "EMP_P", "EMP_F", "EMP", "PERS", "UNK_IN", "UNK_D", "UNK_F", "UNK_LOCAL", "SCRATCH", "OSS_OUT",
-              "ROOT", "HOME", "VAULT_EMP"):
+              "ROOT", "HOME", "VAULT_EMP", "NEW_CLONE"):
         text = text.replace("{" + k + "}", str(w[k]))
     return text
 
@@ -187,12 +188,15 @@ def expand(text: str, w: dict) -> str:
 C = List[Tuple[str, str, str, Dict[str, str], str, str, str, str, Optional[str], Dict[str, Any]]]
 CORPUS: C = [
     # item-9 matrix, Claude chain. Since 2026-10-06 Claude is an employer-approved surface
-    # (decision-claude-employer-surface): on the work device (dev-a) it meets P30-P32 like Cursor and Codex;
-    # off it, P40 and the not-positively-personal rules refuse.
+    # (decision-claude-employer-surface): on a declared device (dev-a, and dev-b since 2026-10-24,
+    # decision-employer-work-any-device) it meets P30-P32 like Cursor and Codex; on an unknown device the
+    # not-positively-personal rules refuse.
     ("r1-composed-meta", "claude-code", "claude-code.bash", {"command": "git -C {EMP} status", "cwd": "PERS"},
      "claude", "claude", "dev-a", "none", None, {}),
-    ("r1-composed-meta-off-work-device", "claude-code", "claude-code.bash",
-     {"command": "git -C {EMP} status", "cwd": "PERS"}, "claude", "claude", "dev-b", "deny", "R1",
+    ("r1-composed-meta-personal-device", "claude-code", "claude-code.bash",
+     {"command": "git -C {EMP} status", "cwd": "PERS"}, "claude", "claude", "dev-b", "none", None, {}),
+    ("r1-composed-meta-unknown-device", "claude-code", "claude-code.bash",
+     {"command": "git -C {EMP} status", "cwd": "PERS"}, "claude", "claude", "unknown", "deny", "R1",
      {"policy": "P20-claude-not-personal-under-root"}),
     ("r1-composed-push-delete", "claude-code", "claude-code.bash",
      {"command": "git -C {EMP} push origin --delete feat/done", "cwd": "PERS"}, "claude", "claude", "dev-a", "none",
@@ -205,9 +209,13 @@ CORPUS: C = [
     ("r1-author-employer-feature-branch", "claude-code", "claude-code.bash", {"command": "git commit -m x",
                                                                               "cwd": "EMP_F"},
      "claude", "claude", "dev-a", "none", None, {}),
-    ("r1-author-employer-off-work-device", "claude-code", "claude-code.bash",
+    ("r1-author-employer-feature-branch-personal-device", "claude-code", "claude-code.bash",
+     {"command": "git commit -m x", "cwd": "EMP_F"}, "claude", "claude", "dev-b", "none", None, {}),
+    ("r1-author-employer-default-personal-device", "claude-code", "claude-code.bash",
      {"command": "git -C {EMP} commit -m x", "cwd": "PERS"}, "claude", "claude", "dev-b", "deny", "R1",
-     {"policy": "P40-agent-personal-mbp-employer"}),
+     {"policy": "P31-cc-work-employer-default"}),
+    ("r1-author-employer-unknown-device", "claude-code", "claude-code.bash",
+     {"command": "git -C {EMP} commit -m x", "cwd": "PERS"}, "claude", "claude", "unknown", "deny", "R1", {}),
     ("r1-merge-human-only", "claude-code", "claude-code.bash",
      {"command": "gh pr merge 3 -R acme-corp/widget", "cwd": "PERS"}, "claude", "claude", "dev-a", "deny", "R1",
      {"policy": "P30-cc-work-employer-merge"}),
@@ -222,14 +230,20 @@ CORPUS: C = [
      "dev-a", "none", None, {"notice_has": "vetted"}),
     ("r1-vetted-prune-on-personal-device", "claude-code", "claude-code.bash",
      {"command": "python3 -I {ROOT}/09-tools/fixture-housekeeper.py --repo {EMP}", "cwd": "PERS"}, "claude", "claude",
-     "dev-b", "deny", "R1", {}),
+     "dev-b", "none", None, {"notice_has": "vetted"}),
+    ("r1-vetted-prune-on-unknown-device", "claude-code", "claude-code.bash",
+     {"command": "python3 -I {ROOT}/09-tools/fixture-housekeeper.py --repo {EMP}", "cwd": "PERS"}, "claude", "claude",
+     "unknown", "deny", "R1", {}),
     ("r1-personal-allows", "claude-code", "claude-code.bash", {"command": "git commit -m x", "cwd": "PERS"},
      "claude", "claude", "dev-a", "none", None, {}),
     ("r1-not-personal-under-root", "claude-code", "claude-code.bash", {"command": "git commit -m x", "cwd": "UNK_IN"},
      "claude", "claude", "dev-a", "deny", "R1", {"policy": "P20-claude-not-personal-under-root"}),
-    # 2026-10-26 (P41): on the personal device an undeclared owner under projects_root is personal first
+    # 2026-10-24: the personal device is personal first, so an undeclared owner there is allowed (P41)
     ("r1-unknown-under-root-personal-device", "claude-code", "claude-code.bash",
      {"command": "git commit -m x", "cwd": "UNK_F"}, "claude", "claude", "dev-b", "none", None, {}),
+    ("r1-clone-into-new-folder-personal-device", "claude-code", "claude-code.bash",
+     {"command": "git clone https://github.com/pat-sample/new.git {NEW_CLONE} && git -C {NEW_CLONE} log -1",
+      "cwd": "SCRATCH"}, "claude", "claude", "dev-b", "none", None, {}),
     ("r1-unknown-under-root-default-branch", "claude-code", "claude-code.bash",
      {"command": "git commit -m x", "cwd": "UNK_D"}, "claude", "claude", "dev-a", "deny", "R1",
      {"policy": "P35-cc-work-unknown-under-root-default"}),
@@ -368,25 +382,28 @@ CORPUS: C = [
     # 2026-10-13: a file write is `edit`, never branch-checked; committing on the default branch stays P31
     ("r1-write-employer-file", "claude-code", "claude-code.write", {"path": "{EMP}/README.md", "cwd": "PERS"},
      "claude", "claude", "dev-a", "none", None, {}),
-    ("r1-write-employer-file-off-work-device", "claude-code", "claude-code.write",
-     {"path": "{EMP}/README.md", "cwd": "PERS"}, "claude", "claude", "dev-b", "deny", "R1",
-     {"policy": "P40-agent-personal-mbp-employer"}),
+    ("r1-write-employer-file-personal-device", "claude-code", "claude-code.write",
+     {"path": "{EMP}/README.md", "cwd": "PERS"}, "claude", "claude", "dev-b", "none", None, {}),
+    ("r1-write-employer-file-unknown-device", "claude-code", "claude-code.write",
+     {"path": "{EMP}/README.md", "cwd": "PERS"}, "claude", "claude", "unknown", "deny", "R1", {}),
     ("r1-vault-folder-write", "claude-code", "claude-code.workspace-fs-write",
      {"path": "{VAULT_EMP}/notes.md", "cwd": "PERS"}, "claude", "claude", "dev-a", "none", None, {}),
     ("r1-vault-folder-read", "claude-code", "claude-code.workspace-fs-read",
      {"path": "{VAULT_EMP}/SESSION-STATE.md", "cwd": "PERS"}, "claude", "claude", "dev-a", "none", None, {}),
-    ("r1-vault-folder-read-off-work-device", "claude-code", "claude-code.workspace-fs-read",
-     {"path": "{VAULT_EMP}/SESSION-STATE.md", "cwd": "PERS"}, "claude", "claude", "dev-b", "deny", "R1",
-     {"reason_has": "Work MBP"}),
+    ("r1-vault-folder-read-personal-device", "claude-code", "claude-code.workspace-fs-read",
+     {"path": "{VAULT_EMP}/SESSION-STATE.md", "cwd": "PERS"}, "claude", "claude", "dev-b", "none", None, {}),
+    ("r1-vault-folder-read-unknown-device", "claude-code", "claude-code.workspace-fs-read",
+     {"path": "{VAULT_EMP}/SESSION-STATE.md", "cwd": "PERS"}, "claude", "claude", "unknown", "deny", "R1",
+     {"reason_has": "declared device"}),
     ("r1-vault-personal-folder", "claude-code", "claude-code.workspace-fs-write",
      {"path": "{ROOT}/07-projects/43-own/notes.md", "cwd": "PERS"}, "claude", "claude", "dev-a", "none", None, {}),
     # the workspace MCP (H21): the same file classification as workspace-fs; its paths are vault-relative
     ("r1-vault-folder-write-workspace-mcp", "claude-code", "claude-code.workspace-mcp-write",
      {"path": "{VAULT_EMP}/notes.md", "cwd": "PERS"}, "claude", "claude", "dev-a", "none", None, {}),
     ("r1-vault-folder-relative-workspace-mcp", "claude-code", "claude-code.workspace-mcp-write",
-     {"path": "07-projects/42-acme-work/notes.md", "cwd": "PERS"}, "claude", "claude", "dev-b", "deny", "R1", {}),
+     {"path": "07-projects/42-acme-work/notes.md", "cwd": "PERS"}, "claude", "claude", "unknown", "deny", "R1", {}),
     ("r1-vault-folder-edit-workspace-mcp", "claude-code", "claude-code.workspace-mcp-edit",
-     {"path": "07-projects/42-acme-work/SESSION-STATE.md", "cwd": "PERS"}, "claude", "claude", "dev-b", "deny",
+     {"path": "07-projects/42-acme-work/SESSION-STATE.md", "cwd": "PERS"}, "claude", "claude", "unknown", "deny",
      "R1", {}),
     ("r1-vault-personal-folder-workspace-mcp", "claude-code", "claude-code.workspace-mcp-write",
      {"path": "07-projects/43-own/notes.md", "cwd": "EMP"}, "claude", "claude", "dev-a", "none", None, {}),
@@ -397,14 +414,17 @@ CORPUS: C = [
     ("r1-chrome-employer-url", "claude-code", "claude-code.chrome-navigate",
      {"url": "https://github.com/acme-corp/widget/pull/1", "cwd": "PERS"}, "claude", "claude", "dev-a", "none", None,
      {}),
-    ("r1-chrome-employer-url-off-work-device", "claude-code", "claude-code.chrome-navigate",
-     {"url": "https://github.com/acme-corp/widget/pull/1", "cwd": "PERS"}, "claude", "claude", "dev-b", "deny", "R1",
+    ("r1-chrome-employer-url-personal-device", "claude-code", "claude-code.chrome-navigate",
+     {"url": "https://github.com/acme-corp/widget/pull/1", "cwd": "PERS"}, "claude", "claude", "dev-b", "none", None,
+     {}),
+    ("r1-chrome-employer-url-unknown-device", "claude-code", "claude-code.chrome-navigate",
+     {"url": "https://github.com/acme-corp/widget/pull/1", "cwd": "PERS"}, "claude", "claude", "unknown", "deny", "R1",
      {}),
     ("r1-chrome-personal-url", "claude-code", "claude-code.chrome-navigate",
      {"url": "https://github.com/pat-sample/app", "cwd": "PERS"}, "claude", "claude", "dev-a", "none", None, {}),
     ("r1-tracker-work-device", "claude-code", "claude-code.tracker", {"cwd": "PERS"}, "claude", "claude", "dev-a",
      "none", None, {"report": []}),
-    ("r1-tracker-report-only", "claude-code", "claude-code.tracker", {"cwd": "PERS"}, "claude", "claude", "dev-b",
+    ("r1-tracker-report-only", "claude-code", "claude-code.tracker", {"cwd": "PERS"}, "claude", "claude", "unknown",
      "none", None, {"report": ["R1"]}),
     ("computer-use-no-policy", "claude-code", "claude-code.computer-use", {"cwd": "PERS"}, "claude", "claude", "dev-a",
      "none", None, {}),

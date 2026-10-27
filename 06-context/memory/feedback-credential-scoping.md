@@ -21,7 +21,8 @@ History below.
 - **Personal MBP** (`Voyager-2.local`): personal (`snds`) (IR3).
 - **Conduct follows the repo remote.** `snds/*` → `personal-solo`. Centric owners and undeclared
   owners → `centric-engineering`: feature branch → PR → human review, no self-merge, no push to the
-  default branch. Employer authoring happens on the Work MBP only (P40).
+  default branch. Employer authoring may happen on any declared device since 2026-10-24 (P40 retired;
+  [[decision-employer-work-any-device]]); an employer repo commits as Centric on every device (IR2, IR6-IR8).
 
 **Absolute on every device, for every surface:** personal identity never appears on an employer-repo
 commit (I1). Credentials stay scoped per repo: the personal key and account for `snds/*`, the

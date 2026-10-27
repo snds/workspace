@@ -53,7 +53,7 @@
     ]
   },
   "family_rules": {
-    "claude": "- Claude: employer work on the Work MBP or in the cloud, via a feature branch + PR for human review; merge only on Sean's OK; never push the default branch.",
+    "claude": "- Claude: employer work on any declared device or in the cloud, via a feature branch + PR for human review; merge only on Sean's OK; never push the default branch.",
     "codex": "- Codex: employer work only via a feature branch + PR for human review; never merge or push to the default branch.",
     "cursor": "- Cursor: employer work only via a feature branch + PR for human review; never merge or push to the default branch."
   },
