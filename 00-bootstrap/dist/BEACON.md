@@ -15,5 +15,5 @@ STANDING RULES (in force even before loading):
 - Plain language on every reply, in every project and folder: answer first, one idea per sentence, ordinary words, expand jargon on first use. Keep the depth. Full text: 04-preferences/user-preferences.md (Response Style).
 - Commands for Sean: run each one yourself first and fix what stops it; one block each, starting `cd <absolute project folder> &&`, absolute paths, never `~/`; only when needed now. Full text: 04-preferences/user-preferences.md (Actions for me).
 - Link every tracked item you mention to its line (status page `#id` or a GitHub anchor), openable on Mac, Windows and iPhone. Full text: 04-preferences/user-preferences.md (Linked references).
-- Claude: employer work on the Work MBP or in the cloud, via a feature branch + PR for human review; merge only on Sean's OK; never push the default branch.
+- Claude: employer work on any declared device or in the cloud, via a feature branch + PR for human review; merge only on Sean's OK; never push the default branch.
 <!-- /WORKSPACE-BEACON -->

@@ -4200,7 +4200,7 @@ def floor_decide(event: str, hook_args: list, stdin_lines: list, *, env: Optiona
     names that remote. An unreadable range or tag allows with a notice, as for I1.
     Not positively personal under projects_root blocks; a linked worktree is classified by its own
     top and by its main checkout (under projects_root when either is). An infrastructure error
-    allows, with a notice (fail-open); for employer remotes the policy rules (P30-P32, P40) and the
+    allows, with a notice (fail-open); for employer remotes the policy rules (P30-P32) and the
     server's branch protection are the other barriers.
     """
     try:
@@ -4656,7 +4656,7 @@ def _fixture_root(tmp: Path) -> Path:
 
 AP_FIXTURES = TOOLS / "fixtures" / "action_policy"
 CLAUDE_ANC = [{"comm": "claude"}]
-_ORACLE_ORDER = ("P00", "P05", "P10", "P40", "P29", "P30", "P31", "P32", "P33", "P34", "P35", "P36", "P37", "P38", "P39",
+_ORACLE_ORDER = ("P00", "P05", "P10", "P29", "P30", "P31", "P32", "P33", "P34", "P35", "P36", "P37", "P38", "P39",
                  "P41", "P20", "P19", "P21",
                  "P22", "P50")
 
@@ -4675,7 +4675,8 @@ def _t7_fixture_root(tmp: Path) -> Path:
 
 def _oracle(f: dict) -> str:
     """Item 9 written out independently of the table (dev-a = work, dev-b = personal). Claude joined
-    Cursor and Codex as an employer-approved surface on 2026-10-06 (decision-claude-employer-surface)."""
+    Cursor and Codex as an employer-approved surface on 2026-10-06 (decision-claude-employer-surface).
+    Since 2026-10-24 employer work runs on every declared device (decision-employer-work-any-device)."""
     fam, dev, oc, ac = f["walls_family"], f["device"], f["owner_class"], f["action_class"]
     agent = f["chain_has_agent"]
     approved = ("claude", "cursor", "codex")
@@ -4683,16 +4684,16 @@ def _oracle(f: dict) -> str:
         return "allow"
     if f["hook_bypass"]:
         return "deny"
-    if fam == "claude" and oc == "employer" and dev == "dev-a" and ac in ("meta", "housekeeping") \
+    declared = dev in ("dev-a", "dev-b")
+    if fam == "claude" and oc == "employer" and declared and ac in ("meta", "housekeeping") \
             and f["via"] == "vetted":
         return "allow"  # P10: vetted housekeeping keeps its receipt
-    if dev == "dev-b" and oc == "employer" and ac in ("edit", "author", "publish", "merge"):
-        return "deny"
-    if fam == "claude" and dev == "dev-a" and oc == "employer" and ac == "merge" and f["via"] == "vetted":
+    if fam == "claude" and declared and oc == "employer" and ac == "merge" and f["via"] == "vetted":
         return "allow"  # P29 (Sean 2026-10-12): merge after his review, only through the vetted pr-desk script
     # P30-P32 for employer owners; P34-P36 (Sean 2026-10-12) give an undeclared owner under projects_root
     # the same centric-engineering conduct on the work device
-    if fam in approved and dev == "dev-a" and (oc == "employer" or (oc == "unknown" and f["under_projects_root"])):
+    if fam in approved and ((declared and oc == "employer")
+                            or (dev == "dev-a" and oc == "unknown" and f["under_projects_root"])):
         if ac == "merge":
             return "deny"
         if ac in ("author", "publish") and f["target_ref"] in ("default", "unknown"):
@@ -4709,6 +4710,8 @@ def _oracle(f: dict) -> str:
         return "allow"  # P41 (Sean 2026-10-26): personal first on the personal device
     if fam in approved and not f["under_projects_root"] and not f["has_remote"]:
         return "allow"  # P33 (Sean 2026-09-24): local scratch dirs, as P19 is for Claude
+    if fam in approved and dev == "dev-b" and oc == "unknown" and f["under_projects_root"]:
+        return "allow"  # P41 (Sean 2026-10-24): the personal device is personal first
     if fam == "claude":
         if not f["positively_personal"] and f["under_projects_root"]:
             return "deny"
@@ -4942,8 +4945,15 @@ def _t7_self_test(tmp: Path, ok: Callable[[Any, str], None]) -> None:
             mism.append((f, got, want))
     ok(not mism, f"matrix ({len(rows)} cases) matches the item-9 oracle; first mismatch: {mism[:1]}")
     d = policy_decide({"walls_family": "codex", "acting_family": "codex", "device": "dev-b", "owner_class": "employer",
-                       "action_class": "author", "chain_has_agent": True, "hook_bypass": False}, table)
-    ok(d["rule_id"] == "P40-agent-personal-mbp-employer" and d["outcome"] == "deny", "P40 row denies on dev-b")
+                       "action_class": "author", "target_ref": "non-default", "chain_has_agent": True,
+                       "hook_bypass": False}, table)
+    ok(d["rule_id"] == "P32-cc-work-employer" and d["outcome"] == "allow",
+       "employer authoring on a feature branch is allowed on dev-b too (2026-10-24, P40 retired)")
+    d = policy_decide({"walls_family": "codex", "acting_family": "codex", "device": "dev-b", "owner_class": "employer",
+                       "action_class": "author", "target_ref": "default", "chain_has_agent": True,
+                       "hook_bypass": False}, table)
+    ok(d["rule_id"] == "P31-cc-work-employer-default" and d["outcome"] == "deny",
+       "dev-b keeps the centric-engineering conduct: no commit on the employer default branch (P31)")
     d = policy_decide({"walls_family": "claude", "device": "dev-a", "owner_class": "unknown", "action_class": "meta",
                        "positively_personal": False, "under_projects_root": False, "has_remote": False,
                        "chain_has_agent": True, "hook_bypass": False}, table)
@@ -4972,7 +4982,7 @@ def _t7_self_test(tmp: Path, ok: Callable[[Any, str], None]) -> None:
               "via": "composed", "chain_has_agent": True, "hook_bypass": False}, "allow"),
             ({"walls_family": "claude", "device": "personal-mbp", "owner_class": "employer", "action_class": "meta",
               "via": "vetted", "positively_personal": False, "under_projects_root": True,
-              "chain_has_agent": True, "hook_bypass": False}, "deny"),
+              "chain_has_agent": True, "hook_bypass": False}, "allow"),
             ({"walls_family": "claude", "device": "work-mbp", "owner_class": "employer", "action_class": "author",
               "via": "composed", "target_ref": "non-default", "chain_has_agent": True, "hook_bypass": False}, "allow"),
             ({"walls_family": "claude", "device": "work-mbp", "owner_class": "employer", "action_class": "publish",
@@ -4980,13 +4990,18 @@ def _t7_self_test(tmp: Path, ok: Callable[[Any, str], None]) -> None:
             ({"walls_family": "claude", "device": "work-mbp", "owner_class": "employer", "action_class": "merge",
               "chain_has_agent": True, "hook_bypass": False}, "deny"),
             ({"walls_family": "claude", "device": "personal-mbp", "owner_class": "employer", "action_class": "author",
+              "target_ref": "non-default", "chain_has_agent": True, "hook_bypass": False}, "allow"),
+            ({"walls_family": "claude", "device": "personal-mbp", "owner_class": "employer", "action_class": "author",
+              "target_ref": "default", "chain_has_agent": True, "hook_bypass": False}, "deny"),
+            ({"walls_family": "claude", "device": "unknown", "owner_class": "employer", "action_class": "author",
+              "positively_personal": False, "under_projects_root": True, "target_ref": "non-default",
               "chain_has_agent": True, "hook_bypass": False}, "deny"),
             ({"walls_family": "cursor", "device": "work-mbp", "owner_class": "employer", "action_class": "merge",
               "chain_has_agent": True, "hook_bypass": False}, "deny"),
             ({"walls_family": "cursor", "device": "work-mbp", "owner_class": "employer", "action_class": "publish",
               "target_ref": "non-default", "chain_has_agent": True, "hook_bypass": False}, "allow"),
             ({"walls_family": "codex", "device": "personal-mbp", "owner_class": "employer", "action_class": "author",
-              "chain_has_agent": True, "hook_bypass": False}, "deny"),
+              "target_ref": "default", "chain_has_agent": True, "hook_bypass": False}, "deny"),
             ({"walls_family": "human", "chain_has_agent": False, "owner_class": "employer"}, "allow"),
             ({"walls_family": "cursor", "chain_has_agent": True, "hook_bypass": True, "owner_class": "personal"}, "deny"),
         ]
@@ -5079,15 +5094,15 @@ def _t7_self_test(tmp: Path, ok: Callable[[Any, str], None]) -> None:
     r = pol(claude, command="git push origin --delete feat/done")
     ok(r["outcome"] == "allow" and r["rule_id"] == "P32-cc-work-employer" and not r["receipt"],
        f"composed feature-branch delete under a Claude chain on the work device is allowed (P32): {r['rule_id']}")
-    r = pol(claude, command="git push origin --delete feat/done", device="dev-b")
-    ok(r["outcome"] == "deny", f"the same delete off the work device is denied: {r['rule_id']}")
+    r = pol(claude, command="git push origin --delete feat/done", device="unknown")
+    ok(r["outcome"] == "deny", f"the same delete on an unknown device is denied: {r['rule_id']}")
     r = pol(detect_surface(env={"WS_VETTED": "1", "WS_WALL_OK": "1"}, ancestry=CLAUDE_ANC, isatty=HUMAN_TTY, root=root),
             command="WS_VETTED=1 WS_WALL_OK=1 git push origin --delete feat/done")
     ok(r["facts"]["via"] == "composed" and not r["receipt"], "hand-set WS_VETTED / WS_WALL_OK stays composed")
     r = pol(claude, command="git push origin --delete feat/done", via="vetted")
     ok(r["outcome"] == "allow" and r["rule_id"] == "P10-claude-employer-vetted" and r["receipt"], "vetted what-if: P10")
-    r = pol(claude, command="git push origin --delete feat/done", via="vetted", device="dev-b")
-    ok(r["outcome"] == "deny", "vetted housekeeping is work-device only")
+    r = pol(claude, command="git push origin --delete feat/done", via="vetted", device="unknown")
+    ok(r["outcome"] == "deny", "vetted housekeeping needs a declared device")
     hof = ws_paths(home=home)["telemetry"] / "handoffs.jsonl"
     ws_paths(home=home)["telemetry"].mkdir(parents=True, exist_ok=True)
     r = pol(claude, command="git commit -m x")
@@ -5194,9 +5209,10 @@ def _t7_self_test(tmp: Path, ok: Callable[[Any, str], None]) -> None:
     still = _g(genv, "--git-dir", str(bare), "show-ref", "--verify", "--quiet", "refs/heads/feat/done").returncode == 0
     ok(comp.returncode != 0 and still, "the transport block makes a composed employer push --delete fail")
     printed: List[str] = []
-    # Off the work device (dev-b) a composed employer delete is denied, so a hash mismatch, which runs as
-    # composed, cannot borrow the vetted allowance. On dev-a composed is allowed since 2026-10-06 (P32).
-    with vetted_context("fixture-housekeeper", str(emp), script, home=home, root=root, detection=claude, device="dev-b",
+    # On an unknown device a composed employer delete is denied, so a hash mismatch, which runs as
+    # composed, cannot borrow the vetted allowance. On a declared device composed is allowed (P32;
+    # every declared device since 2026-10-24).
+    with vetted_context("fixture-housekeeper", str(emp), script, home=home, root=root, detection=claude, device="unknown",
                         env=base_env, out=printed.append) as ctx:
         denied = ctx.run(["git", "push", "origin", "--delete", "feat/done"], action="remote-branch-delete",
                          refs=["refs/heads/feat/done"])
@@ -5281,7 +5297,7 @@ def _t7_self_test(tmp: Path, ok: Callable[[Any, str], None]) -> None:
     ok(vetted_status("fixture-housekeeper", home=home, root=root)["status"] == "vetted",
        "removing the vault row without a pin advance keeps the pinned registration")
     _write(root / TABLE_PATHS["vetted-scripts"], (AP_FIXTURES / "vetted-scripts.json").read_text(encoding="utf-8"))
-    with vetted_context("fixture-housekeeper", str(emp), script, home=home, root=root, detection=claude, device="dev-b",
+    with vetted_context("fixture-housekeeper", str(emp), script, home=home, root=root, detection=claude, device="unknown",
                         env=base_env, out=None, assume_unpinned=True) as ctx:
         r = ctx.run(["git", "fetch", "origin"], action="fetch")
     ok(r.returncode == 126 and ctx.status["status"] == "unpinned", "the vault-module fallback is always unpinned")
