@@ -16,6 +16,7 @@ Subcommands:
   geometry        — geometric consistency across >=2 pinned views
   judge           — cross-model VLM Spirit/Intent protocol (never Literal)
   score           — append a prove result to an improvement-loop ledger
+  review-captures — visual-qa.review's c7: every listed capture present and verified, intermediates caught part-way
   planted         — the harness's c4: defects planted in copies of this run's reference, caught?
   calibrate       — self-test: planted defects + clean fixtures, FP/FN report
 
@@ -33,7 +34,7 @@ from pathlib import Path
 SKILL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SKILL_DIR))
 
-from scripts import _core, calibrate, capture, compare, evidence, geometry, interact, judge, mesh, motion, perceive, plant, prove, trajectory  # noqa: E402
+from scripts import _core, calibrate, capture, compare, evidence, geometry, interact, judge, mesh, motion, perceive, plant, prove, review_captures, trajectory  # noqa: E402
 
 
 def _print(payload: dict) -> None:
@@ -235,10 +236,25 @@ def cmd_planted(args) -> int:
         # A reference with too few UI-like regions, or unreadable input: unknown, never a pass
         print(f"vqa planted: can't decide — {exc}", file=sys.stderr)
         return 2
-    _print(report)
+    if args.json:
+        _print(report)
     for line in plant.gate_lines(report):
         print(line, file=sys.stderr)
     return 0 if report["verdict"] == "caught-all" else 1
+
+
+def cmd_review_captures(args) -> int:
+    try:
+        report = review_captures.check(args.states)
+    except ValueError as exc:
+        print(f"vqa review-captures: can't decide — {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        _print(report)
+    print(f"vqa review-captures: {report['verdict']}, {report['checked']} capture(s) checked", file=sys.stderr)
+    for line in report["problems"][:3]:
+        print(line, file=sys.stderr)
+    return 0 if report["verdict"] == "pass" else 1
 
 
 def cmd_calibrate(args) -> int:
@@ -355,6 +371,12 @@ def main(argv=None) -> int:
     p.add_argument("cuespec")
     p.add_argument("--rounds", type=int, default=3, help="fresh copies, each with 2-4 defects (default 3)")
     p.add_argument("--seed", type=int, help="replay one draw (tests only; a gate draws fresh)")
+    # A gate keeps the output's last lines, so the plain lines come last and the JSON only on request
+    p.add_argument("--json", action="store_true", help="also print the full report as JSON")
+
+    p = sub.add_parser("review-captures", help="c7: a review's captures present, verified, intermediates part-way")
+    p.add_argument("states", help="the review's states.json; captures resolve beside it")
+    p.add_argument("--json", action="store_true", help="also print the full report as JSON")
 
     p = sub.add_parser("calibrate", help="self-test with planted defects")
     p.add_argument("--output", help="keep fixtures + report here (default: temp dir)")
@@ -376,6 +398,7 @@ def main(argv=None) -> int:
         "judge": cmd_judge,
         "score": cmd_score,
         "planted": cmd_planted,
+        "review-captures": cmd_review_captures,
         "calibrate": cmd_calibrate,
     }
     try:

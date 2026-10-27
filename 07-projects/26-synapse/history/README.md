@@ -2,8 +2,9 @@
 
 _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once it passed 12 KB. Generated; don't edit by hand. Newest month first._
 
-## [2026-10](2026-10.md) — 70 entries
+## [2026-10](2026-10.md) — 71 entries
 
+- 2026-10-27 — Visual QA round 2 reviewed; four detector fixes
 - 2026-10-27 — c4 on each run's own reference; the last detector bugs
 - 2026-10-26 — Context-bound visual review (D148), P41 and the I3 scan
 - 2026-10-26 — Settings: Personas & access and Workspace setup (D146, D147 proposed)

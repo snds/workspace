@@ -24,7 +24,7 @@ The harness is `visual-qa.literal`. It has six criteria. Two of them, c2 and c4,
 ## 2. Setup, once
 
 1. **Get the tools.** Run `cd ~/Projects/synapse && git pull && cargo build -p sy`, then `cd ~/Projects/workspace && git pull`. You need the vault from 2026-10-23 or later, which has `vqa evidence` and `--theme`.
-2. **Check the engine.** Run `python3 ~/Projects/workspace/03-skills/visual-prove-engine/vqa.py doctor`. Captures need Playwright. OCR cues need tesseract (`brew install tesseract && pip3 install pytesseract`); without it they skip, and the timestamp's text goes back to you. Then run `vqa.py calibrate`: it should say `calibrated` (62 of 62 with tesseract, 60 of 60 without, since 2026-10-27).
+2. **Check the engine.** Run `python3 ~/Projects/workspace/03-skills/visual-prove-engine/vqa.py doctor`. Captures need Playwright. OCR cues need tesseract (`brew install tesseract && pip3 install pytesseract`); without it they skip, and the timestamp's text goes back to you. Then run `vqa.py calibrate`: it should say `calibrated` (65 of 65 with tesseract, 63 of 63 without, since 2026-10-27).
 3. **Read what you're trusting.** That's `03-skills/visual-prove-engine/vqa.tool.json` and `vqa.py`.
 4. **Trust it.** Run `sy harness trust-tool ~/Projects/workspace vqa` at your terminal, or press Trust under Workspace checks on the Harnesses screen. This is the provisional approval in practice. Any edit to the tool untrusts it until you trust it again.
 5. **Know how to stop.** `sy harness trust-tool ~/Projects/workspace vqa --revoke`, or Revoke on the same screen, sends both checks back to you at once.
@@ -288,4 +288,18 @@ _Claude Opus 5.5 · Claude Code · cloud. Read from the five round-2 transcripts
 1. `visual-qa.review` v2 (Synapse), for your review: per-element and per-trigger coverage from a listed inventory, every expectation answered, the viewing scale recorded and checked, each capture present and verified, and an intermediate state that differs from its triggered one.
 2. The skill: run `visual-qa.literal` with `--reference` wherever a reference exists, and say only "done" in chat.
 3. Round 3 in fresh sessions, your verdict first. Your c5 on R1–R5 stays yours: the Harnesses screen, or `sy harness decide`.
+
+## 12. Round 3: `visual-qa.review` v2 (2026-10-27)
+
+_On your "go on v2" (D154)._ v2 checks a review's coverage, not only its shape:
+- **c2:** the context lists each interactive element and trigger by id. Every element needs hover, focus and active (and disabled where it can be); every trigger a triggered state (and an intermediate one where it animates). Each is captured and looked at, or skipped with a reason.
+- **c3:** a detail is counted at the scale it was looked at, not only the capture's density.
+- **c6 (new):** every expectation is answered: met, an issue, or inconclusive with a reason.
+- **c7 (new, `vqa.review-captures`):** the captures are opened. Each is present and verified, and an intermediate state isn't its end state. It needs vqa trusted at its new hash.
+- **c5** stays yours.
+
+**Round 3 is R1–R5 again** (the prompts in §10), with three changes:
+- **A fresh session for each prompt.** Don't reuse the round-1 or round-2 session.
+- **Say nothing until "done".** Then write your row in §8 before you open REPORT.md.
+- **Decide c5 for R1–R5 of round 2 first,** so round 3 starts clean.
 

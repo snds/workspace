@@ -1,7 +1,7 @@
 {
   "id": "n-5055k95z",
   "name": "vqa",
-  "description": "The visual prove engine's CLI, bound to two harness checks (visual-qa.literal): a build capture proved against a cuespec whose thresholds were scouted from the reference (vqa.literal-diff), and defects planted in copies of the run's own reference, each one caught by a failing cue, with no cue failing on the reference itself (vqa.planted-defect). The evidence folder holds capture.png, its capture.json, cuespec.json and reference.png.",
+  "description": "The visual prove engine's CLI, bound to three harness checks. For visual-qa.literal: a build capture proved against a cuespec whose thresholds were scouted from the reference (vqa.literal-diff), and defects planted in copies of the run's own reference, each one caught by a failing cue, with no cue failing on the reference itself (vqa.planted-defect). For visual-qa.review: that every capture it lists is present and verified and each intermediate state was caught part-way (vqa.review-captures). A literal run's evidence folder holds capture.png, its capture.json, cuespec.json and reference.png; a review's holds states.json with its captures beside it.",
   "language": "python",
   "entry": "vqa.py",
   "runtime": "python>=3; numpy and Pillow",
@@ -9,11 +9,12 @@
   "network": false,
   "implements": [
     "vqa.literal-diff",
-    "vqa.planted-defect"
+    "vqa.planted-defect",
+    "vqa.review-captures"
   ],
   "params": {
     "evidence": {
-      "description": "The run's evidence folder: capture.png, capture.json, cuespec.json, reference.png",
+      "description": "The run's evidence folder: capture.png, capture.json, cuespec.json and reference.png for a literal run; states.json and its captures for a review",
       "required": true
     }
   },
@@ -25,6 +26,10 @@
     "vqa.planted-defect": {
       "args": ["planted", "{evidence}/reference.png", "{evidence}/cuespec.json"],
       "description": "Three fresh copies of the run's reference, each with 2-4 planted defects: exit 0 when a failing cue covers every one and no cue fails on the reference, 1 a miss or false fire, 2 a reference that can't hide them; writes only to the system's temporary folder. No reference.png: not run"
+    },
+    "vqa.review-captures": {
+      "args": ["review-captures", "{evidence}/states.json"],
+      "description": "visual-qa.review's c7: every capture states.json lists is present beside it and verifies, its viewport and density are the state's, and no intermediate state is the same image as its triggered or default state: exit 0 pass, 1 a problem, 2 unreadable states"
     },
     "self-test": {
       "args": ["calibrate"],

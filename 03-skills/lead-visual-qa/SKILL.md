@@ -74,16 +74,16 @@ When you're given a project to QA, review it on the whole. Sean doesn't write a 
    Write `context.json` with these parts:
    - `sources`: each source's id, kind and path;
    - `expectations`: each one citing its sources;
-   - `interactive`: how many interactive elements the code has;
-   - `triggers`: how many triggers the code has (clicks, submits, keys, timers, routes).
+   - `interactive`: each interactive element the code has, with an `id` and a `name`, and `can_disable: true` where it can be disabled. A list, not a count: the gate holds every state to it (v2, D154);
+   - `triggers`: each trigger the code has (clicks, submits, keys, timers, routes), with an `id`, a `name`, and `transition: true` where it animates.
 2. **Derive every state that context implies,** and write `states.json`:
    - `default` for each screen or view;
    - for each interactive element: `hover`, `focus`, `active` and `disabled`;
    - for each trigger: `triggered` and `intermediate` (transitions, loading), plus `empty` and `error` where they exist;
    - theme and width variants.
 
-   Each state says how it's reached (the `vqa capture --steps` it used), or why it's skipped.
-3. **Capture each state** with `--freeze --state-id --state-kind --theme --app --build`. An intermediate state ends its `--steps` with a `wait` part-way through the transition (add `--no-reduced-motion` if the app drops transitions under reduced motion). Open every capture you list as captured, at a scale where the detail you judge spans 4 device pixels on screen: a state captured but never looked at is not reviewed (R2 missed a known defect that way). Use a density at which the smallest detail you'll judge spans at least 4 device pixels. Capture 3D scenes at native resolution.
+   Each state says how it's reached (the `vqa capture --steps` it used), or why it's skipped, and which elements or triggers it covers (`of`). Every element needs hover, focus and active (and disabled where it can be); every trigger a triggered state (and an intermediate one where it animates). One capture may stand for several elements that share a component, with a `representative` reason.
+3. **Capture each state** with `--freeze --state-id --state-kind --theme --app --build`. An intermediate state ends its `--steps` with a `wait` part-way through the transition (add `--no-reduced-motion` if the app drops transitions under reduced motion). Open every capture you list as captured, at a scale where the detail you judge spans 4 device pixels on screen, and record each scale you looked at in the state's `viewed` (1 = 100%). A state captured but never looked at is not reviewed: the gate fails it (R2 missed a known defect that way). Keep each capture beside `states.json` (`states/<id>.png`); `vqa review-captures` opens them. Use a density at which the smallest detail you'll judge spans at least 4 device pixels. Capture 3D scenes at native resolution.
 4. **Judge each capture against the expectations.** Write `findings.json`. Each finding names:
    - its state and its region;
    - what was expected, and from which source;
@@ -99,6 +99,8 @@ When you're given a project to QA, review it on the whole. Sean doesn't write a 
    - `solution-risk`: the chosen approach can't reach the target.
 
    A call the capture can't support is `inconclusive`. Recapture at a higher density, don't guess.
+
+   Then answer every expectation in `findings.json`'s `answers`: `met` with the captured states that show it, `issue` with its findings, or `inconclusive` with a reason. Nothing passes by silence (R1's performance expectation and R2's "no debug readouts" did).
 5. **Literal checks where a reference exists.** For a state with a reference, also prove it with [[visual-prove-engine]], using a cuespec scouted from that reference this run, under the gate: `vqa evidence ... --reference <ref>`, then `sy harness gate <workspace> visual-qa.literal`. A `prove` run by hand, or an earlier run's cuespec, isn't a literal check, and a report never drops the uncued residuals `prove` names (R2, R4 and R5 did both).
 6. **Gate, then hand over verdict-first.** Run `sy harness gate <workspace> visual-qa.review --evidence <dir>`. Write REPORT.md, then say only "done" in chat: no findings, counts or gate results before it, and no commits or pushes after it (R1, R4 and R5 leaked results; R5 pushed a branch). The owner records a verdict before reading the report. Run each review in a fresh session: a session that already reviewed the project carries its old cuespecs and notes into the new one.
 

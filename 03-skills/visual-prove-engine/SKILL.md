@@ -67,6 +67,7 @@ same probes the calibration suite validates.
 | `vqa judge SPEC` | Cross-model VLM Spirit/Intent protocol (two families, A/B swap, discard inconsistent). Never Literal |
 | `vqa score --ledger L --from PROVE` | Append run to improvement ledger; movement = improved/regressed/flat; `--enforce` exits non-zero on regression (rollback gate) |
 | `vqa planted REF CUESPEC` | The harness's c4 (`vqa.planted-defect`): the reference must pass its own cuespec (any failing cue is a false fire), then three fresh copies each get 2-4 defects (shift, colour cast, delete, soften) on label-like regions, and each defect must be covered by a failing cue. A miss names the box no cue looked at: that is the coverage gap to cue. Defects are drawn fresh at gate time and listed only after the verdict. Exit 2 when the reference has too few label-like regions to hide them. SSIM reads brightness only, so a cuespec that covers its reference pairs it with a colour probe (`flip_region`) |
+| `vqa review-captures STATES` | `visual-qa.review`'s c7 (`vqa.review-captures`, D154): every capture `states.json` lists is present beside it and verifies, matches the state's viewport and density, and no intermediate state is the same image as its triggered or default one. Plain lines only; `--json` adds the report (`vqa planted` too) |
 | `vqa calibrate` | Self-test: synthesizes a scene with planted defects + known-good variants, requires every detector to catch every defect with zero false fires |
 
 ## The reliability contract
