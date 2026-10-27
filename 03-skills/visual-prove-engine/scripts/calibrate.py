@@ -25,7 +25,7 @@ from typing import Optional
 
 import numpy as np
 
-from . import _core, compare, flip_metric, geometry, interact, judge, mesh, motion, perceive, plant, prove, saliency
+from . import _core, compare, flip_metric, geometry, interact, judge, mesh, motion, perceive, plant, prove, review_captures, saliency
 from ._core import from_array, save_image, write_json
 from .probes import ProbeContext, run_cue
 
@@ -421,6 +421,34 @@ def run_calibration(out_dir: Optional[str | Path] = None, keep_images: bool = Fa
         rep = plant.gate(ui_ref, sp, rounds=2, seed=11)
         add("planted", case, want, f"{rep['verdict']} {rep['caught']}, {len(rep['false_fires'])} false",
             rep["verdict"] == want)
+
+    # visual-qa.review's c7 (`vqa review-captures`, D154): captures present and verified, and an
+    # intermediate state caught part-way rather than the finished one (R4, 2026-10-27)
+    from .capture import write_manifest
+    rev = out / "review"
+    (rev / "states").mkdir(parents=True, exist_ok=True)
+    frames = {"default": render_base("clean"), "saved": render_base("clean_noise")}
+    mid = render_base("clean").copy()
+    mid[300:340, 200:600] = HEADER
+    frames["saving"] = mid
+    for sid, rgb in frames.items():
+        save_image(rgb, rev / "states" / f"{sid}.png")
+        write_manifest(rev / "states" / f"{sid}.png", viewport={"width": W, "height": H}, dpr=1,
+                       frozen=True, assistance="off")
+
+    def review_case(case, saving_capture, want):
+        st = lambda sid, kind, cap: {"id": sid, "kind": kind, "of": ["t1"], "capture": cap,
+                                     "viewport": {"width": W, "height": H}, "dpr": 1}
+        write_json({"states": [st("default", "default", "states/default.png"),
+                               st("saved", "triggered", "states/saved.png"),
+                               st("saving", "intermediate", saving_capture)]}, rev / "states.json")
+        rep = review_captures.check(rev / "states.json")
+        add("review_captures", case, want, f"{rep['verdict']}: {'; '.join(rep['problems'][:1])}",
+            rep["verdict"] == want)
+
+    review_case("good", "states/saving.png", "pass")
+    review_case("missing_capture", "states/gone.png", "fail")
+    review_case("intermediate_is_finished", "states/saved.png", "fail")
 
     # Compare locality: in the defect's own region, the defect must degrade
     # SSIM beyond what full-canvas AA noise does there. (A small local defect
