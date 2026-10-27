@@ -76,6 +76,56 @@ def write_manifest(
     return out
 
 
+# Paused animations, transitions and caret, so a still is the same each time (a spinner otherwise moves).
+FREEZE_CSS = ("*, *::before, *::after { animation-play-state: paused !important; animation-delay: -0.0001s !important;"
+              " transition: none !important; caret-color: transparent !important; }")
+# Every running animation paused at its start, so two frozen captures of one state are the same.
+FREEZE_JS = "document.getAnimations().forEach(a => { a.pause(); a.currentTime = 0; })"
+STEP_KEYS = ("hover", "focus", "click", "press", "type", "key", "wait", "wait_for", "scroll")
+
+
+def check_steps(steps: Any) -> list[dict]:
+    """Validate a step list: each step is one object with one of STEP_KEYS. Raises ValueError."""
+    if not isinstance(steps, list):
+        raise ValueError("steps must be a JSON list")
+    for i, st in enumerate(steps):
+        if not isinstance(st, dict) or not any(k in st for k in STEP_KEYS):
+            raise ValueError(f"step {i + 1} must be an object with one of {STEP_KEYS}")
+        if "type" in st and not isinstance(st.get("text"), str):
+            raise ValueError(f"step {i + 1}: a type step needs a text")
+    return steps
+
+
+def _run_steps_python(page: Any, steps: list[dict]) -> None:
+    """Reach a state before the screenshot: hover, focus and press give interaction states; click,
+    type and key give triggered ones; wait or wait_for stop part-way for an intermediate one. A
+    `press` keeps the mouse down, so the screenshot shows the active state."""
+    for st in steps:
+        if "hover" in st:
+            page.hover(st["hover"])
+        elif "focus" in st:
+            page.focus(st["focus"])
+            page.keyboard.press("Shift")  # keyboard modality, so :focus-visible matches
+        elif "press" in st:
+            box = page.locator(st["press"]).first.bounding_box()
+            if box is None:
+                raise RuntimeError(f"press: {st['press']} is not visible")
+            page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            page.mouse.down()
+        elif "click" in st:
+            page.click(st["click"])
+        elif "type" in st:
+            page.fill(st["type"], st["text"])
+        elif "key" in st:
+            page.keyboard.press(st["key"])
+        elif "scroll" in st:
+            page.locator(st["scroll"]).first.scroll_into_view_if_needed()
+        elif "wait_for" in st:
+            page.wait_for_selector(st["wait_for"])
+        elif "wait" in st:
+            page.wait_for_timeout(int(st["wait"]))
+
+
 def playwright_backends() -> dict:
     py = False
     try:
@@ -96,11 +146,14 @@ def _capture_python_playwright(
     wait_ms: int,
     full_page: bool,
     theme: Optional[str] = None,
+    steps: Optional[list] = None,
+    freeze: bool = False,
 ) -> None:
     from playwright.sync_api import sync_playwright  # type: ignore
 
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        # VQA_CAPTURE_CHROMIUM: a Chromium to use when Playwright's own download is missing or another version
+        browser = p.chromium.launch(executable_path=os.environ.get("VQA_CAPTURE_CHROMIUM") or None)
         context_kwargs: dict[str, Any] = {
             "viewport": {"width": int(viewport["width"]), "height": int(viewport["height"])},
             "device_scale_factor": float(dpr),
@@ -113,6 +166,14 @@ def _capture_python_playwright(
         page = browser.new_page(**context_kwargs)
         page.goto(url, wait_until="networkidle", timeout=60000)
         page.wait_for_timeout(wait_ms)
+        if freeze:
+            page.add_style_tag(content=FREEZE_CSS)
+            page.evaluate(FREEZE_JS)
+        if steps:
+            _run_steps_python(page, steps)
+            page.wait_for_timeout(100)
+            if freeze:
+                page.evaluate(FREEZE_JS)  # a step can start new animations
         page.screenshot(path=str(out), full_page=full_page)
         browser.close()
 
@@ -126,6 +187,8 @@ def _capture_node_playwright(
     wait_ms: int,
     full_page: bool,
     theme: Optional[str] = None,
+    steps: Optional[list] = None,
+    freeze: bool = False,
 ) -> None:
     if not NODE_CAPTURE.exists():
         raise RuntimeError(f"missing {NODE_CAPTURE}")
@@ -140,6 +203,11 @@ def _capture_node_playwright(
     env["VQA_CAPTURE_REDUCED_MOTION"] = "1" if reduced_motion else "0"
     if theme:
         env["VQA_CAPTURE_COLOR_SCHEME"] = theme
+    if steps:
+        env["VQA_CAPTURE_STEPS"] = json.dumps(steps)
+    if freeze:
+        env["VQA_CAPTURE_FREEZE_CSS"] = FREEZE_CSS
+        env["VQA_CAPTURE_FREEZE_JS"] = FREEZE_JS
     proc = subprocess.run(
         ["node", str(NODE_CAPTURE)],
         cwd=os.getcwd(),
@@ -167,6 +235,9 @@ def capture_url(
     theme: Optional[str] = None,
     app: Optional[str] = None,
     build: Optional[str] = None,
+    steps: Optional[list] = None,
+    freeze: bool = False,
+    state: Optional[dict] = None,
 ) -> dict:
     """Capture `url` to PNG + manifest. Raises RuntimeError if no browser backend."""
     out = Path(out)
@@ -174,10 +245,10 @@ def capture_url(
     backends = playwright_backends()
     used = None
     if backends["python_playwright"]:
-        _capture_python_playwright(url, out, viewport, dpr, reduced_motion, wait_ms, full_page, theme)
+        _capture_python_playwright(url, out, viewport, dpr, reduced_motion, wait_ms, full_page, theme, steps, freeze)
         used = "python-playwright"
     elif backends["node_playwright_script"]:
-        _capture_node_playwright(url, out, viewport, dpr, reduced_motion, wait_ms, full_page, theme)
+        _capture_node_playwright(url, out, viewport, dpr, reduced_motion, wait_ms, full_page, theme, steps, freeze)
         used = "node-playwright"
     else:
         raise RuntimeError(
@@ -198,7 +269,9 @@ def capture_url(
         reduced_motion=reduced_motion,
         assistance=assistance,
         renderer=renderer,
-        extra={k: v for k, v in (("theme", theme), ("app", app), ("build", build)) if v},
+        extra={k: v for k, v in (("theme", theme), ("app", app), ("build", build),
+                                 ("state", dict(state or {}, steps=steps or []) if (state or steps) else None),
+                                 ("animations_frozen", True if freeze else None)) if v},
     )
     verified = _core.verify_capture(out, manifest)
     return {
@@ -213,7 +286,9 @@ def self_test() -> dict:
     """Manifest write + verify without a browser. Used by CI / doctor-adjacent checks."""
     with tempfile.TemporaryDirectory() as td:
         png = Path(td) / "fixture.png"
-        _core.save_image(__import__("numpy").zeros((2160, 3840, 3), dtype="uint8"), png)
+        np = __import__("numpy")
+        ramp = np.tile(np.linspace(0, 255, 3840, dtype="uint8"), (2160, 1))
+        _core.save_image(np.dstack([ramp, ramp, ramp]), png)
         mp = write_manifest(
             png,
             viewport={"width": 1920, "height": 1080},
@@ -229,6 +304,16 @@ def self_test() -> dict:
             raise AssertionError(f"self-test verify failed: {result}")
         if result.get("assistance") != "off":
             raise AssertionError(f"assistance not round-tripped: {result}")
+        flat = Path(td) / "blank.png"
+        _core.save_image(np.full((216, 384, 3), 255, dtype="uint8"), flat)
+        write_manifest(flat, viewport={"width": 192, "height": 108}, dpr=2, frozen=True, assistance="off")
+        if _core.verify_capture(flat)["status"] != "unverified":
+            raise AssertionError("a blank capture verified")
+        try:
+            check_steps([{"wiggle": "#x"}])
+            raise AssertionError("an unknown step was accepted")
+        except ValueError:
+            pass
         return {"status": "ok", "verify": result}
 
 

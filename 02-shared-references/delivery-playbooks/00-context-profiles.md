@@ -53,10 +53,11 @@ can land. **CI** — the automated checks that run on every proposed change._
 
 ### Flags (cross-cutting, not extra profiles)
 
-- **`visibility: public`** — applies to any public repo (e.g. nexus/Davinci portfolio work), **including
-  this workspace** (`snds/workspace` is public; Sean chose to keep it public, 2026-09-22). In the
-  workspace this also means no new employer substance in tracked files. Employer repos are named only
-  as pointers. Harness code and declared tables are published (D1, Sean 2026-09-23: no secrets,
+- **`visibility: public`** — applies to any public repo (e.g. nexus/Davinci portfolio work). **This
+  workspace is private** from 2026-10-24 (`snds/workspace` was public 2026-09-22 → 2026-10-24;
+  [[decision-memory-helpers-mirrored]]). In the workspace employer project memories and context may
+  live in tracked files; employer code, files, deep links and paths stay in their repo (H25 still
+  guards that); customer or critical data never enter it. Employer repos are named only as pointers. Harness code and declared tables are published (D1, Sean 2026-09-23: no secrets,
   owner-level names only, scrub gate = check-secrets + employer-substance baseline + a human read).
   Machine-posture analysis and research reports stay local (`.claude/state/held/`).
   **Gap detail follows visibility** (Sean, 2026-09-23 (F-14)). In a public repo a known gap is

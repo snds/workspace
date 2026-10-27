@@ -99,6 +99,18 @@
     ],
     "email_domains": [
       "snds.design"
+    ],
+    "terms": [
+      "Legion",
+      "Planet Lab",
+      "PlanetCompiler",
+      "Unicron",
+      "Lockdown",
+      "Shadegraph",
+      "Fontface",
+      "LCARS",
+      "Mailbird",
+      "snds-workspace"
     ]
   },
   "employer_allowlist": {
@@ -165,6 +177,10 @@
     {
       "id": "I2",
       "text": "An agent, Claude included, publishes to an employer repo only through a feature branch and a human-reviewed PR: it never pushes the default branch and never merges there (centric-engineering; was Claude-only until 2026-10-06)."
+    },
+    {
+      "id": "I3",
+      "text": "No personal-workspace content goes into an employer repo: the floor scans every commit an agent pushes to an employer remote and refuses vault paths, beacon text, vault refs, session markers, personal addresses and personal-repo URLs (check-secrets --class personal-content; 2026-10-23)."
     }
   ]
 }

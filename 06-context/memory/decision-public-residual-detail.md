@@ -12,7 +12,8 @@ relations:
 - **TL;DR:** How much detail a known gap gets depends on who can read the repo. This workspace is
   public, so a gap ("residual") is written at class level with a stable ID, and the recipe lives in
   the held folder. The rule is recorded on the `visibility: public` flag in [[00-context-profiles]].
-- **As of:** 2026-09 · **Status:** current
+- **As of:** 2026-10 · **Status:** current for public repos. The workspace itself is private from
+  2026-10-24 ([[decision-memory-helpers-mirrored]]), so this rule no longer applies to it.
 
 ## Context — what forced a choice
 Wave 0 of the Zero-Vector harness published the Claude git floor and its coverage rows. The public

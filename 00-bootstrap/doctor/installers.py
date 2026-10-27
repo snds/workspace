@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """installers.py — explicit, human-run installers with uninstall paths (H24).
 
-  installers.py install NAME[=ARG] [--sha SHA] [--surface S] [--probe]
-  installers.py uninstall NAME[=ARG] [--surface S] [--probe]
+  installers.py install NAME[=ARG] [--sha SHA] [--surface S] [--probe] [--plan | --approval FILE]
+  installers.py uninstall NAME[=ARG] [--surface S] [--probe] [--plan | --approval FILE]
   installers.py --self-test
 
 `workspace-doctor.sh --install-<name>[=ARG]` / `--uninstall-<name>[=ARG]` exec this with
@@ -36,8 +36,19 @@ Common contract (every name, both actions):
      also be taken out from under a later layer (the regular shims): only the probe hook entries
      leave the merged file, the log gets a `remove-layer` record and the layers above are rebased.
 
-Exit codes: 0 applied · 1 declined or failed · 2 usage · 3 nothing to do / source absent ·
-4 refused (precondition, agent, no TTY, foreign edits).
+Runs the workspace app approves (D147; approval.py has the contract):
+  --plan          writes nothing (every write primitive refuses for the run) and needs no person: it
+                  prints JSON {schema_version, label, action, changes, risk, plan_sha, text}, where
+                  text is what the installer would show before asking, plan_sha its fingerprint, and
+                  risk APP_RISK's level (the app may run "backed-up" ones on a standing permission).
+  --approval FILE the app's approval for that plan_sha stands in for the terminal (steps 1 and 3):
+                  no TTY is needed, every agent sign still refuses, the approval is spent on use, and
+                  the run refuses if what it would show differs from the approved plan. The log
+                  records the approval's id and who gave it (a person, or a standing permission).
+  An installer that would first install another (shims without a pin) refuses in both modes.
+
+Exit codes: 0 applied (or planned with changes) · 1 declined or failed · 2 usage · 3 nothing to do /
+source absent · 4 refused (precondition, agent, no TTY, foreign edits, plan changed).
 
 API: run(name, action, *, home, repo, agent_check=None, isatty=None, confirm=None,
 now=None, which=None, **seams) -> int. The extra keyword seams (sha, surface, probe,
@@ -45,8 +56,10 @@ render_list, app_exists) are optional and default to the CLI behaviour.
 """
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import difflib
+import io
 import json
 import os
 import re
@@ -61,6 +74,7 @@ VAULT_ROOT = HERE.parents[1]
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+import approval  # noqa: E402 — sibling module (D147)
 import merge_settings  # noqa: E402 — sibling module, same directory
 import pin_lib  # noqa: E402
 
@@ -68,6 +82,11 @@ NAMES = ("pin", "shims", "git-hooks", "identity", "claude-overlay", "claude-over
          "claude-permissions", "sandbox-roots", "plugin", "projects-pointer", "home-beacon",
          "user-skills", "launchd", "mcp")
 ACTIONS = ("install", "uninstall")
+# D147: how far the workspace app may go without asking. "backed-up": a person may let it run on its
+# own (each write is backed up and undoable). "walls": it shapes identities, credentials, hooks or
+# agent permissions, so the app asks every time. A name missing here counts as "walls".
+APP_RISK = {"plugin": "backed-up", "projects-pointer": "backed-up", "home-beacon": "backed-up",
+            "user-skills": "backed-up", "launchd": "backed-up"}
 # Cursor scripts retired in wave 0 (T1 archives the dist copies). Installed copies are
 # removed, with a backup, by `--uninstall-shims=cursor`.
 RETIRED_CURSOR_SCRIPTS = ("cursor-prompt-route.sh", "cursor-reassert.sh",
@@ -173,8 +192,9 @@ def _real_isatty() -> dict:
 
 # --------------------------------------------------------------------------- preflight
 
-def preflight(home, *, agent_check=None, isatty=None) -> list:
-    """Every refusal reason for an installer run (empty = allowed)."""
+def preflight(home, *, agent_check=None, isatty=None, approved=False) -> list:
+    """Every refusal reason for an installer run (empty = allowed). `approved`: the run carries an
+    approval from the workspace app (D147), which stands in for the terminal and nothing else."""
     reasons = []
     real = pin_lib.is_real_home(home)
     tty = dict(isatty) if isinstance(isatty, dict) else _real_isatty()
@@ -182,8 +202,9 @@ def preflight(home, *, agent_check=None, isatty=None) -> list:
         rt = _real_isatty()
         tty = {k: bool(tty.get(k)) and rt[k] for k in ("stdin", "stdout")}
     for fd in ("stdin", "stdout"):
-        if not tty.get(fd):
+        if not tty.get(fd) and not approved:
             reasons.append(f"no TTY on {fd}")
+    judge = pin_lib.app_verdict_reasons if approved else pin_lib.verdict_reasons
     try:
         pr = pin_lib._PR_LOADER()
     except Exception as e:  # noqa: BLE001 — ImportError or any error refuses
@@ -192,12 +213,12 @@ def preflight(home, *, agent_check=None, isatty=None) -> list:
     if real or agent_check is None:
         if pr is not None:
             try:
-                reasons += pin_lib.verdict_reasons(pr.agent_check(), "real")
+                reasons += judge(pr.agent_check(), "real")
             except Exception as e:  # noqa: BLE001
                 reasons.append(f"real verdict error ({type(e).__name__})")
     if agent_check is not None:
         try:
-            reasons += pin_lib.verdict_reasons(pin_lib._call_verdict(agent_check), "injected")
+            reasons += judge(pin_lib._call_verdict(agent_check), "injected")
         except Exception as e:  # noqa: BLE001
             reasons.append(f"injected verdict error ({type(e).__name__})")
     out = []
@@ -304,6 +325,9 @@ def _log(ctx: Ctx, installer: str, action: str, target: Path, backup, before, af
     rec = {"ts": ctx.ts(), "installer": installer, "action": action, "target": str(target),
            "backup": str(backup) if backup else None, "sha_before": _state_sha(before),
            "sha_after": _state_sha(after), "pinned_sha": _pinned_sha(ctx)}
+    granted = getattr(ctx, "approval", None)
+    if granted:
+        rec["approval"] = {"id": granted["id"], "by": granted["by"], "plan_sha": granted["plan_sha"]}
     pin_lib.fs("append", _log_path(ctx), (json.dumps(rec) + "\n").encode("utf-8"))
 
 
@@ -326,6 +350,16 @@ def read_log(ctx: Ctx) -> list:
 # --------------------------------------------------------------------------- apply
 
 def _confirmed(ctx: Ctx) -> bool:
+    mode = getattr(ctx, "mode", "ask")
+    if mode == "plan":
+        # D147: what was shown so far is the plan; record it and decline, so nothing is written.
+        ctx.planned = ctx.shown.getvalue()
+        return False
+    if mode == "approved":
+        got = approval.plan_sha(ctx.label(), ctx.shown.getvalue())
+        if got != ctx.approval["plan_sha"]:
+            raise RefusedError("the changes differ from the approved plan: preview again")
+        return True
     ans = ctx.confirm("Apply? [y/N] ")
     return str(ans or "").strip().lower() in ("y", "yes")
 
@@ -799,7 +833,7 @@ def do_pin(ctx: Ctx) -> int:
         return 1
     baks = {t: _backup(ctx, t, before[t]) for t in changes}
     res = pin_lib.pin(full, repo=ctx.repo, home=ctx.home, confirm_real_home=True,
-                      agent_check=ctx.agent_check)
+                      agent_check=ctx.agent_check, approved=getattr(ctx, "mode", "ask") == "approved")
     for t in targets:
         after = _state(t)
         if not _same(before[t], after):
@@ -926,6 +960,8 @@ def do_shims(ctx: Ctx) -> int:
         raise MissingSource(f"no installable outputs for surface={surface or 'all'}"
                             f"{' (probe)' if ctx.probe else ''}")
     if not _pin_is_installed(ctx):
+        if getattr(ctx, "mode", "ask") != "ask":
+            raise RefusedError("the pin isn't installed: install the pin first, then this")
         print("pin missing: installing it first")
         sub = Ctx("pin", None, "install", home=ctx.home, repo=ctx.repo,
                   agent_check=ctx.agent_check, confirm=ctx.confirm, now=ctx.now,
@@ -1775,28 +1811,61 @@ HANDLERS = {
 
 # --------------------------------------------------------------------------- run
 
+class _Tee(io.StringIO):
+    """Keeps what an installer shows before asking (D147), and passes it on when `out` is given."""
+
+    def __init__(self, out=None):
+        super().__init__()
+        self.out = out
+
+    def write(self, s):
+        if self.out is not None:
+            self.out.write(s)
+        return super().write(s)
+
+
+def _no_writes(op, path, *args):
+    raise RefusedError(f"a preview writes nothing, and this installer wrote before asking ({op} {path})")
+
+
 def run(name, action, *, home, repo, agent_check=None, isatty=None, confirm=None, now=None,
         which=None, sha=None, surface=None, probe=False, render_list=None,
-        app_exists=None) -> int:
+        app_exists=None, plan=False, approval_file=None) -> int:
     base, _, arg = str(name).partition("=")
     if base not in NAMES or action not in ACTIONS or (arg and base not in ("pin", "shims", "git-hooks", "mcp")) or (
-            base == "git-hooks" and arg not in ("", *PUSHGATE_MODES)) or (base == "mcp" and arg and arg not in MCP_HOSTS):
+            base == "git-hooks" and arg not in ("", *PUSHGATE_MODES)) or (base == "mcp" and arg and arg not in MCP_HOSTS) or (
+            plan and approval_file):
         print(f"usage: installers.py install|uninstall NAME[=ARG]; NAME in {', '.join(NAMES)}",
               file=sys.stderr)
         return 2
-    reasons = preflight(home, agent_check=agent_check, isatty=isatty)
-    if pin_lib.is_real_home(home) and not reasons:
-        reasons = pin_lib.check_writer(home, confirm_real_home=True, agent_check=agent_check)
-    if reasons:
-        print(f"installer refused: {'; '.join(reasons)}", file=sys.stderr)
-        return 4
     ctx = Ctx(base, arg or None, action, home=home, repo=repo, agent_check=agent_check,
               confirm=confirm, now=now, which=which, sha=sha, surface=surface, probe=probe,
               render_list=render_list, app_exists=app_exists)
+    if plan:
+        return _run_plan(ctx)
+    approved = approval_file is not None
+    reasons = preflight(home, agent_check=agent_check, isatty=isatty, approved=approved)
+    if pin_lib.is_real_home(home) and not reasons:
+        reasons = pin_lib.check_writer(home, confirm_real_home=True, agent_check=agent_check,
+                                       approved=approved)
+    if approved and not reasons:
+        try:
+            ctx.approval = approval.load(approval_file, control=ctx.paths()["control"], label=ctx.label(),
+                                         now=ctx.utc().timestamp())
+        except RefusedError as e:
+            reasons = [str(e)]
+    if reasons:
+        print(f"installer refused: {'; '.join(reasons)}", file=sys.stderr)
+        return 4
+    if approved:
+        ctx.mode, ctx.shown = "approved", _Tee(sys.stdout)
     guard = pin_lib.armed(home) if ctx.real else pin_lib._null()
     try:
         with guard:
-            return HANDLERS[base](ctx)
+            if approved:
+                approval.spend(approval_file)
+            with contextlib.redirect_stdout(ctx.shown) if approved else contextlib.nullcontext():
+                return HANDLERS[base](ctx)
     except RefusedError as e:
         print(f"installer refused: {e}", file=sys.stderr)
         return 4
@@ -1808,6 +1877,34 @@ def run(name, action, *, home, repo, agent_check=None, isatty=None, confirm=None
         return 1
 
 
+def _run_plan(ctx: Ctx) -> int:
+    """--plan (D147): the handler runs with every write primitive refusing, and what it shows before
+    asking becomes the plan. Needs no person: it can change nothing."""
+    ctx.mode, ctx.shown, ctx.planned = "plan", _Tee(), None
+    saved, pin_lib._fs = pin_lib._fs, _no_writes
+    rc, problem = 1, None
+    try:
+        with contextlib.redirect_stdout(ctx.shown):
+            rc = HANDLERS[ctx.name](ctx)
+    except RefusedError as e:
+        rc, problem = 4, f"installer refused: {e}"
+    except MissingSource as e:
+        rc, problem = 3, f"nothing to install: {e}"
+    except (InstallerError, pin_lib.PinError) as e:
+        rc, problem = 1, f"installer aborted: {e}"
+    finally:
+        pin_lib._fs = saved
+    if problem:
+        print(problem, file=sys.stderr)
+        return rc
+    text = ctx.planned if ctx.planned is not None else ctx.shown.getvalue()
+    changes = ctx.planned is not None
+    print(json.dumps({"schema_version": 1, "label": ctx.label(), "action": ctx.action, "changes": changes,
+                      "risk": APP_RISK.get(ctx.name, "walls"),
+                      "plan_sha": approval.plan_sha(ctx.label(), text) if changes else None, "text": text}))
+    return 0 if changes else (3 if rc == 3 else rc)
+
+
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["--self-test"]:
@@ -1816,29 +1913,35 @@ def main(argv=None) -> int:
         print(__doc__.split("\n\n")[1], file=sys.stderr)
         return 2
     action, name, rest = argv[0], argv[1], argv[2:]
-    sha = surface = None
-    probe = False
+    sha = surface = approval_file = None
+    probe = plan = False
     it = iter(rest)
     for a in it:
         if a == "--probe":
             probe = True
-        elif a in ("--sha", "--surface"):
+        elif a == "--plan":
+            plan = True
+        elif a in ("--sha", "--surface", "--approval"):
             v = next(it, None)
             if v is None:
                 return 2
             if a == "--sha":
                 sha = v
-            else:
+            elif a == "--surface":
                 surface = v
+            else:
+                approval_file = v
         elif a.startswith("--sha="):
             sha = a.split("=", 1)[1]
         elif a.startswith("--surface="):
             surface = a.split("=", 1)[1]
+        elif a.startswith("--approval="):
+            approval_file = a.split("=", 1)[1]
         else:
             print(f"unknown argument {a}", file=sys.stderr)
             return 2
     return run(name, action, home=Path.home(), repo=VAULT_ROOT, sha=sha, surface=surface,
-               probe=probe)
+               probe=probe, plan=plan, approval_file=approval_file)
 
 
 # --------------------------------------------------------------------------- self-test
@@ -3536,10 +3639,126 @@ def self_test() -> int:
             self.assertFalse((self.home / ".config/snds-workspace/control").exists())
             self.assertIn("installers never run under --quick", r.stdout)
 
+    # D147: runs the workspace app approves. A preview changes nothing; an approval stands in for
+    # the terminal only, binds the run to the diff it previewed, and is spent on use.
+    NO_TTY = {"human": False, "determined": True, "reasons": ["no-tty:stdin", "no-tty:stdout"]}
+    NONE_TTY = {"stdin": False, "stdout": False}
+
+    class TestAppApproval(Base):
+        def setUp(self):
+            super().setUp()
+            self.plugin_target().parent.mkdir(parents=True)
+
+        def approvals(self):
+            return self.home / ".config" / "snds-workspace" / "control" / "approvals"
+
+        def plan(self, name="plugin", **kw):
+            kw.setdefault("verdict", AGENT)
+            kw.setdefault("tty", NONE_TTY)
+            rc, out, err = self.run_inst(name, plan=True, answer="n", **kw)
+            return rc, (json.loads(out) if out.strip().startswith("{") else None), err
+
+        def approve(self, label, plan_sha, *, by="person", created=None, mode=0o600, where=None):
+            d = where or self.approvals()
+            d.mkdir(parents=True, exist_ok=True)
+            p = d / "a1.json"
+            p.write_text(json.dumps({"schema_version": 1, "id": "a1", "label": label, "plan_sha": plan_sha,
+                                     "by": by, "created": FIXED_NOW.timestamp() if created is None else created}))
+            os.chmod(p, mode)
+            return p
+
+        def applied(self, p, **kw):
+            kw.setdefault("verdict", NO_TTY)
+            kw.setdefault("tty", NONE_TTY)
+            return self.run_inst("plugin", approval_file=str(p), answer="n", **kw)
+
+        def test_plan_writes_nothing_needs_no_person_and_names_its_fingerprint(self):
+            rc, plan, err = self.plan()
+            self.assertEqual(rc, 0, err)
+            self.assertEqual((plan["label"], plan["action"], plan["changes"], plan["risk"]),
+                             ("--install-plugin", "install", True, "backed-up"))
+            self.assertTrue(set(APP_RISK) <= set(NAMES))
+            self.assertIn(f"+++ {self.plugin_target()}", plan["text"])
+            self.assertEqual(plan["plan_sha"], approval.plan_sha("--install-plugin", plan["text"]))
+            self.assertEqual(self.spy.calls, [])
+            self.assertFalse(self.plugin_target().exists())
+            self.assertEqual(self.plan()[1]["plan_sha"], plan["plan_sha"], "the same state plans the same")
+
+        def test_plan_refuses_an_installer_that_writes_before_asking(self):
+            saved = HANDLERS["plugin"]
+            HANDLERS["plugin"] = lambda ctx: pin_lib.fs("mkdir", ctx.home / "x") or 0
+            try:
+                rc, plan, err = self.plan()
+            finally:
+                HANDLERS["plugin"] = saved
+            self.assertEqual((rc, plan), (4, None))
+            self.assertIn("wrote before asking", err)
+            self.assertFalse((self.home / "x").exists())
+
+        def test_an_approval_applies_without_a_terminal_and_is_spent(self):
+            _rc, plan, _e = self.plan()
+            p = self.approve(plan["label"], plan["plan_sha"], by="standing")
+            rc, out, err = self.applied(p)
+            self.assertEqual(rc, 0, out + err)
+            self.assertTrue(self.plugin_target().exists())
+            self.assertFalse(p.exists(), "spent")
+            self.assertEqual(self.log()[-1]["approval"], {"id": "a1", "by": "standing", "plan_sha": plan["plan_sha"]})
+            self.assertEqual(self.applied(p)[0], 4, "a spent approval can't run again")
+
+        def test_an_approval_never_covers_an_agent(self):
+            _rc, plan, _e = self.plan()
+            for verdict in (AGENT, UNDETERMINED,
+                            {"human": False, "determined": True, "reasons": ["no-tty:stdin", "marker:CLAUDECODE"]}):
+                p = self.approve(plan["label"], plan["plan_sha"])
+                rc, _o, err = self.applied(p, verdict=verdict)
+                self.assertEqual(rc, 4, err)
+                self.assertIn("injected verdict", err)
+            self.assertFalse(self.plugin_target().exists())
+
+        def test_changes_since_the_preview_refuse_and_write_nothing(self):
+            _rc, plan, _e = self.plan()
+            p = self.approve(plan["label"], plan["plan_sha"])
+            tgt = self.plugin_target()
+            tgt.write_bytes(b'{"edited": true}\n')
+            rc, _o, err = self.applied(p)
+            self.assertEqual(rc, 4)
+            self.assertIn("differ from the approved plan", err)
+            self.assertEqual(tgt.read_bytes(), b'{"edited": true}\n')
+            self.assertFalse(p.exists(), "spent even when refused")
+
+        def test_bad_approvals_refuse_before_anything_is_written(self):
+            _rc, plan, _e = self.plan()
+            label, sha = plan["label"], plan["plan_sha"]
+            cases = [
+                (dict(label="--install-identity", plan_sha=sha), "approval is for"),
+                (dict(label=label, plan_sha=sha, created=FIXED_NOW.timestamp() - 3600), "expired"),
+                (dict(label=label, plan_sha=sha, mode=0o644), "private"),
+                (dict(label=label, plan_sha=sha, where=self.td / "elsewhere"), "must be in"),
+                (dict(label=label, plan_sha="0" * 63), "bad plan_sha"),
+            ]
+            for kw, needle in cases:
+                lab, s = kw.pop("label"), kw.pop("plan_sha")
+                p = self.approve(lab, s, **kw)
+                rc, _o, err = self.applied(p)
+                self.assertEqual(rc, 4, needle)
+                self.assertIn(needle, err)
+                self.assertTrue(p.exists(), f"a refused approval stays for inspection: {needle}")
+                p.unlink()
+            self.assertFalse(self.plugin_target().exists())
+
+        def test_the_app_verdict_waives_only_the_terminal(self):
+            self.assertEqual(pin_lib.app_verdict_reasons(NO_TTY, "x"), [])
+            self.assertEqual(pin_lib.app_verdict_reasons(
+                {"human": False, "determined": False, "reasons": [pin_lib.APP_WAIVED_UNDETERMINED]}, "x"), [])
+            self.assertTrue(pin_lib.app_verdict_reasons(UNDETERMINED, "x"))
+            self.assertTrue(pin_lib.app_verdict_reasons({"human": False, "determined": True, "reasons": []}, "x"))
+            self.assertTrue(pin_lib.app_verdict_reasons(AGENT, "x"))
+            self.assertEqual(self.run_inst("plugin", verdict=NO_TTY, tty=NONE_TTY)[0], 4, "no approval: the terminal rule holds")
+
     loader = unittest.TestLoader()
     suite = unittest.TestSuite()
     for cls in (TestInstaller, TestMcpInstall, TestUserSkillWrappers, TestHealFromPin, TestOverlayReplace,
-                TestDoctorModes):
+                TestDoctorModes, TestAppApproval):
         suite.addTests(loader.loadTestsFromTestCase(cls))
     res = unittest.TextTestRunner(verbosity=1).run(suite)
     return 0 if res.wasSuccessful() else 1

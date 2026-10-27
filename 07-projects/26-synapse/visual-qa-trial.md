@@ -174,4 +174,80 @@ _Rewritten 2026-10-23, when Sean let remote and cloud sessions do both kinds of 
 
 | ID | Date | Run | Gate verdict | Sean's verdict (written first) | Agree? | Disagreement → kind → fix |
 |---|---|---|---|---|---|---|
-| — | — | — | — | — | — | No runs yet |
+| X1 | 2026-10-24 | `run-c9ee…`, `run-a6a7…`, `run-978e…`; re-run `run-1b49…`, `run-3d3a…`, `run-6a04…` (cloud) | blocked: vqa untrusted, so c2 and c4 not-run; c6 fail (one theme) | not recorded | — | Before the gate, `prove --strict` passed v4 (16/16) with four zones uncued. That was a false pass. Kinds: detector and cuespec. Fixed in snds/workspace#41 (strict fails on named residuals, cuespec v2). Not re-gated with the fixed engine trusted |
+| L4 | 2026-10-25 | `run-5d9b3c06d3d1be3c` (Personal MBP) | fail: c2 fail with 14 cues, all on the planted boxes; c4 pass (synthetic calibration); c6 fail | written after the agent's chat summary | — | 4 of 4 defects caught, no false fire. But the plant was made by an agent-written tool, not by hand. Thresholds were set by hand, not scouted. The engine was pre-#41. Kinds: skill (thresholds) and harness (c4) |
+| L1 | 2026-10-25 | `run-4618d8ff31aa2e5b` (Personal MBP) | fail: c2 fail with 10 of 22 cues; c4 pass; c6 fail | not recorded | — | Expected fail. Only 2 of the 10 failing cues match the faults in VISUAL-REVIEW.md; the main faults went uncued. Kind: cuespec. Plain `vqa capture` showed a WebGPU error page and still said "verified". Kind: detector |
+| L3 | 2026-10-25 | `run-3e2cdc2d90dad690`, duplicate `run-15c82fe752158c40` (Personal MBP) | blocked on c3 and c5; c2 **pass**; c4 pass; c6 fail | not recorded | — | **Possible false pass under the stop rule.** c2 passed while the capture shows missing planet labels and selection rings; the cuespec covered only the HUD. Kinds: cuespec and harness. Needs your call |
+| U1 | 2026-10-25 | `run-58f0ebcb9248e26e` (Personal MBP) | pass (your c3 and c5 decisions) | given after the agent's reading | — | Narrowed by your choice to a regression of buttons at rest. Focus, hover, active and most disabled states uncued. Kinds: cuespec and detector (capture can't hover or focus) |
+| U3 | 2026-10-25 | `run-a319cd51a2504b68` (Personal MBP) | blocked: vqa untrusted; c1 and c6 pass | not recorded | — | `vqa capture` called a blank page "verified". Kind: detector. c6 passed with 40% of the screen below the fold (proposal 003). The c3 and screen notes in REPORT.md are the agent's, not yours |
+
+## 9. Review 1 (2026-10-26)
+
+_Claude Opus 5.5 · Claude Code · cloud. Read from the twelve trial sessions' transcripts (2026-10-24 and 2026-10-25). Run evidence on the Personal MBP was not opened from here._
+
+**Verdict: keep the approval provisional.** Full approval isn't met on any count in §6:
+- **Gated runs:** about four runs where vqa decided c2 and c4 (L4, L1, L3, U1), not six. X1 never ran with the engine trusted.
+- **No false pass:** X1-v4 was a real one before the gate, now fixed. L3 is a likely one under the stop rule.
+- **Your verdict first:** this didn't happen in any run.
+- **Disagreements sorted:** none were before this review.
+
+**Trust is stale either way.** It was granted at `905345d23e68`. That is the engine before #41's fix, plus edits under `scripts/` that never untrusted it: the tool hash only covered `vqa.tool.json` and `vqa.py`. Synapse now hashes every file in the tool's folder except Markdown and caches. Once that merges, the engine reads as untrusted until you trust it again (`263dd630b0e2` on `main` today). Re-trust after the fixes below land, as the stop rule asks.
+
+**Sorted findings.** Each line is one fix.
+- **Harness** (`visual-qa.literal` v2, as reviewed proposals):
+  - c4 must plant defects in a copy of *this run's* reference. Today it runs the synthetic calibration, so it passes every time. Your local `plant.py` (branch `feat/vqa-sealed-plant`, unpushed) is the base.
+  - c2 must prove every capture in the matrix, not only the first (proposal 002).
+  - c1 must name a renderer and refuse a blank or error page (proposal 001).
+  - c6 must handle one-theme surfaces and content below the fold (proposals 003, 004).
+  - A new criterion: no uncued zone. X1's proposal was lost with its container.
+- **Detector** (`vqa`):
+  - A blank page or an error page reads "verified".
+  - `_scale_px` scales an x-axis target by height.
+  - `--full-page` fails its own verifier.
+  - Animation isn't frozen under reduced motion.
+  - Region colour assumes one background for the whole image, which breaks side-by-side light and dark.
+- **Cuespec and skill:**
+  - Thresholds must come from the reference only. In L4 they were set by hand.
+  - Thin-text colour cues fail their own 1× self-check.
+  - Cuespecs point at scratch paths.
+  - The agent states its reading before you decide, which anchors c3.
+- **Setup:**
+  - The wall guard refused the trial folder (P20) and gave a false "employer" denial on the Personal MBP.
+  - Your local fix, `181f8bb` on `fix/wall-guard-personal-mbp-unknown-owner`, adds a rule named **P37**. `main` now uses P37–P39 for cloud sessions, so rename yours (P41?) before you push it.
+  - The sandbox blocks ports and the run store.
+  - `sy` and `vqa` aren't on PATH.
+  - Two sessions shared one checkout and switched its branch mid-run.
+- **Protocol:**
+  - Several of your messages were the agent's suggested-reply buttons, including "I reviewed the engine changes and trusted vqa", with no review in the transcript.
+  - Verdict-first needs a mechanical step. Proposal: the agent writes REPORT.md but says only "done" in chat. You write your row in §8, then read the report.
+  - You said these tests "should be autonomous and not require me to do anything in terminal". That pulls against D140 and D143, which keep person decisions and trust with you. Your call: which of c3, c5 and trust can move to the app's buttons (already there) rather than the terminal.
+
+**Next, in order:**
+1. Push or merge your two local branches (P37 renamed).
+2. Apply the harness and detector fixes above.
+3. Re-trust the engine.
+4. Re-gate X1 and L4 on the Mac: X1 with the fixed engine, L4 with a hand plant or your ruling that the sealed plant counts, plus one fresh-capture run for false fires. Write your verdict first.
+
+## 10. Round 2: the context-bound review (2026-10-26)
+
+_Your rulings on Review 1:_
+- **L3:** a cuespec gap, so a review must be context-aware and cover the whole project.
+- **L4:** you shouldn't have to plan anything. A review infers the desired result from the bound context, considers details, needs enough resolution to decide, and separates visual issues from implementation, technical and solution risks.
+
+That is now D148:
+- the `visual-qa.review` harness, with four measured checks;
+- the procedure in [lead-visual-qa](../../03-skills/lead-visual-qa/SKILL.md) under "Context-bound review";
+- `vqa capture --steps --freeze --state-id --state-kind`, which reaches hover, focus, active, triggered and intermediate states;
+- a blank capture is never verified.
+
+**The prompts are one line now.** Paste one, then say nothing until it reports "done":
+
+| ID | Prompt |
+|---|---|
+| R1 | "Visually QA the Independent Planet Lab's orbital view and descent under `visual-qa.review`." |
+| R2 | "Visually QA Legion's galaxy map, deployed and local, under `visual-qa.review`." |
+| R3 | "Visually QA Unicron's Button and its playground page under `visual-qa.review`." |
+| R4 | "Visually QA the Synapse Harnesses screen under `visual-qa.review`." |
+| R5 | "Visually QA LCARS SYS47 builds v2–v4 under `visual-qa.review`." |
+
+**Verdict first, as a step.** When the agent says "done", write your row in §8. Then open REPORT.md.

@@ -5525,7 +5525,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:e16af48dd94c89ad943c0eb18c06b8e1988ab041848c5e84d8b958a143c61ccc",
+      "hash": "sha256:15d8c0ed1bd4f0f098ad78911fdfbe82174e6e5ad7e32753185daf41ad3e5574",
       "area": "visual-qa"
     },
     "legion-narrative-design": {
@@ -7979,7 +7979,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:c05b8bb1d1847f5fae18d5538c7bb08a2f344b0c494caf5a40d7c6a689718ae0"
+      "hash": "sha256:70e5be9c8e1002fa78d557923cefaad6508c2826282a3df0c78d6f06b8012411"
     },
     "shadow-quality-craft": {
       "path": "03-skills/shadow-quality-craft/SKILL.md",
@@ -9355,7 +9355,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:102779dfc2d6531642d1cbc732d9f6093b7c65e31538e4a822ada28d62e7cb9b"
+      "hash": "sha256:c7d4ddf04974863863b8286ca2ed56ae1e2cb707dffc194d51ccb4d88b177e4e"
     },
     "visual-qa-accessibility": {
       "path": "03-skills/visual-qa-accessibility/SKILL.md",
