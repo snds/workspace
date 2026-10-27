@@ -364,6 +364,16 @@ def run_calibration(out_dir: Optional[str | Path] = None, keep_images: bool = Fa
                    Path(str(img_path) + ".capture.json"))
         got = _core.verify_capture(img_path)
         add("capture_gate", case, want, got["status"], got["status"] == want, "; ".join(got["reasons"]))
+    # A manifest copied beside another image (R5, 2026-10-27): its image_sha256 no longer matches
+    src, dst = out / "gate_src.png", out / "gate_copied.png"
+    save_image(render_base("clean"), src)
+    save_image(render_base("clean_noise"), dst)
+    from .capture import write_manifest
+    mp = write_manifest(src, viewport={"width": W, "height": H}, dpr=1, frozen=True, assistance="off")
+    Path(str(dst) + ".capture.json").write_bytes(mp.read_bytes())
+    got = _core.verify_capture(dst)
+    add("capture_gate", "copied_manifest", "unverified", got["status"], got["status"] == "unverified",
+        "; ".join(got["reasons"]))
 
     # Scale: a horizontal px target measured at another height scales by height, not width
     for case, bar, want in (("scale_x_clean", 80, "pass"), ("scale_x_widened", 100, "fail")):

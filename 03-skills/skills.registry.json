@@ -5525,7 +5525,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:15d8c0ed1bd4f0f098ad78911fdfbe82174e6e5ad7e32753185daf41ad3e5574",
+      "hash": "sha256:e09a741a70c7165eb1c6982dd9b577d4468f3adab6985e81ccbe9365ea23ff1c",
       "area": "visual-qa"
     },
     "legion-narrative-design": {
@@ -9355,7 +9355,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:0087a5e1de31c9da8d6a80d4a4139303075a848d3d1c250d1dc5210e74770be0"
+      "hash": "sha256:fc6cc6013463a7d99a51f6dc502c542d4ae52e11823f3cb2fbbc7be712d75e7f"
     },
     "visual-qa-accessibility": {
       "path": "03-skills/visual-qa-accessibility/SKILL.md",

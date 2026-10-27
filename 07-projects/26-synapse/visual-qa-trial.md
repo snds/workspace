@@ -24,7 +24,7 @@ The harness is `visual-qa.literal`. It has six criteria. Two of them, c2 and c4,
 ## 2. Setup, once
 
 1. **Get the tools.** Run `cd ~/Projects/synapse && git pull && cargo build -p sy`, then `cd ~/Projects/workspace && git pull`. You need the vault from 2026-10-23 or later, which has `vqa evidence` and `--theme`.
-2. **Check the engine.** Run `python3 ~/Projects/workspace/03-skills/visual-prove-engine/vqa.py doctor`. Captures need Playwright. OCR cues need tesseract (`brew install tesseract && pip3 install pytesseract`); without it they skip, and the timestamp's text goes back to you. Then run `vqa.py calibrate`: it should say `calibrated` (61 of 61 with tesseract, 59 of 59 without, since 2026-10-27).
+2. **Check the engine.** Run `python3 ~/Projects/workspace/03-skills/visual-prove-engine/vqa.py doctor`. Captures need Playwright. OCR cues need tesseract (`brew install tesseract && pip3 install pytesseract`); without it they skip, and the timestamp's text goes back to you. Then run `vqa.py calibrate`: it should say `calibrated` (62 of 62 with tesseract, 60 of 60 without, since 2026-10-27).
 3. **Read what you're trusting.** That's `03-skills/visual-prove-engine/vqa.tool.json` and `vqa.py`.
 4. **Trust it.** Run `sy harness trust-tool ~/Projects/workspace vqa` at your terminal, or press Trust under Workspace checks on the Harnesses screen. This is the provisional approval in practice. Any edit to the tool untrusts it until you trust it again.
 5. **Know how to stop.** `sy harness trust-tool ~/Projects/workspace vqa --revoke`, or Revoke on the same screen, sends both checks back to you at once.
@@ -179,6 +179,11 @@ _Rewritten 2026-10-23, when Sean let remote and cloud sessions do both kinds of 
 | L3 | 2026-10-25 | `run-3e2cdc2d90dad690`, duplicate `run-15c82fe752158c40` (Personal MBP) | blocked on c3 and c5; c2 **pass**; c4 pass; c6 fail | not recorded | — | **Possible false pass under the stop rule.** c2 passed while the capture shows missing planet labels and selection rings; the cuespec covered only the HUD. Kinds: cuespec and harness. Needs your call |
 | U1 | 2026-10-25 | `run-58f0ebcb9248e26e` (Personal MBP) | pass (your c3 and c5 decisions) | given after the agent's reading | — | Narrowed by your choice to a regression of buttons at rest. Focus, hover, active and most disabled states uncued. Kinds: cuespec and detector (capture can't hover or focus) |
 | U3 | 2026-10-25 | `run-a319cd51a2504b68` (Personal MBP) | blocked: vqa untrusted; c1 and c6 pass | not recorded | — | `vqa capture` called a blank page "verified". Kind: detector. c6 passed with 40% of the screen below the fold (proposal 003). The c3 and screen notes in REPORT.md are the agent's, not yours |
+| R1 | 2026-10-27 | `run-0ca5333abc4f8001` (Personal MBP, in L1's session) | blocked on c5; review.context, states, resolution and findings pass | satisfied, given after the reports (2026-10-27) | yes | 22 findings, well founded. One button stands for 33 interactive elements (harness). The no-WebGPU dialog read "verified" (detector, fixed). No literal or planted check ran (skill) |
+| R2 | 2026-10-27 | `run-4d8e3572b0047ae8` (Personal MBP, in L3's session) | blocked on c5; the four checks pass | satisfied, given after the reports | yes | 14 findings, mostly real. **Missed L3's debug readout**: the state was captured and never looked at (skill, harness). 5 late recaptures never verified; several calls judged at 1/6 scale (harness: the gate can't see the viewing scale) |
+| R3 | 2026-10-27 | `run-12bec8e90a76fd2a` (Personal MBP, in U1's session) | blocked on c5; the four checks pass | satisfied, given after the reports | yes | The strongest run: 9 measured findings (focus ring 1.43:1, page loads scrolled). States only for 10 Buttons of 265 elements (harness). The 0.14.0 reference wasn't used for a literal check (skill) |
+| R4 | 2026-10-27 | `run-9d25e4e559b66693` (Personal MBP, in U3's session) | blocked on c5; the four checks pass | satisfied, given after the reports | yes | 17 findings, mostly sound. Its intermediate state was the finished sheet: `--freeze` stopped transitions before the steps, and c2 counted it (detector, fixed; harness). Results leaked into chat before "done" (protocol) |
+| R5 | 2026-10-27 | `run-51105fe55ddfed98` (cloud, in X1's session) | blocked on c5; the four checks pass | satisfied, given after the reports | yes | No live capture: archived stills with manifests copied from v4 read "verified" (detector, fixed: the manifest carries its image's hash). c2 passed with every non-default state skipped (harness). f15 is new: v4's footer is pixel-identical to the reference |
 
 ## 9. Review 1 (2026-10-26)
 
@@ -250,3 +255,37 @@ That is now D148:
 | R5 | "Visually QA LCARS SYS47 builds v2–v4 under `visual-qa.review`." |
 
 **Verdict first, as a step.** When the agent says "done", write your row in §8. Then open REPORT.md.
+
+## 11. Review 2 (2026-10-27)
+
+_Claude Opus 5.5 · Claude Code · cloud. Read from the five round-2 transcripts (R1–R5, 2026-10-27). The captures themselves stayed on the Personal MBP and in a cloud container, so pixel calls below are the agents' own._
+
+**Verdict: the review procedure works; its gate doesn't yet prove a review is complete.** You were satisfied with all five. The reviewers mostly agree with you on the findings:
+- 79 findings across the five runs, mostly real and well founded. Visual issues are kept apart from implementation, technical and solution risks, as you asked.
+- The context was inferred from each project's docs and code. No run needed a plan from you.
+- No false pass on a literal check: #41's fix holds on SYS47 (v4 is 0.53 partial, not 16/16).
+
+**What the gate missed.** `visual-qa.review` passed c1–c4 on all five, but it checks the evidence's shape, not its coverage:
+- **States per kind, not per element.** One hover on one button covers 25–265 interactive elements. R5 passed with every non-default state skipped.
+- **Captured is not looked at.** R2 captured L3's debug readout and never opened it, so a known defect went unreported. Several R2 calls were judged at 1/6 scale; R5 looked at v4 at half scale. The resolution check reads the capture's density, not the scale the judge viewed.
+- **Expectations needn't be answered.** R1's performance expectation and R2's "no debug readouts" passed by silence.
+- **Captures aren't checked.** Five R2 recaptures were never verified; R4's "intermediate" was the finished state.
+
+**Detector faults, fixed in this round's PR:**
+- The no-WebGPU dialog ("No WebGPU graphics adapter is available") on a long page read "verified". A missing graphics adapter now refuses on any page.
+- `--freeze` stopped transitions before the steps, so no intermediate state could exist. An intermediate state (`--state-kind intermediate`) now lets the steps start the transition, ends with a `wait`, and pauses it where it stands.
+- `--freeze` without reduced motion read "unverified". `frozen` now covers either.
+- A manifest copied beside another image read "verified". `vqa capture` now writes the PNG's `image_sha256`, and a mismatch is unverified.
+- Not fixed: `vqa perceive` raised no flag on R1's ripples and blocks.
+
+**Protocol:**
+- **Not verdict-first.** You gave your verdict after the reports, so this round doesn't meet §6's verdict-first bar.
+- **Same sessions.** Each R ran in its round-1 session and reused round-1 cuespecs, notes and memory; R1 cited sources it never re-read. Run each prompt in a fresh session.
+- **Leaks.** R1, R4 and R5 reported results in chat before "done"; R5 pushed a workspace branch after it.
+- **No literal or planted check under a gate.** R2, R4 and R5 ran `prove` by hand with old cuespecs and no `--reference`; R4's report dropped five uncued residuals.
+
+**Next:**
+1. `visual-qa.review` v2 (Synapse), for your review: per-element and per-trigger coverage from a listed inventory, every expectation answered, the viewing scale recorded and checked, each capture present and verified, and an intermediate state that differs from its triggered one.
+2. The skill: run `visual-qa.literal` with `--reference` wherever a reference exists, and say only "done" in chat.
+3. Round 3 in fresh sessions, your verdict first. Your c5 on R1–R5 stays yours: the Harnesses screen, or `sy harness decide`.
+
