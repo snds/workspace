@@ -1,6 +1,18 @@
 // Node Playwright backend for `vqa capture`.
 // Resolves `playwright` from process.cwd() (the product repo), not this skill.
-import { chromium } from 'playwright';
+// A static `import 'playwright'` would resolve beside this file and never find the repo's copy.
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
+const requireFromCwd = createRequire(`${process.cwd()}/`);
+let chromium;
+try {
+  const mod = await import(pathToFileURL(requireFromCwd.resolve('playwright')).href);
+  chromium = mod.chromium ?? mod.default.chromium; // the CommonJS entry arrives as `default`
+} catch {
+  console.error(`playwright not found from ${process.cwd()}; run vqa capture from a repo that has it in node_modules`);
+  process.exit(2);
+}
 
 const url = process.env.VQA_CAPTURE_URL;
 const out = process.env.VQA_CAPTURE_OUT;
