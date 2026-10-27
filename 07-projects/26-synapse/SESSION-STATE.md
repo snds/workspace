@@ -53,18 +53,3 @@ _Older entries are in [history/README.md](history/README.md), the long-term tier
 
 - **2026-10-23** — Workspace tools as harness checks: the entry as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-23-workspace-tools-as-harness-checks).
 
-- **2026-10-23** — Stage H's H3 built: the entry as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-23-stage-hs-h3-built).
-
-- **2026-10-23** — Stage H's H2 built: the entry as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-23-stage-hs-h2-built).
-
-- **2026-10-23** — Stage H's H1 built: the entry as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-23-stage-hs-h1-built).
-
-- **2026-10-23** — Accepted routing exceptions (D137): the entry as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-23-accepted-routing-exceptions-d137).
-
-- **2026-10-23** — Review context on every proposal (D136): the entry as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-23-review-context-on-every-proposal).
-
-- **2026-10-23** — Review context built into hub depth; D135 approved: the entry as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-23-review-context-in-hub-depth).
-
-- **2026-10-23** — Hub depth made mechanical (`sy routing hubs`): the entry as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-23-hub-depth-mechanical).
-
-- **2026-10-23** — D133 built: the entry as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-23-d133-built).
