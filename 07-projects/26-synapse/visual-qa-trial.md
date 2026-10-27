@@ -15,7 +15,7 @@ The harness is `visual-qa.literal`. It has six criteria. Two of them, c2 and c4,
 | c1 The capture names its app, build, viewport, theme and time | must | The gate's built-in check |
 | c2 Every region matches the reference within a threshold scouted from the reference | must | **`vqa` (`vqa.literal-diff`)** once you trust it |
 | c3 Text in the capture reads the same as in the reference | must | You. There is no OCR tool yet |
-| c4 The check catches every defect planted in a copy of the reference | must | **`vqa` (`vqa.planted-defect`)** once you trust it |
+| c4 The check catches every defect planted in a copy of the reference | must | **`vqa` (`vqa.planted-defect`)** once you trust it. Since 2026-10-27 it plants in copies of this run's own reference (`vqa planted`), not the synthetic calibration |
 | c5 No difference is waved through as expected without your sign-off | must-not | You |
 | c6 Captures cover light and dark, at the narrowest and widest widths | should (reports only) | The gate's built-in check |
 
@@ -24,7 +24,7 @@ The harness is `visual-qa.literal`. It has six criteria. Two of them, c2 and c4,
 ## 2. Setup, once
 
 1. **Get the tools.** Run `cd ~/Projects/synapse && git pull && cargo build -p sy`, then `cd ~/Projects/workspace && git pull`. You need the vault from 2026-10-23 or later, which has `vqa evidence` and `--theme`.
-2. **Check the engine.** Run `python3 ~/Projects/workspace/03-skills/visual-prove-engine/vqa.py doctor`. Captures need Playwright. OCR cues need tesseract (`brew install tesseract && pip3 install pytesseract`); without it they skip, and the timestamp's text goes back to you. Then run `vqa.py calibrate`: it should say `calibrated` (52 of 52 with tesseract, 50 of 50 without, since 2026-10-25).
+2. **Check the engine.** Run `python3 ~/Projects/workspace/03-skills/visual-prove-engine/vqa.py doctor`. Captures need Playwright. OCR cues need tesseract (`brew install tesseract && pip3 install pytesseract`); without it they skip, and the timestamp's text goes back to you. Then run `vqa.py calibrate`: it should say `calibrated` (61 of 61 with tesseract, 59 of 59 without, since 2026-10-27).
 3. **Read what you're trusting.** That's `03-skills/visual-prove-engine/vqa.tool.json` and `vqa.py`.
 4. **Trust it.** Run `sy harness trust-tool ~/Projects/workspace vqa` at your terminal, or press Trust under Workspace checks on the Harnesses screen. This is the provisional approval in practice. Any edit to the tool untrusts it until you trust it again.
 5. **Know how to stop.** `sy harness trust-tool ~/Projects/workspace vqa --revoke`, or Revoke on the same screen, sends both checks back to you at once.
@@ -35,7 +35,7 @@ The harness is `visual-qa.literal`. It has six criteria. Two of them, c2 and c4,
 > Work under the Synapse harness `visual-qa.literal`, in ship mode. Change no product code.
 > 1. Build the cuespec from the reference only. Scout its targets with the engine's own probes, never from the build. Record how in `_provenance`, with `assistance: "off"`.
 > 2. Capture the build with `vqa capture <url> -o <file>.png --theme light|dark --app <app> --build <commit or version> --assistance off`. Take light and dark at the narrowest and widest widths the surface supports. If the surface has only one theme, say so and capture what exists.
-> 3. Assemble the evidence: `vqa evidence ~/Projects/vqa-trial/<ID> <first capture> <the rest> --cuespec <cuespec> --supported-widths <narrowest>,<widest>`. The first capture is the one proved.
+> 3. Assemble the evidence: `vqa evidence ~/Projects/vqa-trial/<ID> <first capture> <the rest> --cuespec <cuespec> --reference <the reference PNG> --supported-widths <narrowest>,<widest>`. The first capture is the one proved; c4 plants defects in copies of the reference, and without `--reference` it doesn't run.
 > 4. Gate it: `sy harness gate ~/Projects/workspace visual-qa.literal --evidence ~/Projects/vqa-trial/<ID> --task "<the prompt's first sentence>" --mode ship`.
 > 5. After the first gate, don't edit the cuespec or the harness. If you think either is wrong, propose the change (`sy harness propose`) and say why.
 > 6. Stop at the verdict. Write `REPORT.md` in the evidence folder with:
@@ -194,17 +194,17 @@ _Claude Opus 5.5 · Claude Code · cloud. Read from the twelve trial sessions' t
 
 **Sorted findings.** Each line is one fix.
 - **Harness** (`visual-qa.literal` v2, as reviewed proposals):
-  - c4 must plant defects in a copy of *this run's* reference. Today it runs the synthetic calibration, so it passes every time. Your local `plant.py` (branch `feat/vqa-sealed-plant`, unpushed) is the base.
+  - c4 must plant defects in a copy of *this run's* reference. Today it runs the synthetic calibration, so it passes every time. Your local `plant.py` (branch `feat/vqa-sealed-plant`, unpushed) is the base. **Done 2026-10-27:** `vqa planted` (snds/workspace#49).
   - c2 must prove every capture in the matrix, not only the first (proposal 002).
   - c1 must name a renderer and refuse a blank or error page (proposal 001).
   - c6 must handle one-theme surfaces and content below the fold (proposals 003, 004).
   - A new criterion: no uncued zone. X1's proposal was lost with its container.
 - **Detector** (`vqa`):
-  - A blank page or an error page reads "verified".
-  - `_scale_px` scales an x-axis target by height.
-  - `--full-page` fails its own verifier.
-  - Animation isn't frozen under reduced motion.
-  - Region colour assumes one background for the whole image, which breaks side-by-side light and dark.
+  - A blank page or an error page reads "verified". **Done:** blank 2026-10-26 (#47); an error page 2026-10-27 (#49).
+  - `_scale_px` scales an x-axis target by height. **Done 2026-10-27 (#49).** It scaled by width over height.
+  - `--full-page` fails its own verifier. **Done 2026-10-27 (#49).**
+  - Animation isn't frozen under reduced motion. **Done 2026-10-26 (#47):** `--freeze`.
+  - Region colour assumes one background for the whole image, which breaks side-by-side light and dark. **Done 2026-10-27 (#49):** a cue's own `background`, or `"ring"`.
 - **Cuespec and skill:**
   - Thresholds must come from the reference only. In L4 they were set by hand.
   - Thin-text colour cues fail their own 1× self-check.

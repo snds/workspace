@@ -39,7 +39,9 @@ const page = await browser.newPage({
   ...(reducedMotion ? { reducedMotion: 'reduce' } : {}),
   ...(colorScheme ? { colorScheme } : {}),
 });
-await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
+const resp = await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
 await page.waitForTimeout(waitMs);
 if (process.env.VQA_CAPTURE_FREEZE_CSS) {
   await page.addStyleTag({ content: process.env.VQA_CAPTURE_FREEZE_CSS });
@@ -67,6 +69,9 @@ if (steps.length) {
   await page.waitForTimeout(100);
   if (process.env.VQA_CAPTURE_FREEZE_JS) await page.evaluate(process.env.VQA_CAPTURE_FREEZE_JS);
 }
+// What capture.py writes to the manifest's `page`: an error page is never a verified capture.
+const errorText = process.env.VQA_CAPTURE_PAGE_ERROR_JS ? await page.evaluate(`(${process.env.VQA_CAPTURE_PAGE_ERROR_JS})()`) : null;
+console.log('VQA_PAGE ' + JSON.stringify({ status: resp ? resp.status() : null, errors: errors.slice(0, 5), error_text: errorText }));
 await page.screenshot({ path: out, fullPage });
 await browser.close();
 console.log('wrote', out);

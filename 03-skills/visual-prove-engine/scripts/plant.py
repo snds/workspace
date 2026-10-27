@@ -30,6 +30,7 @@ import re
 import secrets
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Optional
 
@@ -174,10 +175,12 @@ def candidates(rgb: np.ndarray) -> list[dict]:
         density = float(edges[y0:y1, x0:x1].mean())
         if density < 0.12:
             continue
-        # A label or control is several crisp strokes; a star with a halo is one or two blobs
+        # A label or control is several crisp strokes; a star with a halo is one or two blobs.
+        # At 1x the glyphs of a word fuse into a blob or two, so a wide run counts as a label:
+        # a star is round, never two and a half times as wide as it is tall.
         parts, k = _core.label_components(edges[y0:y1, x0:x1])
         strokes = int((np.bincount(parts.ravel())[1:] >= 3).sum()) if k else 0
-        if strokes < 4:
+        if strokes < 4 and not (strokes >= 1 and bw >= 2.5 * bh):
             continue
         out.append({"bbox": [x0, y0, bw, bh], "density": round(density, 4), "strokes": strokes})
     return out
@@ -401,3 +404,77 @@ def _reveal_md(r: dict) -> str:
                   + ", ".join(str(f["id"]) for f in r["failing_without_region"])]
     lines += [f"- problem: {p}" for p in r["problems"]]
     return "\n".join(lines) + "\n"
+
+
+# ── gate: c4 on this run's own reference ─────────────────────
+
+def _failing(result: dict, spec: dict, w: int, h: int) -> list[dict]:
+    """Measured cues that failed or errored, each with its rect in pixels (None when it has none)."""
+    out = []
+    for c in result["cues"]:
+        if c.get("status") not in ("fail", "error") or not c.get("measured", True):
+            continue
+        out.append({"id": c["id"], "name": c.get("name"), "rect": _cue_rect(spec.get(c["id"], {}), w, h)})
+    return out
+
+
+def gate(
+    reference: str | Path,
+    cuespec: str | Path,
+    *,
+    rounds: int = 3,
+    seed: Optional[int] = None,
+) -> dict:
+    """The harness's c4: does this cuespec catch defects planted in a copy of this run's reference?
+
+    The reference must pass its own cuespec (a cue that fails there is a false fire). Then each
+    round plants 2-4 defects in a fresh copy and proves it: a defect is caught when a failing cue
+    overlaps it. A miss names where no cue looked, which is the coverage gap to cue. What is
+    planted is drawn at gate time and reported only after the verdict; nothing is sealed, since
+    the gate itself is the one scoring it.
+    """
+    reference, cuespec = Path(reference), Path(cuespec)
+    ref_rgb = _core.load_image(reference).rgb
+    h, w = ref_rgb.shape[:2]
+    spec = {c.get("id"): c for c in prove.load_cuespec(cuespec)["cues"]}
+    manifest = _core.find_manifest(reference)
+    clean = prove.run_prove(reference, cuespec, manifest_path=manifest)
+    false_fires = _failing(clean, spec, w, h)
+    rng = np.random.default_rng(secrets.randbits(128) if seed is None else seed)
+    planted_rounds = []
+    with tempfile.TemporaryDirectory(prefix="vqa_planted_") as td:
+        for r in range(rounds):
+            img, planted = plant(ref_rgb, rng)  # ValueError when the reference can't hide them
+            copy = Path(td) / f"round{r + 1}.png"
+            _core.save_image(img, copy)
+            failing = _failing(prove.run_prove(copy, cuespec, manifest_path=manifest), spec, w, h)
+            defects = []
+            for d in planted:
+                hits = [f["id"] for f in failing if f["rect"] and _overlaps(d["bbox"], f["rect"], pad=4)]
+                defects.append({**d, "caught": bool(hits), "by": hits})
+            planted_rounds.append({"round": r + 1, "defects": defects})
+    all_defects = [d for rd in planted_rounds for d in rd["defects"]]
+    caught = sum(d["caught"] for d in all_defects)
+    ok = caught == len(all_defects) and not false_fires
+    return {
+        "verdict": "caught-all" if ok else "missed",
+        "caught": f"{caught}/{len(all_defects)}",
+        "false_fires": false_fires,
+        "rounds": planted_rounds,
+        "reference": str(reference.resolve()),
+        "cuespec": str(cuespec.resolve()),
+    }
+
+
+def gate_lines(report: dict) -> list[str]:
+    """The few lines a gate keeps: the verdict, then where it fell short."""
+    lines = [f"vqa planted: {report['verdict']}, {report['caught']} planted defects caught, "
+             f"{len(report['false_fires'])} false fire(s) on the reference"]
+    missed = [d for rd in report["rounds"] for d in rd["defects"] if not d["caught"]]
+    if missed:
+        lines.append("missed (no failing cue covers it): "
+                     + "; ".join(f"{d['kind']} at {d['bbox']}" for d in missed[:4]))
+    if report["false_fires"]:
+        lines.append("fails on its own reference: "
+                     + ", ".join(f"cue {f['id']}" for f in report["false_fires"][:6]))
+    return lines

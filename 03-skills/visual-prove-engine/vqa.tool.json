@@ -1,7 +1,7 @@
 {
   "id": "n-5055k95z",
   "name": "vqa",
-  "description": "The visual prove engine's CLI, bound to two harness checks (visual-qa.literal): a build capture proved against a cuespec whose thresholds were scouted from the reference (vqa.literal-diff), and the engine's own calibration on planted defects (vqa.planted-defect). The evidence folder holds capture.png, its capture.json and cuespec.json.",
+  "description": "The visual prove engine's CLI, bound to two harness checks (visual-qa.literal): a build capture proved against a cuespec whose thresholds were scouted from the reference (vqa.literal-diff), and defects planted in copies of the run's own reference, each one caught by a failing cue, with no cue failing on the reference itself (vqa.planted-defect). The evidence folder holds capture.png, its capture.json, cuespec.json and reference.png.",
   "language": "python",
   "entry": "vqa.py",
   "runtime": "python>=3; numpy and Pillow",
@@ -13,7 +13,7 @@
   ],
   "params": {
     "evidence": {
-      "description": "The run's evidence folder: capture.png, capture.json, cuespec.json",
+      "description": "The run's evidence folder: capture.png, capture.json, cuespec.json, reference.png",
       "required": true
     }
   },
@@ -23,8 +23,8 @@
       "description": "Every cue matches and the cuespec names no uncued residual: exit 0 matches, 1 a failed or partial verdict or a named residual, 2 unreadable input or an engine crash"
     },
     "vqa.planted-defect": {
-      "args": ["calibrate"],
-      "description": "Every detector catches every planted defect with no false fire; writes only to the system's temporary folder"
+      "args": ["planted", "{evidence}/reference.png", "{evidence}/cuespec.json"],
+      "description": "Three fresh copies of the run's reference, each with 2-4 planted defects: exit 0 when a failing cue covers every one and no cue fails on the reference, 1 a miss or false fire, 2 a reference that can't hide them; writes only to the system's temporary folder. No reference.png: not run"
     },
     "self-test": {
       "args": ["calibrate"],
