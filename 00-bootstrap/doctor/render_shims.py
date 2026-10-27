@@ -1265,8 +1265,8 @@ PERMISSIONS_DOC = (
     "`static` rules apply on every device. `per_device` rules are templates: `--emit claude-permissions --device "
     "ID` expands {employer_checkout} from the machine-local checkout cache and {employer_vault_folder} from the "
     "vault's 07-projects folders whose Context profile is employer (or whose name matches an employer path "
-    "glob), and prints the device's rules; on the work device (default identity employer) they are not expanded, "
-    "since Claude works employer checkouts there (2026-10-06). Nothing machine-specific is ever committed. Read rules apply "
+    "glob), and prints the device's rules; on a declared device they are not expanded, since Claude works "
+    "employer checkouts there (2026-10-06; every declared device since 2026-10-24). Nothing machine-specific is ever committed. Read rules apply "
     "best-effort to Grep, Glob and the Bash file commands Claude recognises; the PreToolUse guard covers writes.")
 CONTROL_REL = "~/.config/snds-workspace/control"
 R6_EDIT_DENY = ("~/.gitconfig", "~/.cursor/hooks.json", "~/.codex/hooks.json", "~/.codex/config.toml")
@@ -1307,21 +1307,19 @@ def _perm_path(p, home: Path) -> str:
 
 
 def _work_device(root: Path, device) -> bool:
-    """A declared device whose default identity is an employer identity (the Work MBP)."""
+    """Any declared device: employer work may run on each one (decision-employer-work-any-device)."""
     try:
         _cr, dev = identity_tables(root)
     except DataError:
         return False
-    row = next((d for d in dev.get("devices") or [] if isinstance(d, dict) and d.get("id") == device), None)
-    ident = next((i for i in dev.get("identities") or [] if isinstance(i, dict)
-                  and row is not None and i.get("id") == row.get("default_identity")), None)
-    return bool(ident and ident.get("class") == "employer")
+    return any(isinstance(d, dict) and d.get("id") == device for d in dev.get("devices") or [])
 
 
 def render_claude_permissions(root: Path = ROOT, *, home=None, vault=None, cache=None, device=None) -> "OrderedDict":
     """One device's rules: the static set plus the expanded per-device set (stdout only, never committed).
-    On the work device the employer denies are not expanded: since 2026-10-06 Claude works employer
-    checkouts and employer vault folders there (decision-claude-employer-surface)."""
+    On a declared device the employer denies are not expanded: since 2026-10-06 Claude works employer
+    checkouts and employer vault folders there (decision-claude-employer-surface), and since 2026-10-24
+    on every declared device (decision-employer-work-any-device)."""
     home = Path(home) if home else Path.home()
     tmpl = claude_permissions_template(root)
     if device is not None and _work_device(root, device):

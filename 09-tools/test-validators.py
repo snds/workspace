@@ -1724,11 +1724,16 @@ class TestActionPolicy(unittest.TestCase):
         self.assertEqual((d["rule_id"][:3], d["outcome"]), ("P32", "allow"))
         d = self.mod.policy_decide(dict(base, owner_class="employer", action_class="content-read", has_remote=True,
                                         device="personal-mbp"), t)
-        self.assertEqual((d["rule_id"][:3], d["outcome"]), ("P22", "deny"))  # P21 is third-party/unknown only
-        for fam in ("cursor", "claude"):
+        self.assertEqual((d["rule_id"][:3], d["outcome"]), ("P32", "allow"))  # every declared device since 2026-10-24
+        for fam in ("cursor", "claude"):  # 2026-10-24: P40 retired, the Personal MBP meets P31/P32
             d = self.mod.policy_decide({"walls_family": fam, "device": "personal-mbp", "owner_class": "employer",
-                                        "action_class": "author", "chain_has_agent": True, "hook_bypass": False}, t)
-            self.assertEqual((d["rule_id"][:3], d["outcome"]), ("P40", "deny"), fam)
+                                        "action_class": "author", "target_ref": "default", "chain_has_agent": True,
+                                        "hook_bypass": False}, t)
+            self.assertEqual((d["rule_id"][:3], d["outcome"]), ("P31", "deny"), fam)
+            d = self.mod.policy_decide({"walls_family": fam, "device": "personal-mbp", "owner_class": "employer",
+                                        "action_class": "author", "target_ref": "non-default", "chain_has_agent": True,
+                                        "hook_bypass": False}, t)
+            self.assertEqual((d["rule_id"][:3], d["outcome"]), ("P32", "allow"), fam)
 
     def test_cloud_sessions_follow_each_repo(self):
         """2026-10-23 (decision-remote-sessions-both-contexts): a cloud session does employer work under the
@@ -1798,8 +1803,8 @@ class TestActionPolicy(unittest.TestCase):
                             device="dev-a", record=False)
         self.assertEqual((r["outcome"], r["rule_id"]), ("deny", "P31-cc-work-employer-default"))
         r = self.mod.policy(repo=str(emp), command="git push origin --delete feat/done", root=root, home=home,
-                            detection=det, device="dev-b", record=False)
-        self.assertEqual(r["outcome"], "deny")
+                            detection=det, device="unknown", record=False)
+        self.assertEqual(r["outcome"], "deny")  # an unknown device stays refused (P40 retired 2026-10-24)
 
 
 class TestVettedContext(unittest.TestCase):
