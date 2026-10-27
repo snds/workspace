@@ -445,12 +445,27 @@ def verify_capture(image_path: str | Path, manifest_path: Optional[str | Path] =
     dpr = float(manifest.get("dpr", 1) or 1)
     exp_w = int(round(float(vp.get("width", 0)) * dpr))
     exp_h = int(round(float(vp.get("height", 0)) * dpr))
-    if exp_w and exp_h and (exp_w, exp_h) != (width, height):
+    if manifest.get("full_page"):
+        # A full-page capture is the viewport's width and at least its height: the page's own length
+        if exp_w and exp_h and (width != exp_w or height < exp_h):
+            result["reasons"].append(
+                f"full-page dimensions {width}x{height}: want width {exp_w} and height of at least {exp_h}"
+            )
+    elif exp_w and exp_h and (exp_w, exp_h) != (width, height):
         result["reasons"].append(
             f"dimensions {width}x{height} != viewport*dpr {exp_w}x{exp_h}"
         )
     if _flat_image(image_path):
         result["reasons"].append("the capture is blank (one flat colour): a crashed or unloaded page, never a verified capture")
+    page = manifest.get("page") or {}
+    if isinstance(page.get("status"), int) and page["status"] >= 400:
+        result["reasons"].append(f"the page answered HTTP {page['status']}: an error page, never a verified capture")
+    if page.get("error_text"):
+        result["reasons"].append(
+            f"the page shows an error ({page['error_text']!r}): an error page, never a verified capture"
+        )
+    if page.get("errors"):
+        result["warnings"].append(f"the page threw {len(page['errors'])} uncaught error(s): {page['errors'][0]}")
     if str(manifest.get("format", "")).lower() not in ("png", ""):
         result["reasons"].append("manifest declares non-png capture")
     if not manifest.get("frozen", False):

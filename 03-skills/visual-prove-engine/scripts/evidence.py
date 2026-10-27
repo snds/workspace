@@ -7,6 +7,8 @@ The Synapse gate (harness `visual-qa.literal`) reads one folder per run:
   capture.json   its manifest plus app, build, theme, the matrix of every
                  capture taken (`captures`) and the widths the app supports
   cuespec.json   the cuespec whose targets were scouted from the reference
+  reference.png  the reference itself, with its manifest, when given: c4 plants
+                 defects in copies of it (`vqa planted`)
   matrix/        every capture and its manifest, for the person reviewing
 
 `vqa capture` writes `<stem>.capture.json` beside each PNG; this copies them
@@ -38,6 +40,7 @@ def assemble(
     build: Optional[str] = None,
     supported_widths: Optional[list[int]] = None,
     cuespec: Optional[str | Path] = None,
+    reference: Optional[str | Path] = None,
 ) -> dict:
     """Write the evidence folder. Raises ValueError with every problem found."""
     if not captures:
@@ -66,6 +69,8 @@ def assemble(
         problems.append("no build: pass --build (a commit, tag or version) or capture with --build")
     if cuespec and not Path(cuespec).exists():
         problems.append(f"{cuespec}: missing")
+    if reference and not Path(reference).exists():
+        problems.append(f"{reference}: missing")
     if problems:
         raise ValueError("; ".join(problems))
 
@@ -89,11 +94,17 @@ def assemble(
     _core.write_json(manifest, out / "capture.json")
     if cuespec:
         shutil.copy2(cuespec, out / "cuespec.json")
+    if reference:
+        shutil.copy2(reference, out / "reference.png")
+        ref_manifest = _core.find_manifest(Path(reference))
+        if ref_manifest:
+            shutil.copy2(ref_manifest, out / "reference.capture.json")
     verified = _core.verify_capture(out / "capture.png", out / "capture.json")
     return {
         "evidence": str(out.resolve()),
         "captures": len(rows),
         "supported_widths": widths,
         "cuespec": bool(cuespec),
+        "reference": bool(reference),
         "verify": verified,
     }

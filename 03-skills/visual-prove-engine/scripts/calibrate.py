@@ -25,8 +25,9 @@ from typing import Optional
 
 import numpy as np
 
-from . import _core, compare, flip_metric, geometry, interact, judge, mesh, motion, perceive, prove, saliency
+from . import _core, compare, flip_metric, geometry, interact, judge, mesh, motion, perceive, plant, prove, saliency
 from ._core import from_array, save_image, write_json
+from .probes import ProbeContext, run_cue
 
 SEED = 47
 
@@ -348,6 +349,68 @@ def run_calibration(out_dir: Optional[str | Path] = None, keep_images: bool = Fa
         payload["summary"]["verdict"],
         payload["summary"]["verdict"] == "partial"
         and payload["capture"]["status"] == "unverified")
+
+    # Capture gate: an error page and a full-page capture (2026-10-27 detector fixes)
+    for case, extra, want in (
+        ("http_404", {"page": {"status": 404}}, "unverified"),
+        ("error_text", {"page": {"status": 200, "error_text": "WebGPU is not supported"}}, "unverified"),
+        ("full_page", {"full_page": True}, "verified"),
+    ):
+        img_path = out / f"gate_{case}.png"
+        rgb = render_base("clean")
+        save_image(np.concatenate([rgb, rgb]) if case == "full_page" else rgb, img_path)
+        write_json(dict({"viewport": {"width": W, "height": H}, "dpr": 1, "format": "png",
+                         "frozen": True, "tool": "vqa-calibrate"}, **extra),
+                   Path(str(img_path) + ".capture.json"))
+        got = _core.verify_capture(img_path)
+        add("capture_gate", case, want, got["status"], got["status"] == want, "; ".join(got["reasons"]))
+
+    # Scale: a horizontal px target measured at another height scales by height, not width
+    for case, bar, want in (("scale_x_clean", 80, "pass"), ("scale_x_widened", 100, "fail")):
+        small = np.zeros((200, 400, 3), np.uint8)
+        small[90:110, 100:100 + bar] = 255
+        ctx = ProbeContext(from_array(small), out, background=(0, 0, 0))
+        r = run_cue({"id": case, "probe": "band_thickness", "axis": "x", "at": 0.5,
+                     "target_px": 160, "tol_px": 4, "at_height": 400}, ctx)
+        add("prove", case, want, r.status, r.status == want, str(r.value))
+
+    # Background: light and dark side by side; a cue reads its own background ("ring")
+    for case, keep, want in (("split_bg_clean", True, "pass"), ("split_bg_deleted", False, "fail")):
+        split = np.full((200, 400, 3), 255, np.uint8)
+        split[:, 200:] = 0
+        split[60:140, 40:160] = 20
+        if keep:
+            split[60:140, 240:360] = 235
+        ctx = ProbeContext(from_array(split), out)
+        r = run_cue({"id": case, "probe": "region_present", "rect": [0.6, 0.3, 0.3, 0.4],
+                     "background": "ring", "min_fraction": 0.5}, ctx)
+        add("prove", case, want, r.status, r.status == want, str(r.value))
+
+    # c4 (`vqa planted`): a cuespec that covers the reference catches what is planted in copies;
+    # one that covers only part of it misses, and no cue may fail on the reference itself
+    ui = np.full((360, 640, 3), (17, 21, 28), np.uint8)
+    for row in range(4):
+        for col in range(3):
+            x0, y0 = 30 + col * 200, 30 + row * 80
+            ui[y0 - 8:y0 + 34, x0 - 10:x0 + 150] = (34, 43, 59)  # the card
+            for k in range(9):  # a label: nine glyph-like strokes
+                ui[y0 + 4:y0 + 18, x0 + 4 + k * 12:x0 + 8 + k * 12] = (223, 230, 240)
+    ui_ref = out / "c4_reference.png"
+    save_image(ui, ui_ref)
+    tiles = [[c / 8, r / 6, 1 / 8, 1 / 6] for r in range(6) for c in range(8)]
+    full = {"spec": "vqa-cuespec/1", "cues": [
+        {"id": i + 1, "name": f"tile {i + 1}", "probe": "ssim_region", "rect": t, "asset": str(ui_ref),
+         "asset_rect": t, "min": 0.97} for i, t in enumerate(tiles)]}
+    # SSIM reads brightness only; FLIP adds colour, so a cast on a label shows too
+    full["cues"] += [{"id": 100 + i, "name": f"tile {i + 1} colour", "probe": "flip_region", "rect": t,
+                      "asset": str(ui_ref), "asset_rect": t, "max_mean": 0.004} for i, t in enumerate(tiles)]
+    part = {"spec": "vqa-cuespec/1", "cues": full["cues"][:1]}
+    for case, spec, want in (("c4_covered", full, "caught-all"), ("c4_partial", part, "missed")):
+        sp = out / f"{case}.cuespec.json"
+        write_json(spec, sp)
+        rep = plant.gate(ui_ref, sp, rounds=2, seed=11)
+        add("planted", case, want, f"{rep['verdict']} {rep['caught']}, {len(rep['false_fires'])} false",
+            rep["verdict"] == want)
 
     # Compare locality: in the defect's own region, the defect must degrade
     # SSIM beyond what full-canvas AA noise does there. (A small local defect

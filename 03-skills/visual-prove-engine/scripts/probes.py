@@ -27,7 +27,13 @@ Probe registry (cuespec `probe` field):
 Conventions:
   - All rects/points are fractions of the canvas [x, y, w, h] / [x, y].
   - px targets may carry `at_height`: the canvas height they were measured at;
-    the probe rescales them to the build's height before comparing.
+    the probe rescales them to the build's height before comparing. A capture
+    scales uniformly, so a horizontal length scales by height too, unless the
+    cue also names `at_width` (then horizontal lengths scale by width).
+  - A rect cue may name its own `background`: a hex, or "ring" for the median
+    colour just outside the rect. Use it where the image has more than one
+    background, such as light and dark side by side; otherwise the cuespec's
+    `background` (or the most common colour) holds for the whole image.
   - Every result carries a normalized margin (1 = exact, 0 = tolerance edge).
 """
 from __future__ import annotations
@@ -99,6 +105,32 @@ class ProbeContext:
             self._fg = foreground_mask(self.img.rgb, self.background)
         return self._fg
 
+    def bg_for(self, cue: dict, rect) -> tuple:
+        """The background a rect cue measures against: its own, else the image's."""
+        own = cue.get("background")
+        if not own:
+            return self.background
+        if own != "ring":
+            return hex_to_rgb(own)
+        x, y, w, h = rect
+        p = max(2, int(cue.get("ring_px", 4)))
+        H, W = self.img.rgb.shape[:2]
+        x0, y0, x1, y1 = max(0, x - p), max(0, y - p), min(W, x + w + p), min(H, y + h + p)
+        block = self.img.rgb[y0:y1, x0:x1].astype(np.float64)
+        inside = np.zeros(block.shape[:2], bool)
+        inside[y - y0:y - y0 + h, x - x0:x - x0 + w] = True
+        ring = block[~inside]
+        if ring.size == 0:  # the rect fills the image: nothing outside it to read
+            return self.background
+        return tuple(float(v) for v in np.median(ring, axis=0))
+
+    def fg_in(self, cue: dict, rect) -> np.ndarray:
+        """The foreground mask inside a rect, against the cue's background."""
+        x, y, w, h = rect
+        if not cue.get("background"):
+            return self.fg[y : y + h, x : x + w]
+        return foreground_mask(self.img.rgb[y : y + h, x : x + w], self.bg_for(cue, rect))
+
     def resolve(self, rel: str) -> Path:
         p = Path(rel).expanduser()
         return p if p.is_absolute() else (self.spec_dir / p)
@@ -124,10 +156,13 @@ def _skip_or_error(cue: dict, reason: str, degraded: bool = True) -> CueResult:
     return _res(cue, status="error", measured=False, note=reason, degraded=degraded)
 
 
-def _scale_px(cue: dict, px: float, build_h: int) -> float:
-    at_h = cue.get("at_height")
+def _scale_px(cue: dict, px: float, img: _core.Img, axis: str = "y") -> float:
+    """A px length measured at `at_height` (or `at_width` across), at the build's size."""
+    at_w, at_h = cue.get("at_width"), cue.get("at_height")
+    if axis == "x" and at_w:
+        return px * (img.width / float(at_w))
     if at_h:
-        return px * (build_h / float(at_h))
+        return px * (img.height / float(at_h))
     return px
 
 
@@ -175,7 +210,7 @@ def probe_region_color(cue: dict, ctx: ProbeContext) -> CueResult:
     rect = denorm_rect(cue["rect"], ctx.img.width, ctx.img.height)
     region = crop(ctx.img.rgb, rect).reshape(-1, 3).astype(np.float64)
     if cue.get("exclude_background", True):
-        bg = np.asarray(ctx.background, dtype=np.float64)
+        bg = np.asarray(ctx.bg_for(cue, rect), dtype=np.float64)
         keep = np.linalg.norm(
             _core.srgb_to_lab(region) - _core.srgb_to_lab(bg.reshape(1, 3)), axis=-1
         ) > 6.0
@@ -217,8 +252,8 @@ def probe_band_thickness(cue: dict, ctx: ProbeContext) -> CueResult:
         target = float(cue["target_frac"]) * dim
         tol = float(cue.get("tol_frac", 0.005)) * dim
     else:
-        target = _scale_px(cue, float(cue["target_px"]), dim)
-        tol = _scale_px(cue, float(cue.get("tol_px", 2.0)), dim)
+        target = _scale_px(cue, float(cue["target_px"]), ctx.img, "y" if axis == "y" else "x")
+        tol = _scale_px(cue, float(cue.get("tol_px", 2.0)), ctx.img, "y" if axis == "y" else "x")
     margin = rel_margin(value, target, tol)
     return _res(
         cue,
@@ -258,8 +293,8 @@ def probe_band_edge(cue: dict, ctx: ProbeContext) -> CueResult:
         target = float(cue["target_frac"]) * dim
         tol = float(cue.get("tol_frac", 0.005)) * dim
     else:
-        target = _scale_px(cue, float(cue["target_px"]), dim)
-        tol = _scale_px(cue, float(cue.get("tol_px", 2.0)), dim)
+        target = _scale_px(cue, float(cue["target_px"]), ctx.img, "y" if axis == "y" else "x")
+        tol = _scale_px(cue, float(cue.get("tol_px", 2.0)), ctx.img, "y" if axis == "y" else "x")
     margin = rel_margin(value, target, tol)
     return _res(
         cue,
@@ -295,7 +330,7 @@ def probe_gutter(cue: dict, ctx: ProbeContext) -> CueResult:
 
     sub = _fgm(
         ctx.img.rgb[y : y + h, x : x + w],
-        ctx.background,
+        ctx.bg_for(cue, rect),
         tol_de=float(cue.get("bg_tol_de", 10.0)),
     )
     axis = cue.get("axis", "inline")
@@ -309,8 +344,9 @@ def probe_gutter(cue: dict, ctx: ProbeContext) -> CueResult:
         gaps = perceive._interior_gaps(prof)
     gaps = [g for g in gaps if g <= max(64, sub.shape[1] // 4)]
     mode = perceive._mode(gaps)
-    target = _scale_px(cue, float(cue["target_px"]), ctx.img.height)
-    tol = _scale_px(cue, float(cue.get("tol_px", 1.0)), ctx.img.height)
+    gap_axis = "x" if axis in ("inline", "columns") else "y"
+    target = _scale_px(cue, float(cue["target_px"]), ctx.img, gap_axis)
+    tol = _scale_px(cue, float(cue.get("tol_px", 1.0)), ctx.img, gap_axis)
     if mode is None:
         return _res(cue, status="fail", measured=True, value=None,
                     target=round(target, 1), tolerance=f"±{tol:.1f}px",
@@ -347,7 +383,7 @@ def _presence(cue: dict, ctx: ProbeContext, expect_present: bool) -> CueResult:
         )
         frac = float((de <= float(cue.get("tol_de", 6.0))).mean())
     else:
-        frac = float(ctx.fg[y : y + h, x : x + w].mean())
+        frac = float(ctx.fg_in(cue, rect).mean())
     min_frac = float(cue.get("min_fraction", 0.05))
     ok = frac >= min_frac if expect_present else frac < min_frac
     margin = (frac - min_frac) if expect_present else (min_frac - frac)
@@ -365,7 +401,7 @@ def _presence(cue: dict, ctx: ProbeContext, expect_present: bool) -> CueResult:
 def probe_count_regions(cue: dict, ctx: ProbeContext) -> CueResult:
     rect = denorm_rect(cue["rect"], ctx.img.width, ctx.img.height)
     x, y, w, h = rect
-    sub = ctx.fg[y : y + h, x : x + w]
+    sub = ctx.fg_in(cue, rect)
     labels, n = label_components(sub)
     if n:
         counts = np.bincount(labels.ravel())[1:]
@@ -419,7 +455,7 @@ def probe_ssim_region(cue: dict, ctx: ProbeContext) -> CueResult:
 def probe_shape_class(cue: dict, ctx: ProbeContext) -> CueResult:
     rect = denorm_rect(cue["rect"], ctx.img.width, ctx.img.height)
     x, y, w, h = rect
-    sub = ctx.fg[y : y + h, x : x + w]
+    sub = ctx.fg_in(cue, rect)
     labels, n = label_components(sub)
     if n == 0:
         return _res(cue, status="fail", measured=True, value="empty",

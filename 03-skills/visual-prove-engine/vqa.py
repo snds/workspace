@@ -16,6 +16,7 @@ Subcommands:
   geometry        — geometric consistency across >=2 pinned views
   judge           — cross-model VLM Spirit/Intent protocol (never Literal)
   score           — append a prove result to an improvement-loop ledger
+  planted         — the harness's c4: defects planted in copies of this run's reference, caught?
   calibrate       — self-test: planted defects + clean fixtures, FP/FN report
 
 Exit codes: 0 ok · 1 failed verdict / regression / calibration miss · 2 usage error,
@@ -32,7 +33,7 @@ from pathlib import Path
 SKILL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SKILL_DIR))
 
-from scripts import _core, calibrate, capture, compare, evidence, geometry, interact, judge, mesh, motion, perceive, prove, trajectory  # noqa: E402
+from scripts import _core, calibrate, capture, compare, evidence, geometry, interact, judge, mesh, motion, perceive, plant, prove, trajectory  # noqa: E402
 
 
 def _print(payload: dict) -> None:
@@ -112,7 +113,7 @@ def cmd_evidence(args) -> int:
             return 2
     try:
         result = evidence.assemble(args.out, args.captures, app=args.app, build=args.build,
-                                   supported_widths=widths, cuespec=args.cuespec)
+                                   supported_widths=widths, cuespec=args.cuespec, reference=args.reference)
     except ValueError as exc:
         _print({"status": "error", "error": str(exc)})
         return 2
@@ -227,6 +228,19 @@ def cmd_score(args) -> int:
     return 1 if result["enforce_fail"] else 0
 
 
+def cmd_planted(args) -> int:
+    try:
+        report = plant.gate(args.reference, args.cuespec, rounds=args.rounds, seed=args.seed)
+    except (OSError, ValueError) as exc:
+        # A reference with too few UI-like regions, or unreadable input: unknown, never a pass
+        print(f"vqa planted: can't decide — {exc}", file=sys.stderr)
+        return 2
+    _print(report)
+    for line in plant.gate_lines(report):
+        print(line, file=sys.stderr)
+    return 0 if report["verdict"] == "caught-all" else 1
+
+
 def cmd_calibrate(args) -> int:
     report = calibrate.run_calibration(out_dir=args.output, keep_images=args.keep_images)
     _print({
@@ -283,6 +297,7 @@ def main(argv=None) -> int:
     p.add_argument("--build")
     p.add_argument("--supported-widths", help="e.g. 375,1440 (default: the widths captured)")
     p.add_argument("--cuespec", help="copied in as cuespec.json")
+    p.add_argument("--reference", help="the reference capture, copied in as reference.png (c4 plants in it)")
 
     p = sub.add_parser("perceive", help="pixel-derived structure inventory")
     p.add_argument("image")
@@ -335,6 +350,12 @@ def main(argv=None) -> int:
                    help="exit 1 on regression or coverage drop (loop gate)")
     p.add_argument("--stall-limit", type=int, default=3)
 
+    p = sub.add_parser("planted", help="c4: plant defects in copies of the reference, prove each")
+    p.add_argument("reference", help="the run's reference capture (it must pass its own cuespec)")
+    p.add_argument("cuespec")
+    p.add_argument("--rounds", type=int, default=3, help="fresh copies, each with 2-4 defects (default 3)")
+    p.add_argument("--seed", type=int, help="replay one draw (tests only; a gate draws fresh)")
+
     p = sub.add_parser("calibrate", help="self-test with planted defects")
     p.add_argument("--output", help="keep fixtures + report here (default: temp dir)")
     p.add_argument("--keep-images", action="store_true")
@@ -354,6 +375,7 @@ def main(argv=None) -> int:
         "geometry": cmd_geometry,
         "judge": cmd_judge,
         "score": cmd_score,
+        "planted": cmd_planted,
         "calibrate": cmd_calibrate,
     }
     try:
