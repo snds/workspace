@@ -12,6 +12,7 @@ Design constraints:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from dataclasses import dataclass, field
@@ -455,6 +456,13 @@ def verify_capture(image_path: str | Path, manifest_path: Optional[str | Path] =
         result["reasons"].append(
             f"dimensions {width}x{height} != viewport*dpr {exp_w}x{exp_h}"
         )
+    want = manifest.get("image_sha256")
+    if want:
+        got = hashlib.sha256(image_path.read_bytes()).hexdigest()
+        if got != want:
+            result["reasons"].append("the manifest belongs to another image (its image_sha256 doesn't match this PNG)")
+    else:
+        result["warnings"].append("manifest has no image_sha256, so nothing shows it belongs to this image")
     if _flat_image(image_path):
         result["reasons"].append("the capture is blank (one flat colour): a crashed or unloaded page, never a verified capture")
     page = manifest.get("page") or {}

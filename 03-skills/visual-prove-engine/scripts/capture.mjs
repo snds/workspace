@@ -65,9 +65,15 @@ for (const st of steps) {
   else if ('wait_for' in st) await page.waitForSelector(st.wait_for);
   else if ('wait' in st) await page.waitForTimeout(Number(st.wait));
 }
-if (steps.length) {
+const hold = process.env.VQA_CAPTURE_HOLD_JS;
+if (steps.length && !hold) {
   await page.waitForTimeout(100);
   if (process.env.VQA_CAPTURE_FREEZE_JS) await page.evaluate(process.env.VQA_CAPTURE_FREEZE_JS);
+}
+// An intermediate state: pause the transition the steps started, where it stands
+if (hold) {
+  await page.evaluate(hold);
+  await page.addStyleTag({ content: process.env.VQA_CAPTURE_HOLD_CSS });
 }
 // What capture.py writes to the manifest's `page`: an error page is never a verified capture.
 const errorText = process.env.VQA_CAPTURE_PAGE_ERROR_JS ? await page.evaluate(`(${process.env.VQA_CAPTURE_PAGE_ERROR_JS})()`) : null;

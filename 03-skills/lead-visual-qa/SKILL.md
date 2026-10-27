@@ -83,7 +83,7 @@ When you're given a project to QA, review it on the whole. Sean doesn't write a 
    - theme and width variants.
 
    Each state says how it's reached (the `vqa capture --steps` it used), or why it's skipped.
-3. **Capture each state** with `--freeze --state-id --state-kind --theme --app --build`. Use a density at which the smallest detail you'll judge spans at least 4 device pixels. Capture 3D scenes at native resolution.
+3. **Capture each state** with `--freeze --state-id --state-kind --theme --app --build`. An intermediate state ends its `--steps` with a `wait` part-way through the transition (add `--no-reduced-motion` if the app drops transitions under reduced motion). Open every capture you list as captured, at a scale where the detail you judge spans 4 device pixels on screen: a state captured but never looked at is not reviewed (R2 missed a known defect that way). Use a density at which the smallest detail you'll judge spans at least 4 device pixels. Capture 3D scenes at native resolution.
 4. **Judge each capture against the expectations.** Write `findings.json`. Each finding names:
    - its state and its region;
    - what was expected, and from which source;
@@ -99,8 +99,8 @@ When you're given a project to QA, review it on the whole. Sean doesn't write a 
    - `solution-risk`: the chosen approach can't reach the target.
 
    A call the capture can't support is `inconclusive`. Recapture at a higher density, don't guess.
-5. **Literal checks where a reference exists.** For a state with a reference, also prove it with [[visual-prove-engine]], using a cuespec scouted from that reference (`visual-qa.literal`).
-6. **Gate, then hand over verdict-first.** Run `sy harness gate <workspace> visual-qa.review --evidence <dir>`. Write REPORT.md, then say only "done" in chat. The owner records a verdict before reading the report.
+5. **Literal checks where a reference exists.** For a state with a reference, also prove it with [[visual-prove-engine]], using a cuespec scouted from that reference this run, under the gate: `vqa evidence ... --reference <ref>`, then `sy harness gate <workspace> visual-qa.literal`. A `prove` run by hand, or an earlier run's cuespec, isn't a literal check, and a report never drops the uncued residuals `prove` names (R2, R4 and R5 did both).
+6. **Gate, then hand over verdict-first.** Run `sy harness gate <workspace> visual-qa.review --evidence <dir>`. Write REPORT.md, then say only "done" in chat: no findings, counts or gate results before it, and no commits or pushes after it (R1, R4 and R5 leaked results; R5 pushed a branch). The owner records a verdict before reading the report. Run each review in a fresh session: a session that already reviewed the project carries its old cuespecs and notes into the new one.
 
 ---
 

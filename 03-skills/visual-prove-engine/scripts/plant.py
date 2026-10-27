@@ -317,7 +317,7 @@ def prepare(
     bld = out / "build.png"
     _core.save_image(build_rgb, bld)
     manifest = json.loads(ref.with_suffix(".capture.json").read_text(encoding="utf-8"))
-    manifest.update({"tool": "vqa-plant", "derived_from": "reference.png",
+    manifest.update({"tool": "vqa-plant", "derived_from": "reference.png", "image_sha256": _sha256(bld),
                      "time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")})
     _core.write_json(manifest, bld.with_suffix(".capture.json"))
 

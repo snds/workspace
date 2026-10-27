@@ -14,6 +14,7 @@ accepts a PNG you already have; it just stays unverified without a manifest.
 from __future__ import annotations
 
 import datetime
+import hashlib
 import json
 import os
 import shutil
@@ -71,6 +72,9 @@ def write_manifest(
         manifest["rng_frozen"] = bool(rng_frozen)
     if extra:
         manifest.update(extra)
+    if image_path.exists():
+        # Binds the manifest to this image: a manifest copied beside another PNG no longer verifies
+        manifest["image_sha256"] = hashlib.sha256(image_path.read_bytes()).hexdigest()
     out = image_path.with_suffix(".capture.json")
     write_json(manifest, out)
     return out
@@ -81,11 +85,28 @@ FREEZE_CSS = ("*, *::before, *::after { animation-play-state: paused !important;
               " transition: none !important; caret-color: transparent !important; }")
 # Every running animation paused at its start, so two frozen captures of one state are the same.
 FREEZE_JS = "document.getAnimations().forEach(a => { a.pause(); a.currentTime = 0; })"
-# Text an error page shows instead of the app. Only a short page counts, so an app that merely
-# mentions an error in its content isn't refused. Returns the matched words, or null.
+# An intermediate state: nothing is stopped before the steps, so a transition can start; the steps end
+# with a `wait` part-way through it, then every animation and transition is paused where it stands.
+HOLD_JS = "document.getAnimations().forEach(a => a.pause())"
+HOLD_CSS = "*, *::before, *::after { caret-color: transparent !important; }"
+
+
+def freeze_mode(freeze: bool, state: Optional[dict]) -> Optional[str]:
+    """"start" pauses everything at its start before the steps; "hold" (an intermediate state)
+    lets the steps start a transition and pauses it where the last step leaves it."""
+    if not freeze:
+        return None
+    return "hold" if (state or {}).get("kind") == "intermediate" else "start"
+# Text an error page shows instead of the app. A missing graphics adapter counts on any page; the
+# generic messages only on a short page, so an app that merely mentions an error in its content
+# isn't refused. Returns the matched words, or null.
 PAGE_ERROR_JS = r"""() => {
   const t = (document.body && document.body.innerText || '').trim();
-  const re = /(webgpu|webgl|gpu)[^.\n]{0,40}(not supported|unsupported|unavailable|failed|error)|failed to (load|initiali[sz]e|create)|something went wrong|application error|unhandled (runtime )?error|page not found|this site can.t be reached|^(404|500|502|503)\b/im;
+  // A missing graphics adapter is never the app, however much else the page shows
+  const gpu = /no (webgpu|webgl|gpu)\b[^.\n]{0,40}(adapter|device|context|support|available)|(webgpu|webgl|gpu)[^.\n]{0,40}(not supported|unsupported|unavailable|not available|failed|error)/im;
+  const re = /failed to (load|initiali[sz]e|create)|something went wrong|application error|unhandled (runtime )?error|page not found|this site can.t be reached|^(404|500|502|503)\b/im;
+  const g = t.match(gpu);
+  if (g) return g[0];
   const m = t.match(re);
   return m && t.length < 2000 ? m[0] : null;
 }"""
@@ -155,7 +176,7 @@ def _capture_python_playwright(
     full_page: bool,
     theme: Optional[str] = None,
     steps: Optional[list] = None,
-    freeze: bool = False,
+    freeze: Optional[str] = None,
 ) -> dict:
     from playwright.sync_api import sync_playwright  # type: ignore
 
@@ -176,14 +197,18 @@ def _capture_python_playwright(
         page.on("pageerror", lambda e: errors.append(str(e)[:200]))
         resp = page.goto(url, wait_until="networkidle", timeout=60000)
         page.wait_for_timeout(wait_ms)
-        if freeze:
+        if freeze == "start":
             page.add_style_tag(content=FREEZE_CSS)
             page.evaluate(FREEZE_JS)
         if steps:
             _run_steps_python(page, steps)
-            page.wait_for_timeout(100)
-            if freeze:
+            if freeze != "hold":
+                page.wait_for_timeout(100)
+            if freeze == "start":
                 page.evaluate(FREEZE_JS)  # a step can start new animations
+        if freeze == "hold":
+            page.evaluate(HOLD_JS)
+            page.add_style_tag(content=HOLD_CSS)
         health = {"status": resp.status if resp else None, "errors": errors[:5],
                   "error_text": page.evaluate(PAGE_ERROR_JS)}
         page.screenshot(path=str(out), full_page=full_page)
@@ -201,7 +226,7 @@ def _capture_node_playwright(
     full_page: bool,
     theme: Optional[str] = None,
     steps: Optional[list] = None,
-    freeze: bool = False,
+    freeze: Optional[str] = None,
 ) -> dict:
     if not NODE_CAPTURE.exists():
         raise RuntimeError(f"missing {NODE_CAPTURE}")
@@ -218,9 +243,12 @@ def _capture_node_playwright(
         env["VQA_CAPTURE_COLOR_SCHEME"] = theme
     if steps:
         env["VQA_CAPTURE_STEPS"] = json.dumps(steps)
-    if freeze:
+    if freeze == "start":
         env["VQA_CAPTURE_FREEZE_CSS"] = FREEZE_CSS
         env["VQA_CAPTURE_FREEZE_JS"] = FREEZE_JS
+    elif freeze == "hold":
+        env["VQA_CAPTURE_HOLD_JS"] = HOLD_JS
+        env["VQA_CAPTURE_HOLD_CSS"] = HOLD_CSS
     env["VQA_CAPTURE_PAGE_ERROR_JS"] = PAGE_ERROR_JS
     proc = subprocess.run(
         ["node", str(NODE_CAPTURE)],
@@ -260,13 +288,14 @@ def capture_url(
     """Capture `url` to PNG + manifest. Raises RuntimeError if no browser backend."""
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
+    mode = freeze_mode(freeze, state)
     backends = playwright_backends()
     used = None
     if backends["python_playwright"]:
-        health = _capture_python_playwright(url, out, viewport, dpr, reduced_motion, wait_ms, full_page, theme, steps, freeze)
+        health = _capture_python_playwright(url, out, viewport, dpr, reduced_motion, wait_ms, full_page, theme, steps, mode)
         used = "python-playwright"
     elif backends["node_playwright_script"]:
-        health = _capture_node_playwright(url, out, viewport, dpr, reduced_motion, wait_ms, full_page, theme, steps, freeze)
+        health = _capture_node_playwright(url, out, viewport, dpr, reduced_motion, wait_ms, full_page, theme, steps, mode)
         used = "node-playwright"
     else:
         raise RuntimeError(
@@ -281,7 +310,8 @@ def capture_url(
         out,
         viewport=viewport,
         dpr=dpr,
-        frozen=reduced_motion,
+        # Still either way: reduced motion asked the page to stop, --freeze paused what it didn't
+        frozen=reduced_motion or bool(freeze),
         url=url,
         tool=f"vqa-capture/{used}",
         reduced_motion=reduced_motion,
@@ -289,7 +319,7 @@ def capture_url(
         renderer=renderer,
         extra={k: v for k, v in (("theme", theme), ("app", app), ("build", build),
                                  ("state", dict(state or {}, steps=steps or []) if (state or steps) else None),
-                                 ("animations_frozen", True if freeze else None),
+                                 ("animations_frozen", True if freeze else None), ("freeze_mode", mode),
                                  ("full_page", True if full_page else None), ("page", health or None)) if v},
     )
     verified = _core.verify_capture(out, manifest)
@@ -335,6 +365,13 @@ def self_test() -> dict:
                            assistance="off", extra={"page": page})
             if _core.verify_capture(err)["status"] != "unverified":
                 raise AssertionError(f"an error page ({name}) verified")
+        other = Path(td) / "other.png"
+        _core.save_image(np.dstack([ramp[:, ::-1]] * 3), other)
+        shutil.copy2(mp, other.with_suffix(".capture.json"))
+        if _core.verify_capture(other)["status"] != "unverified":
+            raise AssertionError("a manifest copied from another image verified")
+        if freeze_mode(True, {"kind": "intermediate"}) != "hold" or freeze_mode(True, {"kind": "hover"}) != "start":
+            raise AssertionError("freeze_mode")
         tall = Path(td) / "tall.png"
         _core.save_image(np.dstack([ramp, ramp, ramp])[:, :, :].repeat(2, axis=0), tall)
         write_manifest(tall, viewport={"width": 1920, "height": 1080}, dpr=2, frozen=True,
