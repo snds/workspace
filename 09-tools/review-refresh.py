@@ -20,7 +20,12 @@ ones adopted with the pin.
    is left alone and the report says why. Then a fast-forward pull, never a merge or a reset.
 2. **Build.** Each step runs only when the merge changed a path it names (`when_changed`), counted
    from the last commit that built cleanly, so a failed build is tried again next time.
-3. **Run.** An app is quit and reopened when one of its `after` steps ran, or opened when it isn't
+3. **Pin.** A recipe with `"pin": true` (the workspace's own) also moves the hook pin forward when
+   the merge changed pinned files: the PINNED pin_lib.py decides (`lag`, then `agent-pin`), so the
+   old code judges the new, and it still refuses unless the checkout is main, clean, forward-only
+   and green. Only a merge starts it (Sean's rule: an agent merges only on his OK, so the merge is
+   the approval, 2026-10-28); `--repo`, `--path` and `--all` report the lag and leave the pin alone.
+4. **Run.** An app is quit and reopened when one of its `after` steps ran, or opened when it isn't
    running. A server is restarted when rebuilt, and started when it isn't answering.
 
 State and logs: ~/.config/snds-workspace/review-refresh/. Exit 0 when everything is up, 1 when a
@@ -73,6 +78,8 @@ def recipe_problems(name: str, r: dict) -> list[str]:
                 out.append(f"{name}: {x.get('name')} runs after {a!r}, which isn't a build step")
         if x.get("kind") == "server" and not (x.get("port") or x.get("url")):
             out.append(f"{name}: server {x.get('name')} needs a port or a url to check")
+    if not isinstance(r.get("pin", False), bool):
+        out.append(f"{name}: pin is true or false")
     return out
 
 
@@ -263,7 +270,54 @@ def run_server(checkout: Path, x: dict, rebuilt: bool, repo: str, log) -> tuple[
 
 # ------------------------------------------------------------------ one repository
 
-def refresh(repo: str, r: dict, *, dry_run=False, home: Path | None = None) -> dict:
+def pinned_pin_lib(home: Path) -> Path:
+    return home / ".config" / "snds-workspace" / "lib" / "current" / "00-bootstrap" / "doctor" / "pin_lib.py"
+
+
+def repin(checkout: Path, home: Path, approved: str | None, dry_run: bool, log) -> tuple[bool, str]:
+    """Move the hook pin to the checkout's HEAD when it is behind on pinned files. The pinned
+    pin_lib.py does both the check and the pin, so the code being replaced decides."""
+    lib = pinned_pin_lib(home)
+    if not lib.is_file():
+        return False, f"no pinned pin_lib.py at {lib}; a human --install-pin sets the pin up"
+    base = [sys.executable, "-I", str(lib)]
+    try:
+        p = subprocess.run(base + ["lag", "--home", str(home), "--repo", str(checkout), "--json"],
+                           capture_output=True, text=True, timeout=120)
+        lag = json.loads(p.stdout)
+    except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+        return False, f"pin: couldn't read the lag ({e})"
+    behind = lag.get("commits_behind_on_pinned_paths", 0)
+    if not lag.get("pinned"):
+        return False, "pin: nothing is pinned yet; a human --install-pin sets it up"
+    if not behind:
+        return True, f"pin: current at {str(lag.get('pinned_sha'))[:7]}"
+    files = ", ".join(lag.get("changed_paths", [])[:4])
+    if not approved:
+        return False, (f"pin: {behind} commit(s) behind on pinned files ({files}); it moves on the next "
+                       "merge, or run pin_lib.py agent-pin from the pin with Sean's OK")
+    if dry_run:
+        return True, f"pin: would move forward ({behind} commit(s): {files})"
+    log(f"pin: agent-pin ({behind} behind: {files})")
+    try:
+        p = subprocess.run(base + ["agent-pin", "--repo", str(checkout), "--home", str(home),
+                                   "--approved", approved, "--json"],
+                           capture_output=True, text=True, timeout=3600)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return False, f"pin: agent-pin didn't finish ({e})"
+    if p.returncode != 0:
+        why = (p.stderr or p.stdout).strip().splitlines()
+        log(f"pin: refused: {why[-1] if why else p.returncode}")
+        return False, f"pin: not moved: {why[-1] if why else f'exit {p.returncode}'}"
+    try:
+        out = json.loads(p.stdout)
+    except ValueError:
+        out = {}
+    log(f"pin: {str(out.get('from'))[:7]} -> {str(out.get('sha'))[:7]}")
+    return True, f"pin: moved {str(out.get('from'))[:7]} -> {str(out.get('sha'))[:7]}"
+
+
+def refresh(repo: str, r: dict, *, dry_run=False, home: Path | None = None, approved: str | None = None) -> dict:
     checkout = (home or Path.home()) / r["checkout"]
     branch = r.get("branch", "main")
     report = {"repo": repo, "checkout": str(checkout), "ok": True, "pulled": None, "built": [], "skipped": [], "run": [], "notes": []}
@@ -340,7 +394,13 @@ def refresh(repo: str, r: dict, *, dry_run=False, home: Path | None = None) -> d
             state[repo]["at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
             write_state(state)
 
-        # 3. Run it for review. A failed build keeps the old one running.
+        # 3. Move the hook pin, for the workspace itself. Never from a checkout left alone.
+        if r.get("pin") and safe and not failed:
+            ok, what = repin(checkout, home or Path.home(), approved, dry_run, log)
+            report["pin"] = what
+            report["ok"] = report["ok"] and ok
+
+        # 4. Run it for review. A failed build keeps the old one running.
         for x in r.get("run", []):
             rebuilt = bool(ran & set(x.get("after", [])))
             if dry_run:
@@ -365,6 +425,8 @@ def summary(rep: dict) -> str:
     if rep["skipped"]:
         lines.append(f"  unchanged, not rebuilt: {', '.join(rep['skipped'])}")
     lines += [f"  {x}" for x in rep["run"]]
+    if rep.get("pin"):
+        lines.append(f"  {rep['pin']}")
     lines += [f"  ! {n}" for n in rep["notes"]]
     return "\n".join(lines)
 
@@ -373,7 +435,7 @@ def notify(rep: dict) -> None:
     if sys.platform != "darwin" or not shutil.which("osascript"):
         return
     title = f"{rep['repo']} {'is ready for review' if rep['ok'] else 'needs a look'}"
-    body = "; ".join(rep["run"] + rep["notes"])[:200] or "nothing to run"
+    body = "; ".join(rep["run"] + ([rep["pin"]] if rep.get("pin") else []) + rep["notes"])[:200] or "nothing to run"
     script = f"display notification {json.dumps(body)} with title {json.dumps(title)}"
     subprocess.run(["osascript", "-e", script], capture_output=True, timeout=10)
 
@@ -454,6 +516,48 @@ def self_test() -> int:
             for pid in listening(port):
                 if pid > 0:
                     os.kill(pid, 15)
+
+            # The pin step, against a stand-in for the pinned pin_lib.py.
+            fake = pinned_pin_lib(home)
+            fake.parent.mkdir(parents=True)
+            calls = home / "calls"
+            fake.write_text(
+                "import json, os, sys\n"
+                f"calls = {str(calls)!r}\n"
+                "if sys.argv[1] == 'lag':\n"
+                "    n = int(open(calls + '.behind').read())\n"
+                "    print(json.dumps({'pinned': True, 'pinned_sha': 'a' * 40,\n"
+                "                      'commits_behind_on_pinned_paths': n, 'changed_paths': ['09-tools/ws_hook.py'] * n}))\n"
+                "else:\n"
+                "    open(calls, 'a').write(json.dumps(sys.argv[1:]) + '\\n')\n"
+                "    if os.path.exists(calls + '.refuse'):\n"
+                "        print('pin refused: checks failed at HEAD', file=sys.stderr); sys.exit(4)\n"
+                "    print(json.dumps({'from': 'a' * 40, 'sha': 'b' * 40}))\n")
+            (co / "app" / "a.txt").write_text("2")
+            pr = {"checkout": "Projects/demo", "branch": "main", "pin": True}
+            ok("a pin recipe is sound", not recipe_problems("w", pr), recipe_problems("w", pr))
+            ok("pin must be true or false", recipe_problems("w", {**pr, "pin": "yes"}) == ["w: pin is true or false"])
+            Path(str(calls) + ".behind").write_text("0")
+            rep = refresh("t/w", pr, home=home, approved="merged")
+            ok("a current pin is left alone", rep["ok"] and "current" in rep["pin"] and not calls.exists(), rep)
+            Path(str(calls) + ".behind").write_text("1")
+            rep = refresh("t/w", pr, home=home)
+            ok("without a merge the lag is reported, not pinned", not rep["ok"] and "behind" in rep["pin"]
+               and not calls.exists(), rep)
+            rep = refresh("t/w", pr, home=home, approved="merged", dry_run=True)
+            ok("a dry run says it would pin", rep["ok"] and "would move" in rep["pin"] and not calls.exists(), rep)
+            rep = refresh("t/w", pr, home=home, approved="merged on Sean's OK")
+            argv = json.loads(calls.read_text().splitlines()[-1]) if calls.exists() else []
+            ok("after a merge the pinned code pins, with the merge as the approval",
+               rep["ok"] and "moved aaaaaaa -> bbbbbbb" in rep["pin"] and argv[:1] == ["agent-pin"]
+               and argv[argv.index("--approved") + 1] == "merged on Sean's OK", (rep, argv))
+            Path(str(calls) + ".refuse").write_text("")
+            rep = refresh("t/w", pr, home=home, approved="merged")
+            ok("a refusal is reported, not hidden", not rep["ok"] and "refused" in rep["pin"], rep)
+            (co / "app" / "a.txt").write_text("local edit")
+            n = len(calls.read_text().splitlines())
+            rep = refresh("t/w", pr, home=home, approved="merged")
+            ok("a checkout left alone isn't pinned", "pin" not in rep and len(calls.read_text().splitlines()) == n, rep)
         finally:
             STATE_DIR = keep
     print(f"{'all passed' if fails == 0 else f'{fails} failed'}")
@@ -512,7 +616,9 @@ def main(argv=None) -> int:
         if problems:
             reports.append({"repo": repo, "ok": False, "pulled": None, "built": [], "skipped": [], "run": [], "notes": problems})
             continue
-        reports.append(refresh(repo, r, dry_run=a.dry_run))
+        approved = (f"merged by an agent on Sean's OK (an agent merges only on it): {a.merge_command.strip()[:150]}"
+                    if a.merge_command else None)
+        reports.append(refresh(repo, r, dry_run=a.dry_run, approved=approved))
     for rep in reports:
         if a.notify and not a.dry_run:
             notify(rep)
