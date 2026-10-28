@@ -84,13 +84,33 @@ def seal(payload: dict, cert: Path, out: Path) -> Path:
     return Path(out)
 
 
-def unseal(sealed: Path, key: Path, cert: Path) -> dict:
+def unseal(sealed: Path, key: Path, cert: Path, fmt: str = SEAL_FORMAT) -> dict:
     blob = _openssl(["cms", "-decrypt", "-binary", "-inform", "PEM", "-in", str(sealed),
                      "-inkey", str(key), "-recip", str(cert)])
     data = json.loads(blob)
-    if data.get("format") != SEAL_FORMAT:
-        raise ValueError(f"{sealed}: not a {SEAL_FORMAT} seal")
+    if data.get("format") != fmt:
+        raise ValueError(f"{sealed}: not a {fmt} seal")
     return data
+
+
+# ── Held-out files ───────────────────────────────────────────
+
+# The owner's own verdicts (a trial's answer key) sealed like the planted list, so a review agent
+# that reads the workspace can't see them (2026-10-28).
+HELD_OUT_FORMAT = "vqa-held-out/1"
+
+
+def seal_file(path: str | Path, out: str | Path, cert: Path = DEFAULT_CERT) -> Path:
+    path = Path(path).expanduser()
+    payload = {"format": HELD_OUT_FORMAT, "name": path.name, "text": path.read_text(encoding="utf-8"),
+               "sealed": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
+    out = Path(out).expanduser()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    return seal(payload, cert, out)
+
+
+def open_file(sealed: str | Path, key: Path = DEFAULT_KEY, cert: Path = DEFAULT_CERT) -> dict:
+    return unseal(Path(sealed).expanduser(), key, cert, fmt=HELD_OUT_FORMAT)
 
 
 # ── Surface from the repo ────────────────────────────────────

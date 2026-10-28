@@ -13,6 +13,8 @@ Subcommands:
   prepare  capture the reference from a repo's shipped surface, plant 2-4
            defects in a copy as the build, seal what was planted
   reveal   after the gate, at your own terminal: open the seal and score it
+  seal-file   seal any file to the certificate (an owner's held-out notes); anyone may run it
+  open-file   print a sealed file, at your own terminal
 
 Exit codes: 0 ok / every defect caught · 1 a miss or false fire · 2 usage error.
 """
@@ -56,6 +58,16 @@ def main(argv=None) -> int:
     p.add_argument("--key", default=str(plant.DEFAULT_KEY))
     p.add_argument("--cert", default=str(plant.DEFAULT_CERT))
 
+    p = sub.add_parser("seal-file", help="seal a file (held-out notes) to the certificate")
+    p.add_argument("path")
+    p.add_argument("--out", required=True, help="where the sealed file goes, e.g. held-out/round2.sealed")
+    p.add_argument("--cert", default=str(plant.DEFAULT_CERT))
+
+    p = sub.add_parser("open-file", help="print a sealed file, at your own terminal")
+    p.add_argument("sealed")
+    p.add_argument("--key", default=str(plant.DEFAULT_KEY))
+    p.add_argument("--cert", default=str(plant.DEFAULT_CERT))
+
     args = parser.parse_args(argv)
     try:
         if args.cmd == "keys":
@@ -67,6 +79,12 @@ def main(argv=None) -> int:
                                    dpr=args.dpr, theme=args.theme, wait_ms=args.wait_ms,
                                    url=args.url, build=args.build, cert=Path(args.cert))
             print(json.dumps(result, indent=2))
+            return 0
+        if args.cmd == "seal-file":
+            print(plant.seal_file(args.path, args.out, cert=Path(args.cert)))
+            return 0
+        if args.cmd == "open-file":
+            print(plant.open_file(args.sealed, key=Path(args.key), cert=Path(args.cert))["text"])
             return 0
         report = plant.reveal(args.evidence, args.sealed, key=Path(args.key), cert=Path(args.cert))
         print((Path(args.evidence).expanduser() / "planted-reveal.md").read_text(encoding="utf-8"))
