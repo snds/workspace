@@ -29,6 +29,7 @@ on:
       - "09-tools/fixtures/employer_substance/**"
       - "02-shared-references/employer-substance-baseline.json"
       - "09-tools/intent-run.py"
+      - "09-tools/intent-gate.py"
       - "09-tools/fixtures/intent_run/**"
       - "09-tools/ws_hook.py"
       - "00-bootstrap/doctor/render_shims.py"
@@ -77,6 +78,7 @@ on:
       - "09-tools/fixtures/employer_substance/**"
       - "02-shared-references/employer-substance-baseline.json"
       - "09-tools/intent-run.py"
+      - "09-tools/intent-gate.py"
       - "09-tools/fixtures/intent_run/**"
       - "09-tools/ws_hook.py"
       - "00-bootstrap/doctor/render_shims.py"
@@ -123,6 +125,8 @@ jobs:
         run: python3 09-tools/session-status.py --self-test
       - name: check-secrets self-test
         run: python3 09-tools/check-secrets.py --self-test
+      - name: Intent gate self-test (a weakened, removed or unexplained case is caught)
+        run: python3 09-tools/intent-gate.py --self-test
 
   # Same contract for the visual detectors: every planted visual defect must be
   # caught and every clean/noise-only variant must stay quiet, or the engine's
@@ -150,3 +154,12 @@ jobs:
       - name: OCR cases ran (not skipped)
         run: |
           python3 -c "import json,sys; o=json.load(open('calibrate.json'))['per_detector'].get('ocr'); print('ocr', o); sys.exit(0 if o and o['cases'] == o['ok'] == 2 else 1)"
+      # The intent gate: vqa decides harness checks once merged, so a change to it must replay
+      # its locked cases (or say why in an amendment), and a PR's lock changes must each be explained.
+      - name: Intent gate (vqa replays as locked)
+        run: python3 09-tools/intent-gate.py check 03-skills/visual-prove-engine/vqa.tool.json
+      - name: Intent gate (every lock change since the base is in an amendment)
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch -q --depth=1 origin "${{ github.event.pull_request.base.sha }}"
+          python3 09-tools/intent-gate.py diff --base "${{ github.event.pull_request.base.sha }}"

@@ -34,6 +34,10 @@
     "self-test": {
       "args": ["calibrate"],
       "description": "The planted-defect calibration"
+    },
+    "intent": {
+      "args": ["calibrate", "--cases"],
+      "description": "The intent gate's replay: every calibration case with its expectation and measures, as intent-cases/1 JSON; intent.lock.json beside this manifest pins them"
     }
   },
   "output": "exit-code",

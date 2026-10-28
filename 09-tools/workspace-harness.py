@@ -161,6 +161,7 @@ QUALITY_CHAIN = [
     ("../00-bootstrap/doctor/render_shims.py", ["--check"]),
     ("../00-bootstrap/doctor/render_shims.py", ["--self-test"]),
     ("intent-run.py", ["--self-test"]),
+    ("intent-gate.py", ["--self-test"]),
     ("check-secrets.py", ["--self-test"]),
     ("check-secrets.py", ["--class", "employer-substance", "--report"]),
     ("nightly.py", ["--self-test"]),
