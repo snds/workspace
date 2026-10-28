@@ -169,6 +169,14 @@ could tell it to do something harmful.* Lead with that sentence next time.
   on 2026-10-28 a cloud session pointed me at an earlier command instead of giving it, and later
   that day a session merged five Synapse PRs and listed "rebuild the app" as my step; the main
   checkout had fallen 10 merges behind what I was reviewing.
+- **A merge that changes the hooks also moves the pin** (set 2026-10-28). The hooks run a pinned
+  copy of the workspace's code, and I don't re-pin by hand after merging a change to it. When an
+  agent merges a workspace PR that touched pinned files, `review-refresh.py` runs the PINNED
+  `pin_lib.py agent-pin` with that merge as my OK (an agent merges only on it), so the old code
+  judges the new and still refuses unless main is clean, forward-only and green. Any other time an
+  agent sees the pin behind, it runs `agent-pin` with my words, never hands me `--install-pin`.
+  That stays for setting a pin up from nothing. **Why:** on 2026-10-28 a session merged the review
+  refresh and gave me `--install-pin` to run, though the agent path existed since 2026-10-12.
 
 ### Linked references: link every tracked item you mention (set 2026-10-19)
 - **When a reply mentions a tracked item, link to that item's line.** A tracked item is anything
