@@ -5525,7 +5525,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:48607990849ad6e4510fe8ffea36fa95d69144db3547acfecf48defed5f50961",
+      "hash": "sha256:883e423d94b5e3d32e71c5a33c72ae125622c9f6f7ba1d2c7113fd74e142e8e2",
       "area": "visual-qa"
     },
     "legion-narrative-design": {
