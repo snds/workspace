@@ -2,8 +2,9 @@
 
 _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once it passed 12 KB. Generated; don't edit by hand. Newest month first._
 
-## [2026-10](2026-10.md) — 72 entries
+## [2026-10](2026-10.md) — 73 entries
 
+- 2026-10-28 — Round-2 notes held out; go on v3 and the Harnesses screen
 - 2026-10-27 — `visual-qa.review` v2 (D154)
 - 2026-10-27 — Visual QA round 2 reviewed; four detector fixes
 - 2026-10-27 — c4 on each run's own reference; the last detector bugs
