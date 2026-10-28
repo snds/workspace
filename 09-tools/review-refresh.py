@@ -1,0 +1,524 @@
+#!/usr/bin/env python3
+"""review-refresh.py — bring a repository up for Sean's review after a merge (set 2026-10-28).
+
+Sean's rule: when something merges, the latest is pulled down and set up for visual and functional
+review, whatever that means for the project: installing, compiling, building, launching an app,
+starting a server or restarting one that isn't up. This does it from a recipe per repository
+(02-shared-references/review-recipes.json), so no session has to work it out again.
+
+    python3 09-tools/review-refresh.py --repo snds/synapse        # pull, build what changed, run
+    python3 09-tools/review-refresh.py --path /Users/snds/Projects/synapse
+    python3 09-tools/review-refresh.py --all                       # every repo with a recipe
+    python3 09-tools/review-refresh.py --repo snds/synapse --dry-run
+    python3 09-tools/review-refresh.py --merge-command "gh pr merge 32" --cwd <dir> --notify
+
+The last form is how ws_hook starts it, detached, after an agent's `gh pr merge` (any surface whose
+post-tool hook reaches ws_hook). The hook runs the PINNED copy, so the recipes it follows are the
+ones adopted with the pin.
+
+1. **Pull.** The main checkout must be on the recipe's branch with no local changes; otherwise it
+   is left alone and the report says why. Then a fast-forward pull, never a merge or a reset.
+2. **Build.** Each step runs only when the merge changed a path it names (`when_changed`), counted
+   from the last commit that built cleanly, so a failed build is tried again next time.
+3. **Run.** An app is quit and reopened when one of its `after` steps ran, or opened when it isn't
+   running. A server is restarted when rebuilt, and started when it isn't answering.
+
+State and logs: ~/.config/snds-workspace/review-refresh/. Exit 0 when everything is up, 1 when a
+step failed or the checkout was left alone, 2 for a usage error.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shlex
+import shutil
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RECIPES = ROOT / "02-shared-references" / "review-recipes.json"
+STATE_DIR = Path.home() / ".config" / "snds-workspace" / "review-refresh"
+
+
+# ------------------------------------------------------------------ recipes and repos
+
+def load_recipes(path: Path = RECIPES) -> dict:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    repos = data.get("repos")
+    if not isinstance(repos, dict):
+        raise ValueError(f"{path}: no repos")
+    return repos
+
+
+def recipe_problems(name: str, r: dict) -> list[str]:
+    out = []
+    if not isinstance(r.get("checkout"), str) or not r["checkout"]:
+        out.append(f"{name}: checkout is a folder under home")
+    steps = [s.get("name") for s in r.get("build", [])]
+    for s in r.get("build", []):
+        if not s.get("name") or not isinstance(s.get("cmd"), list) or not s["cmd"]:
+            out.append(f"{name}: a build step needs a name and a cmd list")
+    for x in r.get("run", []):
+        if x.get("kind") not in ("app", "server"):
+            out.append(f"{name}: run kind {x.get('kind')!r} isn't app or server")
+        for a in x.get("after", []):
+            if a not in steps:
+                out.append(f"{name}: {x.get('name')} runs after {a!r}, which isn't a build step")
+        if x.get("kind") == "server" and not (x.get("port") or x.get("url")):
+            out.append(f"{name}: server {x.get('name')} needs a port or a url to check")
+    return out
+
+
+def git(cwd: Path, *args: str, timeout: int = 120) -> tuple[int, str]:
+    p = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, timeout=timeout)
+    return p.returncode, (p.stdout if p.returncode == 0 else p.stderr).strip()
+
+
+def repo_of(path: Path) -> str | None:
+    """owner/name from a folder's origin remote."""
+    rc, url = git(path, "remote", "get-url", "origin")
+    if rc != 0:
+        return None
+    m = re.search(r"[:/]([^/:]+)/([^/]+?)(?:\.git)?/?$", url)
+    return f"{m.group(1)}/{m.group(2)}" if m else None
+
+
+_MERGE = re.compile(r"\bgh\s+pr\s+merge\b")
+
+
+def merged_repos(command: str, cwd: str | None) -> list[str | None]:
+    """The repositories a shell command merges pull requests in: one entry per `gh pr merge`, its
+    -R/--repo when given, else None (the folder it ran in)."""
+    out: list[str | None] = []
+    for part in re.split(r"&&|\|\||;|\n", command):
+        if not _MERGE.search(part):
+            continue
+        try:
+            words = shlex.split(part)
+        except ValueError:
+            words = part.split()
+        repo = None
+        for i, w in enumerate(words):
+            if w in ("-R", "--repo") and i + 1 < len(words):
+                repo = words[i + 1]
+            elif w.startswith("--repo="):
+                repo = w.split("=", 1)[1]
+        out.append(repo)
+    return out
+
+
+def changed_paths(checkout: Path, since: str | None, head: str) -> list[str] | None:
+    """Paths changed since a commit, or None when every step should run (no record, or unknown)."""
+    if not since or since == head:
+        return None if not since else []
+    rc, out = git(checkout, "diff", "--name-only", since, head)
+    return out.splitlines() if rc == 0 else None
+
+
+def step_wanted(step: dict, changed: list[str] | None) -> bool:
+    if changed is None:
+        return True
+    want = step.get("when_changed")
+    if not want:
+        return bool(changed)
+    return any(p == w or (w.endswith("/") and p.startswith(w)) for p in changed for w in want)
+
+
+# ------------------------------------------------------------------ state, locks, logs
+
+def _key(repo: str) -> str:
+    return repo.replace("/", "__")
+
+
+def read_state() -> dict:
+    try:
+        return json.loads((STATE_DIR / "state.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def write_state(state: dict) -> None:
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = STATE_DIR / "state.json.tmp"
+    tmp.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    tmp.replace(STATE_DIR / "state.json")
+
+
+class Lock:
+    """One refresh per repository at a time; a second one stops at once."""
+
+    def __init__(self, repo: str):
+        self.path = STATE_DIR / f"{_key(repo)}.lock"
+        self.fd = None
+
+    def __enter__(self):
+        import fcntl
+        STATE_DIR.mkdir(parents=True, exist_ok=True)
+        self.fd = os.open(str(self.path), os.O_RDWR | os.O_CREAT, 0o600)
+        try:
+            fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            os.close(self.fd)
+            self.fd = None
+        return self.fd is not None
+
+    def __exit__(self, *exc):
+        if self.fd is not None:
+            os.close(self.fd)
+
+
+def log_file(repo: str) -> Path:
+    d = STATE_DIR / "logs"
+    d.mkdir(parents=True, exist_ok=True)
+    return d / f"{_key(repo)}.log"
+
+
+# ------------------------------------------------------------------ running things
+
+def running(patterns: list[str]) -> bool:
+    if not patterns or not shutil.which("pgrep"):
+        return False
+    return all(subprocess.run(["pgrep", "-f", p], capture_output=True).returncode == 0 for p in patterns)
+
+
+def listening(port: int) -> list[int]:
+    if shutil.which("lsof"):
+        p = subprocess.run(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"], capture_output=True, text=True)
+        return [int(x) for x in p.stdout.split() if x.isdigit()]
+    with socket.socket() as s:
+        s.settimeout(0.5)
+        return [-1] if s.connect_ex(("127.0.0.1", port)) == 0 else []
+
+
+def answering(x: dict) -> bool:
+    if x.get("url"):
+        try:
+            with urllib.request.urlopen(x["url"], timeout=3) as r:
+                return 200 <= r.status < 500
+        except Exception:
+            return False
+    return bool(listening(int(x["port"])))
+
+
+def wait_for(check, seconds: float) -> bool:
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        if check():
+            return True
+        time.sleep(1)
+    return check()
+
+
+def run_app(checkout: Path, x: dict, rebuilt: bool, log) -> tuple[bool, str]:
+    procs = x.get("processes", [])
+    up = running(procs)
+    if up and not rebuilt:
+        return True, f"{x['name']} is running the current build"
+    bundle = checkout / x["bundle"]
+    if not bundle.exists():
+        return False, f"{x['name']}: {bundle} isn't there to open"
+    if sys.platform != "darwin":
+        return False, f"{x['name']}: opening an app is only set up for macOS"
+    if up:
+        subprocess.run(["osascript", "-e", f'quit app "{x["name"]}"'], capture_output=True, timeout=30)
+        time.sleep(2)
+        for p in procs:
+            subprocess.run(["pkill", "-TERM", "-f", p], capture_output=True)
+        wait_for(lambda: not any(subprocess.run(["pgrep", "-f", p], capture_output=True).returncode == 0 for p in procs), 15)
+    subprocess.run(["open", str(bundle)], capture_output=True, timeout=30)
+    ok = wait_for(lambda: running(procs), x.get("wait_s", 30)) if procs else True
+    verb = "reopened on the new build" if up else "opened"
+    log(f"{x['name']}: {verb}" + ("" if ok else " but isn't running"))
+    return ok, f"{x['name']} {verb}" if ok else f"{x['name']} was opened but isn't running"
+
+
+def run_server(checkout: Path, x: dict, rebuilt: bool, repo: str, log) -> tuple[bool, str]:
+    up = answering(x)
+    if up and not rebuilt:
+        return True, f"{x['name']} is answering"
+    if up and x.get("port"):
+        for pid in listening(int(x["port"])):
+            if pid > 0:
+                try:
+                    os.kill(pid, 15)
+                except OSError:
+                    pass
+        wait_for(lambda: not answering(x), 15)
+    cwd = checkout / x.get("cwd", ".")
+    out = open(STATE_DIR / "logs" / f"{_key(repo)}.{re.sub(r'[^A-Za-z0-9]+', '-', x['name'])}.log", "ab")
+    subprocess.Popen(x["cmd"], cwd=cwd, stdout=out, stderr=out, stdin=subprocess.DEVNULL, start_new_session=True)
+    ok = wait_for(lambda: answering(x), x.get("wait_s", 60))
+    where = x.get("url") or f"port {x['port']}"
+    verb = "restarted on the new build" if up else "started"
+    log(f"{x['name']}: {verb} ({where})" + ("" if ok else ", not answering yet"))
+    return ok, f"{x['name']} {verb}, at {where}" if ok else f"{x['name']} was started but isn't answering at {where}"
+
+
+# ------------------------------------------------------------------ one repository
+
+def refresh(repo: str, r: dict, *, dry_run=False, home: Path | None = None) -> dict:
+    checkout = (home or Path.home()) / r["checkout"]
+    branch = r.get("branch", "main")
+    report = {"repo": repo, "checkout": str(checkout), "ok": True, "pulled": None, "built": [], "skipped": [], "run": [], "notes": []}
+    if not (checkout / ".git").exists():
+        report.update(ok=False)
+        report["notes"].append(f"no checkout at {checkout}")
+        return report
+    lf = log_file(repo)
+
+    def log(line: str) -> None:
+        with lf.open("a", encoding="utf-8") as f:
+            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {line}\n")
+
+    with Lock(repo) as held:
+        if not held:
+            report["notes"].append("another refresh of this repo is running")
+            return report
+        # 1. Pull, only when it's safe.
+        rc, cur = git(checkout, "rev-parse", "--abbrev-ref", "HEAD")
+        rc2, dirty = git(checkout, "status", "--porcelain", "--untracked-files=no")
+        safe = rc == 0 and cur == branch and rc2 == 0 and not dirty
+        _, before = git(checkout, "rev-parse", "HEAD")
+        if not safe:
+            report["ok"] = False
+            why = f"it's on {cur}, not {branch}" if cur != branch else "it has local changes"
+            report["notes"].append(f"left the checkout alone: {why}")
+        elif not dry_run:
+            rc, out = git(checkout, "pull", "--ff-only", "--quiet", "origin", branch, timeout=300)
+            if rc != 0:
+                report["ok"] = False
+                report["notes"].append(f"pull failed: {out.splitlines()[-1] if out else 'no output'}")
+        _, head = git(checkout, "rev-parse", "HEAD")
+        report["pulled"] = {"from": before[:7], "to": head[:7]}
+        log(f"pull {before[:7]} -> {head[:7]}" + ("" if safe else " (left alone)"))
+
+        # 2. Build what the merge changed, counted from the last clean build.
+        state = read_state()
+        built_at = state.get(repo, {}).get("built")
+        changed = changed_paths(checkout, built_at, head)
+        ran: set[str] = set()
+        failed = False
+        for s in r.get("build", []):
+            if failed or not step_wanted(s, changed):
+                report["skipped"].append(s["name"])
+                continue
+            if dry_run:
+                report["built"].append(s["name"])
+                ran.add(s["name"])
+                continue
+            log(f"build {s['name']}: {' '.join(s['cmd'])}")
+            try:
+                with lf.open("a", encoding="utf-8") as f:
+                    p = subprocess.run(s["cmd"], cwd=checkout / s.get("cwd", "."), stdout=f, stderr=f,
+                                       timeout=s.get("timeout_s", 900))
+                ok = p.returncode == 0
+            except (OSError, subprocess.TimeoutExpired) as e:
+                ok = False
+                log(f"build {s['name']}: {e}")
+            if ok:
+                report["built"].append(s["name"])
+                ran.add(s["name"])
+            else:
+                failed = True
+                report["ok"] = False
+                report["notes"].append(f"{s['name']} failed to build; see {lf}")
+        if ran and not dry_run:
+            _, touched = git(checkout, "status", "--porcelain", "--untracked-files=no")
+            if touched:
+                report["ok"] = False
+                report["notes"].append("a build step changed tracked files, which will block the next pull "
+                                       f"(use a command that doesn't, such as npm ci): {touched.splitlines()[0].strip()}")
+        if not failed and not dry_run:
+            state.setdefault(repo, {})["built"] = head
+            state[repo]["at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+            write_state(state)
+
+        # 3. Run it for review. A failed build keeps the old one running.
+        for x in r.get("run", []):
+            rebuilt = bool(ran & set(x.get("after", [])))
+            if dry_run:
+                report["run"].append(f"{x['name']}: would {'restart' if rebuilt else 'start if not running'}")
+                continue
+            if x["kind"] == "app":
+                ok, what = run_app(checkout, x, rebuilt and not failed, log)
+            else:
+                ok, what = run_server(checkout, x, rebuilt and not failed, repo, log)
+            report["run"].append(what)
+            report["ok"] = report["ok"] and ok
+    return report
+
+
+def summary(rep: dict) -> str:
+    lines = [f"{rep['repo']}: {'ready for review' if rep['ok'] else 'needs a look'}"]
+    if rep["pulled"]:
+        p = rep["pulled"]
+        lines.append(f"  pulled {p['from']} -> {p['to']}" if p["from"] != p["to"] else f"  already at {p['to']}")
+    if rep["built"]:
+        lines.append(f"  built: {', '.join(rep['built'])}")
+    if rep["skipped"]:
+        lines.append(f"  unchanged, not rebuilt: {', '.join(rep['skipped'])}")
+    lines += [f"  {x}" for x in rep["run"]]
+    lines += [f"  ! {n}" for n in rep["notes"]]
+    return "\n".join(lines)
+
+
+def notify(rep: dict) -> None:
+    if sys.platform != "darwin" or not shutil.which("osascript"):
+        return
+    title = f"{rep['repo']} {'is ready for review' if rep['ok'] else 'needs a look'}"
+    body = "; ".join(rep["run"] + rep["notes"])[:200] or "nothing to run"
+    script = f"display notification {json.dumps(body)} with title {json.dumps(title)}"
+    subprocess.run(["osascript", "-e", script], capture_output=True, timeout=10)
+
+
+# ------------------------------------------------------------------ self-test
+
+def self_test() -> int:
+    import tempfile
+    fails = 0
+
+    def ok(name, cond, detail=""):
+        nonlocal fails
+        if not cond:
+            fails += 1
+        print(f"{'ok ' if cond else 'FAIL'} {name}{'' if cond else ' — ' + str(detail)}")
+
+    ok("a plain merge names no repo", merged_repos("gh pr merge 32 --merge", "/x") == [None])
+    ok("-R names the repo", merged_repos("gh pr merge 59 -R snds/workspace --merge", None) == ["snds/workspace"])
+    ok("--repo= names the repo", merged_repos("gh pr merge 1 --repo=a/b", None) == ["a/b"])
+    ok("each merge in a chain counts",
+       merged_repos("gh pr merge 31 --merge && gh pr merge 58 -R snds/workspace --merge && git pull", None) == [None, "snds/workspace"])
+    ok("other gh commands don't count", merged_repos("gh pr view 32 && gh pr create --base main", None) == [])
+    ok("a folder prefix matches", step_wanted({"when_changed": ["app/"]}, ["app/src/x.tsx"]))
+    ok("an exact file matches", step_wanted({"when_changed": ["Cargo.lock"]}, ["Cargo.lock"]))
+    ok("an unrelated change doesn't", not step_wanted({"when_changed": ["app/"]}, ["docs/plan/x.md"]))
+    ok("no record runs everything", step_wanted({"when_changed": ["app/"]}, None))
+    ok("no change runs nothing", not step_wanted({"when_changed": ["app/"]}, []))
+    recipes = load_recipes()
+    for name, r in recipes.items():
+        ok(f"recipe {name} is sound", not recipe_problems(name, r), recipe_problems(name, r))
+    ok("a bad recipe is caught", len(recipe_problems("x", {"checkout": "", "build": [{"name": "b"}],
+                                                          "run": [{"kind": "tv", "after": ["c"]}, {"kind": "server", "name": "s"}]})) == 5)
+
+    # A real pull and build against a throwaway origin, with a server recipe.
+    with tempfile.TemporaryDirectory() as t:
+        global STATE_DIR
+        keep, STATE_DIR = STATE_DIR, Path(t) / "state"
+        try:
+            home = Path(t)
+            origin, co = home / "origin.git", home / "Projects" / "demo"
+            subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(origin)], check=True)
+            subprocess.run(["git", "clone", "-q", str(origin), str(co)], check=True, capture_output=True)
+            g = ["-c", "user.name=T", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"]
+            (co / "app").mkdir()
+            (co / "app" / "a.txt").write_text("1")
+            subprocess.run(["git", "-C", str(co), *g, "add", "-A"], check=True)
+            subprocess.run(["git", "-C", str(co), *g, "commit", "-qm", "one"], check=True)
+            subprocess.run(["git", "-C", str(co), "push", "-q", "origin", "main"], check=True, capture_output=True)
+            port = 0
+            with socket.socket() as s:
+                s.bind(("127.0.0.1", 0))
+                port = s.getsockname()[1]
+            r = {"checkout": "Projects/demo", "branch": "main",
+                 "build": [{"name": "stamp", "cmd": [sys.executable, "-c", "open('built','a').write('x')"], "when_changed": ["app/"]},
+                           {"name": "docs", "cmd": [sys.executable, "-c", "open('docs','a').write('x')"], "when_changed": ["docs/"]}],
+                 "run": [{"kind": "server", "name": "web", "cmd": [sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"],
+                          "port": port, "after": ["stamp"], "wait_s": 20}]}
+            ok("the test recipe is sound", not recipe_problems("demo", r), recipe_problems("demo", r))
+            rep = refresh("t/demo", r, home=home)
+            ok("first refresh builds everything and starts the server", rep["ok"] and rep["built"] == ["stamp", "docs"]
+               and "started" in rep["run"][0], rep)
+            rep = refresh("t/demo", r, home=home)
+            ok("nothing new: no build, the server is left running", rep["ok"] and rep["built"] == []
+               and "is answering" in rep["run"][0], rep)
+            # Another clone pushes an app change; the refresh pulls it and rebuilds only that.
+            other = home / "other"
+            subprocess.run(["git", "clone", "-q", str(origin), str(other)], check=True, capture_output=True)
+            (other / "app" / "a.txt").write_text("2")
+            subprocess.run(["git", "-C", str(other), *g, "commit", "-qam", "two"], check=True)
+            subprocess.run(["git", "-C", str(other), "push", "-q", "origin", "main"], check=True, capture_output=True)
+            rep = refresh("t/demo", r, home=home)
+            ok("a merge is pulled, its step rebuilt, the server restarted",
+               rep["ok"] and rep["built"] == ["stamp"] and rep["skipped"] == ["docs"] and "restarted" in rep["run"][0], rep)
+            ok("the pull fast-forwarded", (co / "app" / "a.txt").read_text() == "2")
+            (co / "app" / "a.txt").write_text("local edit")
+            rep = refresh("t/demo", r, home=home)
+            ok("local changes leave the checkout alone", not rep["ok"] and "local changes" in rep["notes"][0], rep)
+            for pid in listening(port):
+                if pid > 0:
+                    os.kill(pid, 15)
+        finally:
+            STATE_DIR = keep
+    print(f"{'all passed' if fails == 0 else f'{fails} failed'}")
+    return 1 if fails else 0
+
+
+# ------------------------------------------------------------------ main
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--repo", help="owner/name, as in the recipes")
+    ap.add_argument("--path", help="a folder in the repository")
+    ap.add_argument("--all", action="store_true", help="every repository with a recipe")
+    ap.add_argument("--merge-command", help="the shell command that merged (ws_hook passes it)")
+    ap.add_argument("--cwd", help="the folder that command ran in")
+    ap.add_argument("--dry-run", action="store_true", help="say what would happen; pull, build and run nothing")
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--notify", action="store_true", help="a macOS notification when done")
+    ap.add_argument("--self-test", action="store_true")
+    a = ap.parse_args(argv)
+    if a.self_test:
+        return self_test()
+    try:
+        recipes = load_recipes()
+    except (OSError, ValueError) as e:
+        print(f"review-refresh: {e}", file=sys.stderr)
+        return 2
+    wanted: list[str] = []
+    if a.all:
+        wanted = list(recipes)
+    elif a.repo:
+        wanted = [a.repo]
+    elif a.path:
+        r = repo_of(Path(a.path))
+        if not r:
+            print(f"review-refresh: {a.path} has no origin remote", file=sys.stderr)
+            return 2
+        wanted = [r]
+    elif a.merge_command:
+        for r in merged_repos(a.merge_command, a.cwd):
+            r = r or (repo_of(Path(a.cwd)) if a.cwd else None)
+            if r and r not in wanted:
+                wanted.append(r)
+    else:
+        ap.print_usage(sys.stderr)
+        return 2
+    reports = []
+    for repo in wanted:
+        r = recipes.get(repo)
+        if r is None:
+            reports.append({"repo": repo, "ok": False, "pulled": None, "built": [], "skipped": [], "run": [],
+                            "notes": [f"no recipe in {RECIPES.relative_to(ROOT)}: work out how this repo is "
+                                      "brought up for review, do it, and add its recipe"]})
+            continue
+        problems = recipe_problems(repo, r)
+        if problems:
+            reports.append({"repo": repo, "ok": False, "pulled": None, "built": [], "skipped": [], "run": [], "notes": problems})
+            continue
+        reports.append(refresh(repo, r, dry_run=a.dry_run))
+    for rep in reports:
+        if a.notify and not a.dry_run:
+            notify(rep)
+    print(json.dumps(reports, indent=2) if a.json else "\n".join(summary(x) for x in reports))
+    return 0 if all(x["ok"] for x in reports) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -964,6 +964,54 @@ def _quiet(fn):
     return run
 
 
+_GH_MERGE = re.compile(r"\bgh\s+pr\s+merge\b")
+
+
+def merge_command(payload: dict):
+    """(shell command, folder) when this post-tool payload ran `gh pr merge`, else None. Claude and
+    Codex name the tool (Bash, Shell); Cursor's afterShellExecution carries the command itself."""
+    p = payload if isinstance(payload, dict) else {}
+    event = str(p.get("hook_event_name") or p.get("hookEventName") or "")
+    tool = str(p.get("tool_name") or p.get("toolName") or "")
+    tin = _jsonish(p.get("tool_input") if "tool_input" in p else p.get("toolInput"))
+    tin = tin if isinstance(tin, dict) else {}
+    if event == "afterShellExecution":
+        cmd = p.get("command")
+    elif tool in LEDGER_SHELL_TOOLS:
+        cmd = tin.get("command")
+    else:
+        return None
+    if isinstance(cmd, list):
+        cmd = " ".join(str(x) for x in cmd)
+    if not isinstance(cmd, str) or not _GH_MERGE.search(cmd):
+        return None
+    wd = tin.get("workdir") or tin.get("cwd") or p.get("cwd") or ""
+    if not wd and isinstance(p.get("workspace_roots"), list) and p["workspace_roots"]:
+        wd = p["workspace_roots"][0]
+    return cmd, str(wd)
+
+
+def start_review_refresh(payload: dict, *, env=None, spawn=None) -> bool:
+    """After an agent merges a pull request, bring that repo up for Sean's review (his rule,
+    2026-10-28): review-refresh.py beside this file, detached, so the hook returns at once. Fails
+    open and prints nothing. WS_REVIEW_REFRESH=0 turns it off."""
+    try:
+        e = os.environ if env is None else env
+        if e.get("WS_REVIEW_REFRESH") == "0":
+            return False
+        found = merge_command(payload)
+        script = TOOLS / "review-refresh.py"
+        if found is None or not script.is_file():
+            return False
+        cmd, wd = found
+        argv = [sys.executable, str(script), "--merge-command", cmd, "--notify"] + (["--cwd", wd] if wd else [])
+        (spawn or (lambda a: subprocess.Popen(a, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                               stderr=subprocess.DEVNULL, start_new_session=True)))(argv)
+        return True
+    except Exception:
+        return False
+
+
 def handle_event(host_arg, event, payload, *, probe=False, budget=None, home=None, env=None,
                  optional_steps=None, out=None) -> int:
     """0, or the guard's exit code on a pre-tool deny (Codex and Windsurf block with 2). Output only
@@ -973,7 +1021,9 @@ def handle_event(host_arg, event, payload, *, probe=False, budget=None, home=Non
     if event == "pre-tool" and not probe:
         return run_guard(host_arg, payload, env=env, home=home, out=out)
     if event == "post-tool" and not probe:
-        return record_touch(host_arg, payload, home=home)
+        rc = record_touch(host_arg, payload, home=home)
+        start_review_refresh(payload, env=env)
+        return rc
     try:
         t = _surfaces()
         if t is None:
@@ -1518,6 +1568,26 @@ def self_test_cases() -> list:
         results.append((name, bool(cond), "" if cond else detail))
 
     table = json.loads((ROOT / "02-shared-references" / "surfaces.json").read_text(encoding="utf-8"))
+
+    # 0. A merge starts the review refresh (Sean, 2026-10-28), on every surface's shell payload.
+    spawned = []
+    merges = {
+        "claude-code": {"hook_event_name": "PostToolUse", "tool_name": "Bash",
+                        "tool_input": {"command": "gh pr merge 32 --merge"}, "cwd": "/r"},
+        "codex": {"hook_event_name": "PostToolUse", "tool_name": "Shell",
+                  "tool_input": {"command": ["gh", "pr", "merge", "5", "-R", "a/b"], "workdir": "/w"}},
+        "cursor": {"hook_event_name": "afterShellExecution", "command": "cd /x && gh pr merge 9",
+                   "workspace_roots": ["/x"]},
+    }
+    for s_, p_ in merges.items():
+        spawned.clear()
+        ok(f"a merge on {s_} starts the review refresh", start_review_refresh(p_, env={}, spawn=spawned.append)
+           and "--merge-command" in spawned[0], spawned)
+    ok("another gh command doesn't", not start_review_refresh(
+        {"hook_event_name": "PostToolUse", "tool_name": "Bash", "tool_input": {"command": "gh pr view 32"}},
+        env={}, spawn=spawned.append))
+    ok("WS_REVIEW_REFRESH=0 turns it off", not start_review_refresh(
+        merges["claude-code"], env={"WS_REVIEW_REFRESH": "0"}, spawn=spawned.append))
 
     # 1. Goldens: declared keys only, hint resolves, normalize to equal events.
     for event in ("session-start", "user-prompt"):

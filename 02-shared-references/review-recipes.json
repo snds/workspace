@@ -1,0 +1,42 @@
+{
+  "doc": "How each repository is brought up for Sean's review after a merge (review-refresh.py). checkout is the main checkout under the home folder; branch is the one it follows. build steps run in order, each only when the merge changed a path it names in when_changed (all of them on the first refresh). run says what to start for review: an app (quit and reopen when it was rebuilt or isn't running) or a server (restart when rebuilt, start when it isn't answering). These are commands, so they change by reviewed PR, and the hook only runs the pinned copy. A build step must not change tracked files (npm ci, not npm install), or the next pull is blocked.",
+  "repos": {
+    "snds/synapse": {
+      "checkout": "Projects/synapse",
+      "branch": "main",
+      "build": [
+        {
+          "name": "app dependencies",
+          "cwd": "app",
+          "cmd": ["npm", "ci", "--silent"],
+          "when_changed": ["app/package.json", "app/package-lock.json"]
+        },
+        {
+          "name": "the app",
+          "cwd": "app",
+          "cmd": ["npm", "run", "tauri", "build", "--", "--bundles", "app"],
+          "when_changed": ["app/", "crates/", "brand/", "Cargo.toml", "Cargo.lock"],
+          "timeout_s": 1800
+        },
+        {
+          "name": "the sy CLI",
+          "cmd": ["cargo", "build", "-q", "-p", "sy"],
+          "when_changed": ["crates/", "Cargo.toml", "Cargo.lock"],
+          "timeout_s": 1200
+        }
+      ],
+      "run": [
+        {
+          "kind": "app",
+          "name": "Synapse",
+          "bundle": "target/release/bundle/macos/Synapse.app",
+          "processes": [
+            "Synapse.app/Contents/MacOS/sy-app",
+            "Synapse.app/Contents/Library/LoginItems/Synapse Service.app/Contents/MacOS/sy-service"
+          ],
+          "after": ["the app"]
+        }
+      ]
+    }
+  }
+}
