@@ -155,6 +155,12 @@ could tell it to do something harmful.* Lead with that sentence next time.
   installer), run it up to that gate and say so. Anything you could not run, say plainly is untested.
   **Why:** on 2026-10-13 I got three `workspace-doctor.sh` commands with `~/` paths and no `cd`, and
   the script wasn't even executable, so none of them ran.
+- **Every merge that changes an app I run ends with its rebuild** (set 2026-10-28). When a merge
+  lands that changes an app or tool on my machine, the same reply does the rebuild for me where
+  the agent can, or else gives the full rebuild command (one block, per the rules above), with
+  any re-trust step it needs. Never "rebuild with the command from earlier". **Why:** on
+  2026-10-28 a cloud session reported Synapse's `main` green and pointed me at an earlier command
+  instead of giving it.
 
 ### Linked references: link every tracked item you mention (set 2026-10-19)
 - **When a reply mentions a tracked item, link to that item's line.** A tracked item is anything
