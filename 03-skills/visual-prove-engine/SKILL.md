@@ -136,6 +136,8 @@ tesseract (`psm`, default 6). Raw, condensed UI text in a tight crop read as emp
 | `plant.py keys` | Sean, once, at his own terminal | Makes `~/.config/snds-workspace/vqa-plant.cert.pem` (anyone may read) and `~/.config/snds-workspace/control/vqa-plant.key.pem` (agent sandboxes deny reads under `control/`) |
 | `plant.py prepare REPO OUT` | Anyone, the agent included | Resolves the surface from the repo (GitHub Pages from `origin` plus a `deploy-pages` workflow, or `--url`), captures `reference.png` from the repo's own `node_modules` Playwright, copies it to `build.png` with 2-4 defects (shift 3-4 px, colour cast, delete, soften) on UI-like regions, and seals the list to the certificate as `planted.sealed`. The seed comes from `secrets` and is never written. Output never names a defect or its count |
 | `plant.py reveal EVIDENCE --sealed F` | Sean, after the gate | Opens the seal, checks `capture.png` is the sealed build, re-runs the evidence cuespec, and scores each defect caught (a failing cue's rect overlaps it) or missed, plus false fires. Writes `planted-reveal.json` and `.md`; exit 1 on any miss or false fire |
+| `plant.py seal-file PATH --out F` | Anyone | Seals any file to the certificate: an owner's held-out notes (a trial's answer key), so a review agent that reads the workspace can't see them |
+| `plant.py open-file F` | Sean, at his own terminal | Prints a sealed file |
 
 What the seal guards is the ground truth. It can't stop someone with both images from diffing them; "scout from the reference only" still carries that. A missed defect becomes a planted case in `vqa calibrate`, then a detector fix.
 
