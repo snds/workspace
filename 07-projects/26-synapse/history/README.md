@@ -2,8 +2,10 @@
 
 _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once it passed 12 KB. Generated; don't edit by hand. Newest month first._
 
-## [2026-10](2026-10.md) — 74 entries
+## [2026-10](2026-10.md) — 76 entries
 
+- 2026-10-28 — `visual-qa.review` v3 and the Harnesses screen rework
+- 2026-10-27 — Settings redesigned around the person
 - 2026-10-28 — v3 and the Harnesses screen built; notes sealed
 - 2026-10-28 — Round-2 notes held out; go on v3 and the Harnesses screen
 - 2026-10-27 — `visual-qa.review` v2 (D154)
