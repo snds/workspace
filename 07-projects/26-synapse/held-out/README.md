@@ -5,6 +5,7 @@ Sean's own verdicts on visual QA rounds, written before he read any report. They
 | File | Holds | Sealed |
 |---|---|---|
 | `round2-notes.sealed` | Round 2: Sean's notes on the five surfaces, and the point-by-point comparison with the agents' findings | 2026-10-28, to the `vqa-plant` certificate |
+| `round3-harness-screen-notes.sealed` | Round 3: Sean's notes on the reworked Harnesses screen (R5's answer key), and his round-2 c5 calls | 2026-10-28, to the `vqa-plant` certificate |
 
 Open one only at your own terminal, after the round it measures has reported:
 
