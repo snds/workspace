@@ -179,11 +179,11 @@ _Rewritten 2026-10-23, when Sean let remote and cloud sessions do both kinds of 
 | L3 | 2026-10-25 | `run-3e2cdc2d90dad690`, duplicate `run-15c82fe752158c40` (Personal MBP) | blocked on c3 and c5; c2 **pass**; c4 pass; c6 fail | not recorded | — | **Possible false pass under the stop rule.** c2 passed while the capture shows missing planet labels and selection rings; the cuespec covered only the HUD. Kinds: cuespec and harness. Needs your call |
 | U1 | 2026-10-25 | `run-58f0ebcb9248e26e` (Personal MBP) | pass (your c3 and c5 decisions) | given after the agent's reading | — | Narrowed by your choice to a regression of buttons at rest. Focus, hover, active and most disabled states uncued. Kinds: cuespec and detector (capture can't hover or focus) |
 | U3 | 2026-10-25 | `run-a319cd51a2504b68` (Personal MBP) | blocked: vqa untrusted; c1 and c6 pass | not recorded | — | `vqa capture` called a blank page "verified". Kind: detector. c6 passed with 40% of the screen below the fold (proposal 003). The c3 and screen notes in REPORT.md are the agent's, not yours |
-| R1 | 2026-10-27 | `run-0ca5333abc4f8001` (Personal MBP, in L1's session) | blocked on c5; review.context, states, resolution and findings pass | written before the reports and held out ([§13](#13-your-round-2-notes-held-out-2026-10-28)); satisfied after them | partly | 22 findings, well founded. One button stands for 33 interactive elements (harness). The no-WebGPU dialog read "verified" (detector, fixed). No literal or planted check ran (skill) |
-| R2 | 2026-10-27 | `run-4d8e3572b0047ae8` (Personal MBP, in L3's session) | blocked on c5; the four checks pass | written before the reports and held out ([§13](#13-your-round-2-notes-held-out-2026-10-28)) | partly | 14 findings, mostly real. **Missed L3's debug readout**: the state was captured and never looked at (skill, harness). 5 late recaptures never verified; several calls judged at 1/6 scale (harness: the gate can't see the viewing scale) |
-| R3 | 2026-10-27 | `run-12bec8e90a76fd2a` (Personal MBP, in U1's session) | blocked on c5; the four checks pass | written before the reports and held out ([§13](#13-your-round-2-notes-held-out-2026-10-28)) | yes | The strongest run: 9 measured findings (focus ring 1.43:1, page loads scrolled). States only for 10 Buttons of 265 elements (harness). The 0.14.0 reference wasn't used for a literal check (skill) |
-| R4 | 2026-10-27 | `run-9d25e4e559b66693` (Personal MBP, in U3's session) | blocked on c5; the four checks pass | written before the reports and held out ([§13](#13-your-round-2-notes-held-out-2026-10-28)) | no | 17 findings, mostly sound. Its intermediate state was the finished sheet: `--freeze` stopped transitions before the steps, and c2 counted it (detector, fixed; harness). Results leaked into chat before "done" (protocol) |
-| R5 | 2026-10-27 | `run-51105fe55ddfed98` (cloud, in X1's session) | blocked on c5; the four checks pass | written before the reports and held out ([§13](#13-your-round-2-notes-held-out-2026-10-28)) | no | No live capture: archived stills with manifests copied from v4 read "verified" (detector, fixed: the manifest carries its image's hash). c2 passed with every non-default state skipped (harness). f15 is new: v4's footer is pixel-identical to the reference |
+| R1 | 2026-10-27 | `run-0ca5333abc4f8001` (Personal MBP, in L1's session) | blocked on c5; review.context, states, resolution and findings pass | written before the reports and held out ([§13](#13-your-round-2-notes-held-out-2026-10-28)); satisfied after them | held out | 22 findings, well founded. One button stands for 33 interactive elements (harness). The no-WebGPU dialog read "verified" (detector, fixed). No literal or planted check ran (skill) |
+| R2 | 2026-10-27 | `run-4d8e3572b0047ae8` (Personal MBP, in L3's session) | blocked on c5; the four checks pass | written before the reports and held out ([§13](#13-your-round-2-notes-held-out-2026-10-28)) | held out | 14 findings, mostly real. **Missed L3's debug readout**: the state was captured and never looked at (skill, harness). 5 late recaptures never verified; several calls judged at 1/6 scale (harness: the gate can't see the viewing scale) |
+| R3 | 2026-10-27 | `run-12bec8e90a76fd2a` (Personal MBP, in U1's session) | blocked on c5; the four checks pass | written before the reports and held out ([§13](#13-your-round-2-notes-held-out-2026-10-28)) | held out | The strongest run: 9 measured findings (focus ring 1.43:1, page loads scrolled). States only for 10 Buttons of 265 elements (harness). The 0.14.0 reference wasn't used for a literal check (skill) |
+| R4 | 2026-10-27 | `run-9d25e4e559b66693` (Personal MBP, in U3's session) | blocked on c5; the four checks pass | written before the reports and held out ([§13](#13-your-round-2-notes-held-out-2026-10-28)) | held out | 17 findings, mostly sound. Its intermediate state was the finished sheet: `--freeze` stopped transitions before the steps, and c2 counted it (detector, fixed; harness). Results leaked into chat before "done" (protocol) |
+| R5 | 2026-10-27 | `run-51105fe55ddfed98` (cloud, in X1's session) | blocked on c5; the four checks pass | written before the reports and held out ([§13](#13-your-round-2-notes-held-out-2026-10-28)) | held out | No live capture: archived stills with manifests copied from v4 read "verified" (detector, fixed: the manifest carries its image's hash). c2 passed with every non-default state skipped (harness). f15 is new: v4's footer is pixel-identical to the reference |
 
 ## 9. Review 1 (2026-10-26)
 
@@ -307,18 +307,34 @@ _On your "go on v2" (D154)._ v2 checks a review's coverage, not only its shape:
 
 _Your notes on all five surfaces were written before you read any report. They're the answer key for round 3, so no review agent may see them: neither the notes nor the point-by-point comparison is in this document or anywhere else a review can read. Both are sealed to your certificate in [`held-out/round2-notes.sealed`](held-out/README.md) (2026-10-28), open only at your terminal (`plant.py open-file`), and are compared after round 3's reports are in._
 
-**What the comparison showed, at the level of the review method** (this is what v3 changes; it names no surface's issues):
-- **Reliable on measurable defects:** resolution, contrast, artefacts, missing elements.
-- **Blind to reference images it didn't open.** A review judged realism without the project's reference folder.
-- **Blind to intent, information architecture and content:** emphasis, structure, labels, focus targets, what a header should hold, what a person needs next. v2's c6 only answers the expectations the agent infers, so if it never infers these they're never asked.
-- **Motion and solution questions unjudged:** animation, level of detail, rendering approach.
-- **No sense of stage:** a work-in-progress surface got release-level severity.
+The comparison's lessons, and how each run agreed, are sealed with the notes: they're drawn from them. What v3 changed is public in [Stage H](https://github.com/snds/synapse/blob/main/docs/stage-h/STAGE-H.md) (D155).
 
-Agreement per run is in §8. **v3 (your go, 2026-10-28):**
+**v3 (your go, 2026-10-28):**
 1. **References are looked at.** Every `reference` or `northstar` source records that it was viewed, and a visual finding cites the reference it was judged against.
 2. **Expectations by layer:** fidelity, state, motion, IA and content, solution. Every layer has at least one expectation or a reason it's skipped, and c6 then makes each one answered.
 3. **Motion is judged or inconclusive,** with `vqa motion` evidence or a reason.
 4. **Severity follows the project's stage:** exploration, work in progress or release.
 
 **Round 3 waits for:** v3 merged, and the Harnesses screen reworked from your notes, merged and rebuilt for you to re-evaluate. Then the same five prompts in fresh sessions; your round-2 notes stand for every surface but Harnesses, where you give updated notes after the rebuild.
+
+## 14. Round 3 (2026-10-28)
+
+_R1–R5 under `visual-qa.review` v3, each in a fresh session; your notes were sealed before any report ([held-out/](held-out/README.md)). This section names no surface's issues: those are in the sealed comparison._
+
+| ID | Evidence folder (Personal MBP) | Gate | c5 |
+|---|---|---|---|
+| R1 | `vqa-trial/PL1-planet-lab-orbital` | `run-217dec40fe66e7f8`: blocked on c5; c1–c4, c6, c7 pass (first attempt failed c2 and c4, fixed) | pass (Sean, 2026-10-28) |
+| R2 | `vqa-trial/R7` | `run-df80d9181cd4c4c0`: blocked on c5; the rest pass (first attempt failed c2, fixed) | pass |
+| R3 | `vqa-trial/R3-round3` | `run-510cb912f4f550ad`: blocked on c5; the rest pass | pass |
+| R4 | `vqa-trial/harnesses-2026-10-28` | `run-8ea5e09d3cdb6195`: blocked on c5; the rest pass | pass |
+| R5 | `vqa-trial/R5-round3b` | `run-c6329bd7b4f00c19`: blocked on c5; the rest pass. `visual-qa.literal` also ran: fail, 1 of 7 planted defects caught | pass |
+
+**What the method did, without the answer key:**
+- References were opened in R1, R2 and R5. Motion was judged from frame sequences in all five. Every run set the stage, and every run had the IA-and-content layer.
+- **Independence leaks.** A memory plugin injected earlier rounds' summaries in R1, R2, R3 and R5. R5 read this document's §8 and §13. R1's search printed lines from Claude's session notes. R1, R2 and R3 named findings in chat before "done".
+- **Engine notes the runs raised:** `--freeze` rewinds entrance animations to an invisible first frame (R3); entrances under ~100 ms can't be caught part-way (R3); a Home key step needs a wait (R3); the sandbox blocks Chromium and the gate's run record (all five).
+
+**Your rulings (2026-10-28):**
+- c5 passes for all five.
+- In normal use a review may read memory and other sessions: feedback usually starts it, and missed guidance should be found. Isolation is for calibration rounds only: your notes sealed, memory services and other sessions out of reach, the result compared over several sessions. Self-improvement stays the default, behind the intent gate, with a periodic re-test (monthly by default, your setting) that the app starts for you.
 

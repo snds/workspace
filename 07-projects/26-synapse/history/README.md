@@ -2,7 +2,7 @@
 
 _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once it passed 12 KB. Generated; don't edit by hand. Newest month first._
 
-## [2026-10](2026-10.md) — 83 entries
+## [2026-10](2026-10.md) — 84 entries
 
 - 2026-10-28 — The Open decisions field as it stood
 - 2026-10-28 — `visual-qa.review` v3 and the Harnesses screen rework
@@ -87,3 +87,4 @@ _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once 
 - 2026-10-23 — Every Stage H decision approved; what visual QA asks: the entry as it stood is in [history/2026-10.m
 - 2026-10-23 — Review context for harness changes: the entry as it stood is in [history/2026-10.md](history/2026-10
 - 2026-10-23 — Workspace tools as harness checks: the entry as it stood is in [history/2026-10.md](history/2026-10.
+- 2026-10-28 — plan 13 merged (moved from the baton's Last action)
