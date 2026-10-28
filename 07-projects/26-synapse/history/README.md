@@ -2,8 +2,9 @@
 
 _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once it passed 12 KB. Generated; don't edit by hand. Newest month first._
 
-## [2026-10](2026-10.md) — 82 entries
+## [2026-10](2026-10.md) — 83 entries
 
+- 2026-10-28 — The Open decisions field as it stood
 - 2026-10-28 — `visual-qa.review` v3 and the Harnesses screen rework
 - 2026-10-27 — Settings redesigned around the person
 - 2026-10-28 — v3 and the Harnesses screen built; notes sealed
