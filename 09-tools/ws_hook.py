@@ -1588,6 +1588,18 @@ def self_test_cases() -> list:
         env={}, spawn=spawned.append))
     ok("WS_REVIEW_REFRESH=0 turns it off", not start_review_refresh(
         merges["claude-code"], env={"WS_REVIEW_REFRESH": "0"}, spawn=spawned.append))
+    # The CLI's post-tool hot path is what hosts run; it skipped the refresh until 2026-10-28.
+    g = globals()
+    kept = g["record_touch"], g["start_review_refresh"], sys.stdin
+    seen = []
+    try:
+        g["record_touch"] = lambda host, payload, **_k: 0
+        g["start_review_refresh"] = lambda payload, **_k: seen.append(payload) or True
+        sys.stdin = io.StringIO(json.dumps(merges["claude-code"]))
+        rc_ = _hook_main(["--host", "claude-code", "--event", "post-tool"])
+    finally:
+        g["record_touch"], g["start_review_refresh"], sys.stdin = kept
+    ok("the post-tool hook entry starts the review refresh", rc_ == 0 and seen == [merges["claude-code"]], seen)
 
     # 1. Goldens: declared keys only, hint resolves, normalize to equal events.
     for event in ("session-start", "user-prompt"):
@@ -2596,7 +2608,10 @@ def _hook_main(argv) -> int:
     except SystemExit:
         return 0            # hook path: a usage error never blocks the host
     if a.event == "post-tool" and not a.probe:
-        return record_touch(a.host, _read_payload())     # H23 hot path: no profile_resolve import
+        payload = _read_payload()
+        rc = record_touch(a.host, payload)     # H23 hot path: no profile_resolve import
+        start_review_refresh(payload)
+        return rc
     t = _surfaces()
     if t is not None and a.host != "auto":
         row = _row(t, a.host)
