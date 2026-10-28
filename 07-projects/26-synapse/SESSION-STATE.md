@@ -45,15 +45,3 @@ _Older entries are in [history/README.md](history/README.md), the long-term tier
 
 - **2026-10-26** — Visual QA review 1 and the I3 scan: the entry as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-26-visual-qa-review-1-and-the-i3-scan).
 
-- **2026-10-26** — D145 set up; the visual QA trial begins: the entry as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-26-d145-set-up-the-visual-qa-trial-begins).
-
-- **2026-10-24** — Remote sessions serve both kinds of work, asks to Sean: the entry as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-24-remote-sessions-serve-both-kinds-of-work-asks-to-sean).
-
-- **2026-10-23** — Visual QA trial under D144: the entry as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-23-visual-qa-trial-under-d144).
-
-- **2026-10-23** — Every Stage H decision approved; what visual QA asks: the entry as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-23-every-stage-h-decision-approved-what-visual-qa-asks).
-
-- **2026-10-23** — Review context for harness changes: the entry as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-23-review-context-for-harness-changes).
-
-- **2026-10-23** — Workspace tools as harness checks: the entry as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-23-workspace-tools-as-harness-checks).
-

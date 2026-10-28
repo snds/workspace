@@ -2,7 +2,7 @@
 
 _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once it passed 12 KB. Generated; don't edit by hand. Newest month first._
 
-## [2026-10](2026-10.md) — 76 entries
+## [2026-10](2026-10.md) — 82 entries
 
 - 2026-10-28 — `visual-qa.review` v3 and the Harnesses screen rework
 - 2026-10-27 — Settings redesigned around the person
@@ -80,3 +80,9 @@ _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once 
 - 2026-10-14 — Stage 0 started
 - 2026-10-14 — Stage 0 continued: skills-ref check (D52, D53), model v1 (D54–D62), routing oracle, scan protocol an
 - 2026-10-14 — Stage 0 item 4: standards check v1 (29 standards in `catalog/standards.json`), `standards-lint.py`,
+- 2026-10-26 — D145 set up; the visual QA trial begins: the entry as it stood is in [history/2026-10.md](history/20
+- 2026-10-24 — Remote sessions serve both kinds of work, asks to Sean: the entry as it stood is in [history/2026-10
+- 2026-10-23 — Visual QA trial under D144: the entry as it stood is in [history/2026-10.md](history/2026-10.md#2026
+- 2026-10-23 — Every Stage H decision approved; what visual QA asks: the entry as it stood is in [history/2026-10.m
+- 2026-10-23 — Review context for harness changes: the entry as it stood is in [history/2026-10.md](history/2026-10
+- 2026-10-23 — Workspace tools as harness checks: the entry as it stood is in [history/2026-10.md](history/2026-10.
