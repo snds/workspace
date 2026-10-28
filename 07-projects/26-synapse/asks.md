@@ -1,4 +1,5 @@
 # Asks — Synapse
+<!-- sy:asks decisions="checkout:docs/plan/decisions.md" -->
 
 _Open questions waiting on a person ([plan 14](https://github.com/snds/synapse/blob/main/docs/plan/14-open-decisions.md)). Moved from the baton's Open decisions field on 2026-10-28, on Sean's confirmation; the field as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-28-the-open-decisions-field-as-it-stood). `since` is the date the question was first raised where the baton or plan records it, else 2026-10-28._
 
