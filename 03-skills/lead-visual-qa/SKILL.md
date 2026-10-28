@@ -72,8 +72,14 @@ When you're given a project to QA, review it on the whole. Sean doesn't write a 
    - earlier reviews.
 
    Write `context.json` with these parts:
-   - `sources`: each source's id, kind and path;
-   - `expectations`: each one citing its sources;
+   - `sources`: each source's id, kind and path. Open every `reference` and `northstar` image and mark it `"viewed": true`; a review that never looked at the pictures can't judge fidelity (v3, D155);
+   - `stage`: `exploration`, `work-in-progress` or `release`, from the baton and plans. Severity follows it: a blocker before release says why it can't wait (`why_now`);
+   - `expectations`: each one citing its sources and naming its `layer`. Infer at least one per layer, or skip the layer in `skipped_layers` with a reason:
+     - `fidelity`: the look against the references and northstars;
+     - `state`: every state and its triggers (below);
+     - `motion`: transitions, animation, loading, and how detail changes over time;
+     - `ia-content`: what the surface is for, what it emphasises, how it's structured and labelled, and what a person needs to understand and do next;
+     - `solution`: whether the approach (rendering, architecture, data) can reach the target;
    - `interactive`: each interactive element the code has, with an `id` and a `name`, and `can_disable: true` where it can be disabled. A list, not a count: the gate holds every state to it (v2, D154);
    - `triggers`: each trigger the code has (clicks, submits, keys, timers, routes), with an `id`, a `name`, and `transition: true` where it animates.
 2. **Derive every state that context implies,** and write `states.json`:
@@ -100,7 +106,9 @@ When you're given a project to QA, review it on the whole. Sean doesn't write a 
 
    A call the capture can't support is `inconclusive`. Recapture at a higher density, don't guess.
 
-   Then answer every expectation in `findings.json`'s `answers`: `met` with the captured states that show it, `issue` with its findings, or `inconclusive` with a reason. Nothing passes by silence (R1's performance expectation and R2's "no debug readouts" did).
+   Give each finding its `layer`; a `fidelity` finding cites the reference it was judged against.
+
+   Then answer every expectation in `findings.json`'s `answers`: `met` with the captured states that show it, `issue` with its findings, or `inconclusive` with a reason. Nothing passes by silence (R1's performance expectation and R2's "no debug readouts" did). A `motion` expectation is judged from frames: capture them, run `vqa motion`, and cite the report in the answer's `motion`; a still can only make it inconclusive.
 5. **Literal checks where a reference exists.** For a state with a reference, also prove it with [[visual-prove-engine]], using a cuespec scouted from that reference this run, under the gate: `vqa evidence ... --reference <ref>`, then `sy harness gate <workspace> visual-qa.literal`. A `prove` run by hand, or an earlier run's cuespec, isn't a literal check, and a report never drops the uncued residuals `prove` names (R2, R4 and R5 did both).
 6. **Gate, then hand over verdict-first.** Run `sy harness gate <workspace> visual-qa.review --evidence <dir>`. Write REPORT.md, then say only "done" in chat: no findings, counts or gate results before it, and no commits or pushes after it (R1, R4 and R5 leaked results; R5 pushed a branch). The owner records a verdict before reading the report. Run each review in a fresh session: a session that already reviewed the project carries its old cuespecs and notes into the new one. Never read the owner's held-out material: the visual QA trial document, any `held-out/` folder, or another session's transcript. They hold the owner's own verdicts, and a review that reads them is no longer independent.
 
