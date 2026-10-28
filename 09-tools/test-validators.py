@@ -2151,9 +2151,12 @@ class TestPinLib(unittest.TestCase):
         pin_lib = load("00-bootstrap/doctor/pin_lib.py")
         # wave 1 added 09-tools/git_lanes.py (H18), wall_guard.py (H15), and W1-6 (H20, walls F-11) the
         # heal sources, the pinned doctor entry and the doctor with every helper it executes; H23 closure.py; wave 2 H9 intent_scope.py;
-        # 2026-10-13 the GitHub route (gh_route.py and its two byte-stable wrappers, dist/gh and dist/git-credential-ws).
-        self.assertEqual(len(pin_lib.PINNED_PATHS), 25)
-        self.assertEqual(len(set(pin_lib.PINNED_PATHS)), 25)
+        # 2026-10-13 the GitHub route (gh_route.py and its two byte-stable wrappers, dist/gh and dist/git-credential-ws);
+        # 2026-10-28 the review refresh the post-tool hook starts (review-refresh.py and review-recipes.json).
+        self.assertEqual(len(pin_lib.PINNED_PATHS), 27)
+        self.assertEqual(len(set(pin_lib.PINNED_PATHS)), 27)
+        for rel in ("09-tools/review-refresh.py", "02-shared-references/review-recipes.json"):
+            self.assertIn(rel, pin_lib.PINNED_PATHS)
         for rel in ("09-tools/gh_route.py", "00-bootstrap/dist/gh", "00-bootstrap/dist/git-credential-ws"):
             self.assertIn(rel, pin_lib.PINNED_PATHS)
         self.assertTrue({"gh", "git-credential-ws"} <= set(pin_lib.WRAPPERS))
