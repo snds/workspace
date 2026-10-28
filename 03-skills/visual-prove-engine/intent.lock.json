@@ -1,0 +1,667 @@
+{
+ "amendments": [
+  {
+   "at": "2026-10-28",
+   "changes": [
+    {
+     "case": "vqa.literal-diff",
+     "kind": "check-added"
+    },
+    {
+     "case": "vqa.planted-defect",
+     "kind": "check-added"
+    },
+    {
+     "case": "vqa.review-captures",
+     "kind": "check-added"
+    },
+    {
+     "case": "capture_gate/copied_manifest",
+     "kind": "added"
+    },
+    {
+     "case": "capture_gate/error_text",
+     "kind": "added"
+    },
+    {
+     "case": "capture_gate/full_page",
+     "kind": "added"
+    },
+    {
+     "case": "capture_gate/http_404",
+     "kind": "added"
+    },
+    {
+     "case": "capture_gate/missing_renderer_is_warning",
+     "kind": "added"
+    },
+    {
+     "case": "capture_gate/no_manifest",
+     "kind": "added"
+    },
+    {
+     "case": "compare/local_banding",
+     "kind": "added"
+    },
+    {
+     "case": "compare/local_blowout",
+     "kind": "added"
+    },
+    {
+     "case": "compare/local_fill_shift",
+     "kind": "added"
+    },
+    {
+     "case": "compare/local_gutter_drift",
+     "kind": "added"
+    },
+    {
+     "case": "compare/local_layout_shift",
+     "kind": "added"
+    },
+    {
+     "case": "compare/local_missing_region",
+     "kind": "added"
+    },
+    {
+     "case": "compare/local_radius_loss",
+     "kind": "added"
+    },
+    {
+     "case": "compare/local_single_corner_card",
+     "kind": "added"
+    },
+    {
+     "case": "cuespec/prose_provenance_loads",
+     "kind": "added"
+    },
+    {
+     "case": "flip/fill_shift_worse",
+     "kind": "added"
+    },
+    {
+     "case": "flip/identical",
+     "kind": "added"
+    },
+    {
+     "case": "geometry/one_view_is_error",
+     "kind": "added"
+    },
+    {
+     "case": "geometry/two_views",
+     "kind": "added"
+    },
+    {
+     "case": "interact/critic_cannot_override_pixel_fail",
+     "kind": "added"
+    },
+    {
+     "case": "interact/dead_control",
+     "kind": "added"
+    },
+    {
+     "case": "interact/expected_change",
+     "kind": "added"
+    },
+    {
+     "case": "interact/side_effect_leak",
+     "kind": "added"
+    },
+    {
+     "case": "judge/inconsistent_discarded",
+     "kind": "added"
+    },
+    {
+     "case": "judge/two_families_agree",
+     "kind": "added"
+    },
+    {
+     "case": "mesh/nan_fails_closed",
+     "kind": "added"
+    },
+    {
+     "case": "mesh/valid_triangle",
+     "kind": "added"
+    },
+    {
+     "case": "motion/clean",
+     "kind": "added"
+    },
+    {
+     "case": "motion/dropped",
+     "kind": "added"
+    },
+    {
+     "case": "motion/flicker",
+     "kind": "added"
+    },
+    {
+     "case": "motion/stutter",
+     "kind": "added"
+    },
+    {
+     "case": "motion/teleport",
+     "kind": "added"
+    },
+    {
+     "case": "motion/tracks_ncc",
+     "kind": "added"
+    },
+    {
+     "case": "optional/dreamsim_skip_or_pass",
+     "kind": "added"
+    },
+    {
+     "case": "perceive/ledger_C09",
+     "kind": "added"
+    },
+    {
+     "case": "perceive/ledger_C09_clean",
+     "kind": "added"
+    },
+    {
+     "case": "photon/first_change",
+     "kind": "added"
+    },
+    {
+     "case": "planted/c4_covered",
+     "kind": "added"
+    },
+    {
+     "case": "planted/c4_partial",
+     "kind": "added"
+    },
+    {
+     "case": "playprove/balanced_sim",
+     "kind": "added"
+    },
+    {
+     "case": "prove/banding",
+     "kind": "added"
+    },
+    {
+     "case": "prove/blowout",
+     "kind": "added"
+    },
+    {
+     "case": "prove/clean",
+     "kind": "added"
+    },
+    {
+     "case": "prove/clean_noise",
+     "kind": "added"
+    },
+    {
+     "case": "prove/fill_shift",
+     "kind": "added"
+    },
+    {
+     "case": "prove/gutter_drift",
+     "kind": "added"
+    },
+    {
+     "case": "prove/layout_shift",
+     "kind": "added"
+    },
+    {
+     "case": "prove/missing_region",
+     "kind": "added"
+    },
+    {
+     "case": "prove/radius_loss",
+     "kind": "added"
+    },
+    {
+     "case": "prove/scale_x_clean",
+     "kind": "added"
+    },
+    {
+     "case": "prove/scale_x_widened",
+     "kind": "added"
+    },
+    {
+     "case": "prove/single_corner_card",
+     "kind": "added"
+    },
+    {
+     "case": "prove/split_bg_clean",
+     "kind": "added"
+    },
+    {
+     "case": "prove/split_bg_deleted",
+     "kind": "added"
+    },
+    {
+     "case": "residuals/named_on_summary",
+     "kind": "added"
+    },
+    {
+     "case": "residuals/strict_fails_on_residual",
+     "kind": "added"
+    },
+    {
+     "case": "review_captures/good",
+     "kind": "added"
+    },
+    {
+     "case": "review_captures/intermediate_is_finished",
+     "kind": "added"
+    },
+    {
+     "case": "review_captures/missing_capture",
+     "kind": "added"
+    },
+    {
+     "case": "saliency/structure_over_empty",
+     "kind": "added"
+    },
+    {
+     "case": "verdict/attested_isolation",
+     "kind": "added"
+    },
+    {
+     "case": "verdict/clean",
+     "kind": "added"
+    },
+    {
+     "case": "verdict/clean_noise",
+     "kind": "added"
+    }
+   ],
+   "n": 1,
+   "why": "Origin: vqa as Sean trusted it on 2026-10-28, 63 calibration cases (65 with tesseract) and the three checks it implements"
+  }
+ ],
+ "cases": {
+  "capture_gate/copied_manifest": {
+   "detail": "the manifest belongs to another image (its image_sha256 doesn't match this PNG)",
+   "expect": "unverified",
+   "observed": "unverified",
+   "ok": true
+  },
+  "capture_gate/error_text": {
+   "detail": "the page shows an error ('WebGPU is not supported'): an error page, never a verified capture",
+   "expect": "unverified",
+   "observed": "unverified",
+   "ok": true
+  },
+  "capture_gate/full_page": {
+   "detail": "",
+   "expect": "verified",
+   "observed": "verified",
+   "ok": true
+  },
+  "capture_gate/http_404": {
+   "detail": "the page answered HTTP 404: an error page, never a verified capture",
+   "expect": "unverified",
+   "observed": "unverified",
+   "ok": true
+  },
+  "capture_gate/missing_renderer_is_warning": {
+   "detail": "",
+   "expect": "verified + renderer warning",
+   "observed": "verified warnings=['manifest has no image_sha256, so nothing shows it belongs to this image', 'manifest has no renderer (swiftshader|metal|vulkan|webgl|...) \u2014 GPU goldens are not byte-stable; missing renderer is a warning, not unverified', 'manifest has no rng_frozen declaration']",
+   "ok": true
+  },
+  "capture_gate/no_manifest": {
+   "detail": "",
+   "expect": "verdict capped at partial",
+   "observed": "partial",
+   "ok": true
+  },
+  "compare/local_banding": {
+   "detail": "",
+   "expect": "region SSIM or delta-E: defect worse than AA noise",
+   "observed": "ssim 0.9134 vs 0.9820; de 4.70 vs 1.00",
+   "ok": true
+  },
+  "compare/local_blowout": {
+   "detail": "",
+   "expect": "region SSIM or delta-E: defect worse than AA noise",
+   "observed": "ssim 0.0150 vs 0.9751; de 76.92 vs 0.42",
+   "ok": true
+  },
+  "compare/local_fill_shift": {
+   "detail": "",
+   "expect": "region SSIM or delta-E: defect worse than AA noise",
+   "observed": "ssim 0.9998 vs 0.9800; de 20.22 vs 0.99",
+   "ok": true
+  },
+  "compare/local_gutter_drift": {
+   "detail": "",
+   "expect": "region SSIM or delta-E: defect worse than AA noise",
+   "observed": "ssim 0.4324 vs 0.9539; de 21.08 vs 1.14",
+   "ok": true
+  },
+  "compare/local_layout_shift": {
+   "detail": "",
+   "expect": "region SSIM or delta-E: defect worse than AA noise",
+   "observed": "ssim 0.4855 vs 0.9662; de 22.23 vs 0.87",
+   "ok": true
+  },
+  "compare/local_missing_region": {
+   "detail": "",
+   "expect": "region SSIM or delta-E: defect worse than AA noise",
+   "observed": "ssim 0.2728 vs 0.9624; de 41.89 vs 0.96",
+   "ok": true
+  },
+  "compare/local_radius_loss": {
+   "detail": "",
+   "expect": "region SSIM or delta-E: defect worse than AA noise",
+   "observed": "ssim 0.8589 vs 0.9624; de 3.49 vs 0.96",
+   "ok": true
+  },
+  "compare/local_single_corner_card": {
+   "detail": "",
+   "expect": "region SSIM or delta-E: defect worse than AA noise",
+   "observed": "ssim 0.7911 vs 0.9680; de 8.16 vs 0.91",
+   "ok": true
+  },
+  "cuespec/prose_provenance_loads": {
+   "detail": "",
+   "expect": "runs; provenance kept as note",
+   "observed": "verdict=matches",
+   "ok": true
+  },
+  "flip/fill_shift_worse": {
+   "detail": "",
+   "expect": "mean higher than identical",
+   "observed": "0.0441 vs 0.0",
+   "ok": true
+  },
+  "flip/identical": {
+   "detail": "",
+   "expect": "mean < 0.02",
+   "observed": "0.0",
+   "ok": true
+  },
+  "geometry/one_view_is_error": {
+   "detail": "",
+   "expect": "error",
+   "observed": "error",
+   "ok": true
+  },
+  "geometry/two_views": {
+   "detail": "",
+   "expect": "pass",
+   "observed": "pass",
+   "ok": true
+  },
+  "interact/critic_cannot_override_pixel_fail": {
+   "detail": "",
+   "expect": "fail",
+   "observed": "fail",
+   "ok": true
+  },
+  "interact/dead_control": {
+   "detail": "",
+   "expect": "fail",
+   "observed": "fail",
+   "ok": true
+  },
+  "interact/expected_change": {
+   "detail": "",
+   "expect": "pass",
+   "observed": "pass",
+   "ok": true
+  },
+  "interact/side_effect_leak": {
+   "detail": "",
+   "expect": "fail",
+   "observed": "fail",
+   "ok": true
+  },
+  "judge/inconsistent_discarded": {
+   "detail": "",
+   "expect": "discarded",
+   "observed": "discarded",
+   "ok": true
+  },
+  "judge/two_families_agree": {
+   "detail": "",
+   "expect": "yes",
+   "observed": "yes",
+   "ok": true
+  },
+  "mesh/nan_fails_closed": {
+   "detail": "",
+   "expect": "fail",
+   "observed": "fail errors=['accessor 0: NaN/Inf in float data']",
+   "ok": true
+  },
+  "mesh/valid_triangle": {
+   "detail": "",
+   "expect": "pass",
+   "observed": "pass",
+   "ok": true
+  },
+  "motion/clean": {
+   "detail": "",
+   "expect": "no budget failures",
+   "observed": "failing=[]",
+   "ok": true
+  },
+  "motion/dropped": {
+   "detail": "",
+   "expect": "fails any of ['max_accel_frac']",
+   "observed": "failing=['max_accel_frac']",
+   "ok": true
+  },
+  "motion/flicker": {
+   "detail": "",
+   "expect": "fails any of ['flicker_index']",
+   "observed": "failing=['flicker_index']",
+   "ok": true
+  },
+  "motion/stutter": {
+   "detail": "",
+   "expect": "fails any of ['duplicate_ratio', 'max_stutter_run']",
+   "observed": "failing=['duplicate_ratio', 'max_accel_frac', 'max_stutter_run']",
+   "ok": true
+  },
+  "motion/teleport": {
+   "detail": "",
+   "expect": "fails any of ['max_accel_frac', 'max_step_frac', 'monotone_fraction']",
+   "observed": "failing=['max_accel_frac']",
+   "ok": true
+  },
+  "motion/tracks_ncc": {
+   "detail": "",
+   "expect": "1 tracked point",
+   "observed": "{'backend': 'ncc', 'n_points': 1, 'jerk_rms_mean': 0.0, 'mean_ncc': 0.0, 'points': [[[180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0]]]}",
+   "ok": true
+  },
+  "optional/dreamsim_skip_or_pass": {
+   "detail": "",
+   "env": true,
+   "expect": "skipped or pass (optional)",
+   "observed": "skipped",
+   "ok": true
+  },
+  "perceive/ledger_C09": {
+   "detail": "",
+   "expect": "single-corner-card flagged",
+   "observed": "flags=['C-09']",
+   "ok": true
+  },
+  "perceive/ledger_C09_clean": {
+   "detail": "",
+   "expect": "no C-09 flag on clean",
+   "observed": "flags=[]",
+   "ok": true
+  },
+  "photon/first_change": {
+   "detail": "",
+   "expect": "latency_frames == 0",
+   "observed": "{'inject_frame': 6, 'first_change_frame': 6, 'latency_frames': 0, 'measured': True, 'note': None}",
+   "ok": true
+  },
+  "planted/c4_covered": {
+   "detail": "",
+   "expect": "caught-all",
+   "observed": "caught-all 7/7, 0 false",
+   "ok": true
+  },
+  "planted/c4_partial": {
+   "detail": "",
+   "expect": "missed",
+   "observed": "missed 1/7, 0 false",
+   "ok": true
+  },
+  "playprove/balanced_sim": {
+   "detail": "",
+   "expect": "pass exit 0",
+   "observed": "exit=0 {\n  \"engine\": \"play-prove/1\",\n  \"spec\": \"<out>/play.json\",\n  \"altitude\": \"G\",\n  \"metrics\": {\n    \"win_",
+   "ok": true
+  },
+  "prove/banding": {
+   "detail": "{'levels': 9, 'span': 192.0, 'deficit_ratio': 0.9583, 'max_step': 24.0, 'banded': True}",
+   "expect": "cue 'ramp' fails",
+   "observed": "fail",
+   "ok": true
+  },
+  "prove/blowout": {
+   "detail": "{'fraction': 0.7692, 'rect_px': [40, 590, 560, 65]}",
+   "expect": "cue 'no_blowout' fails",
+   "observed": "fail",
+   "ok": true
+  },
+  "prove/clean": {
+   "detail": "",
+   "expect": "all measured cues pass",
+   "observed": "fails=[] errors=[]",
+   "ok": true
+  },
+  "prove/clean_noise": {
+   "detail": "",
+   "expect": "all measured cues pass",
+   "observed": "fails=[] errors=[]",
+   "ok": true
+  },
+  "prove/fill_shift": {
+   "detail": "{'hex': '#4F93A8', 'delta_e': 20.22, 'rect_px': [248, 40, 500, 44]}",
+   "expect": "cue 'header_fill' fails",
+   "observed": "fail",
+   "ok": true
+  },
+  "prove/gutter_drift": {
+   "detail": "{'mode_px': 12, 'gap_count': 3}",
+   "expect": "cue 'gutter' fails",
+   "observed": "fail",
+   "ok": true
+  },
+  "prove/layout_shift": {
+   "detail": "{'edge_px': 52.0}",
+   "expect": "cue 'header_y0' fails",
+   "observed": "fail",
+   "ok": true
+  },
+  "prove/missing_region": {
+   "detail": "0",
+   "expect": "cue 'pills' fails",
+   "observed": "fail",
+   "ok": true
+  },
+  "prove/radius_loss": {
+   "detail": "{'shape': 'bar', 'corner_radii': {'tl': 0.0, 'tr': 0.0, 'bl': 0.0, 'br': 0.0}, 'open_quadrant': None}",
+   "expect": "cue 'pill_shape' fails",
+   "observed": "fail",
+   "ok": true
+  },
+  "prove/scale_x_clean": {
+   "detail": "{'px': 80.0, 'runs_found': 1}",
+   "expect": "pass",
+   "observed": "pass",
+   "ok": true
+  },
+  "prove/scale_x_widened": {
+   "detail": "{'px': 100.0, 'runs_found': 1}",
+   "expect": "fail",
+   "observed": "fail",
+   "ok": true
+  },
+  "prove/single_corner_card": {
+   "detail": "{'shape': 'single-corner-card', 'corner_radii': {'tl': 50.6, 'tr': 0.0, 'bl': 0.0, 'br': 0.0}, 'open_quadrant': None}",
+   "expect": "cue 'footer_shape' fails",
+   "observed": "fail",
+   "ok": true
+  },
+  "prove/split_bg_clean": {
+   "detail": "{'fraction': 1.0, 'rect_px': [240, 60, 120, 80]}",
+   "expect": "pass",
+   "observed": "pass",
+   "ok": true
+  },
+  "prove/split_bg_deleted": {
+   "detail": "{'fraction': 0.0, 'rect_px': [240, 60, 120, 80]}",
+   "expect": "fail",
+   "observed": "fail",
+   "ok": true
+  },
+  "residuals/named_on_summary": {
+   "detail": "",
+   "expect": "matches + residual listed",
+   "observed": "verdict=matches n=1",
+   "ok": true
+  },
+  "residuals/strict_fails_on_residual": {
+   "detail": "",
+   "expect": "strict fail naming hole; clean strict pass",
+   "observed": "residual_ok=False clean_ok=True",
+   "ok": true
+  },
+  "review_captures/good": {
+   "detail": "",
+   "expect": "pass",
+   "observed": "pass: ",
+   "ok": true
+  },
+  "review_captures/intermediate_is_finished": {
+   "detail": "",
+   "expect": "fail",
+   "observed": "fail: intermediate state saving is the same image as triggered state saved: nothing was caught part-way",
+   "ok": true
+  },
+  "review_captures/missing_capture": {
+   "detail": "",
+   "expect": "fail",
+   "observed": "fail: state saving: capture states/gone.png is missing",
+   "ok": true
+  },
+  "saliency/structure_over_empty": {
+   "detail": "",
+   "expect": "pill-row mass > empty patch",
+   "observed": "0.39094 vs 0.00059",
+   "ok": true
+  },
+  "verdict/attested_isolation": {
+   "detail": "",
+   "expect": "1 attested, excluded from measured",
+   "observed": "attested=1, measured=11",
+   "ok": true
+  },
+  "verdict/clean": {
+   "detail": "",
+   "expect": "matches",
+   "observed": "matches",
+   "ok": true
+  },
+  "verdict/clean_noise": {
+   "detail": "",
+   "expect": "matches",
+   "observed": "matches",
+   "ok": true
+  }
+ },
+ "format": "intent-lock/1",
+ "implements": [
+  "vqa.literal-diff",
+  "vqa.planted-defect",
+  "vqa.review-captures"
+ ],
+ "origin": {
+  "at": "2026-10-28",
+  "cases_sha256": "77c7a5f56f27020b64ca1f11e1d88123d19d2129a32b1f09132ffa302a3a4079"
+ },
+ "tool": "vqa"
+}

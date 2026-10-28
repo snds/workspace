@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import traceback
 from pathlib import Path
@@ -259,6 +260,21 @@ def cmd_review_captures(args) -> int:
 
 def cmd_calibrate(args) -> int:
     report = calibrate.run_calibration(out_dir=args.output, keep_images=args.keep_images)
+    if args.cases:
+        # The intent gate's replay (intent-lock/1): one row per calibration case, with the run's own
+        # folder taken out so two runs of the same engine print the same bytes.
+        out = str(report["out_dir"])
+        clean = lambda s: re.sub(r"vqa_calib_\w+", "<out>", str(s).replace(out, "<out>"))
+        print(json.dumps({
+            "format": "intent-cases/1",
+            "tool": "vqa",
+            "cases": [{"id": f"{r['detector']}/{r['case']}", "expect": r["expected"],
+                       "observed": clean(r["observed"]), "detail": clean(r["detail"]), "ok": r["ok"],
+                       # Cases an optional dependency decides: compared only where both sides ran them.
+                       **({"env": True} if r["detector"] in ("ocr", "optional") else {})}
+                      for r in report["rows"]],
+        }, indent=1, sort_keys=True))
+        return 0 if report["verdict"] == "calibrated" else 1
     _print({
         "verdict": report["verdict"],
         "cases": f"{report['cases_ok']}/{report['cases_total']}",
@@ -381,6 +397,8 @@ def main(argv=None) -> int:
     p = sub.add_parser("calibrate", help="self-test with planted defects")
     p.add_argument("--output", help="keep fixtures + report here (default: temp dir)")
     p.add_argument("--keep-images", action="store_true")
+    p.add_argument("--cases", action="store_true",
+                   help="print each case as JSON for the intent gate (intent-cases/1)")
 
     args = parser.parse_args(argv)
     handlers = {

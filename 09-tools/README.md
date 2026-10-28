@@ -362,6 +362,23 @@ Measures are printed unless `--run`. Never auto-commit. Context profile on the s
 
 Living-spec runner: status, gate, ready, worktree add, verify [--run] [--root DIR] (shlex + shell=False; automated contexts run only python3 + git-tracked 09-tools/*.py), scope-audit (task writes + @T9a, HELD, JSON selectors, unreverted auto-commits); --self-test
 
+## intent-gate.py
+
+Keeps a checker's original intent through its edits (Sean, 2026-10-28: a merged change is
+trusted, so an "intent gate" checks that edits to any gate or checker keep the original design).
+Not related to `intent-run.py`, which coordinates agents. A workspace tool that decides harness
+checks carries `intent.lock.json` beside its manifest: each case its self-test plants, with its
+expectation and measures, and an append-only list of amendments saying why it changed. `check`
+replays the tool twice and fails on a lost catch, a gone case, a changed expectation or measure, a
+dropped check, or a replay that differs from itself. `diff --base` fails a PR whose lock changes
+aren't each listed in a new amendment with a reason, or whose history was rewritten.
+
+```
+python3 09-tools/intent-gate.py check
+python3 09-tools/intent-gate.py write 03-skills/visual-prove-engine/vqa.tool.json --why "<reason>"
+python3 09-tools/intent-gate.py diff --base origin/main
+python3 09-tools/intent-gate.py --self-test
+```
 ## skill-loadset.py
 
 AGENTS.md `load_set` as a CLI. Utterance → matched skills, ordered `SKILL.md` paths
