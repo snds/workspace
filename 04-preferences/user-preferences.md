@@ -155,12 +155,20 @@ could tell it to do something harmful.* Lead with that sentence next time.
   installer), run it up to that gate and say so. Anything you could not run, say plainly is untested.
   **Why:** on 2026-10-13 I got three `workspace-doctor.sh` commands with `~/` paths and no `cd`, and
   the script wasn't even executable, so none of them ran.
-- **Every merge that changes an app I run ends with its rebuild** (set 2026-10-28). When a merge
-  lands that changes an app or tool on my machine, the same reply does the rebuild for me where
-  the agent can, or else gives the full rebuild command (one block, per the rules above), with
-  any re-trust step it needs. Never "rebuild with the command from earlier". **Why:** on
-  2026-10-28 a cloud session reported Synapse's `main` green and pointed me at an earlier command
-  instead of giving it.
+- **Every merge ends with the project up for my review** (set 2026-10-28; widened the same day).
+  When anything merges, the latest is pulled down on my machine and set up for visual and
+  functional review, whatever that means for the project: installing, compiling, building,
+  opening the app, starting a server, or restarting one that isn't up. Run
+  `09-tools/review-refresh.py`, which follows the repo's recipe in
+  `02-shared-references/review-recipes.json` and reports what it pulled, built and started. An
+  agent's `gh pr merge` starts it on its own through `ws_hook` (any surface whose post-tool hook
+  reaches it, once the pin includes it); a merge made anywhere else (the GitHub page, another
+  device) is refreshed by the next agent that learns of it, with `--path` or `--all`. A repo with
+  no recipe: work out the steps, do them, and add its recipe by PR. Never hand me "rebuild with
+  the command from earlier", and never leave the rebuild to me when the agent can do it. **Why:**
+  on 2026-10-28 a cloud session pointed me at an earlier command instead of giving it, and later
+  that day a session merged five Synapse PRs and listed "rebuild the app" as my step; the main
+  checkout had fallen 10 merges behind what I was reviewing.
 
 ### Linked references: link every tracked item you mention (set 2026-10-19)
 - **When a reply mentions a tracked item, link to that item's line.** A tracked item is anything
