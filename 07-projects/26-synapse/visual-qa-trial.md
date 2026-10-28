@@ -305,7 +305,7 @@ _On your "go on v2" (D154)._ v2 checks a review's coverage, not only its shape:
 
 ## 13. Your round-2 notes, held out (2026-10-28)
 
-_Your notes on all five surfaces were written before you read any report. They're the answer key for round 3, so no review agent may see them: neither the notes nor the point-by-point comparison is in this document or anywhere else a review can read. Both go sealed to your certificate in `07-projects/26-synapse/held-out/` (pending your certificate: see the 2026-10-28 handoff), open only at your terminal (`plant.py open-file`), and are compared after round 3's reports are in._
+_Your notes on all five surfaces were written before you read any report. They're the answer key for round 3, so no review agent may see them: neither the notes nor the point-by-point comparison is in this document or anywhere else a review can read. Both are sealed to your certificate in [`held-out/round2-notes.sealed`](held-out/README.md) (2026-10-28), open only at your terminal (`plant.py open-file`), and are compared after round 3's reports are in._
 
 **What the comparison showed, at the level of the review method** (this is what v3 changes; it names no surface's issues):
 - **Reliable on measurable defects:** resolution, contrast, artefacts, missing elements.
