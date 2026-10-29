@@ -1,0 +1,168 @@
+{
+ "amendments": [
+  {
+   "at": "2026-10-29",
+   "changes": [
+    {
+     "case": "research.citations-resolve",
+     "kind": "check-added"
+    },
+    {
+     "case": "research.confidence-stated",
+     "kind": "check-added"
+    },
+    {
+     "case": "research.dates",
+     "kind": "check-added"
+    },
+    {
+     "case": "research.depth",
+     "kind": "check-added"
+    },
+    {
+     "case": "research.quote-length",
+     "kind": "check-added"
+    },
+    {
+     "case": "research.retro",
+     "kind": "check-added"
+    },
+    {
+     "case": "clean",
+     "kind": "added"
+    },
+    {
+     "case": "research.citations-resolve/to-nothing",
+     "kind": "added"
+    },
+    {
+     "case": "research.citations-resolve/uncited",
+     "kind": "added"
+    },
+    {
+     "case": "research.confidence-stated",
+     "kind": "added"
+    },
+    {
+     "case": "research.dates/nd-unchecked",
+     "kind": "added"
+    },
+    {
+     "case": "research.dates/no-how-checked",
+     "kind": "added"
+    },
+    {
+     "case": "research.dates/no-identifier",
+     "kind": "added"
+    },
+    {
+     "case": "research.dates/undated",
+     "kind": "added"
+    },
+    {
+     "case": "research.depth/missing",
+     "kind": "added"
+    },
+    {
+     "case": "research.depth/no-as-of",
+     "kind": "added"
+    },
+    {
+     "case": "research.quote-length",
+     "kind": "added"
+    },
+    {
+     "case": "research.retro",
+     "kind": "added"
+    },
+    {
+     "case": "unreadable",
+     "kind": "added"
+    }
+   ],
+   "n": 1,
+   "why": "Origin: research-check's intent as merged on 2026-10-29, the planted cases in 09-tools/intent-cases/research-check.py for the checks it implements (Sean: \"go ahead with 1\")"
+  }
+ ],
+ "cases": {
+  "clean": {
+   "expect": "a finding with depth, tier, dated identified sources, resolving citations, short quotes and a retro passes",
+   "observed": "exit=0; ok    finding.md",
+   "ok": true
+  },
+  "research.citations-resolve/to-nothing": {
+   "expect": "a citation to no numbered source fails",
+   "observed": "exit=1; FAIL  finding.md; citations: [3] cites no source",
+   "ok": true
+  },
+  "research.citations-resolve/uncited": {
+   "expect": "a source nothing cites fails",
+   "observed": "exit=1; citations: source [2] is never cited",
+   "ok": true
+  },
+  "research.confidence-stated": {
+   "expect": "a Confidence line naming no framework #04 tier fails",
+   "observed": "exit=1; FAIL  finding.md; confidence: the Confidence line names no framework #04 tier",
+   "ok": true
+  },
+  "research.dates/nd-unchecked": {
+   "expect": "n.d. with no checked date fails",
+   "observed": "exit=1; FAIL  finding.md; sources: [2] has no date",
+   "ok": true
+  },
+  "research.dates/no-how-checked": {
+   "expect": "a source that doesn't say how it was checked fails",
+   "observed": "exit=1; FAIL  finding.md; sources: [1] doesn't say how it was checked",
+   "ok": true
+  },
+  "research.dates/no-identifier": {
+   "expect": "a source with no DOI, URL, domain or archive reference fails",
+   "observed": "exit=1; FAIL  finding.md; sources: [2] has no identifier (DOI, arXiv id, ISBN, URL, archive)",
+   "ok": true
+  },
+  "research.dates/undated": {
+   "expect": "a source with no year fails",
+   "observed": "exit=1; FAIL  finding.md; sources: [1] has no date",
+   "ok": true
+  },
+  "research.depth/missing": {
+   "expect": "no Depth line fails",
+   "observed": "exit=1; FAIL  finding.md; depth: no `**Depth.** D0\u2013D4` line",
+   "ok": true
+  },
+  "research.depth/no-as-of": {
+   "expect": "a Depth line with no as-of date fails",
+   "observed": "exit=1; FAIL  finding.md; depth: the Depth line has no `as of YYYY-MM`",
+   "ok": true
+  },
+  "research.quote-length": {
+   "expect": "a quotation over 15 words fails",
+   "observed": "exit=1; FAIL  finding.md; quotes: a quotation of 19 words (limit 15): \u201ca modest effect that we could \u2026\u201d",
+   "ok": true
+  },
+  "research.retro": {
+   "expect": "no Retro section fails",
+   "observed": "exit=1; FAIL  finding.md; retro: no `## Retro` section",
+   "ok": true
+  },
+  "unreadable": {
+   "expect": "a file that isn't there is a usage error, not a pass",
+   "observed": "exit=2; research-check: missing.md: [Errno 2] No such file or directory: 'missing.md'",
+   "ok": true
+  }
+ },
+ "format": "intent-lock/1",
+ "implements": [
+  "research.citations-resolve",
+  "research.confidence-stated",
+  "research.dates",
+  "research.depth",
+  "research.quote-length",
+  "research.retro"
+ ],
+ "origin": {
+  "at": "2026-10-29",
+  "cases_sha256": "dc90b924f7d78dce4f64deb02c665b3a2d1022199ae0863d47c6602d86be6e83"
+ },
+ "tool": "research-check"
+}

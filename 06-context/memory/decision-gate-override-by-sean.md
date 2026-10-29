@@ -29,15 +29,22 @@ Sean had to drop to a terminal (2026-10-29).
 ## Decision
 
 1. **Two human acts.** Intent: Sean's typed `override <gate>` (pasted blocks, quoted lines, code and
-   messages framed as coming from another session never count). Confirmation: the app's Allow/Deny
-   prompt on the apply command, in the default permission mode. In Auto (and any other mode) the app
-   answers that prompt itself, as the first real use showed (2026-10-29), so there the guard refuses
-   and gives a 4-character code, and Sean types `confirm <code>` in chat; only then does the command
-   go through. The app's own notes around his typing never count for either act. Without either hook, Sean
-   runs `ws-hook override grant --gate G --reason "..."` in a plain terminal (human-only).
+   messages framed as coming from another session never count). Confirmation, agent-neutral by
+   default: the typed code. The guard refuses the apply command and gives a 4-character code; Sean
+   types `confirm <code>` in chat (through the same prompt channel every hooked surface has), and only
+   then does the command go through. The one exception is a host that reports a mode in which a person
+   answers its own approval prompt: there the guard hands the decision to that prompt instead. Today
+   only Claude reports one (`permission_mode: default`, which the desktop app labels **Manual**).
+   There is no reliable cross-agent mode signal: modes are host-specific, Auto answers the prompt
+   itself (the first real use, 2026-10-29), and an unknown or missing mode means the code. The
+   app's own notes around his typing never count for either act. Without either hook, Sean runs
+   `ws-hook override grant --gate G --reason "..."` in a plain terminal (human-only).
 2. **The record.** One line per override: gate, files with the rule and count above what was allowed,
-   Sean's words (employer references masked), device, surface, session, time. Commit and PR come from
-   git history. Refusals and uses also go to the local `receipts.jsonl`.
+   Sean's words (employer references masked), device, surface, session, time, and how he confirmed
+   it (`confirm`: `code`, `host-prompt` or `terminal`; `mode` only when the host reported one). That
+   field is the agent-neutral signal: it records what actually happened, not what the host claims.
+   Commit and PR come from git history. Refusals and uses also go to the local `receipts.jsonl`;
+   Synapse shows the ledger only, each item with its own where and how.
 3. **Signed.** Each line is signed with a device key in `control/` (agents may not read or write
    there). Public keys are in `02-shared-references/override-signers`, added by
    `ws-hook override keygen`, which Sean runs once per device in a plain terminal.

@@ -1,0 +1,103 @@
+{
+ "amendments": [
+  {
+   "at": "2026-10-29",
+   "changes": [
+    {
+     "case": "freshness.stale",
+     "kind": "check-added"
+    },
+    {
+     "case": "links.resolve",
+     "kind": "check-added"
+    },
+    {
+     "case": "clean",
+     "kind": "added"
+    },
+    {
+     "case": "exempt-index",
+     "kind": "added"
+    },
+    {
+     "case": "freshness.stale/aging",
+     "kind": "added"
+    },
+    {
+     "case": "freshness.stale/strict",
+     "kind": "added"
+    },
+    {
+     "case": "freshness.stale/tag",
+     "kind": "added"
+    },
+    {
+     "case": "links.resolve/dangling-relation",
+     "kind": "added"
+    },
+    {
+     "case": "links.resolve/skill-target",
+     "kind": "added"
+    },
+    {
+     "case": "orphan",
+     "kind": "added"
+    }
+   ],
+   "n": 1,
+   "why": "Origin: vault-health's intent as merged on 2026-10-29, the planted cases in 09-tools/intent-cases/vault-health.py for the checks it implements (Sean: \"go ahead with 1\")"
+  }
+ ],
+ "cases": {
+  "clean": {
+   "expect": "linked notes with resolving relations and no stale claims pass clean",
+   "observed": "exit=0; \u2713 health clean: 0 error(s), 0 warning(s) across 2 scoped note(s).",
+   "ok": true
+  },
+  "exempt-index": {
+   "expect": "index and template files are never stale or orphans",
+   "observed": "exit=0; \u2713 health clean: 0 error(s), 0 warning(s) across 3 scoped note(s).",
+   "ok": true
+  },
+  "freshness.stale/aging": {
+   "expect": "an `as of` date over 12 months old is a warning",
+   "observed": "exit=0; \u26a0 1 aging claim(s) \u2014 `as of` older than 12mo:; health report: 0 error(s), 1 warning(s) across 2 scoped note(s).",
+   "ok": true
+  },
+  "freshness.stale/strict": {
+   "expect": "--strict fails on a stale warning",
+   "observed": "exit=1; \u26a0 1 note(s) tagged #stale \u2014 re-check, refute, or archive:; \u00b7 08-knowledge/insight-b.md; health report: 0 error(s), 1 warning(s) across 2 scoped note(s).",
+   "ok": true
+  },
+  "freshness.stale/tag": {
+   "expect": "a note tagged #stale is a warning",
+   "observed": "exit=0; \u26a0 1 note(s) tagged #stale \u2014 re-check, refute, or archive:; \u00b7 08-knowledge/insight-b.md; health report: 0 error(s), 1 warning(s) across 2 scoped note(s).",
+   "ok": true
+  },
+  "links.resolve/dangling-relation": {
+   "expect": "a relations: edge to a missing note is an error",
+   "observed": "exit=1; \u2717 1 dangling typed edge(s) \u2014 `relations:` points at a missing note:; \u00b7 06-context/memory/decision-a.md \u2192 [[gone-note]]; health report: 1 error(s), 0 warning(s) across 2 scoped note(s).",
+   "ok": true
+  },
+  "links.resolve/skill-target": {
+   "expect": "a relations: edge to a skill resolves by its folder name",
+   "observed": "exit=0; \u2713 health clean: 0 error(s), 0 warning(s) across 2 scoped note(s).",
+   "ok": true
+  },
+  "orphan": {
+   "expect": "a scoped note nothing links to is a warning",
+   "observed": "exit=0; \u26a0 1 orphan note(s) \u2014 no inbound wikilink (link them or archive):; \u00b7 08-knowledge/lonely.md; health report: 0 error(s), 1 warning(s) across 3 scoped note(s).",
+   "ok": true
+  }
+ },
+ "format": "intent-lock/1",
+ "implements": [
+  "freshness.stale",
+  "links.resolve"
+ ],
+ "origin": {
+  "at": "2026-10-29",
+  "cases_sha256": "39e2ed3812a3976a3babc6f2d05e1ee93141a6285ad546af03ec3d27b6cdcf92"
+ },
+ "tool": "vault-health"
+}

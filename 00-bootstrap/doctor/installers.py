@@ -92,6 +92,9 @@ APP_RISK = {"plugin": "backed-up", "projects-pointer": "backed-up", "home-beacon
 RETIRED_CURSOR_SCRIPTS = ("cursor-prompt-route.sh", "cursor-reassert.sh",
                           "cursor-sessionend.sh", "cursor-subagent-stop.sh")
 LAUNCHD_LABEL = "design.snds.workspace-doctor"
+# The review refresh's 5-minute timer (2026-10-29): merges made off an agent shell are pulled, built
+# and reopened for review. Installed and removed with the doctor's timer, as one component.
+REFRESH_LAUNCHD_LABEL = "design.snds.review-refresh"
 OVERLAY_OUTPUT_ID = "claude-user-fragment"
 # D-W1-4: the overlay itself is the env-file output, installed here and copied into Claude Code's
 # session env file by the `ws-hook env-file` SessionStart registration.
@@ -1006,16 +1009,21 @@ def _launchctl(ctx: Ctx, verb: str, plist: Path) -> None:
 
 
 def do_launchd(ctx: Ctx) -> int:
-    plist = ctx.home / "Library" / "LaunchAgents" / f"{LAUNCHD_LABEL}.plist"
+    agents = ctx.home / "Library" / "LaunchAgents"
+    plists = [agents / f"{LAUNCHD_LABEL}.plist", agents / f"{REFRESH_LAUNCHD_LABEL}.plist"]
+
+    def each(verb, only_present=False):
+        for pl in plists:
+            if not only_present or pl.exists():
+                _launchctl(ctx, verb, pl)
     if ctx.action == "uninstall":
-        return _uninstall(ctx, before=lambda: _launchctl(ctx, "unload", plist),
-                          after=lambda: plist.exists() and _launchctl(ctx, "load", plist))
-    src = _src(ctx, "00-bootstrap/dist/launchd.plist")
+        return _uninstall(ctx, before=lambda: each("unload"), after=lambda: each("load", only_present=True))
+    srcs = [_src(ctx, "00-bootstrap/dist/launchd.plist"), _src(ctx, "00-bootstrap/dist/review-refresh.plist")]
 
     def reload():
-        _launchctl(ctx, "unload", plist)
-        _launchctl(ctx, "load", plist)
-    return _apply(ctx, [(plist, _file_state(src.read_bytes(), 0o644))], after=reload)
+        each("unload")
+        each("load")
+    return _apply(ctx, [(pl, _file_state(src.read_bytes(), 0o644)) for pl, src in zip(plists, srcs)], after=reload)
 
 
 def do_identity(ctx: Ctx) -> int:
@@ -2208,13 +2216,16 @@ def self_test() -> int:
 
         def test_launchd_created_then_removed_and_no_stub_called(self):
             plist = self.home / "Library" / "LaunchAgents" / f"{LAUNCHD_LABEL}.plist"
+            timer = self.home / "Library" / "LaunchAgents" / f"{REFRESH_LAUNCHD_LABEL}.plist"
             rc, out, err = self.run_inst("launchd", which=shutil.which)
             self.assertEqual(rc, 0, out + err)
             self.assertEqual(plist.read_bytes(), (self.repo / "00-bootstrap/dist/launchd.plist").read_bytes())
+            self.assertEqual(timer.read_bytes(), (self.repo / "00-bootstrap/dist/review-refresh.plist").read_bytes())
             self.assertIsNone(self.log()[0]["backup"])
             rc, out, err = self.run_inst("launchd", "uninstall", which=shutil.which)
             self.assertEqual(rc, 0, out + err)
             self.assertFalse(plist.exists())
+            self.assertFalse(timer.exists())
             self.assertEqual(self.stub_calls(), "")
 
         def test_pin_install_and_uninstall_guard(self):

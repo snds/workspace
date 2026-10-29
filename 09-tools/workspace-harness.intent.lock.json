@@ -1,0 +1,107 @@
+{
+ "amendments": [
+  {
+   "at": "2026-10-29",
+   "changes": [
+    {
+     "case": "tokens.budget",
+     "kind": "check-added"
+    },
+    {
+     "case": "tokens.budget/bytes-at-ceiling",
+     "kind": "added"
+    },
+    {
+     "case": "tokens.budget/bytes-missing",
+     "kind": "added"
+    },
+    {
+     "case": "tokens.budget/bytes-over",
+     "kind": "added"
+    },
+    {
+     "case": "tokens.budget/codex-over",
+     "kind": "added"
+    },
+    {
+     "case": "tokens.budget/codex-roomy",
+     "kind": "added"
+    },
+    {
+     "case": "tokens.budget/codex-squeezed-grew",
+     "kind": "added"
+    },
+    {
+     "case": "tokens.budget/codex-squeezed-held",
+     "kind": "added"
+    },
+    {
+     "case": "tokens.budget/over-budget",
+     "kind": "added"
+    },
+    {
+     "case": "tokens.budget/within-budget",
+     "kind": "added"
+    }
+   ],
+   "n": 1,
+   "why": "Origin: workspace-harness's intent as merged on 2026-10-29, the planted cases in 09-tools/intent-cases/workspace-harness.py for the checks it implements (Sean: \"go ahead with 1\")"
+  }
+ ],
+ "cases": {
+  "tokens.budget/bytes-at-ceiling": {
+   "expect": "an always-loaded file exactly at its ceiling passes",
+   "observed": "over=[]",
+   "ok": true
+  },
+  "tokens.budget/bytes-missing": {
+   "expect": "a ceiling for a file that isn't there is not a failure",
+   "observed": "over=[]",
+   "ok": true
+  },
+  "tokens.budget/bytes-over": {
+   "expect": "one byte over an always-loaded file's ceiling fails, naming it",
+   "observed": "over=['AGENTS.md: 101 bytes over ceiling 100']",
+   "ok": true
+  },
+  "tokens.budget/codex-over": {
+   "expect": "AGENTS.md plus the Codex beacon over the 32 KiB window fails",
+   "observed": "fails=1 warns=0: Codex window over the cap by 232 bytes",
+   "ok": true
+  },
+  "tokens.budget/codex-roomy": {
+   "expect": "ample headroom is neither a failure nor a warning",
+   "observed": "fails=0 warns=0: ",
+   "ok": true
+  },
+  "tokens.budget/codex-squeezed-grew": {
+   "expect": "under 3 KiB headroom fails when AGENTS.md grew past its baseline",
+   "observed": "fails=1 warns=0: Codex worst-case headroom 2,768 bytes < 3,072",
+   "ok": true
+  },
+  "tokens.budget/codex-squeezed-held": {
+   "expect": "under 3 KiB headroom only warns while AGENTS.md is at its baseline",
+   "observed": "fails=0 warns=1: Codex worst-case headroom 2,768 bytes < 3,072",
+   "ok": true
+  },
+  "tokens.budget/over-budget": {
+   "expect": "a traversal over its token budget fails the lane, naming each budget",
+   "observed": "failed=1 over=['claude_floor', 'contract_floor', 'cursor_floor', 'loadset_p95', 'session_floor', 'web_pack', 'worst_case_legal']",
+   "ok": true
+  },
+  "tokens.budget/within-budget": {
+   "expect": "within every budget the lane passes",
+   "observed": "failed=0 over=[]",
+   "ok": true
+  }
+ },
+ "format": "intent-lock/1",
+ "implements": [
+  "tokens.budget"
+ ],
+ "origin": {
+  "at": "2026-10-29",
+  "cases_sha256": "b2ce463448f6097b4032ab99c905412749d2bddf43f7bc65e6d12eea8a2c620c"
+ },
+ "tool": "workspace-harness"
+}

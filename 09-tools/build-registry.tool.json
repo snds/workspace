@@ -10,6 +10,11 @@
   "implements": [
     "chain.acyclic"
   ],
+  "files": [
+    "intent_cases.py",
+    "intent-cases/build-registry.py",
+    "build-registry.intent.lock.json"
+  ],
   "run": {
     "build": [],
     "check": {
@@ -18,6 +23,14 @@
       ],
       "safety": "read-only",
       "description": "Fails when the committed registry has drifted"
+    },
+    "intent": {
+      "args": [
+        "--intent-cases"
+      ],
+      "safety": "read-only",
+      "output": "json",
+      "description": "The intent gate's replay: the planted cases in intent-cases/build-registry.py, as intent-cases/1 JSON; build-registry.intent.lock.json pins them; writes only to the temporary folder"
     }
   },
   "output": "exit-code",
