@@ -63,6 +63,123 @@ Keep entries concise. This is a handoff log, not a journal.
 
 
 
+
+SessionID: 2026-10-28-mbp-696ee2-plan13
+
+## 2026-10-28 — Plan 13 and W0–W2 merged · Claude Opus 5.5 / Claude Code / Work MBP
+
+- **Asked:** plan a session handler for Synapse, then build W0, W1, W2 and the score from the work list, each on its own branch; then "reviewed. merge them"; then update the Synapse handoff.
+- **Done:**
+  - Plan 13 ([snds/synapse#20](https://github.com/snds/synapse/pull/20)) with both rounds of Sean's answers in §16.
+  - W0–W2 and the score change merged in order ([#21](https://github.com/snds/synapse/pull/21)–[#24](https://github.com/snds/synapse/pull/24)).
+  - A clean auto-merge left the app's allowlist count at 70 for 73 methods; [#28](https://github.com/snds/synapse/pull/28) fixed it on Sean's OK.
+  - The Synapse baton records the work; outgoing entries moved to `history/2026-10.md` word for word.
+- **Lesson:** after merging a stack, build main itself; a clean merge can still leave a fixed-size array count wrong.
+- **Next:** Sean tries `sy sessions check` and the Projects work section; W3 after Stage 4, W4 after Stage 5.
+
+SessionID: 2026-10-28-cloud-w6fan1-x
+
+## 2026-10-28 — Round-2 notes held out; go on v3 and the Harnesses screen · Claude Opus 5.5 / Claude Code / cloud (remote session)
+
+- **Asked:**
+  - The app's Harnesses screen wouldn't load.
+  - Sean's notes on the five surfaces, written before the reports.
+  - Go on v3 and on the Harnesses screen.
+  - Round 3 only after the changes. Review tooling must never see his notes.
+  - And: "what is c5?", since it was used without a link or explanation.
+- **Done:**
+  - snds/synapse#25: the screen's methods are allowed in the window, with a test. Merged; CI on main green.
+  - The git lanes are installed on the Personal MBP, so `snds` repos get the GitHub route. `gh`'s active account had been the Centric one.
+  - Trial §13 keeps only the method-level lessons; the notes and the point-by-point comparison are held out. The first draft of #54 had put them in the trial, which review agents read; it was rebuilt without them.
+  - `plant.py seal-file` and `open-file` seal held-out notes to Sean's certificate.
+  - lead-visual-qa: never read held-out material.
+  - Explained c5 with its source. The rule it broke (Linked references; expand jargon) already exists, so this was a miss, not a gap.
+- **Next:** Sean sends the public certificate; v3; the Harnesses screen; round 3.
+
+SessionID: 2026-10-27-cloud-w6fan1-w
+
+## 2026-10-27 — `visual-qa.review` v2 (D154) · Claude Opus 5.5 / Claude Code / cloud (remote session)
+
+- **Asked:** "merge and go on v2."
+- **Done:**
+  - Merged snds/workspace#52.
+  - Built `visual-qa.review` v2 in Synapse (D154):
+    - each interactive element and trigger is listed by id, and every state is held to them (c2);
+    - a detail is counted at the scale it was viewed (c3);
+    - every expectation is answered (c6, `review.expectations`).
+  - The built-ins have 18 planted defects.
+  - In the vault: `vqa review-captures` decides c7. Each capture is present and verified, and an intermediate isn't its end state. Calibration 63 of 63.
+  - Ran the whole gate in a scratch store: a sound review passes, and round 2's faults fail c2, c6 and c7.
+  - lead-visual-qa and trial §12 describe round 3.
+- **Next:** Sean reviews and merges both PRs, rebuilds `sy`, re-trusts vqa, decides c5 on round 2, and runs round 3 in fresh sessions.
+
+SessionID: 2026-10-27-cloud-w6fan1-v
+
+## 2026-10-27 — Visual QA round 2 reviewed; four detector fixes · Claude Opus 5.5 / Claude Code / cloud (remote session)
+
+- **Asked:** Sean ran R1–R5 and was satisfied (he gave his verdict after the reports, with no §8 rows); review round 2.
+- **Done:**
+  - Read the five round-2 transcripts and wrote [Review 2](../../07-projects/26-synapse/visual-qa-trial.md#11-review-2-2026-10-27), plus §8 rows R1–R5. The review procedure works: 79 findings, mostly sound and well classed. But `visual-qa.review` passes on the evidence's shape, not its coverage: states are counted per kind, captures are never looked at, and expectations go unanswered. R2 missed L3's debug readout. The protocol was neither verdict-first nor in fresh sessions.
+  - Engine fixes:
+    - a no-GPU dialog is an error page at any length;
+    - `--state-kind intermediate` holds a transition part-way;
+    - `--freeze` counts as frozen;
+    - `image_sha256` binds a manifest to its PNG.
+  - Calibration 60 of 60. lead-visual-qa: open every capture, literal checks under the gate, fresh sessions, no leaks.
+- **Next:** Sean merges, re-trusts vqa, decides c5 on R1–R5, and says go or no-go on `visual-qa.review` v2.
+
+SessionID: 2026-10-27-cloud-w6fan1-u
+
+## 2026-10-27 — c4 on each run's own reference; the last detector bugs · Claude Opus 5.5 / Claude Code / cloud (remote session)
+
+- **Asked:** "Go ahead with other build steps that don't require the things waiting on me."
+- **Done:**
+  - `vqa planted` decides the harness's c4: the reference must pass its own cuespec, then three fresh copies each get 2-4 planted defects, and a failing cue must cover each one. A miss names the box no cue looked at. `vqa.tool.json` runs it, and `vqa evidence --reference` puts the reference in the evidence folder.
+  - Detector fixes:
+    - an error page or an HTTP error never verifies;
+    - `--full-page` passes its own verifier;
+    - `_scale_px` no longer scales a horizontal target by width over height;
+    - a cue may name its own `background` (a hex, or `"ring"`).
+  - Calibration has 9 new cases: 59 of 59, 61 with tesseract.
+  - The plant's region finder accepts 1x labels, judged by aspect.
+  - Merged snds/synapse#17 on Sean's "merge both".
+- **Next:** Sean merges snds/workspace#49, then re-trusts vqa after pulling (the hash changed). Claude: the `visual-qa.literal` v2 proposals.
+
+SessionID: 2026-10-26-cloud-w6fan1-t
+
+## 2026-10-26 — Context-bound visual review (D148); P41 · Claude Opus 5.5 / Claude Code / cloud (remote session)
+
+- **Asked (Sean's rulings on Review 1):**
+  - Visual QA must be context-aware and review the whole project: every state, trigger and intermediate state.
+  - It infers the desired result from any bound context (code, references, northstars, plans), with no planning by him.
+  - It considers details, needs enough resolution to decide, and tells visual issues from implementation, technical and solution risks.
+  - Renaming his P37 is fine; give him device commands; re-trust after the fixes.
+- **Done:**
+  - Synapse D148 and `visual-qa.review`, with measured checks review.context, review.states, review.resolution and review.findings (12 planted defects). HE6 holds.
+  - `vqa capture --steps --freeze --state-id --state-kind`, checked on a test page: hover, focus, active and triggered all distinct; freeze deterministic; a blank page never verified.
+  - The procedure in lead-visual-qa; trial §10 with one-line prompts R1–R5.
+  - P41: the Personal MBP is personal first for undeclared owners; the wall_guard case updated.
+  - `personal_markers.terms` drops the app's name (name ledger).
+- **Next:** Sean merges #47 and #17, pastes the device commands, re-trusts and runs R1–R5 verdict-first. Claude reviews round 2, opens the sealed-plant PR and wires c4.
+
+SessionID: 2026-10-26-cloud-w6fan1-s
+
+## 2026-10-26 — Visual QA review 1; I3 personal-content scan · Claude Opus 5.5 / Claude Code / cloud (remote session)
+
+- **Asked:** review the local QA sessions with an eye on trusting visual QA; build the personal-content scan for Centric commits.
+- **Review:** three reviewers read the twelve trial transcripts. The verdict is to stay provisional; the trial's §8 and §9 hold the log and the sorted findings.
+  - About four runs had the engine deciding c2 and c4.
+  - X1-v4 was a false pass before the gate, fixed in #41.
+  - L3 is a likely false pass under the stop rule.
+  - Sean's verdict was never written first.
+  - Trust at `905345d23e68` is stale.
+- **Built:**
+  - `check-secrets.py --class personal-content` (I3), run by the floor at pre-push on employer remotes.
+  - `personal_markers.terms` in devices.json.
+  - Synapse's tool hash now covers the tool's whole folder.
+- **Found:** Sean's local `181f8bb` adds a rule named P37, which collides with main's cloud P37.
+- **Next:** the Review 1 fixes; Sean rules on L3 and the sealed plant, renames the local P37, re-pins, re-trusts after the fixes, and re-gates X1 and L4 verdict-first.
+
 ### 2026-10-25 — Visual QA trial X1: engine false pass found and fixed
 
 SessionID: 2026-10-25-cloud-x1vqa
