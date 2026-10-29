@@ -228,13 +228,13 @@ NEXT = [
     {"id": "next-shared-sync-gaps", "state": "done", "title": "Shared-vault sync gaps",
      "line": "Done (slice 35, D430–D435): fixed a bug where an owner's device couldn't open, or even unlock, once "
              "a member had written to its shared vault; items shared on their own wait during a split too."},
-    {"id": "next-cli-shared-open", "state": "building", "title": "The command line opens shared vaults like the app",
-     "line": "The CLI still opens vaults its own way, so a shared vault can fail its unlock (doc 36 §6). Built with "
-             "the extension polish."},
-    {"id": "next-mac-build", "state": "building", "title": "A Mac build that opens without Terminal",
+    {"id": "next-cli-shared-open", "state": "done", "title": "The command line opens shared vaults like the app",
+     "line": "Done (slice 36, D440–D442): the CLI opens vaults through the app's own code, so a shared vault a member "
+             "wrote to no longer breaks its unlock."},
+    {"id": "next-mac-build", "state": "done", "title": "A Mac build that opens without Terminal",
      "line": "Every CI build seals the app with a free local signature, so it opens through System Settings → "
              "Privacy & Security → Open Anyway (D450, https://github.com/snds/lockdown/pull/29)."},
-    {"id": "next-mac-fixes", "state": "queued", "title": "Mac fixes: icons, print, save the kit",
+    {"id": "next-mac-fixes", "state": "building", "title": "Mac fixes: icons, print, save the kit",
      "line": "Your first run on the Mac: icons don't draw (WebKit, not Chromium, which every check used so far), "
              "Print does nothing, and the recovery kit can't be saved as a file. Adds a WebKit check to CI."},
     {"id": "next-devtools", "state": "queued", "title": "A developer reset and a demo for QA",
@@ -251,8 +251,8 @@ NEXT = [
              "the Windows peer type and swap locking, for you to merge (D378)."},
     {"id": "next-shared-vault-pq", "state": "queued", "title": "Post-quantum signatures on shared vaults",
      "line": "Shared vaults and single-item shares still sign with Ed25519 only (D343)."},
-    {"id": "next-extension-polish", "state": "building", "title": "Extension popup polish",
-     "line": "One row anatomy with a trailing action, larger type, an Open Lockdown button where it can't act, and "
+    {"id": "next-extension-polish", "state": "done", "title": "Extension popup polish",
+     "line": "Done (slice 36, D443–D446): one row anatomy with a trailing action, larger type, an Open Lockdown button where it can't act, and "
              "a cue while an in-page action arms (review R16, R17)."},
     {"id": "next-cxf-file-bytes", "state": "waiting", "title": "File contents through CXF, once CXP is final",
      "line": "Waits on the exchange protocol leaving draft; Lockdown backups already carry files."},
