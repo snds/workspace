@@ -368,6 +368,7 @@ def guard_decision(payload: dict, *, home: Optional[Path] = None, now: Optional[
             return None                      # Sean typed the code: the command goes through
         mode = str(payload.get("permission_mode") or "")
         if mode in ASK_MODES:
+            update_grant(g, home, asked_mode=mode)       # so the record says how he confirmed
             return "ask", (f"Override {g['gate']} ({GATES.get(g['gate'], '')}) once, recorded with your words: "
                            f"\"{g['quote'][:240]}\" (grant {g['id']}). Allow only if you typed this.")
         return "deny", (f"this session runs in {mode or 'an unknown'} permission mode, so the app won't show Sean "
@@ -587,7 +588,7 @@ def apply_main(gate: str, *, paths: Optional[List[str]] = None, session: Optiona
              "items": [{"path": p, "rule": r, "count": n - c} for p, r, n, c in grew],
              "reason": reason, "reason_masked": masked, "at": _iso(), "device": _device(top),
              "surface": g.get("surface") or "unknown", "session": g.get("session"), "grant": g["id"],
-             "via": g.get("via") or "prompt-hook"}
+             "via": g.get("via") or "prompt-hook", **confirmed_how(g)}
     try:
         entry["sig"] = sign(entry, key)
     except Exception as exc:  # noqa: BLE001
@@ -607,6 +608,16 @@ def apply_main(gate: str, *, paths: Optional[List[str]] = None, session: Optiona
         print(f"override {gate}: {it['path']} {it['rule']} +{it['count']}", file=out)
     print(f"override: recorded {entry['id']} in {LEDGER_REL} (staged). Commit and push as usual.", file=out)
     return 0
+
+
+def confirmed_how(g: dict) -> dict:
+    """How Sean confirmed, for the record: `code` (typed `confirm <code>`), `host-prompt` (the host's
+    Allow prompt, with the permission mode the host reported) or `terminal` (a human-only grant)."""
+    if g.get("via") == "terminal":
+        return {"confirm": "terminal", "mode": None}
+    if g.get("confirmed"):
+        return {"confirm": "code", "mode": None}
+    return {"confirm": "host-prompt", "mode": g.get("asked_mode")}
 
 
 def take_push_grant(head: str, *, home: Optional[Path] = None) -> Optional[dict]:
@@ -786,6 +797,15 @@ def self_test() -> int:
                                            or {}).get("id") == g["id"])
         d = guard_decision(dict(pay, permission_mode="auto"), home=home, now=1100)
         ok("once confirmed, apply goes through in any mode", d is None, str(d))
+        ok("a code confirmation is recorded as one",
+           confirmed_how(live_grants("H25", session="s1", home=home, now=1100)[0]) == {"confirm": "code", "mode": None})
+        g2 = mint_grant("H25", "override H25", session="s3", surface="t", device="d", via="prompt-hook", home=home,
+                        now=1000)
+        guard_decision(dict(pay, session_id="s3", permission_mode="default"), home=home, now=1100)
+        ok("an Allow-prompt confirmation is recorded with the host's mode",
+           confirmed_how(live_grants("H25", session="s3", home=home, now=1100)[0])
+           == {"confirm": "host-prompt", "mode": "default"} and g2 is not None)
+        ok("a terminal grant is recorded as one", confirmed_how({"via": "terminal"})["confirm"] == "terminal")
         d = guard_decision(dict(pay, session_id="s2"), home=home, now=1100)
         ok("apply from another session is denied", d is not None and d[0] == "deny", str(d))
         d = guard_decision({"tool_name": "Bash", "tool_input": {"command": "ws-hook override grant --gate H25 "
