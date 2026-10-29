@@ -270,6 +270,17 @@
    ],
    "n": 1,
    "why": "Origin: vqa as Sean trusted it on 2026-10-28, 63 calibration cases (65 with tesseract) and the three checks it implements"
+  },
+  {
+   "at": "2026-10-29",
+   "changes": [
+    {
+     "case": "playprove/balanced_sim",
+     "kind": "observed-changed"
+    }
+   ],
+   "n": 2,
+   "why": "playprove/balanced_sim's observed text no longer carries the run's temp folder: play-prove prints the spec's resolved path, which on macOS (/private/var/\u2026) the cleanup missed, so the case replayed differently on Sean's Mac. Same verdict and measures; only the path in the text changed."
   }
  ],
  "cases": {
@@ -511,7 +522,7 @@
   "playprove/balanced_sim": {
    "detail": "",
    "expect": "pass exit 0",
-   "observed": "exit=0 {\n  \"engine\": \"play-prove/1\",\n  \"spec\": \"<out>/play.json\",\n  \"altitude\": \"G\",\n  \"metrics\": {\n    \"win_",
+   "observed": "exit=0 {\n  \"engine\": \"play-prove/1\",\n  \"spec\": \"<out>/play.json\",\n  \"altitude\": \"G\",\n  \"metrics\": {\n    \"win_rate\": 0.52,\n    \"",
    "ok": true
   },
   "prove/banding": {

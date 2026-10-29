@@ -191,6 +191,8 @@ Registrations (one effective registration per surface, event and behaviour):
 | claude-user.pre-tool | pre-tool | ws-guard-claude | cursor | - |
 | claude-user.post-tool | post-tool | ws-ledger-claude | cursor | - |
 | claude-user.sweep | session-start | ws-sweep-claude | cursor | - |
+| claude-user.override-intent | user-prompt | ws-override-intent-claude | - | - |
+| claude-user.override-guard | pre-tool | ws-override-guard-claude | - | - |
 | claude-project.session-start | session-start | dispatcher | cursor | - |
 | claude-project.pre-tool | pre-tool | dispatcher | cursor | - |
 | claude-project.user-prompt | user-prompt | dispatcher | cursor | - |

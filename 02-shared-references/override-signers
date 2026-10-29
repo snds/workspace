@@ -1,0 +1,5 @@
+# Gate-override signers (OpenSSH allowed_signers format). One line per device:
+#   <device-id> namespaces="ws-gate-override" ssh-ed25519 <public key>
+# Written only by `ws-hook override keygen`, which Sean runs once per device in a plain terminal.
+# Land a new signer in its own commit: CI refuses a range that changes this file and adds ledger lines.
+personal-mbp namespaces="ws-gate-override" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDOcVlAQGN3/sn/v1Gx7wh8+g6pWEt5fVpqwSV2p+Tdq
