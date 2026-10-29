@@ -243,6 +243,15 @@ centric-ui component work, and the `ai-knowledge/mappings` layer against the C8�
 
 ---
 
+### Media Player — Media player family + self-hosted server (working name)
+**Status:** Research and plans done 2026-10-28; nothing built; Planning
+**Summary:** A new media player family and self-hosted media server meant to beat Plex, Jellyfin and Emby on playback fidelity (Dolby Vision, HDR, frame-rate matching, lossless passthrough), trust (no paywall on your own media, cloud optional), remote access and TV-app quality. Native engine owns video with the UI on top; Rust server and shared Rust core; SwiftUI (Apple), Compose + Compose for TV (Android, Fire OS), one SolidJS app (web, webOS, Tizen, Vega OS, Windows/Linux via Tauri). Own consumer design system across three stacks. Research, per-app plans and an 811-ticket backlog are in the repo.
+**Folder:** `07-projects/30-media-player/` (baton + pointers) · repo `~/Projects/media-player` (private `snds/media-player`): `plans/`, `backlog/`, `research/`, `docs/`, `design-system/`
+**Triggers:** media player, media server, plex alternative, jellyfin alternative, emby alternative, home theater app, 10-foot ui, tv app, dolby vision playback
+**Next:** Sean decides business model, funding, music in v1, name and visual direction; then Phase 0 spikes. See [[07-projects/30-media-player/SESSION-STATE|SESSION-STATE]].
+
+---
+
 ### Unicron + DSA — Shared design system and its analytics library (working names)
 **Status:** Scaffolding, started 2026-10-15
 **Summary:** Unicron is the one design system shared by Mailbird, Synapse, and Lockdown (Lockdown D14): React 19, Vite 8, Tailwind v4, shadcn/ui on Base UI, Material Symbols, three-tier DTCG tokens, seeded from Mailbird. DSA (`@snds/dsa`) is the clean-room analytics library that implements [[decision-pattern-candidate-detection]]: a composition graph from code, pattern-candidate suggestion records, adoption and correct-use metrics, and a CI ratchet. DSA is the home for all design-system detection, analysis, and analytics work; employer systems may consume it later as a dependency.

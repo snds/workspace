@@ -14,3 +14,35 @@ _Work items ([plan 13](https://github.com/snds/synapse/blob/main/docs/plan/13-se
 ## Goal: Stage 4 <!-- sy:goal id=g-stage4 -->
 
 - [ ] Read Jira tickets, not just list them as links <a name="i-jira-read"></a> <!-- sy:item id=i-jira-read goal=g-stage4 needs=stage-4-credentials status=waiting -->
+
+## Goal: App feedback, 2026-10-28 <!-- sy:goal id=g-feedback-1028 -->
+
+_Sean's notes in full: [app-feedback-2026-10-28.md](app-feedback-2026-10-28.md)._
+
+- [x] Bulk fixes: a short dialog that says the fixes will be made, committed and merged, with a "Fix [#]" button; "Draft [#]" only for one item or one category ([notes](app-feedback-2026-10-28.md#f-bulk-fix)) <a name="i-fb-bulk-fix"></a> · done in [snds/synapse#36](https://github.com/snds/synapse/pull/36), merged 2026-10-28 <!-- sy:item id=i-fb-bulk-fix goal=g-feedback-1028 -->
+- [x] One item or category: say what changes in a plain sentence, with no reference notes like "model §7.1" ([notes](app-feedback-2026-10-28.md#f-plain-change)) <a name="i-fb-plain-change"></a> · done in [snds/synapse#36](https://github.com/snds/synapse/pull/36), merged 2026-10-28 <!-- sy:item id=i-fb-plain-change goal=g-feedback-1028 -->
+- [x] Move cost limits to a min–max setting; before a run, a cost check dialog with agent-neutral token and dollar estimates and a link to that setting ([notes](app-feedback-2026-10-28.md#f-cost-settings)) <a name="i-fb-cost"></a> · done in [snds/synapse#36](https://github.com/snds/synapse/pull/36), merged 2026-10-28 <!-- sy:item id=i-fb-cost goal=g-feedback-1028 -->
+- [ ] A top control bar for search, the workspace picker and the brand, clear of the window controls ([notes](app-feedback-2026-10-28.md#f-top-bar)) <a name="i-fb-top-bar"></a> <!-- sy:item id=i-fb-top-bar goal=g-feedback-1028 -->
+- [ ] Page headers stay in the content area and gain a way back ([notes](app-feedback-2026-10-28.md#f-page-header)) <a name="i-fb-page-header"></a> <!-- sy:item id=i-fb-page-header goal=g-feedback-1028 -->
+- [ ] Open sheets and dialogs where you are, with a link to review the source item ([notes](app-feedback-2026-10-28.md#f-open-in-place)) <a name="i-fb-open-in-place"></a> <!-- sy:item id=i-fb-open-in-place goal=g-feedback-1028 -->
+- [x] Health: one row component with an optional button; full-width hover; the button doesn't trigger the row ([notes](app-feedback-2026-10-28.md#f-health-row)) <a name="i-fb-health-row"></a> · done in [snds/synapse#36](https://github.com/snds/synapse/pull/36), merged 2026-10-28 <!-- sy:item id=i-fb-health-row goal=g-feedback-1028 -->
+- [ ] Graph: a fuller legend that can hide each type and fold into the toolbar; icon-only view toggle, flatten and filter ([notes](app-feedback-2026-10-28.md#f-graph)) <a name="i-fb-graph-controls"></a> <!-- sy:item id=i-fb-graph-controls goal=g-feedback-1028 -->
+- [ ] Graph: type-ahead file search that highlights matches, with results in a sheet whose hover highlights each node ([notes](app-feedback-2026-10-28.md#f-graph-find)) <a name="i-fb-graph-find"></a> <!-- sy:item id=i-fb-graph-find goal=g-feedback-1028 -->
+- [ ] Domains & skills: remove the request field at the top ([notes](app-feedback-2026-10-28.md#f-domains-field)) <a name="i-fb-domains-field"></a> <!-- sy:item id=i-fb-domains-field goal=g-feedback-1028 -->
+- [ ] Library: the outline always shows, with flyout controls in place of tabs and a wider content area ([notes](app-feedback-2026-10-28.md#f-library-panel)) <a name="i-fb-library-panel"></a> <!-- sy:item id=i-fb-library-panel goal=g-feedback-1028 -->
+- [ ] Unicron: menu width apart from its trigger, wider dialogs, click outside to close by default, sticky footers ([notes](app-feedback-2026-10-28.md#f-unicron)) <a name="i-fb-unicron"></a> <!-- sy:item id=i-fb-unicron goal=g-feedback-1028 needs=unicron -->
+
+## Goal: Visual QA findings and Sean's round notes, still open <!-- sy:goal id=g-vqa-open -->
+
+_Checked against `main` at `7015bd1` on 2026-10-28, from the Harnesses runs U3, R4, V2 and 2026-10-28 (reports local at `~/Projects/vqa-trial/`) and Sean's round-2 and round-3 notes, which he unsealed on 2026-10-28 to act on. Already fixed and not listed: term hover help, focus on open, coverage wording, the header summary, version chips, the four tabs, the glossary list, row focus rings._
+
+- [ ] A run held because its harness changed still offers "It meets this / It doesn't", which can't count: skip those criteria in `waitingOnYou` and add a `harness-changed` gate reason with "Why it's blocked" (F2, V2 f17) <a name="i-vqa-changed-harness"></a> <!-- sy:item id=i-vqa-changed-harness goal=g-vqa-open -->
+- [ ] Trust confirmation: show what's being approved (a link to the manifest or script, or the diff since the last trusted version), scroll it into view and focus Cancel (F3, F4; Sean round 3 #7) <a name="i-vqa-trust-confirm"></a> <!-- sy:item id=i-vqa-trust-confirm goal=g-vqa-open -->
+- [ ] An open sheet hides the status columns, and at 960 px leaves a list about 200 px wide: pad the content while a sheet is open; full width with a back control under about 1100 px (R4/V2 f3, f4) <a name="i-vqa-sheet-cover"></a> <!-- sy:item id=i-vqa-sheet-cover goal=g-vqa-open -->
+- [ ] Plain words on Harnesses: results ("Passed", "Not run"), the "judges run in H4" note, backticks; the run sheet's title is its task, with the verdict as a badge; Revoke as an outline button; a loading skeleton; times through the Region setting with "attempt N" (F7, F8, F13, f13, f15) <a name="i-vqa-harness-words"></a> <!-- sy:item id=i-vqa-harness-words goal=g-vqa-open -->
+- [ ] Copy-link failure shows the raw exception: a plain sentence in `DetailSheet` and `Shell` (F15, V2 f21) <a name="i-vqa-clipboard"></a> <!-- sy:item id=i-vqa-clipboard goal=g-vqa-open -->
+- [ ] The sample data: actions change state, the proposal link opens its own fix, rebuilt from a real `sy harness` run, runs sorted newest first (F5, F16, R4 f7, f10) <a name="i-vqa-sample"></a> <!-- sy:item id=i-vqa-sample goal=g-vqa-open -->
+- [ ] Asks belong to their project, ordered to avoid collisions, shown as a checklist with their context; a linked doc opens as a sheet scrolled to its anchor (Sean round 3 #1, #2) <a name="i-vqa-asks-in-project"></a> <!-- sy:item id=i-vqa-asks-in-project goal=g-vqa-open -->
+- [ ] Decide who the Agent gates tab is for: keep it, or move it to Settings or the docs (Sean round 3 #5) <a name="i-vqa-gates-ia"></a> <!-- sy:item id=i-vqa-gates-ia goal=g-vqa-open -->
+- [ ] Review every screen against Persona 1 in `docs/personas.md` (Sean round 3 #8, round 2's journey note) <a name="i-vqa-persona-pass"></a> <!-- sy:item id=i-vqa-persona-pass goal=g-vqa-open -->
+- [ ] Unicron's 12 open Button findings, none fixed on its `main` ([list](../29-unicron/vqa-findings-2026-10-28.md)); rows' pressed state also belongs there (F17) <a name="i-vqa-unicron"></a> <!-- sy:item id=i-vqa-unicron goal=g-vqa-open needs=unicron -->
