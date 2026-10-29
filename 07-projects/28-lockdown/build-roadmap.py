@@ -231,6 +231,16 @@ NEXT = [
     {"id": "next-cli-shared-open", "state": "building", "title": "The command line opens shared vaults like the app",
      "line": "The CLI still opens vaults its own way, so a shared vault can fail its unlock (doc 36 §6). Built with "
              "the extension polish."},
+    {"id": "next-mac-build", "state": "building", "title": "A Mac build that opens without Terminal",
+     "line": "Every CI build seals the app with a free local signature, so it opens through System Settings → "
+             "Privacy & Security → Open Anyway (D450, https://github.com/snds/lockdown/pull/29)."},
+    {"id": "next-mac-fixes", "state": "queued", "title": "Mac fixes: icons, print, save the kit",
+     "line": "Your first run on the Mac: icons don't draw (WebKit, not Chromium, which every check used so far), "
+             "Print does nothing, and the recovery kit can't be saved as a file. Adds a WebKit check to CI."},
+    {"id": "next-first-run", "state": "queued", "title": "First run, rebuilt around a local account",
+     "line": "Your notes: no server in the flow; a name and master password that unlock the vault; the app runs "
+             "its own server out of sight; servers found automatically, with pick-or-type override; a roomy "
+             "first run and a roomier default density; import offered on the way in."},
     {"id": "next-identity-crate-pr", "state": "waiting", "title": "Two fixes in the shared identity crate",
      "line": "Waits on you: this session can't reach snds/ecosystem-identity (see the ask). Then a PR there with "
              "the Windows peer type and swap locking, for you to merge (D378)."},
