@@ -11,6 +11,11 @@
     "freshness.stale",
     "links.resolve"
   ],
+  "files": [
+    "intent_cases.py",
+    "intent-cases/vault-health.py",
+    "vault-health.intent.lock.json"
+  ],
   "run": {
     "default": [],
     "strict": {
@@ -19,7 +24,14 @@
       ],
       "output": "exit-code"
     },
-    "check": []
+    "check": [],
+    "intent": {
+      "args": [
+        "--intent-cases"
+      ],
+      "output": "json",
+      "description": "The intent gate's replay: the planted cases in intent-cases/vault-health.py, as intent-cases/1 JSON; vault-health.intent.lock.json pins them"
+    }
   },
   "output": "text-report",
   "timeout_s": 30

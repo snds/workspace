@@ -396,6 +396,13 @@ python3 09-tools/intent-gate.py write 03-skills/visual-prove-engine/vqa.tool.jso
 python3 09-tools/intent-gate.py diff --base origin/main
 python3 09-tools/intent-gate.py --self-test
 ```
+
+The checkers here in `09-tools` share a folder, so each has its own lock, `<tool>.intent.lock.json`,
+and its manifest lists its `files` (Synapse hashes those, not the whole folder). Their planted
+cases live in `intent-cases/<tool>.py`: small throwaway workspaces, one defect each, run against a
+copy of the tool by `intent_cases.py`. `python3 09-tools/<tool>.py --intent-cases` prints them. To
+add a case, add it to the tool's case file, then `write` the lock with the reason.
+
 ## skill-loadset.py
 
 AGENTS.md `load_set` as a CLI. Utterance → matched skills, ordered `SKILL.md` paths

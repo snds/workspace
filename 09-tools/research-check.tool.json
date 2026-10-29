@@ -1,7 +1,7 @@
 {
   "id": "n-ffyprh46",
   "name": "research-check",
-  "description": "A research finding's measurable shape (framework #19 \u00a74): depth and as-of stated, a framework #04 confidence tier, every source dated, identified and saying how it was checked, citations that resolve, quotes within 15 words, a retro present.",
+  "description": "A research finding's measurable shape (framework #19 §4): depth and as-of stated, a framework #04 confidence tier, every source dated, identified and saying how it was checked, citations that resolve, quotes within 15 words, a retro present.",
   "language": "python",
   "entry": "research-check.py",
   "runtime": "python>=3",
@@ -15,6 +15,11 @@
     "research.quote-length",
     "research.retro"
   ],
+  "files": [
+    "intent_cases.py",
+    "intent-cases/research-check.py",
+    "research-check.intent.lock.json"
+  ],
   "run": {
     "check": [],
     "self-test": {
@@ -22,6 +27,13 @@
         "--self-test"
       ],
       "description": "The planted fixtures: ten defects caught, no false fire"
+    },
+    "intent": {
+      "args": [
+        "--intent-cases"
+      ],
+      "output": "json",
+      "description": "The intent gate's replay: the planted cases in intent-cases/research-check.py, as intent-cases/1 JSON; research-check.intent.lock.json pins them"
     }
   },
   "output": "exit-code",

@@ -10,6 +10,11 @@
   "implements": [
     "generated.untouched"
   ],
+  "files": [
+    "intent_cases.py",
+    "intent-cases/build-local-skill-plugin.py",
+    "build-local-skill-plugin.intent.lock.json"
+  ],
   "run": {
     "check": [
       "--check"
@@ -33,6 +38,13 @@
         "--self-test"
       ],
       "description": "Writes only to a temporary folder"
+    },
+    "intent": {
+      "args": [
+        "--intent-cases"
+      ],
+      "output": "json",
+      "description": "The intent gate's replay: the planted cases in intent-cases/build-local-skill-plugin.py, as intent-cases/1 JSON; build-local-skill-plugin.intent.lock.json pins them"
     }
   },
   "output": "exit-code",

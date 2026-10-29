@@ -10,6 +10,11 @@
   "implements": [
     "tokens.budget"
   ],
+  "files": [
+    "intent_cases.py",
+    "intent-cases/workspace-harness.py",
+    "workspace-harness.intent.lock.json"
+  ],
   "run": {
     "full": [],
     "quality": [
@@ -47,6 +52,13 @@
       "output": "exit-code",
       "timeout_s": 120,
       "description": "Token budgets only: the fast lane"
+    },
+    "intent": {
+      "args": [
+        "--intent-cases"
+      ],
+      "output": "json",
+      "description": "The intent gate's replay: the planted cases in intent-cases/workspace-harness.py, as intent-cases/1 JSON; workspace-harness.intent.lock.json pins them"
     }
   },
   "output": "text-report",

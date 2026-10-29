@@ -1,0 +1,126 @@
+{
+ "amendments": [
+  {
+   "at": "2026-10-29",
+   "changes": [
+    {
+     "case": "links.reciprocal",
+     "kind": "check-added"
+    },
+    {
+     "case": "links.resolve",
+     "kind": "check-added"
+    },
+    {
+     "case": "skills.foundation-link",
+     "kind": "check-added"
+    },
+    {
+     "case": "clean",
+     "kind": "added"
+    },
+    {
+     "case": "links.reciprocal/encodes-into-exempt",
+     "kind": "added"
+    },
+    {
+     "case": "links.reciprocal/one-way-foundation",
+     "kind": "added"
+    },
+    {
+     "case": "links.reciprocal/one-way-hub",
+     "kind": "added"
+    },
+    {
+     "case": "links.reciprocal/peer",
+     "kind": "added"
+    },
+    {
+     "case": "links.resolve/alias",
+     "kind": "added"
+    },
+    {
+     "case": "links.resolve/dangling",
+     "kind": "added"
+    },
+    {
+     "case": "skills.foundation-link/strict",
+     "kind": "added"
+    },
+    {
+     "case": "skills.foundation-link/warns",
+     "kind": "added"
+    },
+    {
+     "case": "skips-unmigrated",
+     "kind": "added"
+    }
+   ],
+   "n": 1,
+   "why": "Origin: validate-links's intent as merged on 2026-10-29, the planted cases in 09-tools/intent-cases/validate-links.py for the checks it implements (Sean: \"go ahead with 1\")"
+  }
+ ],
+ "cases": {
+  "clean": {
+   "expect": "a reciprocated graph whose spoke reaches a foundation passes",
+   "observed": "exit=0; \u2713 links valid \u2014 3 skills scanned, 0 warnings",
+   "ok": true
+  },
+  "links.reciprocal/encodes-into-exempt": {
+   "expect": "encodes-into is navigational and needs no return link",
+   "observed": "exit=0; \u2713 links valid \u2014 3 skills scanned, 0 warnings",
+   "ok": true
+  },
+  "links.reciprocal/one-way-foundation": {
+   "expect": "a foundation link with no applies-in back fails",
+   "observed": "exit=1; \u2717 uid-color: `foundation \u2192 [[design-foundations]]` not reciprocated (design-foundations should declare `applies-in \u2192 [[uid-color]]`)",
+   "ok": true
+  },
+  "links.reciprocal/one-way-hub": {
+   "expect": "a hub link with no spoke link back fails",
+   "observed": "exit=1; \u2717 uid-color: `hub \u2192 [[lead-ui]]` not reciprocated (lead-ui should declare `spoke \u2192 [[uid-color]]`)",
+   "ok": true
+  },
+  "links.reciprocal/peer": {
+   "expect": "a peer link must be returned",
+   "observed": "exit=1; \u2717 lead-ui: `peer \u2192 [[design-foundations]]` not reciprocated (design-foundations should declare `peer \u2192 [[lead-ui]]`)",
+   "ok": true
+  },
+  "links.resolve/alias": {
+   "expect": "a link by a skill's alias resolves",
+   "observed": "exit=0; \u2713 links valid \u2014 3 skills scanned, 0 warnings",
+   "ok": true
+  },
+  "links.resolve/dangling": {
+   "expect": "a Related link to no skill fails as dangling",
+   "observed": "exit=1; \u2717 lead-ui: `peer \u2192 [[ghost]]` is dangling (no such skill)",
+   "ok": true
+  },
+  "skills.foundation-link/strict": {
+   "expect": "--strict fails on that warning",
+   "observed": "exit=1; link validation FAILED \u2014 0 errors, 2 warnings",
+   "ok": true
+  },
+  "skills.foundation-link/warns": {
+   "expect": "a design spoke with no foundation or hub link is a warning, not a failure",
+   "observed": "exit=0; \u2713 links valid \u2014 2 skills scanned, 2 warnings; \u26a0 uid-type: design/eng spoke reaches no foundation (no `foundation \u2192` or `hub \u2192`)",
+   "ok": true
+  },
+  "skips-unmigrated": {
+   "expect": "a skill with no Related block is skipped, not failed",
+   "observed": "exit=0; \u2713 links valid \u2014 4 skills scanned, 0 warnings",
+   "ok": true
+  }
+ },
+ "format": "intent-lock/1",
+ "implements": [
+  "links.reciprocal",
+  "links.resolve",
+  "skills.foundation-link"
+ ],
+ "origin": {
+  "at": "2026-10-29",
+  "cases_sha256": "e6ff3c7b1bf9548e751e6bf08b6bbc77a06e35f522e1893476a9926a1189902c"
+ },
+ "tool": "validate-links"
+}
