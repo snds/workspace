@@ -177,6 +177,9 @@ ASK_STATE = {"open": ("You", "part"), "later": ("You, later", "open"), "decided"
 NEXT = [
     {"id": "next-pq-status-line", "state": "building", "title": "A quantum-safety status line in Security",
      "line": "Shows whether every device signs the new way yet, or which one is holding it back (D346)."},
+    {"id": "next-design-review", "state": "building", "title": "A design review of every screen",
+     "line": "Every screen captured on desktop, web vault and extension, light and dark, three widths; the "
+             "design brief brought up to date; a ranked list of fixes (Sean asked, 29 October)."},
     {"id": "next-session-renewal", "state": "queued", "title": "Sessions that renew themselves",
      "line": "A signed-in device renews its session, so the account password is asked far less often (D52)."},
     {"id": "next-passkey-upgrade-notice", "state": "queued", "title": "A notice after a quiet passkey upgrade",
@@ -377,8 +380,8 @@ def build(repo: Path) -> str:
     o.append("</ul></section>")
 
     # Next
-    o.append('<section id="next"><h2>Claude can build next</h2><p class="lede">One builder runs at a time, '
-             'so queued items start in this order. None needs anything from you.</p><ul class="asks claude">')
+    o.append('<section id="next"><h2>Claude can build next</h2><p class="lede">One Rust build runs at a '
+             'time, so queued items start in this order. None needs anything from you.</p><ul class="asks claude">')
     for n in NEXT:
         o.append(f'<li id="{n["id"]}" class="{n["state"]}"><span class="kind">{NEXT_STATE[n["state"]]}</span>'
                  f'<b>{esc(n["title"])} {pin(n["id"], n["title"])}</b><span>{esc(n["line"])}</span></li>')
