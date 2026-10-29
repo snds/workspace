@@ -16,10 +16,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # the override ledger is compared with the push's before / the PR base
       - uses: actions/setup-python@v6
         with:
           python-version: "3.x"
       - name: Secret shape scan
         run: python3 09-tools/check-secrets.py
-      - name: Employer-substance baseline (H25, blocking; a count above the baseline fails)
+      - name: Gate overrides (Sean's signed ledger; append-only, every line verifies)
+        run: python3 09-tools/gate_override.py check --base "${{ github.event.pull_request.base.sha || github.event.before }}"
+      - name: Employer-substance baseline (H25, blocking; above the baseline plus signed overrides fails)
         run: python3 09-tools/check-secrets.py --class employer-substance --baseline-check

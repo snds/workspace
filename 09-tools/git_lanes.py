@@ -625,6 +625,23 @@ def write_gate_receipt(top: Path, *, det: dict, head: Optional[str], result: str
         pass
 
 
+def _push_grant(head: str, env: dict) -> Optional[dict]:
+    """Sean's gate override for the pre-push hold (gate_override.py): a GATE grant he typed, confirmed and
+    applied to exactly this head, used once. Never in CI; any error is no grant."""
+    if env.get("GITHUB_ACTIONS"):
+        return None
+    try:
+        spec = importlib.util.spec_from_file_location("ws_lanes_gate_override", TOOLS / "gate_override.py")
+        if spec is None or spec.loader is None:
+            return None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        home = env.get("HOME")
+        return mod.take_push_grant(head, home=Path(home) if home else None)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _gate_off(env: dict) -> bool:
     return str(env.get(KILL_ENV, "")).strip().lower() == "off"
 
@@ -697,6 +714,14 @@ def gate_push(base: dict, top: Path, stdin_lines: List[str], e: dict, det: dict,
         red = f"red{how} — charged {', '.join(dets) or 'unknown'}"
         if mode != "block":
             base["notices"].append(f"pre-push gate (report-only): {red}; the push goes ahead. Fix: {GATE_FIX} {sfx}")
+            continue
+        grant = _push_grant(local, e)
+        if grant:
+            write_gate_receipt(top, det=det, head=local, result="override", reason=f"grant {grant.get('id')}: "
+                               f"{grant.get('quote') or ''}", root=root, env=e)
+            note_gate_event(top, tree, local, g, event="override", bypass=_safe_text(grant.get("id")), held=False)
+            base["notices"].append(f"pre-push gate (blocking): {red}; allowed once by Sean's override "
+                                   f"(grant {grant.get('id')}, recorded) {sfx}")
             continue
         reason = str(e.get(BYPASS_ENV, "") or "").strip()
         if reason:
