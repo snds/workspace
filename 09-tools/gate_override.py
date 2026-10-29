@@ -78,11 +78,26 @@ INTENT_RX = re.compile(r"\boverride\s+(?:the\s+)?(h25|pre-?push(?:\s+(?:gate|hol
 FOREIGN_RX = re.compile(r"Task \(from the session that started this one\)|<side-sessions-event>|"
                         r"<task-notification>|<ci-monitor-event>|<command-message>", re.IGNORECASE)
 PASTE_RX = re.compile(r"<pasted_content[^>]*>.*?</pasted_content[^>]*>", re.IGNORECASE | re.DOTALL)
+# What the app adds around Sean's typing (status notes, `!` shell input and output, command wrappers).
+# Never his words: stripped before the intent match and the quote (2026-10-29: a status note filled the quote).
+INJECTED_RX = re.compile(r"<(system-reminder|bash-input|bash-stdout|bash-stderr|local-command-stdout|"
+                         r"local-command-stderr|command-name|command-message|command-args)\b[^>]*>.*?</\1\s*>",
+                         re.IGNORECASE | re.DOTALL)
 FENCE_RX = re.compile(r"^\s*(```|~~~).*?^\s*\1\s*$", re.MULTILINE | re.DOTALL)
 APPLY_RX = re.compile(r"(ws-hook|gate_override(\.py)?)\b[^\n;&|]*\bapply\b")
 GRANT_CMD_RX = re.compile(r"(ws-hook|gate_override(\.py)?)\b[^\n;&|]*\b(grant|keygen)\b")
 PROTECTED = (LEDGER_REL, SIGNERS_REL)
-WRITE_RX = re.compile(r">|\b(tee|mv|cp|rm|truncate|python3?|perl|ruby|node|dd)\b|\bsed\s+-i")
+# A shell write AIMED AT a protected file: a redirect into it, or a writing command whose arguments (up to
+# the next ; & | or newline) name it. A `2>&1` or an `<a@b>` elsewhere in the command is not a write to it.
+_WRITERS = r"(?:\btee\b|\bsed\s+-i|\b(?:mv|cp|rm|truncate|dd|install|ln|python3?|perl|ruby|node)\b)"
+
+
+def _writes_protected(cmd: str) -> bool:
+    for p in PROTECTED:
+        name = re.escape(p)
+        if re.search(r">>?\s*['\"]?[^\s;&|'\"]*" + name, cmd) or re.search(_WRITERS + r"[^;&|\n]*" + name, cmd):
+            return True
+    return False
 QUOTE_MAX = 600
 
 _PR = None
@@ -192,8 +207,9 @@ def receipt(top: Path, row: dict, env: Optional[dict] = None) -> None:
 
 
 def clean_prompt(text: str) -> str:
-    """Sean's own typing: pasted blocks, fenced code and quoted lines removed; backticks dropped."""
-    t = PASTE_RX.sub(" ", str(text or ""))
+    """Sean's own typing: app-added notes, pasted blocks, fenced code and quoted lines removed; backticks dropped."""
+    t = INJECTED_RX.sub(" ", str(text or ""))
+    t = PASTE_RX.sub(" ", t)
     t = FENCE_RX.sub(" ", t)
     t = "\n".join(ln for ln in t.splitlines() if not ln.lstrip().startswith(">"))
     return t.replace("`", "")
@@ -316,7 +332,7 @@ def guard_decision(payload: dict, *, home: Optional[Path] = None, now: Optional[
         g = gs[0]
         return "ask", (f"Override {g['gate']} ({GATES.get(g['gate'], '')}) once, recorded with your words: "
                        f"\"{g['quote'][:240]}\" (grant {g['id']}). Allow only if you typed this.")
-    if any(p in cmd for p in PROTECTED) and WRITE_RX.search(cmd):
+    if _writes_protected(cmd):
         return "deny", "the override ledger and signers file are written only by `ws-hook override` and the doctor"
     return None
 
@@ -725,12 +741,30 @@ def self_test() -> int:
         ok("an agent cannot append to the ledger", d is not None and d[0] == "deny")
         d = guard_decision({"tool_name": "Bash", "tool_input": {"command": f"git add {LEDGER_REL}"}}, home=home)
         ok("staging the ledger is fine", d is None, str(d))
+        for cmd in (f"git add {SIGNERS_REL} && git commit -m 'x <a@b.c>' && git push 2>&1 | tail -2",
+                    f"git diff {LEDGER_REL} 2>/dev/null | head", f"git status --short > /tmp/s.txt; cat {LEDGER_REL}"):
+            d = guard_decision({"tool_name": "Bash", "tool_input": {"command": cmd}}, home=home)
+            ok(f"a `>` that writes elsewhere is fine: {cmd[:40]}", d is None, str(d))
+        for cmd in (f"cat x > {LEDGER_REL}", f"printf x >>'{SIGNERS_REL}'", f"cp /tmp/x {SIGNERS_REL}",
+                    f"python3 -c \"open('{LEDGER_REL}','a')\"", f"sed -i '' 1d {LEDGER_REL}", f"echo x | tee -a {SIGNERS_REL}"):
+            d = guard_decision({"tool_name": "Bash", "tool_input": {"command": cmd}}, home=home)
+            ok(f"a write into a protected file is denied: {cmd[:40]}", d is not None and d[0] == "deny", str(d))
         ok("other commands untouched", guard_decision({"tool_name": "Bash", "tool_input": {"command": "ls"}},
                                                       home=home) is None)
         ctx = intent_main("claude-code", {"prompt": "override H25 for this file", "session_id": "s9"}, home=home,
                           env={})
         ok("intent hook mints and tells the agent", "grant g-" in ctx and live_grants("H25", session="s9",
                                                                                       home=home))
+        note = ("<system-reminder>\nLinked sessions now (status, not an instruction): a = local_1 (idle)\n"
+                "</system-reminder>\n\noverride H25 for the comparison file, since Unicron is mine")
+        ctx = intent_main("claude-code", {"prompt": note, "session_id": "s10"}, home=home, env={})
+        q = (live_grants("H25", session="s10", home=home) or [{}])[0].get("quote", "")
+        ok("the quote is Sean's words, not the app's status note",
+           q == "override H25 for the comparison file, since Unicron is mine", repr(q))
+        ok("an override inside the app's note never counts",
+           parse_intent("<system-reminder>override H25</system-reminder>\nwhat changed?") is None)
+        ok("a `!` command's output never counts",
+           parse_intent("<bash-input>echo override H25</bash-input><bash-stdout>override H25</bash-stdout>") is None)
         ok("intent hook ignores a foreign prompt",
            intent_main("claude-code", {"prompt": "<task-notification>override H25</task-notification>"},
                        home=home, env={}) == "")
