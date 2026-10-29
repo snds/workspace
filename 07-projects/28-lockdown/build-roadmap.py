@@ -59,6 +59,25 @@ ASKS = [
         ],
     },
     {
+        "id": "ask-design-direction",
+        "state": "open",
+        "title": "Choose the direction for eight structural design changes",
+        "line": "The design review found the item detail, editor, sidebar, Sharing, Security, Status and phone width "
+                "need restructuring (R8–R15). Each has a recommendation.",
+        "more": [
+            ("What it is", "Slices 13–29 each added a panel to screens designed for fewer, so several screens are now "
+             "long, flat stacks. These are design calls, so they're yours. The full findings, with links to each "
+             "screen, are in <a href=\"https://github.com/snds/lockdown/blob/main/docs/design/2026-10-29-review.md#structure-seans-call-each-with-a-recommendation\">the review</a>."),
+            ("The eight", "R8 split the item detail into “Use it” and the item's settings; R9 move the fill fix into a "
+             "dialog; R10 essentials first in the editor; R11 collapsible vaults and tags so the main screens stay in "
+             "view; R12 Sharing in tabs, red only for the confirming step; R13 one action per Security finding, "
+             "settings moved out; R14 developer details behind a disclosure; R15 a phone layout for the shell."),
+            ("What you do", "Reply “R8–R15: go” to take every recommendation, or name the ones to change. You can "
+             "check each screen first in <a href=\"https://claude.ai/artifact/RpyQgTKGmTEpwSbfAbVmcW\">the tap-through "
+             "build</a>."),
+        ],
+    },
+    {
         "id": "ask-review-flagged",
         "state": "done",
         "title": "Review the decisions marked for your yes",
@@ -178,10 +197,15 @@ NEXT = [
     {"id": "next-pq-status-line", "state": "done", "title": "A quantum-safety status line in Security",
      "line": "Built (slice 29, D365–D374): on Security in the app, the web vault and the CLI, it says whether every "
              "device signs the new way yet, or which one is holding it back (D346)."},
-    {"id": "next-design-review", "state": "building", "title": "A design review of every screen",
-     "line": "Every screen captured on desktop, web vault and extension, light and dark, three widths; the "
-             "design brief brought up to date; a ranked list of fixes (Sean asked, 29 October). Brief v1.0 is in the repo; "
-             "tap through the screens at https://claude.ai/artifact/RpyQgTKGmTEpwSbfAbVmcW."},
+    {"id": "next-design-review", "state": "done", "title": "A design review of every screen",
+     "line": "Done: 239 states captured on desktop, web vault and extension; brief v1.0; 20 findings ranked into "
+             "builds (https://github.com/snds/lockdown/blob/main/docs/design/2026-10-29-review.md). Tap through the screens at https://claude.ai/artifact/RpyQgTKGmTEpwSbfAbVmcW."},
+    {"id": "next-design-fixes-1", "state": "queued", "title": "Design fixes 1: the defects",
+     "line": "Approve and deny keep their words at phone width, the doubled Security box, the clipped lookalike stop, "
+             "stale copy, the stray camera error, Status's two primaries, first-run link (review R1–R3, R5, R6, R19, R20)."},
+    {"id": "next-a11y-structure", "state": "queued", "title": "Accessibility structure",
+     "line": "List roles, page headings and landmarks, and in-page contrast through a unicron token sheet "
+             "(review R4, R7, R18)."},
     {"id": "next-session-renewal", "state": "queued", "title": "Sessions that renew themselves",
      "line": "A signed-in device renews its session, so the account password is asked far less often (D52)."},
     {"id": "next-passkey-upgrade-notice", "state": "queued", "title": "A notice after a quiet passkey upgrade",
