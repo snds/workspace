@@ -237,12 +237,12 @@ NEXT = [
     {"id": "next-mac-fixes", "state": "done", "title": "Mac fixes: icons, print, save the kit",
      "line": "Done (slice 37, D451–D459, https://github.com/snds/lockdown/pull/31): icons draw by codepoint, Print opens the Mac's dialog, and Save as PDF saves the kit. Download: https://github.com/snds/lockdown/actions/runs/40929516284/artifacts/12923122490. Your first run on the Mac: icons don't draw (WebKit, not Chromium, which every check used so far), "
              "Print does nothing, and the recovery kit can't be saved as a file. Adds a WebKit check to CI."},
-    {"id": "next-devtools", "state": "building", "title": "A developer reset and a demo for QA",
-     "line": "Developer → Reset Lockdown… erases everything Lockdown keeps on the device and starts first run again. "
+    {"id": "next-devtools", "state": "done", "title": "A developer reset and a demo for QA",
+     "line": "Done (slice 38, D480–D489, https://github.com/snds/lockdown/pull/32). Download: https://github.com/snds/lockdown/actions/runs/40947776983/artifacts/12930119867. Developer → Reset Lockdown… erases everything Lockdown keeps on the device and starts first run again. "
              "Explore the demo opens a throwaway session with no account, full of test content of every kind and the "
              "edge cases QA needs, from a pack you can swap for your own or an import later. Both are separate "
              "removable code, kept out of tagged releases by CI."},
-    {"id": "next-first-run", "state": "queued", "title": "First run, rebuilt around a local account",
+    {"id": "next-first-run", "state": "building", "title": "First run, rebuilt around a local account",
      "line": "Plan approved 2026-10-29, every recommendation taken (https://claude.ai/artifact/UzTcAdtWgCFXqTSVjo7bv5); builds after the developer tools. Your notes: no server in the flow; a name and master password that unlock the vault; the app runs "
              "its own server out of sight; servers found automatically, with pick-or-type override; a roomy "
              "first run and a roomier default density; import offered on the way in."},
