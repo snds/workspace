@@ -207,14 +207,15 @@ NEXT = [
     {"id": "next-a11y-structure", "state": "done", "title": "Accessibility structure",
      "line": "Done (slice 31, D390–D398): list roles, one heading per screen, named landmarks, the extension's "
              "frames on unicron's colours. axe critical 420 → 6, serious 41 → 0 (review R4, R7, R18)."},
-    {"id": "next-session-renewal", "state": "building", "title": "Sessions that renew themselves",
-     "line": "A signed-in device renews its session, so the account password is asked far less often (D52)."},
-    {"id": "next-passkey-upgrade-notice", "state": "queued", "title": "A notice after a quiet passkey upgrade",
+    {"id": "next-session-renewal", "state": "done", "title": "Sessions that renew themselves",
+     "line": "Done (slice 32, D400–D408): a signed-in device renews its own session with its device key; the "
+             "password is asked only on a new device, after a remote sign-out, a revoke, or 30 days unused (D52)."},
+    {"id": "next-passkey-upgrade-notice", "state": "building", "title": "A notice after a quiet passkey upgrade",
      "line": "When a site adds a passkey after a password sign-in, Lockdown says so on the item and in a toast "
              "(D210, D312)."},
-    {"id": "next-strength-words", "state": "queued", "title": "Strength words that match the default passphrase",
+    {"id": "next-strength-words", "state": "building", "title": "Strength words that match the default passphrase",
      "line": "Strong from 75 bits, so the default six-word passphrase reads strong (D230)."},
-    {"id": "next-split-view-pause", "state": "queued", "title": "Pause sharing when the server shows a split view",
+    {"id": "next-split-view-pause", "state": "building", "title": "Pause sharing when the server shows a split view",
      "line": "The vault keeps working; new shares and contact look-ups wait until the split clears (D328)."},
     {"id": "next-identity-crate-pr", "state": "queued", "title": "Two fixes in the shared identity crate",
      "line": "The Windows peer type and swap locking, as a PR to snds/ecosystem-identity for you to merge (D378)."},
