@@ -246,6 +246,10 @@ NEXT = [
      "line": "Plan approved 2026-10-29, every recommendation taken (https://claude.ai/artifact/UzTcAdtWgCFXqTSVjo7bv5); builds after the developer tools. Your notes: no server in the flow; a name and master password that unlock the vault; the app runs "
              "its own server out of sight; servers found automatically, with pick-or-type override; a roomy "
              "first run and a roomier default density; import offered on the way in."},
+    {"id": "next-extension-stuck-cover", "state": "queued", "title": "Extension buttons stuck disabled after a cover",
+     "line": "The save prompt and menu can keep Save disabled when the browser once reported the frame covered and "
+             "never re-checks; it shows as a 1-in-30 test failure (PR #33 comment) and could strand a real user. "
+             "Fix in the extension, keep the guard as strict."},
     {"id": "next-identity-crate-pr", "state": "waiting", "title": "Two fixes in the shared identity crate",
      "line": "Waits on you: this session can't reach snds/ecosystem-identity (see the ask). Then a PR there with "
              "the Windows peer type and swap locking, for you to merge (D378)."},
