@@ -210,17 +210,27 @@ NEXT = [
     {"id": "next-session-renewal", "state": "done", "title": "Sessions that renew themselves",
      "line": "Done (slice 32, D400–D408): a signed-in device renews its own session with its device key; the "
              "password is asked only on a new device, after a remote sign-out, a revoke, or 30 days unused (D52)."},
-    {"id": "next-passkey-upgrade-notice", "state": "building", "title": "A notice after a quiet passkey upgrade",
-     "line": "When a site adds a passkey after a password sign-in, Lockdown says so on the item and in a toast "
-             "(D210, D312)."},
-    {"id": "next-strength-words", "state": "building", "title": "Strength words that match the default passphrase",
-     "line": "Strong from 75 bits, so the default six-word passphrase reads strong (D230)."},
-    {"id": "next-split-view-pause", "state": "building", "title": "Pause sharing when the server shows a split view",
-     "line": "The vault keeps working; new shares and contact look-ups wait until the split clears (D328)."},
+    {"id": "next-passkey-upgrade-notice", "state": "done", "title": "A notice after a quiet passkey upgrade",
+     "line": "Done (slice 33, D410–D411): when a site adds a passkey after a password sign-in, Lockdown says so "
+             "on the item and in a toast (D210, D312)."},
+    {"id": "next-strength-words", "state": "done", "title": "Strength words that match the default passphrase",
+     "line": "Done (slice 33, D412): strong from 75 bits, so the default six-word passphrase reads strong (D230)."},
+    {"id": "next-split-view-pause", "state": "done", "title": "Pause sharing when the server shows a split view",
+     "line": "Done (slice 33, D413–D415): the vault keeps working; new shares, links, look-ups and emergency "
+             "steps wait until the split clears (D328). Revoking a device now ends its sessions too (D416)."},
+    {"id": "next-revoked-sign-in", "state": "building", "title": "A revoked device can't sign back in",
+     "line": "Today a revoked device can sign in again with the account password and read (it can't write). "
+             "Refuse its sign-in, keeping only the identity read that lets it shut its copy (doc 34 §7)."},
+    {"id": "next-split-shared-sync", "state": "building", "title": "No new shared-vault members during a split",
+     "line": "While the server's log disagrees with a mirror, a shared vault's sync still records members it "
+             "hasn't met; hold those until the split clears (doc 34 §7)."},
     {"id": "next-identity-crate-pr", "state": "queued", "title": "Two fixes in the shared identity crate",
      "line": "The Windows peer type and swap locking, as a PR to snds/ecosystem-identity for you to merge (D378)."},
     {"id": "next-shared-vault-pq", "state": "queued", "title": "Post-quantum signatures on shared vaults",
      "line": "Shared vaults and single-item shares still sign with Ed25519 only (D343)."},
+    {"id": "next-extension-polish", "state": "queued", "title": "Extension popup polish",
+     "line": "One row anatomy with a trailing action, larger type, an Open Lockdown button where it can't act, and "
+             "a cue while an in-page action arms (review R16, R17)."},
     {"id": "next-cxf-file-bytes", "state": "waiting", "title": "File contents through CXF, once CXP is final",
      "line": "Waits on the exchange protocol leaving draft; Lockdown backups already carry files."},
 ]
