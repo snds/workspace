@@ -225,15 +225,18 @@ NEXT = [
     {"id": "next-split-shared-sync", "state": "done", "title": "No new shared-vault members during a split",
      "line": "Done (slice 34, D423–D426): during a split a shared vault's new members wait unapplied, other "
              "vaults keep syncing, and what waited applies once it clears."},
-    {"id": "next-shared-sync-gaps", "state": "building", "title": "Shared-vault sync gaps",
-     "line": "A bug where an owner's new device can't pull a shared vault with a stranger's changes; items shared "
-             "on their own during a split; one held member stopping a whole vault (doc 35 §5)."},
+    {"id": "next-shared-sync-gaps", "state": "done", "title": "Shared-vault sync gaps",
+     "line": "Done (slice 35, D430–D435): fixed a bug where an owner's device couldn't open, or even unlock, once "
+             "a member had written to its shared vault; items shared on their own wait during a split too."},
+    {"id": "next-cli-shared-open", "state": "building", "title": "The command line opens shared vaults like the app",
+     "line": "The CLI still opens vaults its own way, so a shared vault can fail its unlock (doc 36 §6). Built with "
+             "the extension polish."},
     {"id": "next-identity-crate-pr", "state": "waiting", "title": "Two fixes in the shared identity crate",
      "line": "Waits on you: this session can't reach snds/ecosystem-identity (see the ask). Then a PR there with "
              "the Windows peer type and swap locking, for you to merge (D378)."},
     {"id": "next-shared-vault-pq", "state": "queued", "title": "Post-quantum signatures on shared vaults",
      "line": "Shared vaults and single-item shares still sign with Ed25519 only (D343)."},
-    {"id": "next-extension-polish", "state": "queued", "title": "Extension popup polish",
+    {"id": "next-extension-polish", "state": "building", "title": "Extension popup polish",
      "line": "One row anatomy with a trailing action, larger type, an Open Lockdown button where it can't act, and "
              "a cue while an in-page action arms (review R16, R17)."},
     {"id": "next-cxf-file-bytes", "state": "waiting", "title": "File contents through CXF, once CXP is final",
