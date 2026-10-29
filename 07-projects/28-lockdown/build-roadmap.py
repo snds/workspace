@@ -242,14 +242,17 @@ NEXT = [
              "Explore the demo opens a throwaway session with no account, full of test content of every kind and the "
              "edge cases QA needs, from a pack you can swap for your own or an import later. Both are separate "
              "removable code, kept out of tagged releases by CI."},
-    {"id": "next-first-run", "state": "building", "title": "First run, rebuilt around a local account",
-     "line": "Plan approved 2026-10-29, every recommendation taken (https://claude.ai/artifact/UzTcAdtWgCFXqTSVjo7bv5); builds after the developer tools. Your notes: no server in the flow; a name and master password that unlock the vault; the app runs "
+    {"id": "next-first-run", "state": "done", "title": "First run, rebuilt around a local account",
+     "line": "Done (slice 39, D460–D479, https://github.com/snds/lockdown/pull/33). Download: https://github.com/snds/lockdown/actions/runs/40969342509/artifacts/12940148496. Plan approved 2026-10-29, every recommendation taken (https://claude.ai/artifact/UzTcAdtWgCFXqTSVjo7bv5); builds after the developer tools. Your notes: no server in the flow; a name and master password that unlock the vault; the app runs "
              "its own server out of sight; servers found automatically, with pick-or-type override; a roomy "
              "first run and a roomier default density; import offered on the way in."},
     {"id": "next-extension-stuck-cover", "state": "queued", "title": "Extension buttons stuck disabled after a cover",
      "line": "The save prompt and menu can keep Save disabled when the browser once reported the frame covered and "
              "never re-checks; it shows as a 1-in-30 test failure (PR #33 comment) and could strand a real user. "
              "Fix in the extension, keep the guard as strict."},
+    {"id": "next-cli-init-sealed", "state": "queued", "title": "The command line always makes a sealed vault",
+     "line": "lockdown init without --name still makes a passwordless vault for old scripts; it should ask for a "
+             "name and master password, so a command-line-only install is protected on disk too (D466 follow-up)."},
     {"id": "next-identity-crate-pr", "state": "waiting", "title": "Two fixes in the shared identity crate",
      "line": "Waits on you: this session can't reach snds/ecosystem-identity (see the ask). Then a PR there with "
              "the Windows peer type and swap locking, for you to merge (D378)."},
