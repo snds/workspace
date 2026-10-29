@@ -204,10 +204,10 @@ NEXT = [
      "line": "Done (slice 30, D380–D389): approve and deny keep their words at phone width, one Security box, the "
              "whole lookalike stop, copy that follows its decisions, the camera error on its tab, one primary on Status, "
              "the first-run link (review R1–R3, R5, R6, R19, R20)."},
-    {"id": "next-a11y-structure", "state": "building", "title": "Accessibility structure",
-     "line": "List roles, page headings and landmarks, and in-page contrast through a unicron token sheet "
-             "(review R4, R7, R18)."},
-    {"id": "next-session-renewal", "state": "queued", "title": "Sessions that renew themselves",
+    {"id": "next-a11y-structure", "state": "done", "title": "Accessibility structure",
+     "line": "Done (slice 31, D390–D398): list roles, one heading per screen, named landmarks, the extension's "
+             "frames on unicron's colours. axe critical 420 → 6, serious 41 → 0 (review R4, R7, R18)."},
+    {"id": "next-session-renewal", "state": "building", "title": "Sessions that renew themselves",
      "line": "A signed-in device renews its session, so the account password is asked far less often (D52)."},
     {"id": "next-passkey-upgrade-notice", "state": "queued", "title": "A notice after a quiet passkey upgrade",
      "line": "When a site adds a passkey after a password sign-in, Lockdown says so on the item and in a toast "
