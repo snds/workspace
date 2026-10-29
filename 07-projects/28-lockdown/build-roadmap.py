@@ -237,8 +237,12 @@ NEXT = [
     {"id": "next-mac-fixes", "state": "queued", "title": "Mac fixes: icons, print, save the kit",
      "line": "Your first run on the Mac: icons don't draw (WebKit, not Chromium, which every check used so far), "
              "Print does nothing, and the recovery kit can't be saved as a file. Adds a WebKit check to CI."},
+    {"id": "next-devtools", "state": "queued", "title": "A developer reset and a demo vault",
+     "line": "Your ask: Developer → Reset Lockdown… erases everything Lockdown keeps on the device and starts first "
+             "run again; a labelled Demo vault holds dummy content of every kind, never leaves the device, and "
+             "removes in one click. Both are separate removable code, kept out of tagged releases by CI."},
     {"id": "next-first-run", "state": "queued", "title": "First run, rebuilt around a local account",
-     "line": "Your notes: no server in the flow; a name and master password that unlock the vault; the app runs "
+     "line": "The plan comes to you first; nothing is built until you say go. Your notes: no server in the flow; a name and master password that unlock the vault; the app runs "
              "its own server out of sight; servers found automatically, with pick-or-type override; a roomy "
              "first run and a roomier default density; import offered on the way in."},
     {"id": "next-identity-crate-pr", "state": "waiting", "title": "Two fixes in the shared identity crate",
