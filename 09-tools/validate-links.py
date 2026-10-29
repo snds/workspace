@@ -138,4 +138,8 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--intent-cases" in sys.argv[1:]:  # the intent gate's replay (intent_cases.py)
+        sys.path.insert(0, str(SCRIPT_DIR))
+        import intent_cases
+        sys.exit(intent_cases.main(__file__))
     sys.exit(main())

@@ -1,0 +1,116 @@
+{
+ "amendments": [
+  {
+   "at": "2026-10-29",
+   "changes": [
+    {
+     "case": "chain.acyclic",
+     "kind": "check-added"
+    },
+    {
+     "case": "chain.acyclic/dangling-hub",
+     "kind": "added"
+    },
+    {
+     "case": "chain.acyclic/dangling-prerequisite",
+     "kind": "added"
+    },
+    {
+     "case": "chain.acyclic/hub-edge-cycle",
+     "kind": "added"
+    },
+    {
+     "case": "chain.acyclic/prerequisite-cycle",
+     "kind": "added"
+    },
+    {
+     "case": "chain.acyclic/self-loop",
+     "kind": "added"
+    },
+    {
+     "case": "clean",
+     "kind": "added"
+    },
+    {
+     "case": "drift",
+     "kind": "added"
+    },
+    {
+     "case": "governed-by-dangling",
+     "kind": "added"
+    },
+    {
+     "case": "hub-without-triggers",
+     "kind": "added"
+    },
+    {
+     "case": "missing-registry",
+     "kind": "added"
+    }
+   ],
+   "n": 1,
+   "why": "Origin: build-registry's intent as merged on 2026-10-29, the planted cases in 09-tools/intent-cases/build-registry.py for the checks it implements (Sean: \"go ahead with 1\")"
+  }
+ ],
+ "cases": {
+  "chain.acyclic/dangling-hub": {
+   "expect": "a spoke whose hub doesn't exist fails",
+   "observed": "exit=1; \u2717 uid-color: prerequisite/hub 'lead-colour' does not exist",
+   "ok": true
+  },
+  "chain.acyclic/dangling-prerequisite": {
+   "expect": "a load-before edge to no skill fails",
+   "observed": "exit=1; \u2717 uid-color: prerequisite/hub 'found-color' does not exist",
+   "ok": true
+  },
+  "chain.acyclic/hub-edge-cycle": {
+   "expect": "a hub that needs its own spoke first is a cycle through the implicit spoke\u2192hub edge",
+   "observed": "exit=1; \u2717 dependency cycle: lead-ui -> uid-color -> lead-ui",
+   "ok": true
+  },
+  "chain.acyclic/prerequisite-cycle": {
+   "expect": "two skills that each load the other first fail as a cycle",
+   "observed": "exit=1; REGISTRY BUILD FAILED:; \u2717 dependency cycle: design-foundations -> lead-ui -> design-foundations",
+   "ok": true
+  },
+  "chain.acyclic/self-loop": {
+   "expect": "a skill that is its own prerequisite is a cycle",
+   "observed": "exit=1; \u2717 dependency cycle: uid-color -> uid-color",
+   "ok": true
+  },
+  "clean": {
+   "expect": "an acyclic graph builds and --check finds the registry current",
+   "observed": "exit=0; \u2713 registry up to date \u2014 3 skills",
+   "ok": true
+  },
+  "drift": {
+   "expect": "--check fails when a skill changed after the registry was built",
+   "observed": "exit=1; \u2717 skills.registry.json is out of date \u2014 run: python3 09-tools/build-registry.py",
+   "ok": true
+  },
+  "governed-by-dangling": {
+   "expect": "a governed_by lens that doesn't exist fails",
+   "observed": "exit=1; \u2717 uid-color: governed_by 'qa' does not exist",
+   "ok": true
+  },
+  "hub-without-triggers": {
+   "expect": "a hub with no triggers fails (the router can't reach it)",
+   "observed": "exit=1; \u2717 lead-ui: hub missing `triggers` (Layer-0 invisible)",
+   "ok": true
+  },
+  "missing-registry": {
+   "expect": "--check fails when no registry was ever built",
+   "observed": "exit=1; \u2717 skills.registry.json is out of date \u2014 run: python3 09-tools/build-registry.py",
+   "ok": true
+  }
+ },
+ "format": "intent-lock/1",
+ "implements": [
+  "chain.acyclic"
+ ],
+ "origin": {
+  "at": "2026-10-29",
+  "cases_sha256": "6b8d501d51bd3de991b85915a4af28aa450da95251115c949f38b6bcab4bb470"
+ },
+ "tool": "build-registry"
+}

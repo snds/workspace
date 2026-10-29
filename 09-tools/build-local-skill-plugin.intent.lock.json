@@ -1,0 +1,107 @@
+{
+ "amendments": [
+  {
+   "at": "2026-10-29",
+   "changes": [
+    {
+     "case": "generated.untouched",
+     "kind": "check-added"
+    },
+    {
+     "case": "clean",
+     "kind": "added"
+    },
+    {
+     "case": "generated.untouched/allowlist-needs-reason",
+     "kind": "added"
+    },
+    {
+     "case": "generated.untouched/allowlisted",
+     "kind": "added"
+    },
+    {
+     "case": "generated.untouched/files-beside",
+     "kind": "added"
+    },
+    {
+     "case": "generated.untouched/hand-edit",
+     "kind": "added"
+    },
+    {
+     "case": "generated.untouched/hand-made-entry",
+     "kind": "added"
+    },
+    {
+     "case": "generated.untouched/missing",
+     "kind": "added"
+    },
+    {
+     "case": "generated.untouched/missing-home",
+     "kind": "added"
+    },
+    {
+     "case": "generated.untouched/stale-render",
+     "kind": "added"
+    }
+   ],
+   "n": 1,
+   "why": "Origin: build-local-skill-plugin's intent as merged on 2026-10-29, the planted cases in 09-tools/intent-cases/build-local-skill-plugin.py for the checks it implements (Sean: \"go ahead with 1\")"
+  }
+ ],
+ "cases": {
+  "clean": {
+   "expect": "freshly generated wrappers match their 03-skills homes",
+   "observed": "exit=0",
+   "ok": true
+  },
+  "generated.untouched/allowlist-needs-reason": {
+   "expect": "an allowlist entry with no reason fails",
+   "observed": "exit=1; \u2717 02-shared-references/skill-wrapper-allowlist.json: .claude/skills/mine needs a reason; \u2717 .claude/skills/mine/SKILL.md: hand-made SKILL.md \u2014 give it a 03-skills home and regenerate, or allowlist it with a reason in 02-shared-references/skill-wrapper-allowlist.json; build-local-skill-plugin --check: 2 drift(s)",
+   "ok": true
+  },
+  "generated.untouched/allowlisted": {
+   "expect": "the same entry passes when the allowlist gives a reason",
+   "observed": "exit=0",
+   "ok": true
+  },
+  "generated.untouched/files-beside": {
+   "expect": "an extra file beside a generated wrapper fails",
+   "observed": "exit=1; \u2717 .claude/skills/framework-check: files beside a generated wrapper: .claude/skills/framework-check/notes.md; build-local-skill-plugin --check: 1 drift(s)",
+   "ok": true
+  },
+  "generated.untouched/hand-edit": {
+   "expect": "a generated wrapper edited by hand is drift",
+   "observed": "exit=1; \u2717 .claude/skills/framework-check/SKILL.md: drifted from 03-skills/framework-check/SKILL.md \u2014 run --wrappers; \u2717 .claude/skills/framework-check/SKILL.md: hand-made SKILL.md \u2014 give it a 03-skills home and regenerate, or allowlist it with a reason in 02-shared-references/skill-wrapper-allowlist.json; build-local-skill-plugin --check: 2 drift(s)",
+   "ok": true
+  },
+  "generated.untouched/hand-made-entry": {
+   "expect": "a hand-made skill folder beside the wrappers fails unless allowlisted",
+   "observed": "exit=1; \u2717 .claude/skills/mine/SKILL.md: hand-made SKILL.md \u2014 give it a 03-skills home and regenerate, or allowlist it with a reason in 02-shared-references/skill-wrapper-allowlist.json; build-local-skill-plugin --check: 1 drift(s)",
+   "ok": true
+  },
+  "generated.untouched/missing": {
+   "expect": "a workflow with no generated wrapper is drift",
+   "observed": "exit=1; \u2717 .agents/skills/framework-check/SKILL.md: missing generated wrapper \u2014 run --wrappers; build-local-skill-plugin --check: 1 drift(s)",
+   "ok": true
+  },
+  "generated.untouched/missing-home": {
+   "expect": "a workflow with no 03-skills home fails",
+   "observed": "exit=1; \u2717 03-skills/framework-check/SKILL.md: missing (a workflow needs its 03-skills home)",
+   "ok": true
+  },
+  "generated.untouched/stale-render": {
+   "expect": "a wrapper left behind after its home's description changed is drift",
+   "observed": "exit=1; \u2717 .claude/skills/framework-check/SKILL.md: drifted from 03-skills/framework-check/SKILL.md \u2014 run --wrappers; \u2717 .agents/skills/framework-check/SKILL.md: drifted from 03-skills/framework-check/SKILL.md \u2014 run --wrappers; build-local-skill-plugin --check: 2 drift(s)",
+   "ok": true
+  }
+ },
+ "format": "intent-lock/1",
+ "implements": [
+  "generated.untouched"
+ ],
+ "origin": {
+  "at": "2026-10-29",
+  "cases_sha256": "e384f635ef605bdb1bd7cb7f5ef031d7c4380c40c277e30387089be7cc736b40"
+ },
+ "tool": "build-local-skill-plugin"
+}

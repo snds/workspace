@@ -28,8 +28,10 @@ Changes, by what they do to the original intent:
 Cases a machine can't run (an optional dependency, marked "env") are compared only where both
 sides ran them.
 
-The lock is `intent.lock.json` beside the tool's manifest (`*.tool.json`); the manifest's
-`intent` run prints `intent-cases/1` JSON. A tool that implements checks but has no `intent` run
+The lock sits beside the tool's manifest (`*.tool.json`): `intent.lock.json` when the manifest
+is alone in its folder, `<name>.intent.lock.json` (the manifest's file name) when it shares one, as
+the checkers in 09-tools do. The manifest's `intent` run prints `intent-cases/1` JSON; checkers in
+09-tools answer it through `intent_cases.py`, from their cases in `09-tools/intent-cases/`. A tool that implements checks but has no `intent` run
 is listed: its changes can't be verified, so a person keeps trusting it by hand.
 
 Usage:
@@ -121,8 +123,17 @@ def digest(cases: dict) -> str:
     return hashlib.sha256(json.dumps(cases, sort_keys=True).encode()).hexdigest()
 
 
+def lock_path(manifest: Path) -> Path:
+    """`<name>.intent.lock.json` beside the manifest, or `intent.lock.json` when the manifest has
+    its folder to itself (one lock per folder would be shared by every checker in 09-tools)."""
+    own = manifest.parent / (manifest.name.removesuffix(".tool.json") + "." + LOCK)
+    if own.exists() or len(list(manifest.parent.glob("*.tool.json"))) > 1:
+        return own
+    return manifest.parent / LOCK
+
+
 def load_lock(manifest: Path) -> dict | None:
-    p = manifest.parent / LOCK
+    p = lock_path(manifest)
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
@@ -160,7 +171,7 @@ def cmd_check(root: Path, paths: list[Path]) -> int:
             bad += 1
             continue
         if lock is None:
-            print(f"{rel}: FAIL — no {LOCK}; record one: python3 09-tools/intent-gate.py write {rel} --why \"<reason>\"")
+            print(f"{rel}: FAIL — no {lock_path(mf).name}; record one: python3 09-tools/intent-gate.py write {rel} --why \"<reason>\"")
             bad += 1
             continue
         changes = classify(lock, one)
@@ -208,7 +219,7 @@ def cmd_write(root: Path, mf: Path, why: str, today: str | None = None) -> int:
         "cases": one["cases"],
         "amendments": amendments,
     }
-    (mf.parent / LOCK).write_text(json.dumps(lock, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    lock_path(mf).write_text(json.dumps(lock, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     kinds = sorted({weight(c["kind"]) for c in changes})
     print(f"{rel}: locked {len(one['cases'])} cases; amendment {amendments[-1]['n']} ({', '.join(kinds) or 'origin'})")
     print("\n".join(say(changes)))
@@ -223,7 +234,7 @@ def git_show(root: Path, ref: str, rel: str) -> str | None:
 def cmd_diff(root: Path, base: str) -> int:
     bad = 0
     for mf in manifests(root):
-        rel_lock = (mf.parent / LOCK).relative_to(root).as_posix()
+        rel_lock = lock_path(mf).relative_to(root).as_posix()
         head = load_lock(mf)
         text = git_show(root, base, rel_lock)
         if head is None:
@@ -353,6 +364,22 @@ def self_test() -> int:
         m["implements"] = ["t.a"]
         mf.write_text(json.dumps(m))
         expect("a dropped check fails", quiet(cmd_check, root, [mf]), 1)
+
+        shared = root / "tools" / "shared"
+        shared.mkdir()
+        for n in ("u", "v"):
+            (shared / f"{n}.py").write_text(TOOL.replace("os.path.dirname(__file__), \"mode\"",
+                                                         f"os.path.dirname(__file__), \"{n}.mode\""), encoding="utf-8")
+            (shared / f"{n}.mode").write_text("base")
+            (shared / f"{n}.tool.json").write_text(json.dumps({"name": n, "entry": f"{n}.py", "implements": [f"{n}.a"],
+                                                               "run": {"intent": {"args": []}}}), encoding="utf-8")
+        u, v = shared / "u.tool.json", shared / "v.tool.json"
+        expect("two checkers in one folder lock apart", (lock_path(u).name, lock_path(v).name),
+               ("u.intent.lock.json", "v.intent.lock.json"))
+        quiet(cmd_write, root, u, "origin", "2026-10-29")
+        quiet(cmd_write, root, v, "origin", "2026-10-29")
+        (shared / "v.mode").write_text("lost")
+        expect("one checker's change doesn't move the other's lock", (quiet(cmd_check, root, [u]), quiet(cmd_check, root, [v])), (0, 1))
 
     if fails:
         print("intent-gate self-test: FAIL")

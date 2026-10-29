@@ -1,0 +1,177 @@
+{
+ "amendments": [
+  {
+   "at": "2026-10-29",
+   "changes": [
+    {
+     "case": "lifecycle.superseded",
+     "kind": "check-added"
+    },
+    {
+     "case": "links.resolve",
+     "kind": "check-added"
+    },
+    {
+     "case": "quality.scaffold",
+     "kind": "check-added"
+    },
+    {
+     "case": "quality.stub-marker",
+     "kind": "check-added"
+    },
+    {
+     "case": "skills.spec",
+     "kind": "check-added"
+    },
+    {
+     "case": "skills.thin-description",
+     "kind": "check-added"
+    },
+    {
+     "case": "clean",
+     "kind": "added"
+    },
+    {
+     "case": "lifecycle.superseded/archived",
+     "kind": "added"
+    },
+    {
+     "case": "lifecycle.superseded/live",
+     "kind": "added"
+    },
+    {
+     "case": "links.resolve/code-ignored",
+     "kind": "added"
+    },
+    {
+     "case": "links.resolve/dangling",
+     "kind": "added"
+    },
+    {
+     "case": "links.resolve/untracked-path",
+     "kind": "added"
+    },
+    {
+     "case": "quality.scaffold",
+     "kind": "added"
+    },
+    {
+     "case": "quality.scaffold/template-exempt",
+     "kind": "added"
+    },
+    {
+     "case": "quality.stub-marker",
+     "kind": "added"
+    },
+    {
+     "case": "quality.stub-marker/prose",
+     "kind": "added"
+    },
+    {
+     "case": "skills.spec/name-dir",
+     "kind": "added"
+    },
+    {
+     "case": "skills.thin-description",
+     "kind": "added"
+    },
+    {
+     "case": "skills.thin-description/block",
+     "kind": "added"
+    },
+    {
+     "case": "strict",
+     "kind": "added"
+    }
+   ],
+   "n": 1,
+   "why": "Origin: validate-integrity's intent as merged on 2026-10-29, the planted cases in 09-tools/intent-cases/validate-integrity.py for the checks it implements (Sean: \"go ahead with 1\")"
+  }
+ ],
+ "cases": {
+  "clean": {
+   "expect": "a tracked tree with resolving links and filled skills passes",
+   "observed": "exit=0; \u2713 integrity ok \u2014 3 markdown files scanned, 0 warnings",
+   "ok": true
+  },
+  "lifecycle.superseded/archived": {
+   "expect": "the same file under _archive/ passes",
+   "observed": "exit=0; \u2713 integrity ok \u2014 4 markdown files scanned, 0 warnings",
+   "ok": true
+  },
+  "lifecycle.superseded/live": {
+   "expect": "a superseded file outside _archive/ is a zombie",
+   "observed": "exit=1; \u2717 08-knowledge/old.md: has `superseded_by` but is not under _archive/ (zombie: superseded-but-live)",
+   "ok": true
+  },
+  "links.resolve/code-ignored": {
+   "expect": "a wikilink inside code is not a link",
+   "observed": "exit=0; \u2713 integrity ok \u2014 3 markdown files scanned, 0 warnings",
+   "ok": true
+  },
+  "links.resolve/dangling": {
+   "expect": "a wikilink to nothing tracked is an error",
+   "observed": "exit=1; \u2717 03-skills/uid-type/SKILL.md: dangling wikilink [[uid-grid]]",
+   "ok": true
+  },
+  "links.resolve/untracked-path": {
+   "expect": "a path-form link resolves only to a tracked file",
+   "observed": "exit=1; \u2717 03-skills/uid-type/SKILL.md: dangling wikilink [[notes/local]]",
+   "ok": true
+  },
+  "quality.scaffold": {
+   "expect": "an unfilled template token in a skill is an error",
+   "observed": "exit=1; \u2717 03-skills/uid-type/SKILL.md: unfilled scaffold token `<parent-hub>` (stub/zombie)",
+   "ok": true
+  },
+  "quality.scaffold/template-exempt": {
+   "expect": "a template file may hold its tokens",
+   "observed": "exit=0; \u2713 integrity ok \u2014 4 markdown files scanned, 0 warnings",
+   "ok": true
+  },
+  "quality.stub-marker": {
+   "expect": "a TODO alone on a line is a warning",
+   "observed": "exit=0; \u2713 integrity ok \u2014 3 markdown files scanned, 1 warnings; \u26a0 03-skills/uid-type/SKILL.md: stub-marker line `TODO`",
+   "ok": true
+  },
+  "quality.stub-marker/prose": {
+   "expect": "TODO inside a sentence is prose, not a stub",
+   "observed": "exit=0; \u2713 integrity ok \u2014 3 markdown files scanned, 0 warnings",
+   "ok": true
+  },
+  "skills.spec/name-dir": {
+   "expect": "a skill whose frontmatter name isn't its folder is an error",
+   "observed": "exit=1; \u2717 03-skills/uid-type/SKILL.md: frontmatter name `uid-typography` != dir `uid-type`",
+   "ok": true
+  },
+  "skills.thin-description": {
+   "expect": "a skill description under 40 characters is a warning",
+   "observed": "exit=0; \u26a0 03-skills/uid-type/SKILL.md: thin/empty description (quality-bar smell)",
+   "ok": true
+  },
+  "skills.thin-description/block": {
+   "expect": "a block-scalar description is measured by its body",
+   "observed": "exit=0; \u2713 integrity ok \u2014 3 markdown files scanned, 0 warnings",
+   "ok": true
+  },
+  "strict": {
+   "expect": "--strict fails on a warning",
+   "observed": "exit=1; integrity check FAILED \u2014 0 errors, 1 warnings",
+   "ok": true
+  }
+ },
+ "format": "intent-lock/1",
+ "implements": [
+  "lifecycle.superseded",
+  "links.resolve",
+  "quality.scaffold",
+  "quality.stub-marker",
+  "skills.spec",
+  "skills.thin-description"
+ ],
+ "origin": {
+  "at": "2026-10-29",
+  "cases_sha256": "3bcc3d7281517c0934af79864e3a0e1688c034ecb19c5a94d5b4f5233c991ecf"
+ },
+ "tool": "validate-integrity"
+}

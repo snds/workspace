@@ -131,6 +131,13 @@
 !09-tools/artifact-ingest.py
 !09-tools/intent-run.py
 !09-tools/intent-gate.py
+!09-tools/intent_cases.py
+!09-tools/intent-cases/
+!09-tools/intent-cases/**
+09-tools/intent-cases/__pycache__/
+!09-tools/*.intent.lock.json
+# research-check.py's manifest has been tracked since f278851; the script itself never was.
+!09-tools/research-check.py
 !09-tools/intent_scope.py
 !09-tools/skill-loadset.py
 !09-tools/close-out-dispatch.py
