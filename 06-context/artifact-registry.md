@@ -231,6 +231,16 @@
 - **Purpose**: H25 employer-substance baseline: counts per (path, rule), no matched text; written only by T4 via check-secrets --write-baseline; may only shrink.
 - **Last modified**: 2026-09-22 — created in wave 0 (T4).
 
+### 02-shared-references/gate-overrides.jsonl
+- **Size**: one line per override (created by the first one)
+- **Purpose**: Sean's gate overrides: gate, files with rule and count, his words (employer references masked), device, surface, session, time; each line signed. Append-only; written only by `ws-hook override apply`; check-secrets adds verified H25 counts to the baseline for the comparison ([[decision-gate-override-by-sean]]).
+- **Last modified**: 2026-10-29 — created with `09-tools/gate_override.py`.
+
+### 02-shared-references/override-signers
+- **Size**: a header plus one line per device
+- **Purpose**: OpenSSH allowed_signers for the override ledger; written only by `ws-hook override keygen` (Sean, plain terminal).
+- **Last modified**: 2026-10-29 — created with `09-tools/gate_override.py`.
+
 ### 09-tools/fixtures/employer_substance/
 - **Size**: 8 files
 - **Purpose**: Synthetic-owner fixtures (acme-corp/acme-bb) for check-secrets --self-test: fixture context-remotes table, planted/clean/growth texts, cache fixture, expected hits, never-print markers.

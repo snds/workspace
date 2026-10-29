@@ -2560,6 +2560,8 @@ def main(argv=None) -> int:
         return probe_promote(a.host, device=a.device)
     if argv[:1] == ["lane"]:
         return _lane_main(argv)
+    if argv[:1] == ["override"]:
+        return _override_main(argv)
     try:
         return _hook_main(argv)
     except KeyboardInterrupt:
@@ -2567,6 +2569,22 @@ def main(argv=None) -> int:
     except BaseException as exc:  # noqa: BLE001 - hook paths (floor, events) always fail open
         print(f"ws_hook: {exc.__class__.__name__} in a hook path; allowing", file=sys.stderr)
         return 0
+
+
+def _override_main(argv) -> int:
+    """`ws_hook.py override SUB ...`: Sean's gate override (gate_override.py, the pinned sibling). The
+    `intent` and `guard` hook paths never block on a missing or broken module; the commands refuse."""
+    hook_path = argv[1:2] in (["intent"], ["guard"])
+    try:
+        spec = importlib.util.spec_from_file_location("ws_hook_gate_override", TOOLS / "gate_override.py")
+        if spec is None or spec.loader is None:
+            raise ImportError("gate_override.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    except BaseException:  # noqa: BLE001
+        print("ws-hook override: gate_override.py unavailable in the pinned lib", file=sys.stderr)
+        return 0 if hook_path else 2
+    return mod.main(argv[1:])
 
 
 def _sweep_main(argv) -> int:

@@ -4410,6 +4410,22 @@
       "verified_by": [
         "fixture:TestGateLanes"
       ]
+    },
+    "ws-override-intent-claude": {
+      "template": "$HOME/.config/snds-workspace/bin/ws-hook override intent --host claude-code",
+      "behaviour": "gate-override-intent",
+      "implements": [],
+      "verified_by": [
+        "selftest:09-tools/gate_override.py"
+      ]
+    },
+    "ws-override-guard-claude": {
+      "template": "$HOME/.config/snds-workspace/bin/ws-hook override guard --host claude-code",
+      "behaviour": "gate-override-guard",
+      "implements": [],
+      "verified_by": [
+        "selftest:09-tools/gate_override.py"
+      ]
     }
   },
   "registrations": [
@@ -4501,6 +4517,28 @@
       "host_skip": [
         "cursor"
       ],
+      "claim_group": null,
+      "defers_to": null
+    },
+    {
+      "id": "claude-user.override-intent",
+      "layer": "claude-user",
+      "event": "user-prompt",
+      "command": "ws-override-intent-claude",
+      "timeout": 5,
+      "matcher": null,
+      "host_skip": [],
+      "claim_group": null,
+      "defers_to": null
+    },
+    {
+      "id": "claude-user.override-guard",
+      "layer": "claude-user",
+      "event": "pre-tool",
+      "command": "ws-override-guard-claude",
+      "timeout": 5,
+      "matcher": "Bash|mcp__terminal__run_in_terminal|Write|Edit|MultiEdit|NotebookEdit",
+      "host_skip": [],
       "claim_group": null,
       "defers_to": null
     },

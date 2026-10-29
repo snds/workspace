@@ -589,6 +589,31 @@ def _load_baseline(root: Path) -> Optional[dict]:
     return data
 
 
+def with_overrides(baseline: dict, root: Path, *, staged: bool = False) -> tuple[dict, int]:
+    """The baseline plus Sean's signed overrides (gate_override.py, `gate-overrides.jsonl`), for the
+    comparison only: the baseline file itself never grows. Unsigned or forged lines allow nothing; a
+    missing module or ssh-keygen allows nothing. Returns (merged, number of (path, rule) allowances)."""
+    try:
+        if str(TOOLS) not in sys.path:
+            sys.path.insert(0, str(TOOLS))
+        import gate_override  # noqa: PLC0415
+
+        extra = gate_override.allowances(root, index=staged)
+    except Exception:  # noqa: BLE001
+        return baseline, 0
+    if not extra:
+        return baseline, 0
+    merged = dict(baseline)
+    merged["paths"] = {k: dict(v) if isinstance(v, dict) else v for k, v in (baseline.get("paths") or {}).items()}
+    n = 0
+    for rel, per in extra.items():
+        tgt = merged["paths"].setdefault(rel, {})
+        for rule, c in per.items():
+            tgt[rule] = (tgt.get(rule, 0) if isinstance(tgt.get(rule), int) else 0) + c
+            n += 1
+    return merged, n
+
+
 def pool_label(pool: tuple[str, ...]) -> str:
     """How a baseline pool is named in growth lines and the JSON envelope."""
     return "+".join(pool)
@@ -747,6 +772,8 @@ def run_employer(
             return finish(3)
         only = set(found) if args.staged else None
         compare = pool_counts_from_index(rules, root, paths, only) if only is not None else paths
+        baseline, granted = with_overrides(baseline, root, staged=args.staged)
+        env["overrides"] = granted
         grew = baseline_growth(compare, baseline, only=only)
         env["growth"] = [{"path": p, "rule": r, "count": n, "baseline": c} for p, r, n, c in grew]
         for p, r, n, c in grew:
@@ -764,7 +791,22 @@ def run_employer(
                       f"python3 09-tools/check-secrets.py --class {EMP_CLASS} --write-baseline")
         return finish(0)
 
-    # write-baseline
+    # write-baseline. Counts an override allows stay in the ledger, never folded into the baseline.
+    _merged, granted = with_overrides({"paths": {}}, root)
+    if granted:
+        for rel, per in _merged["paths"].items():
+            cur = paths.get(rel)
+            if not isinstance(cur, dict):
+                continue
+            for rule, c in per.items():
+                left = cur.get(rule, 0) - c
+                if left > 0:
+                    cur[rule] = left
+                else:
+                    cur.pop(rule, None)
+            if not cur:
+                paths.pop(rel)
+        totals = {r: sum(per.get(r, 0) for per in paths.values()) for r in EMP_RULES}
     if baseline is not None:
         grew = baseline_growth(paths, baseline)
         env["growth"] = [{"path": p, "rule": r, "count": n, "baseline": c} for p, r, n, c in grew]
