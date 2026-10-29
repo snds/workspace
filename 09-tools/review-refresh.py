@@ -11,10 +11,15 @@ starting a server or restarting one that isn't up. This does it from a recipe pe
     python3 09-tools/review-refresh.py --all                       # every repo with a recipe
     python3 09-tools/review-refresh.py --repo snds/synapse --dry-run
     python3 09-tools/review-refresh.py --merge-command "gh pr merge 32" --cwd <dir> --notify
+    python3 09-tools/review-refresh.py --all --timed --notify     # the 5-minute launchd timer
 
-The last form is how ws_hook starts it, detached, after an agent's `gh pr merge` (any surface whose
-post-tool hook reaches ws_hook). The hook runs the PINNED copy, so the recipes it follows are the
-ones adopted with the pin.
+The --merge-command form is how ws_hook starts it, detached, after an agent's `gh pr merge` (any
+surface whose post-tool hook reaches ws_hook). The hook runs the PINNED copy, so the recipes it
+follows are the ones adopted with the pin. --timed is the launchd timer
+(00-bootstrap/dist/review-refresh.plist, every 5 minutes), for merges made anywhere else: the GitHub
+site, a phone, another device. It acts only when a pull brings new commits, so it never reopens an
+app Sean has quit and never retries a failed build on its own; a checkout left alone, or a repo
+another refresh is already handling, is skipped without a word.
 
 1. **Pull.** The main checkout must be on the recipe's branch with no local changes; otherwise it
    is left alone and the report says why. Then a fast-forward pull, never a merge or a reset.
@@ -332,7 +337,7 @@ def repin(checkout: Path, home: Path, approved: str | None, dry_run: bool, log) 
 
 
 def refresh(repo: str, r: dict, *, dry_run=False, home: Path | None = None, approved: str | None = None,
-            wait_s: float | None = None) -> dict:
+            wait_s: float | None = None, timed=False) -> dict:
     checkout = (home or Path.home()) / r["checkout"]
     branch = r.get("branch", "main")
     report = {"repo": repo, "checkout": str(checkout), "ok": True, "pulled": None, "built": [], "skipped": [], "run": [], "notes": []}
@@ -346,8 +351,11 @@ def refresh(repo: str, r: dict, *, dry_run=False, home: Path | None = None, appr
         with lf.open("a", encoding="utf-8") as f:
             f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {line}\n")
 
-    lock = Lock(repo, 0 if dry_run else (LOCK_WAIT_S if wait_s is None else wait_s))
+    lock = Lock(repo, 0 if (dry_run or timed) else (LOCK_WAIT_S if wait_s is None else wait_s))
     with lock as held:
+        if not held and timed:
+            report["idle"] = True       # another refresh has it; it pulls whatever this one would
+            return report
         if not held:
             log(f"gave up after {lock.waited:.0f}s waiting for another refresh of this repo")
             report["ok"] = False
@@ -362,6 +370,9 @@ def refresh(repo: str, r: dict, *, dry_run=False, home: Path | None = None, appr
         rc2, dirty = git(checkout, "status", "--porcelain", "--untracked-files=no")
         safe = rc == 0 and cur == branch and rc2 == 0 and not dirty
         _, before = git(checkout, "rev-parse", "HEAD")
+        if not safe and timed:
+            report["idle"] = True
+            return report
         if not safe:
             report["ok"] = False
             why = f"it's on {cur}, not {branch}" if cur != branch else "it has local changes"
@@ -373,7 +384,10 @@ def refresh(repo: str, r: dict, *, dry_run=False, home: Path | None = None, appr
                 report["notes"].append(f"pull failed: {out.splitlines()[-1] if out else 'no output'}")
         _, head = git(checkout, "rev-parse", "HEAD")
         report["pulled"] = {"from": before[:7], "to": head[:7]}
-        log(f"pull {before[:7]} -> {head[:7]}" + ("" if safe else " (left alone)"))
+        if timed and head == before:
+            report["idle"] = True       # nothing new: no build, no reopen, no notification
+            return report
+        log(f"pull {before[:7]} -> {head[:7]}" + ("" if safe else " (left alone)") + (" (timer)" if timed else ""))
 
         # 2. Build what the merge changed, counted from the last clean build.
         state = read_state()
@@ -553,6 +567,27 @@ def self_test() -> int:
                 other_run.__exit__(None, None, None)
             ok("one that waits too long gives up and says so", not rep["ok"] and rep["pulled"] is None
                and "still running" in rep["notes"][0], rep)
+
+            # The timer: quiet unless a pull brings something new.
+            rep = refresh("t/demo", r, home=home, timed=True)
+            ok("the timer with nothing new does nothing", rep.get("idle") and rep["built"] == [] and rep["run"] == [], rep)
+            (other / "app" / "a.txt").write_text("3")
+            subprocess.run(["git", "-C", str(other), *g, "commit", "-qam", "three"], check=True)
+            subprocess.run(["git", "-C", str(other), "push", "-q", "origin", "main"], check=True, capture_output=True)
+            rep = refresh("t/demo", r, home=home, timed=True)
+            ok("the timer pulls a merge made elsewhere, rebuilds and restarts", not rep.get("idle") and rep["ok"]
+               and rep["built"] == ["stamp"] and "restarted" in rep["run"][0], rep)
+            held = Lock("t/demo")
+            held.__enter__()
+            try:
+                rep = refresh("t/demo", r, home=home, timed=True)
+            finally:
+                held.__exit__(None, None, None)
+            ok("the timer skips a repo another refresh is handling", rep.get("idle") and rep["pulled"] is None, rep)
+            subprocess.run(["git", "-C", str(co), "switch", "-qc", "side"], check=True)
+            rep = refresh("t/demo", r, home=home, timed=True)
+            ok("the timer skips a checkout left alone, without a word", rep.get("idle") and not rep["notes"], rep)
+            subprocess.run(["git", "-C", str(co), "switch", "-q", "main"], check=True)
             for pid in listening(port):
                 if pid > 0:
                     os.kill(pid, 15)
@@ -573,7 +608,7 @@ def self_test() -> int:
                 "    if os.path.exists(calls + '.refuse'):\n"
                 "        print('pin refused: checks failed at HEAD', file=sys.stderr); sys.exit(4)\n"
                 "    print(json.dumps({'from': 'a' * 40, 'sha': 'b' * 40}))\n")
-            (co / "app" / "a.txt").write_text("2")
+            subprocess.run(["git", "-C", str(co), "checkout", "-q", "--", "."], check=True)
             pr = {"checkout": "Projects/demo", "branch": "main", "pin": True}
             ok("a pin recipe is sound", not recipe_problems("w", pr), recipe_problems("w", pr))
             ok("pin must be true or false", recipe_problems("w", {**pr, "pin": "yes"}) == ["w: pin is true or false"])
@@ -616,6 +651,8 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="say what would happen; pull, build and run nothing")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--notify", action="store_true", help="a macOS notification when done")
+    ap.add_argument("--timed", action="store_true",
+                    help="the launchd timer: act only on new commits, skip busy or left-alone checkouts, stay quiet")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
@@ -658,11 +695,14 @@ def main(argv=None) -> int:
             continue
         approved = (f"merged by an agent on Sean's OK (an agent merges only on it): {a.merge_command.strip()[:150]}"
                     if a.merge_command else None)
-        reports.append(refresh(repo, r, dry_run=a.dry_run, approved=approved))
+        reports.append(refresh(repo, r, dry_run=a.dry_run, approved=approved, timed=a.timed))
+    if a.timed:
+        reports = [x for x in reports if not x.get("idle")]
     for rep in reports:
         if a.notify and not a.dry_run:
             notify(rep)
-    print(json.dumps(reports, indent=2) if a.json else "\n".join(summary(x) for x in reports))
+    if reports or not a.timed:
+        print(json.dumps(reports, indent=2) if a.json else "\n".join(summary(x) for x in reports))
     return 0 if all(x["ok"] for x in reports) else 1
 
 

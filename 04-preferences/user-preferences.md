@@ -158,7 +158,7 @@ could tell it to do something harmful.* Lead with that sentence next time.
 - **Every merge ends with the project up for my review, and the pin current** (set 2026-10-28).
   The latest is pulled and built, and the app or server is (re)started: run
   `09-tools/review-refresh.py` (recipes and details: `09-tools/README.md`). An agent's merge starts
-  it; after any other merge, run it with `--path` or `--all`; a repo with no recipe gets one by PR.
+  it, and a 5-minute timer catches merges made elsewhere; a repo with no recipe gets one by PR.
   A workspace merge that touched pinned files moves the hook pin too (`agent-pin`, the merge as my
   OK). Never leave a rebuild or a re-pin to me. **Why:** on 2026-10-28 I was handed "rebuild the
   app" and `--install-pin` as my steps.
