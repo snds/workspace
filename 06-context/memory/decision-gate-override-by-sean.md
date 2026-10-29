@@ -10,9 +10,11 @@ relations:
 
 ## For future agent
 - **TL;DR:** Sean can say "override H25 for this file" in chat. His typed message mints a 30-minute,
-  single-use grant (a prompt hook; tool output never reaches it). The agent stages the files and runs
-  `$HOME/.config/snds-workspace/bin/ws-hook override apply --gate H25` with the sandbox off. The app
-  then asks Sean to Allow, quoting his words. The apply writes one signed line to
+  single-use grant (a prompt hook; tool output never reaches it). The agent stages the files (or, for
+  files already committed, passes each with `--path` on a branch) and runs
+  `$HOME/.config/snds-workspace/bin/ws-hook override apply --gate H25` with the sandbox off. Sean
+  confirms: the app's Allow prompt in the default mode, or, in Auto and other modes, by typing
+  `confirm <code>` from the refusal. The apply writes one signed line to
   `02-shared-references/gate-overrides.jsonl` and stages it; then commit and push as usual.
 - **As of:** 2026-10 · **Status:** current once the doctor install has run on a device (hooks and
   the signing key). Tool: `09-tools/gate_override.py`.
@@ -28,7 +30,10 @@ Sean had to drop to a terminal (2026-10-29).
 
 1. **Two human acts.** Intent: Sean's typed `override <gate>` (pasted blocks, quoted lines, code and
    messages framed as coming from another session never count). Confirmation: the app's Allow/Deny
-   prompt on the apply command. With no human to click, it fails closed. Without either hook, Sean
+   prompt on the apply command, in the default permission mode. In Auto (and any other mode) the app
+   answers that prompt itself, as the first real use showed (2026-10-29), so there the guard refuses
+   and gives a 4-character code, and Sean types `confirm <code>` in chat; only then does the command
+   go through. The app's own notes around his typing never count for either act. Without either hook, Sean
    runs `ws-hook override grant --gate G --reason "..."` in a plain terminal (human-only).
 2. **The record.** One line per override: gate, files with the rule and count above what was allowed,
    Sean's words (employer references masked), device, surface, session, time. Commit and PR come from
