@@ -165,16 +165,17 @@ ASKS = [
     },
     {
         "id": "ask-identity-crate",
-        "state": "decided",
+        "state": "open",
         "title": "Allow work in the shared identity crate",
-        "line": "Decided: yes (D378). Claude opens the PR there; you merge it.",
+        "line": "Decided yes (D378), but adding snds/ecosystem-identity to this session was refused. Add it, and Claude opens the PR.",
         "more": [
             ("What it is", "A Windows variant of the crate's peer type (<a href=\"#ipc-peer-auth\">peer "
              "authentication</a>) and locking its own key types out of swap (<a href=\"#memory-hygiene\">memory "
              "hygiene</a>)."),
             ("Why it's still partly yours", "A change there ships to Mailbird and Synapse too, so the PR waits for "
              "your merge."),
-            ("What you do", "Merge the PR when it's up (<a href=\"#next-identity-crate-pr\">queued</a>)."),
+            ("What you do", "Add the repository to this cloud session (or allow Claude to add it), then merge the PR when it's up "
+             "(<a href=\"#next-identity-crate-pr\">waiting</a>)."),
         ],
     },
     {
@@ -218,14 +219,18 @@ NEXT = [
     {"id": "next-split-view-pause", "state": "done", "title": "Pause sharing when the server shows a split view",
      "line": "Done (slice 33, D413–D415): the vault keeps working; new shares, links, look-ups and emergency "
              "steps wait until the split clears (D328). Revoking a device now ends its sessions too (D416)."},
-    {"id": "next-revoked-sign-in", "state": "building", "title": "A revoked device can't sign back in",
-     "line": "Today a revoked device can sign in again with the account password and read (it can't write). "
-             "Refuse its sign-in, keeping only the identity read that lets it shut its copy (doc 34 §7)."},
-    {"id": "next-split-shared-sync", "state": "building", "title": "No new shared-vault members during a split",
-     "line": "While the server's log disagrees with a mirror, a shared vault's sync still records members it "
-             "hasn't met; hold those until the split clears (doc 34 §7)."},
-    {"id": "next-identity-crate-pr", "state": "queued", "title": "Two fixes in the shared identity crate",
-     "line": "The Windows peer type and swap locking, as a PR to snds/ecosystem-identity for you to merge (D378)."},
+    {"id": "next-revoked-sign-in", "state": "done", "title": "A revoked device can't sign back in",
+     "line": "Done (slice 34, D420–D422): a revoked device is refused at sign-in, at a second factor and at "
+             "renewal, and comes back only as a new device."},
+    {"id": "next-split-shared-sync", "state": "done", "title": "No new shared-vault members during a split",
+     "line": "Done (slice 34, D423–D426): during a split a shared vault's new members wait unapplied, other "
+             "vaults keep syncing, and what waited applies once it clears."},
+    {"id": "next-shared-sync-gaps", "state": "building", "title": "Shared-vault sync gaps",
+     "line": "A bug where an owner's new device can't pull a shared vault with a stranger's changes; items shared "
+             "on their own during a split; one held member stopping a whole vault (doc 35 §5)."},
+    {"id": "next-identity-crate-pr", "state": "waiting", "title": "Two fixes in the shared identity crate",
+     "line": "Waits on you: this session can't reach snds/ecosystem-identity (see the ask). Then a PR there with "
+             "the Windows peer type and swap locking, for you to merge (D378)."},
     {"id": "next-shared-vault-pq", "state": "queued", "title": "Post-quantum signatures on shared vaults",
      "line": "Shared vaults and single-item shares still sign with Ed25519 only (D343)."},
     {"id": "next-extension-polish", "state": "queued", "title": "Extension popup polish",
