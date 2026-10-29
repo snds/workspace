@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>design.snds.review-refresh</string>
+  <key>ProgramArguments</key><array>
+    <string>/bin/zsh</string><string>-lc</string>
+    <string>R="$HOME/.config/snds-workspace/lib/current/09-tools/review-refresh.py"; [ -f "$R" ] || exit 0; exec python3 "$R" --all --timed --notify</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>StartInterval</key><integer>300</integer>
+  <key>StandardErrorPath</key><string>/tmp/review-refresh.err</string>
+</dict></plist>

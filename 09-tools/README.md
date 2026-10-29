@@ -23,7 +23,9 @@ Brings a repository up for Sean's review after a merge: a safe fast-forward pull
 checkout, the build steps the merge's changes call for, then the app opened (or reopened on the
 new build) or the server started (or restarted). Recipes per repo live in
 `02-shared-references/review-recipes.json`. `ws_hook` starts it, detached, after an agent's
-`gh pr merge`; `WS_REVIEW_REFRESH=0` turns that off. For the workspace itself (`"pin": true`) a
+`gh pr merge`; `WS_REVIEW_REFRESH=0` turns that off. A launchd timer
+(`00-bootstrap/dist/review-refresh.plist`, installed with `workspace-doctor.sh --install-launchd`) runs
+`--all --timed` every 5 minutes for merges made anywhere else; it acts only on new commits. For the workspace itself (`"pin": true`) a
 merge that changed pinned files also moves the hook pin forward, through the pinned `pin_lib.py
 agent-pin`, which still refuses unless main is clean, forward-only and green. State and logs:
 `~/.config/snds-workspace/review-refresh/`.
@@ -31,6 +33,7 @@ agent-pin`, which still refuses unless main is clean, forward-only and green. St
 ```
 python3 09-tools/review-refresh.py --repo snds/synapse      # or --path <folder>, or --all
 python3 09-tools/review-refresh.py --repo snds/synapse --dry-run
+python3 09-tools/review-refresh.py --all --timed            # what the timer runs
 python3 09-tools/review-refresh.py --self-test
 ```
 

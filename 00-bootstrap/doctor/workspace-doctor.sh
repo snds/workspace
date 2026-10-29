@@ -200,6 +200,16 @@ if [ -f "$PL" ]; then
 else
   note "launchd job not installed — to install: workspace-doctor.sh --install-launchd"
 fi
+# The review refresh's 5-minute timer (merges made off an agent shell), installed with the above.
+RPL="$HOME/Library/LaunchAgents/design.snds.review-refresh.plist"
+if [ -f "$RPL" ]; then
+  report_file "$DIST/review-refresh.plist" "$RPL" "--install-launchd"
+  if [ "$NOLC" -eq 0 ] && ! launchctl list 2>/dev/null | grep -q 'design\.snds\.review-refresh'; then
+    note "review-refresh timer not loaded — merges made on the GitHub site aren't refreshed; run workspace-doctor.sh --install-launchd"
+  fi
+else
+  note "review-refresh timer not installed — merges made on the GitHub site aren't refreshed; run workspace-doctor.sh --install-launchd"
+fi
 
 # 2. settings.json registrations and the Claude overlay (REPORT; installed only by
 #    --install-claude-overlay and retired from settings env only by --install-claude-overlay-retire-env).
