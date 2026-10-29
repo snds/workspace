@@ -234,10 +234,10 @@ NEXT = [
     {"id": "next-mac-build", "state": "done", "title": "A Mac build that opens without Terminal",
      "line": "Every CI build seals the app with a free local signature, so it opens through System Settings → "
              "Privacy & Security → Open Anyway (D450, https://github.com/snds/lockdown/pull/29)."},
-    {"id": "next-mac-fixes", "state": "building", "title": "Mac fixes: icons, print, save the kit",
-     "line": "Your first run on the Mac: icons don't draw (WebKit, not Chromium, which every check used so far), "
+    {"id": "next-mac-fixes", "state": "done", "title": "Mac fixes: icons, print, save the kit",
+     "line": "Done (slice 37, D451–D459, https://github.com/snds/lockdown/pull/31): icons draw by codepoint, Print opens the Mac's dialog, and Save as PDF saves the kit. Download: https://github.com/snds/lockdown/actions/runs/40929516284/artifacts/12923122490. Your first run on the Mac: icons don't draw (WebKit, not Chromium, which every check used so far), "
              "Print does nothing, and the recovery kit can't be saved as a file. Adds a WebKit check to CI."},
-    {"id": "next-devtools", "state": "queued", "title": "A developer reset and a demo for QA",
+    {"id": "next-devtools", "state": "building", "title": "A developer reset and a demo for QA",
      "line": "Developer → Reset Lockdown… erases everything Lockdown keeps on the device and starts first run again. "
              "Explore the demo opens a throwaway session with no account, full of test content of every kind and the "
              "edge cases QA needs, from a pack you can swap for your own or an import later. Both are separate "
