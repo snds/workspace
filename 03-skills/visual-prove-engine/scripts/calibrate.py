@@ -751,7 +751,10 @@ def run_calibration(out_dir: Optional[str | Path] = None, keep_images: bool = Fa
         capture_output=True, text=True, check=False,
     )
     add("playprove", "balanced_sim", "pass exit 0",
-        f"exit={proc.returncode} {(proc.stdout or '')[:120]}",
+        # play-prove prints the spec's resolved path (/private/var/… on macOS, where the temp
+        # folder is a symlink), so take the run's folder out before cutting the text short.
+        f"exit={proc.returncode} "
+        f"{(proc.stdout or '').replace(str(out.resolve()), '<out>').replace(str(out), '<out>')[:120]}",
         proc.returncode == 0 and '"verdict": "pass"' in proc.stdout)
 
     misses = [r for r in rows if not r["ok"]]
