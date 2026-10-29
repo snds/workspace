@@ -175,11 +175,13 @@ ASK_STATE = {"open": ("You", "part"), "later": ("You, later", "open"), "decided"
 # What Claude can build without Sean. state: "building", "queued" (Sean said go, or a call made it),
 # "waiting" (on something outside).
 NEXT = [
-    {"id": "next-pq-status-line", "state": "building", "title": "A quantum-safety status line in Security",
-     "line": "Shows whether every device signs the new way yet, or which one is holding it back (D346)."},
+    {"id": "next-pq-status-line", "state": "done", "title": "A quantum-safety status line in Security",
+     "line": "Built (slice 29, D365–D374): on Security in the app, the web vault and the CLI, it says whether every "
+             "device signs the new way yet, or which one is holding it back (D346)."},
     {"id": "next-design-review", "state": "building", "title": "A design review of every screen",
      "line": "Every screen captured on desktop, web vault and extension, light and dark, three widths; the "
-             "design brief brought up to date; a ranked list of fixes (Sean asked, 29 October)."},
+             "design brief brought up to date; a ranked list of fixes (Sean asked, 29 October). Brief v1.0 is in the repo; "
+             "tap through the screens at https://claude.ai/artifact/RpyQgTKGmTEpwSbfAbVmcW."},
     {"id": "next-session-renewal", "state": "queued", "title": "Sessions that renew themselves",
      "line": "A signed-in device renews its session, so the account password is asked far less often (D52)."},
     {"id": "next-passkey-upgrade-notice", "state": "queued", "title": "A notice after a quiet passkey upgrade",
@@ -196,7 +198,7 @@ NEXT = [
     {"id": "next-cxf-file-bytes", "state": "waiting", "title": "File contents through CXF, once CXP is final",
      "line": "Waits on the exchange protocol leaving draft; Lockdown backups already carry files."},
 ]
-NEXT_STATE = {"building": "Building now", "queued": "Queued", "waiting": "Waiting"}
+NEXT_STATE = {"building": "Building now", "queued": "Queued", "waiting": "Waiting", "done": "Done"}
 
 # How a reviewed decision reads (docs/plan/flag-review.json). Order is the filter row's order.
 VERDICT = {
@@ -241,6 +243,11 @@ def md(s: str) -> str:
         t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, t)
         out.append(t)
     return "".join(out)
+
+
+def linkify(s: str) -> str:
+    """Plain text with its https links made tappable."""
+    return re.sub(r"(https://[^\s]+?)(?=[.,;)]?(?:\s|$))", lambda m: f'<a href="{m.group(1)}">{m.group(1)}</a>', esc(s))
 
 
 def pin(id_: str, label: str) -> str:
@@ -384,7 +391,7 @@ def build(repo: Path) -> str:
              'time, so queued items start in this order. None needs anything from you.</p><ul class="asks claude">')
     for n in NEXT:
         o.append(f'<li id="{n["id"]}" class="{n["state"]}"><span class="kind">{NEXT_STATE[n["state"]]}</span>'
-                 f'<b>{esc(n["title"])} {pin(n["id"], n["title"])}</b><span>{esc(n["line"])}</span></li>')
+                 f'<b>{esc(n["title"])} {pin(n["id"], n["title"])}</b><span>{linkify(n["line"])}</span></li>')
     o.append("</ul></section>")
 
     # Features
@@ -577,6 +584,8 @@ ul.asks li.open { border-left-color: var(--open); }
 ul.asks li.open .kind { color: var(--muted); }
 ul.asks.claude li.waiting { border-left-color: var(--open); }
 ul.asks.claude li.waiting .kind, ul.asks.claude li.queued .kind { color: var(--muted); }
+ul.asks.claude li.done { border-left-color: var(--done); }
+ul.asks.claude li.done .kind { color: var(--done); }
 /* Filters: two rows of toggle buttons over the decision list. Big enough to tap on a phone. */
 .filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .flabel { font: 500 0.72rem var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); min-width: 3rem; }
