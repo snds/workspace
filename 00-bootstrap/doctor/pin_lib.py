@@ -50,8 +50,10 @@ PINNED_PATHS = [
     "09-tools/closure.py",       # H23: the session-start sweeper commits from a hook, so it runs pinned
     "09-tools/intent_scope.py",  # H9: the report-only pre-write scope step runs in the pre-tool hook
     "09-tools/gh_route.py",      # 2026-10-13: bin/gh and bin/git-credential-ws pick the account by repo owner
+    "09-tools/review-refresh.py",  # 2026-10-28: ws_hook starts it after an agent's `gh pr merge`
     "02-shared-references/surfaces.json",
     "02-shared-references/devices.json",
+    "02-shared-references/review-recipes.json",  # its recipes are commands, so they ride the pin
     "02-shared-references/delivery-playbooks/context-remotes.json",
     "02-shared-references/delivery-playbooks/action-policy.json",
     "02-shared-references/vetted-scripts.json",
@@ -368,6 +370,7 @@ AGENT_PIN_CHECKS = (
     ("09-tools/prune-our-branches.py", "--self-test"),
     ("09-tools/pr-desk.py", "--self-test"),
     ("09-tools/gh_route.py", "--self-test"),
+    ("09-tools/review-refresh.py", "--self-test"),
 )
 
 

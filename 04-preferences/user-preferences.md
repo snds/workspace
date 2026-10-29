@@ -155,12 +155,13 @@ could tell it to do something harmful.* Lead with that sentence next time.
   installer), run it up to that gate and say so. Anything you could not run, say plainly is untested.
   **Why:** on 2026-10-13 I got three `workspace-doctor.sh` commands with `~/` paths and no `cd`, and
   the script wasn't even executable, so none of them ran.
-- **Every merge that changes an app I run ends with its rebuild** (set 2026-10-28). When a merge
-  lands that changes an app or tool on my machine, the same reply does the rebuild for me where
-  the agent can, or else gives the full rebuild command (one block, per the rules above), with
-  any re-trust step it needs. Never "rebuild with the command from earlier". **Why:** on
-  2026-10-28 a cloud session reported Synapse's `main` green and pointed me at an earlier command
-  instead of giving it.
+- **Every merge ends with the project up for my review, and the pin current** (set 2026-10-28).
+  The latest is pulled and built, and the app or server is (re)started: run
+  `09-tools/review-refresh.py` (recipes and details: `09-tools/README.md`). An agent's merge starts
+  it; after any other merge, run it with `--path` or `--all`; a repo with no recipe gets one by PR.
+  A workspace merge that touched pinned files moves the hook pin too (`agent-pin`, the merge as my
+  OK). Never leave a rebuild or a re-pin to me. **Why:** on 2026-10-28 I was handed "rebuild the
+  app" and `--install-pin` as my steps.
 
 ### Linked references: link every tracked item you mention (set 2026-10-19)
 - **When a reply mentions a tracked item, link to that item's line.** A tracked item is anything
