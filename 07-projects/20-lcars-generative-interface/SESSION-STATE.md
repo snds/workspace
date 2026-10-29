@@ -27,6 +27,7 @@ _Last updated: 2026-09-03 — session-end after Onori rails + off-system lint_
 - **Cuespec v2 (2026-10-25)**: `S-SYS47-01.cuespec.json` now cues the four former residuals (cues 20–37). v4 drops from 16/16 to 18/34 (cue 12's SSIM floor is now 0.8; cue 37 reads the timestamp when tesseract is installed), so build to them first; the failing cues are listed in `S-SYS47-01.cues.md`. Claude Opus 5.5 · Claude Code · cloud.
 - **Next action**: `personal:SEA-33` — review `?surface=live` vs pack catalog. Push app only if Sean asks. Do not construct from flattened plates. CSS hex in `renderers.css` / `shell.css` still out of JS lint scope.
 - **Open decisions**: "Matches Literal" measured within 19-cue A-altitude contract. Residuals named, not closed. Coverage 0.8421 (3 attested).
+- **Feedback to act on (2026-10-28)**: Sean's visual QA notes on SYS47, unsealed, in [vqa-feedback-2026-10-28.md](vqa-feedback-2026-10-28.md): curves as structure and emphasis, animatable curves, labelled numeric controls, illustrations broken into surfaces, accurate ship diagrams, zoom into a system with damage, optical grid alignment. Not started.
 - **Blocked on**: nothing for catalog/lint; Ruffle/JPEXS needs approve if motion resumes
 - **In-flight / do-not-touch**: app in snds/LCARS; vault design authority; do not treat SWF/AI as Literal overrides; leave untracked `CLAUDE.md` unless Sean wants it
 - **Agent thread**: Pack catalog → Onori rails/lint → session-end. Cursor Grok 4.6 / Cursor / Personal MBP.

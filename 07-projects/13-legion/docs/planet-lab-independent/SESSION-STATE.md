@@ -14,6 +14,12 @@ Native setup milestone (historical, before phase 1): authorized and implemented 
 
 Current next action: prepare immutable starting/retirement continuity queries and compare them to the full assessments before changing the native staged camera-position gate. Current-camera step queries are now integrated and tested in the native host: fixed and controlled 1.5 km movement, all61states replay exactly at recorded camera positions. Core25suites,18 measurement mutations, automatic recovery plus26 mutations, and53globe checks pass. The distant29.052mnear-step remains unaccepted. Continue under standing authorization; project ownership blocks only project commits.
 
+Feedback to act on (2026-10-28) <a name="vqa-feedback-2026-10-28"></a>: Sean's visual QA round-2 notes, written before any agent report, sealed for round 3, unsealed by Sean on 2026-10-28 to act on. The lab was at its earliest stage, so they are direction more than defects. Not started.
+- **Textures are low resolution, even in orbit.**
+- **Clouds don't animate, and probably should.** Work out level of detail for volumetric clouds from orbit down to landing.
+- **Surface detail is minor.** Sean expects this to even out as the proofs of concept are refined.
+- Agent reviews (local only, `~/Projects/vqa-trial/R1/`, `PL1-planet-lab-orbital/`, `R6/` newest): round 2 caught the texture resolution (f22, one 19.5 km atlas magnified to 8 m; f03 moiré) and flat ground (f07); f09 and f15 found blocky clouds, but animation and level of detail went unjudged. R6's verdict: not ready, with stair-stepped coastlines and moiré near the landing.
+
 Do not touch the active Legion implementation or fold this experiment into it without Sean's instruction. Existing Legion dirty changes belong to other work. The main project handoff retains its own history; this scoped baton carries only the independent experiment.
 
 ## Living roadmap (2026-09-27)
