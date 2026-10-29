@@ -50,6 +50,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RECIPES = ROOT / "02-shared-references" / "review-recipes.json"
 STATE_DIR = Path.home() / ".config" / "snds-workspace" / "review-refresh"
+# How long a refresh waits for another one of the same repo to finish: a full app build (30 min),
+# the CLI (20) and a pin with its self-tests (up to 60), with room to spare.
+LOCK_WAIT_S = 2 * 60 * 60
 
 
 # ------------------------------------------------------------------ recipes and repos
@@ -159,21 +162,32 @@ def write_state(state: dict) -> None:
 
 
 class Lock:
-    """One refresh per repository at a time; a second one stops at once."""
+    """One refresh per repository at a time. A second one waits its turn (up to wait_s) and then
+    runs, so a merge that lands mid-refresh is still pulled; `waited` says for how long."""
 
-    def __init__(self, repo: str):
+    def __init__(self, repo: str, wait_s: float = 0):
         self.path = STATE_DIR / f"{_key(repo)}.lock"
+        self.wait_s = wait_s
+        self.waited = 0.0
         self.fd = None
 
     def __enter__(self):
         import fcntl
         STATE_DIR.mkdir(parents=True, exist_ok=True)
         self.fd = os.open(str(self.path), os.O_RDWR | os.O_CREAT, 0o600)
-        try:
-            fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            os.close(self.fd)
-            self.fd = None
+        start = time.monotonic()
+        while True:
+            try:
+                fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                self.waited = time.monotonic() - start
+                break
+            except OSError:
+                self.waited = time.monotonic() - start
+                if self.waited >= self.wait_s:
+                    os.close(self.fd)
+                    self.fd = None
+                    break
+                time.sleep(min(2.0, max(0.05, self.wait_s - self.waited)))
         return self.fd is not None
 
     def __exit__(self, *exc):
@@ -317,7 +331,8 @@ def repin(checkout: Path, home: Path, approved: str | None, dry_run: bool, log) 
     return True, f"pin: moved {str(out.get('from'))[:7]} -> {str(out.get('sha'))[:7]}"
 
 
-def refresh(repo: str, r: dict, *, dry_run=False, home: Path | None = None, approved: str | None = None) -> dict:
+def refresh(repo: str, r: dict, *, dry_run=False, home: Path | None = None, approved: str | None = None,
+            wait_s: float | None = None) -> dict:
     checkout = (home or Path.home()) / r["checkout"]
     branch = r.get("branch", "main")
     report = {"repo": repo, "checkout": str(checkout), "ok": True, "pulled": None, "built": [], "skipped": [], "run": [], "notes": []}
@@ -331,10 +346,17 @@ def refresh(repo: str, r: dict, *, dry_run=False, home: Path | None = None, appr
         with lf.open("a", encoding="utf-8") as f:
             f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {line}\n")
 
-    with Lock(repo) as held:
+    lock = Lock(repo, 0 if dry_run else (LOCK_WAIT_S if wait_s is None else wait_s))
+    with lock as held:
         if not held:
-            report["notes"].append("another refresh of this repo is running")
+            log(f"gave up after {lock.waited:.0f}s waiting for another refresh of this repo")
+            report["ok"] = False
+            report["notes"].append(f"another refresh of this repo was still running after {lock.waited:.0f}s; "
+                                   "run this again once it's done")
             return report
+        if lock.waited >= 1:
+            log(f"waited {lock.waited:.0f}s for another refresh of this repo")
+            report["notes"].append(f"waited {lock.waited:.0f}s for another refresh to finish")
         # 1. Pull, only when it's safe.
         rc, cur = git(checkout, "rev-parse", "--abbrev-ref", "HEAD")
         rc2, dirty = git(checkout, "status", "--porcelain", "--untracked-files=no")
@@ -513,6 +535,24 @@ def self_test() -> int:
             (co / "app" / "a.txt").write_text("local edit")
             rep = refresh("t/demo", r, home=home)
             ok("local changes leave the checkout alone", not rep["ok"] and "local changes" in rep["notes"][0], rep)
+            (co / "app" / "a.txt").write_text("2")
+
+            # A refresh that arrives while another runs waits its turn, then runs.
+            import threading
+            other_run = Lock("t/demo")
+            other_run.__enter__()
+            threading.Timer(1.5, other_run.__exit__, args=(None, None, None)).start()
+            rep = refresh("t/demo", r, home=home, wait_s=30)
+            ok("a refresh during another one waits, then runs", rep["ok"] and rep["pulled"] is not None
+               and any(n.startswith("waited ") for n in rep["notes"]), rep)
+            other_run = Lock("t/demo")
+            other_run.__enter__()
+            try:
+                rep = refresh("t/demo", r, home=home, wait_s=0.3)
+            finally:
+                other_run.__exit__(None, None, None)
+            ok("one that waits too long gives up and says so", not rep["ok"] and rep["pulled"] is None
+               and "still running" in rep["notes"][0], rep)
             for pid in listening(port):
                 if pid > 0:
                     os.kill(pid, 15)
