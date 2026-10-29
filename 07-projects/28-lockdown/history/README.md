@@ -2,7 +2,7 @@
 
 _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once it passed 12 KB. Generated; don't edit by hand. Newest month first._
 
-## [2026-10](2026-10.md) — 14 entries
+## [2026-10](2026-10.md) — 15 entries
 
 - 2026-10-17 — Slice 1 landed on `snds/lockdown` main
 - 2026-10-17 — Slice 2b landed on `snds/lockdown` main
@@ -18,3 +18,4 @@ _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once 
 - 2026-10-18 — Wave 3 landed (2026-10-18)
 - 2026-10-18 — Wave 4 landed (2026-10-18)
 - 2026-10-18 — Wave 5 landed (2026-10-18)
+- 2026-10-29 — Baton fields superseded by the delegated review

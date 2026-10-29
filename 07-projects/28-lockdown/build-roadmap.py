@@ -35,113 +35,174 @@ PAGE_URL = "https://claude.ai/artifact/662Gqj3VZUFpjSnvsfgEqp"
 DASHBOARD = "https://claude.ai/artifact/9gVWpq3tPqx83JZDjBtk4a"
 GH = "https://github.com/snds/lockdown"
 
-# What only Sean can do. Each keeps its id for good; mark it done instead of deleting it.
+# What only Sean can do. Each keeps its id for good; change its words and state, never delete it.
+# state: "open" (his now), "later" (his, when a release is near), "decided" (Claude made the call and acts),
+# "done". `call` is the decision made, with its D-row.
 ASKS = [
     {
-        "id": "ask-review-flagged",
-        "title": "Say yes, no or change to the decisions marked “Needs your yes”",
-        "line": "{flagged} decisions change something you would see or use. Silence means accepted.",
+        "id": "ask-crown-jewel-backups",
+        "state": "open",
+        "title": "Decide whether crown jewels go into locked backups",
+        "line": "The one flagged decision Claude kept for you (D138). Recommendation: yes, include them.",
         "more": [
-            ("What it is", "Each one is a choice a builder made that you would notice: a default, a new switch, a "
-             "wording, a limit. The reason it was flagged is under each line in "
-             "<a href=\"#decisions\">Decisions</a>."),
-            ("Why it matters", "They are all built and merged. A no means a change, and changes get harder once "
-             "people use the app."),
-            ("What you do", "Read the list. Reply with the number and yes, no or what to change, for example "
-             "“D307: off by default”. Anything you don't mention stays as built."),
+            ("What it is", "Crown jewels are the items Lockdown guards hardest: wallet recovery phrases, recovery "
+             "codes, anything you mark. Today they are left out of Lockdown's own locked backups unless you opt "
+             "each one in (<a href=\"#d138\">D138</a>). Plain exports leave them out too, as you decided in D121."),
+            ("Why it matters", "A backup is what you use when the account and the server are both gone. As built, a "
+             "restore brings back everything except your most valuable items, and you find out only then."),
+            ("The tradeoff", "Including them means anyone with a backup file and its backup password gets them. "
+             "Leaving them out means they can be lost for good."),
+            ("Recommendation", "Include crown jewels in locked backups by default, sealed under the backup "
+             "password, with a switch to leave them out. Keep them out of plain exports as D121 says."),
+            ("What you do", "Reply “D138: include” or “D138: keep as built”. Claude builds the change if you say "
+             "include."),
+        ],
+    },
+    {
+        "id": "ask-review-flagged",
+        "state": "done",
+        "title": "Review the decisions marked for your yes",
+        "line": "Done on 29 October at your request: {accepted} accepted, {changed} changed, {deferred} deferred, "
+                "{needs} kept for you (D375).",
+        "more": [
+            ("What happened", "You asked Claude to make reasonable calls on everything waiting for you. Claude "
+             "read all {flagged} flagged decisions. Most are accepted as built. The changes become builds in "
+             "<a href=\"#next\">Claude can build next</a>. The record is <a href=\"#d375\">D375</a>."),
+            ("What you do", "Nothing, unless you disagree with a call. In <a href=\"#decisions\">Decisions</a>, "
+             "choose <b>Changed</b> or <b>Needs you</b> to see the few that moved, each with Claude's reason."),
         ],
     },
     {
         "id": "ask-family-pricing",
+        "state": "decided",
         "title": "Decide family-plan pricing",
-        "line": "The household vault and organizer are built; plans and billing wait on the price.",
+        "line": "Decided: no paid plan in v1 (D376). Families share a vault for free.",
         "more": [
-            ("What it is", "The <a href=\"#family-plan\">family plan</a> row: who pays, how much, and how many "
-             "people a plan covers."),
-            ("What you do", "Give a price and a seat count, or say there is no paid plan in v1. Either unblocks "
-             "the row."),
+            ("The call", "Lockdown v1 is self-hosted, so there is nothing to bill. The household vault and "
+             "organizer count as the v1 <a href=\"#family-plan\">family plan</a>. Prices come with a hosted "
+             "service, if you ever run one (<a href=\"#d376\">D376</a>)."),
+            ("For reference", "The large password managers charge roughly $40 to $60 a year for a family of five "
+             "or six."),
+            ("What you do", "Nothing now."),
         ],
     },
     {
         "id": "ask-signing-certificates",
+        "state": "later",
         "title": "Get signing certificates for macOS and Windows",
-        "line": "Releases are unsigned until these exist; the signing steps are written and wait for them.",
+        "line": "Decided: buy them when a public release is near, not now (D377). They renew yearly.",
         "more": [
             ("What it is", "An Apple Developer ID (part of the Apple Developer Program, $99 a year) for signing "
              "and notarising the Mac app, and a Windows code-signing certificate or Microsoft's signing service."),
             ("Why it matters", "Unsigned apps show warnings on install, and the app and browser connector fall "
              "back to the path-and-hash check instead of the code-signature check "
-             "(<a href=\"#ipc-peer-auth\">peer authentication</a>)."),
-            ("What you do", "Enrol, then add the certificates as repository secrets. The secret names are in "
-             "<a href=\"" + GH + "/blob/main/docs/plan/24-release.md\">docs/plan/24-release.md</a>."),
+             "(<a href=\"#ipc-peer-auth\">peer authentication</a>). For your own machines that is fine."),
+            ("What you do", "When you decide to release: enrol, then add the certificates as repository secrets. "
+             "The secret names are in <a href=\"" + GH + "/blob/main/docs/plan/24-release.md\">"
+             "docs/plan/24-release.md</a>."),
         ],
     },
     {
         "id": "ask-store-accounts",
+        "state": "later",
         "title": "Open the browser-store accounts",
-        "line": "The extension's store packages are built; submitting them needs your accounts.",
+        "line": "Decided: open them alongside the signing certificates, when release is near (D377).",
         "more": [
             ("What it is", "A Chrome Web Store developer account ($5, once), a Firefox Add-ons account and a "
-             "Microsoft Edge Add-ons account (both free)."),
-            ("What you do", "Open the accounts. Claude prepares the listings; you press submit. This is the last "
-             "part of <a href=\"#extension-coverage\">extension coverage</a> apart from Safari."),
+             "Microsoft Edge Add-ons account (both free). The store packages are already built."),
+            ("What you do", "At release time, open the accounts. Claude prepares the listings; you press submit. "
+             "This is the last part of <a href=\"#extension-coverage\">extension coverage</a> apart from Safari."),
         ],
     },
     {
         "id": "ask-first-release",
+        "state": "later",
         "title": "Tag the first release when you're ready",
-        "line": "A v* tag builds every package and a draft release that you publish by hand.",
+        "line": "Decided: tag after signing, the store accounts and the outside review (D377).",
         "more": [
             ("What it is", "The release workflow runs only on a tag. It makes the packages, SBOMs, checksums and "
-             "build provenance, and leaves a draft on GitHub (<a href=\"#signed-releases\">signed releases</a>)."),
-            ("What you do", "Say when. It works best after the signing certificates and an outside review."),
+             "build provenance, and leaves a draft on GitHub that only you can see until you publish it "
+             "(<a href=\"#signed-releases\">signed releases</a>)."),
+            ("Before then", "If you want installers for your own machines sooner, a tag like "
+             "<code>v0.1.0-rc.1</code> makes a draft nobody else sees."),
+            ("What you do", "Push the tag when you're ready. Claude never pushes tags."),
         ],
     },
     {
         "id": "ask-outside-review",
+        "state": "later",
         "title": "Commission an outside security review",
-        "line": "{audit} decisions are marked audit items: security choices a reviewer should check before release.",
+        "line": "Decided: once the {audit} audit items stop changing, before the public release (D377).",
         "more": [
             ("What it is", "An independent review of the cryptography and protocols, chiefly the post-quantum "
-             "signatures, Lockdown's own age and TLS code, and the peer checks. The audit items are listed in "
-             "<a href=\"#decisions\">Decisions</a>; the formal model is the "
+             "signatures, Lockdown's own age and TLS code, and the peer checks. Filter "
+             "<a href=\"#decisions\">Decisions</a> by <b>Audit items</b> to see them; the formal model is the "
              "<a href=\"#malicious-server-resistance\">malicious-server resistance</a> row."),
+            ("Who", "Firms that have reviewed password managers before, such as Cure53, Trail of Bits or NCC "
+             "Group."),
             ("What it costs", "Money and a few weeks of a reviewer's time; quotes vary by firm."),
-            ("What you do", "Choose a reviewer or say to wait. Claude prepares the scope from the audit items."),
+            ("What you do", "When release is near, pick a firm. Claude prepares the scope from the audit items."),
         ],
     },
     {
         "id": "ask-identity-crate",
+        "state": "decided",
         "title": "Allow work in the shared identity crate",
-        "line": "Two gaps live in snds/ecosystem-identity, which Mailbird and Synapse also use.",
+        "line": "Decided: yes (D378). Claude opens the PR there; you merge it.",
         "more": [
             ("What it is", "A Windows variant of the crate's peer type (<a href=\"#ipc-peer-auth\">peer "
              "authentication</a>) and locking its own key types out of swap (<a href=\"#memory-hygiene\">memory "
              "hygiene</a>)."),
-            ("Why it's yours", "A change there ships to all three apps, so it needs your go-ahead."),
-            ("What you do", "Say yes and Claude opens a PR in that repo with the change and its tests."),
+            ("Why it's still partly yours", "A change there ships to Mailbird and Synapse too, so the PR waits for "
+             "your merge."),
+            ("What you do", "Merge the PR when it's up (<a href=\"#next-identity-crate-pr\">queued</a>)."),
         ],
     },
     {
         "id": "ask-remove-bins",
+        "state": "open",
         "title": "Remove an empty folder on the cloud machine",
-        "line": "A builder made /bins by mistake; the safety check stopped the agent from removing it.",
+        "line": "A builder made /bins by mistake. It is still there on 29 October.",
         "more": [
-            ("What you do", "If that cloud session is still open, run <code>rmdir /bins</code>. If it has been "
-             "reclaimed, there is nothing to do."),
+            ("What you do", "If you have a terminal on this cloud session, run <code>rmdir /bins</code>. The safety check "
+             "stopped the agent from removing it, so Claude won't do it for you."),
         ],
     },
 ]
+ASK_STATE = {"open": ("You", "part"), "later": ("You, later", "open"), "decided": ("Decided", "accent"),
+             "done": ("Done", "done")}
 
-# What Claude can build without Sean, if he wants it.
+# What Claude can build without Sean. state: "building", "queued" (Sean said go, or a call made it),
+# "waiting" (on something outside).
 NEXT = [
-    {"id": "next-pq-status-line", "title": "A post-quantum status line in Security",
-     "line": "Shows whether this account's vaults are signed with both keys yet (D346, flagged)."},
-    {"id": "next-shared-vault-pq", "title": "Post-quantum signatures on shared vaults",
+    {"id": "next-pq-status-line", "state": "building", "title": "A quantum-safety status line in Security",
+     "line": "Shows whether every device signs the new way yet, or which one is holding it back (D346)."},
+    {"id": "next-session-renewal", "state": "queued", "title": "Sessions that renew themselves",
+     "line": "A signed-in device renews its session, so the account password is asked far less often (D52)."},
+    {"id": "next-passkey-upgrade-notice", "state": "queued", "title": "A notice after a quiet passkey upgrade",
+     "line": "When a site adds a passkey after a password sign-in, Lockdown says so on the item and in a toast "
+             "(D210, D312)."},
+    {"id": "next-strength-words", "state": "queued", "title": "Strength words that match the default passphrase",
+     "line": "Strong from 75 bits, so the default six-word passphrase reads strong (D230)."},
+    {"id": "next-split-view-pause", "state": "queued", "title": "Pause sharing when the server shows a split view",
+     "line": "The vault keeps working; new shares and contact look-ups wait until the split clears (D328)."},
+    {"id": "next-identity-crate-pr", "state": "queued", "title": "Two fixes in the shared identity crate",
+     "line": "The Windows peer type and swap locking, as a PR to snds/ecosystem-identity for you to merge (D378)."},
+    {"id": "next-shared-vault-pq", "state": "queued", "title": "Post-quantum signatures on shared vaults",
      "line": "Shared vaults and single-item shares still sign with Ed25519 only (D343)."},
-    {"id": "next-cxf-file-bytes", "title": "File contents through CXF, once CXP is final",
+    {"id": "next-cxf-file-bytes", "state": "waiting", "title": "File contents through CXF, once CXP is final",
      "line": "Waits on the exchange protocol leaving draft; Lockdown backups already carry files."},
 ]
+NEXT_STATE = {"building": "Building now", "queued": "Queued", "waiting": "Waiting"}
+
+# How a reviewed decision reads (docs/plan/flag-review.json). Order is the filter row's order.
+VERDICT = {
+    "needs-you": ("Needs you", "you"),
+    "changed": ("Changed", "changed"),
+    "deferred": ("Deferred", "deferred"),
+    "delegated": ("Decided for you", "changed"),
+    "accepted": ("Accepted", "accepted"),
+}
 
 STATUS = {
     "done": ("done", "Done"),
@@ -200,7 +261,25 @@ def flag_reason(status: str) -> str:
     return why[:1].upper() + why[1:] if why else ""
 
 
-def decisions(repo: Path) -> list[dict]:
+def review(repo: Path) -> dict:
+    """Claude's calls on the flagged decisions and the decision areas (docs/plan/flag-review.json)."""
+    path = repo / "docs/plan/flag-review.json"
+    return json.loads(path.read_text()) if path.exists() else {"calls": {}, "areas": []}
+
+
+def area_of(rev: dict) -> dict[int, tuple[str, str]]:
+    out: dict[int, tuple[str, str]] = {}
+    for a in rev.get("areas", []):
+        for part in a["ids"].split(","):
+            lo, _, hi = part.partition("-")
+            for n in range(int(lo[1:]), int((hi or lo)[1:]) + 1):
+                out[n] = (a["id"], a["name"])
+    return out
+
+
+def decisions(repo: Path, rev: dict) -> list[dict]:
+    """Every decision flagged for Sean, marked an audit item, or decided on his behalf."""
+    areas = area_of(rev)
     rows = []
     for line in (repo / "docs/plan/decisions.md").read_text().splitlines():
         m = re.match(r"^\| (D(\d+)) \|", line)
@@ -209,15 +288,19 @@ def decisions(repo: Path) -> list[dict]:
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         status = cells[-1]
         low = status.lower()
-        flagged, audit = "flagged" in low, "audit" in low
-        if not (flagged or audit):
+        flagged, audit, delegated = "flagged" in low, "audit" in low, "delegated" in low
+        if not (flagged or audit or delegated):
             continue
         text = next((c for c in cells[1:-1] if c.startswith("**")), cells[-2])
         head = re.match(r"\*\*(.+?)\*\*\s*(.*)", text)
         title, rest = (head.group(1), head.group(2)) if head else (text, "")
+        call = rev.get("calls", {}).get(m.group(1), {})
+        verdict = call.get("verdict", "accepted") if flagged else ("delegated" if delegated else "")
+        area = areas.get(int(m.group(2)), ("other", "Other"))
         rows.append({"id": m.group(1).lower(), "num": m.group(1), "title": title, "rest": rest,
                      "status": status, "why": flag_reason(status) if flagged else "",
-                     "flagged": flagged, "audit": audit})
+                     "flagged": flagged, "audit": audit, "verdict": verdict, "call": call.get("note", ""),
+                     "area": area})
     return rows
 
 
@@ -235,10 +318,15 @@ def build(repo: Path) -> str:
     feats = fs["features"]
     counts = Counter(f["status"] for f in feats)
     total = len(feats)
-    decs = decisions(repo)
+    rev = review(repo)
+    decs = decisions(repo, rev)
     sl = slices(repo)
     n_flag = sum(d["flagged"] for d in decs)
     n_audit = sum(d["audit"] for d in decs)
+    verdicts = Counter(d["verdict"] for d in decs if d["verdict"])
+    open_asks = [a for a in ASKS if a["state"] == "open"]
+    fmt = {"flagged": n_flag, "audit": n_audit, "accepted": verdicts["accepted"], "changed": verdicts["changed"],
+           "deferred": verdicts["deferred"], "needs": verdicts["needs-you"]}
     n_dec = sum(1 for l in (repo / "docs/plan/decisions.md").read_text().splitlines() if re.match(r"^\| D\d+ ", l))
     head = subprocess.run(["git", "-C", str(repo), "log", "-1", "--format=%h %cs"], capture_output=True,
                           text=True).stdout.split()
@@ -257,9 +345,10 @@ def build(repo: Path) -> str:
     o.append("<header>")
     o.append("<h1>Lockdown Roadmap</h1>")
     o.append(f'<p class="answer"><strong>{counts["done"]} of {total} v1 features are done</strong> for desktop '
-             f'and web, across {len(sl)} build slices and {n_dec} decisions. No release yet. What is left mostly '
-             f'needs you: <a href="#asks">{len(ASKS)} things only you can do</a>, starting with '
-             f'<a href="#ask-review-flagged">{n_flag} decisions waiting on your yes</a>.</p>')
+             f'and web, across {len(sl)} build slices and {n_dec} decisions. No release yet. The {n_flag} decisions '
+             f'that waited on your yes are <a href="#ask-review-flagged">reviewed</a>; '
+             f'<a href="#asks">{len(open_asks)} things need you now</a>, starting with '
+             f'<a href="#{open_asks[0]["id"]}">{esc(open_asks[0]["title"].lower())}</a>.</p>')
     o.append('<div class="stats">' + stat(counts["done"], "Done", f"/ {total}") + stat(counts["partial"], "Partial")
              + stat(counts["not-started"], "Not started") + stat(counts["n/a-yet"], "Not code (audits, a licence call)")
              + "</div>")
@@ -274,21 +363,25 @@ def build(repo: Path) -> str:
     o.append("</header>")
 
     # Asks
-    o.append('<section id="asks"><h2>Waiting on you</h2><ul class="asks">')
+    o.append('<section id="asks"><h2>Waiting on you</h2><p class="lede">“You” is yours now; '
+             '“You, later” waits until a public release is near; “Decided” is a call Claude made at your request, '
+             'with its decision row.</p><ul class="asks">')
     for a in ASKS:
-        line = a["line"].format(flagged=n_flag, audit=n_audit)
-        more = "".join(f"<p><b>{esc(k)}.</b> {v}</p>" for k, v in a["more"])
-        o.append(f'<li id="{a["id"]}"><span class="kind">You</span><b>{esc(a["title"])} {pin(a["id"], a["title"])}</b>'
+        line = a["line"].format(**fmt)
+        more = "".join(f"<p><b>{esc(k)}.</b> {v.format(**fmt)}</p>" for k, v in a["more"])
+        kind, cls = ASK_STATE[a["state"]]
+        o.append(f'<li id="{a["id"]}" class="{cls}"><span class="kind">{kind}</span>'
+                 f'<b>{esc(a["title"])} {pin(a["id"], a["title"])}</b>'
                  f'<span>{esc(line)}</span><details class="more"><summary>What this means</summary>'
                  f'<div class="more-body">{more}</div></details></li>')
     o.append("</ul></section>")
 
     # Next
-    o.append('<section id="next"><h2>Claude can build next</h2><p class="lede">Say the word and these start; '
-             'none needs anything from you.</p><ul class="asks claude">')
+    o.append('<section id="next"><h2>Claude can build next</h2><p class="lede">One builder runs at a time, '
+             'so queued items start in this order. None needs anything from you.</p><ul class="asks claude">')
     for n in NEXT:
-        o.append(f'<li id="{n["id"]}"><span class="kind">Claude</span><b>{esc(n["title"])} {pin(n["id"], n["title"])}</b>'
-                 f'<span>{esc(n["line"])}</span></li>')
+        o.append(f'<li id="{n["id"]}" class="{n["state"]}"><span class="kind">{NEXT_STATE[n["state"]]}</span>'
+                 f'<b>{esc(n["title"])} {pin(n["id"], n["title"])}</b><span>{esc(n["line"])}</span></li>')
     o.append("</ul></section>")
 
     # Features
@@ -315,25 +408,44 @@ def build(repo: Path) -> str:
         o.append("</ul></div>")
     o.append("</section>")
 
-    # Decisions
-    o.append(f'<section id="decisions"><h2>Decisions</h2><p class="lede">The {n_flag} marked '
-             f'<span class="tag you">Needs your yes</span> change something you would see; silence means accepted. '
+    # Decisions, with two filter rows: what happened to each (verdict, audit) and what part of Lockdown it's in.
+    areas = Counter(d["area"] for d in decs)
+    kinds = [(k, VERDICT[k][0], verdicts[k]) for k in VERDICT if verdicts[k]] + [("audit", "Audit items", n_audit)]
+    btn = lambda group, key, label, n: (f'<button type="button" class="filter" data-group="{group}" '
+                                        f'data-key="{key}" aria-pressed="{"true" if key == "all" else "false"}">'
+                                        f'{esc(label)} <span class="n">{n}</span></button>')
+    o.append(f'<section id="decisions"><h2>Decisions</h2><p class="lede">The {n_flag} flagged for you were '
+             f'reviewed on 29 October at your request (<a href="#d375">D375</a>). Each shows what it got: '
+             f'<span class="tag you">Needs you</span> <span class="tag changed">Changed</span> '
+             f'<span class="tag deferred">Deferred</span> <span class="tag accepted">Accepted</span>. '
              f'The {n_audit} marked <span class="tag audit">Audit item</span> are security choices for an outside '
-             f'reviewer. The full log is <a href="{GH}/blob/main/docs/plan/decisions.md">decisions.md</a>.</p>'
+             f'reviewer. The full log is <a href="{GH}/blob/main/docs/plan/decisions.md">decisions.md</a>.</p>')
+    o.append('<div class="filters" role="group" aria-label="Show decisions that were"><span class="flabel">Show</span>'
+             + btn("kind", "all", "All", len(decs)) + "".join(btn("kind", k, l, n) for k, l, n in kinds) + "</div>")
+    o.append('<div class="filters" role="group" aria-label="Show decisions about"><span class="flabel">Area</span>'
+             + btn("area", "all", "All areas", len(decs))
+             + "".join(btn("area", aid, name, areas[(aid, name)])
+                       for aid, name in sorted(areas, key=lambda x: -areas[x])) + "</div>")
+    o.append(f'<p class="showing" aria-live="polite">Showing all {len(decs)}.</p>'
              '<div class="card"><ul class="steps decisions">')
     for d in decs:
         tags = ""
-        if d["flagged"]:
-            tags += '<span class="tag you">Needs your yes</span>'
+        if d["verdict"]:
+            label, cls = VERDICT[d["verdict"]]
+            tags += f'<span class="tag {cls}">{label}</span>'
         if d["audit"]:
             tags += '<span class="tag audit">Audit item</span>'
+        tags += f'<span class="chip quiet">{esc(d["area"][1])}</span>'
+        call = f'<p><b>Claude\'s call.</b> {md(d["call"])}</p>' if d["call"] else ""
         why = f'<p><b>Why it was flagged.</b> {md(d["why"])}</p>' if d["why"] else ""
         rest = f"<p>{md(d['rest'])}</p>" if d["rest"] else ""
-        o.append(f'<li id="{d["id"]}"><span class="num">{d["num"]}</span>'
+        o.append(f'<li id="{d["id"]}" data-kind="{d["verdict"]}" data-audit="{"1" if d["audit"] else "0"}" '
+                 f'data-area="{d["area"][0]}"><span class="num">{d["num"]}</span>'
                  f'<span><b>{md(d["title"])}</b> {pin(d["id"], d["num"])}<span class="tags">{tags}</span>'
-                 f'<details class="more"><summary>What this means</summary><div class="more-body">{why}{rest}'
+                 f'<details class="more"{" open" if d["verdict"] in ("needs-you", "changed") else ""}>'
+                 f'<summary>What this means</summary><div class="more-body">{call}{why}{rest}'
                  f'<p class="note">Status: {md(d["status"])}</p></div></details></span></li>')
-    o.append("</ul></div></section>")
+    o.append('</ul><p class="empty" hidden>Nothing matches both filters.</p></div></section>')
 
     # Slices
     o.append('<section id="slices"><h2>Built so far</h2><div class="card"><ul class="steps">')
@@ -451,6 +563,27 @@ ul.asks li > span { color: var(--muted); font-size: 0.9rem; }
 ul.asks li .kind { font: 500 0.72rem var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--part); }
 ul.asks.claude li { border-left-color: var(--accent); }
 ul.asks.claude li .kind { color: var(--accent); }
+.tag.changed { color: var(--accent); }
+.tag.deferred { color: var(--na); }
+.tag.accepted { color: var(--done); }
+ul.asks li.done { border-left-color: var(--done); }
+ul.asks li.done .kind { color: var(--done); }
+ul.asks li.accent { border-left-color: var(--accent); }
+ul.asks li.accent .kind { color: var(--accent); }
+ul.asks li.open { border-left-color: var(--open); }
+ul.asks li.open .kind { color: var(--muted); }
+ul.asks.claude li.waiting { border-left-color: var(--open); }
+ul.asks.claude li.waiting .kind, ul.asks.claude li.queued .kind { color: var(--muted); }
+/* Filters: two rows of toggle buttons over the decision list. Big enough to tap on a phone. */
+.filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.flabel { font: 500 0.72rem var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); min-width: 3rem; }
+button.filter { font: 500 0.8rem var(--font-body); min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+button.filter .n { font-family: var(--font-mono); color: var(--muted); font-size: 0.75rem; }
+button.filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+button.filter[aria-pressed="true"] .n { color: inherit; opacity: 0.85; }
+.showing { color: var(--muted); font-size: 0.85rem; }
+.empty { color: var(--muted); padding: 12px 0; }
+[hidden] { display: none !important; }
 footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 4px; }
 
 /* Every line item has a permanent id. Its # copies a link to it; arriving on #id scrolls to the item,
@@ -487,9 +620,34 @@ SCRIPT = """
     toast.textContent = text; toast.hidden = false;
     clearTimeout(timer); timer = setTimeout(() => { toast.hidden = true; }, ms);
   };
+  // Decision filters. Arriving on a decision the filters hide shows everything again first.
+  const pick = { kind: "all", area: "all" };
+  const rows = [...document.querySelectorAll("ul.decisions > li")];
+  const showing = document.querySelector(".showing");
+  const empty = document.querySelector("#decisions .empty");
+  const apply = () => {
+    let n = 0;
+    for (const li of rows) {
+      const k = pick.kind === "all" || (pick.kind === "audit" ? li.dataset.audit === "1" : li.dataset.kind === pick.kind);
+      const a = pick.area === "all" || li.dataset.area === pick.area;
+      li.hidden = !(k && a);
+      if (k && a) n++;
+    }
+    document.querySelectorAll("button.filter").forEach(b =>
+      b.setAttribute("aria-pressed", String(pick[b.dataset.group] === b.dataset.key)));
+    if (showing) showing.textContent = n === rows.length ? `Showing all ${n}.` : `Showing ${n} of ${rows.length}.`;
+    if (empty) empty.hidden = n > 0;
+  };
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button.filter");
+    if (!b) return;
+    pick[b.dataset.group] = b.dataset.key;
+    apply();
+  });
   const show = (id, smooth) => {
     const el = id && document.getElementById(id);
     if (!el) return;
+    if (el.closest("[hidden]")) { pick.kind = "all"; pick.area = "all"; apply(); }
     document.querySelectorAll(".is-target").forEach(e => e.classList.remove("is-target"));
     el.classList.add("is-target");
     el.querySelectorAll("details").forEach(d => { d.open = true; });
