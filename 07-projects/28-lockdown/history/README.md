@@ -2,7 +2,7 @@
 
 _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once it passed 12 KB. Generated; don't edit by hand. Newest month first._
 
-## [2026-10](2026-10.md) — 17 entries
+## [2026-10](2026-10.md) — 18 entries
 
 - 2026-10-17 — Slice 1 landed on `snds/lockdown` main
 - 2026-10-17 — Slice 2b landed on `snds/lockdown` main
@@ -21,3 +21,4 @@ _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once 
 - 2026-10-29 — Baton fields superseded by the delegated review
 - 2026-10-29 — Baton fields after the status-line merge
 - 2026-10-29 — Baton fields before the design review landed
+- 2026-10-29 — Baton fields before design fixes 1

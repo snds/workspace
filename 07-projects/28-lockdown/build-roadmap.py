@@ -200,7 +200,7 @@ NEXT = [
     {"id": "next-design-review", "state": "done", "title": "A design review of every screen",
      "line": "Done: 239 states captured on desktop, web vault and extension; brief v1.0; 20 findings ranked into "
              "builds (https://github.com/snds/lockdown/blob/main/docs/design/2026-10-29-review.md). Tap through the screens at https://claude.ai/artifact/RpyQgTKGmTEpwSbfAbVmcW."},
-    {"id": "next-design-fixes-1", "state": "queued", "title": "Design fixes 1: the defects",
+    {"id": "next-design-fixes-1", "state": "building", "title": "Design fixes 1: the defects",
      "line": "Approve and deny keep their words at phone width, the doubled Security box, the clipped lookalike stop, "
              "stale copy, the stray camera error, Status's two primaries, first-run link (review R1–R3, R5, R6, R19, R20)."},
     {"id": "next-a11y-structure", "state": "queued", "title": "Accessibility structure",
