@@ -1,0 +1,751 @@
+<title>Lockdown First Run Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; screens drawn as low-fidelity window frames beside their notes. */
+:root {
+  --bg: #f6f7f8;
+  --surface: #ffffff;
+  --ink: #15191d;
+  --muted: #5b6570;
+  --line: #d9dee3;
+  --wire: #eef1f4;
+  --wire-ink: #8a949e;
+  --accent: #1f5f8b;
+  --accent-soft: #e3eef6;
+  --warn: #8a5a00;
+  --warn-soft: #fbf1dc;
+  --ok: #24693f;
+  --ok-soft: #e2f2e8;
+  --f-ui: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111417; --surface: #181c20; --ink: #e8ecef; --muted: #9aa5af; --line: #2c333a;
+    --wire: #20262c; --wire-ink: #6f7a85; --accent: #7cb8e4; --accent-soft: #1b2c3a;
+    --warn: #f0c36a; --warn-soft: #2d2512; --ok: #7fd09c; --ok-soft: #15291d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111417; --surface: #181c20; --ink: #e8ecef; --muted: #9aa5af; --line: #2c333a;
+  --wire: #20262c; --wire-ink: #6f7a85; --accent: #7cb8e4; --accent-soft: #1b2c3a;
+  --warn: #f0c36a; --warn-soft: #2d2512; --ok: #7fd09c; --ok-soft: #15291d; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.4rem; font-weight: 650; }
+h3 { font-size: 1.05rem; font-weight: 650; }
+p { margin: 0; }
+.eyebrow { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.lede { font-size: 1.1rem; color: var(--muted); max-width: 64ch; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.stack-lg { display: flex; flex-direction: column; gap: 24px; }
+section > header { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; }
+code, .mono { font-family: var(--f-mono); font-size: 0.85em; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* Status banner */
+.status { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; background: var(--warn-soft); color: var(--warn);
+  border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); border-radius: 10px; padding: 12px 16px; font-weight: 500; }
+.status b { color: var(--ink); }
+.pill { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.02em; }
+.pill.rec { background: var(--accent-soft); color: var(--accent); }
+.pill.flag { background: var(--warn-soft); color: var(--warn); }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+
+/* TOC */
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; }
+nav.toc a { text-decoration: none; font-size: 0.85rem; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+nav.toc a:hover { border-color: var(--accent); }
+
+/* Questions */
+.qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.q .num { font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); }
+.q .rec-line { font-weight: 600; }
+.q .trade { color: var(--muted); font-size: 0.9rem; }
+.reply { background: var(--surface); border: 1px dashed var(--line); border-radius: 10px; padding: 14px 16px; font-size: 0.95rem; }
+
+/* Changes list */
+.changes { display: grid; gap: 10px; }
+.change { display: grid; grid-template-columns: 2.4rem 1fr; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.change .id { font-family: var(--f-mono); font-size: 0.8rem; color: var(--accent); font-weight: 500; padding-top: 2px; }
+.change p + p { margin-top: 6px; color: var(--muted); font-size: 0.92rem; }
+
+/* Flow diagram */
+.flow-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.flow { display: flex; align-items: center; gap: 6px; min-width: 760px; }
+.node { background: var(--wire); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 0.82rem; text-align: center; flex: 1; min-width: 0; }
+.node small { display: block; color: var(--muted); font-size: 0.72rem; }
+.node.main { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.arrow { color: var(--wire-ink); font-size: 0.9rem; flex: none; }
+.branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+.branch { font-size: 0.85rem; color: var(--muted); border-left: 2px solid var(--line); padding-left: 10px; }
+.branch b { color: var(--ink); }
+
+/* Screen pairs */
+.screen { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 760px) { .screen { grid-template-columns: 1fr; } }
+.screen + .screen { margin-top: 36px; }
+.notes { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.notes h3 { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.notes h3 .tag { font-family: var(--f-mono); font-size: 0.75rem; color: var(--muted); font-weight: 500; }
+dl.kv { display: grid; grid-template-columns: 7.5rem 1fr; gap: 6px 12px; margin: 0; font-size: 0.9rem; }
+dl.kv dt { color: var(--muted); }
+dl.kv dd { margin: 0; min-width: 0; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; }
+details summary { cursor: pointer; font-weight: 600; }
+details[open] summary { margin-bottom: 8px; }
+details ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+
+/* Wireframe window */
+.wf { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; min-width: 0; }
+.wf-bar { display: flex; gap: 6px; padding: 9px 12px; border-bottom: 1px solid var(--line); align-items: center; }
+.wf-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); display: block; }
+.wf-bar span { margin-left: 8px; font-size: 0.72rem; color: var(--muted); }
+.wf-body { padding: 36px 20px; display: flex; justify-content: center; }
+.wf-col { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 20px; }
+.wf-group { display: flex; flex-direction: column; gap: 6px; }
+.wf-mark { width: 40px; height: 40px; border-radius: 10px; background: var(--wire); border: 1px solid var(--line); align-self: center; display: grid; place-items: center; color: var(--wire-ink); }
+.wf-step { font-size: 0.75rem; color: var(--muted); }
+.wf-h { font-size: 1.35rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+.wf-lede { font-size: 0.95rem; color: var(--muted); }
+.wf-lede u { color: var(--ink); text-underline-offset: 3px; }
+.wf-label { font-size: 0.85rem; font-weight: 600; }
+.wf-input { height: 36px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); display: flex; align-items: center; padding: 0 10px; font-size: 0.85rem; color: var(--wire-ink); justify-content: space-between; gap: 8px; }
+.wf-input em { font-style: normal; font-size: 0.75rem; border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; }
+.wf-help { font-size: 0.78rem; color: var(--muted); }
+.wf-meter { display: flex; gap: 4px; align-items: center; font-size: 0.75rem; color: var(--muted); }
+.wf-meter b { height: 5px; flex: 1; border-radius: 3px; background: var(--wire-ink); opacity: 0.55; }
+.wf-meter b.off { background: var(--line); opacity: 1; }
+.wf-meter span { margin-left: 6px; white-space: nowrap; }
+.wf-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.wf-btn { height: 38px; border-radius: 8px; display: grid; place-items: center; font-size: 0.88rem; font-weight: 600; border: 1px solid var(--line); background: var(--surface); }
+.wf-btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.wf-btn.dim { opacity: 0.45; }
+.wf-link { text-align: center; font-size: 0.85rem; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.wf-found { font-size: 0.8rem; text-align: center; color: var(--muted); background: var(--wire); border-radius: 7px; padding: 6px 8px; }
+.wf-note { font-size: 0.8rem; color: var(--muted); text-align: center; }
+.wf-panel { border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--bg); }
+.wf-panel .t { font-size: 0.78rem; color: var(--muted); }
+.wf-kitrow { display: grid; grid-template-columns: 6.5rem 1fr; gap: 8px; font-size: 0.8rem; align-items: center; }
+.wf-kitrow .mono { font-size: 0.78rem; letter-spacing: 0.02em; overflow-wrap: anywhere; }
+.wf-check { display: flex; gap: 8px; align-items: center; font-size: 0.85rem; }
+.wf-check i { width: 15px; height: 15px; border: 1.5px solid var(--wire-ink); border-radius: 4px; display: block; flex: none; }
+.wf-radio i { border-radius: 50%; }
+.wf-radio.on i { background: radial-gradient(circle, var(--ink) 40%, transparent 46%); }
+.wf-list { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.wf-li { padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 0.82rem; }
+.wf-li + .wf-li { border-top: 1px solid var(--line); }
+.wf-li b { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+.wf-li span { color: var(--muted); font-size: 0.76rem; }
+.wf-proof { display: flex; flex-direction: column; gap: 10px; font-size: 0.88rem; }
+.wf-proof div { display: grid; grid-template-columns: 18px 1fr; gap: 8px; }
+.wf-proof div::before { content: "✓"; color: var(--ok); font-weight: 700; }
+.wf-glyph { width: 48px; height: 48px; border-radius: 50%; border: 1.5px dashed var(--wire-ink); align-self: center; }
+.wf-locked { background: linear-gradient(180deg, var(--wire), var(--surface)); }
+
+/* Tables */
+.tbl-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+/* Density demo */
+.density { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.dens-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.dens-rows { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.dens-rows div { display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: 0.85rem; }
+.dens-rows div + div { border-top: 1px solid var(--line); }
+.dens-rows div::before { content: ""; width: 22px; height: 22px; border-radius: 6px; background: var(--wire); border: 1px solid var(--line); flex: none; }
+.dens-rows.c div { height: 48px; }
+.dens-rows.k div { height: 40px; }
+.dens-rows.t div { height: 32px; }
+
+.cols-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 0.92rem; }
+.muted { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<main>
+  <header class="stack-lg">
+    <div class="stack">
+      <span class="eyebrow">Lockdown · slice 38 · plan for review</span>
+      <h1>First run, rebuilt around a local account</h1>
+      <p class="lede">What the builder will make from your notes. Nothing is built until you say go. The six questions below are the only calls left for you. Every screen further down shows its exact words.</p>
+    </div>
+    <div class="status" style="background:var(--ok-soft);color:var(--ok);border-color:color-mix(in srgb, var(--ok) 30%, transparent)"><b>Approved 2026-10-29.</b> Every recommendation taken. For Q5, the demo is a QA tool whose content you can later swap for your own set or an import. It builds right after the developer tools.</div>
+    <nav class="toc" aria-label="Sections">
+      <a href="#questions">Your six questions</a>
+      <a href="#changes">What the plan corrected</a>
+      <a href="#flow">The flow</a>
+      <a href="#screens">Screens</a>
+      <a href="#unlock">Unlock and forgot</a>
+      <a href="#server">Finding a server</a>
+      <a href="#density">Density</a>
+      <a href="#scope">In and out</a>
+    </nav>
+  </header>
+
+  <section id="questions">
+    <header>
+      <span class="eyebrow">Decide</span>
+      <h2>Your six questions</h2>
+    </header>
+    <div class="qs">
+      <article class="q">
+        <span class="num">Q1 · Touch ID on the test build</span>
+        <p>The free local signature can't hold a fingerprint-locked key; only a Developer ID build can. Skip Touch ID unlock until then, or show a weaker version?</p>
+        <p class="rec-line"><span class="pill rec">Recommend</span> Skip it until the signed build.</p>
+        <p class="trade">You type the master password each time you unlock while testing. The weaker version would only be a prompt in front of a key sitting in memory. Touch ID still confirms copies and approvals as today.</p>
+      </article>
+      <article class="q">
+        <span class="num">Q2 · Existing installs</span>
+        <p>Your current test vault opens with no password. On its next open, must it set a master password, or can it be put off?</p>
+        <p class="rec-line"><span class="pill rec">Recommend</span> Required, no "Not now".</p>
+        <p class="trade">Until it runs, anyone who copies the app's folder can open the vault. Takes one interruption, once. You'll need your kit's Secret Key, or make a new kit.</p>
+      </article>
+      <article class="q">
+        <span class="num">Q3 · A floor for the master password</span>
+        <p>Refuse anything under "Fair" on the strength meter, or allow anything with a warning?</p>
+        <p class="rec-line"><span class="pill rec">Recommend</span> Refuse under Fair.</p>
+        <p class="trade">On a stolen disk it's the only brake. Four ordinary words clear it easily. Some people will need a second try.</p>
+      </article>
+      <article class="q">
+        <span class="num">Q4 · When to test the kit</span>
+        <p>Today the app asks you to type the kit back straight after first run. Keep that, or ask at the first unlock a day or more later?</p>
+        <p class="rec-line"><span class="pill rec">Recommend</span> A day or more later.</p>
+        <p class="trade">Keeps first run to one job per screen, and actually tests that you put the kit somewhere. Someone who never comes back never tests it; Status and the yearly drill still remind them.</p>
+      </article>
+      <article class="q">
+        <span class="num">Q5 · Where the demo lives</span>
+        <p>"Explore the demo" on Welcome, with no account, or a Demo vault next to your own after setup?</p>
+        <p class="rec-line"><span class="pill rec">Recommend</span> On Welcome.</p>
+        <p class="trade">Someone coming from 1Password can look around before choosing a password, and fake logins never leak into search, fill or the security report. Once you're set up, you reach the demo from the Developer menu.</p>
+      </article>
+      <article class="q">
+        <span class="num">Q6 · Servers announcing themselves</span>
+        <p>Should a Lockdown server on your home network announce itself so the app can find it?</p>
+        <p class="rec-line"><span class="pill rec">Recommend</span> On by default on a network address, off on localhost.</p>
+        <p class="trade">Without it, "on your network" finds nothing unless the person running the server knows to turn it on. It reveals only that a Lockdown server is there: no names, no accounts.</p>
+      </article>
+    </div>
+    <p class="reply" style="margin-top:12px">Example reply: <span class="mono">go</span>, or <span class="mono">go, but Q3 warn only and Q5 both</span>.</p>
+  </section>
+
+  <section id="changes">
+    <header>
+      <span class="eyebrow">Read this</span>
+      <h2>What the plan corrected in my calls</h2>
+      <p class="lede">The builder found real problems in what I asked for. Each fix keeps what you asked for and changes how it's built.</p>
+    </header>
+    <div class="changes">
+      <div class="change"><span class="id">R1</span><div><p><b>Unlocking can't go through the built-in server.</b> If it did, unlocking would need the internet after you move to your own server.</p><p>So there are two parts, with the same password. The built-in server holds the account. A separate lock on this computer opens the vault, works offline, and never talks to a server.</p></div></div>
+      <div class="change"><span class="id">R2</span><div><p><b>Today a password would only be a screen in front of an unlocked file.</b> The device key sits on disk in plain bytes, so copying the folder opens the vault.</p><p>Now the master password actually encrypts those keys on disk. It's stretched so each guess costs about a second.</p></div></div>
+      <div class="change"><span class="id">R3</span><div><p><b>Your other ecosystem apps could still open the identity without the password.</b> Mailbird and Synapse share the identity, and they keep their own keys unencrypted.</p><p>None of them ships with this yet. The docs say so, and the shared identity crate gets a request to adopt the same lock.</p></div></div>
+      <div class="change"><span class="id">R4</span><div><p><b>Touch ID unlock needs the Developer ID build.</b> Only that build can store a key that macOS releases after a fingerprint.</p><p>That's question 1.</p></div></div>
+      <div class="change"><span class="id">R5</span><div><p><b>Moving to your own server copies everything but one record.</b> The login record is tied to each server.</p><p>So the move registers the same login there, and you type your master password once during the move.</p></div></div>
+      <div class="change"><span class="id">R6</span><div><p><b>Your current test vault never kept its Secret Key.</b></p><p>Moving it to a master password needs the Secret Key from its kit page, or a new kit.</p></div></div>
+      <div class="change"><span class="id">R8</span><div><p><b>A vault kept only on this computer has one copy.</b> The kit gets you back in here if you forget the password. If the computer is lost, the vault comes back only if backups were on or another device exists.</p><p>The kit screen says so, and a later nudge toward backups is listed as a gap.</p></div></div>
+    </div>
+    <p class="muted" style="margin-top:10px;font-size:0.9rem">R7 was a build-order detail with no visible effect.</p>
+  </section>
+
+  <section id="flow">
+    <header>
+      <span class="eyebrow">Overview</span>
+      <h2>The flow</h2>
+    </header>
+    <div class="flow-wrap">
+      <div class="flow" role="list" aria-label="Create path">
+        <div class="node main" role="listitem">Welcome</div><span class="arrow" aria-hidden="true">→</span>
+        <div class="node main" role="listitem">Name and master password<small>Step 1</small></div><span class="arrow" aria-hidden="true">→</span>
+        <div class="node main" role="listitem">Recovery kit<small>Step 2</small></div><span class="arrow" aria-hidden="true">→</span>
+        <div class="node" role="listitem">Touch ID?<small>Signed build only</small></div><span class="arrow" aria-hidden="true">→</span>
+        <div class="node main" role="listitem">Bring your passwords<small>Optional</small></div><span class="arrow" aria-hidden="true">→</span>
+        <div class="node main" role="listitem">Locked, even from us</div><span class="arrow" aria-hidden="true">→</span>
+        <div class="node" role="listitem">Vault</div>
+      </div>
+      <div class="branches">
+        <p class="branch"><b>I already use Lockdown.</b> Pick a found server or type one, confirm its key, then approve from another device, sign in, or use your kit. No kit or proof screens.</p>
+        <p class="branch"><b>Explore the demo.</b> Opens the demo with no account and a bar on every screen. Leaving goes back to Welcome. Dev builds only.</p>
+        <p class="branch"><b>Existing installs.</b> On next open: choose a name and master password, then give the Secret Key or make a new kit.</p>
+        <p class="branch"><b>Server words.</b> None on this path. They appear only when a server was found, or on the "already use" and Settings → Server paths.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <header>
+      <span class="eyebrow">Low fidelity, exact words</span>
+      <h2>Screens</h2>
+      <p class="lede">Every first-run screen uses one centered 512 px column with 64 px above and below. Each has one heading, one sentence with Learn more, and full-width buttons with the primary first. This layout stays the same at either density.</p>
+    </header>
+
+    <div class="screen">
+      <div class="wf" aria-label="Welcome screen sketch">
+        <div class="wf-bar"><i></i><i></i><i></i><span>Welcome</span></div>
+        <div class="wf-body"><div class="wf-col">
+          <div class="wf-mark" aria-hidden="true">◆</div>
+          <div class="wf-group" style="text-align:center">
+            <div class="wf-h">Every way you sign in. Locked down, even from us.</div>
+            <div class="wf-lede">Lockdown keeps your passwords, passkeys and one-time codes in one vault on this computer. <u>Learn more</u></div>
+          </div>
+          <div class="wf-actions">
+            <div class="wf-btn primary">Create a new vault</div>
+            <div class="wf-btn">I already use Lockdown</div>
+            <div class="wf-found">We found a Lockdown server on your network: nas.local</div>
+            <div class="wf-link">Explore the demo</div>
+          </div>
+        </div></div>
+      </div>
+      <div class="notes">
+        <h3>Welcome <span class="tag">screen 0</span></h3>
+        <dl class="kv">
+          <dt>Found line</dt><dd>Only when a usable server was found. Variants: "…on this computer: localhost:8787", "Your organization set a server: vault.example.org". Tapping it opens "I already use Lockdown" with that server picked.</dd>
+          <dt>Demo link</dt><dd>Only in builds with the demo compiled in.</dd>
+        </dl>
+        <details><summary>Learn more</summary><ul>
+          <li>Your vault is encrypted on this computer, and only your master password opens it. Lockdown never sees that password.</li>
+          <li>Each sign-in keeps its password, passkeys and one-time codes together, so one account is one record.</li>
+          <li>Later you can add your other devices, or move to your own server. Nothing here needs an account with us.</li>
+          <li>You can take everything out at any time, in a file other apps can read.</li>
+        </ul></details>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="wf" aria-label="Master password screen sketch">
+        <div class="wf-bar"><i></i><i></i><i></i><span>Step 1</span></div>
+        <div class="wf-body"><div class="wf-col">
+          <div class="wf-group">
+            <div class="wf-step">Step 1 of 3</div>
+            <div class="wf-h">Choose your master password</div>
+            <div class="wf-lede">This is the one password to remember: it opens your vault, and Lockdown can't see it or reset it. <u>Learn more</u></div>
+          </div>
+          <div class="wf-group">
+            <div class="wf-label">Your name</div>
+            <div class="wf-input">Sean</div>
+            <div class="wf-help">Shown when Lockdown is locked. It stays on this computer.</div>
+          </div>
+          <div class="wf-group">
+            <div class="wf-label">Master password</div>
+            <div class="wf-input">•••••••••••••••••••• <em>Show</em></div>
+            <div class="wf-meter" aria-hidden="true"><b></b><b></b><b class="off"></b><span>Strength: Fair</span></div>
+            <div class="wf-help">A long phrase beats a clever word: four or more ordinary words that don't belong together are hard to guess.</div>
+          </div>
+          <div class="wf-group">
+            <div class="wf-label">Type it again</div>
+            <div class="wf-input">••••••••••••••••••••</div>
+          </div>
+          <div class="wf-actions">
+            <div class="wf-btn primary">Continue</div>
+            <div class="wf-btn">Back</div>
+            <div class="wf-note">If you forget it, only your recovery kit gets you back in. You'll make the kit next.</div>
+          </div>
+        </div></div>
+      </div>
+      <div class="notes">
+        <h3>Name and master password <span class="tag">screen 1</span></h3>
+        <dl class="kv">
+          <dt>Name</dt><dd>Pre-filled from your Mac account's full name. 1–64 characters. A label only: never an email, never sent anywhere.</dd>
+          <dt>Busy</dt><dd>"Setting up your vault…" in the button, then "This takes a few seconds." underneath, for about 3 s.</dd>
+          <dt>Also</dt><dd>"Caps Lock is on." under the field while it is.</dd>
+          <dt>Step count</dt><dd>"of 4" when Touch ID is offered, "of 3" without it.</dd>
+        </dl>
+        <details><summary>Errors</summary><ul>
+          <li>Type a name. It's what the lock screen shows.</li>
+          <li>Keep the name to 64 characters or fewer.</li>
+          <li>This password protects everything else, so it needs to be at least fair. Add another word or two. <span class="pill flag">Q3</span></li>
+          <li>The two passwords don't match yet.</li>
+        </ul></details>
+        <details><summary>Learn more</summary><ul>
+          <li>Lockdown turns your master password into the key that opens your vault, here on this computer. The password itself is never stored and never sent anywhere.</li>
+          <li>That's why nobody, Lockdown included, can tell you what it was or reset it. If you forget it, your recovery kit is the only way back in.</li>
+          <li>Length matters most. A phrase of four or more ordinary words is easier to remember, and much harder to guess, than a short word with symbols.</li>
+          <li>Your name is only a label for the lock screen. It isn't an email address and isn't sent anywhere.</li>
+        </ul></details>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="wf" aria-label="Recovery kit screen sketch">
+        <div class="wf-bar"><i></i><i></i><i></i><span>Step 2</span></div>
+        <div class="wf-body"><div class="wf-col">
+          <div class="wf-group">
+            <div class="wf-step">Step 2 of 3</div>
+            <div class="wf-h">Save your recovery kit</div>
+            <div class="wf-lede">If you forget your master password, this page is the only way back into your vault. <u>Learn more</u></div>
+          </div>
+          <div class="wf-panel">
+            <div class="t">Recovery kit for Sean</div>
+            <div class="wf-kitrow"><span>Secret Key</span><span class="mono">A1-XXXXXX-XXXXXX-XXXXX-…</span></div>
+            <div class="wf-kitrow"><span>Recovery code</span><span class="mono">XXXX-XXXX-XXXX-…</span></div>
+          </div>
+          <div class="wf-help">Keep it somewhere safe away from this computer, such as a drawer at home or with your important papers.</div>
+          <div class="wf-actions">
+            <div class="wf-btn primary">Save as PDF</div>
+            <div class="wf-btn">Print</div>
+            <div class="wf-check"><i></i>I saved, printed or wrote down the kit</div>
+            <div class="wf-btn primary dim">Continue</div>
+          </div>
+        </div></div>
+      </div>
+      <div class="notes">
+        <h3>Recovery kit <span class="tag">screen 2</span></h3>
+        <dl class="kv">
+          <dt>Panel</dt><dd>Shown on arrival. Hidden when the window loses focus, when it locks, or after 60 s, and then "Show again" appears. Screen capture is blocked while it shows.</dd>
+          <dt>Primary</dt><dd>Save as PDF until the box is checked, then Continue.</dd>
+          <dt>After saving</dt><dd>"Saved. A PDF on this computer alone won't help if this computer is lost: print it, or copy it somewhere else safe."</dd>
+          <dt>Save failed</dt><dd>"Lockdown couldn't save the PDF: <i>reason</i>. Try another folder, or print it instead."</dd>
+          <dt>Kit page</dt><dd>For a local account it drops the server lines and says: "To use this kit, open Lockdown on this computer and choose Forgot your password? Use your recovery kit."</dd>
+        </dl>
+        <details><summary>Learn more</summary><ul>
+          <li>The kit holds your Secret Key and a recovery code. Lockdown made them here, keeps no copy of the page, and has never seen your Secret Key.</li>
+          <li>With the kit you can choose a new master password on this computer if you forget yours. Anyone with both the kit and this computer could open your vault, so keep them apart.</li>
+          <li>If this computer is lost, the kit brings your vault back only once you've turned on backups or added another device. You can do both later.</li>
+        </ul></details>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="wf" aria-label="Touch ID screen sketch">
+        <div class="wf-bar"><i></i><i></i><i></i><span>Step 3 · signed build only</span></div>
+        <div class="wf-body"><div class="wf-col">
+          <div class="wf-group">
+            <div class="wf-step">Step 3 of 4</div>
+            <div class="wf-h">Unlock with Touch ID?</div>
+            <div class="wf-lede">Use your fingerprint instead of typing your master password most of the time. <u>Learn more</u></div>
+          </div>
+          <div class="wf-glyph" aria-hidden="true"></div>
+          <div class="wf-actions">
+            <div class="wf-btn primary">Use Touch ID</div>
+            <div class="wf-btn">Not now</div>
+            <div class="wf-note">You can change this later in Settings → Lock.</div>
+          </div>
+        </div></div>
+      </div>
+      <div class="notes">
+        <h3>Touch ID <span class="tag">screen 3</span> <span class="pill flag">Q1</span></h3>
+        <dl class="kv">
+          <dt>Shown</dt><dd>Only where the build can hold a fingerprint-locked key. On your current test build this screen is skipped.</dd>
+          <dt>Password again</dt><dd>After a restart, after 14 days, after your fingerprints change, and after 5 failed tries.</dd>
+          <dt>Cancelled</dt><dd>"Touch ID didn't finish, so it's off for now. You can turn it on in Settings → Lock."</dd>
+          <dt>Windows</dt><dd>"Unlock with Windows Hello?" · "Use your face, fingerprint or PIN instead…"</dd>
+        </dl>
+        <details><summary>Learn more</summary><ul>
+          <li>Lockdown still asks for your master password each time it starts, and at least every 14 days, so you don't forget it.</li>
+          <li>Your fingerprint never reaches Lockdown: macOS checks it and then releases a key kept for this vault.</li>
+        </ul></details>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="wf" aria-label="Bring your passwords screen sketch">
+        <div class="wf-bar"><i></i><i></i><i></i><span>Step 3 · optional</span></div>
+        <div class="wf-body"><div class="wf-col">
+          <div class="wf-group">
+            <div class="wf-step">Step 3 of 3</div>
+            <div class="wf-h">Bring your passwords</div>
+            <div class="wf-lede">Move your passwords in from the app you use now, or skip this and add them as you go. <u>Learn more</u></div>
+          </div>
+          <div class="wf-list">
+            <div class="wf-li"><b>1Password (.1pux) <span aria-hidden="true">›</span></b><span>In 1Password: File, Export, choose your account, and pick the 1PUX format.</span></div>
+            <div class="wf-li"><b>Bitwarden or Vaultwarden (.json) <span aria-hidden="true">›</span></b><span>How to export, in one line.</span></div>
+            <div class="wf-li"><b>Your browser (.csv) <span aria-hidden="true">›</span></b><span>In your browser's password settings, export your passwords as a .csv file.</span></div>
+            <div class="wf-li"><b>KeePass or KeePassXC (.kdbx) <span aria-hidden="true">›</span></b><span>…and the other importers that exist</span></div>
+          </div>
+          <div class="wf-link">Other apps and authenticator files</div>
+          <div class="wf-actions"><div class="wf-btn">Skip for now</div></div>
+        </div></div>
+      </div>
+      <div class="notes">
+        <h3>Bring your passwords <span class="tag">screen 4</span></h3>
+        <dl class="kv">
+          <dt>Rows</dt><dd>Only importers that exist: 1Password, Bitwarden/Vaultwarden, browser CSV, KeePass, Proton Pass, Dashlane, LastPass, Keeper, Enpass, CXF. Each opens the import wizard with that format chosen.</dd>
+          <dt>After an import</dt><dd>"12 items brought in." then "Delete the exported file now: it isn't protected." The primary becomes Continue, and "Bring in another" becomes a link.</dd>
+        </dl>
+        <details><summary>Learn more</summary><ul>
+          <li>Lockdown reads the file on this computer and shows what it holds, and anything it can't bring along, before anything is saved.</li>
+          <li>Most apps export a file that isn't protected. Once your passwords are in, delete that file.</li>
+        </ul></details>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="wf" aria-label="Proof screen sketch">
+        <div class="wf-bar"><i></i><i></i><i></i><span>Done</span></div>
+        <div class="wf-body"><div class="wf-col">
+          <div class="wf-group">
+            <div class="wf-h">Locked, even from us</div>
+            <div class="wf-lede">Three things are true from now on; Status can check them again any time.</div>
+          </div>
+          <div class="wf-proof">
+            <div>Your master password never leaves this computer.</div>
+            <div>Lockdown has never seen the Secret Key on your kit.</div>
+            <div>Your vault's history is signed on this computer, so a swapped or older copy is caught.</div>
+          </div>
+          <div class="wf-actions"><div class="wf-btn primary">Open the vault</div></div>
+        </div></div>
+      </div>
+      <div class="notes">
+        <h3>The proof moment <span class="tag">screen 5</span></h3>
+        <p class="muted">This appears once, at account creation (D95). It has no step line and no Learn more, because the three lines are the detail. The kit test follows straight away today; question 4 proposes moving it to an unlock a day or more later.</p>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="wf" aria-label="I already use Lockdown screen sketch">
+        <div class="wf-bar"><i></i><i></i><i></i><span>I already use Lockdown</span></div>
+        <div class="wf-body"><div class="wf-col">
+          <div class="wf-group">
+            <div class="wf-h">Add this computer to your Lockdown</div>
+            <div class="wf-lede">Let a device you already use approve this one, or sign in to your server. <u>Learn more</u></div>
+          </div>
+          <div class="wf-group">
+            <div class="wf-check wf-radio on"><i></i>Approve from another device</div>
+            <div class="wf-help" style="padding-left:23px">Show a code on a device that's signed in, then match six digits.</div>
+            <div class="wf-check wf-radio"><i></i>Sign in with your login and password</div>
+            <div class="wf-check wf-radio"><i></i>Use your recovery kit</div>
+            <div class="wf-help" style="padding-left:23px">For when you've lost every device.</div>
+          </div>
+          <div class="wf-group">
+            <div class="wf-label">Server</div>
+            <div class="wf-list">
+              <div class="wf-li"><b>nas.local</b><span>On your network · Ready</span></div>
+              <div class="wf-li"><b>localhost:8787</b><span>On this computer · Ready</span></div>
+              <div class="wf-li"><b>Type an address</b><span>The address of your Lockdown server. Whoever runs it can tell you.</span></div>
+            </div>
+            <div class="wf-link" style="text-align:left">Look again</div>
+          </div>
+          <div class="wf-actions"><div class="wf-btn primary">Continue</div><div class="wf-btn">Back</div></div>
+        </div></div>
+      </div>
+      <div class="notes">
+        <h3>I already use Lockdown <span class="tag">screen J</span></h3>
+        <dl class="kv">
+          <dt>Before connecting</dt><dd>A sheet: "Connect to <i>host</i>?" with Address, Found, and Server key (six groups of five digits), then "Only continue if you recognize this server. Lockdown checks this key every time it syncs." with Connect and Cancel.</dd>
+          <dt>Email login</dt><dd>Typing an email-shaped login shows "Looking for a server at example.com…" and adds what it finds.</dd>
+          <dt>Afterwards</dt><dd>The password you sign in with becomes this computer's master password, then Touch ID, then the vault.</dd>
+        </dl>
+        <details><summary>Errors</summary><ul>
+          <li>Choose a server, or type its address.</li>
+          <li>Lockdown only talks to a server on another computer over https.</li>
+          <li>Lockdown can't reach <i>host</i>: <i>reason</i>.</li>
+          <li><i>host</i> has a different key from the one you confirmed before, so Lockdown won't connect. If whoever runs it changed it on purpose, ask them, then remove the server in Settings → Server and add it again.</li>
+          <li><i>host</i> is a Vaultwarden or Bitwarden server, not a Lockdown server. You can bring its passwords in instead. [Bring its passwords in]</li>
+        </ul></details>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="wf" aria-label="Existing install screen sketch">
+        <div class="wf-bar"><i></i><i></i><i></i><span>Existing install · M1</span></div>
+        <div class="wf-body"><div class="wf-col">
+          <div class="wf-group">
+            <div class="wf-h">Lock your vault with a master password</div>
+            <div class="wf-lede">From now on Lockdown asks for a master password to open your vault; everything in it stays as it is. <u>Learn more</u></div>
+          </div>
+          <div class="wf-group"><div class="wf-label">Your name</div><div class="wf-input">Sean</div></div>
+          <div class="wf-group"><div class="wf-label">Master password</div><div class="wf-input">•••••••••••••••• <em>Show</em></div></div>
+          <div class="wf-group"><div class="wf-label">Type it again</div><div class="wf-input">••••••••••••••••</div></div>
+          <div class="wf-actions"><div class="wf-btn primary">Continue</div></div>
+        </div></div>
+      </div>
+      <div class="notes">
+        <h3>Your current test vault <span class="tag">screens M1–M3</span> <span class="pill flag">Q2</span></h3>
+        <dl class="kv">
+          <dt>M1</dt><dd>As shown. No Back, no skip. Busy: "Locking your vault…".</dd>
+          <dt>M2</dt><dd>"Type your Secret Key" · "Your vault already has a recovery kit; its Secret Key also protects your master password." Link: "I don't have it: make a new kit", which confirms "Make a new kit? Your old kit page stops working."</dd>
+          <dt>M3</dt><dd>For a vault with an account on a real server: "Unlock with your password from now on". You type the password once, and it's checked with the server.</dd>
+          <dt>Safety</dt><dd>The unencrypted key file is deleted only after the encrypted one has been reopened and checked. A test covers a crash halfway through.</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="unlock">
+    <header>
+      <span class="eyebrow">Every day</span>
+      <h2>Unlock, and a forgotten password</h2>
+    </header>
+    <div class="screen">
+      <div class="wf" aria-label="Unlock screen sketch">
+        <div class="wf-bar"><i></i><i></i><i></i><span>Locked</span></div>
+        <div class="wf-body wf-locked"><div class="wf-col">
+          <div class="wf-mark" aria-hidden="true">◆</div>
+          <div class="wf-group" style="text-align:center">
+            <div class="wf-h">Sean</div>
+            <div class="wf-lede">Locked after a while without you.</div>
+          </div>
+          <div class="wf-group">
+            <div class="wf-label">Master password</div>
+            <div class="wf-input">•••••••••••••••• <em>Show</em></div>
+          </div>
+          <div class="wf-actions">
+            <div class="wf-btn primary">Unlock</div>
+            <div class="wf-btn">Unlock with Touch ID</div>
+            <div class="wf-link">Forgot your password? Use your recovery kit</div>
+          </div>
+        </div></div>
+      </div>
+      <div class="notes">
+        <h3>Unlock screen</h3>
+        <dl class="kv">
+          <dt>Server words</dt><dd>None, ever, on this screen.</dd>
+          <dt>Lock reason</dt><dd>"Locked." · "Locked after a while without you." · "Locked while the window was out of view." · "Locked while this computer slept." · or "Your vault is locked."</dd>
+          <dt>Wrong</dt><dd>"That isn't the master password for this vault." After three tries the link reads "Still not it? Use your recovery kit".</dd>
+          <dt>Touch ID off</dt><dd>One line explains why: "…works again after you unlock with your password once." · "It's been 14 days, so Lockdown asks for your master password." · "Your fingerprints changed…"</dd>
+        </dl>
+        <details open><summary>Forgot your password (two steps)</summary><ul>
+          <li><b>Use your recovery kit.</b> "Type the Secret Key and recovery code from your kit to choose a new master password." Button: Check the kit. Error: "That kit doesn't open this vault. Check each character against the page."</li>
+          <li><b>Choose a new master password.</b> "Your old password stops working once you save the new one." Same fields and meter as step 1. Button: Save new password.</li>
+          <li>The command line does the same with <span class="mono">lockdown password reset --kit-stdin</span>.</li>
+        </ul></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="server">
+    <header>
+      <span class="eyebrow">Advanced, out of the way</span>
+      <h2>Finding a server, and moving to your own</h2>
+      <p class="lede">Lookups run in the background and only describe what they find. Nothing connects until you confirm the address and the server's key.</p>
+    </header>
+    <div class="cols-2">
+      <div class="card">
+        <h3>Where it looks, in order</h3>
+        <ul>
+          <li><b>Organization policy:</b> a file an administrator puts on a managed Mac or Linux machine. It can lock the choice.</li>
+          <li><b>This computer's settings:</b> a server the command-line tool already uses.</li>
+          <li><b>A server on this computer:</b> <span class="mono">localhost:8787</span>.</li>
+          <li><b>Your local network:</b> servers that announce themselves (Q6).</li>
+          <li><b>Your email domain:</b> only after you type an email-shaped login on the "already use" path.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Trust rules</h3>
+        <ul>
+          <li>Every answer is treated as hostile. Answers are size-capped and time-limited, redirects aren't followed, and https is required except on this computer.</li>
+          <li>Nothing found is saved until you confirm it.</li>
+          <li>The key you confirm is pinned. A server that later shows a different key is refused, with an explanation.</li>
+          <li><b>Vaultwarden:</b> recognized and labeled "Not a Lockdown server", with a shortcut to import its export.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="screen" style="margin-top:24px">
+      <div class="wf" aria-label="Settings Server screen sketch">
+        <div class="wf-bar"><i></i><i></i><i></i><span>Settings → Server</span></div>
+        <div class="wf-body"><div class="wf-col">
+          <div class="wf-group">
+            <div class="wf-h">Server</div>
+            <div class="wf-lede">Your vault is kept on this computer only. A server keeps your devices in step and lets you share. <u>Learn more</u></div>
+          </div>
+          <div class="wf-group">
+            <div class="wf-label">Found</div>
+            <div class="wf-list">
+              <div class="wf-li"><b>nas.local <span>Move here…</span></b><span>On your network · Ready</span></div>
+              <div class="wf-li"><b>localhost:8787 <span>Move here…</span></b><span>On this computer · Ready</span></div>
+              <div class="wf-li"><b>vault.example.com</b><span>From example.com · Can't reach it</span></div>
+            </div>
+            <div class="wf-link" style="text-align:left">Look again</div>
+          </div>
+          <div class="wf-group">
+            <div class="wf-label">Or type an address</div>
+            <div class="wf-input">https:// <em>Check</em></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="notes">
+        <h3>Move to your own server</h3>
+        <dl class="kv">
+          <dt>1 · Confirm</dt><dd>"Move your vault to <i>host</i>?" with the address, where it was found and the server key. "Only continue if this is a server you or someone you trust runs."</dd>
+          <dt>2 · Login</dt><dd>"Login on this server" (filled in with your name) and your master password, which stays the same.</dd>
+          <dt>3 · Copying</dt><dd>"Copying your vault to <i>host</i>…" with "<i>n</i> of <i>m</i> vaults". It checks that every vault arrived intact before switching.</dd>
+          <dt>4 · Done</dt><dd>"Your vault is on <i>host</i> now". This computer keeps working offline and catches up when it can reach the server.</dd>
+          <dt>If it fails</dt><dd>"The move stopped: <i>reason</i>. Your vault is unchanged and still on this computer. You can try again."</dd>
+        </dl>
+        <p class="muted" style="font-size:0.9rem">Status, Devices and Sharing get one plain line each for a computer-only vault. For example: "Sharing with people needs a server you and they can reach. You can set one up in Settings → Server."</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="density">
+    <header>
+      <span class="eyebrow">Comfy by default</span>
+      <h2>Density</h2>
+      <p class="lede">Comfortable becomes roomier and stays the default. Compact is about today's Comfortable. Every value is a token on the 4 px spacing base, and the request to unicron is to make density a token mode.</p>
+    </header>
+    <div class="density">
+      <div class="dens-card"><h3>Comfortable (new default) · 48 px rows</h3><div class="dens-rows c"><div>Mail · sean</div><div>Bank · sean.s</div><div>GitHub · snds</div></div></div>
+      <div class="dens-card"><h3>Compact · 40 px rows</h3><div class="dens-rows k"><div>Mail · sean</div><div>Bank · sean.s</div><div>GitHub · snds</div></div></div>
+      <div class="dens-card"><h3>Today's Compact · 32 px rows</h3><div class="dens-rows t"><div>Mail · sean</div><div>Bank · sean.s</div><div>GitHub · snds</div></div></div>
+    </div>
+    <div class="tbl-wrap" style="margin-top:16px">
+      <table>
+        <thead><tr><th>Token</th><th>Comfortable</th><th>Compact</th><th>Today</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">--c-row-height</td><td>12u · 48 px</td><td>10u · 40 px</td><td>40 · 32 px</td></tr>
+          <tr><td class="mono">--c-nav-row-height <span class="pill ok">new</span></td><td>10u · 40 px</td><td>8u · 32 px</td><td>uses row height</td></tr>
+          <tr><td class="mono">--c-page-gutter <span class="pill ok">new</span></td><td>8u · 32 px</td><td>6u · 24 px</td><td>24 px</td></tr>
+          <tr><td class="mono">--c-section-gap <span class="pill ok">new</span></td><td>10u · 40 px</td><td>6u · 24 px</td><td>24 px</td></tr>
+          <tr><td class="mono">--c-shell-list-width</td><td>24 rem</td><td>22 rem</td><td>22 rem</td></tr>
+          <tr><td class="mono">--c-shell-sidebar-width</td><td>15 rem</td><td>14 rem</td><td>14 rem</td></tr>
+          <tr><td class="mono">--c-welcome-column</td><td colspan="2">32 rem (512 px) at both densities, with 64 px above and below (32 px on phones), and 32 px between groups</td><td>none</td></tr>
+          <tr><td class="mono">welcome type</td><td colspan="2">Heading text-3xl · sentence text-lg · labels and help text-base · buttons size lg (asks unicron for a 44 px size)</td><td>text-lg / text-sm</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin-top:10px;font-size:0.9rem">Also asked of unicron: a step-line pattern, a radio-card list, a strength meter, and a password field with show/hide and a Caps Lock line.</p>
+  </section>
+
+  <section id="scope">
+    <header>
+      <span class="eyebrow">Scope</span>
+      <h2>In this build, and what's left for later</h2>
+    </header>
+    <div class="cols-2">
+      <div class="card">
+        <h3>Built</h3>
+        <ul>
+          <li>The built-in server and the local account</li>
+          <li>The master password encrypting the keys on disk</li>
+          <li>Touch ID and Windows Hello rules (on the signed build)</li>
+          <li>The command line asks for the master password</li>
+          <li>The migration for existing installs, with tests</li>
+          <li>Server discovery, the key confirm, and Vaultwarden recognition</li>
+          <li>Move to your own server</li>
+          <li>Every screen on this page, and the density tokens</li>
+          <li>"Account password" becomes "master password" everywhere</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Later, written up rather than half-built</h3>
+        <ul>
+          <li>Touch ID unlock on the test build (Q1); testing both halves on real hardware</li>
+          <li>Organization policy through an MDM profile or the Windows registry</li>
+          <li>Serving this computer's vault to your other devices</li>
+          <li>Changing the master password from Settings when you know it</li>
+          <li>A nudge toward backups or a second device</li>
+          <li>The shared identity crate adopting the same lock (R3)</li>
+          <li>Looking up a domain's server record (SRV), if the DNS library it needs doesn't pass the dependency checks</li>
+          <li>The unicron requests</li>
+        </ul>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:12px;font-size:0.9rem">Twenty proposed decisions, D460–D479, come with the build. The ones you'd notice are flagged for you. The developer reset and the demo are a separate build that touches first run only through Welcome's demo link.</p>
+  </section>
+</main>
