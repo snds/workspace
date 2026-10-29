@@ -29,8 +29,9 @@
       "args": [
         "--intent-cases"
       ],
+      "safety": "read-only",
       "output": "json",
-      "description": "The intent gate's replay: the planted cases in intent-cases/vault-health.py, as intent-cases/1 JSON; vault-health.intent.lock.json pins them"
+      "description": "The intent gate's replay: the planted cases in intent-cases/vault-health.py, as intent-cases/1 JSON; vault-health.intent.lock.json pins them; writes only to the temporary folder"
     }
   },
   "output": "text-report",

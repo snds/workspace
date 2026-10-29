@@ -43,8 +43,9 @@
       "args": [
         "--intent-cases"
       ],
+      "safety": "read-only",
       "output": "json",
-      "description": "The intent gate's replay: the planted cases in intent-cases/build-local-skill-plugin.py, as intent-cases/1 JSON; build-local-skill-plugin.intent.lock.json pins them"
+      "description": "The intent gate's replay: the planted cases in intent-cases/build-local-skill-plugin.py, as intent-cases/1 JSON; build-local-skill-plugin.intent.lock.json pins them; writes only to the temporary folder"
     }
   },
   "output": "exit-code",
