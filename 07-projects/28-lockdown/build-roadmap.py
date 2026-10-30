@@ -246,10 +246,10 @@ NEXT = [
      "line": "Done (slice 39, D460–D479, https://github.com/snds/lockdown/pull/33). Download: https://github.com/snds/lockdown/actions/runs/40969342509/artifacts/12940148496. Plan approved 2026-10-29, every recommendation taken (https://claude.ai/artifact/UzTcAdtWgCFXqTSVjo7bv5); builds after the developer tools. Your notes: no server in the flow; a name and master password that unlock the vault; the app runs "
              "its own server out of sight; servers found automatically, with pick-or-type override; a roomy "
              "first run and a roomier default density; import offered on the way in."},
-    {"id": "next-extension-stuck-cover", "state": "building", "title": "Extension buttons stuck disabled after a cover",
-     "line": "The save prompt and menu can keep Save disabled when the browser once reported the frame covered and "
-             "never re-checks; it shows as a 1-in-30 test failure (PR #33 comment) and could strand a real user. "
-             "Fix in the extension, keep the guard as strict."},
+    {"id": "next-extension-stuck-cover", "state": "done", "title": "Extension buttons stuck disabled after a cover",
+     "line": "Done (slice 41, D500–D503, https://github.com/snds/lockdown/pull/35). The stuck Save was two save "
+             "prompts stacked in one place by a race; the covered one rightly stayed off. Now one prompt and one menu "
+             "per page. D502 accepted: a see-through cover keeps the menu off; a follow-up will say why."},
     {"id": "next-cli-init-sealed", "state": "queued", "title": "The command line always makes a sealed vault",
      "line": "lockdown init without --name still makes a passwordless vault for old scripts; it should ask for a "
              "name and master password, so a command-line-only install is protected on disk too (D466 follow-up)."},
