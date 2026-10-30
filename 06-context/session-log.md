@@ -64,6 +64,7 @@ Keep entries concise. This is a handoff log, not a journal.
 
 
 
+
 SessionID: 2026-10-28-mbp-696ee2-plan13
 
 ## 2026-10-28 — Plan 13 and W0–W2 merged · Claude Opus 5.5 / Claude Code / Work MBP
@@ -179,6 +180,51 @@ SessionID: 2026-10-26-cloud-w6fan1-s
   - Synapse's tool hash now covers the tool's whole folder.
 - **Found:** Sean's local `181f8bb` adds a rule named P37, which collides with main's cloud P37.
 - **Next:** the Review 1 fixes; Sean rules on L3 and the sealed plant, renames the local P37, re-pins, re-trusts after the fixes, and re-gates X1 and L4 verdict-first.
+
+
+### 2026-10-28/29 — Plan 14 A0–A2, the review refresh after merges, and the automatic re-pin
+
+SessionID: 2026-10-29-mbp-696ee2-asks-refresh
+--- SESSION BLOCK ---
+Date: 2026-10-28 to 2026-10-29
+Machine: Work MacBook Pro
+Surface: Claude Code (Mac desktop app)
+Project(s): 26-synapse, workspace harness
+Summary:
+- **Asked:** propose plan 14 (open decisions as asks, not tickets), then build A0–A2, each on its own branch; make every merge end with the project pulled, built and running for review; make re-pinning the hooks autonomous.
+- **Done (Synapse):** plan 14 ([snds/synapse#29](https://github.com/snds/synapse/pull/29)); A0, the asks file and `sy asks` ([#30](https://github.com/snds/synapse/pull/30)); A1, the baton's open-asks view ([#31](https://github.com/snds/synapse/pull/31), [snds/workspace#58](https://github.com/snds/workspace/pull/58)); A2, asks in Projects, answering in the app, a decide answer drafting a decisions.md row ([#32](https://github.com/snds/synapse/pull/32), [snds/workspace#59](https://github.com/snds/workspace/pull/59)).
+- **Done (workspace):**
+  - `09-tools/review-refresh.py` and `02-shared-references/review-recipes.json`: pull, build what changed, reopen the app or restart the server ([#61](https://github.com/snds/workspace/pull/61)).
+  - A workspace merge that touched pinned files moves the hook pin through the pinned `pin_lib.py agent-pin`, the merge as Sean's OK ([#63](https://github.com/snds/workspace/pull/63)).
+  - Fixed what #61 broke: the session floor over budget and the pin-count test ([#64](https://github.com/snds/workspace/pull/64)); the hook's real entry never started the refresh ([#65](https://github.com/snds/workspace/pull/65)).
+  - Pin moved e8ff0ee → 8f555c9 → 84eadfa → f9cc1e4, each by `agent-pin` with Sean's words. Synapse then refreshed on its own after #39 and #40.
+- **Lessons:**
+  - Wait for CI to finish before merging; #63 was merged in the same command as its checks and went in red.
+  - Test the entry point hosts actually run (`_hook_main`), not only the inner function; the self-tests passed while no merge ever started a refresh.
+  - The old pin decides which files the new pin copies, so a file newly added to `PINNED_PATHS` joins one pin later.
+  - Re-pin with `agent-pin` and Sean's words, never hand him `--install-pin`; it needs the sandbox off, because three profile checks use `ps`.
+  - Every session loads user-preferences.md in full, so a new rule there must fit the session floor budget.
+- **Next:** a merge made on the GitHub site or another device still needs an agent to run the refresh. Main's employer-substance scan was failing on 2026-10-29; it didn't come from this session.
+--- END BLOCK ---
+
+SessionID: 2026-10-28-cloud-w6fan1-y
+
+## 2026-10-28 — The intent gate; round 3 compared; v4, personas and the Harnesses screen · Claude Opus 5.5 / Claude Code / cloud (remote session)
+
+- **Asked:**
+  - Always give the rebuild command (or do the rebuild).
+  - The rebuild command didn't open the app.
+  - Harnesses-screen notes for round 3, held out; personas.
+  - "Anything merged should be trusted", plus an intent gate on every change to a gate or checker.
+  - Round 3 done: compare with the notes. c5 agreed. Memory is fine in normal use; isolation only for calibration rounds, monthly by default. Go on personas, v4 and the screen.
+- **Done:**
+  - Preferences: a merge that changes an app ends with its rebuild (snds/workspace#56). `scripts/rebuild-mac.sh` names the step that stops and checks the app runs (snds/synapse#27).
+  - The intent gate: harness changes sorted by what they do to the gate, loosenings need an amendment; checkers carry `intent.lock.json`, replayed twice; a merged version whose lock holds is trusted by its merge (snds/synapse#33, snds/workspace#60). `main` went green again (name ledger).
+  - Round 3: five transcripts read by readers that never saw the notes; compared with the notes here; comparison sealed. c5 passes for all five.
+  - The trial doc's round-2 agreement and lessons sealed out of reach; §14 records round 3 without the answer key. lead-visual-qa: normal use reads memory and earlier sessions; calibration rounds don't.
+  - snds/synapse#34: personas, plan 15 (C1–C5), `visual-qa.review` v4 (audience; the harness's first amendment), the Harnesses screen in four tabs.
+- **Learned:** a review that judges a screen against its own change's goals calls everything met; give it an audience and a journey. A memory plugin carries earlier rounds into a fresh session.
+- **Next:** Sean reviews #34 and the workspace PR, rebuilds, runs `sy harness intent --record`; harness asks into plan 14's per-project asks; intent cases for the other eight checkers.
 
 ### 2026-10-25 — Visual QA trial X1: engine false pass found and fixed
 
@@ -730,69 +776,4 @@ Limits/next: Instrument preparation/upload/publication delay and assess visible 
 Commit blocker: The user refreshed ownership cache, but no-remote PlanetCompiler remains unknown. ws-lanes still refuses commit. Requested human-terminal `python3 ~/Projects/workspace/09-tools/profile_resolve.py owners set PlanetCompiler personal`; resolver requires human TTY. No bypass. Stage flight changes together with the already-staged baseline before retrying local commit. Last project commit cdb16a4; no remote.
 
 Handoff: `07-projects/13-legion/docs/planet-lab-independent/SESSION-STATE.md`.
---- END BLOCK ---
-
-### 2026-09-24 — Subatomic token-audit: adversarial review, fixes, PR #20
-
-SessionID: 2026-09-24-work-sub9r2
---- SESSION BLOCK ---
-Date: 2026-09-24
-Machine: Work MacBook Pro
-Surface: Claude Code (desktop app) · Claude Opus 5.5
-Project(s): 23-subatomic-design-tokens-course
-Artifacts:
-  - 09-tools/token-audit.py — 31 reviewed defects + 7 fix-introduced regressions fixed; new TA024; a self-test case per defect
-  - 08-knowledge/cross-domain/process-rigor-gaps.md — protocol #6: lint 09-tools scripts locally with ruff (CI-only); review new L3 detectors adversarially
-Decisions:
-  - Sean asked to commit, open a PR, and merge. The work had already been auto-committed to main as 3daed0f with no review, so the PR carried an adversarial review instead.
-  - TA018 is judged per component stylesheet, overriding the review's per-rule walker. Real-data calibration showed per-rule checking flags correct demo CSS.
-  - Campaign themes get the sub-brand cosmetic allowlist in code. The docs already said so; the code didn't.
-Evidence:
-  - PR merged with all 4 CI checks passing @ github.com/snds/workspace/pull/20 → e763ed5 — verified
-  - Two Agent Todo issues filed @ Linear personal lane (SEA-35, SEA-36) — verified
-Pending added:
-  - personal:SEA-35 — token-audit value-level Figma↔code parity
-  - personal:SEA-36 — Figma variable scope / publish-set probe
-Next:
-  - Sean to pick a real (personal) token source for token-audit's first non-demo run. Employer repos only by copying the tool in, per the independence contract.
-  - Self-improve backlog, carried from 2026-09-23: prompt-hook lexical misroutes on design-token prose (mvp, light, aliasing, distribution, integration, dependency)
---- END BLOCK ---
-
-### 2026-09-24 — Codex environment probe recorded
-
-SessionID: 2026-09-24-personal-mbp-cdx8f2
---- SESSION BLOCK ---
-Date: 2026-09-24
-Machine: Personal MacBook Pro
-Surface: Codex desktop
-Agent: GPT-6 / Codex
-Project(s): no project home — session-log only
-Summary: Ran the requested environment probe with recording enabled; command exited 0 and the saved record was read back.
-Artifacts:
-  - 02-shared-references/probes/codex@personal-mbp.json — recorded Codex environment probe; detection remains unverified with a host-family conflict.
-Evidence:
-  - Probe record creation and JSON read-back @ 02-shared-references/probes/codex@personal-mbp.json — verified; this does not verify host identity.
-Notes:
-  - Shared session compaction ran during closeout; existing other-session records and unrelated working files remain outside this session's commit.
-  - Close-out dispatcher passed harness self-test, connections/token checks, surface trajectories, and vault health.
---- END BLOCK ---
-
-### 2026-09-24 — Env probe record (cursor)
-
-SessionID: 2026-09-24-voyager-q4n8c
---- NANO BLOCK ---
-Date: 2026-09-24
-Machine: Personal MacBook Pro
-Surface: Cursor
-Ran `ws hook probe-env --host cursor --via terminal --record` → wrote 02-shared-references/probes/cursor@personal-mbp.json (acting_host cursor via env, verified:true, no conflict). Hook probe status not-installed. No decisions.
---- END BLOCK ---
-
-### 2026-09-24 — Env probe record (claude-code)
-
-SessionID: 2026-09-24-voyager-p7e2k
---- NANO BLOCK ---
-Date: 2026-09-24
-Machine: Personal MacBook Pro
-Surface: Claude Desktop / Cowork (Code tab)
-Ran `ws hook probe-env --host claude-code --via terminal --record` → wrote 02-shared-references/probes/claude-code@personal-mbp.json (acting_host claude-code via ancestry, verified:false, no conflict). No decisions.
 --- END BLOCK ---

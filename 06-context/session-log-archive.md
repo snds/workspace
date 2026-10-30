@@ -4,6 +4,72 @@ _Older session blocks, moved out of session-log.md to keep the live log token-ch
 
 ## Session Entries
 
+### 2026-09-24 — Subatomic token-audit: adversarial review, fixes, PR #20
+
+SessionID: 2026-09-24-work-sub9r2
+--- SESSION BLOCK ---
+Date: 2026-09-24
+Machine: Work MacBook Pro
+Surface: Claude Code (desktop app) · Claude Opus 5.5
+Project(s): 23-subatomic-design-tokens-course
+Artifacts:
+  - 09-tools/token-audit.py — 31 reviewed defects + 7 fix-introduced regressions fixed; new TA024; a self-test case per defect
+  - 08-knowledge/cross-domain/process-rigor-gaps.md — protocol #6: lint 09-tools scripts locally with ruff (CI-only); review new L3 detectors adversarially
+Decisions:
+  - Sean asked to commit, open a PR, and merge. The work had already been auto-committed to main as 3daed0f with no review, so the PR carried an adversarial review instead.
+  - TA018 is judged per component stylesheet, overriding the review's per-rule walker. Real-data calibration showed per-rule checking flags correct demo CSS.
+  - Campaign themes get the sub-brand cosmetic allowlist in code. The docs already said so; the code didn't.
+Evidence:
+  - PR merged with all 4 CI checks passing @ github.com/snds/workspace/pull/20 → e763ed5 — verified
+  - Two Agent Todo issues filed @ Linear personal lane (SEA-35, SEA-36) — verified
+Pending added:
+  - personal:SEA-35 — token-audit value-level Figma↔code parity
+  - personal:SEA-36 — Figma variable scope / publish-set probe
+Next:
+  - Sean to pick a real (personal) token source for token-audit's first non-demo run. Employer repos only by copying the tool in, per the independence contract.
+  - Self-improve backlog, carried from 2026-09-23: prompt-hook lexical misroutes on design-token prose (mvp, light, aliasing, distribution, integration, dependency)
+--- END BLOCK ---
+
+### 2026-09-24 — Codex environment probe recorded
+
+SessionID: 2026-09-24-personal-mbp-cdx8f2
+--- SESSION BLOCK ---
+Date: 2026-09-24
+Machine: Personal MacBook Pro
+Surface: Codex desktop
+Agent: GPT-6 / Codex
+Project(s): no project home — session-log only
+Summary: Ran the requested environment probe with recording enabled; command exited 0 and the saved record was read back.
+Artifacts:
+  - 02-shared-references/probes/codex@personal-mbp.json — recorded Codex environment probe; detection remains unverified with a host-family conflict.
+Evidence:
+  - Probe record creation and JSON read-back @ 02-shared-references/probes/codex@personal-mbp.json — verified; this does not verify host identity.
+Notes:
+  - Shared session compaction ran during closeout; existing other-session records and unrelated working files remain outside this session's commit.
+  - Close-out dispatcher passed harness self-test, connections/token checks, surface trajectories, and vault health.
+--- END BLOCK ---
+
+### 2026-09-24 — Env probe record (cursor)
+
+SessionID: 2026-09-24-voyager-q4n8c
+--- NANO BLOCK ---
+Date: 2026-09-24
+Machine: Personal MacBook Pro
+Surface: Cursor
+Ran `ws hook probe-env --host cursor --via terminal --record` → wrote 02-shared-references/probes/cursor@personal-mbp.json (acting_host cursor via env, verified:true, no conflict). Hook probe status not-installed. No decisions.
+--- END BLOCK ---
+
+### 2026-09-24 — Env probe record (claude-code)
+
+SessionID: 2026-09-24-voyager-p7e2k
+--- NANO BLOCK ---
+Date: 2026-09-24
+Machine: Personal MacBook Pro
+Surface: Claude Desktop / Cowork (Code tab)
+Ran `ws hook probe-env --host claude-code --via terminal --record` → wrote 02-shared-references/probes/claude-code@personal-mbp.json (acting_host claude-code via ancestry, verified:false, no conflict). No decisions.
+--- END BLOCK ---
+
+
 ### 2026-09-24 — Zero-Vector wave 0: G4e, promotion batch, re-pins
 
 SessionID: 2026-09-24-work-zv4e
