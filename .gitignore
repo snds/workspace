@@ -214,10 +214,10 @@
 !07-projects/23-subatomic-design-tokens-course/
 !07-projects/23-subatomic-design-tokens-course/**
 
-# Mailbird, working name (2026-10-13): baton only. Code lives in <Projects>/Mailbird
-# (github.com/snds/Mailbird).
-!07-projects/24-mailbird/
-!07-projects/24-mailbird/**
+# Vale, formerly Mailbird (2026-10-13; renamed 2026-10-30): baton only. Code lives in
+# <Projects>/Vale (github.com/snds/Vale, formerly snds/Mailbird).
+!07-projects/24-vale/
+!07-projects/24-vale/**
 
 # Fontface (2026-10-12): baton only. Code lives in <Projects>/fontface (github.com/snds/fontface).
 # Number is 25 because origin already claimed 24 for Mailbird (renumbered 2026-10-14).

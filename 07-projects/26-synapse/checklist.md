@@ -9,7 +9,7 @@ _Work items ([plan 13](https://github.com/snds/synapse/blob/main/docs/plan/13-se
 
 ## Goal: Workspace upkeep <!-- sy:goal id=g-upkeep -->
 
-- [ ] Trim the five oversized batons, each in its own session: 18-bootstrap-generator 40 KB, 28-lockdown 21 KB, 25-fontface 18 KB, 19-workspace-brain 15 KB, 24-mailbird 12.4 KB <a name="i-trim-batons"></a> <!-- sy:item id=i-trim-batons goal=g-upkeep -->
+- [ ] Trim the five oversized batons, each in its own session: 18-bootstrap-generator 40 KB, 28-lockdown 21 KB, 25-fontface 18 KB, 19-workspace-brain 15 KB, 24-vale 12.4 KB <a name="i-trim-batons"></a> <!-- sy:item id=i-trim-batons goal=g-upkeep -->
 
 ## Goal: Stage 4 <!-- sy:goal id=g-stage4 -->
 

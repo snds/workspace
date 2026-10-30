@@ -1,4 +1,4 @@
-# History — Mailbird (working name)
+# History — Vale (formerly Mailbird)
 
 _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once it passed 12 KB. Generated; don't edit by hand. Newest month first._
 

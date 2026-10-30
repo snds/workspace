@@ -4,7 +4,7 @@ type: project
 status: Planning
 triggers: [lockdown, password manager, passkey provider, steam guard, vendor login bridge, credential exchange, tv activation, device code login]
 frameworks: [engineering-operating-model, security-operating-model, qa-operating-model, ui-ux-operational, design-systems-ai, domain-rigor-stack]
-related_projects: [26-synapse, 25-fontface, 24-mailbird]
+related_projects: [26-synapse, 25-fontface, 24-vale]
 ---
 
 # Lockdown (28-lockdown)
