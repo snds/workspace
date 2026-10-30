@@ -16,6 +16,7 @@ A privacy- and security-first consumer browser. It uses Chromium with Google's s
 - **Status:** research and feature plan done (2026-10-30). Nothing built.
 - **Context profile:** `personal-solo`. Repo `snds/browser` (**private**), local `~/Projects/browser`.
 - **This folder:** baton and pointers only. Docs live in the repo, the same as Lockdown and Media Player.
+- **Status page:** https://claude.ai/artifact/CBMrt7AYGHkLuuu2xGQaAM — every feature has a `#f-NNN` link and every decision a `#d-NN` link.
 - **Baton:** [[07-projects/31-browser/SESSION-STATE|SESSION-STATE]].
 
 ## Where things are (in the repo)
