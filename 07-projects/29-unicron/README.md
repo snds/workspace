@@ -4,7 +4,7 @@ type: project
 status: Active
 triggers: [unicron, shared design system, dsa, design system analytics, pattern candidate, pattern detection, ds ratchet]
 frameworks: [component-pattern, design-systems-ai, qa-operating-model, engineering-operating-model, domain-rigor-stack]
-related_projects: [24-mailbird, 26-synapse, 28-lockdown]
+related_projects: [24-vale, 26-synapse, 28-lockdown]
 ---
 
 # Unicron (29-unicron)

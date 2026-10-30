@@ -225,12 +225,12 @@ centric-ui component work, and the `ai-knowledge/mappings` layer against the C8�
 
 ---
 
-### Mailbird (working name) — PIM Super App
+### Vale (formerly Mailbird) — PIM Super App
 **Status:** Active — PRs #1–#13 merged; Phase 9 ("connected calendar") in review as PR #14 (2026-10-14)
 **Summary:** Open-source, ad-free PIM "super app": mail, calendar, contacts and notes in one calm app. Mobile-first; runs on the web plus Tauri shells. React 19 + Vite + Tailwind v4 + shadcn/ui (Base UI) over a Rust core. Code `snds/Mailbird` (public, `personal-solo`); research, license audit, architecture and ADRs live in the repo `docs/`. The name collides with Mailbird, Inc. — rename before release (ADR-0006).
-**Folder:** `07-projects/24-mailbird/` (baton + pointers) · code at `Projects/Mailbird`
-**Triggers:** mailbird, pim super app, email calendar contacts notes app, mail client
-**Next:** Watch PR #14's CI; merge only on Sean's word. Then the device spike (`docs/mobile-spike.md`) or more harvest items. Sean registers a Google OAuth client and a Microsoft Entra app for real sign-ins. See [[07-projects/24-mailbird/SESSION-STATE|SESSION-STATE]].
+**Folder:** `07-projects/24-vale/` (baton + pointers) · code at `Projects/Vale` (repo `snds/Vale`, renamed from `snds/Mailbird`, ADR-0071)
+**Triggers:** vale, mailbird, pim super app, email calendar contacts notes app, mail client
+**Next:** Watch PR #14's CI; merge only on Sean's word. Then the device spike (`docs/mobile-spike.md`) or more harvest items. Sean registers a Google OAuth client and a Microsoft Entra app for real sign-ins. See [[07-projects/24-vale/SESSION-STATE|SESSION-STATE]].
 
 ---
 
@@ -254,7 +254,7 @@ centric-ui component work, and the `ai-knowledge/mappings` layer against the C8�
 
 ### Unicron + DSA — Shared design system and its analytics library (working names)
 **Status:** Scaffolding, started 2026-10-15
-**Summary:** Unicron is the one design system shared by Mailbird, Synapse, and Lockdown (Lockdown D14): React 19, Vite 8, Tailwind v4, shadcn/ui on Base UI, Material Symbols, three-tier DTCG tokens, seeded from Mailbird. DSA (`@snds/dsa`) is the clean-room analytics library that implements [[decision-pattern-candidate-detection]]: a composition graph from code, pattern-candidate suggestion records, adoption and correct-use metrics, and a CI ratchet. DSA is the home for all design-system detection, analysis, and analytics work; employer systems may consume it later as a dependency.
+**Summary:** Unicron is the one design system shared by Vale (formerly Mailbird), Synapse, and Lockdown (Lockdown D14): React 19, Vite 8, Tailwind v4, shadcn/ui on Base UI, Material Symbols, three-tier DTCG tokens, seeded from Mailbird. DSA (`@snds/dsa`) is the clean-room analytics library that implements [[decision-pattern-candidate-detection]]: a composition graph from code, pattern-candidate suggestion records, adoption and correct-use metrics, and a CI ratchet. DSA is the home for all design-system detection, analysis, and analytics work; employer systems may consume it later as a dependency.
 **Folder:** `07-projects/29-unicron/` (baton) · code in `~/Projects/unicron` (`snds/unicron`) and `~/Projects/dsa` (`snds/dsa`), both public
 **Triggers:** unicron, shared design system, dsa, design system analytics, pattern candidate, pattern detection, ds ratchet
 **Next:** verify builds; confirm the dsa git dependency; first `ds:patterns` run on the playground. See [[07-projects/29-unicron/SESSION-STATE|SESSION-STATE]].

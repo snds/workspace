@@ -36,9 +36,9 @@
 - **Purpose**: Vault record of every Zero-Vector harness step by wave (open steps first, then closed steps with dates and commits). Replaces the claude.ai artifact database that held it until 2026-10-14; class-level only (public vault).
 - **Last modified**: 2026-10-14 — exported from the artifact (db last updated 2026-09-26); waves 0–2 closed, wave 3 open.
 
-## Mailbird (working name) — 07-projects/24-mailbird/ (git-tracked)
+## Mailbird (working name) — 07-projects/24-vale/ (git-tracked)
 
-### 24-mailbird/ (README.md + SESSION-STATE.md)
+### 24-vale/ (README.md + SESSION-STATE.md)
 - **Purpose**: Continuity baton and pointers for the open-source, ad-free PIM "super app" (mail, calendar, contacts, notes; mobile-first, web + Tauri shells). Code, research, license audit, architecture and ADRs live in the code repo `snds/Mailbird` (`docs/`), not in this vault.
 - **Last modified**: 2026-10-14 — `5abef28` baton for Phase 9 ("connected calendar", PR #14); PRs #1–#13 merged.
 

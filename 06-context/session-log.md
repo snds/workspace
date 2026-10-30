@@ -447,7 +447,7 @@ Date: 2026-10-14
 Machine: Work MacBook Pro
 Surface: Claude Code
 Agent: Claude Opus 5.5
-Project(s): 19-workspace-brain (workspace infrastructure); pending lines for 13-legion, 24-mailbird, 25-fontface
+Project(s): 19-workspace-brain (workspace infrastructure); pending lines for 13-legion, 24-vale, 25-fontface
 Summary: Verified Sean's pin / git-hooks / overlay v6 install, fixed two doctor gaps, ran /optimize (53 findings), applied every fix through five parallel passes, then narrowed 22 bare-word triggers. Enterprise is active again.
 Artifacts:
   - d3c4788 — doctor: the session-start hook heals from workspace sessions; `--check` splits no-login / API-unreachable / refused-token
@@ -486,7 +486,7 @@ Date: 2026-10-14
 Machine: Work MacBook Pro
 Surface: Claude Code (desktop) · side session of the GitHub-route landing session
 Agent: Claude Opus 5.5
-Project(s): 25-fontface, 24-mailbird (index only)
+Project(s): 25-fontface, 24-vale (index only)
 Summary: Two projects held number 24. Mailbird (2026-10-13) was already on GitHub; Fontface
 (2026-10-12) was older but had never been committed, because `.gitignore` had no allow-entry for
 its folder. Sean chose: Mailbird keeps 24, Fontface moves to 25 (same rule as 22: whoever reaches
@@ -547,7 +547,7 @@ Date: 2026-10-13
 Machine: Claude cloud session (no local device)
 Surface: Claude Code (web) · session_0144yFcMoSfdF3X1gnyuaC76
 Agent: Claude Opus 5.5
-Project(s): 24-mailbird (github.com/snds/Mailbird, personal-solo, public)
+Project(s): 24-vale (github.com/snds/Mailbird, personal-solo, public)
 Summary: Started a cross-platform PIM super app with mail, calendar, contacts, and notes.
 Research covered competitors and protocols. The OSS license audit verified every dependency. Then
 the scaffold went up: a React + shadcn (Base UI, Nova) mobile-first shell, 3-tier tokens, Material
@@ -557,7 +557,7 @@ Decisions: the Material Symbols variable font is drawn inside an <svg>, which ke
 selectors and the live axes. Icon axes are @property tokens. Tauri 2 everywhere, with Capacitor as
 the mobile fallback. Mail stays on the device to limit Google CASA scope. Notes are Markdown + Yjs,
 with import instead of sync for Keep and Apple Notes.
-Changed: 07-projects/24-mailbird/{README,SESSION-STATE}.md, _PROJECTS.md.
+Changed: 07-projects/24-vale/{README,SESSION-STATE}.md, _PROJECTS.md.
 Verification: in the code repo, lint, build, cargo test (4), and cargo check of the shell pass.
 Phone, tablet, and desktop screenshots checked.
 Pending: product rename (name collides with Mailbird, Inc.); Tauri mobile spike.

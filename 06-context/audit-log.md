@@ -61,7 +61,7 @@ _The dispatcher reads the most recent date from this file to decide whether to s
 - `memory/feedback-credential-scoping.md` + `MEMORY.md:20` still describe manual gh account switching (superseded by the 10-13 gh_route).
 - `^pc-50` / `^pc-09` predate the 10-13 gh route and today's v6 install (close after one Centric push from Claude).
 - `19-workspace-brain` Live handoff stale since 09-24; focus still names an employer PR.
-- `24-mailbird` and Emphasis Engine missing from project-context Active Projects and project-registry.
+- `24-vale` and Emphasis Engine missing from project-context Active Projects and project-registry.
 - PlanetCompiler (13-legion planet-lab) phase-6 work uncommitted 2+ weeks, no remote; blocker is Sean-side `profile_resolve.py owners set PlanetCompiler personal` (Personal MBP).
 - `04-claude-figma-plugin` and `13-legion` batons untracked (no `.gitignore` allow-entry): machine-local only.
 - `^pc-16` superseded (radix re-landed via #82–84); `^pc-17` next step done (#121); `^pc-03` detail still names Windows + Cursor paste; `^pc-20` path `08-tools` → `09-tools`; `^pc-14` cache version.

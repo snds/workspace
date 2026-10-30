@@ -69,7 +69,7 @@ files only** — gitignored Live handoffs stay machine-local (load-miss rec 8).
 - [[07-projects/21-shadegraph/SESSION-STATE|21-shadegraph]] · [[07-projects/21-shadegraph/README|21-shadegraph README]]
 - [[07-projects/22-ai-design-systems-course/SESSION-STATE|22-ai-design-systems-course]] · [[07-projects/22-ai-design-systems-course/README|22-course README]]
 - [[07-projects/23-subatomic-design-tokens-course/SESSION-STATE|23-subatomic-design-tokens-course]] · [[07-projects/23-subatomic-design-tokens-course/README|23-course README]]
-- [[07-projects/24-mailbird/SESSION-STATE|24-mailbird]] · [[07-projects/24-mailbird/README|24-mailbird README]]
+- [[07-projects/24-vale/SESSION-STATE|24-vale]] · [[07-projects/24-vale/README|24-vale README]]
 - [[07-projects/25-fontface/SESSION-STATE|25-fontface]] · [[07-projects/25-fontface/README|25-fontface README]]
 - [[07-projects/26-synapse/SESSION-STATE|26-synapse]] · [[07-projects/26-synapse/README|26-synapse README]]
 - [[07-projects/28-lockdown/SESSION-STATE|28-lockdown]] · [[07-projects/28-lockdown/README|28-lockdown README]]
