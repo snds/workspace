@@ -134,7 +134,7 @@ a { color: var(--accent); }
       <div class="stat"><b>49</b><span>planned phases merged</span></div>
       <div class="stat"><b>58<span class="mono" style="font-size:1rem;color:var(--muted)">/60</span></b><span>harvest features done</span></div>
       <div class="stat"><b>0</b><span>PRs in review</span></div>
-      <div class="stat"><b>6</b><span>items waiting on you</span></div>
+      <div class="stat"><b>5</b><span>items waiting on you</span></div>
     </div>
     <div class="bar" role="img" aria-label="58 done, 2 partly done, of 60">
       <i style="width:96.7%;background:var(--done)"></i><i style="width:3.3%;background:var(--part)"></i>
@@ -151,7 +151,7 @@ a { color: var(--accent); }
     <p class="lede">The last planned phases, the follow-ups that came out of them, and the work only hardware can finish.</p>
     <ol class="phases">
       <li class="divider" id="group-in-review">Merged Oct 30 <a class="pin" href="#group-in-review" aria-label="Copy a link to In review">#</a></li>
-      <li class="phase" id="review-rename-vale"><span class="n">—</span><span class="t"><i class="area" style="background:var(--system)"></i>Rename to Vale <a class="pin" href="#review-rename-vale" aria-label="Copy a link to Rename to Vale">#</a></span><span class="size merged"><a href="https://github.com/snds/Mailbird/pull/67">Merged · PR #67</a></span><span class="d">The app, docs, build names and app id say Vale. An existing install moves its data and saved passwords over on first launch. CI fixes for the mail and JMAP test servers merged with it (PR #68). Details: <a href="#doc-rename-vale">ADR-0071</a>.</span></li>
+      <li class="phase" id="review-rename-vale"><span class="n">—</span><span class="t"><i class="area" style="background:var(--system)"></i>Rename to Vale <a class="pin" href="#review-rename-vale" aria-label="Copy a link to Rename to Vale">#</a></span><span class="size merged"><a href="https://github.com/snds/Vale/pull/67">Merged · PR #67</a></span><span class="d">The app, docs, build names and app id say Vale. An existing install moves its data and saved passwords over on first launch. CI fixes for the mail and JMAP test servers merged with it (PR #68). Details: <a href="#doc-rename-vale">ADR-0071</a>.</span></li>
       <li class="divider" id="group-just-merged">Just merged <a class="pin" href="#group-just-merged" aria-label="Copy a link to Just merged">#</a></li>
       <li class="phase" id="built-unicron-0-9"><span class="n">—</span><span class="t"><i class="area" style="background:var(--system)"></i>unicron 0.9 <a class="pin" href="#built-unicron-0-9" aria-label="Copy a link to unicron 0.9">#</a></span><span class="size merged">Merged · PR #65</span><span class="d">Destructive text and the light warning fill read stronger. No code change; all 49 browser suites pass.</span></li>
       <li class="phase" id="built-core-clipboard"><span class="n">—</span><span class="t"><i class="area" style="background:var(--notes)"></i>The core copies the key and saves images <a class="pin" href="#built-core-clipboard" aria-label="Copy a link to The core copies the key and saves images">#</a></span><span class="size merged">Merged · PR #66</span><span class="d">On the desktop and phone, the relay key is copied by the app's core, and the clear leaves anything you copied since. Save image in the viewer works there too.</span></li>
@@ -171,7 +171,7 @@ a { color: var(--accent); }
     <h2 id="you">Waiting on you</h2>
     <ul class="asks">
       <li id="ask-product-name" class="done"><b>✓ The product name: Vale <a class="pin" href="#ask-product-name" aria-label="Copy a link to The product name">#</a></b><span>Decided Oct 30. "Mailbird" belonged to Mailbird, Inc. (<a href="#doc-product-name">ADR-0006</a>); the rename is <a href="#review-rename-vale">in review</a>.</span><details><summary>What this means</summary><p>Everything people see, the docs, the build names and the app id now say Vale (<a href="#doc-rename-vale">ADR-0071</a>). A few names inside stored and synced data keep “mailbird” so existing notes, sync and locked notes keep working. Two steps are still yours: <a href="#ask-rename-github-repo">rename the GitHub repository</a> and <a href="#ask-trademark-search">the trademark search</a>.</p></details></li>
-      <li id="ask-rename-github-repo"><b>Rename the GitHub repository <a class="pin" href="#ask-rename-github-repo" aria-label="Copy a link to Rename the GitHub repository">#</a></b><span>Ready now: <a href="#review-rename-vale">the rename PR</a> is merged. snds/Mailbird → snds/Vale.</span><details><summary>What this means</summary><p>I can’t rename a repository; only its owner can. On GitHub, open snds/Mailbird → Settings → General → Repository name, type “Vale”, and choose Rename. GitHub forwards the old address, so existing links and clones keep working. Do it after the PR merges, because this session’s GitHub access is tied to the current name. Optional on each Mac and the PC: rename your local folder to Vale and run “git remote set-url origin https://github.com/snds/Vale”.</p></details></li>
+      <li id="ask-rename-github-repo" class="done"><b>✓ Rename the GitHub repository <a class="pin" href="#ask-rename-github-repo" aria-label="Copy a link to Rename the GitHub repository">#</a></b><span>Done Oct 30: snds/Mailbird is now <a href="https://github.com/snds/Vale">snds/Vale</a>. The old address forwards.</span><details><summary>What this means</summary><p>Links and clones that use the old address keep working, because GitHub forwards them. On each Mac and the PC you can rename your local folder to Vale and run “git remote set-url origin https://github.com/snds/Vale”, but nothing breaks if you don’t.</p></details></li>
       <li id="ask-trademark-search"><b>A trademark search for “Vale” <a class="pin" href="#ask-trademark-search" aria-label="Copy a link to A trademark search for Vale">#</a></b><span>Before any public release (<a href="#doc-product-name">ADR-0006</a>, step 2).</span><details><summary>What this means</summary><p>Search USPTO and EUIPO in classes 9 and 42 (software and software services), and check the domain and app-store names. Known so far: “Vale” is also an open-source prose linter (vale.sh), which is software but not mail or calendars. I can’t give legal advice; if anything close turns up in email, calendar or notes apps, a trademark lawyer should look before launch.</p></details></li>
       <li id="ask-google-oauth"><b>A Google OAuth client <a class="pin" href="#ask-google-oauth" aria-label="Copy a link to A Google OAuth client">#</a></b><span>For real Gmail and Google sign-ins. Steps: <a href="#doc-google-verification">the Google setup guide</a>, on this page.</span><details><summary>What this means</summary><p>Real Gmail and Google Calendar sign-ins need an OAuth client in your Google Cloud account; I can’t create one. It’s free for testing (up to 100 test users) and needs Google’s verification to go public, which waits on the name. You follow <a href="#doc-google-verification">the Google setup guide</a> and paste me the client id.</p></details></li>
       <li id="ask-microsoft-entra"><b>A Microsoft Entra app <a class="pin" href="#ask-microsoft-entra" aria-label="Copy a link to A Microsoft Entra app">#</a></b><span>For real Outlook and Microsoft 365 sign-ins. Steps: <a href="#doc-microsoft-setup">the Microsoft setup guide</a>, on this page.</span><details><summary>What this means</summary><p>Real Outlook and Microsoft 365 sign-ins need an app registration in Microsoft Entra; I can’t create one. It’s free and takes about ten minutes. You follow <a href="#doc-microsoft-setup">the Microsoft setup guide</a> and paste me the client id.</p></details></li>
@@ -272,10 +272,10 @@ a { color: var(--accent); }
     <p class="lede">The guides and decisions the items above point to, copied in so they open on any device. Each also links to its file on GitHub.</p>
       <article class="doc" id="doc-product-name">
         <h3 class="doc-title">ADR-0006 · Product name <a class="pin" href="#doc-product-name" aria-label="Copy a link to ADR-0006 · Product name">#</a></h3>
-        <p class="doc-from">From <code>docs/decisions/0006-product-name.md</code> in the Vale repository (snds/Mailbird until it's renamed), as of 36225ea · <a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0006-product-name.md">Open on GitHub</a></p>
+        <p class="doc-from">From <code>docs/decisions/0006-product-name.md</code> in snds/Vale, as of 36225ea · <a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0006-product-name.md">Open on GitHub</a></p>
         <details><summary>Read it here</summary><div class="doc-body">
 <ul>
-<li><strong>Status:</strong> Decided: <strong>Vale</strong> (2026-10-30). The rename itself is <a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0071-rename-to-vale.md">ADR-0071</a>.</li>
+<li><strong>Status:</strong> Decided: <strong>Vale</strong> (2026-10-30). The rename itself is <a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0071-rename-to-vale.md">ADR-0071</a>.</li>
 <li><strong>Date:</strong> 2026-10-13</li>
 </ul>
 <h2>Context</h2>
@@ -305,19 +305,19 @@ a { color: var(--accent); }
       </article>
       <article class="doc" id="doc-rename-vale">
         <h3 class="doc-title">ADR-0071 · The product is Vale <a class="pin" href="#doc-rename-vale" aria-label="Copy a link to ADR-0071 · The product is Vale">#</a></h3>
-        <p class="doc-from">From <code>docs/decisions/0071-rename-to-vale.md</code> in the Vale repository (snds/Mailbird until it's renamed), as of 36225ea · <a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0071-rename-to-vale.md">Open on GitHub</a></p>
+        <p class="doc-from">From <code>docs/decisions/0071-rename-to-vale.md</code> in snds/Vale, as of 36225ea · <a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0071-rename-to-vale.md">Open on GitHub</a></p>
         <details><summary>Read it here</summary><div class="doc-body">
 <ul>
 <li><strong>Status:</strong> Accepted</li>
 <li><strong>Date:</strong> 2026-10-30</li>
-<li><strong>Builds on:</strong> <a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0006-product-name.md">ADR-0006</a> (the product name)</li>
+<li><strong>Builds on:</strong> <a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0006-product-name.md">ADR-0006</a> (the product name)</li>
 </ul>
 <p>&quot;Mailbird&quot; was a working name. It belongs to Mailbird, Inc., an email client in the same category, so the project couldn&#39;t ship under it, and Google&#39;s app verification waited on a final name. Sean chose <strong>Vale</strong>.</p>
 <h2>Decisions</h2>
 <h3>What&#39;s renamed</h3>
 <ul>
 <li><strong>Everything people see:</strong> the app&#39;s name in every screen, menu, notification and message, the window and page titles, the tray menu (&quot;Open Vale&quot;, &quot;Quit Vale&quot;), and the device name in the shared identity (&quot;Vale on Seans-MacBook-Pro&quot;).</li>
-<li><strong>The docs:</strong> the README, NOTICE, the guides, and the ADRs. Two places still say Mailbird on purpose: <a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0006-product-name.md">ADR-0006</a>, which records why the name changed, and the competitive analysis, where Mailbird is the competitor.</li>
+<li><strong>The docs:</strong> the README, NOTICE, the guides, and the ADRs. Two places still say Mailbird on purpose: <a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0006-product-name.md">ADR-0006</a>, which records why the name changed, and the competitive analysis, where Mailbird is the competitor.</li>
 <li><strong>Build names:</strong> the crates <code>vale-shell</code>, <code>vale-gateway</code> and <code>vale-push-relay</code>, the root package <code>vale</code>, the Docker images, and CI.</li>
 <li><strong>The app id:</strong> <code>design.snds.vale</code>, used by the app stores, the system keychain and the app&#39;s data folder.</li>
 <li><strong>Settings read when building or testing:</strong> <code>VALE_GOOGLE_CLIENT_ID</code>, <code>VALE_GOOGLE_CLIENT_SECRET</code>, <code>VALE_MICROSOFT_CLIENT_ID</code>, <code>VALE_AI_ANTHROPIC_URL</code> and <code>VALE_IT_SMTP_OUT</code>.</li>
@@ -360,9 +360,9 @@ a { color: var(--accent); }
       </article>
       <article class="doc" id="doc-google-verification">
         <h3 class="doc-title">Google sign-in and verification <a class="pin" href="#doc-google-verification" aria-label="Copy a link to Google sign-in and verification">#</a></h3>
-        <p class="doc-from">From <code>docs/google-verification.md</code> in the Vale repository (snds/Mailbird until it's renamed), as of 36225ea · <a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/google-verification.md">Open on GitHub</a></p>
+        <p class="doc-from">From <code>docs/google-verification.md</code> in snds/Vale, as of 36225ea · <a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/google-verification.md">Open on GitHub</a></p>
         <details><summary>Read it here</summary><div class="doc-body">
-<p>Gmail, Google Calendar, and Google Contacts sign in with OAuth (see <a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0013-google.md">ADR-0013</a>). Google requires every app that does this to be registered, and an app that reads Gmail to be verified before the public can use it. This page covers both:</p>
+<p>Gmail, Google Calendar, and Google Contacts sign in with OAuth (see <a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0013-google.md">ADR-0013</a>). Google requires every app that does this to be registered, and an app that reads Gmail to be verified before the public can use it. This page covers both:</p>
 <ul>
 <li><strong>Using your own OAuth client.</strong> Works today, for you and up to 100 test users.</li>
 <li><strong>The verification checklist.</strong> Needed before the app ships with a built-in client for everyone.</li>
@@ -452,12 +452,12 @@ a { color: var(--accent); }
 <li>account removal revoking access.</li>
 </ul>
 </li>
-<li><input disabled="" type="checkbox"> <strong>Brand review:</strong> the app&#39;s name and logo can&#39;t suggest it&#39;s Google&#39;s. This depends on the rename in <a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0006-product-name.md">ADR-0006</a>.</li>
+<li><input disabled="" type="checkbox"> <strong>Brand review:</strong> the app&#39;s name and logo can&#39;t suggest it&#39;s Google&#39;s. This depends on the rename in <a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0006-product-name.md">ADR-0006</a>.</li>
 <li><input disabled="" type="checkbox"> <strong>Security assessment:</strong><ul>
 <li>Restricted scopes normally require an annual third-party assessment (CASA).</li>
 <li>Apps whose restricted data never leaves the user&#39;s device can qualify for an exemption. The desktop and mobile apps are built that way: mail goes from Google straight to the device, and no server of ours sees it.</li>
 <li>Ask for the exemption during verification and confirm the current rule then.</li>
-<li>A hosted web gateway would not qualify (<a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0004-protocols.md">ADR-0004</a>).</li>
+<li>A hosted web gateway would not qualify (<a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0004-protocols.md">ADR-0004</a>).</li>
 </ul>
 </li>
 <li><input disabled="" type="checkbox"> <strong>Publish</strong> the consent screen (Audience → Publish app) only after approval.</li>
@@ -473,9 +473,9 @@ a { color: var(--accent); }
       </article>
       <article class="doc" id="doc-microsoft-setup">
         <h3 class="doc-title">Microsoft sign-in setup <a class="pin" href="#doc-microsoft-setup" aria-label="Copy a link to Microsoft sign-in setup">#</a></h3>
-        <p class="doc-from">From <code>docs/microsoft-setup.md</code> in the Vale repository (snds/Mailbird until it's renamed), as of 36225ea · <a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/microsoft-setup.md">Open on GitHub</a></p>
+        <p class="doc-from">From <code>docs/microsoft-setup.md</code> in snds/Vale, as of 36225ea · <a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/microsoft-setup.md">Open on GitHub</a></p>
         <details><summary>Read it here</summary><div class="doc-body">
-<p>Outlook.com, Hotmail, and Microsoft 365 accounts sign in with OAuth, and mail, calendars, and contacts go through Microsoft Graph (see <a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0014-microsoft.md">ADR-0014</a>). Microsoft requires every app that does this to be registered. This page covers:</p>
+<p>Outlook.com, Hotmail, and Microsoft 365 accounts sign in with OAuth, and mail, calendars, and contacts go through Microsoft Graph (see <a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0014-microsoft.md">ADR-0014</a>). Microsoft requires every app that does this to be registered. This page covers:</p>
 <ul>
 <li><strong>Registering your own app.</strong> Works today, for personal and work or school accounts.</li>
 <li><strong>Publishing for everyone.</strong> What a public release needs.</li>
@@ -560,19 +560,19 @@ a { color: var(--accent); }
 <ul>
 <li><input disabled="" type="checkbox"> <strong>One registration for the app</strong>, baked into release builds.</li>
 <li><input disabled="" type="checkbox"> <strong>Publisher verification:</strong> a Microsoft Partner Network account tied to a verified domain. Without it, the consent page says &quot;unverified&quot;.</li>
-<li><input disabled="" type="checkbox"> <strong>A homepage and privacy policy</strong> linked from the registration&#39;s Branding page. They depend on the rename in <a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0006-product-name.md">ADR-0006</a>.</li>
+<li><input disabled="" type="checkbox"> <strong>A homepage and privacy policy</strong> linked from the registration&#39;s Branding page. They depend on the rename in <a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0006-product-name.md">ADR-0006</a>.</li>
 <li><input disabled="" type="checkbox"> <strong>Optional, for organizations:</strong> Microsoft 365 app certification. Some admins require it before approving an app.</li>
 </ul>
         </div></details>
       </article>
       <article class="doc" id="doc-menu-bar-checklist">
         <h3 class="doc-title">ADR-0054 · The menu-bar mini calendar (Phase 42) <a class="pin" href="#doc-menu-bar-checklist" aria-label="Copy a link to ADR-0054 · The menu-bar mini calendar (Phase 42)">#</a></h3>
-        <p class="doc-from">From <code>docs/decisions/0054-menu-bar-calendar.md</code> in the Vale repository (snds/Mailbird until it's renamed), as of 36225ea · <a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0054-menu-bar-calendar.md">Open on GitHub</a></p>
+        <p class="doc-from">From <code>docs/decisions/0054-menu-bar-calendar.md</code> in snds/Vale, as of 36225ea · <a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0054-menu-bar-calendar.md">Open on GitHub</a></p>
         <details><summary>Read it here</summary><div class="doc-body">
 <ul>
 <li><strong>Status:</strong> Accepted. The parts that need a real desktop wait on a hardware check (see the checklist below).</li>
 <li><strong>Date:</strong> 2026-10-17</li>
-<li><strong>Builds on:</strong> <a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0010-calendar-contacts.md">ADR-0010</a> (calendar, quick add), <a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0016-web-gateway.md">ADR-0016</a> (one dispatcher, a <code>Host</code> per platform), <a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0030-meeting-services.md">ADR-0030</a> (Join)</li>
+<li><strong>Builds on:</strong> <a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0010-calendar-contacts.md">ADR-0010</a> (calendar, quick add), <a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0016-web-gateway.md">ADR-0016</a> (one dispatcher, a <code>Host</code> per platform), <a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0030-meeting-services.md">ADR-0030</a> (Join)</li>
 </ul>
 <p>Fantastical and Itsycal earned their place by answering &quot;what&#39;s next?&quot; without opening a calendar. This phase puts that in the desktop menu bar on macOS, and in the tray on Windows and Linux.</p>
 <h2>Decisions</h2>
@@ -745,9 +745,9 @@ a { color: var(--accent); }
       </article>
       <article class="doc" id="doc-mobile-spike">
         <h3 class="doc-title">Mobile device spike <a class="pin" href="#doc-mobile-spike" aria-label="Copy a link to Mobile device spike">#</a></h3>
-        <p class="doc-from">From <code>docs/mobile-spike.md</code> in the Vale repository (snds/Mailbird until it's renamed), as of 36225ea · <a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/mobile-spike.md">Open on GitHub</a></p>
+        <p class="doc-from">From <code>docs/mobile-spike.md</code> in snds/Vale, as of 36225ea · <a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/mobile-spike.md">Open on GitHub</a></p>
         <details><summary>Read it here</summary><div class="doc-body">
-<p>The four exit criteria from <a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0002-shells.md">ADR-0002</a>, checked on real devices. Failing any of them moves mobile to Capacitor. The groundwork (<a href="https://github.com/snds/Mailbird/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0015-mobile-groundwork.md">ADR-0015</a>) is done, so the spike only has to cover what needs a phone.</p>
+<p>The four exit criteria from <a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0002-shells.md">ADR-0002</a>, checked on real devices. Failing any of them moves mobile to Capacitor. The groundwork (<a href="https://github.com/snds/Vale/blob/36225eaa0f01f28d2c401db79ec6d5eb25458442/docs/decisions/0015-mobile-groundwork.md">ADR-0015</a>) is done, so the spike only has to cover what needs a phone.</p>
 <p><strong>Devices:</strong> one iPhone (iOS 18 or later), and one Android phone with Google Play services. Optionally a second Android phone without Google, for UnifiedPush.</p>
 <h2>0. Build</h2>
 <ul>
@@ -802,7 +802,7 @@ a { color: var(--accent); }
       </article>
   </section>
 
-  <footer>Source: <a href="https://github.com/snds/Mailbird/blob/45efcc12538577603e5d5e9de3a577decae01f76/docs/research/competitive-analysis.md">the competitive analysis §3</a> and <a href="https://github.com/snds/Mailbird/blob/45efcc12538577603e5d5e9de3a577decae01f76/docs/decisions">the ADRs</a> in the Vale repository.</footer>
+  <footer>Source: <a href="https://github.com/snds/Vale/blob/45efcc12538577603e5d5e9de3a577decae01f76/docs/research/competitive-analysis.md">the competitive analysis §3</a> and <a href="https://github.com/snds/Vale/blob/45efcc12538577603e5d5e9de3a577decae01f76/docs/decisions">the ADRs</a> in the Vale repository.</footer>
 </div>
 <div class="toast" role="status" aria-live="polite" hidden></div>
 <script>

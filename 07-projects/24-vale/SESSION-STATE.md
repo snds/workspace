@@ -1,6 +1,6 @@
 # SESSION-STATE — Vale, formerly Mailbird (24-vale)
 
-_Last updated: 2026-10-30 — #67 (rename to Vale) and #68 (CI fixes) merged; waiting on Sean to rename the GitHub repo_
+_Last updated: 2026-10-30 — renamed Vale; repo is snds/Vale; waiting on Sean for the account and hardware items_
 
 ---
 
@@ -19,7 +19,7 @@ _Last updated: 2026-10-30 — #67 (rename to Vale) and #68 (CI fixes) merged; wa
   - Upgrading unicron: change the version in the two tarball URLs (`apps/web/package.json`, the tokens override in `pnpm-workspace.yaml`), `pnpm install`, then the screen comparison and `pnpm ds:ratchet`.
   - Scratch: `pw/phase41.mjs` and `pw/gateway-p41.mjs` in the Mailbird scratchpad; `regress.sh` now runs 40 suites (about 25 minutes, so run it in the background with a 30-minute timeout). Never run prettier here: there's no config, and its defaults reflow whole files.
 - **Last action**: Merged #68 (CI: mail-integration on ubuntu-24.04 for Dovecot 2.3; jmap-integration installs Stalwart v0.16.26 from its prebuilt release) and #67 (rename to Vale, ADR-0071), both green on all 6 checks, on Sean's word (2026-10-30). `main` = `0020842`.
-- **Next action**: Sean renames the repo `snds/Mailbird` → `snds/Vale` (GitHub Settings → General). A later session needs `snds/Vale` in its repo scope; then re-copy the status page's reference docs from main and fix phase2b (date-dependent demo Standup). Still open for Sean: trademark search, the Google OAuth client and Microsoft Entra app (`VALE_*` env names), the hardware session and the device spike.
+- **Next action**: Sean renamed the repo to `snds/Vale` (2026-10-30); the old address forwards. New sessions should attach `snds/Vale`. Then: re-copy the status page's reference docs from main, and fix phase2b (date-dependent demo Standup). Still open for Sean: trademark search (`#ask-trademark-search`), the Google OAuth client and Microsoft Entra app (`VALE_*` env names), the hardware session and the device spike.
   Follow-ups: more OCR languages, native scanners (VisionKit / ML Kit) in the device spike. (Orphaned images, the full-screen view, and multi-page scans are #62–#64.)
   Sean must register a Google OAuth client and a Microsoft Entra app for real sign-ins (`docs/google-verification.md`, `docs/microsoft-setup.md`).
   Test-harness note: start the notes relay with a fresh (new, never-used) data dir for each sync run — don't `rm -rf` a variable path (the safety check blocks it). Clear the shared Dovecot mailbox and SMTP sink before gateway suites (`seed_p12.py reset`). Test servers and the vite preview stop when the container restarts. The cloud proxy blocks codeload.github.com tarballs, so use `git+https` git deps, never `github:`. The built-in browser can't open container localhost; preview through the Artifact (vite build --base ./; tesseract's `.gz` model isn't a servable type, so text reading is off there). The host wraps the page in its own skeleton with unlayered `body{background:#fff;color:#000;font:14px system}`, which beats the app's `@layer base`: keep the preview-only `<style>` in the published index.html (`:root{color-scheme:light dark} body{font:inherit;background:var(--background);color:var(--foreground)}`) or dark mode breaks.
