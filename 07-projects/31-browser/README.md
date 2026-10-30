@@ -1,15 +1,15 @@
 ---
-title: Browser
+title: Picard
 type: project
 status: Planning
-triggers: [privacy browser, chromium fork, browser project]
+triggers: [picard, privacy browser, chromium fork, browser project]
 frameworks: [engineering-operating-model, security-operating-model, qa-operating-model, ui-ux-operational, design-systems-ai, domain-rigor-stack]
 related_projects: [28-lockdown, 24-vale, 29-unicron]
 ---
 
-# Browser (31-browser)
+# Picard (31-browser)
 
-_Working name. No trademark check yet._
+_Named 2026-10-30 (D-01). No trademark check yet. Repo still `snds/browser`._
 
 A privacy- and security-first consumer browser. It uses Chromium with Google's services removed on desktop and Android, and Apple's WebKit engine on iOS (Apple requires it outside the EU and Japan). It has no crypto, no ads and no AI by default. Its security stance is Lockdown's, its interface uses Unicron, and profiles move between devices by encrypted sync, self-hosted sync, or QR pairing served by the device itself.
 
