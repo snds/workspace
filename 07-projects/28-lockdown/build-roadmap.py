@@ -253,6 +253,10 @@ NEXT = [
     {"id": "next-cli-init-sealed", "state": "queued", "title": "The command line always makes a sealed vault",
      "line": "lockdown init without --name still makes a passwordless vault for old scripts; it should ask for a "
              "name and master password, so a command-line-only install is protected on disk too (D466 follow-up)."},
+    {"id": "next-mac-paths", "state": "building", "title": "Fix: the Mac app can't write its data",
+     "line": "Your demo error: Lockdown kept its data in ~/Library/Group Containers, which macOS reserves for apps signed "
+             "with an app group, so the test build is refused (and a new vault likely fails too). It moves to "
+             "~/Library/Application Support/snds/ until a signed build exists."},
     {"id": "next-identity-crate-pr", "state": "waiting", "title": "Two fixes in the shared identity crate",
      "line": "Waits on you: this session can't reach snds/ecosystem-identity (see the ask). Then a PR there with "
              "the Windows peer type and swap locking, for you to merge (D378)."},
