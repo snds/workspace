@@ -65,6 +65,7 @@ Keep entries concise. This is a handoff log, not a journal.
 
 
 
+
 SessionID: 2026-10-28-mbp-696ee2-plan13
 
 ## 2026-10-28 — Plan 13 and W0–W2 merged · Claude Opus 5.5 / Claude Code / Work MBP
@@ -181,6 +182,44 @@ SessionID: 2026-10-26-cloud-w6fan1-s
 - **Found:** Sean's local `181f8bb` adds a rule named P37, which collides with main's cloud P37.
 - **Next:** the Review 1 fixes; Sean rules on L3 and the sealed plant, renames the local P37, re-pins, re-trusts after the fixes, and re-gates X1 and L4 verdict-first.
 
+
+
+### 2026-10-31 — Browser engineering skills cluster (for Picard)
+
+SessionID: 2026-10-31-cloud-browser-skills
+--- SESSION BLOCK ---
+Date: 2026-10-31
+Machine: cloud container (vm)
+Surface: Claude Code (cloud session)
+Agent: Claude Opus 5.5
+Project(s): 31-browser; workspace skills
+Summary: Merged PR #76 (31-browser project). Added a new browser-engineering domain per framework #13:
+- hub `lead-browser-engineer`, with an execution protocol, done-gates, bans and evidence
+- four spokes: `browser-fork-maintenance`, `browser-privacy-engineering`, `browser-extension-platform`, `browser-ui-shells`
+- L3 tool `09-tools/browser-check.py` (`netlog-audit`, `patch-lag`, `--self-test`), registered in HUB_DETECTORS and the harness quality chain
+- a #13 instantiation-map row
+- three knowledge entries (`browser-platform-constraints-2026`, `chromium-hidden-vendor-calls`, `privacy-browser-market-2026`) with index lines and hints
+- reciprocal peer links in 15 existing skills
+- 8 routing cases (5 positive, 3 forbid)
+
+Routing: 151/151 cases pass. Integrity, links, Related, registry, close-out --check and vault-health are all clean. The harness shows the same 5 failures as main (test-validators, rule-of-three, 3 skipped self-tests).
+Next: Picard Phase 0 needs a build machine large enough for Chromium. Sean picks where builds run.
+--- END BLOCK ---
+
+### 2026-10-30 — Browser: competitive analysis and phased feature plan
+
+SessionID: 2026-10-30-cloud-browser
+--- SESSION BLOCK ---
+Date: 2026-10-30
+Machine: cloud container (vm)
+Surface: Claude Code (cloud session)
+Agent: Claude Opus 5.5
+Project(s): 31-browser (new)
+Summary: New project. Created the private repo snds/browser. Ran three research passes: a 24-browser feature inventory with user counts, issue-backlog mining across 15 products (29 themes), and platform and security constraints (iOS WebKit rule, MV2 removal, Widevine and Safe Browsing, Chromium patch cadence, Lockdown security and pairing, Unicron scope). Wrote the product brief (decisions D-01 to D-13) and a 119-feature phased list generated from features.json (P0 68, P1 33, P2 12, P3 6). Scaffolded 07-projects/31-browser and registered it.
+Later the same session (to 2026-10-31): Sean named it Picard and answered all 13 decisions in two rounds; the repo was renamed to snds/picard; the roadmap, engineering plan and 362-ticket backlog were written and their 13 conflicts reconciled (aa7d864).
+Next: Sean confirms the team size and an early Arc move, then the CP-0.1 asks to Google, castLabs and trademark.
+Notes: The workspace harness has 5 failing checks, the same 5 on the base branch, so this session did not cause them.
+--- END BLOCK ---
 
 ### 2026-10-28/29 — Plan 14 A0–A2, the review refresh after merges, and the automatic re-pin
 
@@ -749,31 +788,4 @@ Created a stable offline HTML roadmap and editable Markdown source in PlanetComp
 Continuation: Sean directed execution through the roadmap. Added exact resident component reuse and stage/age timing telemetry. Retained all 384 actual components on repeat pose. Five-route cadence 119.76/s; camera gaps improved markedly. Preserved a 45 ms outlier, two non-reproducing repeats, and a lifecycle harness setup failure corrected in a separate passing 53-check run. Core Debug/Release 12/12 pass; seven route records verify and ten scheduling corruptions fail. Updated the living roadmap with two scoped tested tasks; milestone A is still open. Full evidence is PlanetCompiler/evidence/phase-6/reuse/.
 
 Paths: PlanetCompiler/roadmap.html; PlanetCompiler/docs/ROADMAP.md; PlanetCompiler/scripts/build-roadmap.py. Canonical handoff: 07-projects/13-legion/docs/planet-lab-independent/SESSION-STATE.md.
---- END BLOCK ---
-
-### 2026-09-26 — PlanetCompiler true-scale landmark fixture
-SessionID: 01a08bae-ad4a-7dc1-bfb2-f6d79fdd25fe-phase6
-
---- SESSION BLOCK ---
-Date: 2026-09-26
-Agent: Codex
-Surface: Codex desktop
-Machine: Personal MacBook Pro
-Project(s): PlanetCompiler; independent Planet Lab scoped handoff
-
-Summary: Sean authorized planetary scale with surface reference details. Implemented a complete Earth-radius synthetic cube-sphere with adaptive patch-local geometry, continent/ridge/rolling references, north crater island and distance bands. Native controls reach orbit, approach, low pass, face edge and opposite side. Legion unchanged.
-
-Evidence: Debug and Release pass 12/12 portable suites. Native seven-pose run passes 53/53 checks, including running archive fingerprint and observed pending-stop restoration. Reviewed seven original images; crater is recognizable but markings alias and some local views have weak contrast. No independent adversarial or human phase-six acceptance. Complete final source/binary/artifact hashes are in `evidence/phase-6/manifest.json`.
-
-Correction: Unreal initially skipped relinking a modified external library. Preserved the stale capture run, added archive-dependent compile identity and runtime hash, rebuilt and reverified.
-
-Continuous flights: Added five bounded 20-second routes and actual viewport render-thread callback timestamps. Weighted cadence 119.30/s at 2027 × 1090; worst interval 32.56 ms. This is not GPU presentation FPS. Five real route records verify; twelve planted corruptions fail. A separate six-image descent is excluded from timing. Native build passed. New evidence/source/binary manifest lives in `evidence/phase-6/flight/`; baseline manifest remains historical.
-
-Runtime: Unreal remains open at the crater low view, localhost MCP 8765. New report: http://127.0.0.1:8771/flight/proofboard.html. Prior evidence remains unchanged.
-
-Limits/next: Instrument preparation/upload/publication delay and assess visible detail transitions. Low flights replaced terrain 22 times/20 seconds; camera-to-committed-preparation distance reached 7.26 km at the corner, not a certified geometry error. Collision, streaming/cache, GPU presentation, continuous visual and photographic/geological acceptance remain open.
-
-Commit blocker: The user refreshed ownership cache, but no-remote PlanetCompiler remains unknown. ws-lanes still refuses commit. Requested human-terminal `python3 ~/Projects/workspace/09-tools/profile_resolve.py owners set PlanetCompiler personal`; resolver requires human TTY. No bypass. Stage flight changes together with the already-staged baseline before retrying local commit. Last project commit cdb16a4; no remote.
-
-Handoff: `07-projects/13-legion/docs/planet-lab-independent/SESSION-STATE.md`.
 --- END BLOCK ---
