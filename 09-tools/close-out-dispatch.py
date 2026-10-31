@@ -203,6 +203,19 @@ HUB_DETECTORS: dict[str, tuple[Step, ...]] = {
             "No device farm in this vault. Product-repo tests stay in that repo.",
         ),
     ),
+    # Browser engineering: the checker runs here; the real NetLog and release history live in the
+    # product repo, so those two runs are named skips the agent performs there.
+    "lead-browser-engineer": (
+        _cli("browser-check.py", "--self-test"),
+        _skip(
+            "netlog-audit",
+            "browser-check.py netlog-audit <netlog.json> --allow <hosts.txt> on a recorded product session.",
+        ),
+        _skip(
+            "patch-lag",
+            "browser-check.py patch-lag <releases.csv> --sla <days> from the product repo's release history.",
+        ),
+    ),
     "adobe-app-builder": (
         _skip("aio-cli", "requires aio-cli; degrade if missing (capability-registry)."),
     ),
