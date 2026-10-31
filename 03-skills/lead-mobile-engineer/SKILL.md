@@ -144,4 +144,4 @@ Per [#14 Engineering Operating Model](../../01-frameworks/14-engineering-operati
 ## Related
 - foundation → [[eng-foundations]]
 - spoke → [[mobile-android-kotlin]] · [[mobile-ios-swiftui]] · [[mobile-platform-craft]] · [[mobile-react-native]]
-- peer ↔ [[lead-frontend-engineer]]
+- peer ↔ [[lead-frontend-engineer]] · [[lead-browser-engineer]]

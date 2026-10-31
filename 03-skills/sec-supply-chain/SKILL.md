@@ -343,4 +343,4 @@ Before supply-chain or credential work is ready for review:
 ## Related
 - hub → [[lead-security-architect]]
 - governs → [[devops-ci-cd]]
-- peer ↔ [[sec-threat-modeling]] · [[sec-authn-authz]] · [[sec-appsec-owasp]]
+- peer ↔ [[sec-threat-modeling]] · [[sec-authn-authz]] · [[sec-appsec-owasp]] · [[lead-browser-engineer]] · [[browser-fork-maintenance]] · [[browser-extension-platform]]

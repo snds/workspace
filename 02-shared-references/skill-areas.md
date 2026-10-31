@@ -53,6 +53,17 @@ Hub: `lead-backend-engineer` (engineering) · `03-skills/lead-backend-engineer/S
 | `be-security-posture` | `horizontal privilege escalation`, `aws secrets manager`, `secret rotation patterns`, `lock file integrity` |
 | `be-service-architecture` | `strangler fig pattern`, `ddd bounded contexts`, `event sourcing`, `saga pattern` (+4) |
 
+## browser
+
+Hub: `lead-browser-engineer` (engineering) · `03-skills/lead-browser-engineer/SKILL.md`
+
+| Spoke | Reached by |
+|---|---|
+| `browser-extension-platform` | `manifest v3`, `manifest v2`, `declarativenetrequest`, `blocking webrequest` (+9) |
+| `browser-fork-maintenance` | `chromium fork`, `chromium rebase`, `chromium patch set`, `security patch lag` (+11) |
+| `browser-privacy-engineering` | `content blocking engine`, `adblock-rust`, `cosmetic filtering`, `filter list licence` (+11) |
+| `browser-ui-shells` | `browser frame ui`, `chromium views`, `color mixer`, `colorprovider` (+10) |
+
 ## career
 
 Hub: `job-search-strategist` (career) · `03-skills/job-search-strategist/SKILL.md`

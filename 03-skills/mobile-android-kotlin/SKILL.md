@@ -43,4 +43,4 @@ death — `SavedStateHandle`). Build with Gradle; ship via Play Console (app bun
 
 ## Related
 - hub → [[lead-mobile-engineer]]
-- peer ↔ [[mobile-react-native]] · [[mobile-ios-swiftui]] · [[mobile-platform-craft]]
+- peer ↔ [[mobile-react-native]] · [[mobile-ios-swiftui]] · [[mobile-platform-craft]] · [[browser-extension-platform]] · [[browser-ui-shells]]
