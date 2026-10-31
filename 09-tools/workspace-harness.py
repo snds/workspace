@@ -137,6 +137,7 @@ QUALITY_CHAIN = [
     ("figma-bind-probe.py", ["--self-test"]),
     ("validate-layer0-schema.py", ["--check"]),
     ("skill-loadset.py", ["--self-test"]),
+    ("browser-check.py", ["--self-test"]),
     ("close-out-dispatch.py", ["--check"]),
     ("close-out-dispatch.py", ["--self-test"]),
     ("build-local-skill-plugin.py", ["--check"]),

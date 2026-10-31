@@ -372,4 +372,4 @@ Before shipping any visual UI component:
 ---
 
 ## Related
-- governs → [[design-engineer]] · [[ds-component-spec]] · [[figma]] · [[gd-color-theory]] · [[lead-ui-designer]] · [[token-architecture]] · [[uid-color-for-ui]]
+- governs → [[browser-ui-shells]] · [[design-engineer]] · [[ds-component-spec]] · [[figma]] · [[gd-color-theory]] · [[lead-ui-designer]] · [[token-architecture]] · [[uid-color-for-ui]]

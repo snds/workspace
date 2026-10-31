@@ -2,6 +2,13 @@
   "spec_version": "1.0",
   "description": "Curated topic-keyword → 08-knowledge path map. Shared by Claude dispatcher UserPromptSubmit and Cursor beforeSubmitPrompt (09-tools/prompt_route.py). Insertion order is emission priority within the knowledge-hint tier.",
   "hints": {
+    "chromium fork": "08-knowledge/engineering/browser-platform-constraints-2026.md · 08-knowledge/engineering/chromium-hidden-vendor-calls.md",
+    "de-googled chromium": "08-knowledge/engineering/chromium-hidden-vendor-calls.md",
+    "ungoogled chromium": "08-knowledge/engineering/chromium-hidden-vendor-calls.md",
+    "wkwebview": "08-knowledge/engineering/browser-platform-constraints-2026.md",
+    "manifest v2": "08-knowledge/engineering/browser-platform-constraints-2026.md",
+    "privacy browser": "08-knowledge/engineering/privacy-browser-market-2026.md · 08-knowledge/engineering/browser-platform-constraints-2026.md",
+    "picard": "08-knowledge/engineering/privacy-browser-market-2026.md · 08-knowledge/engineering/browser-platform-constraints-2026.md",
     "legion": "08-knowledge/game-dev/legion-architecture.md",
     "bobiverse": "08-knowledge/game-dev/legion-architecture.md",
     "centric plm": "08-knowledge/design/centric-plm-design-system.md · 08-knowledge/engineering/centric-plm-codebase.md",

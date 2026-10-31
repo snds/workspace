@@ -300,4 +300,4 @@ The practice fails in predictable ways. Watch for these in your own output:
 
 ## Related
 - hub → [[lead-security-architect]]
-- peer ↔ [[sec-authn-authz]] · [[sec-appsec-owasp]] · [[sec-supply-chain]]
+- peer ↔ [[sec-authn-authz]] · [[sec-appsec-owasp]] · [[sec-supply-chain]] · [[browser-fork-maintenance]] · [[browser-privacy-engineering]] · [[browser-extension-platform]]

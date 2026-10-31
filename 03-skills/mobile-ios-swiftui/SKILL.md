@@ -43,4 +43,4 @@ signing/provisioning model is the usual first-week wall — understand certifica
 
 ## Related
 - hub → [[lead-mobile-engineer]]
-- peer ↔ [[mobile-react-native]] · [[mobile-android-kotlin]] · [[mobile-platform-craft]]
+- peer ↔ [[mobile-react-native]] · [[mobile-android-kotlin]] · [[mobile-platform-craft]] · [[browser-extension-platform]] · [[browser-ui-shells]]

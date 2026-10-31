@@ -125,3 +125,4 @@ in [[design-token-architecture]] — cite them rather than re-deciding.
 ## Related
 - hub → [[ds]]
 - governed-by → [[a11y-visual]] · [[qa]]
+- peer ↔ [[browser-ui-shells]]

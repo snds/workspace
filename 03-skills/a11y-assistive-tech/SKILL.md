@@ -435,3 +435,4 @@ A complete AT testing protocol for a web product:
 
 ## Related
 - hub → [[lead-accessibility-architect]]
+- peer ↔ [[browser-ui-shells]]
