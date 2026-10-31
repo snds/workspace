@@ -316,6 +316,11 @@ parsers *and* agents, and scalability. *"DSDS has strong opinions, but it doesn'
 Documentation only — if a better source of truth exists (DTCG values, CEM/specs, Storybook, Figma),
 DSDS links rather than restating.
 
+> **Newer version (2026-10-29):** DSDS is at **v0.23.1** (still a draft); the shape below is 0.20.0
+> and has not been re-read. 0.23.1 guidelines carry `checkedBy: automated | assisted | manual`,
+> linking a prose rule to the kind of check that verifies it. Source: the measurement research
+> lens, [[design-system-abstraction-model]].
+
 **Shape as of 0.20.0 (fetched 2026-09-01).** The 2026-07-28 note described **v0.15.2**: 6 entity types
 (components, tokens, themes, foundations, patterns, guides) × 17 typed `kind` blocks (anatomy, api,
 checklist, design-specifications, interactions, states, variants, …). That description is historical.

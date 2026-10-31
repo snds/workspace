@@ -2,7 +2,7 @@
 
 _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once it passed 12 KB. Generated; don't edit by hand. Newest month first._
 
-## [2026-10](2026-10.md) — 8 entries
+## [2026-10](2026-10.md) — 20 entries
 
 - 2026-10-17 — 0.4.0 shipped
 - 2026-10-17 — 0.6.0 → 0.7.0 / tokens 0.4.0 (2026-10-17 20:18–20:33 UTC).
@@ -12,3 +12,15 @@ _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once 
 - 2026-10-15 — Federation tooling landed
 - 2026-10-15 — Sean's answers (2026-10-15)
 - 2026-10-15 — 0.1.0 released
+- 2026-10-29 — 2026-10-29 · DSA feature migration done + QA on Unicron
+- 2026-10-29 — 2026-10-29 · DSA scanner QA on ten OSS design systems
+- 2026-10-29 — 2026-10-29 · DSA system model built
+- 2026-10-30 — 2026-10-30 · model facets and tokens
+- 2026-10-30 — 2026-10-30 · name-free archetypes
+- 2026-10-29 — 2026-10-29 · scan/ratchet/run moved onto the model
+- 2026-10-30 — 2026-10-30 · held-out fixes + source discovery
+- 2026-10-30 — 2026-10-30 · precision + dashboard redesign
+- 2026-10-31 — 2026-10-31 · DSA runs where the product is deployed ([snds/dsa#22](https://github.com/snds/dsa/pull/22), merged `c44af0b`, CI green)
+- 2026-10-30 — 2026-10-30 · Element review renderings ([snds/dsa#21](https://github.com/snds/dsa/pull/21), merged on Sean's OK after CI passed)
+- 2026-10-28 — Merged 2026-10-28 · VQA findings 1–11 + pressed states → [snds/unicron#61](https://github.com/snds/unicron/pull/61)
+- 2026-10-28 — Merged 2026-10-28 · the four Synapse asks below → [snds/unicron#60](https://github.com/snds/unicron/pull/60)
