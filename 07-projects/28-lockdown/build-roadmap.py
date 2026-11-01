@@ -250,9 +250,14 @@ NEXT = [
      "line": "Done (slice 41, D500–D503, https://github.com/snds/lockdown/pull/35). The stuck Save was two save "
              "prompts stacked in one place by a race; the covered one rightly stayed off. Now one prompt and one menu "
              "per page. D502 accepted: a see-through cover keeps the menu off; a follow-up will say why."},
-    {"id": "next-cli-init-sealed", "state": "building", "title": "The command line always makes a sealed vault",
-     "line": "lockdown init without --name still makes a passwordless vault for old scripts; it should ask for a "
-             "name and master password, so a command-line-only install is protected on disk too (D466 follow-up)."},
+    {"id": "next-cli-init-sealed", "state": "done", "title": "The command line always makes a sealed vault",
+     "line": "Done (slice 42, D510–D515, https://github.com/snds/lockdown/pull/36). lockdown init asks at a terminal "
+             "(name, then the master password twice) or takes --name and the password from stdin or "
+             "LOCKDOWN_MASTER_PASSWORD; otherwise it refuses and writes nothing. It hands over the recovery kit, and "
+             "account register moves a sealed vault to your server. Old passwordless installs still open."},
+    {"id": "next-cli-join-sealed", "state": "queued", "title": "Joining from the command line seals too",
+     "line": "lockdown recover and lockdown account login on a new computer still leave its keys without a master "
+             "password; they should seal with the account's password as the desktop's join does (D514)."},
     {"id": "next-mac-paths", "state": "done", "title": "Fix: the Mac app can't write its data",
      "line": "Done (slice 40, D490–D499, https://github.com/snds/lockdown/pull/34). Download: https://github.com/snds/lockdown/actions/runs/40985056845/artifacts/12947895892. Your demo error: Lockdown kept its data in ~/Library/Group Containers, which macOS reserves for apps signed "
              "with an app group, so the test build is refused (and a new vault likely fails too). It moves to "
