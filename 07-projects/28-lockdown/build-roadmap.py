@@ -255,7 +255,7 @@ NEXT = [
              "(name, then the master password twice) or takes --name and the password from stdin or "
              "LOCKDOWN_MASTER_PASSWORD; otherwise it refuses and writes nothing. It hands over the recovery kit, and "
              "account register moves a sealed vault to your server. Old passwordless installs still open."},
-    {"id": "next-cli-join-sealed", "state": "queued", "title": "Joining from the command line seals too",
+    {"id": "next-cli-join-sealed", "state": "building", "title": "Joining from the command line seals too",
      "line": "lockdown recover and lockdown account login on a new computer still leave its keys without a master "
              "password; they should seal with the account's password as the desktop's join does (D514)."},
     {"id": "next-mac-paths", "state": "done", "title": "Fix: the Mac app can't write its data",
