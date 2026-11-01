@@ -255,9 +255,17 @@ NEXT = [
              "(name, then the master password twice) or takes --name and the password from stdin or "
              "LOCKDOWN_MASTER_PASSWORD; otherwise it refuses and writes nothing. It hands over the recovery kit, and "
              "account register moves a sealed vault to your server. Old passwordless installs still open."},
-    {"id": "next-cli-join-sealed", "state": "building", "title": "Joining from the command line seals too",
-     "line": "lockdown recover and lockdown account login on a new computer still leave its keys without a master "
-             "password; they should seal with the account's password as the desktop's join does (D514)."},
+    {"id": "next-cli-join-sealed", "state": "done", "title": "Joining from the command line seals too",
+     "line": "Done (slice 43, D520–D526, https://github.com/snds/lockdown/pull/37). lockdown account login and "
+             "lockdown recover on a new computer join and seal in one step: no plain key file is ever written, and no "
+             "password or a wrong one writes nothing. Mac app build (unchanged on screen): "
+             "https://github.com/snds/lockdown/actions/runs/41336094521/artifacts/13096092042"},
+    {"id": "next-desktop-join-sealed", "state": "queued", "title": "The desktop's join seals in one step too",
+     "line": "The desktop still joins with plain keys and seals a moment later (setMasterPassword); it should use the "
+             "core's sealed join from slice 43, as should 'let another device approve this one' (D526)."},
+    {"id": "next-mac-cli-download", "state": "queued", "title": "A Mac download for the command line",
+     "line": "The release build makes the Mac app but no Mac lockdown command; the command line is only built for "
+             "Linux and in the server image. A universal Mac binary beside the dmg would let it be tried without Rust."},
     {"id": "next-mac-paths", "state": "done", "title": "Fix: the Mac app can't write its data",
      "line": "Done (slice 40, D490–D499, https://github.com/snds/lockdown/pull/34). Download: https://github.com/snds/lockdown/actions/runs/40985056845/artifacts/12947895892. Your demo error: Lockdown kept its data in ~/Library/Group Containers, which macOS reserves for apps signed "
              "with an app group, so the test build is refused (and a new vault likely fails too). It moves to "
