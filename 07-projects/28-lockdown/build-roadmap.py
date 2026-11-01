@@ -250,7 +250,7 @@ NEXT = [
      "line": "Done (slice 41, D500–D503, https://github.com/snds/lockdown/pull/35). The stuck Save was two save "
              "prompts stacked in one place by a race; the covered one rightly stayed off. Now one prompt and one menu "
              "per page. D502 accepted: a see-through cover keeps the menu off; a follow-up will say why."},
-    {"id": "next-cli-init-sealed", "state": "queued", "title": "The command line always makes a sealed vault",
+    {"id": "next-cli-init-sealed", "state": "building", "title": "The command line always makes a sealed vault",
      "line": "lockdown init without --name still makes a passwordless vault for old scripts; it should ask for a "
              "name and master password, so a command-line-only install is protected on disk too (D466 follow-up)."},
     {"id": "next-mac-paths", "state": "done", "title": "Fix: the Mac app can't write its data",
