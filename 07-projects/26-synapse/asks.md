@@ -10,8 +10,9 @@ _Open questions waiting on a person ([plan 14](https://github.com/snds/synapse/b
 - [ ] Research supply on T1c: use the compiled fill (plan 10)? <a name="a-t1c-research-fill"></a>
   <!-- sy:ask id=a-t1c-research-fill kind=decide who=sean since=2026-10-22
        options="use the compiled fill | keep the current supply" -->
-- [ ] Confirm or change D101–D105 (work proceeds on them) <a name="a-d101-d105"></a>
-  <!-- sy:ask id=a-d101-d105 kind=answer who=sean since=2026-10-18 -->
+- [x] Confirm or change D101–D105 (work proceeds on them) <a name="a-d101-d105"></a>
+  <!-- sy:ask id=a-d101-d105 kind=answer who=sean since=2026-10-18 answered=2026-11-02
+       answer="D101–D105 confirmed" by=sean via=session -->
 - [ ] Archive project 18 once every wsx promise is met (C12)? <a name="a-archive-project-18"></a>
   <!-- sy:ask id=a-archive-project-18 kind=answer who=sean since=2026-10-18 -->
 - [ ] Delete the second roadmap page published by mistake (https://claude.ai/artifact/WtUJxDS3VVRYff15S53K5c)? <a name="a-delete-roadmap-page"></a>
