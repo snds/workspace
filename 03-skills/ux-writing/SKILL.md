@@ -359,6 +359,14 @@ Example entry:
 > expectation of permanence. "Remove" is reserved for reversible disassociation (removing
 > a tag from a product, removing a user from a team).
 
+### Button label length
+
+A button label is a verb plus at most one object: **2–3 words, 4 only when a scope must be
+named** ("Delete 14 products"). Never a sentence or a clause ("Keep working in the background"
+→ "Run in the background"; "Work on this with the agent" → "Ask the agent"). Explanation
+belongs in the description, helper text or a tooltip, never in the button. Long labels break
+button rows, wrap on phones and read as body text instead of an action. (Sean, 2026-11-01.)
+
 ### Capitalization
 
 **Sentence case** for UI labels, buttons, navigation, column headers, and section headings.
