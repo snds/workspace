@@ -553,3 +553,4 @@ Attach the SBOM to the artifact, not just the build job. It must travel with the
 ## Related
 - hub → [[lead-devops-engineer]]
 - governed-by → [[sec-supply-chain]]
+- peer ↔ [[browser-fork-maintenance]]

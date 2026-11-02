@@ -370,6 +370,7 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `lead-accessibility-architect` | hub | `accessibility architect`, `wcag audit`, `screen reader path`, `inclusive design`, `is this accessible`, `modal accessible` (+2) | `design-foundations` → `lead-accessibility-architect` |
 | `lead-art-director` | hub | `art direction`, `visual direction`, `lookdev` | `game-foundations` → `imaging-foundations` → `lead-art-director` |
 | `lead-backend-engineer` | hub | `backend engineer`, `api contract`, `service boundary` | `eng-foundations` → `lead-backend-engineer` |
+| `lead-browser-engineer` | hub | `browser engineering`, `chromium fork`, `fork chromium`, `browser fork`, `de-googled chromium`, `build a browser` (+5) | `eng-foundations` → `lead-browser-engineer` |
 | `lead-data-scientist` | hub | `what does the data say`, `experiment validity`, `decision owner`, `statistical claim` | `data-foundations` → `science-foundations` → `lead-data-scientist` |
 | `lead-devops-engineer` | hub | `devops engineer`, `ci pipeline`, `github actions workflow` | `eng-foundations` → `lead-devops-engineer` |
 | `lead-frontend-engineer` | hub | `frontend engineer`, `react component`, `implement the ui`, `frontend architecture` | `eng-foundations` → `lead-frontend-engineer` |
@@ -455,4 +456,4 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `web-automation` | cross-cutting | `browser automation`, `scrape`, `web scraping`, `headless browser`, `agent-browser`, `cdp` (+8) | `web-automation` |
 | `workspace-bootstrap` | cross-cutting | `workspace-bootstrap`, `reload the workspace`, `run the handshake`, `ritual missing`, `load context`, `reconcile sessions` (+1) | `workspace-bootstrap` |
 
-_Curated routes: 315 · Registry rows: 117_
+_Curated routes: 315 · Registry rows: 118_

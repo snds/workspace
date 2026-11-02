@@ -728,3 +728,4 @@ prevents accidental breaking changes from landing silently.
 
 ## Related
 - hub → [[lead-frontend-engineer]]
+- peer ↔ [[browser-ui-shells]]

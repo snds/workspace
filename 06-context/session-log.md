@@ -64,6 +64,8 @@ Keep entries concise. This is a handoff log, not a journal.
 
 
 
+
+
 SessionID: 2026-10-28-mbp-696ee2-plan13
 
 ## 2026-10-28 — Plan 13 and W0–W2 merged · Claude Opus 5.5 / Claude Code / Work MBP
@@ -179,6 +181,89 @@ SessionID: 2026-10-26-cloud-w6fan1-s
   - Synapse's tool hash now covers the tool's whole folder.
 - **Found:** Sean's local `181f8bb` adds a rule named P37, which collides with main's cloud P37.
 - **Next:** the Review 1 fixes; Sean rules on L3 and the sealed plant, renames the local P37, re-pins, re-trusts after the fixes, and re-gates X1 and L4 verdict-first.
+
+
+
+### 2026-10-31 — Browser engineering skills cluster (for Picard)
+
+SessionID: 2026-10-31-cloud-browser-skills
+--- SESSION BLOCK ---
+Date: 2026-10-31
+Machine: cloud container (vm)
+Surface: Claude Code (cloud session)
+Agent: Claude Opus 5.5
+Project(s): 31-browser; workspace skills
+Summary: Merged PR #76 (31-browser project). Added a new browser-engineering domain per framework #13:
+- hub `lead-browser-engineer`, with an execution protocol, done-gates, bans and evidence
+- four spokes: `browser-fork-maintenance`, `browser-privacy-engineering`, `browser-extension-platform`, `browser-ui-shells`
+- L3 tool `09-tools/browser-check.py` (`netlog-audit`, `patch-lag`, `--self-test`), registered in HUB_DETECTORS and the harness quality chain
+- a #13 instantiation-map row
+- three knowledge entries (`browser-platform-constraints-2026`, `chromium-hidden-vendor-calls`, `privacy-browser-market-2026`) with index lines and hints
+- reciprocal peer links in 15 existing skills
+- 8 routing cases (5 positive, 3 forbid)
+
+Routing: 151/151 cases pass. Integrity, links, Related, registry, close-out --check and vault-health are all clean. The harness shows the same 5 failures as main (test-validators, rule-of-three, 3 skipped self-tests).
+Next: Picard Phase 0 needs a build machine large enough for Chromium. Sean picks where builds run.
+--- END BLOCK ---
+
+### 2026-10-30 — Browser: competitive analysis and phased feature plan
+
+SessionID: 2026-10-30-cloud-browser
+--- SESSION BLOCK ---
+Date: 2026-10-30
+Machine: cloud container (vm)
+Surface: Claude Code (cloud session)
+Agent: Claude Opus 5.5
+Project(s): 31-browser (new)
+Summary: New project. Created the private repo snds/browser. Ran three research passes: a 24-browser feature inventory with user counts, issue-backlog mining across 15 products (29 themes), and platform and security constraints (iOS WebKit rule, MV2 removal, Widevine and Safe Browsing, Chromium patch cadence, Lockdown security and pairing, Unicron scope). Wrote the product brief (decisions D-01 to D-13) and a 119-feature phased list generated from features.json (P0 68, P1 33, P2 12, P3 6). Scaffolded 07-projects/31-browser and registered it.
+Later the same session (to 2026-10-31): Sean named it Picard and answered all 13 decisions in two rounds; the repo was renamed to snds/picard; the roadmap, engineering plan and 362-ticket backlog were written and their 13 conflicts reconciled (aa7d864).
+Next: Sean confirms the team size and an early Arc move, then the CP-0.1 asks to Google, castLabs and trademark.
+Notes: The workspace harness has 5 failing checks, the same 5 on the base branch, so this session did not cause them.
+--- END BLOCK ---
+
+### 2026-10-28/29 — Plan 14 A0–A2, the review refresh after merges, and the automatic re-pin
+
+SessionID: 2026-10-29-mbp-696ee2-asks-refresh
+--- SESSION BLOCK ---
+Date: 2026-10-28 to 2026-10-29
+Machine: Work MacBook Pro
+Surface: Claude Code (Mac desktop app)
+Project(s): 26-synapse, workspace harness
+Summary:
+- **Asked:** propose plan 14 (open decisions as asks, not tickets), then build A0–A2, each on its own branch; make every merge end with the project pulled, built and running for review; make re-pinning the hooks autonomous.
+- **Done (Synapse):** plan 14 ([snds/synapse#29](https://github.com/snds/synapse/pull/29)); A0, the asks file and `sy asks` ([#30](https://github.com/snds/synapse/pull/30)); A1, the baton's open-asks view ([#31](https://github.com/snds/synapse/pull/31), [snds/workspace#58](https://github.com/snds/workspace/pull/58)); A2, asks in Projects, answering in the app, a decide answer drafting a decisions.md row ([#32](https://github.com/snds/synapse/pull/32), [snds/workspace#59](https://github.com/snds/workspace/pull/59)).
+- **Done (workspace):**
+  - `09-tools/review-refresh.py` and `02-shared-references/review-recipes.json`: pull, build what changed, reopen the app or restart the server ([#61](https://github.com/snds/workspace/pull/61)).
+  - A workspace merge that touched pinned files moves the hook pin through the pinned `pin_lib.py agent-pin`, the merge as Sean's OK ([#63](https://github.com/snds/workspace/pull/63)).
+  - Fixed what #61 broke: the session floor over budget and the pin-count test ([#64](https://github.com/snds/workspace/pull/64)); the hook's real entry never started the refresh ([#65](https://github.com/snds/workspace/pull/65)).
+  - Pin moved e8ff0ee → 8f555c9 → 84eadfa → f9cc1e4, each by `agent-pin` with Sean's words. Synapse then refreshed on its own after #39 and #40.
+- **Lessons:**
+  - Wait for CI to finish before merging; #63 was merged in the same command as its checks and went in red.
+  - Test the entry point hosts actually run (`_hook_main`), not only the inner function; the self-tests passed while no merge ever started a refresh.
+  - The old pin decides which files the new pin copies, so a file newly added to `PINNED_PATHS` joins one pin later.
+  - Re-pin with `agent-pin` and Sean's words, never hand him `--install-pin`; it needs the sandbox off, because three profile checks use `ps`.
+  - Every session loads user-preferences.md in full, so a new rule there must fit the session floor budget.
+- **Next:** a merge made on the GitHub site or another device still needs an agent to run the refresh. Main's employer-substance scan was failing on 2026-10-29; it didn't come from this session.
+--- END BLOCK ---
+
+SessionID: 2026-10-28-cloud-w6fan1-y
+
+## 2026-10-28 — The intent gate; round 3 compared; v4, personas and the Harnesses screen · Claude Opus 5.5 / Claude Code / cloud (remote session)
+
+- **Asked:**
+  - Always give the rebuild command (or do the rebuild).
+  - The rebuild command didn't open the app.
+  - Harnesses-screen notes for round 3, held out; personas.
+  - "Anything merged should be trusted", plus an intent gate on every change to a gate or checker.
+  - Round 3 done: compare with the notes. c5 agreed. Memory is fine in normal use; isolation only for calibration rounds, monthly by default. Go on personas, v4 and the screen.
+- **Done:**
+  - Preferences: a merge that changes an app ends with its rebuild (snds/workspace#56). `scripts/rebuild-mac.sh` names the step that stops and checks the app runs (snds/synapse#27).
+  - The intent gate: harness changes sorted by what they do to the gate, loosenings need an amendment; checkers carry `intent.lock.json`, replayed twice; a merged version whose lock holds is trusted by its merge (snds/synapse#33, snds/workspace#60). `main` went green again (name ledger).
+  - Round 3: five transcripts read by readers that never saw the notes; compared with the notes here; comparison sealed. c5 passes for all five.
+  - The trial doc's round-2 agreement and lessons sealed out of reach; §14 records round 3 without the answer key. lead-visual-qa: normal use reads memory and earlier sessions; calibration rounds don't.
+  - snds/synapse#34: personas, plan 15 (C1–C5), `visual-qa.review` v4 (audience; the harness's first amendment), the Harnesses screen in four tabs.
+- **Learned:** a review that judges a screen against its own change's goals calls everything met; give it an audience and a journey. A memory plugin carries earlier rounds into a fresh session.
+- **Next:** Sean reviews #34 and the workspace PR, rebuilds, runs `sy harness intent --record`; harness asks into plan 14's per-project asks; intent cases for the other eight checkers.
 
 ### 2026-10-25 — Visual QA trial X1: engine false pass found and fixed
 
@@ -703,96 +788,4 @@ Created a stable offline HTML roadmap and editable Markdown source in PlanetComp
 Continuation: Sean directed execution through the roadmap. Added exact resident component reuse and stage/age timing telemetry. Retained all 384 actual components on repeat pose. Five-route cadence 119.76/s; camera gaps improved markedly. Preserved a 45 ms outlier, two non-reproducing repeats, and a lifecycle harness setup failure corrected in a separate passing 53-check run. Core Debug/Release 12/12 pass; seven route records verify and ten scheduling corruptions fail. Updated the living roadmap with two scoped tested tasks; milestone A is still open. Full evidence is PlanetCompiler/evidence/phase-6/reuse/.
 
 Paths: PlanetCompiler/roadmap.html; PlanetCompiler/docs/ROADMAP.md; PlanetCompiler/scripts/build-roadmap.py. Canonical handoff: 07-projects/13-legion/docs/planet-lab-independent/SESSION-STATE.md.
---- END BLOCK ---
-
-### 2026-09-26 — PlanetCompiler true-scale landmark fixture
-SessionID: 01a08bae-ad4a-7dc1-bfb2-f6d79fdd25fe-phase6
-
---- SESSION BLOCK ---
-Date: 2026-09-26
-Agent: Codex
-Surface: Codex desktop
-Machine: Personal MacBook Pro
-Project(s): PlanetCompiler; independent Planet Lab scoped handoff
-
-Summary: Sean authorized planetary scale with surface reference details. Implemented a complete Earth-radius synthetic cube-sphere with adaptive patch-local geometry, continent/ridge/rolling references, north crater island and distance bands. Native controls reach orbit, approach, low pass, face edge and opposite side. Legion unchanged.
-
-Evidence: Debug and Release pass 12/12 portable suites. Native seven-pose run passes 53/53 checks, including running archive fingerprint and observed pending-stop restoration. Reviewed seven original images; crater is recognizable but markings alias and some local views have weak contrast. No independent adversarial or human phase-six acceptance. Complete final source/binary/artifact hashes are in `evidence/phase-6/manifest.json`.
-
-Correction: Unreal initially skipped relinking a modified external library. Preserved the stale capture run, added archive-dependent compile identity and runtime hash, rebuilt and reverified.
-
-Continuous flights: Added five bounded 20-second routes and actual viewport render-thread callback timestamps. Weighted cadence 119.30/s at 2027 × 1090; worst interval 32.56 ms. This is not GPU presentation FPS. Five real route records verify; twelve planted corruptions fail. A separate six-image descent is excluded from timing. Native build passed. New evidence/source/binary manifest lives in `evidence/phase-6/flight/`; baseline manifest remains historical.
-
-Runtime: Unreal remains open at the crater low view, localhost MCP 8765. New report: http://127.0.0.1:8771/flight/proofboard.html. Prior evidence remains unchanged.
-
-Limits/next: Instrument preparation/upload/publication delay and assess visible detail transitions. Low flights replaced terrain 22 times/20 seconds; camera-to-committed-preparation distance reached 7.26 km at the corner, not a certified geometry error. Collision, streaming/cache, GPU presentation, continuous visual and photographic/geological acceptance remain open.
-
-Commit blocker: The user refreshed ownership cache, but no-remote PlanetCompiler remains unknown. ws-lanes still refuses commit. Requested human-terminal `python3 ~/Projects/workspace/09-tools/profile_resolve.py owners set PlanetCompiler personal`; resolver requires human TTY. No bypass. Stage flight changes together with the already-staged baseline before retrying local commit. Last project commit cdb16a4; no remote.
-
-Handoff: `07-projects/13-legion/docs/planet-lab-independent/SESSION-STATE.md`.
---- END BLOCK ---
-
-### 2026-09-24 — Subatomic token-audit: adversarial review, fixes, PR #20
-
-SessionID: 2026-09-24-work-sub9r2
---- SESSION BLOCK ---
-Date: 2026-09-24
-Machine: Work MacBook Pro
-Surface: Claude Code (desktop app) · Claude Opus 5.5
-Project(s): 23-subatomic-design-tokens-course
-Artifacts:
-  - 09-tools/token-audit.py — 31 reviewed defects + 7 fix-introduced regressions fixed; new TA024; a self-test case per defect
-  - 08-knowledge/cross-domain/process-rigor-gaps.md — protocol #6: lint 09-tools scripts locally with ruff (CI-only); review new L3 detectors adversarially
-Decisions:
-  - Sean asked to commit, open a PR, and merge. The work had already been auto-committed to main as 3daed0f with no review, so the PR carried an adversarial review instead.
-  - TA018 is judged per component stylesheet, overriding the review's per-rule walker. Real-data calibration showed per-rule checking flags correct demo CSS.
-  - Campaign themes get the sub-brand cosmetic allowlist in code. The docs already said so; the code didn't.
-Evidence:
-  - PR merged with all 4 CI checks passing @ github.com/snds/workspace/pull/20 → e763ed5 — verified
-  - Two Agent Todo issues filed @ Linear personal lane (SEA-35, SEA-36) — verified
-Pending added:
-  - personal:SEA-35 — token-audit value-level Figma↔code parity
-  - personal:SEA-36 — Figma variable scope / publish-set probe
-Next:
-  - Sean to pick a real (personal) token source for token-audit's first non-demo run. Employer repos only by copying the tool in, per the independence contract.
-  - Self-improve backlog, carried from 2026-09-23: prompt-hook lexical misroutes on design-token prose (mvp, light, aliasing, distribution, integration, dependency)
---- END BLOCK ---
-
-### 2026-09-24 — Codex environment probe recorded
-
-SessionID: 2026-09-24-personal-mbp-cdx8f2
---- SESSION BLOCK ---
-Date: 2026-09-24
-Machine: Personal MacBook Pro
-Surface: Codex desktop
-Agent: GPT-6 / Codex
-Project(s): no project home — session-log only
-Summary: Ran the requested environment probe with recording enabled; command exited 0 and the saved record was read back.
-Artifacts:
-  - 02-shared-references/probes/codex@personal-mbp.json — recorded Codex environment probe; detection remains unverified with a host-family conflict.
-Evidence:
-  - Probe record creation and JSON read-back @ 02-shared-references/probes/codex@personal-mbp.json — verified; this does not verify host identity.
-Notes:
-  - Shared session compaction ran during closeout; existing other-session records and unrelated working files remain outside this session's commit.
-  - Close-out dispatcher passed harness self-test, connections/token checks, surface trajectories, and vault health.
---- END BLOCK ---
-
-### 2026-09-24 — Env probe record (cursor)
-
-SessionID: 2026-09-24-voyager-q4n8c
---- NANO BLOCK ---
-Date: 2026-09-24
-Machine: Personal MacBook Pro
-Surface: Cursor
-Ran `ws hook probe-env --host cursor --via terminal --record` → wrote 02-shared-references/probes/cursor@personal-mbp.json (acting_host cursor via env, verified:true, no conflict). Hook probe status not-installed. No decisions.
---- END BLOCK ---
-
-### 2026-09-24 — Env probe record (claude-code)
-
-SessionID: 2026-09-24-voyager-p7e2k
---- NANO BLOCK ---
-Date: 2026-09-24
-Machine: Personal MacBook Pro
-Surface: Claude Desktop / Cowork (Code tab)
-Ran `ws hook probe-env --host claude-code --via terminal --record` → wrote 02-shared-references/probes/claude-code@personal-mbp.json (acting_host claude-code via ancestry, verified:false, no conflict). No decisions.
 --- END BLOCK ---

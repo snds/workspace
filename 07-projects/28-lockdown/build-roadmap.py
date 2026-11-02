@@ -246,13 +246,26 @@ NEXT = [
      "line": "Done (slice 39, D460–D479, https://github.com/snds/lockdown/pull/33). Download: https://github.com/snds/lockdown/actions/runs/40969342509/artifacts/12940148496. Plan approved 2026-10-29, every recommendation taken (https://claude.ai/artifact/UzTcAdtWgCFXqTSVjo7bv5); builds after the developer tools. Your notes: no server in the flow; a name and master password that unlock the vault; the app runs "
              "its own server out of sight; servers found automatically, with pick-or-type override; a roomy "
              "first run and a roomier default density; import offered on the way in."},
-    {"id": "next-extension-stuck-cover", "state": "building", "title": "Extension buttons stuck disabled after a cover",
-     "line": "The save prompt and menu can keep Save disabled when the browser once reported the frame covered and "
-             "never re-checks; it shows as a 1-in-30 test failure (PR #33 comment) and could strand a real user. "
-             "Fix in the extension, keep the guard as strict."},
-    {"id": "next-cli-init-sealed", "state": "queued", "title": "The command line always makes a sealed vault",
-     "line": "lockdown init without --name still makes a passwordless vault for old scripts; it should ask for a "
-             "name and master password, so a command-line-only install is protected on disk too (D466 follow-up)."},
+    {"id": "next-extension-stuck-cover", "state": "done", "title": "Extension buttons stuck disabled after a cover",
+     "line": "Done (slice 41, D500–D503, https://github.com/snds/lockdown/pull/35). The stuck Save was two save "
+             "prompts stacked in one place by a race; the covered one rightly stayed off. Now one prompt and one menu "
+             "per page. D502 accepted: a see-through cover keeps the menu off; a follow-up will say why."},
+    {"id": "next-cli-init-sealed", "state": "done", "title": "The command line always makes a sealed vault",
+     "line": "Done (slice 42, D510–D515, https://github.com/snds/lockdown/pull/36). lockdown init asks at a terminal "
+             "(name, then the master password twice) or takes --name and the password from stdin or "
+             "LOCKDOWN_MASTER_PASSWORD; otherwise it refuses and writes nothing. It hands over the recovery kit, and "
+             "account register moves a sealed vault to your server. Old passwordless installs still open."},
+    {"id": "next-cli-join-sealed", "state": "done", "title": "Joining from the command line seals too",
+     "line": "Done (slice 43, D520–D526, https://github.com/snds/lockdown/pull/37). lockdown account login and "
+             "lockdown recover on a new computer join and seal in one step: no plain key file is ever written, and no "
+             "password or a wrong one writes nothing. Mac app build (unchanged on screen): "
+             "https://github.com/snds/lockdown/actions/runs/41336094521/artifacts/13096092042"},
+    {"id": "next-desktop-join-sealed", "state": "building", "title": "The desktop's join seals in one step too",
+     "line": "The desktop still joins with plain keys and seals a moment later (setMasterPassword); it should use the "
+             "core's sealed join from slice 43, as should 'let another device approve this one' (D526)."},
+    {"id": "next-mac-cli-download", "state": "building", "title": "A Mac download for the command line",
+     "line": "The release build makes the Mac app but no Mac lockdown command; the command line is only built for "
+             "Linux and in the server image. A universal Mac binary beside the dmg would let it be tried without Rust."},
     {"id": "next-mac-paths", "state": "done", "title": "Fix: the Mac app can't write its data",
      "line": "Done (slice 40, D490–D499, https://github.com/snds/lockdown/pull/34). Download: https://github.com/snds/lockdown/actions/runs/40985056845/artifacts/12947895892. Your demo error: Lockdown kept its data in ~/Library/Group Containers, which macOS reserves for apps signed "
              "with an app group, so the test build is refused (and a new vault likely fails too). It moves to "
