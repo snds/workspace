@@ -9104,7 +9104,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:9daeb1a27894aff0be2ebfd265b18b25170abf67961753b0ca3bfd0a7475ffeb"
+      "hash": "sha256:fd6cfdb76f09c7d769513794484fc71e48b926e7d2c07ae8187c1e51b0202167"
     },
     "variable-icon-font-architect": {
       "path": "03-skills/variable-icon-font-architect/SKILL.md",
