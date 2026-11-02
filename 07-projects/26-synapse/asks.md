@@ -3,9 +3,10 @@
 
 _Open questions waiting on a person ([plan 14](https://github.com/snds/synapse/blob/main/docs/plan/14-open-decisions.md)). Moved from the baton's Open decisions field on 2026-10-28, on Sean's confirmation; the field as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-28-the-open-decisions-field-as-it-stood). `since` is the date the question was first raised where the baton or plan records it, else 2026-10-28._
 
-- [ ] Approve plan 13's proposals P1–P12, to be written into decisions.md as D156 and up <a name="a-plan13-proposals"></a>
+- [x] Approve plan 13's proposals P1–P12, to be written into decisions.md as D156 and up (written as D165–D176) <a name="a-plan13-proposals"></a>
   <!-- sy:ask id=a-plan13-proposals kind=answer who=sean since=2026-10-27
-       rec="approve as written; §16 records your answers that shaped them" -->
+       rec="approve as written; §16 records your answers that shaped them" answered=2026-11-02
+       answer="P1–P12 approved" by=sean via=session -->
 - [ ] Research supply on T1c: use the compiled fill (plan 10)? <a name="a-t1c-research-fill"></a>
   <!-- sy:ask id=a-t1c-research-fill kind=decide who=sean since=2026-10-22
        options="use the compiled fill | keep the current supply" -->
