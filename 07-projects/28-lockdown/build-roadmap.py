@@ -265,9 +265,10 @@ NEXT = [
              "security-key and email waits, and 'approve from another device' all seal the new computer in one step; "
              "a join that stopped partway goes back to sign-in. Mac app: "
              "https://github.com/snds/lockdown/actions/runs/41369577140/artifacts/13109177937"},
-    {"id": "next-mac-cli-download", "state": "building", "title": "A Mac download for the command line",
-     "line": "The release build makes the Mac app but no Mac lockdown command; the command line is only built for "
-             "Linux and in the server image. A universal Mac binary beside the dmg would let it be tried without Rust."},
+    {"id": "next-mac-cli-download", "state": "done", "title": "A Mac download for the command line",
+     "line": "Done (slice 45, D540–D548, https://github.com/snds/lockdown/pull/38). Every release now carries one "
+             "lockdown program for Apple silicon and Intel, signed like the app, with a README on installing it and the "
+             "first run. Test build: https://github.com/snds/lockdown/actions/runs/41377744965/artifacts/13113035757"},
     {"id": "next-mac-paths", "state": "done", "title": "Fix: the Mac app can't write its data",
      "line": "Done (slice 40, D490–D499, https://github.com/snds/lockdown/pull/34). Download: https://github.com/snds/lockdown/actions/runs/40985056845/artifacts/12947895892. Your demo error: Lockdown kept its data in ~/Library/Group Containers, which macOS reserves for apps signed "
              "with an app group, so the test build is refused (and a new vault likely fails too). It moves to "
