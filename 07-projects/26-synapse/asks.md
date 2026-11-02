@@ -22,8 +22,9 @@ _Open questions waiting on a person ([plan 14](https://github.com/snds/synapse/b
        options="a public releases repo | a Cloudflare bucket | a Pages site" -->
 - [ ] The public name (the trademark check isn't done) <a name="a-public-name"></a>
   <!-- sy:ask id=a-public-name kind=decide who=sean since=2026-10-28 -->
-- [ ] Generator engine <a name="a-generator-engine"></a>
-  <!-- sy:ask id=a-generator-engine kind=decide who=sean since=2026-10-28 -->
+- [x] Generator engine (settled by [D101](https://github.com/snds/synapse/blob/main/docs/plan/decisions.md#d101)) <a name="a-generator-engine"></a>
+  <!-- sy:ask id=a-generator-engine kind=decide who=sean since=2026-10-28 answered=2026-11-02
+       answer="generator engine: settled by D101" by=sean via=session -->
 - [ ] Plugin runtime <a name="a-plugin-runtime"></a>
   <!-- sy:ask id=a-plugin-runtime kind=decide who=sean since=2026-10-28 -->
 - [ ] python-cross-platform-gui: a spoke or a project skill? <a name="a-python-gui-home"></a>
