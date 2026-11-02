@@ -260,9 +260,11 @@ NEXT = [
              "lockdown recover on a new computer join and seal in one step: no plain key file is ever written, and no "
              "password or a wrong one writes nothing. Mac app build (unchanged on screen): "
              "https://github.com/snds/lockdown/actions/runs/41336094521/artifacts/13096092042"},
-    {"id": "next-desktop-join-sealed", "state": "building", "title": "The desktop's join seals in one step too",
-     "line": "The desktop still joins with plain keys and seals a moment later (setMasterPassword); it should use the "
-             "core's sealed join from slice 43, as should 'let another device approve this one' (D526)."},
+    {"id": "next-desktop-join-sealed", "state": "done", "title": "The desktop's join seals in one step too",
+     "line": "Done (slice 44, D530–D536, https://github.com/snds/lockdown/pull/39). Signing in, kit recovery, the "
+             "security-key and email waits, and 'approve from another device' all seal the new computer in one step; "
+             "a join that stopped partway goes back to sign-in. Mac app: "
+             "https://github.com/snds/lockdown/actions/runs/41369577140/artifacts/13109177937"},
     {"id": "next-mac-cli-download", "state": "building", "title": "A Mac download for the command line",
      "line": "The release build makes the Mac app but no Mac lockdown command; the command line is only built for "
              "Linux and in the server image. A universal Mac binary beside the dmg would let it be tried without Rust."},
