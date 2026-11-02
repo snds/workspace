@@ -276,8 +276,10 @@ NEXT = [
     {"id": "next-identity-crate-pr", "state": "waiting", "title": "Two fixes in the shared identity crate",
      "line": "Waits on you: this session can't reach snds/ecosystem-identity (see the ask). Then a PR there with "
              "the Windows peer type and swap locking, for you to merge (D378)."},
-    {"id": "next-shared-vault-pq", "state": "queued", "title": "Post-quantum signatures on shared vaults",
-     "line": "Shared vaults and single-item shares still sign with Ed25519 only (D343)."},
+    {"id": "next-shared-vault-pq", "state": "building", "title": "Post-quantum signatures on shared vaults",
+     "line": "Building (slice 46, doc 47, D550–D559). Shared vaults and single-item shares still sign with Ed25519 only (D343). "
+             "This slice takes each member's quantum-safe key from their pinned contact, rolls it out across everyone in the vault, "
+             "and signs and checks heads, roster changes and grants with both keys."},
     {"id": "next-extension-polish", "state": "done", "title": "Extension popup polish",
      "line": "Done (slice 36, D443–D446): one row anatomy with a trailing action, larger type, an Open Lockdown button where it can't act, and "
              "a cue while an in-page action arms (review R16, R17)."},
