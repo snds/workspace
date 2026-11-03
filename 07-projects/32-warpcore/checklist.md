@@ -39,12 +39,12 @@ _Snapshot: 2026-11-03 14:25 PST — 9 of 66 done; all nine decisions settled._
 
 ## W0 · Foundations
 
-- [ ] <a id="w0-01"></a>`w0-01` **Create snds/warpcore with the pnpm workspace layout** — apps web, api, sync, artifacts; packages contracts, engine-adapters, unicron-candidates, editor. (SEA-42)
-- [ ] <a id="w0-02"></a>`w0-02` **Consume Unicron from release tarballs** — With the tokens override, so one copy of the tokens loads. (SEA-42)
-- [ ] <a id="w0-03"></a>`w0-03` **App shell with four breakpoint layouts** — ultrawide, desktop, tablet, phone; slots from ResizablePanes. (SEA-42)
-- [ ] <a id="w0-04"></a>`w0-04` **Cloudflare Access on every hostname** — The API verifies the Access token on every request. (SEA-42)
-- [ ] <a id="w0-05"></a>`w0-05` **Deploy the stack on Unraid** — compose.yaml: web, api, sync, artifacts, postgres. (SEA-42)
-- [ ] <a id="w0-06"></a>`w0-06` **CI gates** — tsc, lint with token lint, Vitest, axe, DSA ratchet baseline. (SEA-42)
+- [x] <a id="w0-01"></a>`w0-01` **Create snds/warpcore with the pnpm workspace layout** — Done in snds/warpcore `733570f`: apps/web, apps/api, packages/contracts. Other packages join with their milestone. (SEA-42)
+- [x] <a id="w0-02"></a>`w0-02` **Consume Unicron from release tarballs** — Done: @unicron/ui 0.16.0 and @unicron/tokens 0.10.0 from release tarballs, with the tokens override. (SEA-42)
+- [x] <a id="w0-03"></a>`w0-03` **App shell with four breakpoint layouts** — Done: four layouts plus light/dark. CSS grid for now; ResizablePanes swaps in once it is in Unicron. (SEA-42)
+- [ ] <a id="w0-04"></a>`w0-04` **Cloudflare Access on every hostname** — **Blocked on Sean** — code done and tested; needs the Access application's team name and AUD tag. (SEA-42)
+- [ ] <a id="w0-05"></a>`w0-05` **Deploy the stack on Unraid** — **Blocked on Sean** — `deploy/compose.yaml` written (web, api, postgres); needs `.env` and a run on Unraid. (SEA-42)
+- [ ] <a id="w0-06"></a>`w0-06` **CI gates** — **Doing** — typecheck, Vitest, build, and both images green; token lint, axe, and DSA ratchet still to add. (SEA-42)
 
 ## W1 · Conversation
 
