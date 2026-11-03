@@ -8,7 +8,7 @@ project: 32-warpcore
 
 _Live status lives in the [tracker](https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ) (its shared database). This file is the durable list of items and their IDs, with a status snapshot an agent refreshes at session end. Link an item as `https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ#<id>`._
 
-_Snapshot: 2026-11-03 15:20 PST — 14 of 66 done; all nine decisions settled; W0 has only w0-06 open._
+_Snapshot: 2026-11-03 15:50 PST — 15 of 66 done; all nine decisions settled; W0 complete._
 
 ## Decisions
 
@@ -44,7 +44,7 @@ _Snapshot: 2026-11-03 15:20 PST — 14 of 66 done; all nine decisions settled; W
 - [x] <a id="w0-03"></a>`w0-03` **App shell with four breakpoint layouts** — Done: four layouts plus light/dark. CSS grid for now; ResizablePanes swaps in once it is in Unicron. (SEA-42)
 - [x] <a id="w0-04"></a>`w0-04` **Cloudflare Access on every hostname** — Done: Access live on warpcore.snds-server.com; API returns 401 with no token or a forged one; Sean's phone sign-in shows his email. (SEA-42)
 - [x] <a id="w0-05"></a>`w0-05` **Deploy the stack on Unraid** — Done: web, api, and postgres running at `cde7c08` with `restart: always`; only web published, on 8090. Reboot not yet tested. (SEA-42)
-- [ ] <a id="w0-06"></a>`w0-06` **CI gates** — **Doing** — typecheck, Vitest, build, and both images green; token lint, axe, and DSA ratchet still to add. (SEA-42)
+- [x] <a id="w0-06"></a>`w0-06` **CI gates** — Done in `b18dcf9`: typecheck, token lint, Vitest, build, DSA ratchet, axe at four viewports in light and dark, and both images. Each new gate was checked against planted violations. (SEA-42)
 
 ## W1 · Conversation
 

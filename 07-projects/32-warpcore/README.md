@@ -1,7 +1,7 @@
 ---
 title: Warpcore
 type: project
-status: Planning
+status: Building
 triggers: [warpcore, web surface, synapse web surface, single surface, local llm front end]
 frameworks: [engineering-operating-model, security-operating-model, qa-operating-model, ui-ux-operational, design-systems-ai, component-pattern, domain-rigor-stack]
 related_projects: [26-synapse, 29-unicron, 33-session-monitor]
@@ -16,8 +16,8 @@ Windows desktop (`Enterprise`), iPhone, and iPad. Every request goes through a L
 Unraid, so local models on the RTX 5090 and Claude or Codex sit behind one picker of task aliases.
 It is built on Unicron and reached through the Cloudflare tunnel behind Cloudflare Access.
 
-- **Status:** planning done 2026-11-03. Nothing built. W0 ([SEA-42](https://linear.app/snds/issue/SEA-42)) is `Agent Todo`.
-- **Context profile:** `personal-solo`. Repo `snds/warpcore` (private; decided 2026-11-03, not yet created), local `~/Projects/warpcore`.
+- **Status:** W0 ([SEA-42](https://linear.app/snds/issue/SEA-42)) finished 2026-11-03: the empty shell is live at https://warpcore.snds-server.com behind Cloudflare Access. Chat, docs, and tasks arrive in W1–W7.
+- **Context profile:** `personal-solo`. Repo `snds/warpcore` (private), local `~/Projects/warpcore`.
 - **This folder:** baton and pointers only. Code and docs will live in the repo.
 - **Baton:** [[07-projects/32-warpcore/SESSION-STATE|SESSION-STATE]].
 - **Progress checklist:** [checklist.md](checklist.md) (mirrors the checklist artifact).

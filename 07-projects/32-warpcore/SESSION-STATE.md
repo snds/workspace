@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-03 15:20 PST — deployed on Unraid behind Access_
+_Last updated: 2026-11-03 15:50 PST — W0 finished; reboot test still to run_
 
 ---
 
@@ -9,13 +9,13 @@ _Last updated: 2026-11-03 15:20 PST — deployed on Unraid behind Access_
 ### 🤝 Live handoff (the baton)
 
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
-- **Current focus**: finishing W0 ([SEA-42](https://linear.app/snds/issue/SEA-42), Agent Working until [w0-06](checklist.md#w0-06) closes).
+- **Current focus**: W0 is finished ([SEA-42](https://linear.app/snds/issue/SEA-42), Agent Done); next is W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)) and the infrastructure it needs.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: deployed the stack on Unraid at `cde7c08` and verified it; Sean confirmed his email shows after signing in on his phone. Tracker w0-04 and w0-05 done; evidence on SEA-42. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: add token lint, axe, and the DSA ratchet to CI ([w0-06](checklist.md#w0-06)), then move SEA-42 to Agent Done. Open Unicron PRs for Popover, Select, ResizablePanes.
+- **Last action**: added token lint, axe, and the DSA ratchet to CI (`b18dcf9`), which closed [w0-06](checklist.md#w0-06) and SEA-42; earlier the same day, deployed the stack on Unraid at `cde7c08`, and Sean confirmed his email shows after signing in on his phone. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: run the reboot test once the parity check finishes and record the result. Then open Unicron PRs for Popover, Select, ResizablePanes ([w1-04](checklist.md#w1-04)).
 - **Open decisions**: none; dec-01 to dec-09 are decided (README D1–D11).
 - **Blocked on**: nothing.
-- **Known gaps**: a real reboot is untested (run it after the parity check finishes; it was paused at 91.9%). The app page on `:8090` loads on the LAN without Access, though the API still returns 401 there.
+- **Known gaps**: a real reboot is untested (run it after the parity check finishes; it was paused at 91.9%). The app page on `:8090` loads on the LAN without Access, though the API still returns 401 there. Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
 
@@ -27,7 +27,7 @@ _Last updated: 2026-11-03 15:20 PST — deployed on Unraid behind Access_
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `cde7c08` · CI green
+- **Repo**: `snds/warpcore` (private) · `main` @ `0fe71d0` · CI green · the server runs `cde7c08` (no app changes since)
 
 ---
 
@@ -54,3 +54,10 @@ _Last updated: 2026-11-03 15:20 PST — deployed on Unraid behind Access_
 **Accomplishments**: stack running on Unraid behind Cloudflare Access, verified from the server, from outside, and by Sean's phone sign-in. w0-04 and w0-05 done.
 **Learned**: `CF_ACCESS_TEAM` takes only `snds`, because `access.ts` appends `.cloudflareaccess.com`. Unraid runs `docker stop` on every container at shutdown, so `unless-stopped` doesn't survive a reboot; compose now uses `always` (`cde7c08`). GitHub port 22 is blocked outbound from the server, so its clone uses `ssh.github.com:443`. Compose comes from the Compose Manager Plus plugin. Port 8787 on the host belongs to `binhex-readarr`, not Warpcore.
 **Next resumption needs**: w0-06; reboot test after the parity check.
+
+### 2026-11-03 — CI gates
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: token lint, axe in Playwright, and the DSA ratchet in CI and `pnpm check` (`b18dcf9`); each failed on planted violations. Deploy docs corrected. w0-06 done, SEA-42 Agent Done.
+**Learned**: axe must wait for `document.fonts.ready`; before the icon font loads, an icon is its ligature's text and axe intermittently reports a label mismatch on the button. Playwright uses the machine's browser: Edge on Windows, Chrome elsewhere.
+**Next resumption needs**: reboot test after the parity check.
