@@ -249,6 +249,15 @@
 !07-projects/31-browser/
 !07-projects/31-browser/**
 
+# Warpcore (2026-11-03): baton + pointers only. Code will live in <Projects>/warpcore
+# (github.com/snds/warpcore, not yet created).
+!07-projects/32-warpcore/
+!07-projects/32-warpcore/**
+
+# Session Monitor (2026-11-03): baton + pointers only. Never holds transcripts.
+!07-projects/33-session-monitor/
+!07-projects/33-session-monitor/**
+
 # Track Omni project CONTEXT only (2026-09-04). Code moved to ~/Projects/omni
 # (github.com/snds/omni). This folder is a pointer stub — no app code here.
 !07-projects/03-omni/
