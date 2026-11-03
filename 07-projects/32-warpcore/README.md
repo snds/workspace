@@ -37,7 +37,15 @@ It is built on Unicron and reached through the Cloudflare tunnel behind Cloudfla
 - **D1 (2026-11-03):** Synapse is the product; Warpcore is its first client, shipped as a separate module.
 - **D2 (2026-11-03):** own repo `snds/warpcore`.
 - **D3 (2026-11-03):** design system is Unicron; gaps go through Unicron's promotion process (its D17), never a fork.
-- **D4 (2026-11-03):** editor is BlockNote's MPL-2.0 core; no GPL-3.0 XL packages; own agent-editing layer.
+- **D4 (2026-11-03):** editor is BlockNote's MPL-2.0 core; no GPL-3.0 XL packages; own agent-editing layer (tracker `dec-09`).
+- **D5 (2026-11-03):** API in TypeScript (Hono on Node), calling Synapse through `sy-service` (`dec-04`).
+- **D6 (2026-11-03):** sync server is Hocuspocus, self-hosted (`dec-06`).
+- **D7 (2026-11-03):** engine order Claude Code, then Codex, then OpenHands (`dec-05`).
+- **D8 (2026-11-03):** job policy default is auto: Urgent jobs migrate during gaming, everything else pauses (`dec-03`).
+- **D9 (2026-11-03):** frontier spend cap is a setting, $0–$50/day (default $10), per task $0–$10 (default $2) (`dec-02`).
+- **D10 (2026-11-03):** phone offline is read-only (`dec-07`).
+- **D11 (2026-11-03):** hosted open-model fallback is a bring-your-own-account setting; none connected means Claude; work sessions always Claude (`dec-08`).
+- **Proposed:** gaming mode instead of gaming off: CPU lane on spare cores, optional small GPU lane per game, per-game profiles measured from play (`inf-11`, `inf-12`).
 
 ## Walls
 

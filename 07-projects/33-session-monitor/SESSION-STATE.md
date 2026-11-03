@@ -13,7 +13,7 @@ _Last updated: 2026-11-03 13:30 PST — checkpoint (project scaffolded)_
 - **Working set**: [README.md](README.md); plan section "Session monitor" in https://claude.ai/artifact/Hi4LBMi7YMqxe6kACEnQAa; [SEA-37](https://linear.app/snds/issue/SEA-37) to [SEA-41](https://linear.app/snds/issue/SEA-41).
 - **Last action**: project scaffolded; approval record and retention rules written to the README. By Claude Opus 5.5 · Claude Code · cloud VM.
 - **Next action**: when the gateway exists, release M1 ([SEA-38](https://linear.app/snds/issue/SEA-38)) to `Agent Todo`.
-- **Open decisions**: the workspace standing-rule exception text (scoped to storing work transcripts for approved projects) needs Sean's approval before M4.
+- **Open decisions**: none. The wall-3 exception was approved by Sean on 2026-11-03 and recorded as [[decision-session-monitor-transcript-exception]].
 - **Blocked on**: gateway (infrastructure plan phase 2).
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): design, approval record, Linear issues, scaffold.

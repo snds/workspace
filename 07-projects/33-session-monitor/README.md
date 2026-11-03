@@ -37,6 +37,7 @@ for open fixes stay until those close, unless Sean asks for a full purge.
 
 ## Walls
 
+- Wall-3 exception, approved by Sean 2026-11-03: [[decision-session-monitor-transcript-exception]].
 - Customer or critical data never enters the workspace or Linear ([[CRITICAL_FACTS]] wall 3). Scrubbing removes secrets **and** customer data before any model reads a transcript.
 - Work and personal transcripts live in separate encrypted stores.
 - No transcript text goes into Linear; issues carry IDs and summaries only.
