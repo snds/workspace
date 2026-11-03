@@ -17,7 +17,7 @@ Unraid, so local models on the RTX 5090 and Claude or Codex sit behind one picke
 It is built on Unicron and reached through the Cloudflare tunnel behind Cloudflare Access.
 
 - **Status:** planning done 2026-11-03. Nothing built. W0 ([SEA-42](https://linear.app/snds/issue/SEA-42)) is `Agent Todo`.
-- **Context profile:** `personal-solo`. Repo `snds/warpcore` (decided 2026-11-03, not yet created), local `~/Projects/warpcore`.
+- **Context profile:** `personal-solo`. Repo `snds/warpcore` (private; decided 2026-11-03, not yet created), local `~/Projects/warpcore`.
 - **This folder:** baton and pointers only. Code and docs will live in the repo.
 - **Baton:** [[07-projects/32-warpcore/SESSION-STATE|SESSION-STATE]].
 - **Progress checklist:** [checklist.md](checklist.md) (mirrors the checklist artifact).
@@ -35,7 +35,7 @@ It is built on Unicron and reached through the Cloudflare tunnel behind Cloudfla
 ## Decisions
 
 - **D1 (2026-11-03):** Synapse is the product; Warpcore is its first client, shipped as a separate module.
-- **D2 (2026-11-03):** own repo `snds/warpcore`.
+- **D2 (2026-11-03):** own repo `snds/warpcore`, **private**.
 - **D3 (2026-11-03):** design system is Unicron; gaps go through Unicron's promotion process (its D17), never a fork.
 - **D4 (2026-11-03):** editor is BlockNote's MPL-2.0 core; no GPL-3.0 XL packages; own agent-editing layer (tracker `dec-09`).
 - **D5 (2026-11-03):** API in TypeScript (Hono on Node), calling Synapse through `sy-service` (`dec-04`).
