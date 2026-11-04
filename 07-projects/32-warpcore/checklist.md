@@ -8,7 +8,7 @@ project: 32-warpcore
 
 _Live status lives in the [tracker](https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ) (its shared database). This file is the durable list of items and their IDs, with a status snapshot an agent refreshes at session end. Link an item as `https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ#<id>`._
 
-_Snapshot: 2026-11-04 10:15 PST — 16 of 66 done; all nine decisions settled; W0 complete; w1-04 done._
+_Snapshot: 2026-11-04 11:00 PST — 17 of 66 done; all nine decisions settled; W0 complete; w1-01 and w1-04 done._
 
 ## Decisions
 
@@ -48,7 +48,7 @@ _Snapshot: 2026-11-04 10:15 PST — 16 of 66 done; all nine decisions settled; W
 
 ## W1 · Conversation
 
-- [ ] <a id="w1-01"></a>`w1-01` **Sessions and messages in Postgres** — Drizzle migrations; alias, model, routing state, cost per message. (SEA-43)
+- [x] <a id="w1-01"></a>`w1-01` **Sessions and messages in Postgres** — Done in `9f7a42e`: Drizzle migrations; alias, model, routing state, cost per message, scoped to the Access-verified owner. (SEA-43)
 - [ ] <a id="w1-02"></a>`w1-02` **Resumable streaming** — SSE events with IDs; a reconnecting phone loses nothing. (SEA-43)
 - [ ] <a id="w1-03"></a>`w1-03` **Chat components** — MessageBubble, StreamingText, AliasPicker with model provenance. (SEA-43)
 - [x] <a id="w1-04"></a>`w1-04` **Promote Popover, Select, and ResizablePanes to Unicron** — Done: snds/unicron#65 and #66, released in `@unicron/ui` 0.17.0. Warpcore's slots use ResizablePanes (`df7a8f8`). (SEA-43)
