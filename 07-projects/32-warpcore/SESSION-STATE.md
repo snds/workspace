@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-03 18:35 PST — W0 finished; reboot test passed_
+_Last updated: 2026-11-04 09:30 PST — Unicron PRs open for w1-04_
 
 ---
 
@@ -9,13 +9,13 @@ _Last updated: 2026-11-03 18:35 PST — W0 finished; reboot test passed_
 ### 🤝 Live handoff (the baton)
 
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
-- **Current focus**: W0 is finished ([SEA-42](https://linear.app/snds/issue/SEA-42), Agent Done); next is W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)) and the infrastructure it needs.
+- **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): Unicron PRs are in review; the infrastructure W1 needs comes next.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: Sean rebooted the server and the stack came back on its own; earlier, closed the LAN route to the app (`1fc2689`): `web` now binds only to loopback and Docker's bridge, the tunnel points at `172.17.0.1:8090`, and Sean's phone sign-in works over it. Earlier the same day: deployed the stack on Unraid and added token lint, axe, and the DSA ratchet to CI. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: open Unicron PRs for Popover, Select, ResizablePanes ([w1-04](checklist.md#w1-04)).
+- **Last action**: opened [snds/unicron#65](https://github.com/snds/unicron/pull/65) (Popover, Select) and [snds/unicron#66](https://github.com/snds/unicron/pull/66) (ResizablePanes, stacked on #65). W0 finished 2026-11-03, including a real reboot test. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: Sean reviews and merges #65, then #66. Then merge Unicron's Version Packages PR to release, and bump Warpcore's tarballs, the tokens override, and swap its CSS grid for ResizablePanes.
 - **Open decisions**: none; dec-01 to dec-09 are decided (README D1–D11).
-- **Blocked on**: nothing.
-- **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it.
+- **Blocked on**: Sean's review of #65 and #66, for w1-04 only. Infrastructure and w1-01 can start without it.
+- **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. The Unicron PRs were checked with a mouse in Chromium, not on a real iPad or phone or with a screen reader; check touch when Warpcore adopts ResizablePanes.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
 
@@ -76,3 +76,10 @@ _Last updated: 2026-11-03 18:35 PST — W0 finished; reboot test passed_
 **Accomplishments**: Sean rebooted the server. All three containers came back with no manual step, about 3 minutes after boot, and every server check passed; `cloudflared` registered 4 tunnel connections with no origin errors. W0's goal is fully met.
 **Learned**: Unraid's autostart list holds five names with no container behind them (Krusader, lidarr, prowlarr, radarr, sonarr); they're harmless.
 **Next resumption needs**: Unicron PRs for Popover, Select, ResizablePanes, then W1.
+
+### 2026-11-04 — Unicron PRs
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: built Popover, Select, and ResizablePanes in Unicron with tests, docs, and playground sections; opened #65 and #66. Both are hand-raised with no DSA record, because nothing in an app uses them yet, and the PRs say that skips step 1 of Unicron's loop.
+**Learned**: the Unicron checkout is `~/Projects/unicron` on this PC. Tailwind only scans `packages/ui/src/components`, so a shared class list can't live in `lib/`. `pnpm regen` keeps the `IconPlaceholder` import when shadcn is cloned with CRLF line endings. In jsdom a Base UI Select won't stay open on a simulated click, so tests open it by keyboard. `react-resizable-panels` ships often, so #66 pins 4.14.8, the newest release at least two weeks old.
+**Next resumption needs**: review of #65 and #66, then a Unicron release and the Warpcore bump.
