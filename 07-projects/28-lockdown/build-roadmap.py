@@ -300,7 +300,8 @@ NEXT = [
      "line": "Building (slice 48, doc 49, D570–D579), from your go on 4 November. "
              "A change in a shared vault that fails its check is held back instead of stopping the whole vault, with one calm "
              "line that needs nothing from you and clears by itself. Items shared on their own get the same protection, "
-             "invisibly (closes the D554 gap). D558's line about other members is dropped."},
+             "invisibly (closes the D554 gap). Also, from your ask on 4 November: unlocking works when your only vault is a shared "
+             "one others wrote to (it used to fail). D558's line about other members is dropped."},
     {"id": "next-shared-vault-pq", "state": "done", "title": "Post-quantum signatures on shared vaults",
      "line": "Done (slice 46, D550–D559, https://github.com/snds/lockdown/pull/41). Each person in a shared vault signs heads, "
              "membership changes and vault key grants with both keys once their own devices are ready; a member's key comes "
