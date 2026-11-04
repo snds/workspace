@@ -174,7 +174,7 @@ ASKS = [
         "id": "ask-identity-crate",
         "state": "open",
         "title": "Allow work in the shared identity crate",
-        "line": "You added snds/ecosystem-identity to this session on 4 November. Claude is building the two fixes; the PR comes to you to merge (D378).",
+        "line": "Ready for you to merge: <a href=\"https://github.com/snds/ecosystem-identity/pull/2\">ecosystem-identity #2</a>, green on Linux, macOS and Windows (D378).",
         "more": [
             ("What it is", "A Windows variant of the crate's peer type (<a href=\"#ipc-peer-auth\">peer "
              "authentication</a>) and locking its own key types out of swap (<a href=\"#memory-hygiene\">memory "
@@ -285,9 +285,14 @@ NEXT = [
      "line": "Done (slice 40, D490–D499, https://github.com/snds/lockdown/pull/34). Download: https://github.com/snds/lockdown/actions/runs/40985056845/artifacts/12947895892. Your demo error: Lockdown kept its data in ~/Library/Group Containers, which macOS reserves for apps signed "
              "with an app group, so the test build is refused (and a new vault likely fails too). It moves to "
              "~/Library/Application Support/snds/ until a signed build exists."},
-    {"id": "next-identity-crate-pr", "state": "building", "title": "Two fixes in the shared identity crate",
-     "line": "Building in snds/ecosystem-identity (D378): a Windows variant of the peer check, and the crate's own keys kept "
-             "out of swap. CI gains a Windows run to prove it. The PR is yours to merge, since Mailbird and Synapse take it too."},
+    {"id": "next-identity-crate-pr", "state": "waiting", "title": "Two fixes in the shared identity crate",
+     "line": "Built and green on Linux, macOS and Windows: https://github.com/snds/ecosystem-identity/pull/2. Waits on your merge, "
+             "since Mailbird and Synapse take it too. It adds a Windows check on which program is on the other end of a local "
+             "connection, and keeps the crate's own keys out of swap. Additive only: no app has to change code to take it."},
+    {"id": "next-identity-crate-adopt", "state": "queued", "title": "Lockdown takes the identity crate's fixes",
+     "line": "After you merge ecosystem-identity #2: bump Lockdown's pin, share one page-lock table with the crate, and lock "
+             "Lockdown's own quantum-safe signing key out of swap (it is about 64 KB in memory, not the 4 KB doc 28 says). "
+             "Closes the rest of memory hygiene."},
     {"id": "next-crown-jewel-backups", "state": "building", "title": "Crown jewels in locked backups",
      "line": "Building (slice 47, doc 48, D560–D569), from your D138 call. Scheduled and manual locked backups carry crown "
              "jewels, sealed under the backup password; a switch in Settings → Backups leaves them out; a restore brings "
