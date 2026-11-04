@@ -315,9 +315,10 @@ NEXT = [
     {"id": "next-rekey-push", "state": "done", "title": "Fix: removing someone breaks other people's shared items",
      "line": "Done (slice 50, D590–D598, https://github.com/snds/lockdown/pull/46). Re-keyed items are uploaded before the new "
              "keys go out, one unreadable item no longer blocks a list, and copies broken earlier are repaired once per device."},
-    {"id": "next-single-share-edits", "state": "building", "title": "Single shared items follow edits by people other than the owner",
-     "line": "Building (slice 53, doc 54, D620–D629; D596). Someone who has one item from a shared vault keeps the older copy when a member other than the "
-             "owner edits it, or a manager re-keys the vault. Nothing breaks; the copy is just out of date."},
+    {"id": "next-single-share-edits", "state": "done", "title": "Single shared items follow edits by people other than the owner",
+     "line": "Done (slice 53, D620–D629, https://github.com/snds/lockdown/pull/49). The owner's device signs a follow version "
+             "of another member's edit or a manager's re-key in the same sync, so the person with just that item gets it at "
+             "their next sync, still trusting only the owner (D596 closed)."},
     {"id": "next-identity-crate-adopt", "state": "done", "title": "Lockdown takes the identity crate's fixes",
      "line": "Done (slice 51, D600–D609, https://github.com/snds/lockdown/pull/47). Lockdown runs the crate's new version, shares "
              "one page table with it, and locks its quantum-safe signing key out of swap."},
