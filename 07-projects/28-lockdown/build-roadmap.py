@@ -311,6 +311,10 @@ NEXT = [
     {"id": "next-rekey-push", "state": "done", "title": "Fix: removing someone breaks other people's shared items",
      "line": "Done (slice 50, D590–D598, https://github.com/snds/lockdown/pull/46). Re-keyed items are uploaded before the new "
              "keys go out, one unreadable item no longer blocks a list, and copies broken earlier are repaired once per device."},
+    {"id": "next-no-plain-joins", "state": "queued", "title": "No path left that makes an unprotected computer",
+     "line": "Queued (slice 55, doc 56, D640–D649), from your go on 4 November; starts when slice 54 merges, since both change "
+             "the app core's tests. The core's old sign-in and recovery joins refuse on an empty computer and point to the "
+             "sealed join; tests get a clearly named test-only way to make an old-style install (D536)."},
     {"id": "next-member-key-change", "state": "building", "title": "A member's key change no longer strands their changes",
      "line": "Building (slice 54, doc 55, D630–D639), from your “key change: go”. A planned key change signed by the old key "
              "is accepted automatically; after a lost-kit reset, only the vault's owner is asked to let the person back in, "
