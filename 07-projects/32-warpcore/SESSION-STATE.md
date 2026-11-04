@@ -66,6 +66,6 @@ _Last updated: 2026-11-03 17:10 PST — LAN route closed; reboot test still to r
 ### 2026-11-03 — LAN route closed
 
 **Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
-**Accomplishments**: `web` no longer published on the LAN (`1fc2689`); tunnel moved to the bridge gateway with no downtime, by publishing on both addresses during the switch. `10.42.1.162:8090` now refuses connections, and Sean's phone sign-in works over the new route. SEA-42 reopened for this, then back to Agent Done.
+**Accomplishments**: `web` no longer published on the LAN (`1fc2689`); tunnel moved to the bridge gateway, with `web` publishing on both addresses during the switch (it restarted twice for a few seconds). `10.42.1.162:8090` now refuses connections, and Sean's phone sign-in works over the new route. SEA-42 reopened for this, then back to Agent Done.
 **Learned**: a container on Docker's default bridge reaches a port published on the gateway address, so nothing on another network needs joining.
 **Next resumption needs**: reboot test after the parity check.
