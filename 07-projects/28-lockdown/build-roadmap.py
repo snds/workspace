@@ -100,6 +100,9 @@ ASKS = [
             ("Also: a shared vault's held-back line (D572–D574, D577)", "In the demo, a shared vault with a change that "
              "couldn't be verified shows “Some recent changes from … couldn't be verified, so Lockdown left them out. You don't "
              "need to do anything.” The detail is on Status. Say if any wording should change."),
+            ("Also: letting someone back in (D633–D635)", "Sharing shows a row only to a vault's owner when a member's key "
+             "changed with nothing to vouch for it: “bob@example.com reset their account. Let them back in?” with “Let them "
+             "back in” (asks for your password) and “Not now”. Say if any wording should change."),
             ("What you do", "Reply here with “go” to take every recommendation, or name the ones to change (for "
              "example “R12: keep one page”). Notes in your own words are fine; Claude turns them into the builds."),
         ],
@@ -311,14 +314,14 @@ NEXT = [
     {"id": "next-rekey-push", "state": "done", "title": "Fix: removing someone breaks other people's shared items",
      "line": "Done (slice 50, D590–D598, https://github.com/snds/lockdown/pull/46). Re-keyed items are uploaded before the new "
              "keys go out, one unreadable item no longer blocks a list, and copies broken earlier are repaired once per device."},
-    {"id": "next-no-plain-joins", "state": "queued", "title": "No path left that makes an unprotected computer",
-     "line": "Queued (slice 55, doc 56, D640–D649), from your go on 4 November; starts when slice 54 merges, since both change "
-             "the app core's tests. The core's old sign-in and recovery joins refuse on an empty computer and point to the "
+    {"id": "next-no-plain-joins", "state": "building", "title": "No path left that makes an unprotected computer",
+     "line": "Building (slice 55, doc 56, D640–D649), from your go on 4 November. The core's old sign-in and recovery joins refuse on an empty computer and point to the "
              "sealed join; tests get a clearly named test-only way to make an old-style install (D536)."},
-    {"id": "next-member-key-change", "state": "building", "title": "A member's key change no longer strands their changes",
-     "line": "Building (slice 54, doc 55, D630–D639), from your “key change: go”. A planned key change signed by the old key "
-             "is accepted automatically; after a lost-kit reset, only the vault's owner is asked to let the person back in, "
-             "and everyone else follows the owner's yes."},
+    {"id": "next-member-key-change", "state": "done", "title": "A member's key change no longer strands their changes",
+     "line": "Done (slice 54, D630–D639, https://github.com/snds/lockdown/pull/50), from your “key change: go”. A planned key "
+             "change (the old key signs the new one) is accepted silently; after a reset nothing vouches for, only the "
+             "vault's owner sees “bob@example.com reset their account. Let them back in?” and everyone follows the yes. "
+             "A key only the server shows is never taken."},
     {"id": "next-single-share-edits", "state": "done", "title": "Single shared items follow edits by people other than the owner",
      "line": "Done (slice 53, D620–D629, https://github.com/snds/lockdown/pull/49). The owner's device signs a follow version "
              "of another member's edit or a manager's re-key in the same sync, so the person with just that item gets it at "
