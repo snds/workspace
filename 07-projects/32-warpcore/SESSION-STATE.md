@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-03 17:10 PST — LAN route closed; reboot test still to run_
+_Last updated: 2026-11-03 18:35 PST — W0 finished; reboot test passed_
 
 ---
 
@@ -11,11 +11,11 @@ _Last updated: 2026-11-03 17:10 PST — LAN route closed; reboot test still to r
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W0 is finished ([SEA-42](https://linear.app/snds/issue/SEA-42), Agent Done); next is W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)) and the infrastructure it needs.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: closed the LAN route to the app (`1fc2689`): `web` now binds only to loopback and Docker's bridge, the tunnel points at `172.17.0.1:8090`, and Sean's phone sign-in works over it. Earlier the same day: deployed the stack on Unraid and added token lint, axe, and the DSA ratchet to CI. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: run the reboot test once the parity check finishes and record the result. Then open Unicron PRs for Popover, Select, ResizablePanes ([w1-04](checklist.md#w1-04)).
+- **Last action**: Sean rebooted the server and the stack came back on its own; earlier, closed the LAN route to the app (`1fc2689`): `web` now binds only to loopback and Docker's bridge, the tunnel points at `172.17.0.1:8090`, and Sean's phone sign-in works over it. Earlier the same day: deployed the stack on Unraid and added token lint, axe, and the DSA ratchet to CI. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: open Unicron PRs for Popover, Select, ResizablePanes ([w1-04](checklist.md#w1-04)).
 - **Open decisions**: none; dec-01 to dec-09 are decided (README D1–D11).
 - **Blocked on**: nothing.
-- **Known gaps**: a real reboot is untested (run it after the parity check finishes; it was paused at 91.9%). Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it.
+- **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
 
@@ -69,3 +69,10 @@ _Last updated: 2026-11-03 17:10 PST — LAN route closed; reboot test still to r
 **Accomplishments**: `web` no longer published on the LAN (`1fc2689`); tunnel moved to the bridge gateway, with `web` publishing on both addresses during the switch (it restarted twice for a few seconds). `10.42.1.162:8090` now refuses connections, and Sean's phone sign-in works over the new route. SEA-42 reopened for this, then back to Agent Done.
 **Learned**: a container on Docker's default bridge reaches a port published on the gateway address, so nothing on another network needs joining.
 **Next resumption needs**: reboot test after the parity check.
+
+### 2026-11-03 — Reboot test
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: Sean rebooted the server. All three containers came back with no manual step, about 3 minutes after boot, and every server check passed; `cloudflared` registered 4 tunnel connections with no origin errors. W0's goal is fully met.
+**Learned**: Unraid's autostart list holds five names with no container behind them (Krusader, lidarr, prowlarr, radarr, sonarr); they're harmless.
+**Next resumption needs**: Unicron PRs for Popover, Select, ResizablePanes, then W1.
