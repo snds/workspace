@@ -55,20 +55,16 @@ ASKS = [
     },
     {
         "id": "ask-member-key-change",
-        "state": "open",
+        "state": "done",
         "title": "Decide what happens when a member's key really changes",
-        "line": "Today another member's later changes stay held back forever after a genuine key change. Recommendation: "
-                "accept a planned change automatically; after a lost-kit reset, the vault's owner lets them back in.",
+        "line": "Decided by you on 4 November: “key change: go”. A planned change is accepted automatically; after a lost-kit "
+                "reset, the vault's owner lets them back in. Building now as slice 54.",
         "more": [
-            ("What it is", "Each member's keys are pinned the first time Lockdown sees them. If Bob's key changes, his later "
-             "changes are held back (slice 48) and only a manual “forget the contact and compare fingerprints” clears it, "
-             "which your no-manual-steps rule rules out."),
-            ("Recommendation", "1. A planned change (Bob's old key signs his new one) is accepted automatically and shows "
-             "nothing. 2. A reset after a lost recovery kit has nothing to vouch for the new key, so only the vault's owner "
-             "sees “Bob reset their account. Let them back in?”"),
-            ("The alternative", "Accepting any new key after a week on the public key log. Not recommended: whoever controls "
-             "the server could fake Bob's reset, and after the week the app would send the impostor the vault's key."),
-            ("What you do", "Reply “key change: go” to build the recommendation, or describe what you'd rather happen."),
+            ("Your call", "1. A planned change (the old key signs the new one) is accepted automatically and shows nothing. "
+             "2. A reset after a lost recovery kit has nothing to vouch for the new key, so only the vault's owner sees "
+             "“Bob reset their account. Let them back in?”"),
+            ("What happens next", "Claude is building it: <a href=\"#next-member-key-change\">member key changes</a>. "
+             "The owner's words come back to you with the PR."),
         ],
     },
     {
@@ -315,6 +311,10 @@ NEXT = [
     {"id": "next-rekey-push", "state": "done", "title": "Fix: removing someone breaks other people's shared items",
      "line": "Done (slice 50, D590–D598, https://github.com/snds/lockdown/pull/46). Re-keyed items are uploaded before the new "
              "keys go out, one unreadable item no longer blocks a list, and copies broken earlier are repaired once per device."},
+    {"id": "next-member-key-change", "state": "building", "title": "A member's key change no longer strands their changes",
+     "line": "Building (slice 54, doc 55, D630–D639), from your “key change: go”. A planned key change signed by the old key "
+             "is accepted automatically; after a lost-kit reset, only the vault's owner is asked to let the person back in, "
+             "and everyone else follows the owner's yes."},
     {"id": "next-single-share-edits", "state": "done", "title": "Single shared items follow edits by people other than the owner",
      "line": "Done (slice 53, D620–D629, https://github.com/snds/lockdown/pull/49). The owner's device signs a follow version "
              "of another member's edit or a manager's re-key in the same sync, so the person with just that item gets it at "
