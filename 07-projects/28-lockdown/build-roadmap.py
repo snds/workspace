@@ -191,8 +191,13 @@ ASKS = [
         "title": "Remove an empty folder on the cloud machine",
         "line": "A builder made /bins by mistake. It is still there on 29 October.",
         "more": [
-            ("What you do", "If you have a terminal on this cloud session, run <code>rmdir /bins</code>. The safety check "
-             "stopped the agent from removing it, so Claude won't do it for you."),
+            ("What you do", "In the Lockdown coordinator session's chat box, type <code>! rmdir /bins</code> and send it. "
+             "The leading <code>!</code> runs it as a shell command on the cloud machine. <code>/bins</code> is the full path "
+             "(a folder at the top of the disk), and <code>rmdir</code> only removes a folder that is empty, which this one "
+             "is, so it can't delete anything else. The safety check stopped the agent from removing it, so Claude won't do "
+             "it for you."),
+            ("If you'd rather not", "It's harmless: an empty folder that takes no space. It goes away when this cloud "
+             "machine is replaced."),
         ],
     },
 ]
