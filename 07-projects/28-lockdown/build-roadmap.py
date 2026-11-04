@@ -41,21 +41,16 @@ GH = "https://github.com/snds/lockdown"
 ASKS = [
     {
         "id": "ask-crown-jewel-backups",
-        "state": "open",
+        "state": "done",
         "title": "Decide whether crown jewels go into locked backups",
-        "line": "The one flagged decision Claude kept for you (D138). Recommendation: yes, include them.",
+        "line": "Decided by you on 4 November: include them (D138). Building now as slice 47.",
         "more": [
-            ("What it is", "Crown jewels are the items Lockdown guards hardest: wallet recovery phrases, recovery "
-             "codes, anything you mark. Today they are left out of Lockdown's own locked backups unless you opt "
-             "each one in (<a href=\"#d138\">D138</a>). Plain exports leave them out too, as you decided in D121."),
-            ("Why it matters", "A backup is what you use when the account and the server are both gone. As built, a "
-             "restore brings back everything except your most valuable items, and you find out only then."),
-            ("The tradeoff", "Including them means anyone with a backup file and its backup password gets them. "
-             "Leaving them out means they can be lost for good."),
-            ("Recommendation", "Include crown jewels in locked backups by default, sealed under the backup "
-             "password, with a switch to leave them out. Keep them out of plain exports as D121 says."),
-            ("What you do", "Reply “D138: include” or “D138: keep as built”. Claude builds the change if you say "
-             "include."),
+            ("Your call", "“Include them.” Crown jewels go into Lockdown's own locked backups by default, sealed "
+             "under the backup password, with a switch in Settings → Backups to leave them out. Plain exports still "
+             "leave them out unless you opt an item in (<a href=\"#d121\">D121</a>). The record is "
+             "<a href=\"#d138\">D138</a>."),
+            ("What happens next", "Claude is building it: <a href=\"#next-crown-jewel-backups\">crown jewels in "
+             "locked backups</a>. The switch's words come back to you with the PR."),
         ],
     },
     {
@@ -276,6 +271,10 @@ NEXT = [
     {"id": "next-identity-crate-pr", "state": "waiting", "title": "Two fixes in the shared identity crate",
      "line": "Waits on you: this session can't reach snds/ecosystem-identity (see the ask). Then a PR there with "
              "the Windows peer type and swap locking, for you to merge (D378)."},
+    {"id": "next-crown-jewel-backups", "state": "building", "title": "Crown jewels in locked backups",
+     "line": "Building (slice 47, doc 48, D560–D569), from your D138 call. Scheduled and manual locked backups carry crown "
+             "jewels, sealed under the backup password; a switch in Settings → Backups leaves them out; a restore brings "
+             "them back as crown jewels. Plain exports are unchanged."},
     {"id": "next-shared-vault-pq", "state": "done", "title": "Post-quantum signatures on shared vaults",
      "line": "Done (slice 46, D550–D559, https://github.com/snds/lockdown/pull/41). Each person in a shared vault signs heads, "
              "membership changes and vault key grants with both keys once their own devices are ready; a member's key comes "
