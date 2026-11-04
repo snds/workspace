@@ -317,6 +317,10 @@ NEXT = [
     {"id": "next-no-plain-joins", "state": "building", "title": "No path left that makes an unprotected computer",
      "line": "Building (slice 55, doc 56, D640–D649), from your go on 4 November. The core's old sign-in and recovery joins refuse on an empty computer and point to the "
              "sealed join; tests get a clearly named test-only way to make an old-style install (D536)."},
+    {"id": "next-fence-web-join", "state": "queued", "title": "The web vault's plain join can't reach a desktop or server build",
+     "line": "Queued (slice 56, doc 57, D650–D659), from your go on 4 November; starts when slice 55 merges, since both change "
+             "the join code. The web vault's device-link join stays as it is, but its code is fenced to the web vault's build "
+             "and to tests, so no desktop, server or command-line build contains a plain join (D644)."},
     {"id": "next-member-key-change", "state": "done", "title": "A member's key change no longer strands their changes",
      "line": "Done (slice 54, D630–D639, https://github.com/snds/lockdown/pull/50), from your “key change: go”. A planned key "
              "change (the old key signs the new one) is accepted silently; after a reset nothing vouches for, only the "
