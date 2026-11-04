@@ -297,8 +297,8 @@ NEXT = [
      "line": "Building (slice 47, doc 48, D560–D569), from your D138 call. Scheduled and manual locked backups carry crown "
              "jewels, sealed under the backup password; a switch in Settings → Backups leaves them out; a restore brings "
              "them back as crown jewels. Plain exports are unchanged."},
-    {"id": "next-shared-vault-quiet", "state": "queued", "title": "Shared vaults never stop on one bad change",
-     "line": "Queued (slice 48, doc 49, D570–D579), from your go on 4 November; starts after the crown-jewel backups slice. "
+    {"id": "next-shared-vault-quiet", "state": "building", "title": "Shared vaults never stop on one bad change",
+     "line": "Building (slice 48, doc 49, D570–D579), from your go on 4 November. "
              "A change in a shared vault that fails its check is held back instead of stopping the whole vault, with one calm "
              "line that needs nothing from you and clears by itself. Items shared on their own get the same protection, "
              "invisibly (closes the D554 gap). D558's line about other members is dropped."},
