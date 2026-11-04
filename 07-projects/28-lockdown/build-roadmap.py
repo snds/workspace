@@ -308,12 +308,17 @@ NEXT = [
     {"id": "next-identity-crate-pr", "state": "done", "title": "Two fixes in the shared identity crate",
      "line": "Done (D378, https://github.com/snds/ecosystem-identity/pull/2, merged 4 November). A Windows check on which program "
              "is on the other end of a local connection, and the crate's own keys kept out of swap."},
-    {"id": "next-received-vs-open", "state": "building", "title": "Fix: a vault you got one item from blocks the whole vault",
-     "line": "Building (slice 49, doc 50, D580–D589), from your ask on 4 November. If someone once shared a single item with you from a vault, an emergency release of that "
-             "vault fails, and being added to it later doesn't join or open it. A single item's holder was mistaken for the "
-             "open vault. No screen changes."},
+    {"id": "next-received-vs-open", "state": "done", "title": "Fix: a vault you got one item from blocks the whole vault",
+     "line": "Done (slice 49, D580–D589, https://github.com/snds/lockdown/pull/45), from your ask on 4 November. Emergency "
+             "release, joining and unlocking all work for a vault someone once shared a single item from; the item shows once "
+             "and comes back as received if you lose the vault."},
+    {"id": "next-rekey-push", "state": "building", "title": "Fix: removing someone breaks other people's shared items",
+     "line": "Building (slice 50, doc 51, D590–D599). Found by slice 49 (D588): removing a member or taking back one share gives "
+             "items new keys that are never uploaded, so everyone else gets a key that doesn't match and their item list fails. "
+             "The fix uploads the re-keyed items first, stops one unreadable item from blocking the list, and repairs copies "
+             "already broken."},
     {"id": "next-identity-crate-adopt", "state": "queued", "title": "Lockdown takes the identity crate's fixes",
-     "line": "After slice 49: bump Lockdown's pin, share one page-lock table with the crate, and lock "
+     "line": "After slice 50: bump Lockdown's pin, share one page-lock table with the crate, and lock "
              "Lockdown's own quantum-safe signing key out of swap (it is about 64 KB in memory, not the 4 KB doc 28 says). "
              "Closes the rest of memory hygiene."},
     {"id": "next-crown-jewel-backups", "state": "done", "title": "Crown jewels in locked backups",
