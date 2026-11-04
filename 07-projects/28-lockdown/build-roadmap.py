@@ -287,8 +287,13 @@ NEXT = [
     {"id": "next-identity-crate-pr", "state": "done", "title": "Two fixes in the shared identity crate",
      "line": "Done (D378, https://github.com/snds/ecosystem-identity/pull/2, merged 4 November). A Windows check on which program "
              "is on the other end of a local connection, and the crate's own keys kept out of swap."},
+    {"id": "next-received-vs-open", "state": "queued", "title": "Fix: a vault you got one item from blocks the whole vault",
+     "line": "Queued (slice 49, doc 50, D580–D589), from your ask on 4 November; starts when slice 48 merges, since both change "
+             "the same sharing code. If someone once shared a single item with you from a vault, an emergency release of that "
+             "vault fails, and being added to it later doesn't join or open it. A single item's holder was mistaken for the "
+             "open vault. No screen changes."},
     {"id": "next-identity-crate-adopt", "state": "queued", "title": "Lockdown takes the identity crate's fixes",
-     "line": "Next after slice 48: bump Lockdown's pin, share one page-lock table with the crate, and lock "
+     "line": "After slice 49: bump Lockdown's pin, share one page-lock table with the crate, and lock "
              "Lockdown's own quantum-safe signing key out of swap (it is about 64 KB in memory, not the 4 KB doc 28 says). "
              "Closes the rest of memory hygiene."},
     {"id": "next-crown-jewel-backups", "state": "done", "title": "Crown jewels in locked backups",
