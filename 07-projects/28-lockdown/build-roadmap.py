@@ -54,6 +54,24 @@ ASKS = [
         ],
     },
     {
+        "id": "ask-member-key-change",
+        "state": "open",
+        "title": "Decide what happens when a member's key really changes",
+        "line": "Today another member's later changes stay held back forever after a genuine key change. Recommendation: "
+                "accept a planned change automatically; after a lost-kit reset, the vault's owner lets them back in.",
+        "more": [
+            ("What it is", "Each member's keys are pinned the first time Lockdown sees them. If Bob's key changes, his later "
+             "changes are held back (slice 48) and only a manual “forget the contact and compare fingerprints” clears it, "
+             "which your no-manual-steps rule rules out."),
+            ("Recommendation", "1. A planned change (Bob's old key signs his new one) is accepted automatically and shows "
+             "nothing. 2. A reset after a lost recovery kit has nothing to vouch for the new key, so only the vault's owner "
+             "sees “Bob reset their account. Let them back in?”"),
+            ("The alternative", "Accepting any new key after a week on the public key log. Not recommended: whoever controls "
+             "the server could fake Bob's reset, and after the week the app would send the impostor the vault's key."),
+            ("What you do", "Reply “key change: go” to build the recommendation, or describe what you'd rather happen."),
+        ],
+    },
+    {
         "id": "ask-design-direction",
         "state": "open",
         "title": "Choose the direction for eight structural design changes",
@@ -83,6 +101,9 @@ ASKS = [
             ("Also: Settings → Backups (D563–D566)", "Not a design-review item: the new “Include crown jewels” switch, "
              "its on and off words, the one-time note under it, and the help on an item's “include in exports” option. "
              "You approved these for now; say here if any wording should change."),
+            ("Also: a shared vault's held-back line (D572–D574, D577)", "In the demo, a shared vault with a change that "
+             "couldn't be verified shows “Some recent changes from … couldn't be verified, so Lockdown left them out. You don't "
+             "need to do anything.” The detail is on Status. Say if any wording should change."),
             ("What you do", "Reply here with “go” to take every recommendation, or name the ones to change (for "
              "example “R12: keep one page”). Notes in your own words are fine; Claude turns them into the builds."),
         ],
@@ -287,9 +308,8 @@ NEXT = [
     {"id": "next-identity-crate-pr", "state": "done", "title": "Two fixes in the shared identity crate",
      "line": "Done (D378, https://github.com/snds/ecosystem-identity/pull/2, merged 4 November). A Windows check on which program "
              "is on the other end of a local connection, and the crate's own keys kept out of swap."},
-    {"id": "next-received-vs-open", "state": "queued", "title": "Fix: a vault you got one item from blocks the whole vault",
-     "line": "Queued (slice 49, doc 50, D580–D589), from your ask on 4 November; starts when slice 48 merges, since both change "
-             "the same sharing code. If someone once shared a single item with you from a vault, an emergency release of that "
+    {"id": "next-received-vs-open", "state": "building", "title": "Fix: a vault you got one item from blocks the whole vault",
+     "line": "Building (slice 49, doc 50, D580–D589), from your ask on 4 November. If someone once shared a single item with you from a vault, an emergency release of that "
              "vault fails, and being added to it later doesn't join or open it. A single item's holder was mistaken for the "
              "open vault. No screen changes."},
     {"id": "next-identity-crate-adopt", "state": "queued", "title": "Lockdown takes the identity crate's fixes",
@@ -301,12 +321,11 @@ NEXT = [
              "backups carry every crown jewel under the backup's own password, a switch in Settings → Backups leaves them out, "
              "and a restore brings them back as crown jewels. Words approved for now; you're checking them in the app. "
              "Mac app: https://github.com/snds/lockdown/actions/runs/41768889018/artifacts/13294623339"},
-    {"id": "next-shared-vault-quiet", "state": "building", "title": "Shared vaults never stop on one bad change",
-     "line": "Building (slice 48, doc 49, D570–D579), from your go on 4 November. "
-             "A change in a shared vault that fails its check is held back instead of stopping the whole vault, with one calm "
-             "line that needs nothing from you and clears by itself. Items shared on their own get the same protection, "
-             "invisibly (closes the D554 gap). Also, from your ask on 4 November: unlocking works when your only vault is a shared "
-             "one others wrote to (it used to fail). D558's line about other members is dropped."},
+    {"id": "next-shared-vault-quiet", "state": "done", "title": "Shared vaults never stop on one bad change",
+     "line": "Done (slice 48, D570–D579, https://github.com/snds/lockdown/pull/43). A change in a shared vault that fails its "
+             "check is held back, everything else opens, and one calm line clears by itself. Items shared on their own get the "
+             "same protection, invisibly (D554 closed). Your fix: a persona whose only vault is shared now unlocks, and a new "
+             "device opens it after its first sync."},
     {"id": "next-shared-vault-pq", "state": "done", "title": "Post-quantum signatures on shared vaults",
      "line": "Done (slice 46, D550–D559, https://github.com/snds/lockdown/pull/41). Each person in a shared vault signs heads, "
              "membership changes and vault key grants with both keys once their own devices are ready; a member's key comes "
