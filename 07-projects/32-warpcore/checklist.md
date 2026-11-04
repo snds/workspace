@@ -8,7 +8,7 @@ project: 32-warpcore
 
 _Live status lives in the [tracker](https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ) (its shared database). This file is the durable list of items and their IDs, with a status snapshot an agent refreshes at session end. Link an item as `https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ#<id>`._
 
-_Snapshot: 2026-11-04 09:30 PST — 15 of 66 done; all nine decisions settled; W0 complete; w1-04 in review._
+_Snapshot: 2026-11-04 10:15 PST — 16 of 66 done; all nine decisions settled; W0 complete; w1-04 done._
 
 ## Decisions
 
@@ -51,7 +51,7 @@ _Snapshot: 2026-11-04 09:30 PST — 15 of 66 done; all nine decisions settled; W
 - [ ] <a id="w1-01"></a>`w1-01` **Sessions and messages in Postgres** — Drizzle migrations; alias, model, routing state, cost per message. (SEA-43)
 - [ ] <a id="w1-02"></a>`w1-02` **Resumable streaming** — SSE events with IDs; a reconnecting phone loses nothing. (SEA-43)
 - [ ] <a id="w1-03"></a>`w1-03` **Chat components** — MessageBubble, StreamingText, AliasPicker with model provenance. (SEA-43)
-- [ ] <a id="w1-04"></a>`w1-04` **Promote Popover, Select, and ResizablePanes to Unicron** — In review: snds/unicron#65 and #66. Then a Unicron release and a Warpcore bump. (SEA-43)
+- [x] <a id="w1-04"></a>`w1-04` **Promote Popover, Select, and ResizablePanes to Unicron** — Done: snds/unicron#65 and #66, released in `@unicron/ui` 0.17.0. Warpcore's slots use ResizablePanes (`df7a8f8`). (SEA-43)
 - [ ] <a id="w1-05"></a>`w1-05` **Installable web app on iPhone and iPad** (SEA-43)
 - [ ] <a id="w1-06"></a>`w1-06` **Exit check** — A desktop session continues on the phone; Open WebUI retired. (SEA-43)
 - [ ] <a id="w1-07"></a>`w1-07` **Reload-safe state** — Every session, doc and task has a URL; unsent messages saved on the device; a new deploy shows a reload banner instead of reloading mid-task. (SEA-43)
