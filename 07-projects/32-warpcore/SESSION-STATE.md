@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-03 15:50 PST — W0 finished; reboot test still to run_
+_Last updated: 2026-11-03 17:10 PST — LAN route closed; reboot test still to run_
 
 ---
 
@@ -11,11 +11,11 @@ _Last updated: 2026-11-03 15:50 PST — W0 finished; reboot test still to run_
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W0 is finished ([SEA-42](https://linear.app/snds/issue/SEA-42), Agent Done); next is W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)) and the infrastructure it needs.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: added token lint, axe, and the DSA ratchet to CI (`b18dcf9`), which closed [w0-06](checklist.md#w0-06) and SEA-42; earlier the same day, deployed the stack on Unraid at `cde7c08`, and Sean confirmed his email shows after signing in on his phone. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Last action**: closed the LAN route to the app (`1fc2689`): `web` now binds only to loopback and Docker's bridge, the tunnel points at `172.17.0.1:8090`, and Sean's phone sign-in works over it. Earlier the same day: deployed the stack on Unraid and added token lint, axe, and the DSA ratchet to CI. By Claude Opus 5.5 · Claude Code · Enterprise PC.
 - **Next action**: run the reboot test once the parity check finishes and record the result. Then open Unicron PRs for Popover, Select, ResizablePanes ([w1-04](checklist.md#w1-04)).
 - **Open decisions**: none; dec-01 to dec-09 are decided (README D1–D11).
 - **Blocked on**: nothing.
-- **Known gaps**: a real reboot is untested (run it after the parity check finishes; it was paused at 91.9%). The app page on `:8090` loads on the LAN without Access, though the API still returns 401 there. Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it.
+- **Known gaps**: a real reboot is untested (run it after the parity check finishes; it was paused at 91.9%). Only the iPhone has loaded the shell on a real device; Mac, Windows, and iPad are covered only by automated viewport tests. Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
 
@@ -24,10 +24,11 @@ _Last updated: 2026-11-03 15:50 PST — W0 finished; reboot test still to run_
 - **Machine**: Enterprise PC (Windows)
 - **Project root**: `07-projects/32-warpcore/` (vault baton); code lives in the `snds/warpcore` repo (checkout under the platform's Projects folder)
 - **Server**: `root@10.42.1.162`; code at `/mnt/user/appdata/warpcore/src`, secrets in its `deploy/.env` (mode 600, never committed), read-only deploy key in `/mnt/user/appdata/warpcore/ssh/`. Update with `git pull` there, then `docker compose -f deploy/compose.yaml up -d --build`.
+- **Network**: the app isn't published on the LAN. The tunnel route is `http://172.17.0.1:8090`, which relies on `cloudflared` staying on Docker's default bridge network.
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `0fe71d0` · CI green · the server runs `cde7c08` (no app changes since)
+- **Repo**: `snds/warpcore` (private) · `main` @ `1fc2689` · CI green · the server runs `1fc2689`
 
 ---
 
@@ -60,4 +61,11 @@ _Last updated: 2026-11-03 15:50 PST — W0 finished; reboot test still to run_
 **Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
 **Accomplishments**: token lint, axe in Playwright, and the DSA ratchet in CI and `pnpm check` (`b18dcf9`); each failed on planted violations. Deploy docs corrected. w0-06 done, SEA-42 Agent Done.
 **Learned**: axe must wait for `document.fonts.ready`; before the icon font loads, an icon is its ligature's text and axe intermittently reports a label mismatch on the button. Playwright uses the machine's browser: Edge on Windows, Chrome elsewhere.
+**Next resumption needs**: reboot test after the parity check.
+
+### 2026-11-03 — LAN route closed
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: `web` no longer published on the LAN (`1fc2689`); tunnel moved to the bridge gateway with no downtime, by publishing on both addresses during the switch. `10.42.1.162:8090` now refuses connections, and Sean's phone sign-in works over the new route. SEA-42 reopened for this, then back to Agent Done.
+**Learned**: a container on Docker's default bridge reaches a port published on the gateway address, so nothing on another network needs joining.
 **Next resumption needs**: reboot test after the parity check.

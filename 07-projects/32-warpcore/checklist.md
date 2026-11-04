@@ -42,8 +42,8 @@ _Snapshot: 2026-11-03 15:50 PST — 15 of 66 done; all nine decisions settled; W
 - [x] <a id="w0-01"></a>`w0-01` **Create snds/warpcore with the pnpm workspace layout** — Done in snds/warpcore `733570f`: apps/web, apps/api, packages/contracts. Other packages join with their milestone. (SEA-42)
 - [x] <a id="w0-02"></a>`w0-02` **Consume Unicron from release tarballs** — Done: @unicron/ui 0.16.0 and @unicron/tokens 0.10.0 from release tarballs, with the tokens override. (SEA-42)
 - [x] <a id="w0-03"></a>`w0-03` **App shell with four breakpoint layouts** — Done: four layouts plus light/dark. CSS grid for now; ResizablePanes swaps in once it is in Unicron. (SEA-42)
-- [x] <a id="w0-04"></a>`w0-04` **Cloudflare Access on every hostname** — Done: Access live on warpcore.snds-server.com; API returns 401 with no token or a forged one; Sean's phone sign-in shows his email. (SEA-42)
-- [x] <a id="w0-05"></a>`w0-05` **Deploy the stack on Unraid** — Done: web, api, and postgres running at `cde7c08` with `restart: always`; only web published, on 8090. Reboot not yet tested. (SEA-42)
+- [x] <a id="w0-04"></a>`w0-04` **Cloudflare Access on every hostname** — Done: Access live on warpcore.snds-server.com; API returns 401 with no token or a forged one; not reachable on the LAN (`1fc2689`); Sean's phone sign-in shows his email. (SEA-42)
+- [x] <a id="w0-05"></a>`w0-05` **Deploy the stack on Unraid** — Done: web, api, and postgres running at `1fc2689` with `restart: always`; only web published, on loopback and Docker's bridge. Reboot not yet tested. (SEA-42)
 - [x] <a id="w0-06"></a>`w0-06` **CI gates** — Done in `b18dcf9`: typecheck, token lint, Vitest, build, DSA ratchet, axe at four viewports in light and dark, and both images. Each new gate was checked against planted violations. (SEA-42)
 
 ## W1 · Conversation
