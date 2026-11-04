@@ -57,19 +57,31 @@ ASKS = [
         "id": "ask-design-direction",
         "state": "open",
         "title": "Choose the direction for eight structural design changes",
-        "line": "The design review found the item detail, editor, sidebar, Sharing, Security, Status and phone width "
-                "need restructuring (R8–R15). Each has a recommendation.",
+        "line": "You're reviewing these in the live Mac app (your call, 4 November). Eight screens need restructuring "
+                "(R8–R15). Each has a recommendation, and the walk-through below says where to look.",
         "more": [
-            ("What it is", "Slices 13–29 each added a panel to screens designed for fewer, so several screens are now "
-             "long, flat stacks. These are design calls, so they're yours. The full findings, with links to each "
-             "screen, are in <a href=\"https://github.com/snds/lockdown/blob/main/docs/design/2026-10-29-review.md#structure-seans-call-each-with-a-recommendation\">the review</a>."),
-            ("The eight", "R8 split the item detail into “Use it” and the item's settings; R9 move the fill fix into a "
-             "dialog; R10 essentials first in the editor; R11 collapsible vaults and tags so the main screens stay in "
-             "view; R12 Sharing in tabs, red only for the confirming step; R13 one action per Security finding, "
-             "settings moved out; R14 developer details behind a disclosure; R15 a phone layout for the shell."),
-            ("What you do", "Reply “R8–R15: go” to take every recommendation, or name the ones to change. You can "
-             "check each screen first in <a href=\"https://claude.ai/artifact/RpyQgTKGmTEpwSbfAbVmcW\">the tap-through "
-             "build</a>."),
+            ("Get the app", "Download the <a href=\"https://github.com/snds/lockdown/actions/runs/41369577140/artifacts/13109177937\">"
+             "Mac app test build</a>. At the first screen choose <b>Explore the demo</b> (or <b>Developer → Explore the "
+             "demo</b> later). It opens a throwaway vault with every kind of item, shares and security findings, and "
+             "never touches your real data. <b>Developer → Reset Lockdown…</b> clears it."),
+            ("Open any login (R8, R9)", "R8: the detail is one long stack. Recommendation: split it into what you use "
+             "(the credentials) and the item's settings (Protection, Filling on this site, Signed in elsewhere, Files). "
+             "R9: the fill-fix form sits open in the detail. Recommendation: one row, “Filling on this site: Lockdown "
+             "decides”, that opens the fix in a dialog."),
+            ("Choose Edit on that item (R10)", "The editor is one very tall dialog. Recommendation: the essentials "
+             "first, the rest under clear section titles, and the repeated “Left empty…” hint said once."),
+            ("Look at the sidebar (R11)", "Every vault, folder and tag is open, so Security, Sharing, Devices and "
+             "Settings fall below the window. Recommendation: vaults and tags collapse, so the main screens stay in view."),
+            ("Open Sharing (R12)", "One page with eight sections, and red on routine buttons. Recommendation: tabs, "
+             "with red only on the step that confirms something you can't undo."),
+            ("Open Security (R13)", "The report and its settings are mixed, and each finding has four or five buttons. "
+             "Recommendation: one main action per finding, with the settings moved to Settings."),
+            ("Open Status and Devices (R14)", "They show file paths, hashes and device ids. Recommendation: plain "
+             "words first, the developer details behind a “Details” disclosure."),
+            ("Make the window narrow (R15)", "At phone width the sidebar and rows break. Recommendation: a phone "
+             "layout for the shell, with the sidebar as its own screen."),
+            ("What you do", "Reply here with “go” to take every recommendation, or name the ones to change (for "
+             "example “R12: keep one page”). Notes in your own words are fine; Claude turns them into the builds."),
         ],
     },
     {
