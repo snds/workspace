@@ -174,15 +174,15 @@ ASKS = [
         "id": "ask-identity-crate",
         "state": "open",
         "title": "Allow work in the shared identity crate",
-        "line": "Decided yes (D378), but adding snds/ecosystem-identity to this session was refused. Add it, and Claude opens the PR.",
+        "line": "You added snds/ecosystem-identity to this session on 4 November. Claude is building the two fixes; the PR comes to you to merge (D378).",
         "more": [
             ("What it is", "A Windows variant of the crate's peer type (<a href=\"#ipc-peer-auth\">peer "
              "authentication</a>) and locking its own key types out of swap (<a href=\"#memory-hygiene\">memory "
              "hygiene</a>)."),
             ("Why it's still partly yours", "A change there ships to Mailbird and Synapse too, so the PR waits for "
              "your merge."),
-            ("What you do", "Add the repository to this cloud session (or allow Claude to add it), then merge the PR when it's up "
-             "(<a href=\"#next-identity-crate-pr\">waiting</a>)."),
+            ("What you do", "Merge the PR when it's up and green on Linux, macOS and Windows "
+             "(<a href=\"#next-identity-crate-pr\">building</a>)."),
         ],
     },
     {
@@ -285,9 +285,9 @@ NEXT = [
      "line": "Done (slice 40, D490–D499, https://github.com/snds/lockdown/pull/34). Download: https://github.com/snds/lockdown/actions/runs/40985056845/artifacts/12947895892. Your demo error: Lockdown kept its data in ~/Library/Group Containers, which macOS reserves for apps signed "
              "with an app group, so the test build is refused (and a new vault likely fails too). It moves to "
              "~/Library/Application Support/snds/ until a signed build exists."},
-    {"id": "next-identity-crate-pr", "state": "waiting", "title": "Two fixes in the shared identity crate",
-     "line": "Waits on you: this session can't reach snds/ecosystem-identity (see the ask). Then a PR there with "
-             "the Windows peer type and swap locking, for you to merge (D378)."},
+    {"id": "next-identity-crate-pr", "state": "building", "title": "Two fixes in the shared identity crate",
+     "line": "Building in snds/ecosystem-identity (D378): a Windows variant of the peer check, and the crate's own keys kept "
+             "out of swap. CI gains a Windows run to prove it. The PR is yours to merge, since Mailbird and Synapse take it too."},
     {"id": "next-crown-jewel-backups", "state": "building", "title": "Crown jewels in locked backups",
      "line": "Building (slice 47, doc 48, D560–D569), from your D138 call. Scheduled and manual locked backups carry crown "
              "jewels, sealed under the backup password; a switch in Settings → Backups leaves them out; a restore brings "
