@@ -275,12 +275,17 @@ NEXT = [
      "line": "Building (slice 47, doc 48, D560–D569), from your D138 call. Scheduled and manual locked backups carry crown "
              "jewels, sealed under the backup password; a switch in Settings → Backups leaves them out; a restore brings "
              "them back as crown jewels. Plain exports are unchanged."},
+    {"id": "next-shared-vault-quiet", "state": "queued", "title": "Shared vaults never stop on one bad change",
+     "line": "Queued (slice 48, doc 49, D570–D579), from your go on 4 November; starts after the crown-jewel backups slice. "
+             "A change in a shared vault that fails its check is held back instead of stopping the whole vault, with one calm "
+             "line that needs nothing from you and clears by itself. Items shared on their own get the same protection, "
+             "invisibly (closes the D554 gap). D558's line about other members is dropped."},
     {"id": "next-shared-vault-pq", "state": "done", "title": "Post-quantum signatures on shared vaults",
      "line": "Done (slice 46, D550–D559, https://github.com/snds/lockdown/pull/41). Each person in a shared vault signs heads, "
              "membership changes and vault key grants with both keys once their own devices are ready; a member's key comes "
              "from their pinned contact, and once they sign that way every later change must. Items shared on their own are "
-             "signed but not required to be (D554). Proposed words for Security, not built: 'In Family, changes Bob makes are "
-             "still signed the older way until Bob's devices update.' (D558)"},
+             "signed but not required to be (D554), closed by slice 48. D558's Security line was dropped "
+             "(your call, 4 November)."},
     {"id": "next-extension-polish", "state": "done", "title": "Extension popup polish",
      "line": "Done (slice 36, D443–D446): one row anatomy with a trailing action, larger type, an Open Lockdown button where it can't act, and "
              "a cue while an in-page action arms (review R16, R17)."},
