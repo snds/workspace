@@ -1,0 +1,23 @@
+{
+  "spec_version": "1.0",
+  "description": "The gateway's routing registry: physical models (tier 1) and the task aliases clients ask for (tier 2). 09-tools/build-gateway-config.py generates LiteLLM's config from it. Fallbacks go to Claude until a hosted provider is connected (dec-08). Caps are USD (dec-02).",
+  "caps": {
+    "key_daily_usd": 10,
+    "task_usd": 2
+  },
+  "physical": {
+    "local/qwen3.6-35b": { "model": "ollama_chat/qwen3.6:35b", "backend": "desktop" },
+    "local/qwen3-coder": { "model": "ollama_chat/qwen3-coder:30b", "backend": "desktop" },
+    "claude/haiku": { "model": "anthropic/claude-haiku-5-5", "backend": "anthropic" },
+    "claude/sonnet": { "model": "anthropic/claude-sonnet-5-5", "backend": "anthropic" },
+    "claude/opus": { "model": "anthropic/claude-opus-5-5", "backend": "anthropic" }
+  },
+  "aliases": {
+    "draft": { "route": "local/qwen3.6-35b", "fallback": "claude/haiku", "daily_cap_usd": 2 },
+    "code-fast": { "route": "local/qwen3-coder", "fallback": "claude/haiku", "daily_cap_usd": 5 },
+    "code-deep": { "route": "local/qwen3-coder", "fallback": "claude/sonnet", "daily_cap_usd": 10 },
+    "reason": { "route": "local/qwen3.6-35b", "fallback": "claude/sonnet", "daily_cap_usd": 10 },
+    "vision-qa": { "route": "local/qwen3.6-35b", "fallback": "claude/sonnet", "daily_cap_usd": 5 },
+    "frontier": { "route": "claude/opus", "fallback": "claude/opus", "daily_cap_usd": 10 }
+  }
+}

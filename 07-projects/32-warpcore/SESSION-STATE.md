@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-04 11:00 PST — w1-01 done; sessions and messages in Postgres_
+_Last updated: 2026-11-04 12:30 PST — gateway running on Unraid; waiting on Tailscale_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-04 11:00 PST — w1-01 done; sessions and messages in Pos
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): the infrastructure it needs, and the chat database.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: added sessions and messages in Postgres, with the first migration and `/api/sessions` routes (`9f7a42e`, deployed; tables exist and are empty). Before that: w1-04 and draggable slots. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: Tailscale, the model server, and LiteLLM (inf-01 to inf-07), which w1-02 needs to test against a real stream. Sean also has snds/unicron#67 to merge, a docs fix.
-- **Open decisions**: none; dec-01 to dec-09 are decided (README D1–D11).
-- **Blocked on**: nothing.
+- **Last action**: started the LiteLLM gateway on Unraid (`785dce3`): its own stack and Postgres, the signature-verified v1.106.6 image pinned by digest, no published port. Added the routing registry `02-shared-references/model-gateway.json` and `09-tools/build-gateway-config.py`. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: Sean installs Tailscale on the devices (inf-01) and adds the Anthropic key. Then install Ollama on this PC and pull `qwen3.6:35b` and `qwen3-coder:30b` (42 GB, with his OK), set `OLLAMA_API_BASE`, and run inf-03, inf-06 and inf-07.
+- **Open decisions**: none blocking. Whether to add `moe-120b`: `code-deep` and `reason` use the 30B and 35B models until then.
+- **Blocked on**: Sean: Tailscale account and sign-ins, and the Anthropic API key.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -24,11 +24,11 @@ _Last updated: 2026-11-04 11:00 PST — w1-01 done; sessions and messages in Pos
 - **Machine**: Enterprise PC (Windows)
 - **Project root**: `07-projects/32-warpcore/` (vault baton); code lives in the `snds/warpcore` repo (checkout under the platform's Projects folder)
 - **Server**: `root@10.42.1.162`; code at `/mnt/user/appdata/warpcore/src`, secrets in its `deploy/.env` (mode 600, never committed), read-only deploy key in `/mnt/user/appdata/warpcore/ssh/`. Update with `git pull` there, then `docker compose -f deploy/compose.yaml up -d --build`.
-- **Network**: the app isn't published on the LAN. The tunnel route is `http://172.17.0.1:8090`, which relies on `cloudflared` staying on Docker's default bridge network.
+- **Network**: the app isn't published on the LAN. The tunnel route is `http://172.17.0.1:8090`, which relies on `cloudflared` staying on Docker's default bridge network. The gateway publishes no port; `warpcore_default` connects it to the API as `gateway:4000`.
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `9f7a42e` · CI green · the server runs `9f7a42e`
+- **Repo**: `snds/warpcore` (private) · `main` @ `785dce3` · the server runs `785dce3`
 
 ---
 
@@ -98,3 +98,10 @@ _Last updated: 2026-11-04 11:00 PST — w1-01 done; sessions and messages in Pos
 **Decisions beyond the plan's field list**: `owner_sub` on sessions, so every query goes through the Access-verified viewer, and another viewer's session reads as not found. `seq` per session, the cursor for w1-02. The browser can only write a person's turn; model, routing, tokens and cost are the server's.
 **Learned**: PGlite has one connection, so concurrency needs the real Postgres service in CI (`TEST_DATABASE_URL`; skipped locally because this PC has no Docker). The API's image installs without a lockfile, so its dependencies are pinned exactly. A database error's message can quote its parameters, so the API logs only the error's name and code.
 **Next resumption needs**: inf-01 onward; w1-02 once the gateway streams.
+
+### 2026-11-04 — Gateway
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: LiteLLM and its Postgres running on Unraid; six aliases generated from the workspace registry, with a validator for fallbacks and caps. inf-04 and inf-05 done. Open WebUI skipped: it isn't installed, and Warpcore replaces it.
+**Learned**: Enterprise is the desktop: RTX 5090 (32 GB), Threadripper 7960X, 128 GB, 2.2 TB free on D:. `qwen3.6:35b` accepts images, so it also serves `vision-qa`. LiteLLM had a second malicious release in 2026, 1.107.0 on 21 October, and changed its signing key from 1.106.3 on; verify with the key from the release notes' pinned commit. The master key and database password were generated on the server and are only in its `deploy/gateway/.env`. The workspace `.gitignore` is an allowlist, so a new tool needs its own line.
+**Next resumption needs**: Tailscale up; then Ollama and the fallback test.
