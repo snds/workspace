@@ -60,8 +60,8 @@ ASKS = [
         "line": "You're reviewing these in the live Mac app (your call, 4 November). Eight screens need restructuring "
                 "(R8–R15). Each has a recommendation, and the walk-through below says where to look.",
         "more": [
-            ("Get the app", "Download the <a href=\"https://github.com/snds/lockdown/actions/runs/41369577140/artifacts/13109177937\">"
-             "Mac app test build</a>. At the first screen choose <b>Explore the demo</b> (or <b>Developer → Explore the "
+            ("Get the app", "Download the <a href=\"https://github.com/snds/lockdown/actions/runs/41768889018/artifacts/13294623339\">"
+             "Mac app test build</a> (4 November, with everything merged so far). At the first screen choose <b>Explore the demo</b> (or <b>Developer → Explore the "
              "demo</b> later). It opens a throwaway vault with every kind of item, shares and security findings, and "
              "never touches your real data. <b>Developer → Reset Lockdown…</b> clears it."),
             ("Open any login (R8, R9)", "R8: the detail is one long stack. Recommendation: split it into what you use "
@@ -80,6 +80,9 @@ ASKS = [
              "words first, the developer details behind a “Details” disclosure."),
             ("Make the window narrow (R15)", "At phone width the sidebar and rows break. Recommendation: a phone "
              "layout for the shell, with the sidebar as its own screen."),
+            ("Also: Settings → Backups (D563–D566)", "Not a design-review item: the new “Include crown jewels” switch, "
+             "its on and off words, the one-time note under it, and the help on an item's “include in exports” option. "
+             "You approved these for now; say here if any wording should change."),
             ("What you do", "Reply here with “go” to take every recommendation, or name the ones to change (for "
              "example “R12: keep one page”). Notes in your own words are fine; Claude turns them into the builds."),
         ],
@@ -288,10 +291,11 @@ NEXT = [
      "line": "Next after slice 48: bump Lockdown's pin, share one page-lock table with the crate, and lock "
              "Lockdown's own quantum-safe signing key out of swap (it is about 64 KB in memory, not the 4 KB doc 28 says). "
              "Closes the rest of memory hygiene."},
-    {"id": "next-crown-jewel-backups", "state": "building", "title": "Crown jewels in locked backups",
-     "line": "Building (slice 47, doc 48, D560–D569), from your D138 call. Scheduled and manual locked backups carry crown "
-             "jewels, sealed under the backup password; a switch in Settings → Backups leaves them out; a restore brings "
-             "them back as crown jewels. Plain exports are unchanged."},
+    {"id": "next-crown-jewel-backups", "state": "done", "title": "Crown jewels in locked backups",
+     "line": "Done (slice 47, D560–D569, https://github.com/snds/lockdown/pull/42), from your D138 call. Scheduled and locked "
+             "backups carry every crown jewel under the backup's own password, a switch in Settings → Backups leaves them out, "
+             "and a restore brings them back as crown jewels. Words approved for now; you're checking them in the app. "
+             "Mac app: https://github.com/snds/lockdown/actions/runs/41768889018/artifacts/13294623339"},
     {"id": "next-shared-vault-quiet", "state": "building", "title": "Shared vaults never stop on one bad change",
      "line": "Building (slice 48, doc 49, D570–D579), from your go on 4 November. "
              "A change in a shared vault that fails its check is held back instead of stopping the whole vault, with one calm "
