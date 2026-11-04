@@ -15,7 +15,7 @@ _Last updated: 2026-11-03 17:10 PST — LAN route closed; reboot test still to r
 - **Next action**: run the reboot test once the parity check finishes and record the result. Then open Unicron PRs for Popover, Select, ResizablePanes ([w1-04](checklist.md#w1-04)).
 - **Open decisions**: none; dec-01 to dec-09 are decided (README D1–D11).
 - **Blocked on**: nothing.
-- **Known gaps**: a real reboot is untested (run it after the parity check finishes; it was paused at 91.9%). Only the iPhone has loaded the shell on a real device; Mac, Windows, and iPad are covered only by automated viewport tests. Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it.
+- **Known gaps**: a real reboot is untested (run it after the parity check finishes; it was paused at 91.9%). Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
 
