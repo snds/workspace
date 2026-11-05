@@ -318,6 +318,10 @@ NEXT = [
      "line": "Done (slice 55, D640–D645, https://github.com/snds/lockdown/pull/51), from your go on D536. The old sign-in and "
              "recovery joins refuse on an empty computer and point to the sealed join; the old unsealed join is a test-only "
              "fixture that no desktop, server or command-line build can contain."},
+    {"id": "next-stack-wipe", "state": "building", "title": "No leftover key copies in temporary memory",
+     "line": "Building (slice 57, doc 58, D660–D669), from your go on D617 (5 November). Keys the libraries build by value, "
+             "and the signing key each signature rebuilds, are made on a private locked stack that is wiped after each use, "
+             "so no copy is left behind or written to swap. Also closes D606, the same gap for the post-quantum key."},
     {"id": "next-fence-web-join", "state": "done", "title": "The web vault's plain join can't reach a desktop or server build",
      "line": "Done (slice 56, D650–D655, https://github.com/snds/lockdown/pull/52), from your go on D644. The web vault's "
              "device-link join works as before, but its code is compiled only for the web vault and for tests; a symbol "
