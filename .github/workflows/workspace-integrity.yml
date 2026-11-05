@@ -48,6 +48,8 @@ on:
       - "09-tools/rule_of_three.py"
       - "09-tools/rule-of-three.baseline.json"
       - "06-context/rule-of-three.jsonl"
+      - "09-tools/change-ledger.py"
+      - "06-context/change-ledger.jsonl"
       - "09-tools/evaluate-surface-trajectories.py"
       - "09-tools/validate-evidence-grades.py"
       - "09-tools/nightly.py"
@@ -131,6 +133,8 @@ on:
       - "09-tools/rule_of_three.py"
       - "09-tools/rule-of-three.baseline.json"
       - "06-context/rule-of-three.jsonl"
+      - "09-tools/change-ledger.py"
+      - "06-context/change-ledger.jsonl"
       - "09-tools/evaluate-surface-trajectories.py"
       - "09-tools/validate-evidence-grades.py"
       - "09-tools/nightly.py"
@@ -207,6 +211,8 @@ jobs:
         run: python3 09-tools/evaluate-skill-routing.py --check
       - name: Skill loadset smoke
         run: python3 09-tools/skill-loadset.py --self-test
+      - name: Change ledger self-test (guess, test, verdict; Synapse plan 16)
+        run: python3 09-tools/change-ledger.py --self-test
       - name: Command-hub L3 table
         run: python3 09-tools/close-out-dispatch.py --check
       - name: Skill wrappers (one 03-skills home, no drift, no hand-made entries; H20/D15)

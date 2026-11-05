@@ -8173,7 +8173,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:d2be983f5fc372ac96e00496153d9e25d4a0d78cdcae1f308a84b6923f1c70a9"
+      "hash": "sha256:cd4bd6005ea6d03e7c1edf20dd329f81b7a166930365e982e2099027f735f8fa"
     },
     "session-end": {
       "path": "03-skills/session-end/SKILL.md",
@@ -8205,7 +8205,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:70e5be9c8e1002fa78d557923cefaad6508c2826282a3df0c78d6f06b8012411"
+      "hash": "sha256:e5d596d87cbb2e5d1c96eecd57809f5a243fd8dadd07748bd8fc59dfd6673e72"
     },
     "shadow-quality-craft": {
       "path": "03-skills/shadow-quality-craft/SKILL.md",

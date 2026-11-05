@@ -44,6 +44,8 @@ _Last updated: 2026-10-28 — Open decisions moved to [asks.md](asks.md) (14 ask
 
 ## History (append-only)
 
+- **2026-11-05** — Plan 16, the change evaluator, approved as [D182–D190](https://github.com/snds/synapse/blob/main/docs/plan/decisions.md#d182) and merged ([snds/synapse#68](https://github.com/snds/synapse/pull/68)). Every change to a workspace records a guess, a test and a window; a verdict (holds, probation, regressed, dead) follows. The workspace's first slice is live: `09-tools/change-ledger.py` ([snds/workspace#83](https://github.com/snds/workspace/pull/83)). Next for Synapse: plan 16 §9 steps 2–6 (cost and dead tests, the `change-effect` model node and Create wiring, Import, T3 planted changes, task replay). By Claude Opus 5.5 · Claude Code · cloud (remote session).
+
 - **2026-10-28** — Plan 13 and W0–W2 merged: session check, registry, claims and score, the work list, and the score from the work list ([snds/synapse#20](https://github.com/snds/synapse/pull/20)–[#24](https://github.com/snds/synapse/pull/24), fix [#28](https://github.com/snds/synapse/pull/28)). By Claude Opus 5.5 · Claude Code · Work MBP.
 
 - **2026-10-28** — `visual-qa.review` v3 and the Harnesses screen rework: the entry as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-28-visual-qareview-v3-and-the-harnesses-screen-rework).
