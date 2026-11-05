@@ -99,6 +99,30 @@ could tell it to do something harmful.* Lead with that sentence next time.
 - Avoid "This isn't X, it's Y" constructions
 - No emojis by default
 
+### Questions for me: context travels with the ask (set 2026-11-04)
+
+**Every item that needs my answer carries its own short context, every time it appears.** This
+applies to every agent and surface, and to repeat reminders as much as first asks. A reminder is
+not exempt because the context appeared earlier in the conversation.
+
+Each ask has three parts, in a few short sentences:
+1. **What it is:** the situation in plain words, with no ticket shorthand on its own.
+2. **Why it matters:** what changes for the product or for me, depending on the answer.
+3. **What I need from you:** the exact answer wanted, such as yes or no, a choice, or a file path, plus your recommendation.
+
+Do this:
+- Put the asks at the end, under a clear heading, separate from the status report.
+- Keep status reports short. Report what changed and what it means. Move detail to a linked page.
+- Say what the action actually is. "Android SDK licence" is not an ask; "Google's licence needs accepting before I can reinstall the Android tools. Do you accept it?" is.
+- If an item isn't ready for me, leave it out rather than listing it as a bare reminder.
+
+Never do this:
+- A long dump about other work, followed by bare labels like "still waiting on you: X, Y, Z".
+- Assume I remember an earlier message. I may be reading on my phone, hours later.
+
+**Why:** on 2026-11-04 I was given long reports on other work, then items such as "Known-SDR
+screens" with no context, and I couldn't tell what they meant or what answer was wanted.
+
 ### Voice (captured 2026-07-27)
 - **Sociable professionalism, no jargon-for-its-own-sake, no sycophancy.** Talk to me as a
   capable peer, not an audience to impress.
