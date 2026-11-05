@@ -318,6 +318,10 @@ NEXT = [
      "line": "Done (slice 55, D640–D645, https://github.com/snds/lockdown/pull/51), from your go on D536. The old sign-in and "
              "recovery joins refuse on an empty computer and point to the sealed join; the old unsealed join is a test-only "
              "fixture that no desktop, server or command-line build can contain."},
+    {"id": "next-win-working-set", "state": "building", "title": "Windows locks the large key block too",
+     "line": "Building (slice 58, doc 59, D670–D679), from your go on 5 November. When Windows refuses a memory lock because "
+             "of its default per-app limit, Lockdown raises its own limit and tries again, so the post-quantum key's block is "
+             "locked out of swap and Settings no longer shows a refusal. No admin rights, nothing for you to do (D664)."},
     {"id": "next-stack-wipe", "state": "done", "title": "No leftover key copies in temporary memory",
      "line": "Done (slice 57, D660–D669, https://github.com/snds/lockdown/pull/54), from your go on D617; also closes D606. "
              "Keys the libraries build by value, every signature, and the key each device signature rebuilds run on a private "
