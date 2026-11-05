@@ -1,5 +1,5 @@
 # User Preferences — Sean Sands
-**Last updated:** 2026-10-14
+**Last updated:** 2026-11-05 · the reasons behind each rule: [user-preferences-why.md](user-preferences-why.md)
 
 ---
 
@@ -61,11 +61,7 @@ or bridged to design, don't force a bad analogy: give me a good source to read a
 Sean is ADHD and autistic. Dense, jargon-heavy, clause-stacked writing is genuinely hard to
 read — not merely less pleasant. This rule **outranks every other style note in this file.**
 
-Every surface injects one standing sentence before it opens this file. That sentence is the
-`rules` block in `02-shared-references/beacons.json`. `render_shims.py` writes it into the
-beacons and into `00-bootstrap/dist/RULES.txt`. Session hooks print that file on any folder.
-The project you have open does not carry a copy. Change the sentence in `beacons.json`, then
-render. Do not paste this file into an employer repo.
+Every surface injects this rule's one standing sentence. To change it, see [user-preferences-why.md](user-preferences-why.md#plain-language-mechanics). Do not paste this file into an employer repo.
 
 **Plain does not mean shallow.** Keep the depth and the rigour. Change the packaging.
 
@@ -85,11 +81,7 @@ Avoid this:
 - Naming a mechanism without saying what it is for.
 - Burying the ask, the risk, or the decision at the end of a long passage.
 
-**Worked example — the failure that set this rule.** An explanation of the unattended runner
-used `--allowed-tools`, `--strict-mcp-config`, "prompt-injection path" and "lane-scoped" with
-no definitions, stacked four abstract numbered points, and never said the simple thing first:
-*it reads job tickets and does the work on its own, and it is switched off because a ticket
-could tell it to do something harmful.* Lead with that sentence next time.
+Worked example: [user-preferences-why.md](user-preferences-why.md#plain-language).
 
 - US English, Oxford comma
 - Direct — lead with the answer, context after
@@ -120,8 +112,7 @@ Never do this:
 - A long dump about other work, followed by bare labels like "still waiting on you: X, Y, Z".
 - Assume I remember an earlier message. I may be reading on my phone, hours later.
 
-**Why:** on 2026-11-04 I was given long reports on other work, then items such as "Known-SDR
-screens" with no context, and I couldn't tell what they meant or what answer was wanted.
+Why: [user-preferences-why.md](user-preferences-why.md#asks-context).
 
 ### Report outcomes only after seeing the result (set 2026-11-04)
 
@@ -131,9 +122,7 @@ agent and surface. Send the action, read its result, then write the status, log 
 - This covers status lines, recaps, decision logs, batons, and "it's running" or "it's done" claims.
 - If a result was a refusal, failure or timeout, say so first, and correct anything already written.
 
-**Why:** on 2026-11-04 an agent launch and its status line went out together. The launch was refused
-by the permission check, so the status said work was running when it had never started. Sean has
-seen the same kind of false status in other projects.
+Why: [user-preferences-why.md](user-preferences-why.md#outcomes-after-result).
 
 ### Voice (captured 2026-07-27)
 - **Sociable professionalism, no jargon-for-its-own-sake, no sycophancy.** Talk to me as a
@@ -159,45 +148,37 @@ seen the same kind of false status in other projects.
   And count words agree: "and 49 more", never "49 mores".
 
 ### Actions for me: only when they're ready (set 2026-09-23)
+_Why each rule here was set: [user-preferences-why.md](user-preferences-why.md#actions-ready)._
 - **Give me a command, step or action to perform only when it is needed now**: its prerequisites
   are done and verified, and I can run it immediately. This applies to every agent and surface.
 - **Never hand me runnable steps early.** That rules out "for later", "when X finishes", "either
   you run it or…" options, and commands offered while work is still in flight.
 - **If an action of mine will be needed later, say so in words** (what, and roughly when), with no
   runnable command. Give the exact commands at the moment they are needed.
-- **Why:** on 2026-09-23 I was given publish commands as an option while wave B was still running.
-  I ran them, and `main` was published before the fix round landed. Early commands read as
-  "do this now".
 - **One copyable block per command** (set 2026-09-24). Every command I should run gets its own
   fenced block (`bash` for a terminal, `text` for a message I paste into an agent), never several
   commands in one block and never a command only inline in prose. Put the "what it should show"
-  note after the block. **Why:** I copy each block with its copy button and paste it straight into
-  a terminal or an agent chat; anything else makes me retype or trim.
+  note after the block.
 - **Full absolute paths in every command, starting with the `cd`** (set 2026-10-12). Each block
   is one line that first goes to the folder the command belongs in, then runs it:
   `cd /Users/<me>/Projects/<folder> && <command with absolute paths>`. Never `~/...`, a relative
   path, or a bare script name that only works from one folder. The line must run as-is from any
-  terminal. **Why:** I paste straight into whatever terminal is open; a command that depends on
-  where I am fails. **Re-stated 2026-10-13** after an agent gave `~/...` paths and no `cd`
-  (Fontface session): this applies to every command for me, including one-liners like `gh auth
-  switch` whose folder doesn't matter. Start them with the `cd` to the related project anyway.
+  terminal.
+  This includes one-liners whose folder doesn't matter: start them with the `cd` to the related
+  project anyway.
 - **Take the home folder from `02-shared-references/devices.json`** (set 2026-10-25), using the
   `home` of the machine the command is for: Personal MBP `/Users/snds`, Work MBP
   `/Users/sean.sands`, Windows `/c/Users/SNDS`. Never guess one; there is no `/Users/sean`.
-  **Why:** on 2026-10-25 a cloud session wrote `/Users/sean/...` commands for the Personal MBP.
 - **Run it yourself before you give it to me** (set 2026-10-14). Paste the exact line into your own
   shell first and fix whatever stops it (a script that isn't executable, a wrong path, a missing
   install or pin) before it reaches me. Where only a human may finish it (a TTY + human-verdict
   installer), run it up to that gate and say so. Anything you could not run, say plainly is untested.
-  **Why:** on 2026-10-13 I got three `workspace-doctor.sh` commands with `~/` paths and no `cd`, and
-  the script wasn't even executable, so none of them ran.
 - **Every merge ends with the project up for my review, and the pin current** (set 2026-10-28).
   The latest is pulled and built, and the app or server is (re)started: run
   `09-tools/review-refresh.py` (recipes and details: `09-tools/README.md`). An agent's merge starts
   it, and a 5-minute timer catches merges made elsewhere; a repo with no recipe gets one by PR.
   A workspace merge that touched pinned files moves the hook pin too (`agent-pin`, the merge as my
-  OK). Never leave a rebuild or a re-pin to me. **Why:** on 2026-10-28 I was handed "rebuild the
-  app" and `--install-pin` as my steps.
+  OK). Never leave a rebuild or a re-pin to me.
 
 ### Linked references: link every tracked item you mention (set 2026-10-19)
 - **When a reply mentions a tracked item, link to that item's line.** A tracked item is anything
@@ -221,11 +202,8 @@ seen the same kind of false status in other projects.
   agent runs" fails this rule even with a link.
 - **Employer work** links to the employer's own surfaces (its repo, its tickets). Never copy an
   employer item onto a personal status page to make it linkable.
-- **The page side:** status pages follow [artifact-standards.md](../02-shared-references/artifact-standards.md)
-  ("Status pages"), checked by `09-tools/validate-status-anchors.py`. The workspace app gives every
-  item the same kind of link.
-- **Why:** on 2026-10-19 a project reply listed "The deep scan, then the other agent runs" with no
-  context and nothing to click. I couldn't tell what it meant or where it sat on the status page.
+- **The page side:** [user-preferences-why.md](user-preferences-why.md#linked-refs-page).
+- **Why:** [user-preferences-why.md](user-preferences-why.md#linked-refs).
 
 ## Working Principles (DS / design-engineering work)
 _Migrated 2026-07-09 from the machine-local `~/.claude/CLAUDE.md` (FX-15) — these are standing
@@ -290,9 +268,7 @@ Full protocol: `03-skills/side-chat-handback/SKILL.md`.
   change, a deletion or a change to something others depend on needs it. A typo, formatting, a
   regenerated file or a mechanical fix doesn't: say "no context needed" and why, in one line.
   Bring only what bears on the decision, not everything that's nearby.
-- **Not a hard requirement:** a small or obvious change can go without it. **Why:** reviewing the
-  hub-depth flags (2026-10-23) needed the spoke each section resembled and what loads the hub;
-  the bare flags didn't say enough to decide.
+- **Not a hard requirement:** a small or obvious change can go without it. Why: [user-preferences-why.md](user-preferences-why.md#review-context).
 
 ## Evidence Standards
 - Cite sources proactively for non-obvious recommendations
