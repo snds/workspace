@@ -377,11 +377,20 @@ def active_projects(projects_dir: Path | None = None) -> list[tuple[str, str, st
     if not base.is_dir():
         return []
     out: list[tuple[str, str, str]] = []
-    for child in sorted(base.iterdir()):
-        if not child.is_dir() or child.name.startswith("_"):
-            continue
-        state = child / "SESSION-STATE.md"
-        if not state.is_file():
+    try:
+        children = sorted(base.iterdir())
+    except OSError:
+        return []
+    for child in children:
+        # A folder this process may not read (a sandbox's deny list, file permissions) is skipped:
+        # on Python before 3.14, is_dir and is_file raise PermissionError instead of saying False.
+        try:
+            if not child.is_dir() or child.name.startswith("_"):
+                continue
+            state = child / "SESSION-STATE.md"
+            if not state.is_file():
+                continue
+        except OSError:
             continue
         try:
             text = state.read_text(encoding="utf-8", errors="replace")
@@ -545,7 +554,12 @@ def big_batons(projects_dir: Path | None = None) -> list[tuple[str, int]]:
     if not base.is_dir():
         return []
     out = []
-    for b in base.rglob("SESSION-STATE.md"):
+    found = []
+    # os.walk skips a folder it can't list (onerror ignores it); rglob can raise partway through.
+    for dirpath, _dirs, files in os.walk(base, onerror=lambda _e: None):
+        if "SESSION-STATE.md" in files:
+            found.append(Path(dirpath) / "SESSION-STATE.md")
+    for b in found:
         parts = b.relative_to(base).parts
         if any(p in BATON_SKIP for p in parts[:-1]):
             continue
@@ -1230,6 +1244,22 @@ def self_test() -> int:
         check("baton size: project and scoped batons over 12 KB; copies skipped",
               got == ["a", "a/docs/lab"], repr(got))
         check("baton size: none over → none", big_batons(projects / "b") == [])
+        # A project folder the process may not read (Claude Code's sandbox denying one) is skipped,
+        # not a crash: before Python 3.14, Path.is_dir raises PermissionError for it.
+        real_is_dir = Path.is_dir
+
+        def blocked_is_dir(self, *a, **k):
+            if self.name == "b":
+                raise PermissionError(13, "Operation not permitted", str(self))
+            return real_is_dir(self, *a, **k)
+        Path.is_dir = blocked_is_dir
+        try:
+            names = [n for n, _, _ in active_projects(projects)]
+        except OSError as exc:
+            names = [f"raised {exc!r}"]
+        finally:
+            Path.is_dir = real_is_dir
+        check("unreadable project folder: skipped, the rest still listed", names == ["a"], repr(names))
         doctor = troot / "home" / ".claude" / "ws-state"
         doctor.mkdir(parents=True)
         real_big = big_batons
