@@ -8,7 +8,7 @@ project: 32-warpcore
 
 _Live status lives in the [tracker](https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ) (its shared database). This file is the durable list of items and their IDs, with a status snapshot an agent refreshes at session end. Link an item as `https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ#<id>`._
 
-_Snapshot: 2026-11-05 09:35 PST — 20 of 66 done; W0 complete; w1-01, w1-04, inf-03, inf-04 and inf-05 done._
+_Snapshot: 2026-11-05 10:20 PST — 22 of 66 done; W0 complete; w1-01, w1-04, inf-02, inf-03, inf-04, inf-05 and inf-07 done._
 
 ## Decisions
 
@@ -25,12 +25,12 @@ _Snapshot: 2026-11-05 09:35 PST — 20 of 66 done; W0 complete; w1-01, w1-04, in
 ## Infrastructure
 
 - [ ] <a id="inf-01"></a>`inf-01` **Tailscale on Unraid, desktop, Mac, iPhone, iPad** — Phone on cellular reaches Unraid by name. Open: iPad not on the tailnet; SNDS-SSD key expiry still on; cellular check not run.
-- [ ] <a id="inf-02"></a>`inf-02` **Local model server on the desktop** — Ollama or llama-swap; a 35B general, a coder, and a vision model; tailnet only. Running, with `qwen3.6:35b` also serving vision. Open: `deploy/desktop/install-startup.ps1`, so it survives a reboot.
+- [x] <a id="inf-02"></a>`inf-02` **Local model server on the desktop** — Done: Ollama on the Tailscale address only, `qwen3.6:35b` (also vision) and `qwen3-coder:30b`, started at login by `deploy/desktop/start-ollama.ps1`. A reboot hasn't been tried.
 - [x] <a id="inf-03"></a>`inf-03` **Idle unload verified** — Done: 10 minutes after the last request the runner had exited and `/api/ps` was empty. Checked with Factorio running, so by process, not total memory.
 - [x] <a id="inf-04"></a>`inf-04` **LiteLLM and Postgres on Unraid** — Done in `785dce3`: v1.106.6, signature verified, pinned by digest, no published port.
 - [x] <a id="inf-05"></a>`inf-05` **Model tiers and task aliases from workspace JSON** — Done: `model-gateway.json` and `09-tools/build-gateway-config.py`, which refuses an alias with no fallback or cap.
 - [ ] <a id="inf-06"></a>`inf-06` **Spend caps per key and per alias** — Daily cap setting $0–$50 (default $10); per-task $0–$10 (default $2); warn at 80%, pause at 100%. See dec-02. Gateway side live in `82cab5f`. Open, with w1-02: per-task cap, 80% warning, settings for the cap.
-- [ ] <a id="inf-07"></a>`inf-07` **Fallback test** — With the desktop server stopped, code-deep answers from Claude within one retry.
+- [x] <a id="inf-07"></a>`inf-07` **Fallback test** — Done: with the desktop server stopped, `code-deep` answered from Claude Sonnet in 3.8 s, one fallback, no retries. Desktop powered off hasn't been tried.
 - [ ] <a id="inf-08"></a>`inf-08` **Claude Code and Codex gateway and direct profiles** — Switching takes one command.
 - [ ] <a id="inf-09"></a>`inf-09` **Game watcher and Home Assistant sensor** — Detects games from any launcher: launcher libraries (Steam, Epic, GOG, EA, Ubisoft, Battle.net, Xbox), plus any new full-screen process with heavy GPU use, plus your manual list. A game switches to gaming mode within 45 seconds; manual toggle on the phone.
 - [ ] <a id="inf-10"></a>`inf-10` **Synapse runner: checkpoints and policies** — Pause, migrate, auto; resume on game exit.

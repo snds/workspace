@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-05 09:35 PST — models answer through the gateway; waiting on the login entry and the Anthropic key_
+_Last updated: 2026-11-05 10:20 PST — gateway complete end to end; fallback verified_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-05 09:35 PST — models answer through the gateway; waiti
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): the infrastructure it needs, and the chat database.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: installed Ollama 0.40.14 on this PC, tailnet only, with both models on `D:\ollama\models`; connected the gateway; verified idle unload; issued per-alias keys with daily caps (`82cab5f`). By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: Sean runs `deploy/desktop/install-startup.ps1` and adds `ANTHROPIC_API_KEY` to the server's `deploy/gateway/.env`, then restart the gateway and run inf-07. After that, w1-02 streaming, which also owns the per-task cap and the 80% warning.
+- **Last action**: fallback test passed: with the desktop server stopped, `code-deep` answered from Claude Sonnet in 3.8 s. Added a fast-failing proxy in front of the desktop (`d5d61d9`), and Sean installed the login entry and a working Anthropic key. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: w1-02 streaming: connect the API to `gateway:4000` with `GATEWAY_KEYS`, and build the per-task cap and 80% warning (the rest of inf-06). Sean finishes inf-01.
 - **Open decisions**: none blocking. Whether to add `moe-120b`: `code-deep` and `reason` use the 30B and 35B models until then.
-- **Blocked on**: Sean: login entry (auto mode refused installing it), Anthropic key, iPad on the tailnet, key expiry off for SNDS-SSD.
+- **Blocked on**: nothing for w1-02. inf-01 needs Sean: iPad on the tailnet, key expiry off for SNDS-SSD, phone on cellular reaching Unraid by name.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -28,7 +28,7 @@ _Last updated: 2026-11-05 09:35 PST — models answer through the gateway; waiti
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `82cab5f` · the server runs `82cab5f`
+- **Repo**: `snds/warpcore` (private) · `main` @ `7e2c70c` · the server runs `d5d61d9` (later commits are docs only)
 
 ---
 
@@ -112,3 +112,10 @@ _Last updated: 2026-11-05 09:35 PST — models answer through the gateway; waiti
 **Accomplishments**: Ollama on the desktop's Tailscale address only, with `qwen3.6:35b` and `qwen3-coder:30b`. Gateway connected; `code-fast` and `draft` answered through their own keys with no fallback. inf-03 done: the runner exited and the model unloaded after 10 idle minutes. Six keys, each limited to its alias and daily cap, in team `warpcore` with the $10 overall cap; keys are only in the server's `deploy/.env`.
 **Learned**: Ollama's tray app never brings the server up with `OLLAMA_HOST` on a non-loopback address, and it updates itself, so `deploy/desktop/start-ollama.ps1` replaces it. Until `install-startup.ps1` runs, a reboot leaves no server, and every request goes to the fallback. Per-model budgets on a key need LiteLLM's enterprise licence, hence one key per alias. A team budget blocks only when spend is strictly over it, so a team budget of 0 doesn't block; a key budget of 0 does. Budgets reset at midnight UTC. A limited key can still use its alias's fallback. `qwen3.6:35b` spends about 100 tokens reasoning on even a one-word reply, so callers need generous `max_tokens`. Cold load takes about 50 s. With both models loaded alongside a game, the 32 GB card is nearly full (31.4 GB seen with Factorio running). NVIDIA Overlay's 20 GB and dwm's counter readings look wrong; use `nvidia-smi` and `/api/ps`.
 **Next resumption needs**: login entry and Anthropic key. Linear SEA-43 has no comment for this stretch: the connector was unavailable.
+
+### 2026-11-05 — Fallback
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: inf-02 and inf-07 done. Failover time down from about 270 s to 3.8 s. Spend from fallback requests counted on both the alias's key and the team.
+**Learned**: A closed port on the desktop drops connections instead of refusing them, so each connect attempt hung for 134 s. LiteLLM's health checks send real completions, which would keep loading the model and break idle unload, so the 3-second connect limit lives in an nginx proxy. After a failure the alias stays on its fallback for 60 s (cooldown), so the desktop coming back takes up to a minute to be used. If the fallback fails too, both are cooled and requests get 429 for that minute. Nano writes `<file>.save` when its session ends before saving: Sean's first key ended up in `deploy/gateway/.env.save`, was rejected as invalid by Anthropic, and that file is still on the server. A `pnpm check` run failed once in the tests and passed on the rerun with no code change; the failure wasn't captured.
+**Next resumption needs**: nothing.
