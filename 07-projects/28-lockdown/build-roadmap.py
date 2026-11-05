@@ -318,9 +318,10 @@ NEXT = [
      "line": "Done (slice 55, D640–D645, https://github.com/snds/lockdown/pull/51), from your go on D536. The old sign-in and "
              "recovery joins refuse on an empty computer and point to the sealed join; the old unsealed join is a test-only "
              "fixture that no desktop, server or command-line build can contain."},
-    {"id": "next-fence-web-join", "state": "building", "title": "The web vault's plain join can't reach a desktop or server build",
-     "line": "Building (slice 56, doc 57, D650–D659), from your go on 4 November. The web vault's device-link join stays as it is, but its code is fenced to the web vault's build "
-             "and to tests, so no desktop, server or command-line build contains a plain join (D644)."},
+    {"id": "next-fence-web-join", "state": "done", "title": "The web vault's plain join can't reach a desktop or server build",
+     "line": "Done (slice 56, D650–D655, https://github.com/snds/lockdown/pull/52), from your go on D644. The web vault's "
+             "device-link join works as before, but its code is compiled only for the web vault and for tests; a symbol "
+             "check in CI proves no desktop build contains it, and a new end-to-end test drives the browser join."},
     {"id": "next-member-key-change", "state": "done", "title": "A member's key change no longer strands their changes",
      "line": "Done (slice 54, D630–D639, https://github.com/snds/lockdown/pull/50), from your “key change: go”. A planned key "
              "change (the old key signs the new one) is accepted silently; after a reset nothing vouches for, only the "
