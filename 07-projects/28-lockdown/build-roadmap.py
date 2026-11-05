@@ -318,10 +318,12 @@ NEXT = [
      "line": "Done (slice 55, D640–D645, https://github.com/snds/lockdown/pull/51), from your go on D536. The old sign-in and "
              "recovery joins refuse on an empty computer and point to the sealed join; the old unsealed join is a test-only "
              "fixture that no desktop, server or command-line build can contain."},
-    {"id": "next-stack-wipe", "state": "building", "title": "No leftover key copies in temporary memory",
-     "line": "Building (slice 57, doc 58, D660–D669), from your go on D617 (5 November). Keys the libraries build by value, "
-             "and the signing key each signature rebuilds, are made on a private locked stack that is wiped after each use, "
-             "so no copy is left behind or written to swap. Also closes D606, the same gap for the post-quantum key."},
+    {"id": "next-stack-wipe", "state": "done", "title": "No leftover key copies in temporary memory",
+     "line": "Done (slice 57, D660–D669, https://github.com/snds/lockdown/pull/54), from your go on D617; also closes D606. "
+             "Keys the libraries build by value, every signature, and the key each device signature rebuilds run on a private "
+             "stack that is locked out of swap, guarded against overflow and wiped after each call. Signing is about 8% slower "
+             "(116 → 125 µs). Open: on Windows the large post-quantum block isn't locked (it's still wiped) under the default "
+             "memory limit, and the identity repo's own keystore needs the same change (D668)."},
     {"id": "next-fence-web-join", "state": "done", "title": "The web vault's plain join can't reach a desktop or server build",
      "line": "Done (slice 56, D650–D655, https://github.com/snds/lockdown/pull/52), from your go on D644. The web vault's "
              "device-link join works as before, but its code is compiled only for the web vault and for tests; a symbol "
