@@ -906,6 +906,23 @@ def check_rule_of_three(root: Path = ROOT, ctx: dict | None = None) -> dict:
     return out
 
 
+# Change ledger (Synapse plan 16). Row schema, tests and verdicts live in change-ledger.py (one
+# home); this lane only checks that the log is well formed. Verdicts run at session end, not here.
+def check_change_ledger(root: Path = ROOT) -> dict:
+    """Rows valid: known keys, unique ids, a test that can run, verdicts that name a change."""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("change_ledger", TOOLS / "change-ledger.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        res = mod.check(root)
+    except Exception as exc:  # noqa: BLE001 - a crash here is a red check, not a harness abort
+        return {"check": "change-ledger", "scanned": 0,
+                "failures": [f"change-ledger.py could not run ({exc.__class__.__name__}: {exc})"]}
+    return {"check": "change-ledger", "scanned": res["rows"], "failures": res["failures"],
+            "note": f"{res['open']} open, {res['due']} due"}
+
+
 def run_connections() -> dict:
     if not REGISTRY.exists():
         return {"lane": "connections", "failed": 1,
@@ -925,6 +942,7 @@ def run_connections() -> dict:
         check_entry_points(),
         check_component_parity(),
         check_rule_of_three(),
+        check_change_ledger(),
     ]
     return {"lane": "connections",
             "failed": sum(1 for c in checks if c["failures"]),
