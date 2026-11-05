@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-05 10:20 PST — gateway complete end to end; fallback verified_
+_Last updated: 2026-11-05 10:50 PST — replies stream through the gateway; Cloudflare path still to test_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-05 10:20 PST — gateway complete end to end; fallback ve
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): the infrastructure it needs, and the chat database.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: fallback test passed: with the desktop server stopped, `code-deep` answered from Claude Sonnet in 3.8 s. Added a fast-failing proxy in front of the desktop (`d5d61d9`), and Sean installed the login entry and a working Anthropic key. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: w1-02 streaming: connect the API to `gateway:4000` with `GATEWAY_KEYS`, and build the per-task cap and 80% warning (the rest of inf-06). Sean finishes inf-01.
+- **Last action**: built resumable streaming (`d120c44`): replies run on the server with numbered events, through the real gateway and into Postgres. Tested on the server against a loopback copy of the API. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: test streaming through Cloudflare from a signed-in browser (buffering, a dropped connection), then close w1-02 and start w1-03 chat components, which consume `apps/web/src/chat/follow-reply.ts`.
 - **Open decisions**: none blocking. Whether to add `moe-120b`: `code-deep` and `reason` use the 30B and 35B models until then.
-- **Blocked on**: nothing for w1-02. inf-01 needs Sean: iPad on the tailnet, key expiry off for SNDS-SSD, phone on cellular reaching Unraid by name.
+- **Blocked on**: Sean signing in to the browser pane for the Cloudflare test.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -28,7 +28,7 @@ _Last updated: 2026-11-05 10:20 PST — gateway complete end to end; fallback ve
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `ab4bce0` · the server runs `d5d61d9` (later commits are docs and a test only)
+- **Repo**: `snds/warpcore` (private) · `main` @ `d120c44` · the server runs `d120c44`
 
 ---
 
@@ -119,3 +119,10 @@ _Last updated: 2026-11-05 10:20 PST — gateway complete end to end; fallback ve
 **Accomplishments**: inf-02 and inf-07 done. Failover time down from about 270 s to 3.8 s. Spend from fallback requests counted on both the alias's key and the team.
 **Learned**: A closed port on the desktop drops connections instead of refusing them, so each connect attempt hung for 134 s. LiteLLM's health checks send real completions, which would keep loading the model and break idle unload, so the 3-second connect limit lives in an nginx proxy. After a failure the alias stays on its fallback for 60 s (cooldown), so the desktop coming back takes up to a minute to be used. If the fallback fails too, both are cooled and requests get 429 for that minute. Nano writes `<file>.save` when its session ends before saving: Sean's first key ended up in `deploy/gateway/.env.save`, was rejected as invalid by Anthropic, and that file is still on the server. The session order test tied on PGlite's clock about one run in four; fixed in `ab4bce0`. `7e2c70c` (a README note) went in on a failing `pnpm check` because the commit didn't depend on the result; CI passed it.
 **Next resumption needs**: nothing.
+
+### 2026-11-05 — Streaming
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: `POST /api/sessions/:id/replies`, `GET .../replies/active`, `GET .../replies/:id/events` (SSE), `POST .../replies/:id/cancel`, `GET /api/spend`; `messages.status` migration; `apps/web/src/chat/follow-reply.ts`, not used by any screen until w1-03. inf-01 done: Sean added the iPad, turned off key expiry and checked cellular.
+**Learned**: dec-02's per-task cap is about agent jobs, so it belongs with W4, not chat (corrects the earlier note that it would come with w1-02). Chat has the 80% warning (`cost` event and `/api/spend`), the gateway's stop at 100%, and 16,000 tokens per reply. LiteLLM's stream gives what's needed without extra config: `x-litellm-model-name`, `x-litellm-attempted-fallbacks`, usage and Claude's cost in the last chunk. Hono's `streamSSE` overwrites `Cache-Control`, so `no-transform` is set on the response afterwards. Team spend can lag the newest reply by up to a minute. Events are in memory, so restarting the API loses a reply in progress, though not finished messages: the person's turn stays and they can retry. To test against the real gateway and database without Access, run a loopback copy inside the API container (`unset CF_ACCESS_TEAM CF_ACCESS_AUD; HOST=127.0.0.1 PORT=8799 WARPCORE_DEV_NO_AUTH=1 node dist/server.js`), and delete its sessions afterwards (owner `dev`).
+**Next resumption needs**: a signed-in browser for the Cloudflare test. Linear SEA-43 has no comments for this stretch: the connector is disconnected.
