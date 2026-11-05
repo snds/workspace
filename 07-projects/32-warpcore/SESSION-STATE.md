@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-05 11:05 PST — w1-02 done, tested through Cloudflare_
+_Last updated: 2026-11-05 12:00 PST — the conversation works end to end at warpcore.snds-server.com_
 
 ---
 
@@ -11,8 +11,8 @@ _Last updated: 2026-11-05 11:05 PST — w1-02 done, tested through Cloudflare_
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): the infrastructure it needs, and the chat database.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: tested streaming through Cloudflare from a signed-in browser: no buffering (111 tokens over 110 network reads), and a real EventSource drop and resume gave 495 events with no gaps or repeats. w1-02 done. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: w1-03 chat components: MessageBubble, StreamingText, AliasPicker with model provenance, using `apps/web/src/chat/follow-reply.ts`.
+- **Last action**: built the conversation slot (`7ec0dbb`, `9ac1c75`): MessageBubble, StreamingText with markdown, AliasPicker, session switching, spend label, stop and retry. Used it with real replies from a signed-in browser. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: w1-05 installable web app, then w1-07 reload-safe state and w1-08 model providers; w1-06 exit check last, on a real phone.
 - **Open decisions**: none blocking. Whether to add `moe-120b`: `code-deep` and `reason` use the 30B and 35B models until then.
 - **Blocked on**: nothing.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
@@ -28,7 +28,7 @@ _Last updated: 2026-11-05 11:05 PST — w1-02 done, tested through Cloudflare_
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `d120c44` · the server runs `d120c44`
+- **Repo**: `snds/warpcore` (private) · `main` @ `9ac1c75` · the server runs `9ac1c75`
 
 ---
 
@@ -133,3 +133,10 @@ _Last updated: 2026-11-05 11:05 PST — w1-02 done, tested through Cloudflare_
 **Accomplishments**: w1-02 closed after the browser test. Test sessions removed.
 **Learned**: Not exercised: a real phone losing its network, Cloudflare during a wait longer than 13 s (the longest idle seen, shorter than the 15 s heartbeat), and the browser's own automatic retry, which is covered only in tests.
 **Next resumption needs**: nothing.
+
+### 2026-11-05 — Conversation
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: w1-03 done. `GET /api/aliases`, served from generated `deploy/gateway/aliases.json`. A reply that was cut off or stopped can be retried without resending. `apps/web/e2e/conversation.e2e.ts`: axe at four layouts in both themes with the picker and details open, plus hover, tap, keyboard and phone overflow.
+**Learned**: Added `react-markdown` 10.1.0, `remark-gfm` 4.0.1 and `zod` to the web app. A model's images render as links, because loading one would fetch an address the model chose. Unicron's `Badge` has no warning variant, so the near-cap label is a span using the warning tokens: worth adding upstream. Unicron's `CodeDisplay` is for one-time codes, not code blocks. The state lives in `ConversationProvider` above the slots, because a phone switching tabs unmounts the slot. Layout on a Unicron component goes on a parent (`*:w-full`) to keep the DSA ratchet flat. `qwen3.6:35b` used 2,392 output tokens, mostly reasoning, on a 60-word answer, so local replies take a while to start. Git's `usr/bin` lost bash and ssh for some minutes on 2026-11-05 at about 10:47, then recovered, cause unknown. Browser pane screenshots lag: check the DOM.
+**Next resumption needs**: nothing. Not done: sessions and docs lack URLs until w1-07, so a reload returns to the newest conversation; unsent drafts don't survive a reload; no image attachments for `vision-qa`; a conversation past the local models' 32K context loses its oldest text with no warning.
