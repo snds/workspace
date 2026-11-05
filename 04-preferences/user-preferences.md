@@ -181,6 +181,9 @@ seen the same kind of false status in other projects.
   where I am fails. **Re-stated 2026-10-13** after an agent gave `~/...` paths and no `cd`
   (Fontface session): this applies to every command for me, including one-liners like `gh auth
   switch` whose folder doesn't matter. Start them with the `cd` to the related project anyway.
+  **Re-stated 2026-11-05** (Synapse gateway test): it covers every step that needs a folder, not
+  only shell commands. "Start Claude Code in the synapse folder" is a command too:
+  `cd /Users/snds/Projects/synapse && claude`. Never leave me to track which window is where.
 - **Take the home folder from `02-shared-references/devices.json`** (set 2026-10-25), using the
   `home` of the machine the command is for: Personal MBP `/Users/snds`, Work MBP
   `/Users/sean.sands`, Windows `/c/Users/SNDS`. Never guess one; there is no `/Users/sean`.
