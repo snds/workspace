@@ -28,7 +28,7 @@ _Last updated: 2026-11-05 10:20 PST — gateway complete end to end; fallback ve
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `7e2c70c` · the server runs `d5d61d9` (later commits are docs only)
+- **Repo**: `snds/warpcore` (private) · `main` @ `ab4bce0` · the server runs `d5d61d9` (later commits are docs and a test only)
 
 ---
 
@@ -117,5 +117,5 @@ _Last updated: 2026-11-05 10:20 PST — gateway complete end to end; fallback ve
 
 **Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
 **Accomplishments**: inf-02 and inf-07 done. Failover time down from about 270 s to 3.8 s. Spend from fallback requests counted on both the alias's key and the team.
-**Learned**: A closed port on the desktop drops connections instead of refusing them, so each connect attempt hung for 134 s. LiteLLM's health checks send real completions, which would keep loading the model and break idle unload, so the 3-second connect limit lives in an nginx proxy. After a failure the alias stays on its fallback for 60 s (cooldown), so the desktop coming back takes up to a minute to be used. If the fallback fails too, both are cooled and requests get 429 for that minute. Nano writes `<file>.save` when its session ends before saving: Sean's first key ended up in `deploy/gateway/.env.save`, was rejected as invalid by Anthropic, and that file is still on the server. A `pnpm check` run failed once in the tests and passed on the rerun with no code change; the failure wasn't captured.
+**Learned**: A closed port on the desktop drops connections instead of refusing them, so each connect attempt hung for 134 s. LiteLLM's health checks send real completions, which would keep loading the model and break idle unload, so the 3-second connect limit lives in an nginx proxy. After a failure the alias stays on its fallback for 60 s (cooldown), so the desktop coming back takes up to a minute to be used. If the fallback fails too, both are cooled and requests get 429 for that minute. Nano writes `<file>.save` when its session ends before saving: Sean's first key ended up in `deploy/gateway/.env.save`, was rejected as invalid by Anthropic, and that file is still on the server. The session order test tied on PGlite's clock about one run in four; fixed in `ab4bce0`. `7e2c70c` (a README note) went in on a failing `pnpm check` because the commit didn't depend on the result; CI passed it.
 **Next resumption needs**: nothing.
