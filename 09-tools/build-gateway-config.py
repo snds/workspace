@@ -45,6 +45,8 @@ def validate(registry: dict) -> list[str]:
         cap = alias.get("daily_cap_usd")
         if not isinstance(cap, (int, float)) or cap <= 0:
             errors.append(f"alias {name}: needs a daily_cap_usd above zero")
+        if not alias.get("description"):
+            errors.append(f"alias {name}: needs a description, which the alias picker shows")
     caps = registry.get("caps", {})
     if not 0 <= caps.get("key_daily_usd", -1) <= 50:
         errors.append("caps.key_daily_usd must be 0 to 50 (dec-02)")
@@ -100,6 +102,19 @@ def build_caps(registry: dict) -> str:
     }, indent=2) + "\n"
 
 
+def build_aliases(registry: dict) -> str:
+    """What Warpcore's alias picker shows. No secrets: the API serves it to signed-in viewers."""
+    physical = registry["physical"]
+    return json.dumps({
+        name: {
+            "description": alias["description"],
+            "model": physical[alias["route"]]["model"],
+            "fallback": physical[alias["fallback"]]["model"],
+        }
+        for name, alias in registry["aliases"].items()
+    }, indent=2) + "\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True)
@@ -111,7 +126,11 @@ def main() -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    outputs = {args.out: build(registry), args.out.with_name("caps.json"): build_caps(registry)}
+    outputs = {
+        args.out: build(registry),
+        args.out.with_name("caps.json"): build_caps(registry),
+        args.out.with_name("aliases.json"): build_aliases(registry),
+    }
     if args.check:
         stale = [p for p, text in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
         for path in stale:
