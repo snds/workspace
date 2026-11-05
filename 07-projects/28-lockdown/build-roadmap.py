@@ -318,9 +318,20 @@ NEXT = [
      "line": "Done (slice 55, D640–D645, https://github.com/snds/lockdown/pull/51), from your go on D536. The old sign-in and "
              "recovery joins refuse on an empty computer and point to the sealed join; the old unsealed join is a test-only "
              "fixture that no desktop, server or command-line build can contain."},
-    {"id": "next-fence-web-join", "state": "building", "title": "The web vault's plain join can't reach a desktop or server build",
-     "line": "Building (slice 56, doc 57, D650–D659), from your go on 4 November. The web vault's device-link join stays as it is, but its code is fenced to the web vault's build "
-             "and to tests, so no desktop, server or command-line build contains a plain join (D644)."},
+    {"id": "next-win-working-set", "state": "building", "title": "Windows locks the large key block too",
+     "line": "Building (slice 58, doc 59, D670–D679), from your go on 5 November. When Windows refuses a memory lock because "
+             "of its default per-app limit, Lockdown raises its own limit and tries again, so the post-quantum key's block is "
+             "locked out of swap and Settings no longer shows a refusal. No admin rights, nothing for you to do (D664)."},
+    {"id": "next-stack-wipe", "state": "done", "title": "No leftover key copies in temporary memory",
+     "line": "Done (slice 57, D660–D669, https://github.com/snds/lockdown/pull/54), from your go on D617; also closes D606. "
+             "Keys the libraries build by value, every signature, and the key each device signature rebuilds run on a private "
+             "stack that is locked out of swap, guarded against overflow and wiped after each call. Signing is about 8% slower "
+             "(116 → 125 µs). Open: on Windows the large post-quantum block isn't locked (it's still wiped) under the default "
+             "memory limit, and the identity repo's own keystore needs the same change (D668)."},
+    {"id": "next-fence-web-join", "state": "done", "title": "The web vault's plain join can't reach a desktop or server build",
+     "line": "Done (slice 56, D650–D655, https://github.com/snds/lockdown/pull/52), from your go on D644. The web vault's "
+             "device-link join works as before, but its code is compiled only for the web vault and for tests; a symbol "
+             "check in CI proves no desktop build contains it, and a new end-to-end test drives the browser join."},
     {"id": "next-member-key-change", "state": "done", "title": "A member's key change no longer strands their changes",
      "line": "Done (slice 54, D630–D639, https://github.com/snds/lockdown/pull/50), from your “key change: go”. A planned key "
              "change (the old key signs the new one) is accepted silently; after a reset nothing vouches for, only the "
