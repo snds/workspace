@@ -54,6 +54,64 @@
             "Cargo.lock"
           ],
           "timeout_s": 1200
+        },
+        {
+          "name": "the access process",
+          "cmd": [
+            "cargo",
+            "build",
+            "-q",
+            "--release",
+            "-p",
+            "sy-access"
+          ],
+          "when_changed": [
+            "crates/sy-access/",
+            "Cargo.toml",
+            "Cargo.lock"
+          ],
+          "timeout_s": 1200
+        },
+        {
+          "name": "register the access CLI",
+          "cmd": [
+            "target/release/sy-access",
+            "register",
+            "admin",
+            "target/release/sy-access"
+          ],
+          "when_changed": [
+            "crates/sy-access/",
+            "Cargo.toml",
+            "Cargo.lock"
+          ]
+        },
+        {
+          "name": "register sy",
+          "cmd": [
+            "target/release/sy-access",
+            "register",
+            "helper",
+            "target/debug/sy"
+          ],
+          "when_changed": [
+            "crates/",
+            "Cargo.toml",
+            "Cargo.lock"
+          ]
+        },
+        {
+          "name": "restart the access process",
+          "cmd": [
+            "target/release/sy-access",
+            "autostart",
+            "on"
+          ],
+          "when_changed": [
+            "crates/sy-access/",
+            "Cargo.toml",
+            "Cargo.lock"
+          ]
         }
       ],
       "run": [

@@ -165,7 +165,8 @@ _Why each rule here was set: [user-preferences-why.md](user-preferences-why.md#a
   path, or a bare script name that only works from one folder. The line must run as-is from any
   terminal.
   This includes one-liners whose folder doesn't matter: start them with the `cd` to the related
-  project anyway.
+  project anyway, and steps that start a program in a folder (`cd /Users/snds/Projects/synapse &&
+  claude`, never "start Claude Code in the synapse folder").
 - **Take the home folder from `02-shared-references/devices.json`** (set 2026-10-25), using the
   `home` of the machine the command is for: Personal MBP `/Users/snds`, Work MBP
   `/Users/sean.sands`, Windows `/c/Users/SNDS`. Never guess one; there is no `/Users/sean`.
