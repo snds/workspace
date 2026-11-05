@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-04 12:30 PST — gateway running on Unraid; waiting on Tailscale_
+_Last updated: 2026-11-05 09:35 PST — models answer through the gateway; waiting on the login entry and the Anthropic key_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-04 12:30 PST — gateway running on Unraid; waiting on Ta
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): the infrastructure it needs, and the chat database.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: started the LiteLLM gateway on Unraid (`785dce3`): its own stack and Postgres, the signature-verified v1.106.6 image pinned by digest, no published port. Added the routing registry `02-shared-references/model-gateway.json` and `09-tools/build-gateway-config.py`. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: Sean installs Tailscale on the devices (inf-01) and adds the Anthropic key. Then install Ollama on this PC and pull `qwen3.6:35b` and `qwen3-coder:30b` (42 GB, with his OK), set `OLLAMA_API_BASE`, and run inf-03, inf-06 and inf-07.
+- **Last action**: installed Ollama 0.40.14 on this PC, tailnet only, with both models on `D:\ollama\models`; connected the gateway; verified idle unload; issued per-alias keys with daily caps (`82cab5f`). By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: Sean runs `deploy/desktop/install-startup.ps1` and adds `ANTHROPIC_API_KEY` to the server's `deploy/gateway/.env`, then restart the gateway and run inf-07. After that, w1-02 streaming, which also owns the per-task cap and the 80% warning.
 - **Open decisions**: none blocking. Whether to add `moe-120b`: `code-deep` and `reason` use the 30B and 35B models until then.
-- **Blocked on**: Sean: Tailscale account and sign-ins, and the Anthropic API key.
+- **Blocked on**: Sean: login entry (auto mode refused installing it), Anthropic key, iPad on the tailnet, key expiry off for SNDS-SSD.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -28,7 +28,7 @@ _Last updated: 2026-11-04 12:30 PST — gateway running on Unraid; waiting on Ta
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `785dce3` · the server runs `785dce3`
+- **Repo**: `snds/warpcore` (private) · `main` @ `82cab5f` · the server runs `82cab5f`
 
 ---
 
@@ -105,3 +105,10 @@ _Last updated: 2026-11-04 12:30 PST — gateway running on Unraid; waiting on Ta
 **Accomplishments**: LiteLLM and its Postgres running on Unraid; six aliases generated from the workspace registry, with a validator for fallbacks and caps. inf-04 and inf-05 done. Open WebUI skipped: it isn't installed, and Warpcore replaces it.
 **Learned**: Enterprise is the desktop: RTX 5090 (32 GB), Threadripper 7960X, 128 GB, 2.2 TB free on D:. `qwen3.6:35b` accepts images, so it also serves `vision-qa`. LiteLLM had a second malicious release in 2026, 1.107.0 on 21 October, and changed its signing key from 1.106.3 on; verify with the key from the release notes' pinned commit. The master key and database password were generated on the server and are only in its `deploy/gateway/.env`. The workspace `.gitignore` is an allowlist, so a new tool needs its own line.
 **Next resumption needs**: Tailscale up; then Ollama and the fallback test.
+
+### 2026-11-05 — Local models
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: Ollama on the desktop's Tailscale address only, with `qwen3.6:35b` and `qwen3-coder:30b`. Gateway connected; `code-fast` and `draft` answered through their own keys with no fallback. inf-03 done: the runner exited and the model unloaded after 10 idle minutes. Six keys, each limited to its alias and daily cap, in team `warpcore` with the $10 overall cap; keys are only in the server's `deploy/.env`.
+**Learned**: Ollama's tray app never brings the server up with `OLLAMA_HOST` on a non-loopback address, and it updates itself, so `deploy/desktop/start-ollama.ps1` replaces it. Until `install-startup.ps1` runs, a reboot leaves no server, and every request goes to the fallback. Per-model budgets on a key need LiteLLM's enterprise licence, hence one key per alias. A team budget blocks only when spend is strictly over it, so a team budget of 0 doesn't block; a key budget of 0 does. Budgets reset at midnight UTC. A limited key can still use its alias's fallback. `qwen3.6:35b` spends about 100 tokens reasoning on even a one-word reply, so callers need generous `max_tokens`. Cold load takes about 50 s. With both models loaded alongside a game, the 32 GB card is nearly full (31.4 GB seen with Factorio running). NVIDIA Overlay's 20 GB and dwm's counter readings look wrong; use `nvidia-smi` and `/api/ps`.
+**Next resumption needs**: login entry and Anthropic key. Linear SEA-43 has no comment for this stretch: the connector was unavailable.

@@ -8,7 +8,7 @@ project: 32-warpcore
 
 _Live status lives in the [tracker](https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ) (its shared database). This file is the durable list of items and their IDs, with a status snapshot an agent refreshes at session end. Link an item as `https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ#<id>`._
 
-_Snapshot: 2026-11-04 12:30 PST — 19 of 66 done; W0 complete; w1-01, w1-04, inf-04 and inf-05 done._
+_Snapshot: 2026-11-05 09:35 PST — 20 of 66 done; W0 complete; w1-01, w1-04, inf-03, inf-04 and inf-05 done._
 
 ## Decisions
 
@@ -24,12 +24,12 @@ _Snapshot: 2026-11-04 12:30 PST — 19 of 66 done; W0 complete; w1-01, w1-04, in
 
 ## Infrastructure
 
-- [ ] <a id="inf-01"></a>`inf-01` **Tailscale on Unraid, desktop, Mac, iPhone, iPad** — Phone on cellular reaches Unraid by name.
-- [ ] <a id="inf-02"></a>`inf-02` **Local model server on the desktop** — Ollama or llama-swap; a 35B general, a coder, and a vision model; tailnet only.
-- [ ] <a id="inf-03"></a>`inf-03` **Idle unload verified** — Graphics memory back to baseline 10 minutes after the last request.
+- [ ] <a id="inf-01"></a>`inf-01` **Tailscale on Unraid, desktop, Mac, iPhone, iPad** — Phone on cellular reaches Unraid by name. Open: iPad not on the tailnet; SNDS-SSD key expiry still on; cellular check not run.
+- [ ] <a id="inf-02"></a>`inf-02` **Local model server on the desktop** — Ollama or llama-swap; a 35B general, a coder, and a vision model; tailnet only. Running, with `qwen3.6:35b` also serving vision. Open: `deploy/desktop/install-startup.ps1`, so it survives a reboot.
+- [x] <a id="inf-03"></a>`inf-03` **Idle unload verified** — Done: 10 minutes after the last request the runner had exited and `/api/ps` was empty. Checked with Factorio running, so by process, not total memory.
 - [x] <a id="inf-04"></a>`inf-04` **LiteLLM and Postgres on Unraid** — Done in `785dce3`: v1.106.6, signature verified, pinned by digest, no published port.
 - [x] <a id="inf-05"></a>`inf-05` **Model tiers and task aliases from workspace JSON** — Done: `model-gateway.json` and `09-tools/build-gateway-config.py`, which refuses an alias with no fallback or cap.
-- [ ] <a id="inf-06"></a>`inf-06` **Spend caps per key and per alias** — Daily cap setting $0–$50 (default $10); per-task $0–$10 (default $2); warn at 80%, pause at 100%. See dec-02.
+- [ ] <a id="inf-06"></a>`inf-06` **Spend caps per key and per alias** — Daily cap setting $0–$50 (default $10); per-task $0–$10 (default $2); warn at 80%, pause at 100%. See dec-02. Gateway side live in `82cab5f`. Open, with w1-02: per-task cap, 80% warning, settings for the cap.
 - [ ] <a id="inf-07"></a>`inf-07` **Fallback test** — With the desktop server stopped, code-deep answers from Claude within one retry.
 - [ ] <a id="inf-08"></a>`inf-08` **Claude Code and Codex gateway and direct profiles** — Switching takes one command.
 - [ ] <a id="inf-09"></a>`inf-09` **Game watcher and Home Assistant sensor** — Detects games from any launcher: launcher libraries (Steam, Epic, GOG, EA, Ubisoft, Battle.net, Xbox), plus any new full-screen process with heavy GPU use, plus your manual list. A game switches to gaming mode within 45 seconds; manual toggle on the phone.

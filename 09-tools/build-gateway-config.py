@@ -2,9 +2,9 @@
 """
 build-gateway-config.py
 
-Generates LiteLLM's config from 02-shared-references/model-gateway.json, and refuses a registry
-where an alias has no fallback or no spend cap. Clients ask for aliases; the output expands each
-one into a deployment, so swapping a physical model changes nothing downstream.
+Generates LiteLLM's config and caps.json from 02-shared-references/model-gateway.json, and refuses
+a registry where an alias has no fallback or no spend cap. Clients ask for aliases; the output
+expands each one into a deployment, so swapping a physical model changes nothing downstream.
 
 The config lives where it deploys from, in the snds/warpcore repo. It holds no secrets: keys and
 addresses are os.environ references, filled from the server's deploy/gateway/.env.
@@ -92,6 +92,14 @@ def build(registry: dict) -> str:
     return header + json.dumps(config, indent=2) + "\n"
 
 
+def build_caps(registry: dict) -> str:
+    """What deploy/gateway/keys.py issues: one key per alias with its cap, under one overall cap."""
+    return json.dumps({
+        "daily_usd": registry["caps"]["key_daily_usd"],
+        "aliases": {name: alias["daily_cap_usd"] for name, alias in registry["aliases"].items()},
+    }, indent=2) + "\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True)
@@ -103,14 +111,15 @@ def main() -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    text = build(registry)
+    outputs = {args.out: build(registry), args.out.with_name("caps.json"): build_caps(registry)}
     if args.check:
-        if not args.out.exists() or args.out.read_text(encoding="utf-8") != text:
-            print(f"{args.out} is out of date; run without --check", file=sys.stderr)
-            return 1
-        return 0
-    args.out.write_text(text, encoding="utf-8", newline="\n")
-    print(f"wrote {args.out}: {len(registry['aliases'])} aliases")
+        stale = [p for p, text in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
+        for path in stale:
+            print(f"{path} is out of date; run without --check", file=sys.stderr)
+        return 1 if stale else 0
+    for path, text in outputs.items():
+        path.write_text(text, encoding="utf-8", newline="\n")
+        print(f"wrote {path}")
     return 0
 
 
