@@ -20,8 +20,13 @@ Log: `06-context/change-ledger.jsonl`, append-only, one JSON object per line; un
                 {"type": "check",  "tool": "09-tools/<name>.py", "args": [str, …]}
                 {"type": "repeat", "pattern": <rule-of-three slug>}
                 {"type": "none"}   (only Sean can close it; `check` never reaches holds)
+                {"type": "cost",   "metric": <token metric>, "max_increase": int}
     window_days   days until the verdict is due (default 14)
     surface, family, device   stamped like rule_of_three.py rows
+    fires     optional: vault paths whose routing shows the change in use (e.g. its SKILL.md);
+              turns on the dead test and the session window
+    window_sessions   optional, with fires: relevant sessions the verdict waits for (default 5)
+    baseline  set by `add` for a cost test: the metric's value when the change was recorded
     note      optional, one line (<= 200 chars)
 
   verdict row
@@ -33,15 +38,24 @@ Log: `06-context/change-ledger.jsonl`, append-only, one JSON object per line; un
     by        "check" (this tool) or "sean" (a manual verdict)
     surface, family, device
 
-Tests (the cheap, no-agent ones from plan 16 §3; cost and dead wait on loaded-skill telemetry):
+Tests (the cheap, no-agent ones from plan 16 §3):
   route   holds when every `expect` skill loads, in the given order, and no `forbid` skill loads
   check   holds when the named 09-tools script exits 0 (timeout 120 s)
   repeat  holds when the rule-of-three log has no row for the pattern after the change's ts
+  cost    holds when the harness token metric is inside its budget and no more than
+          `max_increase` (default 200) above the baseline recorded at `add`
+  dead    (any change with `fires`) dead when no routed turn reached a `fires` path in the window,
+          read from this device's route log (prompt_route.py, telemetry/routes/*.jsonl). With
+          no route log, or one that starts after the window does, the dead test is skipped and
+          the evidence says so. The log is per device: a dead verdict means "not used here".
   A test that can't run gives probation. A failed test gives regressed. A second probation is
   reported as needing Sean.
 
-Due: a change with no closing verdict (holds, regressed, dead) whose window has passed since its
-own ts, or since its latest probation.
+Due (D185: days and relevant sessions, whichever comes later): a change with no closing verdict
+(holds, regressed, dead) whose window_days have passed since its own ts, or since its latest
+probation. With `fires`, it also waits for window_sessions relevant sessions in the route log;
+a change that never fired is due at window_days (the dead test decides), and any change is due
+at four times window_days however few sessions it saw.
 
 Usage:
   python3 09-tools/change-ledger.py add --id <slug> --ref <sha-or-path> --class <class> \\
@@ -82,10 +96,17 @@ TEST_KEYS = {
     "route": ({"type", "utterance", "expect"}, {"forbid"}),
     "check": ({"type", "tool"}, {"args"}),
     "repeat": ({"type", "pattern"}, set()),
+    "cost": ({"type", "metric"}, {"max_increase"}),
     "none": ({"type"}, set()),
 }
+COST_METRICS = ("session_floor", "contract_floor", "claude_floor", "cursor_floor", "web_pack",
+                "loadset_p95", "loadset_max", "worst_case_legal")
+DEFAULT_MAX_INCREASE = 200
+DEFAULT_WINDOW_SESSIONS = 5
+WINDOW_CAP = 4
+ROUTE_LOG_REL = (".config", "snds-workspace", "telemetry", "routes")
 CHANGE_KEYS = ({"kind", "id", "ts", "ref", "class", "guess", "test", "window_days", "surface", "family",
-                "device"}, {"note"})
+                "device"}, {"note", "fires", "window_sessions", "baseline"})
 VERDICT_KEYS = ({"kind", "id", "ts", "verdict", "evidence", "by", "surface", "family", "device"}, set())
 DEFAULT_WINDOW = 14
 CHECK_TIMEOUT_S = 120
@@ -163,6 +184,12 @@ def validate_test(test, root: Path) -> list[str]:
     elif t == "repeat":
         if not (isinstance(test["pattern"], str) and SLUG.match(test["pattern"])):
             errs.append("test (repeat): pattern must be a rule-of-three slug")
+    elif t == "cost":
+        if test["metric"] not in COST_METRICS:
+            errs.append(f"test (cost): metric must be one of {list(COST_METRICS)}")
+        mi = test.get("max_increase", DEFAULT_MAX_INCREASE)
+        if not isinstance(mi, int) or mi < 0:
+            errs.append("test (cost): max_increase must be a whole number of tokens, 0 or more")
     return errs
 
 
@@ -193,6 +220,21 @@ def validate_rows(rows: list[dict], root: Path) -> list[str]:
                 if len(str(r.get("note", ""))) > 200:
                     e.append(f"{where}: note is over 200 characters")
                 e += [f"{where}: {m}" for m in validate_test(r["test"], root)]
+                fires = r.get("fires")
+                if fires is not None:
+                    if not (isinstance(fires, list) and fires and all(isinstance(f, str) for f in fires)):
+                        e.append(f"{where}: fires must be a non-empty list of vault paths")
+                    else:
+                        e += [f"{where}: fires path {f} does not exist" for f in fires
+                              if not (root / f).exists()]
+                ws = r.get("window_sessions")
+                if ws is not None and (fires is None or not isinstance(ws, int) or not 1 <= ws <= 100):
+                    e.append(f"{where}: window_sessions must be 1-100, and only with fires")
+                if isinstance(r["test"], dict) and r["test"].get("type") == "cost":
+                    if not isinstance(r.get("baseline"), int):
+                        e.append(f"{where}: a cost test needs the baseline that add records")
+                elif "baseline" in r:
+                    e.append(f"{where}: baseline belongs only to a cost test")
                 ids[r["id"]] = r
             errs += e
         elif kind == "verdict":
@@ -212,9 +254,50 @@ def validate_rows(rows: list[dict], root: Path) -> list[str]:
     return errs
 
 
+# ------------------------------------------------------------------------------ route log
+
+def read_route_log(home: Optional[Path] = None) -> list[dict]:
+    """This device's routed turns (prompt_route.py). [] when there is no log."""
+    d = (home or Path.home()).joinpath(*ROUTE_LOG_REL)
+    out = []
+    if not d.is_dir():
+        return out
+    for f in sorted(d.glob("*.jsonl")):
+        try:
+            lines = f.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            try:
+                r = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(r, dict) and _parse_ts(r.get("ts", "")):
+                out.append(r)
+    return out
+
+
+def fire_stats(change: dict, routes: list[dict]) -> Optional[dict]:
+    """Relevant sessions for a change with `fires`, or None when the change has no `fires`.
+    covered is False when there's no log, or the log starts after the change was recorded."""
+    fires = change.get("fires")
+    if not fires:
+        return None
+    since = _parse_ts(change["ts"])
+    if not routes:
+        return {"covered": False, "sessions": 0, "log_from": None}
+    first = min(_parse_ts(r["ts"]) for r in routes)
+    hits = set()
+    for r in routes:
+        t = _parse_ts(r["ts"])
+        if t and since and t >= since and set(fires) & set(r.get("targets") or []):
+            hits.add(r.get("session") or r["ts"])
+    return {"covered": bool(since and first <= since), "sessions": len(hits), "log_from": _ts(first)}
+
+
 # ------------------------------------------------------------------------------ state
 
-def state(rows: list[dict]) -> dict[str, dict]:
+def state(rows: list[dict], routes: Optional[list[dict]] = None) -> dict[str, dict]:
     """Per change: the row, its verdicts in order, whether it's closed, and when it's next due."""
     out: dict[str, dict] = {}
     for r in rows:
@@ -229,13 +312,25 @@ def state(rows: list[dict]) -> dict[str, dict]:
         probations = [v for v in vs if v["verdict"] == "probation"]
         s["probations"] = len(probations)
         start = _parse_ts(probations[-1]["ts"] if probations else c["ts"]) or _now()
-        s["due_at"] = start + timedelta(days=int(c.get("window_days", DEFAULT_WINDOW)))
+        days = int(c.get("window_days", DEFAULT_WINDOW))
+        s["due_at"] = start + timedelta(days=days)
+        s["cap_at"] = start + timedelta(days=days * WINDOW_CAP)
+        s["fires"] = fire_stats(c, routes or [])
     return out
 
 
-def due(rows: list[dict], now: Optional[datetime] = None) -> list[dict]:
+def is_due(s: dict, now: datetime) -> bool:
+    if s["closed"] or s["due_at"] > now:
+        return False
+    f = s["fires"]
+    if not f or not f["covered"] or f["sessions"] == 0 or s["cap_at"] <= now:
+        return True
+    return f["sessions"] >= int(s["change"].get("window_sessions", DEFAULT_WINDOW_SESSIONS))
+
+
+def due(rows: list[dict], now: Optional[datetime] = None, routes: Optional[list[dict]] = None) -> list[dict]:
     now = now or _now()
-    return [s for s in state(rows).values() if not s["closed"] and s["due_at"] <= now]
+    return [s for s in state(rows, routes).values() if is_due(s, now)]
 
 
 # ------------------------------------------------------------------------------ tests
@@ -293,19 +388,64 @@ def run_repeat(test: dict, change: dict, root: Path):
     return "holds", f"pattern {test['pattern']} has not come back"
 
 
-def evaluate(s: dict, root: Path, loadset: Callable[[Path, str], list[str]] = _loadset) -> tuple[str, str]:
+def token_metrics(root: Path) -> tuple[dict, dict]:
+    """(measured, budgets) from the harness token lane, the one home for those numbers."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("workspace_harness", root / "09-tools" / "workspace-harness.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    lane = mod.run_tokens()
+    return dict(lane.get("measured") or {}), dict(lane.get("budgets") or {})
+
+
+def run_cost(test: dict, change: dict, root: Path, metrics: Callable[[Path], tuple[dict, dict]] = token_metrics):
+    measured, budgets = metrics(root)
+    m = test["metric"]
+    now, base = measured[m], int(change["baseline"])
+    budget = budgets.get(m)
+    allowed = int(test.get("max_increase", DEFAULT_MAX_INCREASE))
+    if budget is not None and now > budget:
+        return "regressed", f"{m} {now:,} is over its budget {budget:,} (was {base:,})"
+    if now - base > allowed:
+        return "regressed", f"{m} grew {now - base:,} tokens ({base:,} → {now:,}), more than {allowed:,}"
+    return "holds", f"{m} {base:,} → {now:,}" + (f", budget {budget:,}" if budget is not None else "")
+
+
+def evaluate(s: dict, root: Path, loadset: Callable[[Path, str], list[str]] = _loadset,
+             metrics: Callable[[Path], tuple[dict, dict]] = token_metrics,
+             now: Optional[datetime] = None) -> tuple[str, str]:
     c = s["change"]
     t = c["test"]
     try:
         if t["type"] == "route":
-            return run_route(t, root, loadset)
-        if t["type"] == "check":
-            return run_check(t, root)
-        if t["type"] == "repeat":
-            return run_repeat(t, c, root)
-        return "probation", "no test can prove this guess; Sean closes it"
+            v, ev = run_route(t, root, loadset)
+        elif t["type"] == "check":
+            v, ev = run_check(t, root)
+        elif t["type"] == "repeat":
+            v, ev = run_repeat(t, c, root)
+        elif t["type"] == "cost":
+            v, ev = run_cost(t, c, root, metrics)
+        else:
+            v, ev = "probation", "no test can prove this guess; Sean closes it"
     except Exception as exc:  # noqa: BLE001 - a test that can't run is probation, not a crash
-        return "probation", f"test could not run ({exc.__class__.__name__}: {str(exc)[:100]})"
+        v, ev = "probation", f"test could not run ({exc.__class__.__name__}: {str(exc)[:100]})"
+    return apply_fires(s, v, ev, now or _now())
+
+
+def apply_fires(s: dict, v: str, ev: str, now: datetime) -> tuple[str, str]:
+    """The dead test and the session window, on top of the change's own test."""
+    f = s.get("fires")
+    if not f:
+        return v, ev
+    if not f["covered"]:
+        why = "no route log on this device" if not f["log_from"] else f"route log starts {f['log_from'][:10]}"
+        return v, f"{ev}; dead test skipped ({why})"
+    if f["sessions"] == 0:
+        return "dead", f"no routed turn on this device reached {', '.join(s['change']['fires'])} since {s['change']['ts'][:10]}"
+    need = int(s["change"].get("window_sessions", DEFAULT_WINDOW_SESSIONS))
+    if f["sessions"] < need and v == "holds":
+        return "probation", f"{ev}; only {f['sessions']} of {need} relevant sessions by the window's cap"
+    return v, f"{ev}; {f['sessions']} relevant session(s) on this device"
 
 
 # ------------------------------------------------------------------------------ CLI
@@ -343,6 +483,16 @@ def cmd_add(args, root: Path) -> int:
            "guess": args.guess, "test": test, "window_days": args.window_days, **_detect(root)}
     if args.note:
         row["note"] = args.note
+    if args.fires:
+        row["fires"] = args.fires
+    if args.window_sessions is not None:
+        row["window_sessions"] = args.window_sessions
+    if isinstance(test, dict) and test.get("type") == "cost" and test.get("metric") in COST_METRICS:
+        try:
+            row["baseline"] = int(token_metrics(root)[0][test["metric"]])
+        except Exception as exc:  # noqa: BLE001
+            print(f"could not read {test['metric']} for the baseline: {exc}", file=sys.stderr)
+            return 1
     errs = validate_rows(load(root) + [row], root)
     errs = [e for e in errs if e.startswith(f"row {len(load(root)) + 1}:")]
     if errs:
@@ -370,14 +520,15 @@ def cmd_verdict(args, root: Path) -> int:
 
 def cmd_check(args, root: Path) -> int:
     rows = load(root)
-    st = state(rows)
+    routes = read_route_log()
+    st = state(rows, routes)
     if args.id:
         if args.id not in st:
             print(f"no change {args.id!r}", file=sys.stderr)
             return 1
         targets = [st[args.id]]
     elif args.due:
-        targets = due(rows)
+        targets = due(rows, routes=routes)
     else:
         targets = [s for s in st.values() if not s["closed"]]
     results = []
@@ -411,7 +562,7 @@ def cmd_list(args, root: Path) -> int:
 
 
 def cmd_due(args, root: Path) -> int:
-    d = due(load(root))
+    d = due(load(root), routes=read_route_log())
     if args.json:
         print(json.dumps([{"id": s["change"]["id"], "due_at": _ts(s["due_at"])} for s in d]))
     else:
@@ -443,8 +594,9 @@ def summary(root: Path = ROOT) -> Optional[str]:
     rows = load(root)
     if not rows:
         return None
-    st = state(rows)
-    d = len(due(rows))
+    routes = read_route_log()
+    st = state(rows, routes)
+    d = len(due(rows, routes=routes))
     reg = sum(1 for s in st.values() if s["closed"] == "regressed")
     bits = ([f"{d} change(s) due for a verdict"] if d else []) + ([f"{reg} regressed"] if reg else [])
     if not bits:
@@ -526,6 +678,47 @@ def self_test() -> int:
         expect("probation extends the window", "n1" not in {s["change"]["id"] for s in due(prob)})
         expect("summary is None with no log", summary(root) is None)
 
+        # cost test
+        cost = {**base, "id": "k1", "baseline": 1000,
+                "test": {"type": "cost", "metric": "session_floor", "max_increase": 100}}
+        expect("a cost row with a baseline is valid", not validate_rows([cost], root))
+        expect("a cost row without a baseline fails", bool(validate_rows(
+            [{k: v for k, v in cost.items() if k != "baseline"}], root)))
+        expect("an unknown cost metric fails", bool(validate_rows(
+            [{**cost, "test": {"type": "cost", "metric": "vibes"}}], root)))
+        expect("baseline on a non-cost row fails", bool(validate_rows([{**route, "baseline": 5}], root)))
+        kst = state([cost])["k1"]
+        m = lambda grow, budget: (lambda r: ({"session_floor": 1000 + grow}, {"session_floor": budget}))  # noqa: E731
+        expect("cost holds inside the allowance", evaluate(kst, root, metrics=m(50, 2000))[0] == "holds")
+        expect("cost regresses past the allowance", evaluate(kst, root, metrics=m(150, 2000))[0] == "regressed")
+        expect("cost regresses over budget", evaluate(kst, root, metrics=m(10, 1005))[0] == "regressed")
+
+        # fires: dead test and session window
+        (root / "03-skills/x").mkdir(parents=True)
+        (root / "03-skills/x/SKILL.md").write_text("x\n")
+        fx = {**base, "id": "f1", "fires": ["03-skills/x/SKILL.md"], "window_sessions": 2,
+              "test": {"type": "check", "tool": "09-tools/ok.py"}}
+        expect("a fires row is valid", not validate_rows([fx], root))
+        expect("a missing fires path fails", bool(validate_rows([{**fx, "fires": ["03-skills/gone/SKILL.md"]}], root)))
+        expect("window_sessions without fires fails", bool(validate_rows([{**chk_ok, "window_sessions": 3}], root)))
+        log0 = {"ts": _ts(t0 - timedelta(days=1)), "session": "s0", "targets": ["03-skills/y/SKILL.md"]}
+        hit = lambda d, sid: {"ts": _ts(t0 + timedelta(days=d)), "session": sid, "targets": ["03-skills/x/SKILL.md"]}  # noqa: E731
+        st0 = state([fx], [log0])["f1"]
+        expect("never fired, covered log: dead", evaluate(st0, root)[0] == "dead")
+        expect("never fired is due at window_days", is_due(st0, _now()))
+        st_none = state([fx], [])["f1"]
+        v, ev = evaluate(st_none, root)
+        expect("no route log: dead test skipped, own test decides", v == "holds" and "skipped" in ev)
+        late = state([fx], [hit(3, "s1")])["f1"]
+        expect("a log that starts after the change: dead test skipped", "skipped" in evaluate(late, root)[1])
+        one = state([fx], [log0, hit(2, "s1")])["f1"]
+        expect("one of two sessions: not due before the cap", not is_due(one, t0 + timedelta(days=15)))
+        expect("one of two sessions: due at the cap", is_due(one, t0 + timedelta(days=57)))
+        expect("short of sessions at the cap: probation", evaluate(one, root)[0] == "probation")
+        two = state([fx], [log0, hit(2, "s1"), hit(3, "s2"), hit(4, "s2")])["f1"]
+        expect("two sessions counted once each: due", is_due(two, t0 + timedelta(days=15)) and two["fires"]["sessions"] == 2)
+        expect("enough sessions: own test decides", evaluate(two, root)[0] == "holds")
+
     if fails:
         print("change-ledger self-test FAILED:\n  " + "\n  ".join(fails))
         return 1
@@ -545,6 +738,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     a.add_argument("--test", required=True, help="JSON object; see the module docstring")
     a.add_argument("--window-days", type=int, default=DEFAULT_WINDOW)
     a.add_argument("--note")
+    a.add_argument("--fires", nargs="+", metavar="PATH",
+                   help="vault paths whose routing shows the change in use (dead test, session window)")
+    a.add_argument("--window-sessions", type=int)
     a.add_argument("--print", action="store_true", help="print the row instead of appending (no shell surfaces)")
     lst = sub.add_parser("list")
     lst.add_argument("--open", action="store_true")

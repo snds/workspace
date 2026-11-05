@@ -20,6 +20,11 @@ prompt. A non-user turn (a declared envelope such as a background task notificat
 X2) routes nothing. A single-word trigger that only occurs inside a matched multiword
 trigger is suppressed (longest match wins).
 
+Route log (Synapse plan 16, D185): in --payload mode (the hooks), a routed user turn appends
+one line to ~/.config/snds-workspace/telemetry/routes/YYYY-MM.jsonl: {ts, host, session,
+targets, triggers}. The prompt itself is never written. Only when that config folder exists;
+WS_ROUTE_LOG=0 turns it off. change-ledger.py reads it for the dead test and the session window.
+
 Fail-open: missing files or parse errors yield no hits, and the CLI exits 0. Work
 verbs with zero hits inject a visible miss (not silence). Produce language also
 injects close-out then self-improve so those skills are not hope after a hub body.
@@ -589,6 +594,67 @@ def route_payload(payload: dict | None, host: str | None = None, brain: Path | N
     return route_prompt(extract_prompt(payload, host), root, host=host, payload=payload)
 
 
+# ------------------------------------------------------------------------- route log
+
+ROUTE_LOG_DIR = ("telemetry", "routes")
+_ROUTED_LINE_RE = re.compile(r"^- \*\*`([^`]+)`\*\* \u2192 (.+)$")
+_HINT_SKILL_RE = re.compile(r"skill `([\w-]+)`")
+SESSION_KEYS = ("session_id", "conversation_id", "sessionId", "conversationId")
+
+
+def routed_targets(text: str) -> tuple[list[str], list[str]]:
+    """The (targets, triggers) an injection pointed at: every vault path in each hint (a whole
+    load chain, foundation first), the named skill's SKILL.md, and the trigger words that
+    matched. Never the prompt."""
+    targets: list[str] = []
+    triggers: list[str] = []
+    for line in (text or "").splitlines():
+        m = _ROUTED_LINE_RE.match(line.strip())
+        if not m:
+            continue
+        for key in _HINT_TARGET_RE.findall(m.group(2)) + [
+                f"03-skills/{s}/SKILL.md" for s in _HINT_SKILL_RE.findall(m.group(2))]:
+            if key not in targets:
+                targets.append(key)
+        if m.group(1) not in triggers:
+            triggers.append(m.group(1))
+    return targets, triggers
+
+
+def route_log_path(home: Path, now=None) -> Path:
+    from datetime import datetime, timezone
+    stamp = (now or datetime.now(timezone.utc)).strftime("%Y-%m")
+    return home.joinpath(".config", "snds-workspace", *ROUTE_LOG_DIR, f"{stamp}.jsonl")
+
+
+def log_route(text: str, payload: dict | None, host: str | None, home: Path | None = None,
+              now=None) -> Path | None:
+    """Append one line for a routed user turn. Fail-open; writes only into an installed config
+    folder; nothing when WS_ROUTE_LOG=0 or nothing was routed."""
+    try:
+        if os.environ.get("WS_ROUTE_LOG", "1") == "0":
+            return None
+        targets, triggers = routed_targets(text)
+        if not targets:
+            return None
+        home = home or Path.home()
+        if not (home / ".config" / "snds-workspace").is_dir():
+            return None
+        from datetime import datetime, timezone
+        now = now or datetime.now(timezone.utc)
+        p = payload if isinstance(payload, dict) else {}
+        session = next((str(p[k]) for k in SESSION_KEYS if p.get(k)), "")
+        row = {"ts": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "host": host or "", "session": session[:80],
+               "targets": targets, "triggers": triggers}
+        out = route_log_path(home, now)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+        return out
+    except Exception:  # noqa: BLE001 - logging never blocks a host
+        return None
+
+
 # ---------------------------------------------------------------------------- CLI
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "prompt_route"
@@ -766,6 +832,29 @@ def self_test_cases() -> list:
         ok("cli: a missing brain fails open (exit 0, no output)", r.returncode == 0 and r.stdout == "", r)
         r = cli([], "")
         ok("cli: no mode is a usage error (exit 2)", r.returncode == 2, r)
+
+        # Route log (plan 16): a routed hook turn writes one line, never the prompt.
+        user = _payload_fixture("claude-code.user")
+        logs = home / ".config" / "snds-workspace" / "telemetry" / "routes"
+        r = cli(["--stdin", "--payload", "--host", "claude-code", "--brain", str(brain)], json.dumps(user))
+        rows = [json.loads(x) for f in sorted(logs.glob("*.jsonl")) for x in f.read_text().splitlines() if x]
+        ok("route log: a routed hook turn writes one line", r.returncode == 0 and len(rows) == 1, rows)
+        row = rows[0] if rows else {}
+        ok("route log: the line names the session and a target",
+           row.get("session") == "sess-user" and any("zero-vector" in x for x in row.get("targets", [])), row)
+        ok("route log: the prompt text is never written", user["prompt"] not in json.dumps(rows), rows)
+        r = cli(["--stdin", "--brain", str(brain)], "review the zero vector plan\n")
+        n = sum(len(f.read_text().splitlines()) for f in logs.glob("*.jsonl"))
+        ok("route log: a plain --stdin call writes nothing", n == 1, n)
+        with _env(WS_ROUTE_LOG="0"):
+            r = cli(["--stdin", "--payload", "--host", "claude-code", "--brain", str(brain)], json.dumps(user))
+        n = sum(len(f.read_text().splitlines()) for f in logs.glob("*.jsonl"))
+        ok("route log: WS_ROUTE_LOG=0 turns it off", n == 1, n)
+        bare = tmp / "bare-home"
+        bare.mkdir()
+        ok("route log: no config folder, no write",
+           log_route("- **`x`** \u2192 read `03-skills/x/SKILL.md`", user, "claude-code", home=bare) is None
+           and not (bare / ".config").exists())
     return results
 
 
@@ -814,6 +903,8 @@ def main(argv: list | None = None) -> int:
             brain = None
         user_turn = brain is not None and is_user_turn(prompt, payload, a.host, brain)
         text = route_prompt(prompt, brain, host=a.host, payload=payload) if user_turn else ""
+        if a.payload and text:
+            log_route(text, payload, a.host)
     except Exception:  # noqa: BLE001 - routing never blocks a host
         brain, user_turn, text = None, False, ""
     if a.format == "json":
