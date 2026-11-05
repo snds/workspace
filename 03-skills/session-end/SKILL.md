@@ -240,6 +240,14 @@ how a pending list reaches forty items.
 
 Full procedure: `03-skills/open-agent-engine/SKILL.md` → "Ritual integration".
 
+### Step 5.6 — Run due change verdicts (if the ledger has any)
+
+Run `python3 09-tools/change-ledger.py check --due --write`. It runs the cheap test of each change
+whose window has passed and appends a verdict (Synapse plan 16). Nothing due: skip. For each line
+marked `→ ask Sean` (regressed, or a second probation), add one line to the Session Block's `Next:`
+naming the change id and its evidence. Never revert a regressed change here, and never edit its
+test or window: both are Sean's call.
+
 ### Step 6 — Regenerate the skill registry
 
 If any `SKILL.md` frontmatter changed this session, run

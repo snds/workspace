@@ -572,6 +572,20 @@ def big_batons(projects_dir: Path | None = None) -> list[tuple[str, int]]:
     return sorted(out, key=lambda x: -x[1])
 
 
+def change_ledger_notice() -> Optional[str]:
+    """Due or regressed changes from the change ledger (Synapse plan 16). Reads the log only;
+    fail-open, so a broken ledger never blocks the card."""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "change_ledger", Path(__file__).resolve().parent / "change-ledger.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.summary()
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _notices() -> list[str]:
     out: list[str] = []
     out += closure_notices()
@@ -612,6 +626,9 @@ def _notices() -> list[str]:
                 f"Skill-routing harness stamp is stale ({why}) — run "
                 "`python3 09-tools/evaluate-skill-routing.py` (not a blocker)."
             )
+    ledger = change_ledger_notice()
+    if ledger:
+        out.append(ledger)
     git = git_state()
     if git["unpushed"]:
         out.append(f"{git['unpushed']} unpushed commit(s) — other machines are stale until push.")

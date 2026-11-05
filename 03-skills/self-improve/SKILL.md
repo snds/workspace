@@ -76,6 +76,21 @@ family, device; no shell: emit the row as copy-ready JSON). On the third, mint t
 above and add that row with `--target <path>`; the harness (`check_rule_of_three`) fails an
 unresolved third instance and a new hub, foundation or framework without that evidence.
 
+## Record the guess (the change ledger)
+
+A mint isn't done until its decision rule is on record with a test that can prove it later
+(Synapse plan 16). One row per mint, after the commit:
+
+`python3 09-tools/change-ledger.py add --id <slug> --ref <sha-or-path> --class <class> --guess "<the decision rule>" --test '<json>'`
+
+Pick the cheapest test that proves the guess: `route` (the missed sentence now loads the right
+skills, in order, and nothing in `forbid`), `check` (a `09-tools` script exits 0, e.g. the
+detector's planted fixture), or `repeat` (the rule-of-three pattern doesn't come back). Use
+`{"type":"none"}` only when no test can prove it; then only Sean can close the row. No shell:
+add `--print` elsewhere, or emit the row as copy-ready JSON. Session end runs the due verdicts;
+a regressed change becomes an ask for Sean, never a silent revert. Don't edit a test or window to
+make a verdict pass: that is a proposal for Sean.
+
 ## When to invoke
 
 After [[close-out]] when the gap was not only a visual detector. On session-end
