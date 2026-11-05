@@ -573,7 +573,12 @@ hookless shell through the neutral `ws route --stdin` (the Cursor and Codex stee
 reads the brain checkout (neutral pointer first), never the cwd, so it works from any repo
 and writes nothing there. A non-user turn (surfaces.json `non_user_envelopes`, e.g. a
 background task notification, X2) routes nothing; a non-curated single-word trigger inside
-a matched multiword key is suppressed (longest match); curated gates never are.
+a matched multiword key is suppressed (longest match); curated gates never are. In
+`--payload` mode (the hooks) a routed user turn appends one line to this device's
+`~/.config/snds-workspace/telemetry/routes/YYYY-MM.jsonl`: `{ts, host, session, targets,
+triggers}`, where `targets` is every vault path the hints named. The prompt is never written.
+It writes only when that config folder exists, and `WS_ROUTE_LOG=0` turns it off.
+`change-ledger.py` reads it for the dead test and the session window.
 
 ```
 ws route --stdin <<'EOF'
@@ -699,7 +704,7 @@ Session closure per touched repo (H23) and H25's fragment limits. `plan --sessio
 
 ## change-ledger.py
 
-The change evaluator's ledger (Synapse plan 16, draft). Every change self-improve makes records the decision rule it was made on, a test that proves it, and a window; when the window ends, the test runs and a verdict is appended. `06-context/change-ledger.jsonl` is append-only: `change` rows `{id, ts, ref, class, guess, test, window_days, surface, family, device, note?}` and `verdict` rows `{id, ts, verdict, evidence, by}`. Tests are `route` (the utterance loads every `expect` skill in order and no `forbid` skill, via `skill-loadset.py --json`), `check` (a `09-tools/*.py` script exits 0), `repeat` (the rule-of-three pattern has no row after the change) and `none` (only Sean closes it). Verdicts: holds · probation (the test couldn't run; extends the window once) · regressed · dead. `add … [--print]`, `list [--open]`, `due`, `check [--due|--id] [--write]` (session-end step 5.6), `verdict` (Sean's), `validate` (the harness's `check_change_ledger`, connections lane). The session card shows due and regressed counts. A regressed change becomes an ask, never a revert. `--self-test` carries the cases; CI runs it.
+The change evaluator's ledger (Synapse plan 16, D182–D190). Every change self-improve makes records the decision rule it was made on, a test that proves it, and a window; when the window ends, the test runs and a verdict is appended. `06-context/change-ledger.jsonl` is append-only: `change` rows `{id, ts, ref, class, guess, test, window_days, surface, family, device, note?}` and `verdict` rows `{id, ts, verdict, evidence, by}`. Tests are `route` (the utterance loads every `expect` skill in order and no `forbid` skill, via `skill-loadset.py --json`), `check` (a `09-tools/*.py` script exits 0), `repeat` (the rule-of-three pattern has no row after the change), `cost` (a harness token metric stays inside its budget and within `max_increase`, default 200, of the baseline `add` records) and `none` (only Sean closes it). A row with `--fires <paths>` also gets the dead test and the session window (D185): it's dead when no routed turn in this device's route log (`prompt_route.py`) reached those paths, and its verdict waits for `window_sessions` (default 5) relevant sessions, up to four times `window_days`. With no route log, or one that starts after the change, the dead test is skipped and the evidence says so. The log is per device, so dead means "not used here". Verdicts: holds · probation (the test couldn't run; extends the window once) · regressed · dead. `add … [--print]`, `list [--open]`, `due`, `check [--due|--id] [--write]` (session-end step 5.6), `verdict` (Sean's), `validate` (the harness's `check_change_ledger`, connections lane). The session card shows due and regressed counts. A regressed change becomes an ask, never a revert. `--self-test` carries the cases; CI runs it.
 
 ## rule_of_three.py
 

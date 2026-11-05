@@ -8173,7 +8173,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:cd4bd6005ea6d03e7c1edf20dd329f81b7a166930365e982e2099027f735f8fa"
+      "hash": "sha256:6ca745ccdfc5a3a6f0234192c696bf7e45bfe4cb8e69e514d4d83f536782533d"
     },
     "session-end": {
       "path": "03-skills/session-end/SKILL.md",

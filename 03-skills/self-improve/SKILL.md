@@ -85,7 +85,10 @@ A mint isn't done until its decision rule is on record with a test that can prov
 
 Pick the cheapest test that proves the guess: `route` (the missed sentence now loads the right
 skills, in order, and nothing in `forbid`), `check` (a `09-tools` script exits 0, e.g. the
-detector's planted fixture), or `repeat` (the rule-of-three pattern doesn't come back). Use
+detector's planted fixture), `repeat` (the rule-of-three pattern doesn't come back), or `cost`
+(a token metric such as `session_floor` stays within `max_increase` of today; use it for any
+change to an auto-loaded file). Add `--fires <path>` when the change should be used, such as a
+new route's `SKILL.md`: a change nothing reaches comes back **dead**. Use
 `{"type":"none"}` only when no test can prove it; then only Sean can close the row. No shell:
 add `--print` elsewhere, or emit the row as copy-ready JSON. Session end runs the due verdicts;
 a regressed change becomes an ask for Sean, never a silent revert. Don't edit a test or window to
