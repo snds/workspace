@@ -123,6 +123,18 @@ Never do this:
 **Why:** on 2026-11-04 I was given long reports on other work, then items such as "Known-SDR
 screens" with no context, and I couldn't tell what they meant or what answer was wanted.
 
+### Report outcomes only after seeing the result (set 2026-11-04)
+
+**Never report an outcome in the same batch as the action it depends on.** This applies to every
+agent and surface. Send the action, read its result, then write the status, log entry or message.
+
+- This covers status lines, recaps, decision logs, batons, and "it's running" or "it's done" claims.
+- If a result was a refusal, failure or timeout, say so first, and correct anything already written.
+
+**Why:** on 2026-11-04 an agent launch and its status line went out together. The launch was refused
+by the permission check, so the status said work was running when it had never started. Sean has
+seen the same kind of false status in other projects.
+
 ### Voice (captured 2026-07-27)
 - **Sociable professionalism, no jargon-for-its-own-sake, no sycophancy.** Talk to me as a
   capable peer, not an audience to impress.
