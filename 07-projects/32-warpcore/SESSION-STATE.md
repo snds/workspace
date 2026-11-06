@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-05 22:50 PST — navigation and settings review published; waiting on Sean's six decisions_
+_Last updated: 2026-11-05 23:40 PST — shell slice built locally; waiting on Sean to merge the Unicron PR_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-05 22:50 PST — navigation and settings review published
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): the infrastructure it needs, and the chat database.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: Sean's UI feedback: evaluated Codex, Claude and Cursor and wrote a recommendation with wireframes (Warpcore Navigation Review artifact). Nothing built. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: Sean answers D1 to D6 in the review. Likely next: a shell slice before W2, with reusable parts in Unicron. Not tried yet: the iPad, Ollama's task through a reboot, the skip arrow on a real phone, Google SSO. Still open: Connected on an account with no credit.
-- **Open decisions**: none blocking. `w7-02` owns the service worker and read-only offline (dec-07). Whether to add `moe-120b`: `code-deep` and `reason` use the 30B and 35B models until then.
-- **Blocked on**: Sean: the six decisions.
+- **Last action**: Sean decided the review's D1 to D6. Slice 1 of the shell is built: pivot column, conversation list with New at the top, centered composer. The Unicron PR is open. Warpcore's side is uncommitted in the Enterprise PC checkout, on a `file:` tarball. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: After Sean merges the Unicron PR and its Version Packages PR: replace the `file:` tarballs with the release URLs, `pnpm check`, commit, deploy, Sean tries it on real devices. Then slice 2, in the order in the review's D4. Do not commit the `file:` paths.
+- **Open decisions**: What Deep effort means: Claude Sonnet, billed, or a larger local model (`moe-120b`). Recommended: Sonnet first.
+- **Blocked on**: Sean: merge the Unicron PR.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -207,3 +207,9 @@ _Last updated: 2026-11-05 22:50 PST — navigation and settings review published
 **Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
 **Accomplishments**: w1-01 to w1-08 done. Chat runs on the desktop's models with OpenRouter then Claude behind them, on phones, tablets and foldables, reload-safe, updating itself.
 **Learned**: Real devices found what tests couldn't, every time: the rotation bug, the crop from 100vh, the white status bar, the missing refresh on return. Server tests prove the server. Keep the device step in every exit check.
+
+### 2026-11-05 — Task and effort
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Decision**: Sean: decouple effort from aliases: a task (Chat or Code), then effort, like Claude's model and effort menu. Aliases stay underneath, keeping their caps.
+**Learned, tested on the real gateway**: Effort can't simply pass through. `think: false` is the only control that changes Qwen3.6. `reasoning_effort` does nothing useful on it. Qwen3-coder doesn't reason. Sending `reasoning_effort` to `code-fast` made the local request fail and silently went to paid OpenRouter, so never pass it to a local alias.
