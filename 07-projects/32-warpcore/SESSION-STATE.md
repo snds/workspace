@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-05 23:40 PST — shell slice built locally; waiting on Sean to merge the Unicron PR_
+_Last updated: 2026-11-05 23:55 PST — shell slice deployed; alias consolidation proposed_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-05 23:40 PST — shell slice built locally; waiting on Se
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): the infrastructure it needs, and the chat database.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: Sean decided the review's D1 to D6. Slice 1 of the shell is built: pivot column, conversation list with New at the top, centered composer. The Unicron PR is open. Warpcore's side is uncommitted in the Enterprise PC checkout, on a `file:` tarball. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: After Sean merges the Unicron PR and its Version Packages PR: replace the `file:` tarballs with the release URLs, `pnpm check`, commit, deploy, Sean tries it on real devices. Then slice 2, in the order in the review's D4. Do not commit the `file:` paths.
-- **Open decisions**: What Deep effort means: Claude Sonnet, billed, or a larger local model (`moe-120b`). Recommended: Sonnet first.
-- **Blocked on**: Sean: merge the Unicron PR.
+- **Last action**: Slice 1 of the shell deployed: pivot column, conversation list, centered composer, on Unicron 0.20.0. Proposed consolidating aliases to Auto, General, Coding and Strongest. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: Sean tries slice 1 on real devices and answers on the alias proposal in the Warpcore Navigation Review. Then slice 2, in the order in the review's D4.
+- **Open decisions**: Alias consolidation: Auto by rules at the start of a conversation, then General, Coding, Strongest, with QA arriving with W4 and W6. It replaces the effort idea and the Deep question. Whether to add `moe-120b` is now only about answer quality.
+- **Blocked on**: Sean: slice 1 on real devices, and the alias proposal.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -28,7 +28,7 @@ _Last updated: 2026-11-05 23:40 PST — shell slice built locally; waiting on Se
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `f723207` · the server runs `f723207`
+- **Repo**: `snds/warpcore` (private) · `main` @ `8bbb51b` · the server runs `8bbb51b`
 
 ---
 
