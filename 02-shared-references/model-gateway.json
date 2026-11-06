@@ -1,6 +1,6 @@
 {
   "spec_version": "1.0",
-  "description": "The gateway's routing registry: physical models (tier 1) and the task aliases clients ask for (tier 2). 09-tools/build-gateway-config.py generates LiteLLM's config from it. Fallbacks go to Claude until a hosted provider is connected (dec-08). Caps are USD (dec-02).",
+  "description": "The gateway's routing registry: physical models (tier 1) and the task aliases clients ask for (tier 2). 09-tools/build-gateway-config.py generates LiteLLM's config from it. A fallback goes to a connected hosted provider first, then to Claude (dec-08). Caps are USD (dec-02). Hosted prices are USD per million tokens, read from each provider on 2026-11-05: LiteLLM has no price for most of these, and a model with no price costs $0 as far as a cap can see.",
   "caps": {
     "key_daily_usd": 10,
     "task_usd": 2
@@ -11,6 +11,26 @@
     "claude/haiku": { "model": "anthropic/claude-haiku-5-5", "backend": "anthropic" },
     "claude/sonnet": { "model": "anthropic/claude-sonnet-5-5", "backend": "anthropic" },
     "claude/opus": { "model": "anthropic/claude-opus-5-5", "backend": "anthropic" }
+  },
+  "hosted_providers": {
+    "openrouter": {
+      "label": "OpenRouter",
+      "keys_url": "https://openrouter.ai/keys",
+      "verify_url": "https://openrouter.ai/api/v1/key",
+      "models": {
+        "local/qwen3.6-35b": { "model": "openrouter/qwen/qwen3.6-35b-a3b", "input_per_m": 0.1, "output_per_m": 0.9 },
+        "local/qwen3-coder": { "model": "openrouter/qwen/qwen3-coder-30b-a3b-instruct", "input_per_m": 0.15, "output_per_m": 0.6 }
+      }
+    },
+    "deepinfra": {
+      "label": "DeepInfra",
+      "keys_url": "https://deepinfra.com/dash/api_keys",
+      "verify_url": "https://api.deepinfra.com/v1/openai/models",
+      "models": {
+        "local/qwen3.6-35b": { "model": "deepinfra/Qwen/Qwen3.6-35B-A3B", "input_per_m": 0.1, "output_per_m": 0.95 },
+        "local/qwen3-coder": { "model": "deepinfra/Qwen/Qwen3.6-35B-A3B", "input_per_m": 0.1, "output_per_m": 0.95 }
+      }
+    }
   },
   "aliases": {
     "draft": { "description": "Everyday questions and first drafts", "route": "local/qwen3.6-35b", "fallback": "claude/haiku", "daily_cap_usd": 2 },
