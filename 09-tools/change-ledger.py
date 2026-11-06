@@ -16,7 +16,8 @@ Log: `06-context/change-ledger.jsonl`, append-only, one JSON object per line; un
     class     route | detector | knowledge | spoke | hub | rule | preference | other
     guess     the self-improve decision rule, word for word ("If I add X, the next cold agent …")
     test      one of:
-                {"type": "route",  "utterance": str, "expect": [skill, …], "forbid": [skill, …]}
+                {"type": "route",  "utterance": str, "expect": [skill, …], "forbid": [skill, …],
+                 "exact": bool}
                 {"type": "check",  "tool": "09-tools/<name>.py", "args": [str, …]}
                 {"type": "repeat", "pattern": <rule-of-three slug>}
                 {"type": "none"}   (only Sean can close it; `check` never reaches holds)
@@ -39,7 +40,9 @@ Log: `06-context/change-ledger.jsonl`, append-only, one JSON object per line; un
     surface, family, device
 
 Tests (the cheap, no-agent ones from plan 16 §3):
-  route   holds when every `expect` skill loads, in the given order, and no `forbid` skill loads
+  route   holds when every `expect` skill loads, in the given order, and no `forbid` skill loads;
+          with `exact`, nothing outside the expected skills' own load chains loads either (a
+          trigger thief adds a skill rather than removing one)
   check   holds when the named 09-tools script exits 0 (timeout 120 s)
   repeat  holds when the rule-of-three log has no row for the pattern after the change's ts
   cost    holds when the harness token metric is inside its budget and no more than
@@ -93,7 +96,7 @@ CLASSES = {"route", "detector", "knowledge", "spoke", "hub", "rule", "preference
 VERDICTS = {"holds", "probation", "regressed", "dead"}
 CLOSING = {"holds", "regressed", "dead"}
 TEST_KEYS = {
-    "route": ({"type", "utterance", "expect"}, {"forbid"}),
+    "route": ({"type", "utterance", "expect"}, {"forbid", "exact"}),
     "check": ({"type", "tool"}, {"args"}),
     "repeat": ({"type", "pattern"}, set()),
     "cost": ({"type", "metric"}, {"max_increase"}),
@@ -170,6 +173,8 @@ def validate_test(test, root: Path) -> list[str]:
             v = test.get(k, [])
             if not isinstance(v, list) or not all(isinstance(s, str) and s for s in v):
                 errs.append(f"test (route): {k} must be a list of skill names")
+        if "exact" in test and not isinstance(test["exact"], bool):
+            errs.append("test (route): exact must be true or false")
         if not test["expect"] and not test.get("forbid"):
             errs.append("test (route): expect or forbid must name at least one skill")
     elif t == "check":
@@ -348,7 +353,17 @@ def _in_order(expect: list[str], load: list[str]) -> bool:
     return all(any(x == y for y in it) for x in expect)
 
 
-def run_route(test: dict, root: Path, loadset: Callable[[Path, str], list[str]] = _loadset):
+def load_chains(root: Path) -> dict:
+    """The registry's precomputed load chains (generated, never hand-edited)."""
+    try:
+        reg = json.loads((root / "03-skills/skills.registry.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return reg.get("load_chains") or {}
+
+
+def run_route(test: dict, root: Path, loadset: Callable[[Path, str], list[str]] = _loadset,
+              chains: Optional[dict] = None):
     load = loadset(root, test["utterance"])
     missing = [s for s in test["expect"] if s not in load]
     extra = [s for s in test.get("forbid", []) if s in load]
@@ -356,6 +371,12 @@ def run_route(test: dict, root: Path, loadset: Callable[[Path, str], list[str]] 
         bits = ([f"missing {', '.join(missing)}"] if missing else []) + \
                ([f"loaded forbidden {', '.join(extra)}"] if extra else [])
         return "regressed", "; ".join(bits)
+    if test.get("exact"):
+        chains = load_chains(root) if chains is None else chains
+        allowed = {s for e in test["expect"] for s in (chains.get(e) or [e])}
+        stray = [s for s in load if s not in allowed]
+        if stray:
+            return "regressed", f"also loaded {', '.join(stray)}, which it didn't ask for"
     if not _in_order(test["expect"], load):
         return "regressed", f"out of order: loaded {', '.join(load)}"
     return "holds", f"loads {', '.join(load) or 'nothing'}"
@@ -659,6 +680,16 @@ def self_test() -> int:
         expect("route regresses when missing", evaluate(st["r1"], root, lambda r, u: ["a"])[0] == "regressed")
         expect("route regresses on forbid", evaluate(st["r1"], root, lambda r, u: ["a", "c", "z"])[0] == "regressed")
         expect("route regresses out of order", evaluate(st["r1"], root, lambda r, u: ["c", "a"])[0] == "regressed")
+        ex = {"type": "route", "utterance": "u", "expect": ["c"], "exact": True}
+        thief = lambda r, u: ["a", "c", "t"]  # noqa: E731
+        expect("exact allows the expected skill's chain",
+               run_route(ex, root, lambda r, u: ["a", "c"], chains={"c": ["a", "c"]})[0] == "holds")
+        expect("exact catches a skill it didn't ask for (a trigger thief)",
+               run_route(ex, root, thief, chains={"c": ["a", "c"]})[0] == "regressed")
+        expect("without exact, the thief goes unnoticed",
+               run_route({**ex, "exact": False}, root, thief, chains={"c": ["a", "c"]})[0] == "holds")
+        expect("exact must be a boolean", bool(validate_rows(
+            [{**route, "test": {**route["test"], "exact": "yes"}}], root)))
         expect("check holds on exit 0", evaluate(st["c1"], root)[0] == "holds")
         expect("check regresses on exit 3", evaluate(st["c2"], root)[0] == "regressed")
         expect("repeat holds with no new rows", evaluate(st["p1"], root)[0] == "holds")
