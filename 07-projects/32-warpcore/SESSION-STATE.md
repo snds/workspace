@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-05 20:50 PST — w1-06 passes on the server; waiting on Sean's real desktop-to-phone try_
+_Last updated: 2026-11-05 21:20 PST — coming back to the app now catches up; waiting on Sean's retry of desktop to phone_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-05 20:50 PST — w1-06 passes on the server; waiting on S
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): the infrastructure it needs, and the chat database.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: w1-06: two clients on the real API, database and gateway handed a running reply over, and both matched what was saved. Open WebUI was never installed, so there's nothing to retire. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: Sean starts a long reply on the desktop browser, opens it on the phone mid-reply, and tries the iPad. Then close w1-06, and W1 with it. Then Sean's other UI comments. An open window only picks up another device's message when it's next focused: nothing pushes it.
+- **Last action**: Sean's real try of w1-06 failed: a desktop conversation only showed on the phone after a force close. Fixed: coming back catches up, opens what moved on elsewhere unless a draft or running reply is in the way, and an open window looks every 15 seconds. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: Sean retries desktop to phone, without force closing. Then close w1-06, and W1 with it. Then Sean's other UI comments.
 - **Open decisions**: none blocking. No checklist item owns the plan's service worker and read-only offline (dec-07). Whether to add `moe-120b`: `code-deep` and `reason` use the 30B and 35B models until then.
-- **Blocked on**: Sean: desktop to phone on real devices.
+- **Blocked on**: Sean: the retry on real devices.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -191,3 +191,8 @@ _Last updated: 2026-11-05 20:50 PST — w1-06 passes on the server; waiting on S
 
 **Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
 **Learned**: Ollama vanishing was very likely the agent's own doing: all its copies ran inside the tool session's job object. A persistent scheduled task was refused for the agent by the permission system, so Sean ran the installer. Task Scheduler also uses job objects, so `IsProcessInJob` true doesn't by itself mean trouble. Server killed: back in 15 seconds. Supervisor and server killed: back at the next check, 266 seconds. Not tried: a reboot or fresh login, and a real session ending. A status bar colour in oklch may not be read by iOS, so it's hex now. Which of the three status bar causes was the real one isn't known.
+
+### 2026-11-05 — Coming back
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Learned**: The two-client server test passed while the app failed the real try: it proved the API could hand a reply over, not that a suspended app would ask. `unfollow` was never cleared when a reply finished, which silently stopped every later refresh. Moving on is decided by the server's `updatedAt`, not a device's clock.
