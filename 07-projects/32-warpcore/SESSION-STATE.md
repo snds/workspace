@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-05 19:10 PST — w1-08 built and deployed, open until a real provider key has answered_
+_Last updated: 2026-11-05 19:50 PST — OpenRouter connected; waiting on credits to finish testing w1-08_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-05 19:10 PST — w1-08 built and deployed, open until a r
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): the infrastructure it needs, and the chat database.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: w1-08 model providers setting, `2cd7a06`, deployed with a gateway restart. Live checks: the API has no master key, real providers refuse made-up keys, nothing stored, chat works locally and on fallback. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: Sean connects a real OpenRouter or DeepInfra key if wanted, then a reply with the desktop model server off should come from it, then close w1-08. Then the w1-06 exit check.
+- **Last action**: Sean connected OpenRouter. With Ollama off, the gateway tried it, OpenRouter answered 402 (no credits on the account), and the reply came from Claude, as designed. Ollama restarted. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: Sean adds credit at openrouter.ai/settings/credits. Then stop Ollama, send `draft` and `code-fast` through the gateway, check the model header names OpenRouter and the cost is above zero, restart Ollama, close w1-08. Then the w1-06 exit check.
 - **Open decisions**: none blocking. No checklist item owns the plan's service worker and read-only offline (dec-07). Whether to add `moe-120b`: `code-deep` and `reason` use the 30B and 35B models until then.
-- **Blocked on**: Sean: a real provider key, to close w1-08.
+- **Blocked on**: Sean: credit on the OpenRouter account.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -176,3 +176,8 @@ _Last updated: 2026-11-05 19:10 PST — w1-08 built and deployed, open until a r
 **Server**: `LITELLM_SALT_KEY` added to `deploy/gateway/.env`. Never change it: connected keys couldn't be read. `PROVIDER_ADMIN_TOKEN` is in both `.env` files.
 **Open**: dec-08 says work sessions always go to Claude. They can't reach a hosted provider now, but they can still use the desktop, and no screen creates one yet. Hosted prices in the registry are a copy from 2026-11-05, and OpenRouter's vary by underlying host. Only two providers are listed, against dec-08's "any cloud account"; another is a registry entry.
 **Found**: Ollama wasn't running on the desktop, so replies were going to Claude without anyone being told. Restarted. Cause unknown: last boot was 2026-10-28, so the login shortcut hasn't been tested by a reboot, and nothing restarts it if it stops. Needs an owner.
+
+### 2026-11-05 — First real provider key
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Learned**: OpenRouter's `/api/v1/key` accepts a valid key on an account with no credits, so the setting says Connected and every reply falls through to Claude, with only the model label to show it. Worth checking credit on connect, or saying so in the setting. A failing hosted deployment cools down for 60 seconds, so repeat tests need that gap. Checked: the key is encrypted in the database, in no container's logs, and `disable_fallbacks` gave a 504 with no fallback.
