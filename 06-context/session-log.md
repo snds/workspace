@@ -66,6 +66,7 @@ Keep entries concise. This is a handoff log, not a journal.
 
 
 
+
 SessionID: 2026-10-28-mbp-696ee2-plan13
 
 ## 2026-10-28 — Plan 13 and W0–W2 merged · Claude Opus 5.5 / Claude Code / Work MBP
@@ -183,6 +184,51 @@ SessionID: 2026-10-26-cloud-w6fan1-s
 - **Next:** the Review 1 fixes; Sean rules on L3 and the sealed plant, renames the local P37, re-pins, re-trusts after the fixes, and re-gates X1 and L4 verdict-first.
 
 
+
+
+### 2026-11-06 — Plan 16, the change evaluator: approved and built through step 6a
+
+SessionID: 2026-11-06-cloud-f64320
+HostSession: 8595f747-1fb2-5139-b032-867892d31812
+--- SESSION BLOCK ---
+Date: 2026-11-06
+Machine: Cloud container (remote session)
+Surface: Claude Code
+Project(s): 07-projects/26-synapse (snds/synapse), workspace (snds/workspace)
+Summary: Started from Sean's question on recursive self-improvement in agentic workflows. Sketched an evaluator for workspace changes (guess, test, window, verdict), landed it as Synapse plan 16, and built it through step 6a on Sean's go at each step. The workspace's change ledger, the prompt router's per-device route log and the exact route test are live. Synapse has the change-effect schema, sy check's ledger check, Create's ledger and self-improve skill, sy changes with the service's daily tick, sy import changes, T3 planted changes with metrics 22-23, and task replay before the agent bridge. Trimmed the session floor under budget by moving the reasons behind each preference to user-preferences-why.md.
+Artifacts:
+  - snds/synapse docs/plan/16-change-evaluator.md — plan 16, approved as D182-D190
+  - 09-tools/change-ledger.py — the workspace's change ledger (guess, test, verdict)
+  - 04-preferences/user-preferences-why.md — the reasons behind each preference rule, moved word for word
+  - 08-knowledge/research/change-evaluation-for-self-improving-workspaces.md — what building the evaluator taught
+Decisions:
+  - Plan 16 proposals V1-V9 approved by Sean as D182-D190 ("merge 68, v1-9 all approved")
+  - Step 6 built as 6a (task replay prepared by the engine, run by the owner) before Stage 5's bridge, on Sean's go
+Evidence:
+  - snds/synapse#68, #70, #71, #72, #73, #74 merged, each after green Checks (Linux) on its head @ GitHub — verified
+  - snds/workspace#83, #84, #86, #88 merged, each after green CI on its head @ GitHub — verified
+  - review refresh and hook pin after the merges @ Sean's Mac (launchd timer) — unverified (not reachable from a cloud session)
+Pending added:
+  - Plan 16 6b: the app starts replay sessions and an isolated session grades them; waits on Stage 5's agent bridge
+  - Optional: batch a first import's verdict review by area (Sean's workspace is 332 rows whose windows end together)
+  - Decide whether to pool route logs across devices (they carry session ids)
+Pending resolved:
+  - Session floor over budget (17,327 against 17,000), now 16,824 (snds/workspace#84)
+Next:
+  - Watch the first real ledger verdicts once self-improve records changes
+  - Session floor headroom is 176 tokens; a new preference past that needs a trim or a budget change
+--- END BLOCK ---
+
+### 2026-11-04 — Media player: core bindings and server media spikes
+
+SessionID: 2026-11-04-mbp-0d58f3
+--- SESSION BLOCK ---
+Date: 2026-11-04
+Machine: Personal MacBook Pro
+Surface: Claude Code (Mac desktop app)
+Project(s): 07-projects/30-media-player (snds/media-player)
+Summary: Ran the Phase 0 spikes this Mac allows. CORE-002 passed on simulators and emulators. SRV-001 to SRV-003 closed no gate: the query, remux and P7 conversion path work, and the gates need an N100, real TV devices and legal P7 samples. Sean allowed dovi_tool and mkvmerge as test-only tools (DR-51). Real hardware (DR-48) is now the shared blocker. Results: spikes/core-bindings/RESULT.md and spikes/server-media/RESULT.md in the media-player repo, pushed to main at 738a8fd.
+--- END BLOCK ---
 
 ### 2026-10-31 — Browser engineering skills cluster (for Picard)
 
@@ -730,62 +776,4 @@ Next:
   - Continue remaining waves when asked. Do not bump the host pin.
 Employer repos (H25 limits):
   - emp-58e872c4 — branch-pr
---- END BLOCK ---
-
-### 2026-09-30 — close employer session
-
-SessionID: 2026-09-30-work-mbp-k4m9
-HostSession: e99647e9-a32b-43b0-a19e-9300741158c6
---- SESSION BLOCK ---
-Date: 2026-09-30
-Machine: Work MacBook Pro
-Surface: Cursor
-Project(s): employer repo (see H25)
-Summary: Closed the session. Substance stays on the employer tracker.
-Evidence:
-  - merge and issue-close receipts read back from the employer tracker — verified
-Next:
-  - Human review of the open employer pull request
-Employer repos (H25 limits):
-  - emp-fa196873 — branch-pr
---- END BLOCK ---
-
-### 2026-09-29 — Intent declarations for human review
-
-SessionID: 2026-09-29-work-k4m2
-HostSession: 66dadf59-2524-4185-96e1-822e497b1286
---- SESSION BLOCK ---
-Date: 2026-09-29
-Machine: Work MacBook Pro
-Surface: Cursor
-Project(s): workspace-brain
-Summary: Two employer intent declarations were opened for human review. One has since merged; the other was closed without merging. Approval text still waits on a human commit, because an agent trailer blocks that line. A one-time inventory of workspace-derived files was printed in chat only.
-Evidence:
-  - Intent declaration merge state read back from the hosting forge — verified
-Decisions:
-  - Approval text is recorded only after a human merge, and not by an agent commit.
-Pending added:
-  - Record approval on the merged intent file with a human commit. Decide whether the closed declaration should be reopened.
-Next:
-  - Human commit for the approval line. Human decision on the closed declaration.
-Employer repos (H25 limits):
-  - emp-f0d5b1d5 — branch-pr
-  - emp-95addf9e — branch-pr
---- END BLOCK ---
-
-### 2026-09-27 — PlanetCompiler living roadmap
-SessionID: 01a08bae-ad4a-7dc1-bfb2-f6d79fdd25fe-roadmap
-
---- SESSION BLOCK ---
-Date: 2026-09-27
-Agent: Codex
-Surface: Codex desktop
-Machine: Personal MacBook Pro
-Project(s): PlanetCompiler
-
-Created a stable offline HTML roadmap and editable Markdown source in PlanetCompiler at Sean's request. Preserved the full eleven-step plan, six milestones, acceptance gates and 109 checklist entries. Added maintenance instructions to the local AGENTS, README and canonical handoff so future implementation/review checkpoints update the same artifact. Milestone A remains in progress; no production acceptance was inferred. No background automation was created.
-
-Continuation: Sean directed execution through the roadmap. Added exact resident component reuse and stage/age timing telemetry. Retained all 384 actual components on repeat pose. Five-route cadence 119.76/s; camera gaps improved markedly. Preserved a 45 ms outlier, two non-reproducing repeats, and a lifecycle harness setup failure corrected in a separate passing 53-check run. Core Debug/Release 12/12 pass; seven route records verify and ten scheduling corruptions fail. Updated the living roadmap with two scoped tested tasks; milestone A is still open. Full evidence is PlanetCompiler/evidence/phase-6/reuse/.
-
-Paths: PlanetCompiler/roadmap.html; PlanetCompiler/docs/ROADMAP.md; PlanetCompiler/scripts/build-roadmap.py. Canonical handoff: 07-projects/13-legion/docs/planet-lab-independent/SESSION-STATE.md.
 --- END BLOCK ---
