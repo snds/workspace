@@ -64,6 +64,9 @@ _Snapshot: 2026-11-05 22:10 PST — 29 of 66 done; W0 and W1 complete; inf-01 to
 - [ ] <a id="w2-03"></a>`w2-03` **Tables, checklists, and Mermaid diagrams** (SEA-44)
 - [ ] <a id="w2-04"></a>`w2-04` **CommentThread** — Built as a Unicron candidate. (SEA-44)
 - [ ] <a id="w2-05"></a>`w2-05` **Suggestion-layer prototype on real docs** — De-risks W3. (SEA-44)
+- [ ] <a id="w2-07"></a>`w2-07` **A canvas belongs to a conversation** — D7: required on its table, opens in the conversation panel, and deleting a conversation says how many items go with it. (SEA-44)
+- [ ] <a id="w2-08"></a>`w2-08` **Notes on a conversation** — D7: models read one only if it's attached. (SEA-44)
+- [ ] <a id="w2-09"></a>`w2-09` **Library place** — D7: a searchable view across conversations that owns nothing. (SEA-44)
 - [ ] <a id="w2-06"></a>`w2-06` **Exit check** — Two devices edit one doc live without conflicts. (SEA-44)
 
 ## W3 · Agents in docs
@@ -81,6 +84,7 @@ _Snapshot: 2026-11-05 22:10 PST — 29 of 66 done; W0 and W1 complete; inf-01 to
 - [ ] <a id="w4-04"></a>`w4-04` **Rootless sandbox per task** — One repo mounted; egress allowlist. (SEA-46)
 - [ ] <a id="w4-05"></a>`w4-05` **Task pane: DiffView, TerminalView, TaskCard** — ApprovalSheet before any diff lands. (SEA-46)
 - [ ] <a id="w4-06"></a>`w4-06` **Repo profile resolution** — centric-engineering repos get a branch and a PR, never a push to main. (SEA-46)
+- [ ] <a id="w4-08"></a>`w4-08` **Tasks place** — D7: each task belongs to a conversation, and this shows what's running across everything. (SEA-46)
 - [ ] <a id="w4-07"></a>`w4-07` **Exit check: the v1 bar** — Warpcore is where you start the day. (SEA-46)
 
 ## W5 · Artifacts and diagrams
