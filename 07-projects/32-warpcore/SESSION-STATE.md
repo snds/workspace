@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-06 — diagrams and notes live; browser tests moved off Windows after they locked Sean's account_
+_Last updated: 2026-11-06 — Library live; W2 has comments and suggestions left_
 
 ---
 
@@ -11,8 +11,8 @@ _Last updated: 2026-11-06 — diagrams and notes live; browser tests moved off W
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W2 ([SEA-44](https://linear.app/snds/issue/SEA-44)): canvas and live docs, inside the conversation panel (D7 in the UI review).
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: Mermaid diagrams and notes in `86e1f34`, deployed. `4deff6f` keeps browser tests off Windows, after they locked Sean's account. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: w2-09 Library (needs doc text saved for search, a `/library` route, and the phone's capsule back), then w2-04 CommentThread and w2-05 suggestion layer. BlockNote ships `Suggestions.ts`, worth reading before w2-05. **Never run browser tests on this PC**: CI only, and wait for it before deploying.
+- **Last action**: Library in `ffa0724`, deployed, after CI passed 277 browser tests. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: Sean tries diagrams, notes and Library on a real device. Then w2-04 CommentThread (a Unicron candidate, so it needs a PR and his merge) and w2-05 suggestion layer. BlockNote ships `Suggestions.ts`, worth reading before w2-05. **Never run browser tests on this PC**: CI only, and wait for it before deploying. Screenshots are in CI's `screenshots` artifact.
 - **Open decisions**: None blocking. Whether to add `moe-120b` is now only about answer quality.
 - **Blocked on**: Nothing.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
@@ -28,7 +28,7 @@ _Last updated: 2026-11-06 — diagrams and notes live; browser tests moved off W
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `86e1f34` · the server runs `86e1f34`
+- **Repo**: `snds/warpcore` (private) · `main` @ `ffa0724` · the server runs `ffa0724`
 
 ---
 
@@ -255,3 +255,10 @@ _Last updated: 2026-11-06 — diagrams and notes live; browser tests moved off W
 **Fix**: `4deff6f`. `playwright.config.ts` refuses on Windows unless `WARPCORE_E2E_ON_WINDOWS=1`, `pnpm a11y` skips with a note, and AGENTS.md says so. Browser tests now run only in CI on Linux, so a browser failure shows up after pushing to main, and deploys wait for CI. There's no WSL or Docker on this PC. Unicron's own browser tests, if it has any, weren't checked.
 **Also shipped**: `86e1f34`, w2-03 and w2-08: diagrams as a synced block, notes as a doc kind that a model sees only when added to a message. The preload-link bug in the update check was caught by tests before it reached anyone.
 **Learned**: Don't call a locked PC's symptoms unrelated without reading the Security log, which needs admin rights. My first reading of the logs placed the activity overnight, when this session was in fact running until 09:18.
+
+### 2026-11-06 — W2: Library
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: `ffa0724`, w2-09. A `/library` place across conversations, with search over titles and written text, and a filter by kind. Opening an item goes to its conversation with the panel open on it. The phone's capsule, the short screen's rail and a fold's header toggle are back, now there's a second place. `pnpm check` passed here without browsers (130 API tests), CI passed 277 browser tests, and I looked at CI's screenshots at three sizes.
+**Decisions**: `docs.text` holds plain text beside the Yjs state, written on every save and backfilled at API start, with one unreadable doc skipped rather than stopping the start. New activity elsewhere doesn't pull anyone out of the Library. Starting a doc from the Library isn't built, so w2-07's "creates its conversation" case doesn't arise yet.
+**Next resumption needs**: Sean's real-device look; then w2-04.
