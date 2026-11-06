@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-05 16:50 PST — floating nav and height fix in a Unicron PR, waiting on Sean to merge it_
+_Last updated: 2026-11-05 17:20 PST — floating nav released in Unicron 0.19.0 and deployed; waiting on Sean's iPhone and iPad_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-05 16:50 PST — floating nav and height fix in a Unicron
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): the infrastructure it needs, and the chat database.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: Sean's iPhone: rotation is better, but the bottom nav was cropped. The frame's `100vh` is taller than the screen in a home-screen app. Fixed by measuring, and made the nav a floating capsule, a right-edge pill when height is scarce: [snds/unicron#70](https://github.com/snds/unicron/pull/70), not merged. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: After Sean merges #70: merge its Version Packages PR, replace the `file:` tarballs in `apps/web/package.json` and `pnpm-workspace.yaml` with the release URLs, `pnpm install`, `pnpm check`, commit, deploy. Sean retests on the iPhone, then close w1-05 or fix what's found.
+- **Last action**: [snds/unicron#70](https://github.com/snds/unicron/pull/70) and #71 merged on Sean's go-ahead, `@unicron/ui` 0.19.0 and `@unicron/tokens` 0.13.0 released, Warpcore moved to them in `9b66ea0` and deployed. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: Sean checks the nav on a real iPhone and iPad, in portrait and landscape, then close w1-05 or fix what's found. If it's still cropped, get real numbers from the device: `window.innerHeight`, `visualViewport.height` and the safe-area insets. After that, w1-07 reload-safe state.
 - **Open decisions**: none blocking. No checklist item owns the plan's service worker and read-only offline (dec-07). Whether to add `moe-120b`: `code-deep` and `reason` use the 30B and 35B models until then.
-- **Blocked on**: Sean: merge snds/unicron#70, then a real iPhone and iPad.
+- **Blocked on**: Sean: a real iPhone and iPad. Nothing here can test what iOS does.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -28,7 +28,7 @@ _Last updated: 2026-11-05 16:50 PST — floating nav and height fix in a Unicron
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `5f4827c` · the server runs `5f4827c` · uncommitted test changes and `file:` Unicron paths in the Enterprise PC checkout. Do not commit those paths.
+- **Repo**: `snds/warpcore` (private) · `main` @ `9b66ea0` · the server runs `9b66ea0`
 
 ---
 
