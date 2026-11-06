@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-06 — W2 started: live canvases deployed; waiting on Sean's signed-in check through Cloudflare_
+_Last updated: 2026-11-06 — diagrams and notes live; browser tests moved off Windows after they locked Sean's account_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-06 — W2 started: live canvases deployed; waiting on Sea
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W2 ([SEA-44](https://linear.app/snds/issue/SEA-44)): canvas and live docs, inside the conversation panel (D7 in the UI review).
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: Live canvases in `99bedb4`, deployed: Hocuspocus in the API process, a `docs` table with a required session, BlockNote in Unicron's components, in the conversation panel. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: Sean opens a canvas signed in, on two devices. That's the one thing not yet tested: a WebSocket through Cloudflare Access and the tunnel. Then w2-01 and w2-06 can close, followed by w2-03 (Mermaid; tables and checklists come with BlockNote), w2-08 notes, w2-09 Library, w2-04 CommentThread, w2-05 suggestion layer. BlockNote ships `Suggestions.ts`, worth reading before w2-05.
+- **Last action**: Mermaid diagrams and notes in `86e1f34`, deployed. `4deff6f` keeps browser tests off Windows, after they locked Sean's account. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: w2-09 Library (needs doc text saved for search, a `/library` route, and the phone's capsule back), then w2-04 CommentThread and w2-05 suggestion layer. BlockNote ships `Suggestions.ts`, worth reading before w2-05. **Never run browser tests on this PC**: CI only, and wait for it before deploying.
 - **Open decisions**: None blocking. Whether to add `moe-120b` is now only about answer quality.
-- **Blocked on**: Sean: a canvas on two real, signed-in devices.
+- **Blocked on**: Nothing.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -28,7 +28,7 @@ _Last updated: 2026-11-06 — W2 started: live canvases deployed; waiting on Sea
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `99bedb4` · the server runs `99bedb4`
+- **Repo**: `snds/warpcore` (private) · `main` @ `86e1f34` · the server runs `86e1f34`
 
 ---
 
@@ -246,3 +246,12 @@ _Last updated: 2026-11-06 — W2 started: live canvases deployed; waiting on Sea
 **Pinned**: Hocuspocus 4.7.1, BlockNote 0.56.0, yjs 13.6.33, y-prosemirror 1.3.7, ws 8.20.0: newest at least two weeks old.
 **Learned**: BlockNote's shadcn flavour moved to Base UI, so Unicron's components slot in through `shadCNComponents` with no adapter; only Card stays BlockNote's, as Unicron has none. Collaboration moved to `withCollaboration` from `@blocknote/core/yjs`, with `y-prosemirror` an optional peer that must be installed; `@blocknote/core/y` is for Yjs 14. Hocuspocus's `handleConnection` doesn't wire up messages from a `ws` socket: forward message, pong and close yourself, and ping, or its 30-second idle limit closes the connection. Upgraded sockets keep an HTTP server open, so shutting down has to terminate them. The API checks `Origin` on upgrade, because a browser applies no same-origin rule to a WebSocket. A connection outlives the Access token it was checked with, until it next reconnects. The editor chunk is about 1 MB (305 KB gzipped), so it loads lazily. Host port 8787 is readarr, as noted earlier: the 401 there isn't Warpcore.
 **Next resumption needs**: Sean's signed-in check.
+
+### 2026-11-06 — My browser tests locked Sean's Windows account
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**What happened**: Sean came back to the desktop and Windows refused sign-in, including after a restart, until a forced shutdown. Security log: `msedge.exe` 4625 failures (logon type 2, `0xc000006d/0xc000006a`, bad password), exactly 10 per burst, with 4740 lockouts at 07:34:28, 07:55:45, 08:17:27, 08:49:48 and 09:14:02, all during my `pnpm check` runs. Policy is 10 bad sign-ins in 10 minutes, locked for 10 minutes. The last lockout expired at 09:24:02 and Sean signed in at 09:24:46, so time cleared it and the restart didn't.
+**Cause**: Playwright starts Edge with fresh profiles under Sean's own account. Most likely Chromium's `CheckBlankPassword`, which calls `LogonUser` with an empty password and remembers the result in a profile. The source shows the call exists; no experiment confirmed it's what fires here. Why each burst stops at 10 isn't explained. Earlier days weren't checked, as the search began at 07:00 today.
+**Fix**: `4deff6f`. `playwright.config.ts` refuses on Windows unless `WARPCORE_E2E_ON_WINDOWS=1`, `pnpm a11y` skips with a note, and AGENTS.md says so. Browser tests now run only in CI on Linux, so a browser failure shows up after pushing to main, and deploys wait for CI. There's no WSL or Docker on this PC. Unicron's own browser tests, if it has any, weren't checked.
+**Also shipped**: `86e1f34`, w2-03 and w2-08: diagrams as a synced block, notes as a doc kind that a model sees only when added to a message. The preload-link bug in the update check was caught by tests before it reached anyone.
+**Learned**: Don't call a locked PC's symptoms unrelated without reading the Security log, which needs admin rights. My first reading of the logs placed the activity overnight, when this session was in fact running until 09:18.
