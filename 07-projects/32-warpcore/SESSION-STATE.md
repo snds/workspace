@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-06 — Yjs-dependent work paused until Yjs 14 is stable_
+_Last updated: 2026-11-06 — W4 started: engine contract in; sandbox design next_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-06 — Yjs-dependent work paused until Yjs 14 is stable_
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W2 ([SEA-44](https://linear.app/snds/issue/SEA-44)): canvas and live docs, inside the conversation panel (D7 in the UI review).
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: Sean paused all Yjs-dependent work until Yjs 14 is stable and available. Comments are live in `6d17927`. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: Sean picks what's next among the work Yjs doesn't touch: W4, w5-01, w5-02, w3-03, W6 or W7. **Never run browser tests on this PC**: CI only, and wait for it before deploying. Screenshots are in CI's `screenshots` artifact.
+- **Last action**: w4-01 in `27227d2`, CI green. Contract only, so not deployed: the server stays on `6d17927`. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: w4-04 rootless sandbox, once Sean has chosen how Warpcore starts containers. Then w4-02 Claude Code adapter against it. **Never run browser tests on this PC**: CI only, and wait for it before deploying. Screenshots are in CI's `screenshots` artifact.
 - **Open decisions**: None blocking. Whether to add `moe-120b` is now only about answer quality.
-- **Blocked on**: Yjs 14 stable, for w2-05, w3-01, w3-02, w3-04, w5-03 and the doc half of w7-02.
+- **Blocked on**: Sean, on how the sandbox starts containers. Separately, Yjs 14 stable, for w2-05, w3-01, w3-02, w3-04, w5-03 and the doc half of w7-02.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -28,7 +28,7 @@ _Last updated: 2026-11-06 — Yjs-dependent work paused until Yjs 14 is stable_
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `6d17927` · the server runs `6d17927`
+- **Repo**: `snds/warpcore` (private) · `main` @ `27227d2` · the server runs `6d17927`
 
 ---
 
@@ -281,3 +281,9 @@ _Last updated: 2026-11-06 — Yjs-dependent work paused until Yjs 14 is stable_
 **Paused**: w2-05, w3-01, w3-02, w3-04, w5-03, and the "syncs doc changes" half of w7-02. These are my reading of what depends on it, for Sean to correct.
 **Not paused**: W4, w5-01, w5-02, w3-03, W6, the rest of W7, the monitor. Nothing is removed: canvases, notes, comments and Library stay live on Yjs 13. w2-04 only needs a comment tried on a real device, which is a check and not new work.
 **To resume**, all of: `npm view @y/y dist-tags` shows a non-prerelease 14; the same for `@y/prosemirror` 2; Hocuspocus supports it (or there's a plan for the server); BlockNote's `/y` entry point works against them. Moving will also mean converting saved docs (`docs.state`, Yjs 13 updates), and that's a change to live data, so ask first. Check this at the start of a session touching docs. Nothing watches for it automatically.
+
+### 2026-11-06 — W4: engine contract
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: `27227d2`, w4-01: `packages/contracts/src/engine.ts`, with 42 new tests. `pnpm check` and CI pass. Nothing uses it yet.
+**Decisions**: `resume` also takes a sandbox, which the plan's sketch left out. `Checkpoint` is strict, so a transcript or an engine's session id can't come along. Reported paths must be inside the repo. A task's end state comes from `taskStateAfter`, not from anything the engine claims, and a diff always waits for a person. `engineStreamProblems` is what each adapter's tests must come back empty from. A question ends the stream, and its answer goes in the checkpoint's task file. Not in the contract yet: reporting spend per task (inf-06's per-task cap), which comes with the adapter.

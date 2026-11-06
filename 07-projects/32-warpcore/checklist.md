@@ -78,7 +78,7 @@ _Snapshot: 2026-11-05 22:10 PST — 29 of 66 done; W0 and W1 complete; inf-01 to
 
 ## W4 · Tasks and coding agents
 
-- [ ] <a id="w4-01"></a>`w4-01` **EngineAdapter contract** — start, pause, resume, cancel; shared event shape. (SEA-46)
+- [x] <a id="w4-01"></a>`w4-01` **EngineAdapter contract** — start, pause, resume, cancel; shared event shape. (SEA-46)
 - [ ] <a id="w4-02"></a>`w4-02` **Claude Code adapter** — First engine (dec-05). (SEA-46)
 - [ ] <a id="w4-03"></a>`w4-03` **Codex adapter, then OpenHands** — Codex second (dec-05); OpenHands after. (SEA-46)
 - [ ] <a id="w4-04"></a>`w4-04` **Rootless sandbox per task** — One repo mounted; egress allowlist. (SEA-46)
