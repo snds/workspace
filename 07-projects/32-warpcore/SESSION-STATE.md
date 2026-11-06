@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-05 21:50 PST — Settings, automatic updates and the skip arrow deployed; waiting on Sean's retry of desktop to phone_
+_Last updated: 2026-11-05 22:10 PST — W1 complete; Sean's UI comments are next_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-05 21:50 PST — Settings, automatic updates and the skip
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): the infrastructure it needs, and the chat database.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: Added at Sean's request: Settings (theme, updates, providers, Reload app, version), updates that load by themselves on coming back, with a switch to turn that off, and a floating skip-to-latest arrow. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: Sean retries desktop to phone, without force closing. Then close w1-06, and W1 with it. Then Sean's other UI comments.
+- **Last action**: w1-06 closed: a desktop conversation appeared on Sean's iPhone with no force close. W1 complete. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: Sean's other UI comments, then W2. Not tried yet: the iPad (Sean, low priority), Ollama's task through a reboot, the skip arrow on a real phone, Google SSO in Access (Sean's). Still open: Connected on an account with no credit; nothing but the label says a reply left the desktop; no checklist item owns the service worker and offline (dec-07); SEA-43 has no comments since w1-02 because this session has no Linear connector.
 - **Open decisions**: none blocking. No checklist item owns the plan's service worker and read-only offline (dec-07). Whether to add `moe-120b`: `code-deep` and `reason` use the 30B and 35B models until then.
-- **Blocked on**: Sean: the retry on real devices.
+- **Blocked on**: Nothing. Sean chooses what's next.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -201,3 +201,9 @@ _Last updated: 2026-11-05 21:50 PST — Settings, automatic updates and the skip
 
 **Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
 **Note**: This changes w1-07's "instead of reloading mid-task": Sean asked for automatic reloads, so they happen on coming back to the app, and never while typing or with a dialog open. Automatic is the default. Reading position isn't kept across a reload.
+
+### 2026-11-05 — W1 complete
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: w1-01 to w1-08 done. Chat runs on the desktop's models with OpenRouter then Claude behind them, on phones, tablets and foldables, reload-safe, updating itself.
+**Learned**: Real devices found what tests couldn't, every time: the rotation bug, the crop from 100vh, the white status bar, the missing refresh on return. Server tests prove the server. Keep the device step in every exit check.
