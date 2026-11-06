@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-05 16:00 PST — responsive fix released in Unicron 0.18.0 and deployed; waiting on Sean's iPhone and iPad_
+_Last updated: 2026-11-05 16:50 PST — floating nav and height fix in a Unicron PR, waiting on Sean to merge it_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-05 16:00 PST — responsive fix released in Unicron 0.18.
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): the infrastructure it needs, and the chat database.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: Sean merged the go-ahead: [snds/unicron#68](https://github.com/snds/unicron/pull/68) and #69 merged, Unicron `@unicron/ui` 0.18.0 and `@unicron/tokens` 0.12.0 released, Warpcore moved to them in `5f4827c` and deployed. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: Sean retests rotation and the install steps on a real iPhone and iPad, then close w1-05 or fix what's found. After that, w1-07 reload-safe state.
+- **Last action**: Sean's iPhone: rotation is better, but the bottom nav was cropped. The frame's `100vh` is taller than the screen in a home-screen app. Fixed by measuring, and made the nav a floating capsule, a right-edge pill when height is scarce: [snds/unicron#70](https://github.com/snds/unicron/pull/70), not merged. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: After Sean merges #70: merge its Version Packages PR, replace the `file:` tarballs in `apps/web/package.json` and `pnpm-workspace.yaml` with the release URLs, `pnpm install`, `pnpm check`, commit, deploy. Sean retests on the iPhone, then close w1-05 or fix what's found.
 - **Open decisions**: none blocking. No checklist item owns the plan's service worker and read-only offline (dec-07). Whether to add `moe-120b`: `code-deep` and `reason` use the 30B and 35B models until then.
-- **Blocked on**: Sean: a real iPhone and iPad. Nothing here can test what iOS does on a rotation.
+- **Blocked on**: Sean: merge snds/unicron#70, then a real iPhone and iPad.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -28,7 +28,7 @@ _Last updated: 2026-11-05 16:00 PST — responsive fix released in Unicron 0.18.
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `5f4827c` · the server runs `5f4827c`
+- **Repo**: `snds/warpcore` (private) · `main` @ `5f4827c` · the server runs `5f4827c` · uncommitted test changes and `file:` Unicron paths in the Enterprise PC checkout. Do not commit those paths.
 
 ---
 
@@ -155,3 +155,8 @@ _Last updated: 2026-11-05 16:00 PST — responsive fix released in Unicron 0.18.
 **Accomplishments**: Unicron PR adds `AppFrame`, `AppFrameNav` (bar, or a rail on a short screen), `FoldPanes`, `useViewport`, and the `short:`, `fold-book:`, `fold-tabletop:`, `frame-tight:`, `frame-minimal:` variants. `apps/web/e2e/form-factors.e2e.ts` covers 15 sizes, rotation, keyboard stand-in and both fold poses.
 **Learned**: Two causes, measured on `e5aa2cc`: the page was 412px tall in 375px and 368px screens, so it could scroll and iOS kept the offset; and at 768px wide and up fields were 14px, which makes iOS zoom. An iPhone on its side passes the tablet breakpoint at a third of the height, hence `short`. iPhone Duo's Safari sizes (WebKit, Safari 27.1): folded 382×580 and 594×368, open 669×867 and 951×585, two windows 385×571. Its crease makes no segments lying flat, and Viewport Segments is behind a flag there. A scroller under a finger beside a resize handle cancels the drag, so the handle's box now covers its press area on touch. `pnpm install --force` while a preview runs leaves native bindings half-replaced.
 **Not verified**: a real iOS device; which of the two causes Sean's phone hit; home-screen viewport sizes on the Duo, which WebKit doesn't publish; Mailbird, Synapse and Lockdown, which get the field and component fixes on their next bump but adopt `AppFrame` by choice.
+
+### 2026-11-05 — Floating nav
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Learned**: WebKit bug 316008: `100vh` and `100lvh` are wrong in a home-screen app not installed with a `black-translucent` status bar, and adding the tag later needs a reinstall. Warpcore keeps `default`, since `black-translucent` means white status text on the light theme. Apple's Design for iPhone Duo: controls go to the side in every pose but the inner display in portrait, and a tab bar stays bottom aligned. Developers report the side follows the camera in landscape and the outer edge in split view; nothing covers home-screen web apps, so the rail is always on the right. Item labels are hidden, as in Sean's YouTube reference; Apple's guidelines suggest labels.
