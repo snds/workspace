@@ -33,11 +33,8 @@
     }
   },
   "aliases": {
-    "draft": { "description": "Everyday questions and first drafts", "route": "local/qwen3.6-35b", "fallback": "claude/haiku", "daily_cap_usd": 2 },
-    "code-fast": { "description": "Quick code questions and small changes", "route": "local/qwen3-coder", "fallback": "claude/haiku", "daily_cap_usd": 5 },
-    "code-deep": { "description": "Harder coding problems", "route": "local/qwen3-coder", "fallback": "claude/sonnet", "daily_cap_usd": 10 },
-    "reason": { "description": "Planning and working through hard problems", "route": "local/qwen3.6-35b", "fallback": "claude/sonnet", "daily_cap_usd": 10 },
-    "vision-qa": { "description": "Questions about images, once they can be attached", "route": "local/qwen3.6-35b", "fallback": "claude/sonnet", "daily_cap_usd": 5 },
-    "frontier": { "description": "The strongest model, billed per token", "route": "claude/opus", "fallback": "claude/opus", "daily_cap_usd": 10 }
+    "general": { "description": "Everyday questions, planning and first drafts", "route": "local/qwen3.6-35b", "fallback": "claude/haiku", "daily_cap_usd": 10 },
+    "coding": { "description": "Writing, fixing and explaining code", "route": "local/qwen3-coder", "fallback": "claude/sonnet", "daily_cap_usd": 10 },
+    "strongest": { "description": "The strongest model, billed per token", "route": "claude/opus", "fallback": "claude/opus", "daily_cap_usd": 10 }
   }
 }
