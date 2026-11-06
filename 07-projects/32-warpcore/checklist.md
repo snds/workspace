@@ -8,7 +8,7 @@ project: 32-warpcore
 
 _Live status lives in the [tracker](https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ) (its shared database). This file is the durable list of items and their IDs, with a status snapshot an agent refreshes at session end. Link an item as `https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ#<id>`._
 
-_Snapshot: 2026-11-05 12:00 PST — 25 of 66 done; W0 complete; inf-01 to inf-05, inf-07, w1-01 to w1-04 done._
+_Snapshot: 2026-11-05 17:45 PST — 26 of 66 done; W0 complete; inf-01 to inf-05, inf-07, w1-01 to w1-05 done._
 
 ## Decisions
 
@@ -52,7 +52,7 @@ _Snapshot: 2026-11-05 12:00 PST — 25 of 66 done; W0 complete; inf-01 to inf-05
 - [x] <a id="w1-02"></a>`w1-02` **Resumable streaming** — Done in `d120c44`: SSE events with IDs through the gateway, tested through Cloudflare from a browser, including a dropped connection. A real phone comes with w1-06. (SEA-43)
 - [x] <a id="w1-03"></a>`w1-03` **Chat components** — Done in `7ec0dbb`: MessageBubble, StreamingText, AliasPicker with model provenance, in the conversation slot. (SEA-43)
 - [x] <a id="w1-04"></a>`w1-04` **Promote Popover, Select, and ResizablePanes to Unicron** — Done: snds/unicron#65 and #66, released in `@unicron/ui` 0.17.0. Warpcore's slots use ResizablePanes (`df7a8f8`). (SEA-43)
-- [ ] <a id="w1-05"></a>`w1-05` **Installable web app on iPhone and iPad** (SEA-43)
+- [x] <a id="w1-05"></a>`w1-05` **Installable web app on iPhone and iPad** — Done in `9b66ea0`, on Unicron 0.19.0: Sean checked it on an iPhone from the home screen and in Vivaldi, in portrait and landscape. iPad not tried yet; it comes with w1-06. (SEA-43)
 - [ ] <a id="w1-06"></a>`w1-06` **Exit check** — A desktop session continues on the phone; Open WebUI retired. (SEA-43)
 - [ ] <a id="w1-07"></a>`w1-07` **Reload-safe state** — Every session, doc and task has a URL; unsent messages saved on the device; a new deploy shows a reload banner instead of reloading mid-task. (SEA-43)
 - [ ] <a id="w1-08"></a>`w1-08` **Model providers setting** — Connect or remove cloud accounts for open models; keys entered with Unicron's SecretField and stored only in the gateway. Shows which aliases each provider backs. (SEA-43)
