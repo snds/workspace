@@ -59,7 +59,7 @@ _Snapshot: 2026-11-05 22:10 PST — 29 of 66 done; W0 and W1 complete; inf-01 to
 
 ## W2 · Canvas and live docs
 
-- [ ] <a id="w2-01"></a>`w2-01` **Sync server with Postgres persistence** — Auth hook checks the Access identity. (SEA-44)
+- [x] <a id="w2-01"></a>`w2-01` **Sync server with Postgres persistence** — Auth hook checks the Access identity. (SEA-44)
 - [x] <a id="w2-02"></a>`w2-02` **BlockNote shadcn flavor on Unicron** — Spike: menus and toolbars render with Unicron components. (SEA-44)
 - [x] <a id="w2-03"></a>`w2-03` **Tables, checklists, and Mermaid diagrams** (SEA-44)
 - [ ] <a id="w2-04"></a>`w2-04` **CommentThread** — Built as a Unicron candidate. (SEA-44)
