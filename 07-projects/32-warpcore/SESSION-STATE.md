@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-06 00:20 PST — aliases consolidated and live; waiting on Sean's real-device look at the shell_
+_Last updated: 2026-11-06 — slice 2 live; information architecture for canvas, artifacts and notes proposed, waiting on Sean_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-06 00:20 PST — aliases consolidated and live; waiting o
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): the infrastructure it needs, and the chat database.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: Consolidated aliases to General, Coding and Strongest, with Auto as the default, in `15e47ca`, deployed. Provider keys kept by `deploy/gateway/rename-hosted.py`. With Ollama off, General and Coding came from OpenRouter, and work conversations refused. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: Sean tries the shell and Auto on real devices. Then slice 2, in the order in the review's D4. QA arrives with W4 and W6, with a model-based router when it earns the delay.
+- **Last action**: Shell slice 2 (list data) in `987fc4b`, deployed: sort, group, filter, rename, project, pin, archive, delete, Running/Failed/unread, search. New conversations can be Work, and the server refuses cloud-first aliases for them. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: Sean answers D7 in the UI review (https://claude.ai/artifact/YHYmKAfaVCJKXcxDL6awht): canvas, artifacts, notes and tasks belong to a conversation, and the pivot only moves between unrelated places. Then rework the slots to match, which reshapes slice 3 (session rail) into one conversation panel. Don't start W2 before this settles.
 - **Open decisions**: None blocking. Whether to add `moe-120b` is now only about answer quality.
-- **Blocked on**: Sean: the shell and Auto on real devices.
+- **Blocked on**: Sean: D7, and a real-device look at the list.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -28,7 +28,7 @@ _Last updated: 2026-11-06 00:20 PST — aliases consolidated and live; waiting o
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `15e47ca` · the server runs `15e47ca`
+- **Repo**: `snds/warpcore` (private) · `main` @ `987fc4b` · the server runs `987fc4b`
 
 ---
 
@@ -218,3 +218,12 @@ _Last updated: 2026-11-06 00:20 PST — aliases consolidated and live; waiting o
 
 **Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
 **Learned**: LiteLLM's `PATCH /model/{id}/update` renames a stored model and keeps its encrypted key. A changed `litellm.yaml` needs `restart`, since `up -d` doesn't see a bind-mounted file change. `issue-keys.sh` reset each key's daily spend; the team's total carries on. General falls back to Haiku and Coding to Sonnet, after OpenRouter. Auto's rules have only been tested on written examples, not on real messages.
+
+### 2026-11-06 — Shell slice 2, list data
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: list controls in D4's order, all in `987fc4b`, migration `0002_list_data` applied on the server. `pnpm check` passed with 236 browser tests. Checked live: columns and index exist, search uses the index, every new route answers 401 without sign-in. Not tried through a real signed-in session or on a real device.
+**Decisions beyond the review**: A filter for Work needs Work conversations, and nothing could create one, so the new-conversation composer has a Work toggle. `disable_fallbacks` never stopped an alias whose first choice is a cloud account (Strongest), so the server refuses those for work (dec-08) and the picker hides them. Writing in an archived conversation unarchives it. Unread is per device, as D4 said.
+**Learned**: Postgres's parser keeps `apps/web/shell.tsx` as one token, so the search index replaces punctuation with spaces first; `left(content, 100000)` keeps a long message from exceeding the tsvector limit. `truncate` inside Unicron's ItemTitle doesn't work, because `w-fit` takes the no-wrap text's full width; `line-clamp-1 wrap-anywhere` does. ItemContent has no `min-w-0`, worth fixing upstream with that. `settings.e2e` had two races with reloads, now closed.
+**Sean's correction**: D2's reasoning, that each kind of thing needs its own list, was wrong: canvases, artifacts, HTML files and notes belong to a conversation, and a pivot is for unrelated contexts. D7 in the review proposes the new structure.
+**Next resumption needs**: D7 answers.
