@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-05 22:10 PST — W1 complete; Sean's UI comments are next_
+_Last updated: 2026-11-05 22:50 PST — navigation and settings review published; waiting on Sean's six decisions_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-05 22:10 PST — W1 complete; Sean's UI comments are next
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): the infrastructure it needs, and the chat database.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: w1-06 closed: a desktop conversation appeared on Sean's iPhone with no force close. W1 complete. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: Sean's other UI comments, then W2. Not tried yet: the iPad (Sean, low priority), Ollama's task through a reboot, the skip arrow on a real phone, Google SSO in Access (Sean's). Still open: Connected on an account with no credit; nothing but the label says a reply left the desktop; no checklist item owns the service worker and offline (dec-07); SEA-43 has no comments since w1-02 because this session has no Linear connector.
-- **Open decisions**: none blocking. No checklist item owns the plan's service worker and read-only offline (dec-07). Whether to add `moe-120b`: `code-deep` and `reason` use the 30B and 35B models until then.
-- **Blocked on**: Nothing. Sean chooses what's next.
+- **Last action**: Sean's UI feedback: evaluated Codex, Claude and Cursor and wrote a recommendation with wireframes (Warpcore Navigation Review artifact). Nothing built. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: Sean answers D1 to D6 in the review. Likely next: a shell slice before W2, with reusable parts in Unicron. Not tried yet: the iPad, Ollama's task through a reboot, the skip arrow on a real phone, Google SSO. Still open: Connected on an account with no credit.
+- **Open decisions**: none blocking. `w7-02` owns the service worker and read-only offline (dec-07). Whether to add `moe-120b`: `code-deep` and `reason` use the 30B and 35B models until then.
+- **Blocked on**: Sean: the six decisions.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
