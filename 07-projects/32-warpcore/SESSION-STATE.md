@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-06 — Library live; W2 has comments and suggestions left_
+_Last updated: 2026-11-06 — comments on canvases live, awaiting a real-device check; W2 has w2-05 left_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-06 — Library live; W2 has comments and suggestions left
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W2 ([SEA-44](https://linear.app/snds/issue/SEA-44)): canvas and live docs, inside the conversation panel (D7 in the UI review).
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: Library in `ffa0724`, deployed, after CI passed 277 browser tests. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: Sean tries diagrams, notes and Library on a real device. Then w2-04 CommentThread (a Unicron candidate, so it needs a PR and his merge) and w2-05 suggestion layer. BlockNote ships `Suggestions.ts`, worth reading before w2-05. **Never run browser tests on this PC**: CI only, and wait for it before deploying. Screenshots are in CI's `screenshots` artifact.
+- **Last action**: Comment threads in `6d17927`, deployed after CI passed the browser tests. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: Sean tries a comment on a real device; check the row's state grows before calling it verified. Then w2-05 suggestion layer: BlockNote ships `Suggestions.ts`, worth reading first. **Never run browser tests on this PC**: CI only, and wait for it before deploying. Screenshots are in CI's `screenshots` artifact.
 - **Open decisions**: None blocking. Whether to add `moe-120b` is now only about answer quality.
-- **Blocked on**: Nothing. w2-04 needs Sean's merge in Unicron when it reaches a PR.
+- **Blocked on**: Nothing for w2-05. w2-04 is built and live, not yet tried on a real device.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -28,7 +28,7 @@ _Last updated: 2026-11-06 — Library live; W2 has comments and suggestions left
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `ffa0724` · the server runs `ffa0724`
+- **Repo**: `snds/warpcore` (private) · `main` @ `6d17927` · the server runs `6d17927`
 
 ---
 
@@ -265,3 +265,10 @@ _Last updated: 2026-11-06 — Library live; W2 has comments and suggestions left
 **Correction**: I closed w2-01 and w2-06 on "It syncs, carry on", and wrote that Sean had confirmed it on two devices. After this deploy the server showed 0 docs, with `n_tup_ins` 0 for the table, while the database has been up for 2 days. So no canvas has ever been saved live, whatever was seen. Both are reopened. No data was lost: sessions (3) and messages (10) are unchanged. Check the server's rows, not only a report, before closing anything that writes.
 **Update**: At 19:17 UTC a signed-in canvas reached the server: one row, with state and text saved, so sync through Cloudflare and Access works and w2-01 is closed. The earlier zero was real: nothing had reached this server before that. A second device isn't shown by the row, and `/api/docs` had no signed-in request yet, so w2-06 and live Library search are still unverified.
 **Update**: w2-06 is closed, on server evidence. On 2026-11-06 Sean searched the Library on an iPhone (`GET /api/docs?q=` 200, signed in), opened the result, and its canvas grew from 418 to 1026 bytes at 20:25:03 UTC as the iPhone's sync socket closed, with a Windows socket for it still open, and no API errors. What the row can't show is the text appearing live on the other screen: that part is Sean's report, and CI's two-browser test. Remaining in W2: w2-04, w2-05.
+
+### 2026-11-06 — W2: comments
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: `e5d5c5a`, `6d17927`, w2-04. Select text in a canvas, choose Add comment, write it. Replies, resolve, reopen and delete, on every device. `pnpm check` passed here without browsers; CI's first run failed 4 of 281 browser tests, the second passed all.
+**Decisions**: Threads are in the canvas's own Yjs doc (`threads` map, BlockNote's `YjsThreadStore`), so they sync, save and are deleted with it, with no new table. Docked under the canvas, not floating, as a card over text fits neither a narrow panel, a phone's sheet nor a fold. `CommentThread` is in `apps/web/src/canvas/comment-thread.tsx` and knows nothing of the editor. It's a candidate, and moves to Unicron at w3-04, so this needed no Unicron PR: an earlier note here saying it did was wrong. Canvases only: notes have no comments. Not built: editing a comment, reactions, formatting in a comment, and comments in Library search. Models don't read comments yet (W3).
+**Next resumption needs**: Sean's real-device look; then w2-05.
