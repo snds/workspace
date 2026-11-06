@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-06 — comments on canvases live, awaiting a real-device check; W2 has w2-05 left_
+_Last updated: 2026-11-06 — Yjs-dependent work paused until Yjs 14 is stable_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-06 — comments on canvases live, awaiting a real-device 
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W2 ([SEA-44](https://linear.app/snds/issue/SEA-44)): canvas and live docs, inside the conversation panel (D7 in the UI review).
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: Comment threads in `6d17927`, deployed after CI passed the browser tests. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: Sean tries a comment on a real device; check the row's state grows before calling it verified. Then w2-05 suggestion layer: BlockNote ships `Suggestions.ts`, worth reading first. **Never run browser tests on this PC**: CI only, and wait for it before deploying. Screenshots are in CI's `screenshots` artifact.
+- **Last action**: Sean paused all Yjs-dependent work until Yjs 14 is stable and available. Comments are live in `6d17927`. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: Sean picks what's next among the work Yjs doesn't touch: W4, w5-01, w5-02, w3-03, W6 or W7. **Never run browser tests on this PC**: CI only, and wait for it before deploying. Screenshots are in CI's `screenshots` artifact.
 - **Open decisions**: None blocking. Whether to add `moe-120b` is now only about answer quality.
-- **Blocked on**: Nothing for w2-05. w2-04 is built and live, not yet tried on a real device.
+- **Blocked on**: Yjs 14 stable, for w2-05, w3-01, w3-02, w3-04, w5-03 and the doc half of w7-02.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -272,3 +272,12 @@ _Last updated: 2026-11-06 — comments on canvases live, awaiting a real-device 
 **Accomplishments**: `e5d5c5a`, `6d17927`, w2-04. Select text in a canvas, choose Add comment, write it. Replies, resolve, reopen and delete, on every device. `pnpm check` passed here without browsers; CI's first run failed 4 of 281 browser tests, the second passed all.
 **Decisions**: Threads are in the canvas's own Yjs doc (`threads` map, BlockNote's `YjsThreadStore`), so they sync, save and are deleted with it, with no new table. Docked under the canvas, not floating, as a card over text fits neither a narrow panel, a phone's sheet nor a fold. `CommentThread` is in `apps/web/src/canvas/comment-thread.tsx` and knows nothing of the editor. It's a candidate, and moves to Unicron at w3-04, so this needed no Unicron PR: an earlier note here saying it did was wrong. Canvases only: notes have no comments. Not built: editing a comment, reactions, formatting in a comment, and comments in Library search. Models don't read comments yet (W3).
 **Next resumption needs**: w2-04 stays open until a comment made on a real device shows in the server's row (`docs.state` grows). Then w2-05.
+
+### 2026-11-06 — Paused: everything that depends on Yjs
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Decision (Sean)**: "let's pause all work dependent on yjs until 14 is stable and available." It came after I recommended building our own suggestion mark on Yjs 13, which is not being done.
+**Why it came up**: BlockNote 0.56's `SuggestionsExtension` is only in `@blocknote/core/y` (`@y/y` 14, `@y/prosemirror` 2). Warpcore is on `@blocknote/core/yjs` (`yjs` 13.6.33, `y-prosemirror` 1.3.7). On 2026-11-06 npm had `@y/y` at `14.0.0-rc.7` (`beta` tag `rc.29`) and `@y/prosemirror` at `2.0.0-0` (`beta` tag `2.0.0-15`). Hocuspocus 4.8.0, the latest, has a peer dependency on `yjs` ^13.6.8.
+**Paused**: w2-05, w3-01, w3-02, w3-04, w5-03, and the "syncs doc changes" half of w7-02. These are my reading of what depends on it, for Sean to correct.
+**Not paused**: W4, w5-01, w5-02, w3-03, W6, the rest of W7, the monitor. Nothing is removed: canvases, notes, comments and Library stay live on Yjs 13. w2-04 only needs a comment tried on a real device, which is a check and not new work.
+**To resume**, all of: `npm view @y/y dist-tags` shows a non-prerelease 14; the same for `@y/prosemirror` 2; Hocuspocus supports it (or there's a plan for the server); BlockNote's `/y` entry point works against them. Moving will also mean converting saved docs (`docs.state`, Yjs 13 updates), and that's a change to live data, so ask first. Check this at the start of a session touching docs. Nothing watches for it automatically.

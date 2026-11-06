@@ -63,7 +63,7 @@ _Snapshot: 2026-11-05 22:10 PST — 29 of 66 done; W0 and W1 complete; inf-01 to
 - [x] <a id="w2-02"></a>`w2-02` **BlockNote shadcn flavor on Unicron** — Spike: menus and toolbars render with Unicron components. (SEA-44)
 - [x] <a id="w2-03"></a>`w2-03` **Tables, checklists, and Mermaid diagrams** (SEA-44)
 - [ ] <a id="w2-04"></a>`w2-04` **CommentThread** — Built as a Unicron candidate. (SEA-44)
-- [ ] <a id="w2-05"></a>`w2-05` **Suggestion-layer prototype on real docs** — De-risks W3. (SEA-44)
+- [ ] <a id="w2-05"></a>`w2-05` **Suggestion-layer prototype on real docs** — **Paused until Yjs 14 is stable.** — De-risks W3. (SEA-44)
 - [x] <a id="w2-07"></a>`w2-07` **A canvas belongs to a conversation** — D7: required on its table, opens in the conversation panel, and deleting a conversation says how many items go with it. (SEA-44)
 - [x] <a id="w2-08"></a>`w2-08` **Notes on a conversation** — D7: models read one only if it's attached. (SEA-44)
 - [x] <a id="w2-09"></a>`w2-09` **Library place** — D7: a searchable view across conversations that owns nothing. (SEA-44)
@@ -71,10 +71,10 @@ _Snapshot: 2026-11-05 22:10 PST — 29 of 66 done; W0 and W1 complete; inf-01 to
 
 ## W3 · Agents in docs
 
-- [ ] <a id="w3-01"></a>`w3-01` **Agent comment loop** — Mention an agent; it replies in the thread. (SEA-45)
-- [ ] <a id="w3-02"></a>`w3-02` **SuggestionMark with proposed, accepted, rejected, stale** (SEA-45)
+- [ ] <a id="w3-01"></a>`w3-01` **Agent comment loop** — **Paused until Yjs 14 is stable.** — Mention an agent; it replies in the thread. (SEA-45)
+- [ ] <a id="w3-02"></a>`w3-02` **SuggestionMark with proposed, accepted, rejected, stale** — **Paused until Yjs 14 is stable.** (SEA-45)
 - [ ] <a id="w3-03"></a>`w3-03` **Quoted-data envelope and injection fixtures** — Instructions found in content are shown, not followed. (SEA-45)
-- [ ] <a id="w3-04"></a>`w3-04` **Promote CommentThread and SuggestionMark to Unicron** (SEA-45)
+- [ ] <a id="w3-04"></a>`w3-04` **Promote CommentThread and SuggestionMark to Unicron** — **Paused until Yjs 14 is stable.** (SEA-45)
 
 ## W4 · Tasks and coding agents
 
@@ -91,7 +91,7 @@ _Snapshot: 2026-11-05 22:10 PST — 29 of 66 done; W0 and W1 complete; inf-01 to
 
 - [ ] <a id="w5-01"></a>`w5-01` **Artifact host on its own hostname** — Isolation test: can't read app cookies or call the API. (SEA-47)
 - [ ] <a id="w5-02"></a>`w5-02` **ArtifactFrame passes Unicron tokens** (SEA-47)
-- [ ] <a id="w5-03"></a>`w5-03` **DiagramBlock with stable label IDs** — Labels editable in place; comments survive a redraw. (SEA-47)
+- [ ] <a id="w5-03"></a>`w5-03` **DiagramBlock with stable label IDs** — **Paused until Yjs 14 is stable.** — Labels editable in place; comments survive a redraw. (SEA-47)
 
 ## W6 · Synapse and monitor
 
@@ -102,7 +102,7 @@ _Snapshot: 2026-11-05 22:10 PST — 29 of 66 done; W0 and W1 complete; inf-01 to
 ## W7 · Hardening
 
 - [ ] <a id="w7-01"></a>`w7-01` **Backups and a restore drill** — Sessions, docs, and tasks come back. (SEA-49)
-- [ ] <a id="w7-02"></a>`w7-02` **Offline reads on the phone** — Service worker caches the app; recent sessions and docs in IndexedDB; reconnect resumes the stream and syncs doc changes with no reload. (SEA-49)
+- [ ] <a id="w7-02"></a>`w7-02` **Offline reads on the phone** — Service worker caches the app; recent sessions and docs in IndexedDB; reconnect resumes the stream and syncs doc changes with no reload. The doc half is paused until Yjs 14 is stable. (SEA-49)
 - [ ] <a id="w7-03"></a>`w7-03` **Performance budgets on the phone** (SEA-49)
 - [ ] <a id="w7-04"></a>`w7-04` **Keyboard and screen reader audit** — All core flows. (SEA-49)
 
