@@ -287,3 +287,8 @@ _Last updated: 2026-11-06 — W4 started: engine contract in; sandbox design nex
 **Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
 **Accomplishments**: `27227d2`, w4-01: `packages/contracts/src/engine.ts`, with 42 new tests. `pnpm check` and CI pass. Nothing uses it yet.
 **Decisions**: `resume` also takes a sandbox, which the plan's sketch left out. `Checkpoint` is strict, so a transcript or an engine's session id can't come along. Reported paths must be inside the repo. A task's end state comes from `taskStateAfter`, not from anything the engine claims, and a diff always waits for a person. `engineStreamProblems` is what each adapter's tests must come back empty from. A question ends the stream, and its answer goes in the checkpoint's task file. Not in the contract yet: reporting spend per task (inf-06's per-task cap), which comes with the adapter.
+
+### 2026-11-06 — Direction: one package, on a desktop or a homelab
+
+**Sean's direction, long term and not v1**: Warpcore may go commercial. It should be one package, in Docker for homelabs and launching locally on Mac, Windows and Linux desktops. Root SSH for builds is fine until v1 stable, then revisit.
+**Proposed, not yet decided**: per-task microVMs instead of containers, with the same Linux guest image everywhere and only the virtualizer differing (KVM, Apple's Hypervisor framework, Windows Hypervisor Platform). A Warpcore launcher supervises its own parts, so Docker and desktop are two wrappers around one app. Nothing tested yet. w4-04 waits on Sean's go-ahead for a throwaway test on Unraid.
