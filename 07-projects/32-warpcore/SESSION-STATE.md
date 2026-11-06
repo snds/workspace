@@ -28,7 +28,7 @@ _Last updated: 2026-11-05 21:50 PST — Settings, automatic updates and the skip
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `2cd7a06` or later · the server runs `2cd7a06`
+- **Repo**: `snds/warpcore` (private) · `main` @ `f723207` · the server runs `f723207`
 
 ---
 
