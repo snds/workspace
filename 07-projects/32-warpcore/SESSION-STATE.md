@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-05 19:50 PST — OpenRouter connected; waiting on credits to finish testing w1-08_
+_Last updated: 2026-11-05 20:30 PST — w1-08 closed on a real OpenRouter key; w1-06 exit check is next_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-05 19:50 PST — OpenRouter connected; waiting on credits
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): the infrastructure it needs, and the chat database.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: Sean connected OpenRouter. With Ollama off, the gateway tried it, OpenRouter answered 402 (no credits on the account), and the reply came from Claude, as designed. Ollama restarted. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: Sean adds credit at openrouter.ai/settings/credits. Then stop Ollama, send `draft` and `code-fast` through the gateway, check the model header names OpenRouter and the cost is above zero, restart Ollama, close w1-08. Then the w1-06 exit check.
+- **Last action**: w1-08 closed. OpenRouter connected with $10 of credit and auto top-up. With Ollama off, `draft`, `code-fast` and a streamed `reason` reply came from OpenRouter, cost as registered, and counted on the key's cap. Local routing confirmed afterwards. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: w1-06 exit check: a desktop session continues on the phone; Open WebUI retired; the iPad. Then Sean's other UI comments. Needs owners: Ollama stopping with nothing to restart it or say so, and the setting saying Connected on an account with no credit.
 - **Open decisions**: none blocking. No checklist item owns the plan's service worker and read-only offline (dec-07). Whether to add `moe-120b`: `code-deep` and `reason` use the 30B and 35B models until then.
-- **Blocked on**: Sean: credit on the OpenRouter account.
+- **Blocked on**: Nothing.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -181,3 +181,8 @@ _Last updated: 2026-11-05 19:50 PST — OpenRouter connected; waiting on credits
 
 **Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
 **Learned**: OpenRouter's `/api/v1/key` accepts a valid key on an account with no credits, so the setting says Connected and every reply falls through to Claude, with only the model label to show it. Worth checking credit on connect, or saying so in the setting. A failing hosted deployment cools down for 60 seconds, so repeat tests need that gap. Checked: the key is encrypted in the database, in no container's logs, and `disable_fallbacks` gave a 504 with no fallback.
+
+### 2026-11-05 — OpenRouter answers
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Learned**: Setting up auto top-up didn't fund a new OpenRouter account; it needed a first purchase, and the credit reached different models within seconds of each other. Cost check: 17 in and 142 out at $0.10/$0.90 per million is the $0.0001295 recorded. Qwen3.6 spends most of a short reply reasoning: 142 tokens to say ok.
