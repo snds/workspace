@@ -62,7 +62,7 @@ _Snapshot: 2026-11-05 22:10 PST — 29 of 66 done; W0 and W1 complete; inf-01 to
 - [x] <a id="w2-01"></a>`w2-01` **Sync server with Postgres persistence** — Auth hook checks the Access identity. (SEA-44)
 - [x] <a id="w2-02"></a>`w2-02` **BlockNote shadcn flavor on Unicron** — Spike: menus and toolbars render with Unicron components. (SEA-44)
 - [x] <a id="w2-03"></a>`w2-03` **Tables, checklists, and Mermaid diagrams** (SEA-44)
-- [x] <a id="w2-04"></a>`w2-04` **CommentThread** — Built as a Unicron candidate. (SEA-44)
+- [ ] <a id="w2-04"></a>`w2-04` **CommentThread** — Built as a Unicron candidate. (SEA-44)
 - [ ] <a id="w2-05"></a>`w2-05` **Suggestion-layer prototype on real docs** — De-risks W3. (SEA-44)
 - [x] <a id="w2-07"></a>`w2-07` **A canvas belongs to a conversation** — D7: required on its table, opens in the conversation panel, and deleting a conversation says how many items go with it. (SEA-44)
 - [x] <a id="w2-08"></a>`w2-08` **Notes on a conversation** — D7: models read one only if it's attached. (SEA-44)
