@@ -55,7 +55,7 @@ _Snapshot: 2026-11-05 18:30 PST — 27 of 66 done; W0 complete; inf-01 to inf-05
 - [x] <a id="w1-05"></a>`w1-05` **Installable web app on iPhone and iPad** — Done in `9b66ea0`, on Unicron 0.19.0: Sean checked it on an iPhone from the home screen and in Vivaldi, in portrait and landscape. iPad not tried yet; it comes with w1-06. (SEA-43)
 - [ ] <a id="w1-06"></a>`w1-06` **Exit check** — A desktop session continues on the phone; Open WebUI retired. (SEA-43)
 - [x] <a id="w1-07"></a>`w1-07` **Reload-safe state** — Done in `0c7a864`: conversations have addresses (`/c/<id>`, `/new`), drafts are saved per conversation on the device, and a new deploy shows a banner. An expired sign-in now offers Sign in. Docs and tasks get addresses when they arrive (W2, W4). Not yet tried on a real device. (SEA-43)
-- [ ] <a id="w1-08"></a>`w1-08` **Model providers setting** — Connect or remove cloud accounts for open models; keys entered with Unicron's SecretField and stored only in the gateway. Shows which aliases each provider backs. (SEA-43)
+- [ ] <a id="w1-08"></a>`w1-08` **Model providers setting** — Connect or remove cloud accounts for open models; keys entered with Unicron's SecretField and stored only in the gateway. Shows which aliases each provider backs. Built and deployed in `2cd7a06` with OpenRouter and DeepInfra; open until a real key has answered a reply. (SEA-43)
 
 ## W2 · Canvas and live docs
 
