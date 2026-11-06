@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-06 — D7 shell live; waiting on Sean's real-device look_
+_Last updated: 2026-11-06 — W2 started: live canvases deployed; waiting on Sean's signed-in check through Cloudflare_
 
 ---
 
@@ -9,12 +9,12 @@ _Last updated: 2026-11-06 — D7 shell live; waiting on Sean's real-device look_
 ### 🤝 Live handoff (the baton)
 
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
-- **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): the infrastructure it needs, and the chat database.
+- **Current focus**: W2 ([SEA-44](https://linear.app/snds/issue/SEA-44)): canvas and live docs, inside the conversation panel (D7 in the UI review).
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: D7 built and deployed in `b4cfa1d` on Unicron 0.21.0: the pivot holds one active place, slots are gone, and a conversation panel (Unicron's `AppFrameDetail`) replaces the session rail. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: Sean tries the list and the panel on real devices. Then slice 4 (settings categories and spend caps), slice 5 (message actions), or W2. Slice 3's desktop status is still open: it needs a check on Ollama that doesn't load a model, which LiteLLM's health checks would.
+- **Last action**: Live canvases in `99bedb4`, deployed: Hocuspocus in the API process, a `docs` table with a required session, BlockNote in Unicron's components, in the conversation panel. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: Sean opens a canvas signed in, on two devices. That's the one thing not yet tested: a WebSocket through Cloudflare Access and the tunnel. Then w2-01 and w2-06 can close, followed by w2-03 (Mermaid; tables and checklists come with BlockNote), w2-08 notes, w2-09 Library, w2-04 CommentThread, w2-05 suggestion layer. BlockNote ships `Suggestions.ts`, worth reading before w2-05.
 - **Open decisions**: None blocking. Whether to add `moe-120b` is now only about answer quality.
-- **Blocked on**: Sean: the list and the panel on real devices.
+- **Blocked on**: Sean: a canvas on two real, signed-in devices.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -28,7 +28,7 @@ _Last updated: 2026-11-06 — D7 shell live; waiting on Sean's real-device look_
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `b4cfa1d` · the server runs `b4cfa1d`
+- **Repo**: `snds/warpcore` (private) · `main` @ `99bedb4` · the server runs `99bedb4`
 
 ---
 
@@ -236,3 +236,13 @@ _Last updated: 2026-11-06 — D7 shell live; waiting on Sean's real-device look_
 **Differences from the D7 page**: The phone panel closes with an X rather than Back, and the ultrawide has one panel rather than a separate details column. Desktop status isn't built.
 **Learned**: Sheet's `fullscreen` only covers the width with `side="bottom"`. A remembered `open` must not reopen a sheet, so sheet and beside keep separate state. `skip-to-latest` had the known icon-font axe flake, now fixed by waiting for fonts.
 **Next resumption needs**: Sean's real-device look.
+
+### 2026-11-06 — W2: live canvases
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: `99bedb4`. `pnpm check` passed with 257 browser tests, including two browser contexts editing one canvas through a real Hocuspocus server, and API tests over real sockets for Access, ownership, persistence and restart. On the server: migration `0003_docs` applied, and the sync route answers 401 with no token and with a forged one. Tracker: w2-02 and w2-07 done.
+**Not tested**: a signed-in WebSocket through Cloudflare Access and the tunnel, and real devices. So w2-01 stays open.
+**Decisions beyond the plan**: Hocuspocus runs inside the API rather than in its own container: shared Access check and database, nothing new to run, and W3's agents get a direct connection. The cost is that deploying the API drops editors for a moment; they reconnect and resend. Easy to split later, as it's one module (`apps/api/src/docs/sync.ts`).
+**Pinned**: Hocuspocus 4.7.1, BlockNote 0.56.0, yjs 13.6.33, y-prosemirror 1.3.7, ws 8.20.0: newest at least two weeks old.
+**Learned**: BlockNote's shadcn flavour moved to Base UI, so Unicron's components slot in through `shadCNComponents` with no adapter; only Card stays BlockNote's, as Unicron has none. Collaboration moved to `withCollaboration` from `@blocknote/core/yjs`, with `y-prosemirror` an optional peer that must be installed; `@blocknote/core/y` is for Yjs 14. Hocuspocus's `handleConnection` doesn't wire up messages from a `ws` socket: forward message, pong and close yourself, and ping, or its 30-second idle limit closes the connection. Upgraded sockets keep an HTTP server open, so shutting down has to terminate them. The API checks `Origin` on upgrade, because a browser applies no same-origin rule to a WebSocket. A connection outlives the Access token it was checked with, until it next reconnects. The editor chunk is about 1 MB (305 KB gzipped), so it loads lazily. Host port 8787 is readarr, as noted earlier: the 401 there isn't Warpcore.
+**Next resumption needs**: Sean's signed-in check.
