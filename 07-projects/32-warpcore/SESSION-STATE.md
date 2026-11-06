@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-05 20:30 PST — w1-08 closed on a real OpenRouter key; w1-06 exit check is next_
+_Last updated: 2026-11-05 20:15 PST — Ollama stays up on its own; icon bypass in place; waiting on Sean's iPhone for icon and status bar_
 
 ---
 
@@ -11,10 +11,10 @@ _Last updated: 2026-11-05 20:30 PST — w1-08 closed on a real OpenRouter key; w
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): the infrastructure it needs, and the chat database.
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: w1-08 closed. OpenRouter connected with $10 of credit and auto top-up. With Ollama off, `draft`, `code-fast` and a streamed `reason` reply came from OpenRouter, cost as registered, and counted on the key's cap. Local routing confirmed afterwards. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: w1-06 exit check: a desktop session continues on the phone; Open WebUI retired; the iPad. Then Sean's other UI comments. Needs owners: Ollama stopping with nothing to restart it or say so, and the setting saying Connected on an account with no credit.
+- **Last action**: Ollama runs from a scheduled task Sean installed; killing the server and killing the supervisor both recovered unaided. Status bar fix `09e3606`, and `/icons/` tightened. Sean added the Access bypass for icons. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: Sean deletes and re-adds the app, then checks the icon and the status bar after a reload. Then the w1-06 exit check. Agents: stop Ollama only with `deploy/desktop/restart-ollama.ps1 -Stop`, never start it from a shell.
 - **Open decisions**: none blocking. No checklist item owns the plan's service worker and read-only offline (dec-07). Whether to add `moe-120b`: `code-deep` and `reason` use the 30B and 35B models until then.
-- **Blocked on**: Nothing.
+- **Blocked on**: Sean: icon and status bar on the iPhone.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -186,3 +186,8 @@ _Last updated: 2026-11-05 20:30 PST — w1-08 closed on a real OpenRouter key; w
 
 **Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
 **Learned**: Setting up auto top-up didn't fund a new OpenRouter account; it needed a first purchase, and the credit reached different models within seconds of each other. Cost check: 17 in and 142 out at $0.10/$0.90 per million is the $0.0001295 recorded. Qwen3.6 spends most of a short reply reasoning: 142 tokens to say ok.
+
+### 2026-11-05 — Ollama stays up
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Learned**: Ollama vanishing was very likely the agent's own doing: all its copies ran inside the tool session's job object. A persistent scheduled task was refused for the agent by the permission system, so Sean ran the installer. Task Scheduler also uses job objects, so `IsProcessInJob` true doesn't by itself mean trouble. Server killed: back in 15 seconds. Supervisor and server killed: back at the next check, 266 seconds. Not tried: a reboot or fresh login, and a real session ending. A status bar colour in oklch may not be read by iOS, so it's hex now. Which of the three status bar causes was the real one isn't known.
