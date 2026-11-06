@@ -67,7 +67,7 @@ _Snapshot: 2026-11-05 22:10 PST — 29 of 66 done; W0 and W1 complete; inf-01 to
 - [x] <a id="w2-07"></a>`w2-07` **A canvas belongs to a conversation** — D7: required on its table, opens in the conversation panel, and deleting a conversation says how many items go with it. (SEA-44)
 - [x] <a id="w2-08"></a>`w2-08` **Notes on a conversation** — D7: models read one only if it's attached. (SEA-44)
 - [x] <a id="w2-09"></a>`w2-09` **Library place** — D7: a searchable view across conversations that owns nothing. (SEA-44)
-- [ ] <a id="w2-06"></a>`w2-06` **Exit check** — Two devices edit one doc live without conflicts. (SEA-44)
+- [x] <a id="w2-06"></a>`w2-06` **Exit check** — Two devices edit one doc live without conflicts. (SEA-44)
 
 ## W3 · Agents in docs
 
