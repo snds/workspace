@@ -48,6 +48,9 @@ _Sean's notes in full: [app-feedback-2026-11-07.md](app-feedback-2026-11-07.md).
 - [ ] Resolve workspace upkeep issues for the workspace instead of asking the user ([notes](app-feedback-2026-11-07.md#f-upkeep-not-user)) <a name="i-fb7-upkeep"></a> <!-- sy:item id=i-fb7-upkeep goal=g-feedback-1107 -->
 - [ ] A copy icon on output blocks, with a short "Copied" mark ([notes](app-feedback-2026-11-07.md#f-copy-output)) <a name="i-fb7-copy"></a> <!-- sy:item id=i-fb7-copy goal=g-feedback-1107 -->
 - [ ] Send an issue to a connected agent; Synapse checks the fix ([notes](app-feedback-2026-11-07.md#f-send-to-agent)) <a name="i-fb7-send-agent"></a> <!-- sy:item id=i-fb7-send-agent goal=g-feedback-1107 -->
+- [ ] Graph: the view buttons as one toggle group ([notes](app-feedback-2026-11-07.md#f-graph-toggle-group)) <a name="i-fb7-graph-toggle"></a> <!-- sy:item id=i-fb7-graph-toggle goal=g-feedback-1107 -->
+- [ ] Graph: legend collapsed, opened from a floating button by the keyboard hints ([notes](app-feedback-2026-11-07.md#f-graph-legend-fab)) <a name="i-fb7-graph-legend"></a> <!-- sy:item id=i-fb7-graph-legend goal=g-feedback-1107 -->
+- [ ] Graph: groups as spheres in 3D, named on hover; the legend hides the spheres ([notes](app-feedback-2026-11-07.md#f-graph-spheres)) <a name="i-fb7-graph-spheres"></a> <!-- sy:item id=i-fb7-graph-spheres goal=g-feedback-1107 -->
 
 ## Goal: Visual QA findings and Sean's round notes, still open <!-- sy:goal id=g-vqa-open -->
 
