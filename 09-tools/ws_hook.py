@@ -1552,6 +1552,8 @@ def _fixture_tree(tmp: Path, *, with_pr: bool) -> Path:
 
 def _run_cli(script: Path, args, *, stdin="", home: Path, extra_env=None, timeout=30):
     env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(home), "LANG": "C"}
+    if os.name == "nt":  # Path.home() reads USERPROFILE there, and a Python child needs SYSTEMROOT
+        env.update(USERPROFILE=str(home), SYSTEMROOT=os.environ.get("SYSTEMROOT", ""))
     env.update(extra_env or {})
     return subprocess.run([sys.executable, str(script), *args], input=stdin, capture_output=True, text=True,
                           env=env, timeout=timeout)
@@ -2167,10 +2169,17 @@ OVERLAY_SAMPLE = (
 )
 
 
+SELFTEST_SKIPS: list = []
+
+
 def env_file_cases(table: dict) -> list:
     """D-W1-4: the env-file step. Happy path, idempotent re-run, foreign lines kept, and every no-op
     branch (each leaves the session env file untouched and names its reason in telemetry)."""
     results = []
+    if os.name == "nt":  # st_mode has no group or world write bits there: _read_overlay_source stays closed
+        SELFTEST_SKIPS.append("env-file: Windows has no group or world write bits, so the installed overlay "
+                              "stays refused and the cases that need it accepted cannot run")
+        return results
 
     def ok(name, cond, detail=""):
         results.append((f"env-file: {name}", bool(cond), "" if cond else detail))
@@ -2505,7 +2514,11 @@ def _report(results, title) -> int:
     for name, ok_, detail in results:
         print(f"{'ok  ' if ok_ else 'FAIL'} {name}" + ("" if ok_ else f" — {detail}"))
     print(f"{title}: {len(results) - len(failed)}/{len(results)} passed")
-    return 1 if failed else 0
+    if failed:
+        return 1
+    for why in SELFTEST_SKIPS:
+        print(f"SKIPPED (Windows): {why}")
+    return 3 if SELFTEST_SKIPS else 0
 
 
 def main(argv=None) -> int:

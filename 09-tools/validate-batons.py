@@ -91,7 +91,7 @@ def git(workspace: Path, *args: str, stdin: str = "") -> subprocess.CompletedPro
 
 def check(workspace: Path, strict_size: bool = False) -> tuple[list[str], list[str]]:
     fails, warns = [], []
-    rel = lambda p: str(p.relative_to(workspace))
+    rel = lambda p: p.relative_to(workspace).as_posix()
     index_tool = load_index_tool(workspace)
     for path in index_tool.plan():
         fails.append(f"{rel(path)}: the long-term tier's links are stale; run python3 09-tools/build-history-index.py")
@@ -135,9 +135,9 @@ def lossless(workspace: Path, only: list[str]) -> list[str]:
         targets = [workspace / p for p in changed if p.endswith("SESSION-STATE.md")]
     problems = []
     for b in targets:
-        r = str(b.relative_to(workspace))
+        r = b.relative_to(workspace).as_posix()
         head = git(workspace, "show", f"HEAD:{r}").stdout
-        hist = str(b.parent.relative_to(workspace) / "history")
+        hist = (b.parent.relative_to(workspace) / "history").as_posix()
         head_months = [p for p in git(workspace, "ls-tree", "--name-only", "HEAD", f"{hist}/").stdout.split()
                        if MONTH.match(Path(p).name)]
         for m in head_months:

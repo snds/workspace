@@ -24,7 +24,9 @@ Usage:
   python3 09-tools/workspace-harness.py --parity         # component parity gaps (W1-11), plain words
   python3 09-tools/workspace-harness.py --self-test      # police the harness itself
 
-Exit: 0 all green · 1 a lane failed · 2 the harness could not run.
+Exit: 0 no lane failed · 1 a lane failed · 2 the harness could not run. On Windows a gate that cannot run
+says why and shows as SKIPPED, and the verdict reads "PASS, PARTLY VERIFIED": exit 0 does not mean verified
+(win_compat.py). Elsewhere exit 3 from a gate stays a failure, so a skip can never reach CI.
 
 Why this exists: the validators answer "is each file well-formed?" They cannot answer
 "can a cold agent on another surface FIND this, and what does finding it cost?" Those
@@ -46,6 +48,9 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
+sys.path.insert(0, str(TOOLS))
+import win_compat  # noqa: E402 - sibling; inert off Windows
+
 REGISTRY = ROOT / "03-skills" / "skills.registry.json"
 TRIGGER_ROUTES = ROOT / "02-shared-references" / "trigger-routes.json"
 KNOWLEDGE_HINTS = ROOT / "02-shared-references" / "knowledge-hints.json"
@@ -178,6 +183,7 @@ QUALITY_CHAIN = [
     ("check-secrets.py", ["--class", "employer-substance", "--report"]),
     ("nightly.py", ["--self-test"]),
     ("../.claude/hooks/dispatcher.py", ["--self-test"]),
+    ("win_compat.py", ["--self-test"]),
     ("test-validators.py", []),
 ]
 
@@ -253,7 +259,7 @@ def run_quality(verbose: bool = False) -> dict:
             proc = subprocess.run(
                 [sys.executable, str(target), *args],
                 capture_output=True, text=True, cwd=str(ROOT), timeout=limit,
-                env=dict(os.environ, **QUALITY_CI_ENV),
+                env=dict(os.environ, **QUALITY_CI_ENV, **win_compat.chain_env()),
             )
         except subprocess.TimeoutExpired as exc:
             note_env(script, exc.stdout, exc.stderr)   # partial output; bytes even under text=True
@@ -265,14 +271,18 @@ def run_quality(verbose: bool = False) -> dict:
         elapsed = round(time.monotonic() - start, 2)
         note_env(script, proc.stdout, proc.stderr)
         ok = proc.returncode == 0
-        failed += 0 if ok else 1
-        tail = (proc.stdout + proc.stderr).strip().splitlines()
+        output = proc.stdout + proc.stderr
+        # Only a skip with a stated reason, on Windows, is "not failed". It is also not verified, and the
+        # report says so. Everywhere else exit 3 stays what it always was here: not green.
+        stated_skip = win_compat.is_skip(proc.returncode, output)
+        failed += 0 if (ok or stated_skip) else 1
+        tail = output.strip().splitlines()
         results.append({
             "tool": script,
             "status": "ok" if ok else ("SKIPPED" if proc.returncode == 3 else "FAIL"),
             "exit": proc.returncode,
             "seconds": elapsed,
-            "last": tail[-1] if tail else "",
+            "last": win_compat.skip_reason(output) if stated_skip else (tail[-1] if tail else ""),
             "output": "\n".join(tail[-12:]) if (verbose and not ok) else "",
         })
     lint = run_ruff()
@@ -1188,8 +1198,8 @@ def print_report(report: dict) -> None:
     if q:
         print(f"## quality — {len(q['checks'])} gates, {q['failed']} failing")
         for c in q["checks"]:
-            mark = "✓" if c["status"] == "ok" else "✗"
-            print(f"  {mark} {c['tool']:<28} {c['status']:<8} {c['seconds']:>5.2f}s  {c['last'][:70]}")
+            mark = {"ok": "✓", "SKIPPED": "-"}.get(c["status"], "✗")
+            print(f"  {mark} {c['tool']:<28} {c['status']:<8} {c['seconds']:>5.2f}s  {c['last'][:110]}")
             if c.get("output"):
                 for line in c["output"].splitlines():
                     print(f"        {line}")
@@ -1253,7 +1263,12 @@ def print_report(report: dict) -> None:
 
     lanes = [report[k] for k in ("quality", "connections", "tokens") if k in report]
     failed = sum(l["failed"] for l in lanes)
-    print(f"harness: {'PASS' if failed == 0 else 'FAIL'} — {failed} failing check(s) across {len(lanes)} lane(s)")
+    skipped = [c["tool"] for c in (q or {}).get("checks", []) if c["status"] == "SKIPPED"]
+    verdict = "FAIL" if failed else ("PASS, PARTLY VERIFIED" if skipped else "PASS")
+    print(f"harness: {verdict} — {failed} failing check(s) across {len(lanes)} lane(s)")
+    if skipped:
+        print(f"  {len(skipped)} gate(s) did NOT run to the end on this machine, so they are not verified here: "
+              f"{', '.join(sorted(set(skipped)))}")
     if failed and (q or {}).get("environment"):
         print("  the environment notes under quality may explain some of these; they do not change the result")
 

@@ -644,6 +644,13 @@ pass/fail path.
   `BUDGETS` are a regression gate; raising one is a deliberate, reviewable diff.
   `ALWAYS_LOADED_BYTES_CEILING` pins the always-loaded files at their 2ff02e7 byte sizes.
 
+**On Windows** the quality lane runs inside `win_compat.py`: a throwaway home with no `gh` login, fixtures'
+`HOME` honoured, and stubs on `PATH` that really intercept. Run it through this harness or `test-validators.py`,
+not a tool's `--self-test` alone: without the sandbox a fixture's fake home can be the real one. A gate that cannot
+run there (no symlink privilege, no mode bits) prints `SKIPPED (Windows): <why>` and exits 3, and the verdict reads
+`PASS, PARTLY VERIFIED` and names those gates: exit 0 does not mean they were verified. Developer Mode unlocks the
+symlink ones. Everywhere else exit 3 stays a failure, so a skip can never reach CI.
+
 `--self-test` proves each check can fail — a detector that only ever passes is decor.
 
 ```

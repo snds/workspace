@@ -58,7 +58,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import re
 import shlex
 import shutil
@@ -504,7 +503,7 @@ def _lane_batons(root: Path, staged: list[str], timeout: float) -> int:
     folders = {p.rsplit("/", 1)[0] for p in paths if p.endswith("/SESSION-STATE.md")}
     paths += [p for p in every if p.endswith("/README.md") and p.rsplit("/", 1)[0] in folders]
     with tempfile.TemporaryDirectory(prefix="nightly-lane-batons-") as td:
-        prefix = str(Path(td) / "tree") + os.sep
+        prefix = (Path(td) / "tree").as_posix() + "/"  # git takes forward slashes on every OS
         try:
             exp = subprocess.run(["git", "checkout-index", "-z", "--stdin", f"--prefix={prefix}"],
                                  cwd=str(root), input="\0".join(paths) + "\0", capture_output=True,
@@ -554,7 +553,7 @@ def lane_pre_commit(root: Path = ROOT, timeout: float = DEFAULT_STEP_TIMEOUT) ->
         return 0
     drift: list[str] = []
     with tempfile.TemporaryDirectory(prefix="nightly-lane-") as td:
-        prefix = str(Path(td) / "tree") + os.sep
+        prefix = (Path(td) / "tree").as_posix() + "/"  # git takes forward slashes on every OS
         try:
             exp = subprocess.run(["git", "checkout-index", "-z", "--stdin", f"--prefix={prefix}"],
                                  cwd=str(root), input=listed.stdout, capture_output=True,
@@ -562,7 +561,8 @@ def lane_pre_commit(root: Path = ROOT, timeout: float = DEFAULT_STEP_TIMEOUT) ->
         except (OSError, subprocess.TimeoutExpired):
             exp = None
         if exp is None or exp.returncode != 0:
-            print("nightly lane: could not export the index; skipped (CI re-checks)", file=sys.stderr)
+            why = (exp.stderr.strip().splitlines() or [""])[0] if exp is not None else "git did not run"
+            print(f"nightly lane: could not export the index; skipped (CI re-checks): {why[:500]}", file=sys.stderr)
             return 0
         tree = Path(prefix)
         tools = tree / "09-tools"

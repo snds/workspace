@@ -1994,6 +1994,28 @@ def dist_overlay_env() -> dict:
     return env
 
 
+# The installer's Windows path is not built, so these cases cannot pass there. Each names why; nothing here
+# changes what an installer does or refuses. The real install also needs a symlink for lib/current.
+_POSIX_PATHS = "writes home-relative paths with forward slashes"
+_NEWLINES = "text-mode writes turn LF into CRLF, so a byte-exact check or a no-op re-install cannot hold"
+_NO_APPROVALS = "approval.py refuses every approved run there on purpose: no owner or mode bits to check"
+WINDOWS_NOT_BUILT = {
+    "test_codex_managed_block_splices_into_an_existing_table": _NEWLINES,
+    "test_allow_path_backup_log_and_byte_exact_uninstall": _NEWLINES,
+    "test_codex_managed_block_expands_home_and_refuses_duplicate_tables": _POSIX_PATHS,
+    "test_home_beacon_install_and_uninstall": _NEWLINES,
+    "test_projects_pointer_install_and_uninstall": _NEWLINES,
+    "test_codex_toml_replace_and_uninstall": _POSIX_PATHS,
+    "test_desktop_replace_and_byte_exact_uninstall": _POSIX_PATHS,
+    "test_install_writes_absolute_pointers_and_uninstalls_exactly": _NEWLINES,
+    "test_sessionstart_runs_the_pinned_doctor_in_workspace_sessions": _POSIX_PATHS,
+    "test_floor_command_is_bound_to_the_install_home": _POSIX_PATHS,
+    "test_an_approval_applies_without_a_terminal_and_is_spent": _NO_APPROVALS,
+    "test_bad_approvals_refuse_before_anything_is_written": _NO_APPROVALS,
+    "test_changes_since_the_preview_refuse_and_write_nothing": _NO_APPROVALS,
+}
+
+
 def self_test() -> int:
     import contextlib
     import io
@@ -3770,8 +3792,15 @@ def self_test() -> int:
     suite = unittest.TestSuite()
     for cls in (TestInstaller, TestMcpInstall, TestUserSkillWrappers, TestHealFromPin, TestOverlayReplace,
                 TestDoctorModes, TestAppApproval):
+        if os.name == "nt":
+            for name, why in WINDOWS_NOT_BUILT.items():
+                if hasattr(cls, name):
+                    setattr(cls, name, unittest.skip(f"Windows: {why}")(getattr(cls, name)))
         suite.addTests(loader.loadTestsFromTestCase(cls))
-    res = unittest.TextTestRunner(verbosity=1).run(suite)
+    res = unittest.TextTestRunner(verbosity=2).run(suite)
+    if os.name == "nt" and res.wasSuccessful() and res.skipped:  # stated, so the harness reads it as not verified
+        print(f"SKIPPED (Windows): {len(res.skipped)} of {res.testsRun} cases could not run here; reasons above")
+        return 3
     return 0 if res.wasSuccessful() else 1
 
 
