@@ -7,7 +7,12 @@
   },
   "physical": {
     "local/qwen3.6-35b": { "model": "ollama_chat/qwen3.6:35b", "backend": "desktop" },
-    "local/qwen3-coder": { "model": "ollama_chat/qwen3-coder:30b", "backend": "desktop" },
+    "local/qwen3-coder": {
+      "model": "ollama_chat/qwen3-coder:30b",
+      "backend": "desktop",
+      "params": { "num_ctx": 65536, "additional_drop_params": ["thinking", "reasoning_effort"] },
+      "params_why": "It rejects thinking outright, which Claude Code asks for. 65536 is the most that stays wholly on the RTX 5090: 23.4 GB (tested 2026-11-07)."
+    },
     "claude/haiku": { "model": "anthropic/claude-haiku-5-5", "backend": "anthropic" },
     "claude/sonnet": { "model": "anthropic/claude-sonnet-5-5", "backend": "anthropic" },
     "claude/opus": { "model": "anthropic/claude-opus-5-5", "backend": "anthropic" }

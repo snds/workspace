@@ -155,7 +155,11 @@ def compact(root: Path, check: bool = False, quiet: bool = False) -> int:
 # blocks move to session-log-archive.md (read only on explicit demand). Bounds the
 # live log at O(1) instead of O(sessions). ~48 KB ≈ 12k tokens of the newest work.
 LIVE_BUDGET_BYTES = 48000
-BLOCK_SPLIT = _re_block = __import__("re").compile(r"(?=\n### )")
+# A block starts at a `### ` heading; some written by hand start at `## ` instead (seen 2026-11-07:
+# they never left the live log, which sat at 58 KB over its 48 KB budget). Both count; the marker
+# itself (`## Session Entries`) is before the body, so it is never split on.
+BLOCK_SPLIT = _re_block = __import__("re").compile(r"(?=\n#{2,3} (?!#))")
+BLOCK_START = __import__("re").compile(r"\n#{2,3} (?!#)")
 
 
 def _archive_old_blocks(log_path: Path) -> int:
@@ -171,10 +175,11 @@ def _archive_old_blocks(log_path: Path) -> int:
     head, body = text[:body_start], text[body_start:]
     if len(body.encode("utf-8")) <= LIVE_BUDGET_BYTES:
         return 0
-    # Peel a leading separator (e.g. "\n\n---\n\n") that precedes the first `### `.
-    first = body.find("\n### ")
-    if first == -1:
+    # Peel a leading separator (e.g. "\n\n---\n\n") that precedes the first block heading.
+    found = BLOCK_START.search(body)
+    if not found:
         return 0
+    first = found.start()
     lead, blocks_text = body[:first], body[first:]
     blocks = [b for b in BLOCK_SPLIT.split(blocks_text) if b.strip()]
     # Keep newest blocks (top) until the budget; archive the rest (older, bottom).

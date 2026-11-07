@@ -1,0 +1,7 @@
+# Named allowances past a limit (graceful growth, G5). One JSON object per line:
+#   {"limit": "<check's limit id>", "item": "<what it covers>", "granted": <how far past, in the
+#    limit's unit>, "reason": "<why this item needs it>", "by": "<who allowed it>",
+#    "date": "YYYY-MM-DD", "review_by": "YYYY-MM-DD"}
+# Every limit check reads its own lines (09-tools/limit_allowances.py). A line past review_by still
+# counts; the session card lists it as due a look. Gate overrides for safety gates stay signed, in
+# gate-overrides.jsonl. Policy: 06-context/memory/decision-graceful-growth.md.

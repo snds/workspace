@@ -5,8 +5,8 @@ description: >
   renders and visualizations, spatial proportion and room scale, furniture
   selection and arrangement quality, material and finish accuracy (fabrics,
   stone, wood, metals, paint), PBR material correctness in interior renders,
-  lighting simulation (natural light, artificial lighting layers, accent
-  lighting), light color temperature accuracy and consistency, shadow quality
+  lighting simulation,
+  light color temperature accuracy and consistency, shadow quality
   in interior spaces, ceiling height and architectural detail accuracy,
   flooring pattern scale and direction, rug sizing and placement, art and
   object placement composition, style consistency (modern, traditional,
@@ -21,7 +21,7 @@ tier: cross-cutting
 domain: quality
 hub: lead-visual-qa
 spec_version: "2.0"
-triggers: [interior renders, spatial proportion, room scale, furniture selection, arrangement quality, artificial lighting layers, light color temperature accuracy, shadow quality in interior spaces]
+triggers: [interior renders, spatial proportion, room scale, furniture selection, arrangement quality, artificial lighting layers, light color temperature accuracy, shadow quality in interior spaces, natural light, accent lighting]
 ---
 
 # Visual QA — Interior Design

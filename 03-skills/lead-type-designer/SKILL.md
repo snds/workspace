@@ -5,29 +5,19 @@ description: >
   of 7 specialist spokes covering letterform construction, spacing and metrics,
   OpenType features for text, type classification and history, multi-script type
   design, professional typesetting, and variable font axes for text faces. Use
-  this skill whenever the conversation touches: text typeface design, glyph
-  construction for readability, sidebearings, kerning, spacing systems, OpenType
-  text features (liga, tnum, lnum, smcp, opsz), variable font weight and optical
-  size axes for text, serif or sans-serif type design, type classification
-  systems (Vox-ATypI, Humanist/Garalde/Transitional/Didone), type history and
-  cultural context, multilingual type design (Arabic, Devanagari, CJK, Hebrew),
-  professional typesetting in InDesign or CSS, rag control, baseline grids,
-  widows and orphans, micro-typography, headline type, body type, display type,
-  type metrics (UPM, x-height, cap height, ascender, descender), or any
-  question about making type for reading. Also trigger on: "letterform",
-  "typography", "typesetting", "kerning", "tracking", "leading",
-  "sidebearings", "type specimen", "type scale", "type system".
+  this skill whenever the conversation touches text typeface design, spacing
+  and kerning, type metrics, typesetting, or any question about making type for
+  reading.
   DOMAIN BOUNDARY: This hub handles TEXT typeface design — linguistic,
   readability-driven, classical tradition. For ICON FONT work (pictographic
   glyphs, FILL axis, FontTools icon pipeline), use the `variable-icon-font-architect`
-  spoke (which is part of this hub's network). Also trigger on "icon font",
-  "variable axes for icons", "FILL axis", "icon interpolation".
+  spoke (which is part of this hub's network).
 aliases: [lead-type-designer]
 tier: hub
 domain: design
 area: type-design
 prerequisites: [design-foundations]
-triggers: [type designer, type family, letterform]
+triggers: [type designer, type family, letterform, typesetting, kerning, letter tracking, sidebearings, type specimen, type system, glyph construction, spacing systems, OpenType text features, liga, tnum, lnum, smcp, opsz, optical size, serif type design, sans-serif type design, type classification, Vox-ATypI, Humanist, Garalde, Transitional, Didone, type history, multilingual type design, Arabic, Devanagari, CJK, Hebrew, InDesign, CSS typesetting, rag control, baseline grid, widows and orphans, micro-typography, headline type, body type, display type, type metrics, UPM, cap height, ascender, descender, icon font, variable axes for icons, FILL axis, icon interpolation]
 governed_by: [qa]
 spec_version: "2.0"
 

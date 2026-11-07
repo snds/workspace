@@ -3,22 +3,17 @@ name: visual-qa-type
 description: >-
   Rendered-text QA lens — judgment on how type actually renders in a built artifact, at the
   letterform, metrics, and text-setting level. Use when the complaint is about the text itself
-  rather than the layout around it: "the font looks wrong", "the text jumps when the page
-  loads", "why is this bold so heavy", "these numbers don't line up", "the heading is breaking
-  badly", "review the typography of this page", "the quotes look wrong", "the letter-spacing is
-  off", "this truncation loses the label", "the type renders muddy at this size". Covers font
-  loading and fallback metric mismatch (FOUT/FOIT/CLS), synthetic bold and oblique, optical
-  size and variable-axis misuse, hinting and anti-aliasing at small sizes, tracking by size and
-  case, numeral style (tabular vs proportional, lining vs oldstyle), OpenType feature state,
-  rag/orphans/widows/hyphenation, wrapping and truncation behavior, punctuation and dash
-  quality, case abuse, mixed-script fallback, and baseline alignment in mixed-size runs. Spoke
+  rather than the layout around it. Covers font loading and fallback metric mismatch
+  (FOUT/FOIT/CLS), synthetic bold and oblique, optical size and variable axes, hinting and
+  anti-aliasing, tracking, numeral style, OpenType features, rag and hyphenation, wrapping and
+  truncation, punctuation, case abuse, mixed-script fallback, and baseline alignment. Spoke
   of lead-visual-qa. Do NOT use for: type-scale or hierarchy decisions and pairing (the /type
   hub, uid-type-for-screens), editorial/brand typographic composition
   (visual-qa-graphic-design), component-level label hierarchy in a UI (visual-qa-ui-design),
   font-file/designspace engineering (type-spacing-metrics, lead-type-designer), or minimum
   readable sizes as a WCAG concern (visual-qa-accessibility).
 aliases: [visual-qa-type]
-triggers: [typography review, type qa, rendered type, font loading shift, fout, foit, synthetic bold, tabular figures, text truncation review, hyphenation review, punctuation quality]
+triggers: [typography review, type qa, rendered type, font loading shift, fout, foit, synthetic bold, tabular figures, text truncation review, hyphenation review, punctuation quality, font looks wrong, text jumps on load, bold too heavy, numbers misaligned, heading breaking badly, quotes look wrong, letter-spacing off, truncation loses label, muddy type]
 tier: cross-cutting
 domain: quality
 hub: lead-visual-qa

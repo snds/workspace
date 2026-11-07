@@ -5,24 +5,17 @@ description: >
   a network of 7 specialist spokes covering component architecture, performance,
   state management, data visualization, API integration, accessibility, and
   testing. Use this skill whenever the conversation touches: frontend
-  engineering, front-end, component architecture, React, Vue, Angular, Svelte,
-  TypeScript, JavaScript, Core Web Vitals, LCP, INP, CLS, bundle optimization,
-  code splitting, SSR, lazy loading, state management, server state, client
-  state, optimistic updates, TanStack Query, Pinia, Zustand, data visualization,
-  charts, tables, dashboards, virtualization, API integration, GraphQL,
-  WebSocket, Server-Sent Events, pagination, accessibility, WCAG, ARIA, screen
-  reader testing, component testing, visual regression, E2E testing, Playwright,
-  Storybook, or any frontend engineering concern in a production enterprise SaaS
-  context. Also trigger on: "component API design", "design system compliance",
-  "bundle too large", "table performance", "optimistic update", "loading states",
-  "keyboard navigation", "axe violations", "visual regression", "frontend
-  architecture", or any question about building a polished, correct, performant
-  enterprise UI.
+  engineering, component architecture, React, Vue, Angular, Svelte, TypeScript,
+  Core Web Vitals, bundle optimization, SSR, state management, data
+  visualization, tables, dashboards, API integration, accessibility, WCAG,
+  frontend testing, or any frontend engineering concern in a production
+  enterprise SaaS context. Also trigger on any question about building a
+  polished, correct, performant enterprise UI.
 aliases: [lead-frontend-engineer]
 tier: hub
 domain: engineering
 area: frontend
-triggers: [frontend engineer, react component, implement the ui, frontend architecture]
+triggers: [frontend engineer, react component, implement the ui, frontend architecture, front-end, javascript, lcp, inp, cls, code splitting, lazy loading, server state, client state, optimistic updates, tanstack query, pinia, zustand, charts, virtualization, websocket, server-sent events, pagination, component testing, e2e testing, playwright, storybook, component api design, design system compliance, bundle too large, table performance, axe violations]
 governed_by: [qa]
 spec_version: "2.0"
 prerequisites: [eng-foundations]

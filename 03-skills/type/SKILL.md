@@ -7,7 +7,7 @@ description: >-
   work with variable fonts, set multi-script text, or reason about letterform
   construction and spacing/metrics. Trigger on "build a type scale", "pair these
   typefaces", "set the typography system", "fix the line-height/measure", "OpenType
-  features", "variable font axes", "kerning/spacing", "typeset this", "type for screens".
+  features", "variable font axes".
   Also the explicit entry point for the `/type` operation grammar
   (`/type <verb> <target> [--modifiers]`). Canonical owner of typography routing;
   delegates to the type-* skills, lead-type-designer, gd-typography, and uid-type-for-screens.
@@ -23,7 +23,7 @@ metadata:
   poc: false
   version: 0.1.0
 aliases: [type]
-triggers: [type scale, type design, typeface pairing, typographic system, variable font axes]
+triggers: [type scale, type design, typeface pairing, typographic system, variable font axes, kerning/spacing, typeset this, type for screens]
 related: [close-out]
 governed_by: [qa]
 rigor_role: command-hub

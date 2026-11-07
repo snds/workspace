@@ -2,16 +2,10 @@
 name: lead-3d-designer
 description: >
   Staff/principal IC 3D designer — generalist with game asset depth. Use this skill
-  whenever the conversation touches: 3D modeling, topology, subdivision surface, polygon
-  modeling, NURBS, sculpting, Blender, Maya, ZBrush, Cinema 4D, 3ds Max, UV unwrapping,
-  UV mapping, texturing, PBR, physically based rendering, metalness/roughness workflow,
-  specular/gloss workflow, albedo, normal map, ambient occlusion, material authoring,
-  Substance Painter, Substance Designer, shading, HDRI lighting, three-point lighting,
-  IBL, rigging, skinning, armature, IK/FK, blend shapes, shape keys, animation, level
-  of detail, LOD, game-ready mesh, real-time mesh, baking, high-poly to low-poly baking,
-  retopology, game asset, asset pipeline, FBX, glTF, USDZ, environmental design, level
-  design, world-building with 3D, spatial composition, modular kit design, or any
-  question about 3D craft decisions in a game or personal project context.
+  whenever the conversation touches: 3D modeling, sculpting, UV mapping, texturing, PBR,
+  shading, lighting, rigging, animation, LOD, baking, game assets and their pipeline,
+  environmental design, or any question about 3D craft decisions in a game or personal
+  project context.
 
   This hub covers 3D craft decisions from the artist/designer perspective — topology,
   shading authorship, lighting design, rigging for game characters, and the full pipeline
@@ -26,7 +20,7 @@ tier: hub
 domain: design
 area: 3d
 prerequisites: [design-foundations]
-triggers: [3d designer, dcc scene, blender scene]
+triggers: [3d designer, dcc scene, blender scene, topology, subdivision surface, polygon modeling, NURBS, Blender, Maya, ZBrush, Cinema 4D, 3ds Max, UV unwrapping, metalness/roughness workflow, specular/gloss workflow, albedo, normal map, material authoring, Substance Painter, Substance Designer, HDRI lighting, skinning, armature, IK/FK, blend shapes, shape keys, game-ready mesh, real-time mesh, high-poly to low-poly baking, retopology, FBX, glTF, USDZ, level design, world-building with 3D, spatial composition, modular kit design]
 spec_version: "2.0"
 
 ---

@@ -7,8 +7,8 @@ description: >
   Metabase, Power BI, DAX, DirectQuery, Apache Superset, SQL Lab, semantic layer design,
   metric governance, certified metrics, business glossary, BI tool selection, self-service
   analytics, governed analytics, data literacy, row-level security, column masking, embedded
-  analytics, iFrame embedding, SDK embedding, JWT signed embedding, white-label BI, embedded
-  dashboard performance, in-app reporting, customer-facing dashboards, multi-tenant BI,
+  analytics, JWT signed embedding, white-label BI,
+  in-app reporting, customer-facing dashboards, multi-tenant BI,
   BI for enterprise SaaS, bring-your-own-BI, or any question about measuring and surfacing
   data to business users or embedding analytics inside a product.
   This skill covers BI tooling and embedded analytics — not data pipeline engineering
@@ -20,7 +20,7 @@ spec_version: "2.0"
 tier: spoke
 domain: data
 prerequisites: [lead-data-scientist]
-triggers: [power bi, apache superset, sql lab, semantic layer design, metric governance, certified metrics, bi tool selection]
+triggers: [power bi, apache superset, sql lab, semantic layer design, metric governance, certified metrics, bi tool selection, iframe embedding, sdk embedding, embedded dashboard performance]
 ---
 
 # DSci: BI Platforms & Embedded Analytics

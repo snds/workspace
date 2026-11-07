@@ -4,13 +4,13 @@ description: >
   CI/CD pipeline architecture, build systems, and deployment strategy for
   enterprise SaaS. Specialist spoke in the lead-devops-engineer network. Use
   this skill whenever the conversation touches: GitHub Actions, reusable
-  workflows, workflow_call, composite actions, job matrices, concurrency groups,
+  workflows, workflow_call,
   self-hosted runners, OIDC-based secrets, trunk-based development, GitFlow,
   merge queues, branch protection, artifact immutability, build once promote
   artifact, container registry, artifact promotion, dependency caching, Docker
-  layer caching, BuildKit, test sharding, Playwright sharding, Jest sharding,
+  layer caching, BuildKit, test sharding,
   fan-out fan-in, build time SLO, SAST, Semgrep, CodeQL, Snyk, Dependabot,
-  Trivy, Grype, GitLeaks, secret scanning, SBOM, CycloneDX, Syft, shift-left,
+  Trivy, GitLeaks, secret scanning, SBOM, shift-left,
   smoke tests, rollback triggers, environment protection rules, MLOps pipelines,
   frontend build pipeline, CDN publishing, performance budget enforcement in CI.
   Not for: deep deployment strategy (blue-green, canary, feature flags) — route
@@ -23,7 +23,7 @@ hub: lead-devops-engineer
 prerequisites: [lead-devops-engineer]
 spec_version: "2.0"
 governed_by: [sec-supply-chain]
-triggers: [github actions, reusable workflows, composite actions, job matrices, concurrency groups, self-hosted runners, oidc-based secrets, trunk-based development]
+triggers: [github actions, reusable workflows, composite actions, job matrices, concurrency groups, self-hosted runners, oidc-based secrets, trunk-based development, playwright sharding, jest sharding, grype, cyclonedx, syft]
 ---
 
 # DevOps: CI/CD

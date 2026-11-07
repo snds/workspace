@@ -6,8 +6,8 @@ description: >
   versioning, few-shot example design, dynamic few-shot retrieval, output format contracts,
   JSON schema enforcement, structured output, Instructor, Outlines, guidance-ai, prompt
   A/B testing, evaluation harness design, golden datasets, LLM-as-judge for prompt eval,
-  prompt regression, ROUGE, BERTScore, chain-of-thought prompting, zero-shot CoT, ReAct
-  pattern, self-consistency sampling, Tree of Thought, token budget optimization, prompt
+  prompt regression, chain-of-thought prompting, ReAct
+  pattern, token budget optimization, prompt
   caching (Anthropic, OpenAI), model routing, batch inference, RAG prompt design, context
   window management, citation prompts, agentic prompt patterns, tool-calling prompt design,
   multi-agent orchestration prompts, reflection prompts, or any question about designing
@@ -20,7 +20,7 @@ spec_version: "2.0"
 tier: spoke
 domain: data
 prerequisites: [lead-data-scientist]
-triggers: [system prompt architecture, prompt versioning, few-shot example design, dynamic few-shot retrieval, output format contracts, json schema enforcement, structured output, evaluation harness design]
+triggers: [system prompt architecture, prompt versioning, few-shot example design, dynamic few-shot retrieval, output format contracts, json schema enforcement, structured output, evaluation harness design, rouge, bertscore, zero-shot cot, self-consistency sampling, tree of thought]
 ---
 
 # DSci: Prompt Engineering

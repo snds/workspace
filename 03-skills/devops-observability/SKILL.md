@@ -4,16 +4,12 @@ description: >
   Observability stack design, SLO engineering, and on-call operations for
   enterprise SaaS. Specialist spoke in the lead-devops-engineer network. Use
   this skill whenever the conversation touches: Prometheus, PromQL, metric types,
-  Counter, Gauge, Histogram, Summary, recording rules, alerting rules,
-  Alertmanager, remote write, Thanos, VictoriaMetrics, Grafana Mimir,
-  OpenTelemetry, OTel, distributed tracing, automatic instrumentation, manual
-  instrumentation, W3C TraceContext, trace propagation, sampling strategy,
-  head-based sampling, tail-based sampling, Jaeger, Tempo, Honeycomb, Datadog,
-  Lightstep, structured logging, JSON logging, log correlation, trace_id in logs,
-  Loki, Promtail, Elasticsearch, OpenSearch, Fluentd, Fluent Bit, Grafana
-  dashboards, exemplars, SLO, error budget, burn rate alerting, multi-window
-  multi-burn-rate, on-call design, runbook structure, alert fatigue, PagerDuty,
-  OpsGenie, Pyroscope, Parca, continuous profiling.
+  Counter, Gauge, Histogram, Summary, Alertmanager, Thanos, VictoriaMetrics,
+  OpenTelemetry, OTel, distributed tracing, sampling strategy, Jaeger, Tempo,
+  Honeycomb, Datadog, Lightstep, structured logging, log correlation, Loki,
+  Elasticsearch, OpenSearch, Grafana dashboards, exemplars, SLO, error budget,
+  burn rate alerting, on-call design, runbook structure, alert fatigue, PagerDuty,
+  OpsGenie, continuous profiling.
   Not for: Kubernetes metrics routing (Prometheus ServiceMonitor setup in the
   cluster) — that's at the boundary with devops-container-orchestration. Not for:
   CI build time metrics — route to devops-ci-cd. Not for: cost attribution — route
@@ -24,7 +20,7 @@ domain: engineering
 hub: lead-devops-engineer
 prerequisites: [lead-devops-engineer]
 spec_version: "2.0"
-triggers: [recording rules, alerting rules, remote write, grafana mimir, distributed tracing, automatic instrumentation, manual instrumentation]
+triggers: [recording rules, alerting rules, remote write, grafana mimir, distributed tracing, automatic instrumentation, manual instrumentation, w3c tracecontext, trace propagation, head-based sampling, tail-based sampling, json logging, trace_id in logs, promtail, fluentd, fluent bit, multi-window multi-burn-rate, pyroscope, parca]
 ---
 
 # DevOps: Observability

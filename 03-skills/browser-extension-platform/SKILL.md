@@ -2,25 +2,18 @@
 name: browser-extension-platform
 description: >
   The extension platform of a Chromium or WebKit browser you build or fork — not writing a
-  website. Owns Manifest V2 vs Manifest V3 (blocking webRequest vs declarativeNetRequest, rule
-  caps, persistent background pages vs service workers), the 2026 MV2 status across Chrome,
-  the Chrome Web Store, Edge, Brave and Helium, and the carry cost of keeping MV2 alive in a
-  fork. Also: installing from the Chrome Web Store in a fork (terms, proxying install and update
-  checks so Google does not see the user), running your own extension catalog (CRX3 signing,
-  review, update manifests, takedown), the permission model (runtime host permissions, risk
-  review UI, permission escalation on update), extensions per profile and per container and off
-  in private windows, handing password saving and autofill to a manager extension, extensions
-  on Android Chromium forks (Play rules: JS/WASM yes, downloaded native code no), iOS limits
-  (WebKit only, no Safari extensions in third-party apps, Orion's partial precedent), and an
-  extension compatibility suite in the rebase pipeline. Use for "should we keep MV2", "can our
-  fork install from the Chrome Web Store", "design our extension catalog", "extension risk
-  badge", "extensions on Android". Not for: the built-in ad and tracker blocker or Safe Browsing
+  website. Owns Manifest V2 vs Manifest V3, the 2026 MV2 status and the carry cost of keeping it
+  alive in a fork, Chrome Web Store installs through a proxy, your own extension catalog, the
+  permission model, extension scope per profile, container and private window, password manager
+  hand-off, Android and iOS limits, and an extension compatibility suite in the rebase pipeline.
+  Use for "should we keep MV2", "can our fork install from the Chrome Web Store", "design our
+  extension catalog". Not for: the built-in ad and tracker blocker or Safe Browsing
   (browser-privacy-engineering), the rebase bot and patch series mechanics
   (browser-fork-maintenance), drawing the review sheet or toolbar (browser-ui-shells),
   general dependency and signing policy (sec-supply-chain), or test automation of web pages
   (web-automation).
 aliases: [browser-extension-platform]
-triggers: ["manifest v3", "manifest v2", "declarativenetrequest", "blocking webrequest", "chrome web store", "extension catalog", "crx signing", "extension update proxy", "runtime host permissions", "mv2 carry cost", "extension compatibility suite", "android browser extensions", "webextension api"]
+triggers: ["manifest v3", "manifest v2", "declarativenetrequest", "blocking webrequest", "chrome web store", "extension catalog", "crx signing", "extension update proxy", "runtime host permissions", "mv2 carry cost", "extension compatibility suite", "android browser extensions", "webextension api", "should we keep mv2", "mv2 status", "dnr rule caps", "background service worker", "install from chrome web store", "crx3", "extension update manifest", "extension takedown", "extension risk badge", "permission escalation on update", "extensions per profile", "extensions per container", "extensions in private windows", "password manager extension", "extensions on android", "play rules for extensions", "ios extension limits", "orion extensions"]
 tier: spoke
 domain: engineering
 hub: lead-browser-engineer

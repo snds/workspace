@@ -6,22 +6,15 @@ description: >
   service architecture, authentication/authorization, caching and performance,
   integration patterns, and data modeling. Use this skill whenever the
   conversation touches: backend engineering, API design, database schema,
-  relational database, PostgreSQL, MySQL, service architecture, microservices,
-  monolith decomposition, bounded contexts, authentication, authorization,
-  RBAC, ABAC, OAuth 2.0, OIDC, SAML, SCIM, enterprise SSO, caching, Redis,
-  performance optimization, integration patterns, webhooks, event streaming,
-  Kafka, message queues, schema design, data modeling, ORM, query optimization,
-  migrations, REST API, GraphQL, gRPC, multi-tenancy, audit trails, SLO design,
-  or any backend engineering concern in a production enterprise SaaS context.
-  Also trigger on: "how should I model this", "what's the right API shape",
-  "database design", "how do I handle multi-tenancy", "what auth flow",
-  "cache invalidation", "zero-downtime migration", "event-driven", or any
-  question about making a backend system correct, fast, and maintainable at scale.
+  service architecture, auth, caching, integration patterns, data modeling,
+  migrations, multi-tenancy, or any backend engineering concern in a production
+  enterprise SaaS context. Also trigger on any question about making a backend
+  system correct, fast, and maintainable at scale.
 aliases: [lead-backend-engineer]
 tier: hub
 domain: engineering
 area: backend
-triggers: [backend engineer, api contract, service boundary]
+triggers: [backend engineer, api contract, service boundary, relational database, PostgreSQL, MySQL, microservices, monolith decomposition, bounded contexts, OAuth 2.0, SAML, enterprise SSO, Redis, performance optimization, webhooks, event streaming, Kafka, message queues, schema design, ORM, query optimization, REST API, GraphQL, gRPC, audit trails, SLO design, "how should I model this", "what's the right API shape", database design, "how do I handle multi-tenancy", "what auth flow", cache invalidation, zero-downtime migration, event-driven]
 spec_version: "2.0"
 prerequisites: [eng-foundations]
 

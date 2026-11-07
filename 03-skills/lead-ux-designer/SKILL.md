@@ -5,19 +5,13 @@ description: >
   a network of 7 specialist spokes covering information architecture, interaction design,
   data visualization, perceived performance, design systems (component behavior layer),
   research synthesis, and accessibility. Use this skill whenever the conversation touches:
-  UX design, UI design, user experience, interaction design, information architecture,
-  data visualization design, dashboard design, table design, form design, user research,
-  usability testing, wireframing, prototyping, accessibility design, inclusive design,
-  design systems, component design, loading states, skeleton screens, perceived performance,
-  enterprise UX, complex workflow design, navigation design, wayfinding, mental models,
-  or any design problem in a data-dense, power-user, or high-cognitive-load interface.
-  Also trigger on: "how should this work", "what's the right pattern for", "is this UX
-  good", "how do enterprise users think about X", "what loading state should I use",
-  "how do I design for X constraint", "challenge this", "tear this apart", or any
-  question that requires reasoning about design decisions against technical, data,
-  or organizational constraints.
+  UX design, UI design, interaction design, information architecture, data visualization,
+  user research, accessibility design, design systems, perceived performance, enterprise UX,
+  complex workflow design, or any design problem in a data-dense, power-user, or
+  high-cognitive-load interface. Also trigger on any question that requires reasoning about
+  design decisions against technical, data, or organizational constraints.
 aliases: [lead-ux-designer]
-triggers: [challenge this, tear this apart, information architecture, enterprise ux, how should this work, user flow]
+triggers: [challenge this, tear this apart, information architecture, enterprise ux, how should this work, user flow, what's the right pattern for, is this ux good, how do enterprise users think about x, what loading state should i use, how do i design for x constraint, user experience, table design, form design, usability testing, wireframing, prototyping, component design, loading states, skeleton screens, navigation design]
 tier: hub
 domain: design
 area: ux

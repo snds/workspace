@@ -4,22 +4,12 @@ description: >
   Component-selection and pattern framework distilled from the UX Components dataset
   (62 components, 9 categories, 68 design systems, 1,900+ naming mappings) plus the live
   ux-components MCP. Use this skill for ANY design or UI work — even when the task is
-  product/feature work rather than design-system work. Trigger whenever the conversation
-  involves: choosing or naming a UI component or pattern; designing a screen, view, page,
-  layout, form, flow, or user workflow; deciding between similar components (dialog vs sheet
-  vs popover, select vs combobox, toast vs alert vs banner, tabs vs accordion, switch vs
-  checkbox vs toggle, tag vs chip vs badge, table vs list, etc.); transliterating headless/
-  coded components into Figma components, variants, states, or tokens; building or auditing
-  UI; mapping a component's name across design systems (Material, Atlassian, Carbon, Bootstrap,
-  Ant, shadcn/Radix, Fluent, Polaris, Spectrum, GOV.UK, and 50+ more); reasoning about
-  contextual use, designed intent, anatomy, states, accessibility, or which pattern fits a
-  user need. Also trigger on "which component", "what pattern", "how should this work",
-  "design this screen", "build this layout", "put this in Figma", component audits, and any
-  enterprise/product UI decision. This is the default component-reasoning lens — if the topic
-  touches a UI element, pattern, screen, or component name, use it. Also covers authoring and
-  documenting components *as data* (anatomy/props/states/examples), code-only props in Figma, the
-  token taxonomy & purposeful-vs-aesthetic naming, DESIGN.md authoring + linting + gap-detection,
-  AI-ready / agentic design-system setup, and A2UI catalog integration. Complements snds:lead-ux-designer,
+  product/feature work rather than design-system work: choosing or naming a component or
+  pattern; designing a screen, layout, form, or flow; building or auditing UI; transliterating
+  coded components into Figma; mapping names across design systems. This is the default
+  component-reasoning lens — if the topic touches a UI element, pattern, screen, or component
+  name, use it. Also covers authoring components *as data*, token naming, DESIGN.md authoring,
+  AI-ready design-system setup, and A2UI integration. Complements snds:lead-ux-designer,
   snds:lead-ui-designer, snds:design-engineer, snds:ds-advisor, and snds:figma-canvas-designer.
 aliases: [ux-component-library]
 tier: spoke
@@ -28,7 +18,7 @@ hub: lead-ux-designer
 prerequisites: [lead-ux-designer]
 framework: "09-component-and-pattern-framework"
 spec_version: "2.1"
-triggers: [dialog vs sheet, sheet vs popover, dialog or sheet, which component should, component selection]
+triggers: [dialog vs sheet, sheet vs popover, dialog or sheet, which component should, component selection, select vs combobox, toast vs alert vs banner, tabs vs accordion, switch vs checkbox vs toggle, tag vs chip vs badge, table vs list, which component, what pattern, how should this work, design this screen, build this layout, design system naming, purposeful vs aesthetic naming, code-only props, DESIGN.md, A2UI catalog]
 ---
 
 # UX Component Library & Pattern Framework

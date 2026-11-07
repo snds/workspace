@@ -60,6 +60,14 @@
       "safety": "read-only",
       "output": "json",
       "description": "The intent gate's replay: the planted cases in intent-cases/workspace-harness.py, as intent-cases/1 JSON; workspace-harness.intent.lock.json pins them; writes only to the temporary folder"
+    },
+    "before-commit": {
+      "args": [
+        "--connections"
+      ],
+      "output": "exit-code",
+      "timeout_s": 300,
+      "description": "Before Synapse commits a fix (graceful growth G6, D191): the connection checks, shared triggers included, so a fix for one limit can't break another; read-only"
     }
   },
   "output": "text-report",

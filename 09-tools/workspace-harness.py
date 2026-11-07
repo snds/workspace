@@ -61,9 +61,14 @@ STAMP = ROOT / "07-projects" / "19-workspace-brain" / "reports" / "workspace-har
 # session_floor dropped 21,697 -> 14,778 when artifact-registry.md moved from "read" to
 # "query" (C2). The ceiling was lowered with it on purpose: reverting the read order now
 # fails CI instead of quietly costing 6.9k a session again.
-# Cross-chain trigger collisions: correct sometimes, so a ceiling rather than zero.
-# Raising it is a reviewable diff, which is the point.
-CROSS_CHAIN_COLLISION_CEILING = 25
+# Shared triggers: correct sometimes, so a budget rather than zero (graceful growth G1, 2026-11-07).
+# What a shared trigger costs is the tokens it adds: the claimants' chains together, less the
+# largest one alone. One in another's chain, or two under one hub's ancestors, cost little or
+# nothing; two unrelated chains cost a whole chain. The budget is the total, measured after the
+# 2026-11-07 repair (54,302) plus about 5%, rounded up to 100. Raising it is a reviewable diff;
+# one trigger that needs the room gets a named line in limit-allowances.jsonl (limit
+# "trigger-overlap") instead. Replaces the count ceiling of 25, which counted pairs, not cost.
+TRIGGER_OVERLAP_BUDGET_TOKENS = 57_100
 
 # Byte ceilings for the files every session loads, pinned at their 2ff02e7 sizes (wave 0,
 # plan v1.1). Edits there are net-negative or neutral; raising one is a reviewable diff.
@@ -144,6 +149,8 @@ QUALITY_CHAIN = [
     ("artifact-find.py", ["--self-test"]),
     ("figma-bind-probe.py", ["--self-test"]),
     ("validate-layer0-schema.py", ["--check"]),
+    ("limit_allowances.py", ["--check"]),
+    ("limit_allowances.py", ["--self-test"]),
     ("skill-loadset.py", ["--self-test"]),
     ("browser-check.py", ["--self-test"]),
     ("close-out-dispatch.py", ["--check"]),
@@ -535,48 +542,68 @@ def check_index_link_resolution(root: Path = ROOT) -> dict:
     return {"check": "index-link-resolution", "scanned": len(names), "failures": fails}
 
 
-def check_trigger_collisions(reg: dict) -> dict:
-    """C8 — two skills claiming one trigger from DIFFERENT chains is routing ambiguity.
+def _skill_tokens(reg: dict, root: Path) -> dict[str, int]:
+    """Each skill's SKILL.md in tokens (bytes/4, as the token lane estimates)."""
+    out = {}
+    for name, meta in reg["skills"].items():
+        path = root / (meta.get("path") or f"03-skills/{name}/SKILL.md")
+        try:
+            out[name] = path.stat().st_size // 4
+        except OSError:
+            out[name] = 0
+    return out
 
-    Most collisions are benign: a foundation and its hub both claim `api contract`, and the
-    load chain pulls both anyway. The ones that cost you are cross-chain — `mechanics`
-    claimed by game-foundations AND science-foundations drags two unrelated chains into
-    context for one word.
 
-    Reported against a ceiling rather than failed at zero: some cross-chain collisions are
-    correct (`color blindness` genuinely wants a11y-visual and found-color). What must not
-    happen is silent growth, so the ceiling makes a new one a reviewable diff.
+def check_trigger_collisions(reg: dict, root: Path = ROOT, allowances: dict | None = None) -> dict:
+    """C8 — a trigger two skills claim costs the tokens the second chain adds (G1, 2026-11-07).
+
+    Most shared triggers are free: a foundation and its hub both claim `api contract`, and the
+    load chain pulls both anyway. The ones that cost you drag a second, unrelated chain into
+    context for one word. So the check prices each shared trigger (the claimants' chains
+    together, less the largest alone) and holds the total to a budget. A trigger that needs the
+    room has a named allowance (limit "trigger-overlap"); its cost up to what was granted is
+    left out of the total. When over, it names the costliest shared triggers first, since those
+    are the cheapest to fix.
     """
+    if allowances is None:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from limit_allowances import for_limit
+        allowances = for_limit("trigger-overlap")
     skills, chains = reg["skills"], reg.get("load_chains", {})
+    tokens = _skill_tokens(reg, root)
     owners: dict[str, list[str]] = {}
     for name, meta in skills.items():
         for term in meta.get("triggers") or []:
             owners.setdefault(str(term).lower().strip(), []).append(name)
 
-    benign, cross = 0, []
+    free, priced = 0, []
     for term, claimants in owners.items():
         if len(claimants) < 2:
             continue
-        related = any(
-            a in (chains.get(b) or []) or b in (chains.get(a) or [])
-            for a in claimants for b in claimants if a != b
-        )
-        if related:
-            benign += 1
-        else:
-            cross.append((term, sorted(claimants)))
+        sets = [set(chains.get(c) or [c]) for c in claimants]
+        union = sum(tokens.get(s, 0) for s in set().union(*sets))
+        largest = max(sum(tokens.get(s, 0) for s in one) for one in sets)
+        cost = union - largest
+        if cost <= 0:
+            free += 1
+            continue
+        granted = float(allowances.get(term, {}).get("granted", 0))
+        priced.append((cost, term, sorted(claimants), max(0.0, cost - granted)))
 
+    total = int(sum(p[3] for p in priced))
     fails = []
-    if len(cross) > CROSS_CHAIN_COLLISION_CEILING:
-        worst = sorted(cross)[: len(cross) - CROSS_CHAIN_COLLISION_CEILING]
-        fails = [f"cross-chain trigger collision over ceiling "
-                 f"({len(cross)} > {CROSS_CHAIN_COLLISION_CEILING}): '{t}' -> {c}"
-                 for t, c in worst]
+    if total > TRIGGER_OVERLAP_BUDGET_TOKENS:
+        for cost, term, who, counted in sorted(priced, reverse=True)[:15]:
+            if counted > 0:
+                fails.append(f"shared triggers cost {total:,} tokens, over the budget of "
+                             f"{TRIGGER_OVERLAP_BUDGET_TOKENS:,}: '{term}' adds {cost:,} -> {who}")
+    allowed = sum(1 for p in priced if p[3] < p[0])
     return {
         "check": "trigger-collisions",
         "scanned": len(owners),
-        "note": f"{benign} benign (same chain) · {len(cross)} cross-chain "
-                f"(ceiling {CROSS_CHAIN_COLLISION_CEILING})",
+        "note": f"{free} free (same chain) · {len(priced)} priced, {total:,} of "
+                f"{TRIGGER_OVERLAP_BUDGET_TOKENS:,} tokens"
+                + (f" · {allowed} with an allowance" if allowed else ""),
         "failures": fails,
     }
 
@@ -1367,14 +1394,27 @@ def self_test() -> int:
 
     expect("skill-files rejects missing path", check_skill_files(reg)["failures"])
 
-    collide = {"skills": {"a": {"triggers": ["shared"], "path": "p"},
-                          "b": {"triggers": ["shared"], "path": "p"}},
-               "load_chains": {"a": ["a"], "b": ["b"]}}
-    expect("collision check counts a cross-chain claim",
-           "1 cross-chain" in check_trigger_collisions(collide)["note"])
-    same = {"skills": collide["skills"], "load_chains": {"a": ["a"], "b": ["a", "b"]}}
-    expect("collision check treats a same-chain claim as benign",
-           "1 benign" in check_trigger_collisions(same)["note"])
+    with tempfile.TemporaryDirectory() as td:
+        sk = Path(td)
+        for n, size in (("a", 400), ("b", 800)):
+            (sk / f"{n}.md").write_text("x" * size, encoding="utf-8")
+        collide = {"skills": {"a": {"triggers": ["shared"], "path": "a.md"},
+                              "b": {"triggers": ["shared"], "path": "b.md"}},
+                   "load_chains": {"a": ["a"], "b": ["b"]}}
+        expect("a shared trigger across chains costs the smaller chain",
+               "1 priced, 100 of" in check_trigger_collisions(collide, sk, {})["note"])
+        same = {"skills": collide["skills"], "load_chains": {"a": ["a"], "b": ["a", "b"]}}
+        expect("a shared trigger within one chain is free",
+               "1 free" in check_trigger_collisions(same, sk, {})["note"])
+        allowed = {"shared": {"granted": 100}}
+        expect("an allowance takes its trigger's cost out of the total",
+               "0 of" in check_trigger_collisions(collide, sk, allowed)["note"])
+        global TRIGGER_OVERLAP_BUDGET_TOKENS
+        kept = TRIGGER_OVERLAP_BUDGET_TOKENS
+        TRIGGER_OVERLAP_BUDGET_TOKENS = 50
+        expect("over the budget names the trigger and its cost",
+               any("'shared' adds 100" in f for f in check_trigger_collisions(collide, sk, {})["failures"]))
+        TRIGGER_OVERLAP_BUDGET_TOKENS = kept
 
     with tempfile.TemporaryDirectory() as td:
         fake = Path(td)

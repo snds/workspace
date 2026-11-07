@@ -344,11 +344,11 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `found-composition` | foundation | `layout`, `composition`, `grid`, `white space`, `alignment`, `balance` (+4) | `design-foundations` → `found-composition` |
 | `found-hierarchy` | foundation | `visual hierarchy`, `contrast`, `emphasis`, `priority`, `focal point`, `information hierarchy` (+2) | `design-foundations` → `found-hierarchy` |
 | `found-perception` | foundation | `gestalt`, `figure ground`, `visual perception`, `pre-attentive`, `visual weight`, `optical adjustment` (+4) | `design-foundations` → `found-perception` |
-| `found-typography` | foundation | `typography`, `type hierarchy`, `type scale`, `leading`, `measure`, `letterform` (+4) | `design-foundations` → `found-typography` |
+| `found-typography` | foundation | `typography`, `type hierarchy`, `type scale`, `line leading`, `measure`, `letterform` (+4) | `design-foundations` → `found-typography` |
 | `game-foundations` | foundation | `game design`, `core loop`, `game feel`, `player experience`, `game balance`, `progression` (+4) | `game-foundations` |
 | `imaging-foundations` | foundation | `light transport`, `optics`, `auto exposure`, `exposure value`, `virtual camera`, `physical camera` (+14) | `imaging-foundations` |
 | `img-cinematography` | foundation | `cinematography`, `camera shot`, `shot type`, `shot framing`, `camera framing`, `shot composition` (+12) | `imaging-foundations` → `img-cinematography` |
-| `img-optics-light` | foundation | `radiometry`, `photometry`, `irradiance`, `radiance`, `flux`, `inverse square` (+7) | `imaging-foundations` → `img-optics-light` |
+| `img-optics-light` | foundation | `radiometry`, `photometry`, `irradiance`, `radiance`, `radiant flux`, `luminous flux` (+8) | `imaging-foundations` → `img-optics-light` |
 | `img-photography` | foundation | `exposure triangle`, `exposure value`, `exposure compensation`, `overexposed`, `underexposed`, `aperture` (+16) | `imaging-foundations` → `img-photography` |
 | `img-photoreal-rendering` | foundation | `pbr`, `physically based rendering`, `brdf`, `metallic roughness`, `global illumination`, `ray tracing` (+10) | `imaging-foundations` → `img-photoreal-rendering` |
 | `img-vfx` | foundation | `vfx`, `particles`, `particle system`, `fluid simulation`, `smoke simulation`, `smoke effect` (+10) | `imaging-foundations` → `img-vfx` |
@@ -366,32 +366,32 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `eng` | hub | `eng`, `engineering delivery`, `shape contract`, `ship service`, `harden auth`, `rollback plan` (+1) | `eng-foundations` → `eng` |
 | `figma` | hub | `figma`, `in figma`, `build in figma`, `component set`, `library file`, `generate a library` (+7) | `design-foundations` → `figma` |
 | `job-search-strategist` | hub | `job search strategy`, `career positioning`, `target companies` | `job-search-strategist` |
-| `lead-3d-designer` | hub | `3d designer`, `dcc scene`, `blender scene` | `design-foundations` → `lead-3d-designer` |
-| `lead-accessibility-architect` | hub | `accessibility architect`, `wcag audit`, `screen reader path`, `inclusive design`, `is this accessible`, `modal accessible` (+2) | `design-foundations` → `lead-accessibility-architect` |
+| `lead-3d-designer` | hub | `3d designer`, `dcc scene`, `blender scene`, `topology`, `subdivision surface`, `polygon modeling` (+31) | `design-foundations` → `lead-3d-designer` |
+| `lead-accessibility-architect` | hub | `accessibility architect`, `wcag audit`, `screen reader path`, `inclusive design`, `is this accessible`, `modal accessible` (+57) | `design-foundations` → `lead-accessibility-architect` |
 | `lead-art-director` | hub | `art direction`, `visual direction`, `lookdev` | `game-foundations` → `imaging-foundations` → `lead-art-director` |
-| `lead-backend-engineer` | hub | `backend engineer`, `api contract`, `service boundary` | `eng-foundations` → `lead-backend-engineer` |
-| `lead-browser-engineer` | hub | `browser engineering`, `chromium fork`, `fork chromium`, `browser fork`, `de-googled chromium`, `build a browser` (+5) | `eng-foundations` → `lead-browser-engineer` |
+| `lead-backend-engineer` | hub | `backend engineer`, `api contract`, `service boundary`, `relational database`, `PostgreSQL`, `MySQL` (+28) | `eng-foundations` → `lead-backend-engineer` |
+| `lead-browser-engineer` | hub | `browser engineering`, `chromium fork`, `fork chromium`, `browser fork`, `de-googled chromium`, `build a browser` (+13) | `eng-foundations` → `lead-browser-engineer` |
 | `lead-data-scientist` | hub | `what does the data say`, `experiment validity`, `decision owner`, `statistical claim` | `data-foundations` → `science-foundations` → `lead-data-scientist` |
-| `lead-devops-engineer` | hub | `devops engineer`, `ci pipeline`, `github actions workflow` | `eng-foundations` → `lead-devops-engineer` |
-| `lead-frontend-engineer` | hub | `frontend engineer`, `react component`, `implement the ui`, `frontend architecture` | `eng-foundations` → `lead-frontend-engineer` |
+| `lead-devops-engineer` | hub | `devops engineer`, `ci pipeline`, `github actions workflow`, `continuous integration`, `continuous deployment`, `k8s` (+43) | `eng-foundations` → `lead-devops-engineer` |
+| `lead-frontend-engineer` | hub | `frontend engineer`, `react component`, `implement the ui`, `frontend architecture`, `front-end`, `javascript` (+25) | `eng-foundations` → `lead-frontend-engineer` |
 | `lead-game-designer` | hub | `game designer`, `gameplay systems`, `player fantasy` | `game-foundations` → `lead-game-designer` |
 | `lead-game-developer` | hub | `game developer`, `web game`, `three.js game` | `game-foundations` → `science-foundations` → `lead-game-developer` |
 | `lead-graphic-designer` | hub | `graphic designer`, `brand identity`, `poster design` | `design-foundations` → `lead-graphic-designer` |
 | `lead-icon-artist` | hub | `icon artist`, `icon set`, `pictogram` | `design-foundations` → `lead-icon-artist` |
 | `lead-information-architect` | hub | `information architect`, `navigation model`, `sitemap` | `design-foundations` → `lead-information-architect` |
-| `lead-information-designer` | hub | `information designer`, `infographic`, `data encoding` | `design-foundations` → `lead-information-designer` |
+| `lead-information-designer` | hub | `information designer`, `infographic`, `data encoding`, `Bertin's retinal variables`, `preattentive attributes`, `preattentive processing` (+24) | `design-foundations` → `lead-information-designer` |
 | `lead-mobile-engineer` | hub | `mobile engineering`, `mobile app`, `ios app`, `android app`, `react native`, `expo` (+13) | `eng-foundations` → `lead-mobile-engineer` |
-| `lead-motion-designer` | hub | `motion designer`, `animation system`, `easing choice` | `design-foundations` → `lead-motion-designer` |
+| `lead-motion-designer` | hub | `motion designer`, `animation system`, `easing choice`, `keyframes`, `GSAP`, `Framer Motion` (+21) | `design-foundations` → `lead-motion-designer` |
 | `lead-product-manager` | hub | `product decision`, `prioritization tradeoff`, `roadmap tradeoff` | `product-foundations` → `lead-product-manager` |
 | `lead-research` | hub | `research this`, `literature review`, `what does the evidence say`, `research finding`, `deep research`, `research question` (+1) | `research-foundations` → `lead-research` |
 | `lead-security-architect` | hub | `appsec`, `threat model`, `authentication`, `authorization`, `oauth`, `owasp` (+11) | `eng-foundations` → `lead-security-architect` |
 | `lead-technical-digital-artist` | hub | `technical artist`, `lookdev pipeline`, `shader art` | `design-foundations` → `lead-technical-digital-artist` |
-| `lead-type-designer` | hub | `type designer`, `type family`, `letterform` | `design-foundations` → `lead-type-designer` |
+| `lead-type-designer` | hub | `type designer`, `type family`, `letterform`, `typesetting`, `kerning`, `letter tracking` (+44) | `design-foundations` → `lead-type-designer` |
 | `lead-ui-designer` | hub | `ui design`, `visual design`, `color palette`, `type hierarchy`, `dark mode palette`, `elevation` | `design-foundations` → `lead-ui-designer` |
-| `lead-ux-designer` | hub | `challenge this`, `tear this apart`, `information architecture`, `enterprise ux`, `how should this work`, `user flow` | `design-foundations` → `lead-ux-designer` |
+| `lead-ux-designer` | hub | `challenge this`, `tear this apart`, `information architecture`, `enterprise ux`, `how should this work`, `user flow` (+15) | `design-foundations` → `lead-ux-designer` |
 | `lead-vector-designer` | hub | `vector designer`, `bezier path`, `svg illustration` | `design-foundations` → `lead-vector-designer` |
-| `lead-visual-qa` | hub | `lead visual qa`, `pixel review`, `last mile craft`, `does this look right` | `design-foundations` → `lead-visual-qa` |
-| `legion-project` | hub | `legion game`, `game project` | `imaging-foundations` → `science-foundations` → `legion-project` |
+| `lead-visual-qa` | hub | `lead visual qa`, `pixel review`, `last mile craft`, `does this look right`, `visual polish`, `brand or style guidelines` (+9) | `design-foundations` → `lead-visual-qa` |
+| `legion-project` | hub | `legion game`, `game project`, `tutorial design` | `imaging-foundations` → `science-foundations` → `legion-project` |
 | `material-symbols-project` | hub | `material symbols project`, `icon automation suite` | `material-symbols-project` |
 | `motion` | hub | `motion hub`, `implement this scroll animation`, `gsap scrolltrigger`, `motion implementation` | `design-foundations` → `motion` |
 | `omni-project` | hub | `omni app`, `omni project` | `omni-project` |
@@ -400,22 +400,22 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `realtime-visual-craft` | hub | `photoreal`, `photorealism`, `realtime craft`, `realtime visual`, `flythrough`, `fly-through` (+15) | `realtime-visual-craft` |
 | `redesign` | hub | `redesign this site`, `generative redesign`, `impeccable redesign`, `uplift this page` | `design-foundations` → `redesign` |
 | `svg-font-extraction` | hub | `svg font extraction` | `svg-font-extraction` |
-| `type` | hub | `type scale`, `type design`, `typeface pairing`, `typographic system`, `variable font axes` | `design-foundations` → `type` |
+| `type` | hub | `type scale`, `type design`, `typeface pairing`, `typographic system`, `variable font axes`, `kerning/spacing` (+2) | `design-foundations` → `type` |
 | `variable-icon-font-architect` | hub | `variable axis`, `variable axes` | `design-foundations` → `lead-type-designer` → `variable-icon-font-architect` |
-| `a11y-assistive-tech` | cross-cutting | `screen reader testing`, `browse mode`, `application mode`, `forms mode`, `aria roles`, `aria states` (+2) | `design-foundations` → `lead-accessibility-architect` → `a11y-assistive-tech` |
-| `a11y-audit-toolkit` | cross-cutting | `accessibility audit`, `a11y audit`, `axe`, `axe-core`, `pa11y`, `lighthouse accessibility` (+8) | `design-foundations` → `lead-accessibility-architect` → `a11y-audit-toolkit` |
+| `a11y-assistive-tech` | cross-cutting | `screen reader testing`, `browse mode`, `application mode`, `forms mode`, `aria roles`, `aria states` (+11) | `design-foundations` → `lead-accessibility-architect` → `a11y-assistive-tech` |
+| `a11y-audit-toolkit` | cross-cutting | `accessibility audit`, `a11y audit`, `axe`, `axe-core`, `pa11y`, `lighthouse accessibility` (+12) | `design-foundations` → `lead-accessibility-architect` → `a11y-audit-toolkit` |
 | `a11y-auditory` | cross-cutting | `hearing impairment`, `hearing loss`, `hard of hearing`, `age-related hearing loss`, `closed captions`, `audio description` (+2) | `design-foundations` → `lead-accessibility-architect` → `a11y-auditory` |
 | `a11y-cognitive` | cross-cutting | `cognitive accessibility`, `cognitive load`, `extraneous load`, `attention deficit`, `working memory`, `reading disability` (+2) | `design-foundations` → `lead-accessibility-architect` → `a11y-cognitive` |
 | `a11y-legal-compliance` | cross-cutting | `wcag 2.1`, `wcag 2.2`, `wcag 3.0`, `americans with disabilities act`, `section 508`, `en 301 549` (+2) | `design-foundations` → `lead-accessibility-architect` → `a11y-legal-compliance` |
 | `a11y-motor-physical` | cross-cutting | `focus order`, `tab order`, `keyboard navigation`, `focus trap`, `keyboard access` | `design-foundations` → `lead-accessibility-architect` → `a11y-motor-physical` |
 | `a11y-neurodiversity` | cross-cutting | `autism spectrum condition`, `sensory processing`, `sensory sensitivity`, `sensory overload`, `consistent navigation`, `literal language` (+2) | `design-foundations` → `lead-accessibility-architect` → `a11y-neurodiversity` |
-| `a11y-visual` | cross-cutting | `contrast`, `color contrast`, `color blindness`, `color vision deficiency`, `cvd`, `wcag` (+8) | `a11y-visual` |
+| `a11y-visual` | cross-cutting | `contrast`, `color contrast`, `color blindness`, `color vision deficiency`, `cvd`, `wcag` (+8) | `design-foundations` → `lead-accessibility-architect` → `a11y-visual` |
 | `ai-video-generation` | cross-cutting | `ai video`, `text to video`, `image to video`, `animate image`, `generate video`, `video generation` (+8) | `imaging-foundations` → `ai-video-generation` |
 | `artifact-ingest` | cross-cutting | `vendor artifact`, `llm canvas`, `chatgpt canvas`, `claude artifact`, `html artifact`, `clipboard ingest` (+2) | `artifact-ingest` |
 | `close-out` | cross-cutting | `close-out`, `self-police`, `prove-gate`, `human visual qa`, `named detector`, `llm qa` (+1) | `close-out` |
 | `design-engineer` | cross-cutting | `design engineer`, `component architecture`, `componentization`, `design system code`, `llm-safe`, `off-system` (+3) | `design-foundations` → `design-engineer` |
 | `designparser` | cross-cutting | `designparser`, `designparser rules`, `what rules apply`, `suggest_rules_for_context`, `evaluate_design` | `design-foundations` → `designparser` |
-| `failure-mode-premortem` | cross-cutting | `pre-mortem`, `premortem`, `failure mode`, `what could go wrong`, `before we build`, `red team` (+11) | `failure-mode-premortem` |
+| `failure-mode-premortem` | cross-cutting | `pre-mortem`, `premortem`, `failure mode`, `what could go wrong`, `before we build`, `red team` (+16) | `failure-mode-premortem` |
 | `framework-check` | cross-cutting | `/framework-check`, `framework check`, `run through the frameworks`, `framework critique` | `framework-check` |
 | `github-guardrails` | cross-cutting | `github guardrails`, `git guardrails`, `force push`, `git rebase`, `open a pull request`, `request review` (+3) | `github-guardrails` |
 | `harness-map` | cross-cutting | `harness map`, `map the harness`, `clean my harness`, `clean my ai harness`, `ai harness audit`, `what's shaping the agent` (+2) | `harness-map` |
@@ -423,7 +423,7 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `intent-coordination` | cross-cutting | `living spec`, `intent coordination`, `intentapp`, `intentapp.dev`, `coordinate agents`, `agent orchestration` (+3) | `intent-coordination` |
 | `interactive-capture-eval` | cross-cutting | `interactive capture`, `flythrough capture`, `record path`, `extract frames`, `ffmpeg frames`, `motion qa` (+6) | `interactive-capture-eval` |
 | `mission-fit` | cross-cutting | `mission fit`, `mission-fit`, `false success`, `false-success`, `can this agent finish`, `trust done` (+3) | `mission-fit` |
-| `native-visual-eval` | cross-cutting | `native resolution`, `high-res screenshot`, `downsample`, `downscaled`, `capture and chunk`, `1:1 pixels` (+12) | `native-visual-eval` |
+| `native-visual-eval` | cross-cutting | `native resolution`, `high-res screenshot`, `downsample`, `downscaled`, `capture and chunk`, `1:1 pixels` (+25) | `native-visual-eval` |
 | `new-project` | cross-cutting | `/new-project`, `scaffold new project`, `scaffold a new project`, `start a new project` | `new-project` |
 | `open-agent-engine` | cross-cutting | `open engine`, `agent engine`, `agent queue`, `run the queue`, `queue runner`, `agent ledger` (+5) | `open-agent-engine` |
 | `optimize` | cross-cutting | `/optimize`, `audit the brain`, `brain audit`, `workflow audit`, `system error correction`, `review the workspace foundations` | `optimize` |
@@ -441,15 +441,15 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `side-chat-handback` | cross-cutting | `handback`, `/handback`, `end side chat`, `close side chat`, `hand this back`, `hand back` (+2) | `side-chat-handback` |
 | `skill-placement` | cross-cutting | `create a skill`, `generate skill`, `make a skill`, `new skill`, `skill placement` | `skill-placement` |
 | `today` | cross-cutting | `/today`, `daily note`, `plan my day` | `today` |
-| `visual-prove-engine` | cross-cutting | `prove this build`, `cuespec`, `measured verdict`, `visual prove`, `rank builds`, `improvement ledger` (+11) | `design-foundations` → `lead-visual-qa` → `visual-prove-engine` |
+| `visual-prove-engine` | cross-cutting | `prove this build`, `cuespec`, `measured verdict`, `visual prove`, `rank builds`, `improvement ledger` (+15) | `design-foundations` → `lead-visual-qa` → `visual-prove-engine` |
 | `visual-qa-accessibility` | cross-cutting | `text legibility for low-vision users`, `color-only information encoding failures`, `focus indicator visibility`, `click target sizing`, `keyboard navigation visual affordances`, `visual noise` (+2) | `design-foundations` → `lead-visual-qa` → `visual-qa-accessibility` |
 | `visual-qa-architecture` | cross-cutting | `architectural renders`, `facade composition`, `material accuracy`, `pbr correctness in renders`, `structural plausibility`, `site context integration` (+2) | `design-foundations` → `lead-visual-qa` → `visual-qa-architecture` |
-| `visual-qa-dataviz` | cross-cutting | `chart review`, `chart audit`, `dataviz qa`, `graph review`, `data table review`, `dashboard review` (+4) | `design-foundations` → `lead-visual-qa` → `visual-qa-dataviz` |
+| `visual-qa-dataviz` | cross-cutting | `chart review`, `chart audit`, `dataviz qa`, `graph review`, `data table review`, `dashboard review` (+18) | `design-foundations` → `lead-visual-qa` → `visual-qa-dataviz` |
 | `visual-qa-game-design` | cross-cutting | `game ui`, `hud design`, `in-world visual clarity`, `level art composition`, `art style consistency across assets`, `damage numbers` (+2) | `design-foundations` → `lead-visual-qa` → `visual-qa-game-design` |
-| `visual-qa-interior-design` | cross-cutting | `interior renders`, `spatial proportion`, `room scale`, `furniture selection`, `arrangement quality`, `artificial lighting layers` (+2) | `design-foundations` → `lead-visual-qa` → `visual-qa-interior-design` |
-| `visual-qa-motion` | cross-cutting | `motion qa`, `motion review`, `animation review`, `animation audit`, `jank review`, `janky animation` (+7) | `design-foundations` → `lead-visual-qa` → `visual-qa-motion` |
-| `visual-qa-toolkit` | cross-cutting | `visual qa`, `pixel diff`, `visual regression`, `screenshot audit`, `design qa`, `qa audit` (+1) | `design-foundations` → `lead-visual-qa` → `visual-qa-toolkit` |
-| `visual-qa-type` | cross-cutting | `typography review`, `type qa`, `rendered type`, `font loading shift`, `fout`, `foit` (+5) | `design-foundations` → `lead-visual-qa` → `visual-qa-type` |
+| `visual-qa-interior-design` | cross-cutting | `interior renders`, `spatial proportion`, `room scale`, `furniture selection`, `arrangement quality`, `artificial lighting layers` (+4) | `design-foundations` → `lead-visual-qa` → `visual-qa-interior-design` |
+| `visual-qa-motion` | cross-cutting | `motion qa`, `motion review`, `animation review`, `animation audit`, `jank review`, `janky animation` (+27) | `design-foundations` → `lead-visual-qa` → `visual-qa-motion` |
+| `visual-qa-toolkit` | cross-cutting | `visual qa`, `pixel diff`, `visual regression`, `screenshot audit`, `design qa`, `qa audit` (+6) | `design-foundations` → `lead-visual-qa` → `visual-qa-toolkit` |
+| `visual-qa-type` | cross-cutting | `typography review`, `type qa`, `rendered type`, `font loading shift`, `fout`, `foit` (+14) | `design-foundations` → `lead-visual-qa` → `visual-qa-type` |
 | `visual-qa-ui-design` | cross-cutting | `screen compositions`, `ui component visual quality`, `design system adherence`, `responsive layout behavior`, `token application` | `design-foundations` → `lead-visual-qa` → `visual-qa-ui-design` |
 | `visual-qa-usability` | cross-cutting | `task completion paths`, `error prevention through visual design`, `learnability of interface patterns`, `efficiency of interaction flows`, `cognitive load assessment`, `visual feedback clarity` (+2) | `design-foundations` → `lead-visual-qa` → `visual-qa-usability` |
 | `visual-qa-ux-design` | cross-cutting | `user flows`, `navigation patterns`, `information architecture as expressed visually`, `low-to-high fidelity prototypes`, `journey maps`, `screen sequences` (+2) | `design-foundations` → `lead-visual-qa` → `visual-qa-ux-design` |

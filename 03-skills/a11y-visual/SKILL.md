@@ -15,6 +15,7 @@ description: >
 aliases: [a11y-visual]
 triggers: [contrast, color contrast, color blindness, color vision deficiency, cvd, wcag, apca, focus indicator, screen reader, alt text, legibility, non-text contrast, low vision, color as information]
 tier: cross-cutting
+hub: lead-accessibility-architect
 domain: accessibility
 spec_version: "2.0"
 ---
@@ -372,4 +373,5 @@ Before shipping any visual UI component:
 ---
 
 ## Related
+- hub → [[lead-accessibility-architect]]
 - governs → [[browser-ui-shells]] · [[design-engineer]] · [[ds-component-spec]] · [[figma]] · [[gd-color-theory]] · [[lead-ui-designer]] · [[token-architecture]] · [[uid-color-for-ui]]

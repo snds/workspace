@@ -7,18 +7,14 @@ description: >
   northstar, detecting stutter/flicker/teleport in frame sequences, verifying an
   interaction actually changed pixels, tracking build-over-build improvement with
   regression rollback, or checking the engine's own detectors against planted
-  defects. Trigger on: prove this build, cuespec, measured verdict, does the
-  screenshot really match, rank these builds, visual improvement loop, jank check,
-  frame-sequence analysis, action-effect verification, self-critical visual review,
-  "the code says it renders but does it", capture this url, write capture manifest,
-  assistance off. A cue passes only if an instrumented
+  defects. A cue passes only if an instrumented
   probe measured it; agent or human declarations are recorded as attestations and
   never count toward a Matches verdict. Structure-independent: judges pixels, not
   DOM or code claims. Do NOT use for heuristic/experiential critique
   (lead-visual-qa), single-metric screenshot audits (visual-qa-toolkit), or
   photoreal render judgment (render-qa-toolkit).
 aliases: [visual-prove-engine, vqa-engine, prove-engine]
-triggers: [prove this build, cuespec, measured verdict, visual prove, rank builds, improvement ledger, visual trajectory, jank check, frame sequence analysis, action-effect, planted defects, visual calibration, self-critical visual, vqa capture, capture this url, write capture manifest, assistance off]
+triggers: [prove this build, cuespec, measured verdict, visual prove, rank builds, improvement ledger, visual trajectory, jank check, frame sequence analysis, action-effect, planted defects, visual calibration, self-critical visual, vqa capture, capture this url, write capture manifest, assistance off, does the screenshot really match, rank these builds, visual improvement loop, the code says it renders but does it]
 tier: cross-cutting
 domain: quality
 hub: lead-visual-qa

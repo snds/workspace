@@ -4,12 +4,9 @@ description: >-
   Instrumented accessibility audit toolkit — the structural (DOM/semantics/ARIA) measurement
   arm of accessibility work, the counterpart to visual-qa-toolkit's pixel measurement. Use when
   the request is to *audit* a page, view, story, or built artifact against WCAG rather than to
-  reason about accessibility in the abstract: "run an accessibility audit", "axe this page",
-  "pa11y", "Lighthouse accessibility score", "are there WCAG violations", "check ARIA / roles /
-  labels / accessible names", "keyboard and focus-order audit", "accessibility CI gate",
-  "VPAT evidence", "what's failing before we ship". Runs axe-core, pa11y, or Lighthouse's
-  accessibility category — whichever is installed, in that preference order — and normalizes
-  every runner's output into one finding schema (id, severity, rule, selector, message, wcag)
+  reason about accessibility in the abstract. Runs axe-core, pa11y, or Lighthouse's
+  accessibility category — whichever is installed — and normalizes
+  every runner's output into one finding schema
   with the shared /qa report shape and CI-usable exit codes. With no runner present it degrades
   honestly: a WCAG-oriented MANUAL_CHECKLIST plus stdlib static HTML checks, exit code 2, and no
   claim of automated evidence. Do NOT use for: color-contrast or color-vision measurement of a
@@ -17,7 +14,7 @@ description: >-
   yet (visual-qa-accessibility), implementation fixes (fe-accessibility), or conformance/VPAT
   reporting strategy (a11y-legal-compliance).
 aliases: [a11y-audit-toolkit]
-triggers: [accessibility audit, a11y audit, axe, axe-core, pa11y, lighthouse accessibility, wcag violations, aria audit, accessible name, keyboard audit, focus order audit, screen reader audit, vpat evidence, accessibility ci]
+triggers: [accessibility audit, a11y audit, axe, axe-core, pa11y, lighthouse accessibility, wcag violations, aria audit, accessible name, keyboard audit, focus order audit, screen reader audit, vpat evidence, accessibility ci, accessibility ci gate, lighthouse accessibility score, accessibility labels, pre-ship accessibility check]
 tier: cross-cutting
 domain: accessibility
 hub: lead-accessibility-architect

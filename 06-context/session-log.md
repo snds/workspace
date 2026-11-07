@@ -777,3 +777,44 @@ Next:
 Employer repos (H25 limits):
   - emp-58e872c4 — branch-pr
 --- END BLOCK ---
+
+### 2026-09-30 — close employer session
+
+SessionID: 2026-09-30-work-mbp-k4m9
+HostSession: e99647e9-a32b-43b0-a19e-9300741158c6
+--- SESSION BLOCK ---
+Date: 2026-09-30
+Machine: Work MacBook Pro
+Surface: Cursor
+Project(s): employer repo (see H25)
+Summary: Closed the session. Substance stays on the employer tracker.
+Evidence:
+  - merge and issue-close receipts read back from the employer tracker — verified
+Next:
+  - Human review of the open employer pull request
+Employer repos (H25 limits):
+  - emp-fa196873 — branch-pr
+--- END BLOCK ---
+
+### 2026-09-29 — Intent declarations for human review
+
+SessionID: 2026-09-29-work-k4m2
+HostSession: 66dadf59-2524-4185-96e1-822e497b1286
+--- SESSION BLOCK ---
+Date: 2026-09-29
+Machine: Work MacBook Pro
+Surface: Cursor
+Project(s): workspace-brain
+Summary: Two employer intent declarations were opened for human review. One has since merged; the other was closed without merging. Approval text still waits on a human commit, because an agent trailer blocks that line. A one-time inventory of workspace-derived files was printed in chat only.
+Evidence:
+  - Intent declaration merge state read back from the hosting forge — verified
+Decisions:
+  - Approval text is recorded only after a human merge, and not by an agent commit.
+Pending added:
+  - Record approval on the merged intent file with a human commit. Decide whether the closed declaration should be reopened.
+Next:
+  - Human commit for the approval line. Human decision on the closed declaration.
+Employer repos (H25 limits):
+  - emp-f0d5b1d5 — branch-pr
+  - emp-95addf9e — branch-pr
+--- END BLOCK ---

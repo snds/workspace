@@ -318,6 +318,11 @@ NEXT = [
      "line": "Done (slice 55, D640–D645, https://github.com/snds/lockdown/pull/51), from your go on D536. The old sign-in and "
              "recovery joins refuse on an empty computer and point to the sealed join; the old unsealed join is a test-only "
              "fixture that no desktop, server or command-line build can contain."},
+    {"id": "next-auto-update", "state": "done", "title": "The app updates itself from every merge",
+     "line": "Done (slice 59, D680–D689, https://github.com/snds/lockdown/pull/56), from your request on 7 November. CI "
+             "publishes a signed main-build pre-release after each merge; the app checks at launch and every 6 hours, or on "
+             "Check for updates, downloads quietly and offers Restart to update. Proven end to end on Mac and Windows. Your "
+             "one-time step: make the self-signed Mac identity so the keychain token carries across updates (D684)."},
     {"id": "next-win-working-set", "state": "done", "title": "Windows locks the large key block too",
      "line": "Done (slice 58, D670–D677, https://github.com/snds/lockdown/pull/55), from your go on the Windows fix. Before "
              "each memory lock, Lockdown raises its own Windows working-set limits (up to 32 MiB of extra room, no admin "

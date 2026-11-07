@@ -10,10 +10,9 @@ description: >
   topological equivalence, interpolation of complex attributes (path position,
   curvature, area, metrics), avar table mapping (axis value remapping for
   nonlinear perception), instance generation from continuous axis coordinates,
-  the algebra of variation deltas (addition, composition, decomposition), tensor
-  product interpolation, scattered data interpolation (non-rectangular master
-  grids), Delaunay triangulation of designspace, or any formal mathematical
-  treatment of how masters combine to produce intermediate instances. This skill
+  the algebra of variation deltas (addition, composition, decomposition), or any
+  formal mathematical treatment of how masters combine to produce intermediate
+  instances. This skill
   provides the interpolation theory — not the curve math
   (math-bezier-spline-theory) or the perceptual optimization
   (math-optical-optimization).
@@ -23,7 +22,7 @@ tier: spoke
 domain: design
 hub: variable-icon-font-architect
 prerequisites: [variable-icon-font-architect]
-triggers: [delta computation, master placement optimization, extrapolation theory, compatibility as topological equivalence, avar table mapping, tensor product interpolation, scattered data interpolation, delaunay triangulation of designspace]
+triggers: [delta computation, master placement optimization, extrapolation theory, compatibility as topological equivalence, avar table mapping, tensor product interpolation, scattered data interpolation, delaunay triangulation of designspace, non-rectangular master grids]
 ---
 
 # Interpolation & Designspace Theory

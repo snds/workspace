@@ -586,9 +586,27 @@ def change_ledger_notice() -> Optional[str]:
         return None
 
 
+def allowance_notice() -> Optional[str]:
+    """Allowances past a limit that are due a look (graceful growth G5). Fail-open: a broken
+    allowances file never blocks the card; its own --check reports that."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from limit_allowances import stale
+        due = stale()
+    except Exception:  # noqa: BLE001
+        return None
+    if not due:
+        return None
+    names = ", ".join(f"{r['limit']}: {r['item']}" for r in due[:3]) + (" …" if len(due) > 3 else "")
+    return f"{len(due)} limit allowance(s) due a look ({names}) — python3 09-tools/limit_allowances.py"
+
+
 def _notices() -> list[str]:
     out: list[str] = []
     out += closure_notices()
+    due = allowance_notice()
+    if due:
+        out.append(due)
     big = big_batons()
     if big:
         names = ", ".join(f"{n} {s // 1024} KB" for n, s in big[:4]) + (" …" if len(big) > 4 else "")

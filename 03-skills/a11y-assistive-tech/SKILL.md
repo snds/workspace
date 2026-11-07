@@ -7,8 +7,7 @@ description: >
   JAWS, VoiceOver, TalkBack, Narrator, screen reader testing, AT testing protocol,
   browse mode, application mode, forms mode, ARIA roles, ARIA states, ARIA properties,
   aria-live, aria-atomic, aria-relevant, aria-label, aria-labelledby, aria-describedby,
-  aria-expanded, aria-haspopup, aria-selected, aria-checked, role="button", role="dialog",
-  role="alert", role="status", role="log", focus management, live regions, landmark
+  focus management, live regions, landmark
   navigation, heading navigation, virtual cursor, reading mode, switch access, switch
   scanning, iOS Switch Control, Android Switch Access, eye tracking, Tobii, dwell
   selection, Dragon NaturallySpeaking, Dragon accessibility, Voice Control macOS,
@@ -19,7 +18,7 @@ tier: cross-cutting
 domain: accessibility
 hub: lead-accessibility-architect
 spec_version: "2.0"
-triggers: [screen reader testing, browse mode, application mode, forms mode, aria roles, aria states, aria properties, focus management]
+triggers: [screen reader testing, browse mode, application mode, forms mode, aria roles, aria states, aria properties, focus management, aria-expanded, aria-haspopup, aria-selected, aria-checked, role="button", role="dialog", role="alert", role="status", role="log"]
 ---
 
 # a11y-assistive-tech

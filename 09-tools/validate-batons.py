@@ -113,7 +113,9 @@ def check(workspace: Path, strict_size: bool = False) -> tuple[list[str], list[s
             parts = ", ".join(f"“{n}” {s / 1024:.1f} KB" for n, s in biggest(text))
             msg = (f"{rel(b)}: {size / 1024:.1f} KB, over the 12 KB a quick read allows"
                    + (f" (biggest: {parts})" if parts else "")
-                   + "; move older history to history/YYYY-MM.md word for word, then trim the Live handoff")
+                   + "; move older history to history/YYYY-MM.md word for word; move standing reference text"
+                   " (a roadmap, a long spec) to reference.md beside it, linked from the Live handoff;"
+                   " then trim the Live handoff")
             (fails if strict_size else warns).append(msg)
         if not re.search(r"^#{1,6} .*live handoff", text, re.I | re.M):
             warns.append(f"{rel(b)}: no Live handoff heading (01-frameworks/_session-state-template.md)")

@@ -3,24 +3,16 @@ name: browser-ui-shells
 description: >
   The user interface around web pages in a Chromium or WebKit browser you build or fork: the
   browser "frame" (tab strip, toolbar, address bar, menus, permission prompts) as opposed to web
-  content. Owns the native desktop frame in Chromium Views and its ColorProvider / color-mixer
-  theming system, generating frame colors and sizes from DTCG design tokens with a C++ code
-  generator, why a web-rendered frame (the Vivaldi approach) costs speed and stability, WebUI
-  internal pages (chrome://-style pages built in a web stack like React, the Mojo bridge, CSP,
-  Trusted Types and trusted-origin rules), the Android Chromium UI (Java and Android Views, not
-  Compose; restyle with generated resources), the iOS shell on WKWebView (WKContentRuleList
-  blocking, WKWebsiteDataStore(forIdentifier:) profiles, the default-browser entitlement,
-  EU and Japan BrowserEngineKit alternative-engine rules), crash-safe session restore that never
-  loses tabs (journal plus snapshots), profile migration tests, importing from Chrome, Edge,
-  Firefox, Safari, Brave, Vivaldi and Arc, accessibility of the frame, and a "no forced
-  redesign" release practice. Use for "theme the Chromium frame from our tokens", "should our
-  browser UI be web-rendered", "build settings pages in React", "iOS browser on WKWebView",
-  "users lost their tabs", "import from Arc". Not for: the token pipeline itself and token
+  content. Owns the native desktop frame in Chromium Views and its color-mixer theming from DTCG
+  design tokens, native versus web-rendered frames, WebUI internal pages, the Android Chromium
+  UI, the iOS shell on WKWebView, crash-safe session restore, profile migration tests, importing
+  from other browsers, accessibility of the frame, and a "no forced redesign" release practice.
+  Use for "theme the Chromium frame from our tokens", "users lost their tabs". Not for: the token pipeline itself and token
   naming (fe-design-tokens, token-architecture), visual design decisions (lead-ui-designer),
   the extension system (browser-extension-platform), privacy engine internals
   (browser-privacy-engineering), or the rebase and release pipeline (browser-fork-maintenance).
 aliases: [browser-ui-shells]
-triggers: ["browser frame ui", "chromium views", "color mixer", "colorprovider", "webui page", "web-rendered browser ui", "android chromium ui", "wkwebview", "wkcontentrulelist", "browserenginekit", "default browser entitlement", "session restore", "browser import", "profile migration test"]
+triggers: ["browser frame ui", "chromium views", "color mixer", "colorprovider", "webui page", "web-rendered browser ui", "android chromium ui", "wkwebview", "wkcontentrulelist", "browserenginekit", "default browser entitlement", "session restore", "browser import", "profile migration test", "theme the chromium frame from our tokens", "should our browser ui be web-rendered", "build settings pages in react", "ios browser on wkwebview", "users lost their tabs", "import from arc", "import from chrome", "import from edge", "import from firefox", "import from safari", "import from brave", "import from vivaldi", "mojo bridge", "trusted types", "wkwebsitedatastore", "dtcg tokens to c++", "no forced redesign"]
 tier: spoke
 domain: engineering
 hub: lead-browser-engineer
