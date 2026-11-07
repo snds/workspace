@@ -90,3 +90,9 @@ render. Do not paste this file into an employer repo.
 **The page side:** status pages follow [artifact-standards.md](../02-shared-references/artifact-standards.md)
 ("Status pages"), checked by `09-tools/validate-status-anchors.py`. The workspace app gives every
 item the same kind of link.
+
+<a name="ui-control-or-command"></a>
+## A UI control or one copy-paste command (2026-11-07)
+
+A dashboard's Re-scan sent me to GitHub's form to pick a setting by hand, and my test run came as
+prose.
