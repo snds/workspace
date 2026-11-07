@@ -29,7 +29,7 @@ _Last updated: 2026-11-06 — W4 started: engine contract in; sandbox design nex
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `d082138` · the server runs `d082138`
+- **Repo**: `snds/warpcore` (private) · `main` @ `93d80d0` · the server runs `93d80d0`
 
 ---
 
@@ -326,7 +326,7 @@ _Last updated: 2026-11-06 — W4 started: engine contract in; sandbox design nex
 ### 2026-11-07 — W4: Claude Code adapter
 
 **Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
-**Accomplishments**: w4-02: `apps/api/src/engines/`: the adapter, a client for the sandbox manager, `runTask`, and per-task keys through `provider-admin`, which also got its first new routes since it was written. Claude Code 2.1.319 is pinned in the guest image. The gateway joined `warpcore_sandboxes`. Also fixed in w4-04's code: a command that had gone quiet couldn't be stopped until it next printed, because a generator can't be returned while it waits.
+**Accomplishments**: `d2678eb` and `93d80d0`, w4-02: `apps/api/src/engines/`: the adapter, a client for the sandbox manager, `runTask`, and per-task keys through `provider-admin`, which also got its first new routes since it was written. Claude Code 2.1.319 is pinned in the guest image. The gateway joined `warpcore_sandboxes`. Also fixed in w4-04's code: a command that had gone quiet couldn't be stopped until it next printed, because a generator can't be returned while it waits.
 **Real run on Unraid, on Haiku, $0.007**: a task to a proposal in 6.8 s with both changes in the diff, a question ending the stream with a checkpoint, a pause at a step's end, a resume in a new sandbox whose final diff has all the work, a spent key ending the task with "reached its spend cap", a cancel, and a task key issued and revoked. The real key was never in the guest. All 18 checks passed.
 **Decisions**: changed files come from git and not from the engine. A checkpoint's task file carries the work so far as a diff, so a resume can use a new sandbox or another engine. A question is a last line of `NEEDS_INPUT: ...`, because print mode can't ask. A task's key sits in the `warpcore` team, so the overall daily cap applies, and expires 30 minutes after its sandbox's limit if it's never revoked. Every model Claude Code might ask for maps to the task's one alias, with `CLAUDE_CODE_MAX_CONTEXT_TOKENS=200000`. It runs with permission prompts off, because the VM is the boundary.
 **Not done or not known**: nothing in the app can start a task yet: no tables, routes or pane, which is w4-05 and w4-08. Nothing applies an approved diff yet, which has to be done outside the VM and treat it as untrusted: w4-06. No task has run on a real alias: the check used `general-fallback` to stay off the GPU, so tool use on the local coding model, its real context window, and fallback under a one-alias key are all unknown, and `general-fallback` itself is not an alias a task can be given. Rerunning `issue-keys.sh` deletes every key in the team, so it would stop running tasks. A text file that isn't UTF-8 comes through the diff mangled. Spend isn't saved anywhere until there's a tasks table. Private repos still unproven.
