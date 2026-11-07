@@ -5,27 +5,18 @@ description: >
   for a network of 6 specialist spokes covering CI/CD pipeline design, container
   orchestration, observability, infrastructure as code, release engineering, and
   cloud cost optimization. Use this skill whenever the conversation touches:
-  CI/CD, continuous integration, continuous deployment, DevOps, platform
-  engineering, Kubernetes, k8s, container orchestration, Docker, Helm, service
-  mesh, Istio, Linkerd, Terraform, Pulumi, infrastructure as code, IaC,
-  observability, Prometheus, Grafana, OpenTelemetry, structured logging, SRE,
-  site reliability, SLO, SLA, error budget, feature flags, LaunchDarkly,
-  blue-green deployment, canary deployment, progressive delivery, FinOps, cloud
-  cost, AWS, GCP, Azure, on-call, runbook, incident response, GitOps, ArgoCD,
-  Flux, Argo Rollouts, Kustomize, Helmfile, Atlantis, Thanos, VictoriaMetrics,
-  Datadog, Honeycomb, Jaeger, Tempo, PagerDuty, OpsGenie, Kubecost, KEDA,
+  CI/CD, DevOps, platform engineering, Kubernetes, Docker, Helm, service mesh,
+  Terraform, infrastructure as code, observability, SRE, SLOs, feature flags,
+  progressive delivery, FinOps, cloud cost, on-call, incident response, GitOps,
   or any question about shipping software reliably, running it cheaply, and
   finding out when it breaks.
-  Also trigger on: "how should I set up CI", "what deployment strategy", "how do
-  I do zero-downtime deploys", "how should I structure Terraform", "what's a
-  good on-call setup", "how do I reduce cloud spend", "what SLO should I set",
-  "how do I instrument this service", or any question about pipeline, platform,
-  or reliability engineering in a production enterprise SaaS context.
+  Also trigger on any question about pipeline, platform, or reliability
+  engineering in a production enterprise SaaS context.
 aliases: [lead-devops-engineer]
 tier: hub
 domain: engineering
 area: devops
-triggers: [devops engineer, ci pipeline, github actions workflow]
+triggers: [devops engineer, ci pipeline, github actions workflow, continuous integration, continuous deployment, k8s, container orchestration, istio, linkerd, pulumi, iac, prometheus, grafana, opentelemetry, structured logging, site reliability, sla, error budget, launchdarkly, blue-green deployment, canary deployment, aws, gcp, azure, runbook, argocd, flux, argo rollouts, kustomize, helmfile, atlantis, thanos, victoriametrics, datadog, honeycomb, jaeger, tempo, pagerduty, opsgenie, kubecost, keda, how should i set up ci, what deployment strategy, how do i do zero-downtime deploys, how should i structure terraform, what's a good on-call setup, how do i reduce cloud spend, what slo should i set, how do i instrument this service]
 spec_version: "2.0"
 prerequisites: [eng-foundations]
 

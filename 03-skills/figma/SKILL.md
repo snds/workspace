@@ -5,8 +5,8 @@ description: >-
   Figma canvas, sync code↔design, and map Code Connect. Use when the user wants to
   create or edit something *in Figma*: build a component set, generate a library or
   screen from code/intent, author variables/modes/styles, wire Code Connect, or produce
-  a diagram. Trigger on "build this in Figma", "generate a Figma library", "create the
-  component set", "author the variables", "push this design to Figma", "code connect
+  a diagram. Trigger on
+  "push this design to Figma", "code connect
   mapping", "make a FigJam diagram", or any canvas-authoring request. Also the explicit
   entry point for the `/figma` operation grammar (`/figma <verb> <target> [--modifiers]`).
   Canonical owner of Figma authoring + code-connect routing; delegates to the figma-*

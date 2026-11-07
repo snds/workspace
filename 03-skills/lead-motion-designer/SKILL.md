@@ -8,20 +8,15 @@ description: >
   performance, tooling, choreography, graphic-system motion (SVG masks, stroke
   draw, HUD/playback), and programmatic video (Remotion, kinetic type, title
   cards). Use this skill whenever the conversation touches: motion design,
-  animation, transitions, micro-interactions, easing, timing, keyframes, GSAP,
-  Framer Motion, Lottie, CSS animation, Web Animations API, page transitions,
-  state change animation, loading animation, skeleton screen animation, 3D in
-  CSS, perspective transform, parallax, scroll animation, prefers-reduced-motion,
-  vestibular disorders, motion accessibility, choreography, staggering, animation
-  performance, will-change, compositor layer, spring physics, SVG animation,
-  diegetic UI, film UI, HUD motion, Remotion, kinetic typography, programmatic
-  video, or any question about *how things move and why*.
+  animation, transitions, micro-interactions, easing, timing, 3D in CSS, scroll
+  animation, motion accessibility, choreography, animation performance, or any
+  question about *how things move and why*.
 aliases: [lead-motion-designer]
 tier: hub
 domain: design
 area: motion
 prerequisites: [design-foundations]
-triggers: [motion designer, animation system, easing choice]
+triggers: [motion designer, animation system, easing choice, keyframes, GSAP, Framer Motion, Lottie, CSS animation, Web Animations API, page transitions, state change animation, loading animation, skeleton screen animation, perspective transform, parallax, prefers-reduced-motion, vestibular disorders, staggering, will-change, compositor layer, spring physics, SVG animation, diegetic UI, film UI, HUD motion, Remotion, kinetic typography, programmatic video]
 governed_by: [qa]
 spec_version: "2.0"
 

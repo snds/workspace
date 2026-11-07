@@ -4,14 +4,12 @@ description: >
   OAuth 2.0 flows, OIDC and JWT design, RBAC/ABAC/ReBAC permission models,
   SAML 2.0, SCIM provisioning, enterprise SSO architecture, and API security
   for enterprise B2B SaaS. Use this skill whenever the conversation touches:
-  OAuth 2.0 authorization code + PKCE flow, client credentials flow, refresh
-  token rotation, token storage security, ID token vs. access token vs. refresh
-  token, JWT claims design and validation, opaque tokens vs. JWTs, token
-  introspection (RFC 7662), RBAC design, ABAC attribute policies, ReBAC
-  (relationship-based access control), Google Zanzibar model, OpenFGA,
-  enterprise SSO with SAML 2.0 or OIDC, SP-initiated vs. IdP-initiated SSO,
-  just-in-time provisioning vs. SCIM sync, SCIM 2.0 protocol, multi-tenant
-  SSO routing, API key generation, hashing, rotation, scope restriction,
+  OAuth 2.0 authorization code + PKCE flow, ID token vs. access token vs.
+  refresh token, JWT claims design and validation, opaque tokens vs. JWTs,
+  RBAC design, ABAC attribute policies, ReBAC (relationship-based access
+  control), enterprise SSO with SAML 2.0 or OIDC, SCIM 2.0 protocol,
+  multi-tenant SSO routing, API key generation, hashing, rotation, scope
+  restriction,
   audit logging for compliance, SOC 2 auth requirements, or any question about
   who can do what, how they prove it, and how you record that they did it.
   Not for: session management in a web framework (handled at app layer),
@@ -22,7 +20,7 @@ domain: engineering
 hub: lead-backend-engineer
 prerequisites: [lead-backend-engineer]
 spec_version: "2.0"
-triggers: [client credentials flow, refresh token rotation, token storage security, oauth 2.0, pkce, jwt claims, scim provisioning, saml]
+triggers: [client credentials flow, refresh token rotation, token storage security, oauth 2.0, pkce, jwt claims, scim provisioning, saml, token introspection, google zanzibar, openfga, sp-initiated sso, idp-initiated sso, just-in-time provisioning]
 ---
 
 # Be: Auth Patterns

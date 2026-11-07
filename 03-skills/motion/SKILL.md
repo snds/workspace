@@ -4,10 +4,7 @@ description: >-
   Motion IMPLEMENTATION hub — turning motion intent into working library code (GSAP,
   Three.js/R3F, Motion / motion.dev, anime.js, Lottie, Rive, SVG native, Remotion,
   scroll/parallax, WebGL/3D). Use when the user wants to *build* an animation or
-  effect: "implement this scroll animation", "build a heat-haze shader", "wire up
-  GSAP ScrollTrigger", "make this with Motion / Framer Motion", "add a Lottie",
-  "Rive state machine", "parallax with Locomotive", "R3F particle field",
-  "animate this SVG mask", "draw this path", "Remotion title card". Also the
+  effect. Also the
   explicit entry point for the `/motion` operation grammar
   (`/motion <verb> <target> [--modifiers]`). Canonical owner of motion *code* routing:
   it wraps the claude-design-skillstack libraries and selects the right one for the job.
@@ -23,6 +20,7 @@ metadata:
   family: motion-implementation
   poc: false
   version: 0.1.0
+  triggers: [implement this scroll animation, build a heat-haze shader, wire up GSAP ScrollTrigger, make this with Motion / Framer Motion, add a Lottie, Rive state machine, parallax with Locomotive, R3F particle field, animate this SVG mask, draw this path, Remotion title card]
 aliases: [motion]
 triggers: [motion hub, implement this scroll animation, gsap scrolltrigger, motion implementation]
 related: [close-out]

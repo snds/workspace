@@ -4,17 +4,10 @@ description: >-
   Visual, structural, and functional QA hub for UI, design-system, and frontend
   work. Use when the user wants to review, audit, critique, triage, or inventory an
   interface — a screenshot, a Storybook story, a live page or dev server, a Figma
-  export, a component, or a working-tree diff. Covers visual craft (alignment,
-  spacing, contrast, color drift, typography, grid, icon/state consistency),
-  accessibility (WCAG, structural/ARIA), usability/heuristics, UX flows,
-  graphic-design quality, motion (jank, reduced-motion, feel), data visualization
-  (chart/table encoding), rendered type, and security posture.
-  Trigger on "qa this", "audit this screen", "review this UI", "critique this
-  component", "check the contrast/spacing", "is this accessible", "run an
-  accessibility audit", "is this animation janky", "review this chart", "audit this
-  endpoint for security", "compare design vs
-  build", "what's wrong with this page", or any request to evaluate an interface
-  against a standard. Also the explicit entry point for the `/qa` operation grammar
+  export, a component, or a working-tree diff. Covers visual craft, accessibility,
+  usability/heuristics, UX flows, graphic-design quality, motion, data visualization,
+  rendered type, and security posture.
+  Also the explicit entry point for the `/qa` operation grammar
   (`/qa <verb> <target> [--modifiers]`). This is the canonical owner of UI-evaluation
   routing: when the request is to *judge or measure an existing interface*, prefer
   this hub over design-engineer (which OWNS authoring/implementation), ds-advisor
@@ -29,6 +22,7 @@ metadata:
   family: design-quality
   poc: true
   version: 0.1.0
+  triggers: [qa this, audit this screen, review this UI, critique this component, check the contrast/spacing, is this accessible, run an accessibility audit, is this animation janky, review this chart, audit this endpoint for security, compare design vs build, what's wrong with this page, evaluate this interface against a standard]
 aliases: [qa]
 triggers: [qa this, visual qa, audit this screen, critique this ui, qa screenshot]
 related: [close-out]

@@ -5,20 +5,15 @@ description: >-
   axes: jank (does it run smoothly), accessibility (is it safe and respectful of user
   preferences), and feel (is the timing, easing, and choreography right). Use when reviewing
   motion rather than building it: "does this animation feel right", "this transition is janky",
-  "review the page transition", "is this motion accessible", "the modal animation feels slow",
-  "audit the scroll animation", "why does this stutter", "critique this micro-interaction",
-  "does this respect reduced motion". Covers frame-budget and compositing failures,
-  scroll-linked jank, prefers-reduced-motion coverage, vestibular and flash risk, motion as
-  sole feedback, focus behavior during transitions, duration and easing appropriateness,
-  weight/inertia, choreography and stagger, interruption and reversal handling, and entrance vs
-  exit asymmetry. Spoke of lead-visual-qa. Do NOT use for: implementing or re-targeting an
+  "is this motion accessible", "why does this stutter". Spoke of lead-visual-qa. Do NOT use
+  for: implementing or re-targeting an
   animation (the /motion hub and its library skills), authoring motion principles and
   choreography from scratch (motion-principles, motion-choreography), deep runtime performance
   profiling technique (motion-performance), vestibular/neurological policy depth
   (motion-accessibility, a11y-neurodiversity), or page-load performance budgets
   (fe-perf-harness).
 aliases: [visual-qa-motion]
-triggers: [motion qa, motion review, animation review, animation audit, jank review, janky animation, transition review, reduced motion qa, reduced motion audit, animation feel, motion critique, stutter, dropped frames review]
+triggers: [motion qa, motion review, animation review, animation audit, jank review, janky animation, transition review, reduced motion qa, reduced motion audit, animation feel, motion critique, stutter, dropped frames review, page transition review, slow modal animation, scroll animation audit, micro-interaction critique, respects reduced motion, frame budget review, compositing failures, scroll-linked jank, prefers-reduced-motion coverage, vestibular risk, flash risk, motion as sole feedback, focus during transitions, duration review, easing review, weight and inertia, choreography review, stagger review, interruption and reversal, entrance vs exit asymmetry]
 tier: cross-cutting
 domain: quality
 hub: lead-visual-qa

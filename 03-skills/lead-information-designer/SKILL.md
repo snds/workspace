@@ -5,23 +5,16 @@ description: >
   Hub skill for a network of 7 specialist spokes covering visual encoding theory,
   statistical visualization, network graphs, dashboard patterns, narrative design,
   spatial maps, and visualization design system patterns. Use this skill whenever
-  the conversation touches: data visualization, visual encoding, Bertin's retinal
-  variables, preattentive attributes, color as data encoding, chart type selection,
-  dashboard design, information hierarchy, data-ink ratio, chart junk, cognitive
-  load in visualization, sparkline, small multiples, treemap, sankey, heatmap,
-  network graph, choropleth, data storytelling, annotation design, narrative
-  visualization, data-driven design, visual analytics, perceptual accuracy ranking,
-  Cleveland & McGill, OKLCH for data color, colorblind-safe encoding, sequential
-  or diverging or qualitative color palettes, preattentive processing, KPI card
-  design, operational vs. analytical vs. strategic dashboards, drill-down
-  architecture, scrollytelling, data-ink ratio, Tufte, Wattenberg, or any question
+  the conversation touches: data visualization, visual encoding, color as data
+  encoding, chart type selection, dashboard design, information hierarchy, data-ink
+  ratio, data storytelling, or any question
   about communicating data visually in an enterprise product context.
 aliases: [lead-information-designer]
 tier: hub
 domain: design
 area: information-design
 prerequisites: [design-foundations]
-triggers: [information designer, infographic, data encoding]
+triggers: [information designer, infographic, data encoding, Bertin's retinal variables, preattentive attributes, preattentive processing, chart junk, cognitive load in visualization, sparkline, small multiples, treemap, sankey, heatmap, network graph, choropleth, annotation design, narrative visualization, data-driven design, visual analytics, perceptual accuracy ranking, Cleveland & McGill, OKLCH for data color, colorblind-safe encoding, sequential or diverging or qualitative color palettes, KPI card design, operational vs. analytical vs. strategic dashboards, drill-down architecture, scrollytelling, Tufte, Wattenberg]
 governed_by: [qa]
 spec_version: "2.0"
 

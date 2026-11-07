@@ -74,7 +74,8 @@ def deployment(name: str, physical: dict, label: str) -> dict:
     entry = physical[name]
     return {
         "model_name": label,
-        "litellm_params": {"model": entry["model"], **BACKENDS[entry["backend"]]},
+        # `params` belongs to this one physical model, so the alias's fallbacks don't inherit it.
+        "litellm_params": {"model": entry["model"], **BACKENDS[entry["backend"]], **entry.get("params", {})},
         "model_info": {"physical_model": name},
     }
 

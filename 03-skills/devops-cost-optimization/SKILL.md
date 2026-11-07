@@ -3,18 +3,13 @@ name: devops-cost-optimization
 description: >
   Cloud cost management and FinOps for enterprise SaaS. Specialist spoke in the
   lead-devops-engineer network. Use this skill whenever the conversation touches:
-  FinOps, FinOps Foundation, Inform Optimize Operate, unit economics, cost per
-  customer, cost per request, showback, chargeback, cost attribution, tagging
-  strategy, AWS Config tag enforcement, GCP Organization Policy, Reserved
-  Instances, Savings Plans, Spot instances, preemptible instances, On-Demand,
-  Compute Optimizer, S3 storage tiers, Intelligent-Tiering, lifecycle policies,
-  data transfer costs, egress costs, RDS vs Aurora, Kubernetes cost optimization,
-  right-sizing, Goldilocks, VPA recommendations, spot node pools, cluster
-  autoscaler, Descheduler, bin-packing, Kubecost, OpenCost, namespace cost
-  attribution, Prometheus cardinality, metric retention, log sampling, trace
-  sampling as cost control, AWS Cost Anomaly Detection, GCP Budget Alerts,
-  Slack cost alerts, daily spend delta, weekly cost review, GitHub Actions cost,
-  self-hosted runner economics, cache hit rate, CI build minutes.
+  FinOps, unit economics, showback, chargeback, cost attribution, tagging
+  strategy, Reserved Instances, Savings Plans, Spot instances, Compute Optimizer,
+  S3 storage tiers, data transfer costs, egress costs, RDS vs Aurora, Kubernetes
+  cost optimization, right-sizing, Goldilocks, Kubecost, OpenCost, Prometheus
+  cardinality, metric retention, log sampling, trace sampling as cost control,
+  AWS Cost Anomaly Detection, weekly cost review, GitHub Actions cost,
+  self-hosted runner economics, CI build minutes.
   Not for: general Kubernetes resource design — route to
   devops-container-orchestration. Not for: sampling strategy for observability
   accuracy (vs. cost) — start with devops-observability.
@@ -24,7 +19,7 @@ domain: engineering
 hub: lead-devops-engineer
 prerequisites: [lead-devops-engineer]
 spec_version: "2.0"
-triggers: [finops foundation, inform optimize operate, unit economics, cost per customer, cost per request, cost attribution, tagging strategy, aws config tag enforcement]
+triggers: [finops foundation, inform optimize operate, unit economics, cost per customer, cost per request, cost attribution, tagging strategy, aws config tag enforcement, gcp organization policy, preemptible instances, on-demand, intelligent-tiering, lifecycle policies, vpa recommendations, spot node pools, cluster autoscaler, descheduler, bin-packing, namespace cost attribution, gcp budget alerts, slack cost alerts, daily spend delta, cache hit rate]
 ---
 
 # DevOps: Cost Optimization

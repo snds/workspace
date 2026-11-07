@@ -2,22 +2,13 @@
 name: 3d-asset-pipeline
 description: >
   Export, optimization, and engine integration for 3D assets. Use this skill whenever
-  the conversation touches: FBX, glTF, GLB, USDZ, OBJ, Alembic, file format choice,
-  glTF schema, glTF extensions, KHR_draco_mesh_compression, Draco compression,
-  gltf-validator, GLTFLoader, DRACOLoader, KTX2Loader, normal map baking, high-poly
-  to low-poly baking, ray distance, bake cage, tangent space normal map, object space
-  normal map, Marmoset baking, Substance Painter baking, xNormal, normal map seams,
-  LOD generation, Decimate modifier, Simplygon, screen-space LOD, Unreal Nanite,
-  texture export, power of two texture dimensions, BC1, BC3, BC5, BC7, DXT, ASTC,
-  KTX2, Basis Universal, mipmap, engine import, Unreal Engine import settings, Unity
-  import settings, skeletal mesh import, FBX unit mismatch, scale issue, flipped
-  normals, asset validation, zero-scale transforms, UV overlaps, non-manifold geometry,
-  degenerate faces, or any question about getting a 3D asset from a DCC tool into an
+  the conversation touches: 3D file format choice, glTF optimization and validation,
+  normal map baking, LOD generation, texture export and compression, engine import,
+  asset validation, or any question about getting a 3D asset from a DCC tool into an
   engine correctly. This skill covers the handoff from 3D application to game engine —
   not material authoring (3d-materials-shading), shader code (glsl-shader-architect),
   or Three.js implementation (threejs-materials-master). Web runtime after export:
-  vgpu-webgpu (greenfield) or adapter-webgpu-three (existing Three). Triggers also:
-  gltf-transform, GLB optimize, meshopt, KTX2 basis.
+  vgpu-webgpu (greenfield) or adapter-webgpu-three (existing Three).
 hub: lead-3d-designer
 aliases: [3d-asset-pipeline]
 tier: spoke
@@ -25,6 +16,18 @@ domain: design
 prerequisites: [lead-3d-designer]
 requires: [gltf-transform]
 spec_version: "2.1"
+metadata:
+  triggers: [FBX, glTF, GLB, USDZ, OBJ, Alembic, file format choice, glTF schema,
+    glTF extensions, KHR_draco_mesh_compression, Draco compression, gltf-validator,
+    GLTFLoader, DRACOLoader, KTX2Loader, normal map baking, high-poly to low-poly baking,
+    ray distance, bake cage, tangent space normal map, object space normal map,
+    Marmoset baking, Substance Painter baking, xNormal, normal map seams, LOD generation,
+    Decimate modifier, Simplygon, screen-space LOD, Unreal Nanite, texture export,
+    power of two texture dimensions, BC1, BC3, BC5, BC7, DXT, ASTC, KTX2, Basis Universal,
+    mipmap, engine import, Unreal Engine import settings, Unity import settings,
+    skeletal mesh import, FBX unit mismatch, scale issue, flipped normals, asset validation,
+    zero-scale transforms, UV overlaps, non-manifold geometry, degenerate faces,
+    gltf-transform, GLB optimize, meshopt, KTX2 basis]
 ---
 
 # 3D Asset Pipeline

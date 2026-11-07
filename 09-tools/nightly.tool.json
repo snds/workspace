@@ -21,6 +21,12 @@
       "timeout_s": 300,
       "description": "Rebuilds the generated files and lists what it wrote; never commits"
     },
+    "before-commit": {
+      "args": ["--phases", "rebuild", "--scope", "staged", "--json"],
+      "output": "json",
+      "timeout_s": 300,
+      "description": "Before Synapse commits a fix (D191): rebuilds the generated files for the staged sources, so the commit carries them and the H1 lane accepts it; never commits"
+    },
     "dry-run": {
       "args": ["--dry-run"],
       "safety": "read-only",

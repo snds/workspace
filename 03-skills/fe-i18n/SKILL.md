@@ -12,7 +12,7 @@ description: >
   translation workflow (string extraction, key naming, translation management
   systems), pseudo-localization testing, locale-sensitive date/time/number
   formatting, IANA timezone database, Temporal API, or UTC storage with locale
-  display. Libraries: react-intl, vue-i18n, angular/localize, i18next.
+  display.
   Not for: backend locale-aware API design (be-api-design), typography system
   design for multi-script (type-multi-script), or screen reader language
   metadata (a11y-auditory).
@@ -22,7 +22,7 @@ tier: spoke
 domain: engineering
 prerequisites: [lead-frontend-engineer]
 spec_version: "2.0"
-triggers: [i18n, l10n, icu message format, bcp 47, pseudo-localization, rtl layout, translation keys, intl api]
+triggers: [i18n, l10n, icu message format, bcp 47, pseudo-localization, rtl layout, translation keys, intl api, react-intl, vue-i18n, angular/localize, i18next]
 ---
 
 # Fe: i18n

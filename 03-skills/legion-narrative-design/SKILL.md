@@ -3,14 +3,8 @@ name: legion-narrative-design
 description: >
   Narrative design for the Legion game — a Bobiverse-inspired 4X strategy game with
   factory management and RTS elements. Use this skill whenever the conversation touches:
-  lore document hierarchy, canon bible, faction compendium, event timeline, character
-  dossiers, Bobiverse canon (Bobs, Others, Pav, Deltan, Riker factions), lore architecture
-  for 4X games, codex design, Civilopedia model, Stellaris species descriptions,
-  environmental storytelling in strategy games, procedurally generated lore naming, in-game
-  text craft, UI copy voice for sci-fi settings, event text structure, faction voice design,
-  diplomatic text, narrative delivery methods in 4X (diegetic, ambient, cutscene), branching
-  narrative systems, combinatorial explosion in branching, flag-based narrative state,
-  decision trees vs. state machines for narrative, localization for game narrative, or any
+  lore architecture, Bobiverse canon, in-game text craft, faction voice, narrative delivery,
+  branching narrative systems, localization for game narrative, or any
   question about how story, world-building, and text craft work in Legion or 4X strategy
   games broadly. If the question is about what happens narratively, why factions behave
   as they do, what text a UI element should carry, or how to structure a lore document
@@ -25,7 +19,7 @@ spec_version: "2.0"
 tier: spoke
 domain: game
 prerequisites: [legion-project]
-triggers: [lore document hierarchy, canon bible, faction compendium, event timeline, character dossiers, lore architecture for 4x games, codex design, civilopedia model]
+triggers: [lore document hierarchy, canon bible, faction compendium, event timeline, character dossiers, lore architecture for 4x games, codex design, civilopedia model, bobiverse canon, bobs, others, pav, deltan, riker factions, stellaris species descriptions, environmental storytelling in strategy games, procedurally generated lore naming, in-game text craft, ui copy voice for sci-fi settings, event text structure, faction voice design, diplomatic text, narrative delivery methods in 4x, diegetic, ambient, cutscene, branching narrative systems, combinatorial explosion in branching, flag-based narrative state, decision trees vs. state machines for narrative, localization for game narrative]
 ---
 
 # Legion: Narrative Design

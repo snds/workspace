@@ -11,7 +11,7 @@ description: >
   (skeleton extraction), Voronoi diagrams for equidistant partitioning, sweep-line
   algorithms for intersection detection, polygon triangulation, shape
   decomposition into convex parts, topological validation (Euler characteristic,
-  genus, manifold conditions), path winding and self-intersection detection, or
+  genus, manifold conditions), or
   any formal geometric/topological analysis of 2D vector regions. This skill
   provides the theoretical geometry — not the curve math
   (math-bezier-spline-theory) or the perceptual optimization
@@ -22,7 +22,7 @@ tier: spoke
 domain: design
 hub: variable-icon-font-architect
 prerequisites: [variable-icon-font-architect]
-triggers: [winding number computation, point-in-polygon algorithms, contour orientation detection]
+triggers: [winding number computation, point-in-polygon algorithms, contour orientation detection, path winding and self-intersection detection]
 ---
 
 # Computational Geometry & Topology
