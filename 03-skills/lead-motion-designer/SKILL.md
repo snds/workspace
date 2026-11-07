@@ -16,7 +16,7 @@ tier: hub
 domain: design
 area: motion
 prerequisites: [design-foundations]
-triggers: [motion designer, animation system, easing choice, keyframes, GSAP, Framer Motion, Lottie, CSS animation, Web Animations API, page transitions, state change animation, loading animation, skeleton screen animation, perspective transform, parallax, prefers-reduced-motion, vestibular disorders, staggering, will-change, compositor layer, spring physics, SVG animation, diegetic UI, film UI, HUD motion, Remotion, kinetic typography, programmatic video]
+triggers: [motion designer, animation system, easing choice, keyframes, GSAP, Framer Motion, Lottie, CSS animation, Web Animations API, page transitions, state change animation, loading animation, skeleton screen animation, perspective transform, parallax, prefers-reduced-motion, staggering, will-change, compositor layer, spring physics, SVG animation, diegetic UI, film UI, HUD motion, Remotion, kinetic typography, programmatic video]
 governed_by: [qa]
 spec_version: "2.0"
 

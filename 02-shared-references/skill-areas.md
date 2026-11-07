@@ -24,13 +24,14 @@ Hub: `lead-accessibility-architect` (accessibility) · `03-skills/lead-accessibi
 
 | Spoke | Reached by |
 |---|---|
-| `a11y-assistive-tech` | `screen reader testing`, `browse mode`, `application mode`, `forms mode` (+4) |
-| `a11y-audit-toolkit` | `accessibility audit`, `a11y audit`, `axe`, `axe-core` (+10) |
+| `a11y-assistive-tech` | `screen reader testing`, `browse mode`, `application mode`, `forms mode` (+13) |
+| `a11y-audit-toolkit` | `accessibility audit`, `a11y audit`, `axe`, `axe-core` (+14) |
 | `a11y-auditory` | `hearing impairment`, `hearing loss`, `hard of hearing`, `age-related hearing loss` (+4) |
 | `a11y-cognitive` | `cognitive accessibility`, `cognitive load`, `extraneous load`, `attention deficit` (+4) |
 | `a11y-legal-compliance` | `wcag 2.1`, `wcag 2.2`, `wcag 3.0`, `americans with disabilities act` (+4) |
 | `a11y-motor-physical` | `focus order`, `tab order`, `keyboard navigation`, `focus trap` (+1) |
 | `a11y-neurodiversity` | `autism spectrum condition`, `sensory processing`, `sensory sensitivity`, `sensory overload` (+4) |
+| `a11y-visual` | `contrast`, `color contrast`, `color blindness`, `color vision deficiency` (+10) |
 
 ## art-direction
 
@@ -44,13 +45,13 @@ Hub: `lead-backend-engineer` (engineering) · `03-skills/lead-backend-engineer/S
 
 | Spoke | Reached by |
 |---|---|
-| `be-api-design` | `rest resource modeling`, `http semantics`, `status codes`, `response envelope design` (+4) |
-| `be-auth-patterns` | `client credentials flow`, `refresh token rotation`, `token storage security`, `oauth 2.0` (+4) |
-| `be-caching-performance` | `cache invalidation`, `cache-aside`, `write-through cache`, `cache stampede` (+4) |
-| `be-data-modeling` | `aggregate root pattern`, `oltp schema design`, `multi-tenancy strategy`, `soft deletes` (+3) |
-| `be-integration-patterns` | `outbound webhook delivery guarantees`, `hmac-sha256 signature verification`, `webhook retry`, `dead letter queues` |
-| `be-relational-db` | `denormalization tradeoffs`, `query performance`, `explain analyze`, `join strategies` (+1) |
-| `be-security-posture` | `horizontal privilege escalation`, `aws secrets manager`, `secret rotation patterns`, `lock file integrity` |
+| `be-api-design` | `rest resource modeling`, `http semantics`, `status codes`, `response envelope design` (+9) |
+| `be-auth-patterns` | `client credentials flow`, `refresh token rotation`, `token storage security`, `oauth 2.0` (+10) |
+| `be-caching-performance` | `cache invalidation`, `cache-aside`, `write-through cache`, `cache stampede` (+13) |
+| `be-data-modeling` | `aggregate root pattern`, `oltp schema design`, `multi-tenancy strategy`, `soft deletes` (+11) |
+| `be-integration-patterns` | `outbound webhook delivery guarantees`, `hmac-sha256 signature verification`, `webhook retry`, `dead letter queues` (+26) |
+| `be-relational-db` | `denormalization tradeoffs`, `query performance`, `explain analyze`, `join strategies` (+6) |
+| `be-security-posture` | `horizontal privilege escalation`, `aws secrets manager`, `secret rotation patterns`, `lock file integrity` (+1) |
 | `be-service-architecture` | `strangler fig pattern`, `ddd bounded contexts`, `event sourcing`, `saga pattern` (+4) |
 
 ## browser
@@ -59,10 +60,10 @@ Hub: `lead-browser-engineer` (engineering) · `03-skills/lead-browser-engineer/S
 
 | Spoke | Reached by |
 |---|---|
-| `browser-extension-platform` | `manifest v3`, `manifest v2`, `declarativenetrequest`, `blocking webrequest` (+9) |
-| `browser-fork-maintenance` | `chromium fork`, `chromium rebase`, `chromium patch set`, `security patch lag` (+11) |
-| `browser-privacy-engineering` | `content blocking engine`, `adblock-rust`, `cosmetic filtering`, `filter list licence` (+11) |
-| `browser-ui-shells` | `browser frame ui`, `chromium views`, `color mixer`, `colorprovider` (+10) |
+| `browser-extension-platform` | `manifest v3`, `manifest v2`, `declarativenetrequest`, `blocking webrequest` (+27) |
+| `browser-fork-maintenance` | `chromium fork`, `chromium rebase`, `chromium patch set`, `security patch lag` (+22) |
+| `browser-privacy-engineering` | `content blocking engine`, `adblock-rust`, `cosmetic filtering`, `filter list licence` (+25) |
+| `browser-ui-shells` | `browser frame ui`, `chromium views`, `color mixer`, `colorprovider` (+27) |
 
 ## career
 
@@ -78,16 +79,16 @@ Hub: `lead-data-scientist` (data) · `03-skills/lead-data-scientist/SKILL.md`
 
 | Spoke | Reached by |
 |---|---|
-| `dsci-bi-platforms` | `power bi`, `apache superset`, `sql lab`, `semantic layer design` (+3) |
+| `dsci-bi-platforms` | `power bi`, `apache superset`, `sql lab`, `semantic layer design` (+6) |
 | `dsci-data-engineering` | `dbt project structure`, `dbt tests`, `dbt incremental models`, `data contracts` (+4) |
-| `dsci-data-governance` | `data classification tiers`, `pii identification`, `gdpr article 5`, `hipaa data retention` (+4) |
+| `dsci-data-governance` | `data classification tiers`, `pii identification`, `gdpr article 5`, `hipaa data retention` (+39) |
 | `dsci-executive-storytelling` | `executive presentation of data`, `board deck analysis`, `pyramid principle`, `bluf communication` (+4) |
 | `dsci-experimentation` | `experiment design`, `randomization unit`, `control group`, `treatment group` (+4) |
 | `dsci-forecasting` | `time series analysis`, `time series decomposition`, `trend analysis`, `temporal fusion transformer` (+4) |
 | `dsci-ml-engineering` | `model training pipelines`, `model deployment`, `feature engineering`, `feature stores` (+1) |
 | `dsci-nlp-llm` | `text classification`, `sentiment analysis`, `few-shot prompting`, `vector databases` (+4) |
 | `dsci-product-analytics` | `aarrr metrics`, `activation rate`, `retention curves`, `churn cohorts` (+4) |
-| `dsci-prompt-engineering` | `system prompt architecture`, `prompt versioning`, `few-shot example design`, `dynamic few-shot retrieval` (+4) |
+| `dsci-prompt-engineering` | `system prompt architecture`, `prompt versioning`, `few-shot example design`, `dynamic few-shot retrieval` (+9) |
 
 ## design-system
 
@@ -114,11 +115,11 @@ Hub: `lead-devops-engineer` (engineering) · `03-skills/lead-devops-engineer/SKI
 
 | Spoke | Reached by |
 |---|---|
-| `devops-ci-cd` | `github actions`, `reusable workflows`, `composite actions`, `job matrices` (+4) |
+| `devops-ci-cd` | `github actions`, `reusable workflows`, `composite actions`, `job matrices` (+9) |
 | `devops-container-orchestration` | `gateway api`, `resource requests`, `resource limits`, `cpu throttling` (+4) |
-| `devops-cost-optimization` | `finops foundation`, `inform optimize operate`, `unit economics`, `cost per customer` (+4) |
+| `devops-cost-optimization` | `finops foundation`, `inform optimize operate`, `unit economics`, `cost per customer` (+19) |
 | `devops-infrastructure-as-code` | `remote state`, `s3 backend`, `dynamodb lock`, `terraform cloud` (+2) |
-| `devops-observability` | `recording rules`, `alerting rules`, `remote write`, `grafana mimir` (+3) |
+| `devops-observability` | `recording rules`, `alerting rules`, `remote write`, `grafana mimir` (+15) |
 | `devops-release-engineering` | `blue-green deployment`, `canary deployment`, `progressive delivery`, `rolling update` (+3) |
 
 ## figma-authoring
@@ -156,9 +157,9 @@ Hub: `lead-frontend-engineer` (engineering) · `03-skills/lead-frontend-engineer
 | `fe-api-integration` | `rest client`, `fetch wrapper`, `request interceptors`, `response interceptors` (+4) |
 | `fe-component-architecture` | `component api design`, `compound components`, `headless ui`, `polymorphic components` (+3) |
 | `fe-data-visualization` | `chart library selection`, `observable plot`, `tanstack table`, `table sorting` (+2) |
-| `fe-design-tokens` | `style dictionary configuration`, `figma tokens`, `token studio export` |
-| `fe-i18n` | `i18n`, `l10n`, `icu message format`, `bcp 47` (+4) |
-| `fe-perf-harness` | `lighthouse ci`, `lhci`, `performance budget`, `web vitals ci` (+6) |
+| `fe-design-tokens` | `style dictionary configuration`, `figma tokens`, `token studio export`, `dtcg format` (+12) |
+| `fe-i18n` | `i18n`, `l10n`, `icu message format`, `bcp 47` (+8) |
+| `fe-perf-harness` | `lighthouse ci`, `lhci`, `performance budget`, `web vitals ci` (+13) |
 | `fe-performance` | `core web vitals`, `bundle size`, `code splitting`, `tree shaking` (+4) |
 | `fe-state-management` | `state management`, `server state`, `client state`, `url state` (+4) |
 | `fe-testing` | `component testing`, `testing library`, `react testing library`, `vue test utils` (+4) |
@@ -232,9 +233,9 @@ Hub: `variable-icon-font-architect` (design) · `03-skills/variable-icon-font-ar
 | Spoke | Reached by |
 |---|---|
 | `math-bezier-spline-theory` | `de casteljau evaluation`, `bernstein polynomial decomposition`, `cubic bezier parameterization`, `arc-length parameterization` (+4) |
-| `math-computational-geometry` | `winding number computation`, `point-in-polygon algorithms`, `contour orientation detection` |
-| `math-interpolation-designspace` | `delta computation`, `master placement optimization`, `extrapolation theory`, `compatibility as topological equivalence` (+4) |
-| `math-optical-optimization` | `overshoot calculation`, `stroke contrast modeling`, `counter area optimization for legibility`, `gradient descent for parameter fitting` (+3) |
+| `math-computational-geometry` | `winding number computation`, `point-in-polygon algorithms`, `contour orientation detection`, `path winding and self-intersection detection` |
+| `math-interpolation-designspace` | `delta computation`, `master placement optimization`, `extrapolation theory`, `compatibility as topological equivalence` (+5) |
+| `math-optical-optimization` | `overshoot calculation`, `stroke contrast modeling`, `counter area optimization for legibility`, `gradient descent for parameter fitting` (+4) |
 
 ## iconography
 
@@ -278,7 +279,7 @@ Hub: `legion-project` (game) · `03-skills/legion-project/SKILL.md`
 
 | Spoke | Reached by |
 |---|---|
-| `legion-narrative-design` | `lore document hierarchy`, `canon bible`, `faction compendium`, `event timeline` (+4) |
+| `legion-narrative-design` | `lore document hierarchy`, `canon bible`, `faction compendium`, `event timeline` (+27) |
 
 ## material-symbols
 
@@ -424,9 +425,9 @@ Hub: `lead-ux-designer` (design) · `03-skills/lead-ux-designer/SKILL.md`
 | Spoke | Reached by |
 |---|---|
 | `ux-ai-product-design` | `human-in-the-loop interaction patterns`, `ai disclosure requirements`, `streaming response ux`, `ai error state taxonomy` (+3) |
-| `ux-component-library` | `dialog vs sheet`, `sheet vs popover`, `dialog or sheet`, `which component should` (+1) |
+| `ux-component-library` | `dialog vs sheet`, `sheet vs popover`, `dialog or sheet`, `which component should` (+17) |
 | `ux-interaction-design` | `state sweep`, `state-sweep`, `missing states`, `drag-and-drop` (+4) |
-| `ux-performance-perception` | `skeleton screen layout`, `progress indication for multi-step processes`, `timeout ux`, `perceived performance instrumentation` (+4) |
+| `ux-performance-perception` | `skeleton screen layout`, `progress indication for multi-step processes`, `timeout ux`, `perceived performance instrumentation` (+5) |
 | `ux-research-synthesis` | `who is this product for`, `who are we designing for`, `designing this for`, `do we know enough` |
 | `ux-service-design` | `service blueprinting`, `multi-touchpoint experience mapping`, `moments of truth mapping` |
 | `ux-writing` | `empty state copy`, `microcopy`, `error message copy`, `button label copy` (+1) |
@@ -443,17 +444,17 @@ Hub: `lead-visual-qa` (quality) · `03-skills/lead-visual-qa/SKILL.md`
 
 | Spoke | Reached by |
 |---|---|
-| `visual-prove-engine` | `prove this build`, `cuespec`, `measured verdict`, `visual prove` (+13) |
+| `visual-prove-engine` | `prove this build`, `cuespec`, `measured verdict`, `visual prove` (+17) |
 | `visual-qa-accessibility` | `text legibility for low-vision users`, `color-only information encoding failures`, `focus indicator visibility`, `click target sizing` (+4) |
 | `visual-qa-architecture` | `architectural renders`, `facade composition`, `material accuracy`, `pbr correctness in renders` (+4) |
-| `visual-qa-dataviz` | `chart review`, `chart audit`, `dataviz qa`, `graph review` (+6) |
+| `visual-qa-dataviz` | `chart review`, `chart audit`, `dataviz qa`, `graph review` (+20) |
 | `visual-qa-game-design` | `game ui`, `hud design`, `in-world visual clarity`, `level art composition` (+4) |
 | `visual-qa-graphic-design` | _no triggers: hub routes it_ |
-| `visual-qa-interior-design` | `interior renders`, `spatial proportion`, `room scale`, `furniture selection` (+4) |
-| `visual-qa-motion` | `motion qa`, `motion review`, `animation review`, `animation audit` (+9) |
+| `visual-qa-interior-design` | `interior renders`, `spatial proportion`, `room scale`, `furniture selection` (+6) |
+| `visual-qa-motion` | `motion qa`, `motion review`, `animation review`, `animation audit` (+29) |
 | `visual-qa-photoreal-rendering` | `photoreal qa`, `photoreal review`, `lighting review`, `material review` (+13) |
-| `visual-qa-toolkit` | `visual qa`, `pixel diff`, `visual regression`, `screenshot audit` (+3) |
-| `visual-qa-type` | `typography review`, `type qa`, `rendered type`, `font loading shift` (+7) |
+| `visual-qa-toolkit` | `visual qa`, `pixel diff`, `visual regression`, `screenshot audit` (+8) |
+| `visual-qa-type` | `typography review`, `type qa`, `rendered type`, `font loading shift` (+16) |
 | `visual-qa-ui-design` | `screen compositions`, `ui component visual quality`, `design system adherence`, `responsive layout behavior` (+1) |
 | `visual-qa-usability` | `task completion paths`, `error prevention through visual design`, `learnability of interface patterns`, `efficiency of interaction flows` (+4) |
 | `visual-qa-ux-design` | `user flows`, `navigation patterns`, `information architecture as expressed visually`, `low-to-high fidelity prototypes` (+4) |

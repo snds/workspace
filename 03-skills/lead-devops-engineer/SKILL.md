@@ -16,7 +16,7 @@ aliases: [lead-devops-engineer]
 tier: hub
 domain: engineering
 area: devops
-triggers: [devops engineer, ci pipeline, github actions workflow, continuous integration, continuous deployment, k8s, container orchestration, istio, linkerd, pulumi, iac, prometheus, grafana, opentelemetry, structured logging, site reliability, sla, error budget, launchdarkly, blue-green deployment, canary deployment, aws, gcp, azure, runbook, argocd, flux, argo rollouts, kustomize, helmfile, atlantis, thanos, victoriametrics, datadog, honeycomb, jaeger, tempo, pagerduty, opsgenie, kubecost, keda, how should i set up ci, what deployment strategy, how do i do zero-downtime deploys, how should i structure terraform, what's a good on-call setup, how do i reduce cloud spend, what slo should i set, how do i instrument this service]
+triggers: [devops engineer, ci pipeline, github actions workflow, continuous integration, continuous deployment, k8s, container orchestration, istio, linkerd, pulumi, iac, prometheus, grafana, opentelemetry, structured logging, site reliability, sla, error budget, launchdarkly, blue-green deployment, canary deployment, aws, gcp, azure, runbook, argocd, fluxcd, argo rollouts, kustomize, helmfile, atlantis, thanos, victoriametrics, datadog, honeycomb, jaeger, tempo, pagerduty, opsgenie, kubecost, keda, how should i set up ci, what deployment strategy, how do i do zero-downtime deploys, how should i structure terraform, what's a good on-call setup, how do i reduce cloud spend, what slo should i set, how do i instrument this service]
 spec_version: "2.0"
 prerequisites: [eng-foundations]
 

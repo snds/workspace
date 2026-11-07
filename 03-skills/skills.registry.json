@@ -257,7 +257,6 @@
         "accessibility ci",
         "accessibility ci gate",
         "lighthouse accessibility score",
-        "aria roles",
         "accessibility labels",
         "pre-ship accessibility check"
       ],
@@ -271,7 +270,7 @@
       ],
       "defers_to": [],
       "rigor_role": "measurement",
-      "hash": "sha256:faf234c5ca64be28083747f36d6acd17c5132ef31c2f9eddeff30018b8438754"
+      "hash": "sha256:06a75e6fd253bbea769fd178c24ae84eaadbd5793e518c076a191ea8578b9756"
     },
     "a11y-auditory": {
       "path": "03-skills/a11y-auditory/SKILL.md",
@@ -411,7 +410,7 @@
       "path": "03-skills/a11y-visual/SKILL.md",
       "tier": "cross-cutting",
       "domain": "accessibility",
-      "hub": null,
+      "hub": "lead-accessibility-architect",
       "prerequisites": [],
       "related": [],
       "governed_by": [],
@@ -447,7 +446,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:2a0bd6ac38b1e0ad738e9bbb3862881459a481dc7288d0f054533cb4ceb1e7b0"
+      "hash": "sha256:ca5bf2e71c4b21ca39f16561b3dc33d51cbc1fb847c5349698212db1a7fc96b3"
     },
     "adapter-unity-hdrp": {
       "path": "03-skills/adapter-unity-hdrp/SKILL.md",
@@ -1100,7 +1099,6 @@
         "aws secrets manager",
         "secret rotation patterns",
         "lock file integrity",
-        "hashicorp vault",
         "gcp secret manager"
       ],
       "surfaces": [
@@ -1109,7 +1107,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:e195077e2cd812e12768d04c4613e9c6a26d381b0690d9ed360946d298ec17eb"
+      "hash": "sha256:de562c52cd40f5a29e188055927fcf3449dcd35298e33366d4742d1e132c3e19"
     },
     "be-service-architecture": {
       "path": "03-skills/be-service-architecture/SKILL.md",
@@ -2190,9 +2188,7 @@
         "pipeline orchestration",
         "dag design",
         "backfill strategy",
-        "data warehouse schema design",
-        "monte carlo",
-        "soda"
+        "data warehouse schema design"
       ],
       "surfaces": [
         "*"
@@ -2200,7 +2196,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:46d4b076d486b74062f9e97d62004b22eba4da182fcdc98955897a12b6999374"
+      "hash": "sha256:a52f2d0f8a9b8c5a01d42674309da4b99966749390ccf51d3271a60687bad75b"
     },
     "dsci-data-governance": {
       "path": "03-skills/dsci-data-governance/SKILL.md",
@@ -2237,7 +2233,6 @@
         "timeliness",
         "validity",
         "great expectations",
-        "dbt tests",
         "soda",
         "data quality slas",
         "retention policies",
@@ -2265,7 +2260,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:da0f7aff5647f1c7d072a0276a20bc3037db977d98e3289429e22f84d8ffc1b8"
+      "hash": "sha256:b52adaef04cd044ba96c42492f8ae38fb41a47e053c331e90f0816255f30d38d"
     },
     "dsci-executive-storytelling": {
       "path": "03-skills/dsci-executive-storytelling/SKILL.md",
@@ -2624,7 +2619,6 @@
         "pitfall ledger",
         "anticipate bugs",
         "find the bug first",
-        "banding",
         "artifacts",
         "reference article",
         "concept plate",
@@ -2637,7 +2631,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:12405690479ee8fc7f6a75ac4cb2eee634574736dfa5ff9dcbcb21cf04cbc48d"
+      "hash": "sha256:4df1507743c51b74c6b0d33a5e93da5e607460a27029912ed1a15a192b9660ba"
     },
     "fe-accessibility": {
       "path": "03-skills/fe-accessibility/SKILL.md",
@@ -3573,7 +3567,7 @@
         "typography",
         "type hierarchy",
         "type scale",
-        "leading",
+        "line leading",
         "measure",
         "letterform",
         "typeface classification",
@@ -3587,7 +3581,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:e1d7b34544cab1417d63af1d4574fd413fea9a6f3f74a3f61dd3ffbeeb72b43f"
+      "hash": "sha256:290a01495643f27467d586356ec10a0355294a311dd37dd6c4913fac8e9e28ae"
     },
     "framework-check": {
       "path": "03-skills/framework-check/SKILL.md",
@@ -4800,7 +4794,8 @@
         "photometry",
         "irradiance",
         "radiance",
-        "flux",
+        "radiant flux",
+        "luminous flux",
         "inverse square",
         "fresnel",
         "refraction",
@@ -4816,7 +4811,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:c645ddec209a6d645a18d559209786ce37a5514f242823456b60f3aad5e1a711"
+      "hash": "sha256:50995166c486d2c616c45c3b9205154d353b43db9f2b6c7ce439cfd8b55dba13"
     },
     "img-photography": {
       "path": "03-skills/img-photography/SKILL.md",
@@ -5271,24 +5266,19 @@
         "Cinema 4D",
         "3ds Max",
         "UV unwrapping",
-        "physically based rendering",
         "metalness/roughness workflow",
         "specular/gloss workflow",
         "albedo",
         "normal map",
-        "ambient occlusion",
         "material authoring",
         "Substance Painter",
         "Substance Designer",
         "HDRI lighting",
-        "three-point lighting",
-        "IBL",
         "skinning",
         "armature",
         "IK/FK",
         "blend shapes",
         "shape keys",
-        "level of detail",
         "game-ready mesh",
         "real-time mesh",
         "high-poly to low-poly baking",
@@ -5307,7 +5297,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:e9d70526c8a62585c8dae96d52e1dc49b4676007f708ce3ee81c4dcde6a4bfe4",
+      "hash": "sha256:8c0f28ca11b0bf0c2023d374adc1f9c2f81f63f03443c6ab6094b2790d594684",
       "area": "3d"
     },
     "lead-accessibility-architect": {
@@ -5336,16 +5326,13 @@
         "section 508",
         "universal design",
         "screen reader",
-        "keyboard navigation",
         "motor impairment",
         "cognitive accessibility",
         "visual impairment",
-        "color blindness",
         "low vision",
         "blindness",
         "deafness",
         "hearing impairment",
-        "vestibular disorders",
         "autism",
         "adhd",
         "dyslexia",
@@ -5395,7 +5382,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:f35214394685671970123c4b41faddaef93a420c127334e3831fcef3071b3117",
+      "hash": "sha256:d26e458039376d1bbb3d0dc6bcfd532572a95453c55bb749283cf5156312e510",
       "area": "accessibility"
     },
     "lead-art-director": {
@@ -5445,14 +5432,8 @@
         "microservices",
         "monolith decomposition",
         "bounded contexts",
-        "authentication",
-        "authorization",
-        "RBAC",
-        "ABAC",
         "OAuth 2.0",
-        "OIDC",
         "SAML",
-        "SCIM",
         "enterprise SSO",
         "Redis",
         "performance optimization",
@@ -5483,7 +5464,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:f29ea88dad59af56b4f66a7477e05165a1bbd21eb9a273a627350ec333b24242",
+      "hash": "sha256:defd8b6ddae101d9ed13734739031491fec823019357325a12ef3768b2bfcd5f",
       "area": "backend"
     },
     "lead-browser-engineer": {
@@ -5603,7 +5584,7 @@
         "azure",
         "runbook",
         "argocd",
-        "flux",
+        "fluxcd",
         "argo rollouts",
         "kustomize",
         "helmfile",
@@ -5633,7 +5614,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:427e293e6fa8ddbcdf64113dbc9956601a1c55e3385e1f935646fb9d6b8355d1",
+      "hash": "sha256:f27ba31d5c8b5392d2c11b2e9ed6d213b0a4767fcf8e121d07460d3c2ec6c102",
       "area": "devops"
     },
     "lead-frontend-engineer": {
@@ -5669,14 +5650,10 @@
         "zustand",
         "charts",
         "virtualization",
-        "graphql",
         "websocket",
         "server-sent events",
         "pagination",
-        "aria",
-        "screen reader testing",
         "component testing",
-        "visual regression",
         "e2e testing",
         "playwright",
         "storybook",
@@ -5684,8 +5661,6 @@
         "design system compliance",
         "bundle too large",
         "table performance",
-        "loading states",
-        "keyboard navigation",
         "axe violations"
       ],
       "surfaces": [
@@ -5694,7 +5669,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:580ac885e25d15c64523c64244d5cf7b1c3a808195c9c1abc9e71d4d4a4f9f00",
+      "hash": "sha256:36886f15fddb62cebe50b2a06fb3c84cf26cbc93d1d18b96fe1a544d8a84f2a4",
       "area": "frontend"
     },
     "lead-game-designer": {
@@ -5961,7 +5936,6 @@
         "perspective transform",
         "parallax",
         "prefers-reduced-motion",
-        "vestibular disorders",
         "staggering",
         "will-change",
         "compositor layer",
@@ -5980,7 +5954,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:96651ba90f3901c2f988c6a547fe3fb37a3e18dfe9052703e156c077fb67b7ac",
+      "hash": "sha256:90f74f8689e219b91e073f5670401aab10ea50099d104eaf86e5e7bb9c0ab598",
       "area": "motion"
     },
     "lead-product-manager": {
@@ -6140,14 +6114,11 @@
         "type designer",
         "type family",
         "letterform",
-        "typography",
         "typesetting",
         "kerning",
-        "tracking",
-        "leading",
+        "letter tracking",
         "sidebearings",
         "type specimen",
-        "type scale",
         "type system",
         "glyph construction",
         "spacing systems",
@@ -6183,7 +6154,6 @@
         "display type",
         "type metrics",
         "UPM",
-        "x-height",
         "cap height",
         "ascender",
         "descender",
@@ -6198,7 +6168,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:915fa123c3a07b430fff885f2515aefbaccc7a505c3d8a635ce2204d8c1a29ed",
+      "hash": "sha256:4a10f4a6b0f66175b91f474c23b25c3b5e130d4da9bb61113b551fe5e5fe6b35",
       "area": "type-design"
     },
     "lead-ui-designer": {
@@ -6256,19 +6226,15 @@
         "what loading state should i use",
         "how do i design for x constraint",
         "user experience",
-        "dashboard design",
         "table design",
         "form design",
         "usability testing",
         "wireframing",
         "prototyping",
-        "inclusive design",
         "component design",
         "loading states",
         "skeleton screens",
-        "navigation design",
-        "wayfinding",
-        "mental models"
+        "navigation design"
       ],
       "surfaces": [
         "*"
@@ -6276,7 +6242,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:73c7af23f439035120845e678e3f5fe0c19f7ccfc633b05fa280ad6802ee4d0f",
+      "hash": "sha256:3338e2df801c43a21399b8e38f9b94bf0d994f9525b7463a6c01d930a99ed207",
       "area": "ux"
     },
     "lead-vector-designer": {
@@ -9615,8 +9581,6 @@
         "how should this work",
         "design this screen",
         "build this layout",
-        "put this in Figma",
-        "component audit",
         "design system naming",
         "purposeful vs aesthetic naming",
         "code-only props",
@@ -9629,7 +9593,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:4d9f4dd7fe86aaf059c725c305776904ff737c339b2a370087b2ea917560e270"
+      "hash": "sha256:80cf5127b0828c00fcde456629a3fc982317a832871bd782fed98fc3b3a2a4bf"
     },
     "ux-interaction-design": {
       "path": "03-skills/ux-interaction-design/SKILL.md",
@@ -10020,7 +9984,7 @@
         "mean average precision",
         "iou",
         "multi object tracking",
-        "tracking",
+        "object tracking",
         "bytetrack",
         "sort",
         "deepsort",
@@ -10035,7 +9999,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:657fff49957c93207359d14fc2126930d0ff02edf2fa3f10394c497e426a818c"
+      "hash": "sha256:8665a2123ccb18e349c46a92bd2c16089e15abff40081e7f72bb98b8975aa2c7"
     },
     "vis-segmentation": {
       "path": "03-skills/vis-segmentation/SKILL.md",
@@ -10550,7 +10514,6 @@
         "design qa",
         "qa audit",
         "color-blindness check",
-        "audit this screen",
         "check the contrast",
         "compare design vs. implementation",
         "are these icons consistent",
@@ -10563,7 +10526,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:5e611845df22374e7add6d35d3360510d4adeea3874d9a451deed334c728eda4"
+      "hash": "sha256:3de5acde51482a30326269aabfebd3fbb4eb82c064a8b6afd3e8396970c5b013"
     },
     "visual-qa-type": {
       "path": "03-skills/visual-qa-type/SKILL.md",
@@ -10951,6 +10914,8 @@
       "a11y-neurodiversity"
     ],
     "a11y-visual": [
+      "design-foundations",
+      "lead-accessibility-architect",
       "a11y-visual"
     ],
     "adapter-unity-hdrp": [

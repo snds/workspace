@@ -223,6 +223,8 @@ jobs:
         run: python3 09-tools/externals.py --self-test
       - name: Layer 0 JSON schema
         run: python3 09-tools/validate-layer0-schema.py --check
+      - name: Limit allowances (graceful growth G5)
+        run: python3 09-tools/limit_allowances.py --check && python3 09-tools/limit_allowances.py --self-test
       - name: Session-start ritual card
         run: python3 09-tools/session-status.py --check
       - name: Batons (D98 — history linked and tracked; size is a warning)

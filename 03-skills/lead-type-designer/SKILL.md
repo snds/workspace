@@ -17,7 +17,7 @@ tier: hub
 domain: design
 area: type-design
 prerequisites: [design-foundations]
-triggers: [type designer, type family, letterform, typography, typesetting, kerning, tracking, leading, sidebearings, type specimen, type scale, type system, glyph construction, spacing systems, OpenType text features, liga, tnum, lnum, smcp, opsz, optical size, serif type design, sans-serif type design, type classification, Vox-ATypI, Humanist, Garalde, Transitional, Didone, type history, multilingual type design, Arabic, Devanagari, CJK, Hebrew, InDesign, CSS typesetting, rag control, baseline grid, widows and orphans, micro-typography, headline type, body type, display type, type metrics, UPM, x-height, cap height, ascender, descender, icon font, variable axes for icons, FILL axis, icon interpolation]
+triggers: [type designer, type family, letterform, typesetting, kerning, letter tracking, sidebearings, type specimen, type system, glyph construction, spacing systems, OpenType text features, liga, tnum, lnum, smcp, opsz, optical size, serif type design, sans-serif type design, type classification, Vox-ATypI, Humanist, Garalde, Transitional, Didone, type history, multilingual type design, Arabic, Devanagari, CJK, Hebrew, InDesign, CSS typesetting, rag control, baseline grid, widows and orphans, micro-typography, headline type, body type, display type, type metrics, UPM, cap height, ascender, descender, icon font, variable axes for icons, FILL axis, icon interpolation]
 governed_by: [qa]
 spec_version: "2.0"
 

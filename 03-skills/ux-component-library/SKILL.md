@@ -18,7 +18,7 @@ hub: lead-ux-designer
 prerequisites: [lead-ux-designer]
 framework: "09-component-and-pattern-framework"
 spec_version: "2.1"
-triggers: [dialog vs sheet, sheet vs popover, dialog or sheet, which component should, component selection, select vs combobox, toast vs alert vs banner, tabs vs accordion, switch vs checkbox vs toggle, tag vs chip vs badge, table vs list, which component, what pattern, how should this work, design this screen, build this layout, put this in Figma, component audit, design system naming, purposeful vs aesthetic naming, code-only props, DESIGN.md, A2UI catalog]
+triggers: [dialog vs sheet, sheet vs popover, dialog or sheet, which component should, component selection, select vs combobox, toast vs alert vs banner, tabs vs accordion, switch vs checkbox vs toggle, tag vs chip vs badge, table vs list, which component, what pattern, how should this work, design this screen, build this layout, design system naming, purposeful vs aesthetic naming, code-only props, DESIGN.md, A2UI catalog]
 ---
 
 # UX Component Library & Pattern Framework
