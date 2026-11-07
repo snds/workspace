@@ -4774,7 +4774,9 @@ def _employer_pair(tmp: Path, home: Path, slug: str = "acme-corp/widget", where:
     _g(env, "init", "-q", "--bare", "-b", "main", str(bare))
     gc = home / ".gitconfig"
     if not gc.exists() or "insteadOf" not in gc.read_text(encoding="utf-8"):
-        _write(gc, f'[url "file:///{bare_root.as_posix().lstrip('/')}/"]\n\tinsteadOf = git@github.com:\n'
+        # Worked out first: a quote inside an f-string's braces needs Python 3.12, and macOS has 3.9.
+        root_url = bare_root.as_posix().lstrip("/")
+        _write(gc, f'[url "file:///{root_url}/"]\n\tinsteadOf = git@github.com:\n'
                    "[user]\n\tname = Fixture Person\n\temail = fixture@example.invalid\n")
     clone = where or (tmp / "elsewhere" / slug.replace("/", "-"))
     clone.parent.mkdir(parents=True, exist_ok=True)
