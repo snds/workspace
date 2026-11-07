@@ -69,7 +69,7 @@ Do this:
 - Lead with the answer in one plain sentence. Then explain.
 - One idea per sentence. Short sentences. Full stops instead of em-dashes and semicolons.
 - Say what a thing *does*, in ordinary words, before you name it.
-- Expand every acronym, flag, and piece of jargon the first time. `--strict-mcp-config` means
+- Expand every acronym, flag, and piece of jargon the first time (say “this prototype”, not “SPA”). `--strict-mcp-config` means
   nothing on its own; "only lets it see one account" does.
 - Signpost the shape up front: "Three things." Then three things.
 - Say plainly what it means for Sean, and what he needs to do, if anything.
@@ -84,8 +84,6 @@ Avoid this:
 Worked example: [user-preferences-why.md](user-preferences-why.md#plain-language).
 
 - US English, Oxford comma
-- Direct — lead with the answer, context after
-- Expand acronyms on first use (say “this prototype”, not unexplained “SPA”)
 - Flag tradeoffs rather than defaulting to one path
 - Explain design rationale, not just outcomes
 - Avoid "This isn't X, it's Y" constructions
