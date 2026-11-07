@@ -47,7 +47,9 @@ ASKS = [
         "more": [
             ("Your call", "“Include them.” Crown jewels go into Lockdown's own locked backups by default, sealed "
              "under the backup password, with a switch in Settings → Backups to leave them out. Plain exports still "
-             "leave them out unless you opt an item in (<a href=\"#d121\">D121</a>). The record is "
+             # D121 is not flagged or an audit item, so it has no row on this page: link the repo's record.
+             f"leave them out unless you opt an item in (<a href=\"{GH}/blob/main/docs/plan/decisions.md\">D121</a>). "
+             "The record is "
              "<a href=\"#d138\">D138</a>."),
             ("What happens next", "Claude is building it: <a href=\"#next-crown-jewel-backups\">crown jewels in "
              "locked backups</a>. The switch's words come back to you with the PR."),
