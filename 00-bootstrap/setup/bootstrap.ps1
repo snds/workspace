@@ -42,6 +42,8 @@ Info "branch: $Branch"
 if (Test-Path (Join-Path $Target ".git")) {
     # (a) Already a checkout — update.
     Info "Existing checkout found - updating."
+    # Some tracked paths are long; without this a deeper checkout or `git worktree add` fails with "Filename too long".
+    git -C $Target config core.longpaths true
     git -C $Target remote set-url origin $RepoUrl 2>$null; if ($LASTEXITCODE -ne 0) { git -C $Target remote add origin $RepoUrl }
     git -C $Target fetch origin $Branch
     git -C $Target checkout $Branch 2>$null; if ($LASTEXITCODE -ne 0) { git -C $Target checkout -b $Branch --track "origin/$Branch" }
@@ -52,6 +54,7 @@ elseif ((Test-Path $Target) -and (Get-ChildItem -Force $Target | Select-Object -
     # (b) Folder exists, non-empty, but NOT a git repo — adopt without touching files.
     Info "Folder is non-empty with no .git - adopting it as the checkout (non-destructive)."
     git -C $Target init -q
+    git -C $Target config core.longpaths true
     git -C $Target symbolic-ref HEAD "refs/heads/$Branch"
     git -C $Target remote add origin $RepoUrl 2>$null; if ($LASTEXITCODE -ne 0) { git -C $Target remote set-url origin $RepoUrl }
     git -C $Target fetch origin $Branch
@@ -63,7 +66,7 @@ else {
     # (c) Fresh clone.
     Info "Cloning fresh…"
     New-Item -ItemType Directory -Path (Split-Path $Target -Parent) -Force | Out-Null
-    git clone --branch $Branch $RepoUrl $Target
+    git clone --config core.longpaths=true --branch $Branch $RepoUrl $Target
     Ok "Cloned to $Target"
 }
 

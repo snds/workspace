@@ -519,7 +519,8 @@ def self_test() -> int:
         base = Path(tmp)
         home = base / "home"
         home.mkdir()
-        env = {**os.environ, "HOME": str(home)}
+        # USERPROFILE: Path.home() ignores HOME on Windows, so without it this rebuilt the REAL plugin there.
+        env = {**os.environ, "HOME": str(home), "USERPROFILE": str(home)}
 
         def run(*args: str):
             return subprocess.run([sys.executable, str(me), *args], env=env,

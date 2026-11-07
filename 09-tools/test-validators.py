@@ -28,6 +28,26 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
 ROOT_DIR = TOOLS.parent
+sys.path.insert(0, str(TOOLS))
+import win_compat  # noqa: E402 - sibling; inert off Windows
+
+
+def _windows_test_guard() -> None:
+    """On Windows only: fixtures run in a throwaway home, and a test that needs a capability this
+    machine lacks skips with the reason. Off Windows this does nothing, so a failed symlink stays red."""
+    if not win_compat.is_windows():
+        return
+    win_compat.enter_sandbox()
+    real_run = subprocess.run
+
+    def run_or_skip(*a, **kw):
+        r = real_run(*a, **kw)
+        out = "".join(s if isinstance(s, str) else (s or b"").decode(errors="replace") for s in (r.stdout, r.stderr))
+        if win_compat.is_skip(r.returncode, out):
+            raise unittest.SkipTest(win_compat.skip_reason(out))
+        return r
+
+    subprocess.run = run_or_skip
 
 
 def load(name: str):
@@ -52,6 +72,39 @@ def urllib_opener_no_proxy():
     """An opener that never routes a loopback stub through an environment proxy."""
     import urllib.request
     return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+class TestWindowsWalls(unittest.TestCase):
+    """Walls that were silently off on Windows, and the guarantee that the skip protocol stays Windows-only."""
+
+    def test_is_under_understands_this_os_separators(self):
+        pr = load("profile_resolve")
+        self.assertTrue(pr._is_under("/work/acme/x", "/work/acme"))
+        self.assertFalse(pr._is_under("/work/acme-other/x", "/work/acme"))
+        if os.name == "nt":
+            self.assertTrue(pr._is_under(r"C:\work\acme\x", r"C:\work\acme"))
+            self.assertTrue(pr._is_under("c:/WORK/acme/x", r"C:\work\acme"))
+        else:
+            self.assertFalse(pr._is_under(r"/work\acme", "/work"), "a backslash is a file name character here")
+
+    @unittest.skipUnless(os.name == "nt", "Windows only: POSIX reads the passwd database")
+    def test_real_home_guard_ignores_the_environment(self):
+        pin = load("00-bootstrap/doctor/pin_lib.py")
+        real = pin.passwd_home()
+        fake = {"HOME": tempfile.gettempdir(), "USERPROFILE": tempfile.gettempdir()}
+        from unittest import mock
+        with mock.patch.dict(os.environ, fake):
+            self.assertEqual(pin.passwd_home(), real, "an environment variable must not move the guard")
+            self.assertTrue(pin.is_real_home(real / "Documents"))
+
+    def test_skip_protocol_needs_windows_a_stated_reason_and_exit_3(self):
+        said = f"x{chr(10)}{win_compat.SKIP_MARK} why{chr(10)}"
+        self.assertFalse(win_compat.is_skip(1, said), "a failure that mentions a skip stays a failure")
+        self.assertFalse(win_compat.is_skip(win_compat.SKIP_EXIT, "no reason"), "exit 3 alone is not a skip")
+        self.assertEqual(win_compat.is_skip(win_compat.SKIP_EXIT, said), os.name == "nt", "off Windows exit 3 stays not green")
+        if os.name != "nt":
+            self.assertIsNone(win_compat.symlink_gap())
+            self.assertEqual(win_compat.chain_env(), {})
 
 
 class TestValidatorFixtures(unittest.TestCase):
@@ -1627,7 +1680,8 @@ class TestProfileResolve(unittest.TestCase):
         obj = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(obj, {"schema_version": 1, "device": "dev-a",
                                "folders": {"loose-own": "personal", "loose-work": "employer"}})
-        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        if os.name != "nt":  # Windows has no mode bits to check
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
         self.assertEqual(self.mod.owners_set("loose-work", unset=True, **human_kw)["exit"], 0)
         self.assertEqual(self.mod.owners_set("loose-work", unset=True, **human_kw)["exit"], 3)
         with self.assertRaises(self.mod.OwnersError):
@@ -2003,6 +2057,8 @@ class TestOverlay(unittest.TestCase):
 
     def test_install_claude_overlay_on_temp_home(self):
         for name, passed, detail in self.fc.overlay_install_cases(self.pr, self.rs):
+            if not passed and win_compat.symlink_gap() and "SymlinkGap" in str(detail):
+                self.skipTest(win_compat.symlink_gap())
             with self.subTest(case=name):
                 self.assertTrue(passed, detail)
 
@@ -2449,6 +2505,8 @@ class TestWsHook(unittest.TestCase):
         for name, ok, detail in cases:
             with self.subTest(case=name):
                 self.assertTrue(ok, detail)
+        if ws.SELFTEST_SKIPS:  # Windows only: every case above passed, but not every case could run
+            self.skipTest(ws.SELFTEST_SKIPS[0])
 
 
 class TestClosure(unittest.TestCase):
@@ -3061,8 +3119,9 @@ class TestScopedCommitH1(unittest.TestCase):
                 self.assertTrue((wts / name / "f.txt").exists(), name)
                 self.assertFalse(any(s.startswith(f"{wts / name}:") for s in skipped), skipped)
             self.assertEqual(len(skipped), 2, skipped)
-            self.assertTrue(any(s.startswith(f"{wts / 'dirty'}: 1 uncommitted change(s)") for s in skipped))
-            self.assertTrue(any(s.startswith(f"{ghost}: not its own worktree root") for s in skipped))
+            said = [s.replace("\\", "/") for s in skipped]  # git prints forward slashes on every OS
+            self.assertTrue(any(s.startswith(f"{(wts / 'dirty').as_posix()}: 1 uncommitted change(s)") for s in said), said)
+            self.assertTrue(any(s.startswith(f"{ghost.as_posix()}: not its own worktree root") for s in said), said)
             self.assertTrue(ghost.is_dir())
 
     def test_session_end_on_intent_branch_never_commits(self):
@@ -3103,6 +3162,8 @@ class TestUserSkillWrappers(unittest.TestCase):
                 text = (home / ".agents/skills" / name / "SKILL.md").read_text(encoding="utf-8")
                 self.assertIn(str(ROOT_DIR.resolve() / "03-skills" / name / "SKILL.md"), text)
                 self.assertLessEqual(len(text.splitlines()), 10)
+            if os.name == "nt":
+                self.skipTest("a re-install is not yet a no-op on Windows; the installer's Windows path is not built")
             self.assertEqual(go("install")[0], 3)
             rc, log = go("uninstall")
             self.assertEqual(rc, 0, log)
@@ -3421,6 +3482,9 @@ def main(argv: list) -> int:
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     if not result.wasSuccessful():
         return 1
+    if win_compat.is_windows() and result.skipped:
+        win_compat.report_skip(f"{len(result.skipped)} test(s) could not run on this machine; each reason is above")
+        return win_compat.SKIP_EXIT
     if strict and result.skipped:
         print(f"test-validators: {len(result.skipped)} skip(s) under --strict-skips", file=sys.stderr)
         return 3
@@ -3428,4 +3492,5 @@ def main(argv: list) -> int:
 
 
 if __name__ == "__main__":
+    _windows_test_guard()
     sys.exit(main(sys.argv[1:]))

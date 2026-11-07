@@ -30,12 +30,16 @@ import hashlib
 import io
 import json
 import os
-import pwd
 import shutil
 import subprocess
 import sys
 import tarfile
 from pathlib import Path
+
+try:
+    import pwd
+except ImportError:  # Windows has no passwd database; passwd_home() asks the OS instead
+    pwd = None
 
 HERE = Path(__file__).resolve().parent
 VAULT_ROOT = HERE.parents[1]
@@ -106,7 +110,32 @@ def _import_profile_resolve():
 _PR_LOADER = _import_profile_resolve
 
 
+def _windows_profile_dir() -> str:
+    """The account's profile folder, from the OS. Never USERPROFILE or HOME: this guard must not be
+    movable by an environment variable. Raises when the OS will not say, and is_real_home fails closed."""
+    import ctypes  # noqa: PLC0415 - Windows only
+    from ctypes import wintypes  # noqa: PLC0415
+
+    class GUID(ctypes.Structure):
+        _fields_ = [("a", wintypes.DWORD), ("b", wintypes.WORD), ("c", wintypes.WORD), ("d", ctypes.c_ubyte * 8)]
+
+    # FOLDERID_Profile {5E6C858F-0E22-4760-9AFE-EA3317B67173}
+    folder = GUID(0x5E6C858F, 0x0E22, 0x4760, (ctypes.c_ubyte * 8)(0x9A, 0xFE, 0xEA, 0x33, 0x17, 0xB6, 0x71, 0x73))
+    out = ctypes.c_wchar_p()
+    fn = ctypes.windll.shell32.SHGetKnownFolderPath
+    fn.argtypes = [ctypes.POINTER(GUID), wintypes.DWORD, wintypes.HANDLE, ctypes.POINTER(ctypes.c_wchar_p)]
+    fn.restype = ctypes.c_long
+    if fn(ctypes.byref(folder), 0, None, ctypes.byref(out)) != 0 or not out.value:
+        raise OSError("SHGetKnownFolderPath(FOLDERID_Profile) failed")
+    try:
+        return out.value
+    finally:
+        ctypes.windll.ole32.CoTaskMemFree(out)
+
+
 def passwd_home() -> Path:
+    if pwd is None:
+        return Path(os.path.realpath(_windows_profile_dir()))
     return Path(os.path.realpath(pwd.getpwuid(os.getuid()).pw_dir))
 
 
@@ -848,7 +877,10 @@ def self_test() -> int:
             self.assertFalse(is_real_home(self.home))
 
     suite = unittest.TestLoader().loadTestsFromTestCase(TestPinLib)
-    res = unittest.TextTestRunner(verbosity=1).run(suite)
+    res = unittest.TextTestRunner(verbosity=2).run(suite)
+    if os.name == "nt" and res.wasSuccessful() and res.skipped:  # stated, so the harness reads it as not verified
+        print(f"SKIPPED (Windows): {len(res.skipped)} of {res.testsRun} cases could not run here; reasons above")
+        return 3
     return 0 if res.wasSuccessful() else 1
 
 

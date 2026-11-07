@@ -931,7 +931,7 @@ def _lane_token(v: Any) -> str:
 
 def _controlling_tty() -> dict:
     try:
-        fd = os.open("/dev/tty", os.O_RDWR | os.O_NOCTTY)
+        fd = os.open("/dev/tty", os.O_RDWR | getattr(os, "O_NOCTTY", 0))
     except OSError:
         return {"stdin": False, "stdout": False}
     os.close(fd)

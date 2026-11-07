@@ -4741,7 +4741,7 @@ def _st_scope_denylist_contract() -> None:
             h.commit("main", "contract", {"api/contract.md": "# contract\n"}, frm=h.sha(m0))
             h.flush()
             (repo / "api").mkdir()
-            (repo / "api" / "contract.md").write_text("# contract\n", encoding="utf-8")
+            (repo / "api" / "contract.md").write_bytes(b"# contract\n")  # bytes: must match HEAD on every OS
             _run_fixture_git(["add", "api/contract.md", "docs/INTENT.md"], repo, env)   # match HEAD
             rc, out = _quiet(cmd_ready, spec)
             assert "HELD" not in out and "  T1 " in out and "  T2 " in out, out

@@ -996,7 +996,10 @@ def _real(p: Any) -> Path:
 
 
 def _cf(p: Any) -> str:
-    return str(p).rstrip("/").casefold() or "/"
+    # Compared as "/"-joined text below. On Windows a backslash is a separator too: unnormalized, no path was
+    # ever "under" another there, which silently switched off the employer path walls.
+    s = str(p).replace("\\", "/") if os.name == "nt" else str(p)
+    return s.rstrip("/").casefold() or "/"
 
 
 def _is_under(path: Any, base: Any) -> bool:
@@ -3732,7 +3735,7 @@ def _owners_key(folder: str, prr: Path) -> str:
     raw = str(folder or "").strip()
     if not raw:
         raise OwnersError("owners set|unset takes a folder (relative to projects_root, or a path under it)")
-    if raw.startswith(("/", "~")):
+    if raw.startswith(("/", "~")) or os.path.isabs(raw):
         p = Path(os.path.expanduser(raw))
         p = Path(os.path.normpath(str(p if p.is_absolute() else Path.cwd() / p)))
         rp = _real(p)
@@ -4771,7 +4774,7 @@ def _employer_pair(tmp: Path, home: Path, slug: str = "acme-corp/widget", where:
     _g(env, "init", "-q", "--bare", "-b", "main", str(bare))
     gc = home / ".gitconfig"
     if not gc.exists() or "insteadOf" not in gc.read_text(encoding="utf-8"):
-        _write(gc, f'[url "file://{bare_root}/"]\n\tinsteadOf = git@github.com:\n'
+        _write(gc, f'[url "file:///{bare_root.as_posix().lstrip('/')}/"]\n\tinsteadOf = git@github.com:\n'
                    "[user]\n\tname = Fixture Person\n\temail = fixture@example.invalid\n")
     clone = where or (tmp / "elsewhere" / slug.replace("/", "-"))
     clone.parent.mkdir(parents=True, exist_ok=True)

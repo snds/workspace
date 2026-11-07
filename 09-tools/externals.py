@@ -51,6 +51,7 @@ import json
 import os
 import re
 import shlex
+import posixpath
 import shutil
 import subprocess
 import sys
@@ -391,7 +392,7 @@ def wiring(m: dict) -> Tuple[Dict[str, Dict[str, dict]], Dict[str, str], List[di
         for s in e.get("skills", []):
             for host in SKILL_HOSTS:
                 rel = f"{host}/{s['name']}"
-                links[rel] = os.path.join("..", "..", LINK_DIR, xid, *Path(s["path"]).parts)
+                links[rel] = posixpath.join("..", "..", LINK_DIR, xid, *Path(s["path"]).parts)
                 allow.append({"path": rel, "reason": f"external: symlink to the '{xid}' external's own skill "
                               f"(02-shared-references/externals.json, 09-tools/externals.py); the upstream owns the body"})
     return mcp, links, allow
@@ -466,12 +467,26 @@ def sha256_text(t: str) -> str:
     return hashlib.sha256(t.encode("utf-8")).hexdigest()
 
 
+def _git_symlink_placeholder(root: Path, rel: str) -> Optional[str]:
+    """With core.symlinks=false (Windows without the privilege) git checks a tracked symlink out as a plain
+    file holding its target. That is still the symlink the index records, not a foreign file: return its
+    target when, and only when, the index says mode 120000."""
+    p = root / rel
+    if os.name != "nt" or p.is_symlink() or not p.is_file():
+        return None
+    r = subprocess.run(["git", "-C", str(root), "ls-files", "-s", "--", rel], capture_output=True, text=True)
+    if r.returncode != 0 or not r.stdout.startswith("120000 "):
+        return None
+    return p.read_text(encoding="utf-8").strip()
+
+
 def tracked_changes(ctx: Ctx, m: dict) -> List[dict]:
     """The plan entries that make the tracked files match manifest M, each with what it changes."""
     ops = []
     for rel, (kind, val) in desired_tracked(ctx, m).items():
         p = ctx.root / rel
-        have_link = os.readlink(p) if p.is_symlink() else None
+        placeholder = _git_symlink_placeholder(ctx.root, rel)
+        have_link = os.readlink(p) if p.is_symlink() else placeholder
         if kind == "file":
             before = p.read_text(encoding="utf-8") if p.is_file() and not p.is_symlink() else None
             if before == val:
@@ -485,12 +500,12 @@ def tracked_changes(ctx: Ctx, m: dict) -> List[dict]:
         elif kind == "link":
             if have_link == val:
                 continue
-            if p.exists() and not p.is_symlink():
+            if p.exists() and not p.is_symlink() and placeholder is None:
                 raise Refused(f"{rel} exists and is not a symlink an external owns; move it aside")
             ops.append({"op": "link", "path": rel, "tracked": True, "detail": f"-> {val}", "target": val,
                         "before": have_link})
         elif have_link is not None or p.exists():
-            if not p.is_symlink():
+            if not p.is_symlink() and placeholder is None:
                 raise Refused(f"{rel} exists and is not a symlink an external owns; move it aside")
             ops.append({"op": "unlink", "path": rel, "tracked": True, "detail": f"was -> {have_link}",
                         "before": have_link})
@@ -564,6 +579,23 @@ def write_lock(ctx: Ctx):
     raise Busy(f"busy: could not take {lock}")
 
 
+def _windows_pid_alive(pid: int) -> bool:
+    import ctypes  # noqa: PLC0415 - Windows only
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.OpenProcess.restype = ctypes.c_void_p
+    kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+    kernel32.GetExitCodeProcess.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong)]
+    handle = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not handle:
+        return ctypes.get_last_error() == 5  # access denied: it exists, and belongs to someone else
+    try:
+        code = ctypes.c_ulong()
+        return bool(kernel32.GetExitCodeProcess(handle, ctypes.byref(code))) and code.value == 259  # STILL_ACTIVE
+    finally:
+        kernel32.CloseHandle(handle)
+
+
 def lock_alive(held: dict) -> bool:
     try:
         age = dt.datetime.now(dt.timezone.utc) - dt.datetime.strptime(held["at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
@@ -571,8 +603,11 @@ def lock_alive(held: dict) -> bool:
         return False
     if age > dt.timedelta(hours=6):
         return False
-    if os.name == "nt":
-        return True
+    if os.name == "nt":  # os.kill(pid, 0) is not a probe there: signal 0 is CTRL_C_EVENT
+        try:
+            return _windows_pid_alive(int(held["pid"]))
+        except (ValueError, TypeError):
+            return False
     try:
         os.kill(int(held["pid"]), 0)
     except (ProcessLookupError, ValueError, TypeError):
