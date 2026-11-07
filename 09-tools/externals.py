@@ -49,9 +49,9 @@ import difflib
 import hashlib
 import json
 import os
+import posixpath
 import re
 import shlex
-import posixpath
 import shutil
 import subprocess
 import sys

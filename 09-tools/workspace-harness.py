@@ -50,6 +50,7 @@ TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import win_compat  # noqa: E402 - sibling; inert off Windows
+
 REGISTRY = ROOT / "03-skills" / "skills.registry.json"
 TRIGGER_ROUTES = ROOT / "02-shared-references" / "trigger-routes.json"
 KNOWLEDGE_HINTS = ROOT / "02-shared-references" / "knowledge-hints.json"
