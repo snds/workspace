@@ -186,6 +186,39 @@ SessionID: 2026-10-26-cloud-w6fan1-s
 
 
 
+### 2026-11-06 — Plan 16, the change evaluator: approved and built through step 6a
+
+SessionID: 2026-11-06-cloud-f64320
+HostSession: 8595f747-1fb2-5139-b032-867892d31812
+--- SESSION BLOCK ---
+Date: 2026-11-06
+Machine: Cloud container (remote session)
+Surface: Claude Code
+Project(s): 07-projects/26-synapse (snds/synapse), workspace (snds/workspace)
+Summary: Started from Sean's question on recursive self-improvement in agentic workflows. Sketched an evaluator for workspace changes (guess, test, window, verdict), landed it as Synapse plan 16, and built it through step 6a on Sean's go at each step. The workspace's change ledger, the prompt router's per-device route log and the exact route test are live. Synapse has the change-effect schema, sy check's ledger check, Create's ledger and self-improve skill, sy changes with the service's daily tick, sy import changes, T3 planted changes with metrics 22-23, and task replay before the agent bridge. Trimmed the session floor under budget by moving the reasons behind each preference to user-preferences-why.md.
+Artifacts:
+  - snds/synapse docs/plan/16-change-evaluator.md — plan 16, approved as D182-D190
+  - 09-tools/change-ledger.py — the workspace's change ledger (guess, test, verdict)
+  - 04-preferences/user-preferences-why.md — the reasons behind each preference rule, moved word for word
+  - 08-knowledge/research/change-evaluation-for-self-improving-workspaces.md — what building the evaluator taught
+Decisions:
+  - Plan 16 proposals V1-V9 approved by Sean as D182-D190 ("merge 68, v1-9 all approved")
+  - Step 6 built as 6a (task replay prepared by the engine, run by the owner) before Stage 5's bridge, on Sean's go
+Evidence:
+  - snds/synapse#68, #70, #71, #72, #73, #74 merged, each after green Checks (Linux) on its head @ GitHub — verified
+  - snds/workspace#83, #84, #86, #88 merged, each after green CI on its head @ GitHub — verified
+  - review refresh and hook pin after the merges @ Sean's Mac (launchd timer) — unverified (not reachable from a cloud session)
+Pending added:
+  - Plan 16 6b: the app starts replay sessions and an isolated session grades them; waits on Stage 5's agent bridge
+  - Optional: batch a first import's verdict review by area (Sean's workspace is 332 rows whose windows end together)
+  - Decide whether to pool route logs across devices (they carry session ids)
+Pending resolved:
+  - Session floor over budget (17,327 against 17,000), now 16,824 (snds/workspace#84)
+Next:
+  - Watch the first real ledger verdicts once self-improve records changes
+  - Session floor headroom is 176 tokens; a new preference past that needs a trim or a budget change
+--- END BLOCK ---
+
 ### 2026-11-04 — Media player: core bindings and server media spikes
 
 SessionID: 2026-11-04-mbp-0d58f3

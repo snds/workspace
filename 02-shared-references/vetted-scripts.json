@@ -77,6 +77,19 @@
             "<n>",
             "--json",
             "number"
+          ],
+          [
+            "gh",
+            "api",
+            "--paginate",
+            "<path>"
+          ],
+          [
+            "gh",
+            "api",
+            "user",
+            "--jq",
+            ".login"
           ]
         ],
         "switch-default": [

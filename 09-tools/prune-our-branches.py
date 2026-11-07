@@ -14,6 +14,11 @@ Deletes a local (and still-present remote) branch only when ALL of:
 pull requests, opened from origin itself (not a fork): a branch that moved on after the merge, or
 a colleague's branch that reuses the name, is left alone.
 
+Where `gh pr list` is refused because GitHub's GraphQL API isn't reachable (cloud agent sessions
+allow only the REST API), the same rows come from read-only `gh api` REST calls: the closed and
+open pull requests of `origin`'s repository, and the login `@me` stands for. Anywhere GraphQL
+works, nothing changes.
+
 Squash-merged branches are not ancestors of main — do not use merge-base as
 the keep/delete signal. Unmerged work, someone else's PRs, and dirty leftover
 worktrees are left alone.
@@ -42,6 +47,7 @@ import fnmatch
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -164,9 +170,87 @@ def _err(proc: subprocess.CompletedProcess, fallback: str) -> str:
     return (proc.stderr or "").strip().splitlines()[-1:][0] if (proc.stderr or "").strip() else fallback
 
 
+GRAPHQL_REFUSED = ("GraphQL is not available", "graphql is not available")
+
+
+def graphql_refused(proc: subprocess.CompletedProcess) -> bool:
+    """True when gh failed only because GraphQL is unreachable here (a cloud agent session)."""
+    text = f"{proc.stderr or ''}{proc.stdout or ''}"
+    return proc.returncode != 0 and any(s in text for s in GRAPHQL_REFUSED)
+
+
+def origin_slug(ctx: Any) -> Optional[str]:
+    """owner/name of `origin` on github.com, from its URL; None when it isn't GitHub."""
+    proc = ctx.query(["git", "remote", "get-url", "origin"])
+    url = (proc.stdout or "").strip()
+    m = re.search(r"github\.com[:/]+([^/\s]+/[^/\s]+?)(?:\.git)?/?$", url)
+    return m.group(1) if (proc.returncode == 0 and m) else None
+
+
+def rest_rows(ctx: Any, slug: str, state: str, employer_gh: bool) -> list[dict]:
+    """Pull requests of <slug> in a REST state (`open`, `closed`, `all`), in gh pr list's field names."""
+    proc = ctx.run(["gh", "api", "--paginate", f"repos/{slug}/pulls?state={state}&per_page=100"],
+                   action="pr-list", needs_employer_gh=employer_gh)
+    if proc.returncode != 0:
+        raise RuntimeError(_err(proc, "gh api pulls failed"))
+    # --paginate prints one JSON array per page, back to back. Decode them in turn: splitting the
+    # text on "][" would also split inside a PR body that contains it (a Markdown link, say).
+    rows: list[dict] = []
+    text, pos, dec = (proc.stdout or "").strip() or "[]", 0, json.JSONDecoder()
+    while pos < len(text):
+        data, pos = dec.raw_decode(text, pos)
+        if not isinstance(data, list):
+            raise RuntimeError("gh api pulls returned a non-list")
+        rows.extend(data)
+        while pos < len(text) and text[pos].isspace():
+            pos += 1
+    out = []
+    for r in rows:
+        head, base = r.get("head") or {}, r.get("base") or {}
+        head_repo = (head.get("repo") or {}).get("full_name")
+        base_repo = (base.get("repo") or {}).get("full_name")
+        out.append({
+            "number": r.get("number"),
+            "headRefName": head.get("ref"),
+            "headRefOid": head.get("sha"),
+            "baseRefName": base.get("ref"),
+            "isCrossRepository": head_repo != base_repo,
+            "state": "MERGED" if r.get("merged_at") else str(r.get("state", "")).upper(),
+            "author": (r.get("user") or {}).get("login"),
+        })
+    return out
+
+
+def rest_login(ctx: Any, employer_gh: bool) -> str:
+    proc = ctx.run(["gh", "api", "user", "--jq", ".login"], action="pr-list", needs_employer_gh=employer_gh)
+    login = (proc.stdout or "").strip()
+    if proc.returncode != 0 or not login:
+        raise RuntimeError(_err(proc, "gh api user failed"))
+    return login
+
+
+def gh_json_rest(ctx: Any, args: list[str], employer_gh: bool) -> list[dict]:
+    """gh pr list's rows from REST, for the argument shapes prune_repo uses."""
+    slug = origin_slug(ctx)
+    if not slug:
+        raise RuntimeError("gh pr list needs GraphQL here, and origin isn't a GitHub repository")
+    state = args[args.index("--state") + 1] if "--state" in args else "open"
+    limit = int(args[args.index("--limit") + 1]) if "--limit" in args else 30
+    if state == "merged":
+        rows = [r for r in rest_rows(ctx, slug, "closed", employer_gh) if r["state"] == "MERGED"]
+    else:
+        rows = rest_rows(ctx, slug, state, employer_gh)
+    if "--author" in args and args[args.index("--author") + 1] == "@me":
+        me = rest_login(ctx, employer_gh)
+        rows = [r for r in rows if r.get("author") == me]
+    return rows[:limit]
+
+
 def gh_json(ctx: Any, args: list[str], employer_gh: bool) -> list[dict]:
     proc = ctx.run(["gh", "pr", "list", *args, "--json", PR_FIELDS], action="pr-list",
                    needs_employer_gh=employer_gh)
+    if graphql_refused(proc):
+        return gh_json_rest(ctx, args, employer_gh)
     if proc.returncode != 0:
         raise RuntimeError(_err(proc, "gh pr list failed"))
     data = json.loads(proc.stdout or "[]")
@@ -180,6 +264,14 @@ def base_of_any_pr(ctx: Any, name: str, employer_gh: bool) -> Optional[bool]:
     None when gh cannot say, and the caller then keeps the branch."""
     proc = ctx.run(["gh", "pr", "list", "--state", "all", "--base", name, "--limit", "1", "--json", "number"],
                    action="pr-list", needs_employer_gh=employer_gh)
+    if graphql_refused(proc):
+        slug = origin_slug(ctx)
+        if not slug:
+            return None
+        try:
+            return any(r.get("baseRefName") == name for r in rest_rows(ctx, slug, "all", employer_gh))
+        except (RuntimeError, ValueError):
+            return None
     if proc.returncode != 0:
         return None
     try:
@@ -649,8 +741,69 @@ def _load_file(name: str, path: Path) -> Any:
     return mod
 
 
+def _rest_cases() -> list[str]:
+    """The REST fallback: used only when gh pr list is refused for GraphQL, with the same rows."""
+    fails: list[str] = []
+    refused = subprocess.CompletedProcess([], 1, "", "HTTP 403: GitHub GraphQL is not available from Claude Code sessions")
+    pulls = [
+        {"number": 7, "head": {"ref": "mine", "sha": "a" * 40, "repo": {"full_name": "o/r"}},
+         "base": {"ref": "main", "repo": {"full_name": "o/r"}}, "merged_at": "2026-11-01T00:00:00Z",
+         "state": "closed", "user": {"login": "me"}},
+        {"number": 8, "head": {"ref": "theirs", "sha": "b" * 40, "repo": {"full_name": "o/r"}},
+         "base": {"ref": "mine-base", "repo": {"full_name": "o/r"}}, "merged_at": "2026-11-01T00:00:00Z",
+         "state": "closed", "user": {"login": "someone"}, "body": "see [a][b] and ]["},
+        {"number": 9, "head": {"ref": "fork", "sha": "c" * 40, "repo": {"full_name": "x/r"}},
+         "base": {"ref": "main", "repo": {"full_name": "o/r"}}, "merged_at": None,
+         "state": "closed", "user": {"login": "me"}},
+    ]
+
+    class Fake:
+        def __init__(self, url: str = "https://github.com/o/r.git", graphql: bool = False):
+            self.url, self.graphql, self.calls = url, graphql, []
+
+        def query(self, argv, timeout=0.0):
+            return subprocess.CompletedProcess(argv, 0, self.url + "\n", "")
+
+        def run(self, argv, action="", refs=(), needs_employer_gh=False, timeout=0.0):
+            self.calls.append(list(argv))
+            if argv[:3] == ["gh", "pr", "list"]:
+                return (subprocess.CompletedProcess(argv, 0, "[]", "") if self.graphql else refused)
+            if argv[:3] == ["gh", "api", "user"]:
+                return subprocess.CompletedProcess(argv, 0, "me\n", "")
+            half = len(pulls) // 2
+            # Two pages back to back, as gh api --paginate prints them.
+            return subprocess.CompletedProcess(argv, 0, json.dumps(pulls[:half]) + json.dumps(pulls[half:]), "")
+
+    def check(cond: Any, label: str) -> None:
+        if not cond:
+            fails.append(f"rest: {label}")
+
+    f = Fake()
+    merged = gh_json(f, ["--state", "merged", "--author", "@me", "--limit", "200"], False)
+    check([r["headRefName"] for r in merged] == ["mine"], f"merged + @me keeps only our merged PR: {merged}")
+    check(merged and merged[0]["headRefOid"] == "a" * 40 and merged[0]["isCrossRepository"] is False,
+          "rows carry gh pr list's field names")
+    check(any(c[:3] == ["gh", "api", "--paginate"] and "repos/o/r/pulls?state=closed" in c[3] for c in f.calls),
+          "the closed list comes from origin's repository")
+    allrows = gh_json(Fake(), ["--state", "all", "--limit", "100"], False)
+    check(next(r for r in allrows if r["number"] == 9)["isCrossRepository"] is True, "a fork's PR is cross-repository")
+    check(base_of_any_pr(Fake(), "mine-base", False) is True, "the base check sees someone else's PR")
+    check(base_of_any_pr(Fake(), "nothing", False) is False, "the base check clears a branch no PR targets")
+    check(base_of_any_pr(Fake(url="https://gitlab.com/o/r.git"), "x", False) is None,
+          "a non-GitHub origin keeps the branch (None)")
+    g = Fake(graphql=True)
+    gh_json(g, ["--state", "open", "--limit", "100"], False)
+    check(not any(c[:2] == ["gh", "api"] for c in g.calls), "where GraphQL works, REST is never called")
+    try:
+        gh_json(Fake(url="https://gitlab.com/o/r.git"), ["--state", "open", "--limit", "5"], False)
+        check(False, "a non-GitHub origin raises")
+    except RuntimeError:
+        pass
+    return fails
+
+
 def self_test() -> int:
-    fails = _decide_cases() + _remote_cases()
+    fails = _decide_cases() + _remote_cases() + _rest_cases()
     passes = [0]
 
     def ok(cond: Any, label: str) -> None:
@@ -884,7 +1037,7 @@ def self_test() -> int:
             print(f"FAIL {f}", file=sys.stderr)
         print(f"prune-our-branches self-test: {passes[0]} passed, {len(fails)} failed", file=sys.stderr)
         return 1
-    print(f"prune-our-branches self-test ok ({passes[0] + 26} checks)")  # + 6 decide, 10 stub cases x 2 modes
+    print(f"prune-our-branches self-test ok ({passes[0] + 35} checks)")  # + 6 decide, 10 stub cases x 2 modes, 9 REST
     return 0
 
 

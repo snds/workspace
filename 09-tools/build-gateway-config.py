@@ -45,6 +45,23 @@ def validate(registry: dict) -> list[str]:
         cap = alias.get("daily_cap_usd")
         if not isinstance(cap, (int, float)) or cap <= 0:
             errors.append(f"alias {name}: needs a daily_cap_usd above zero")
+        if not alias.get("description"):
+            errors.append(f"alias {name}: needs a description, which the alias picker shows")
+    for name, provider in registry.get("hosted_providers", {}).items():
+        for field in ("verify_url", "keys_url"):
+            if not str(provider.get(field, "")).startswith("https://"):
+                errors.append(f"hosted provider {name}: {field} must be https")
+        for route, hosted in provider.get("models", {}).items():
+            if route not in physical:
+                errors.append(f"hosted provider {name}: {route} isn't a physical model")
+            for field in ("input_per_m", "output_per_m"):
+                # A model with no price costs $0 as far as a cap can see.
+                if not isinstance(hosted.get(field), (int, float)) or hosted[field] <= 0:
+                    errors.append(f"hosted provider {name}: {route} needs a {field} above zero")
+        for alias_name, alias in registry.get("aliases", {}).items():
+            route = alias.get("route")
+            if physical.get(route, {}).get("backend") == "desktop" and route not in provider.get("models", {}):
+                errors.append(f"hosted provider {name}: nothing to run alias {alias_name}'s {route}")
     caps = registry.get("caps", {})
     if not 0 <= caps.get("key_daily_usd", -1) <= 50:
         errors.append("caps.key_daily_usd must be 0 to 50 (dec-02)")
@@ -71,7 +88,10 @@ def build(registry: dict) -> str:
         models.append(deployment(alias["route"], physical, name))
         if alias["fallback"] != alias["route"]:
             models.append(deployment(alias["fallback"], physical, f"{name}-fallback"))
-            fallbacks.append({name: [f"{name}-fallback"]})
+            # {name}-hosted holds whatever's connected in Warpcore's settings, kept in the gateway's
+            # database. LiteLLM skips an empty group, so with nothing connected this goes to Claude.
+            hosted = [f"{name}-hosted"] if physical[alias["route"]]["backend"] == "desktop" else []
+            fallbacks.append({name: [*hosted, f"{name}-fallback"]})
     config = {
         "model_list": models,
         "router_settings": {
@@ -100,6 +120,42 @@ def build_caps(registry: dict) -> str:
     }, indent=2) + "\n"
 
 
+def build_aliases(registry: dict) -> str:
+    """What Warpcore's alias picker shows. No secrets: the API serves it to signed-in viewers."""
+    physical = registry["physical"]
+    return json.dumps({
+        name: {
+            "description": alias["description"],
+            "model": physical[alias["route"]]["model"],
+            "fallback": physical[alias["fallback"]]["model"],
+        }
+        for name, alias in registry["aliases"].items()
+    }, indent=2) + "\n"
+
+
+def build_providers(registry: dict) -> str:
+    """What apps/provider-admin may connect, and nothing else. No secrets: keys arrive from the settings screen."""
+    physical = registry["physical"]
+    local = {n: a for n, a in registry["aliases"].items() if physical[a["route"]]["backend"] == "desktop"}
+    return json.dumps({
+        name: {
+            "label": provider["label"],
+            "keysUrl": provider["keys_url"],
+            "verifyUrl": provider["verify_url"],
+            "deployments": [
+                {
+                    "alias": alias_name,
+                    "model": provider["models"][alias["route"]]["model"],
+                    "inputCostPerToken": round(provider["models"][alias["route"]]["input_per_m"] / 1_000_000, 12),
+                    "outputCostPerToken": round(provider["models"][alias["route"]]["output_per_m"] / 1_000_000, 12),
+                }
+                for alias_name, alias in local.items()
+            ],
+        }
+        for name, provider in registry.get("hosted_providers", {}).items()
+    }, indent=2) + "\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True)
@@ -111,7 +167,12 @@ def main() -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    outputs = {args.out: build(registry), args.out.with_name("caps.json"): build_caps(registry)}
+    outputs = {
+        args.out: build(registry),
+        args.out.with_name("caps.json"): build_caps(registry),
+        args.out.with_name("aliases.json"): build_aliases(registry),
+        args.out.with_name("providers.json"): build_providers(registry),
+    }
     if args.check:
         stale = [p for p, text in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
         for path in stale:
