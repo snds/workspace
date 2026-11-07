@@ -6,12 +6,12 @@ description: >
   for enterprise SaaS production databases. Use this skill whenever the
   conversation touches: normalization (1NF through BCNF), denormalization
   tradeoffs, index design (B-tree, partial, composite, GIN, covering indexes),
-  query performance, EXPLAIN ANALYZE, join strategies, N+1 queries, CTE vs.
-  subquery vs. join, window functions, transaction isolation levels (READ
+  query performance,
+  transaction isolation levels (READ
   COMMITTED, REPEATABLE READ, SERIALIZABLE), locking (SELECT FOR UPDATE,
   advisory locks), zero-downtime migration patterns (expand/contract,
   CREATE INDEX CONCURRENTLY, NOT VALID constraints, batched backfills),
-  table partitioning, index bloat, VACUUM, autovacuum tuning, or any
+  table partitioning, or any
   question about making a relational database schema correct and performant
   under production load. Primarily PostgreSQL-focused with callouts for MySQL
   divergence where it matters. Not for: application-level entity modeling
@@ -23,7 +23,7 @@ domain: engineering
 hub: lead-backend-engineer
 prerequisites: [lead-backend-engineer]
 spec_version: "2.0"
-triggers: [denormalization tradeoffs, query performance, explain analyze, join strategies, n+1 queries]
+triggers: [denormalization tradeoffs, query performance, explain analyze, join strategies, n+1 queries, cte vs subquery, window functions, index bloat, vacuum, autovacuum tuning]
 ---
 
 # Be: Relational Database

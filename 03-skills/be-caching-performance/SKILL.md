@@ -4,14 +4,11 @@ description: >
   Cache invalidation strategies, Redis data structure patterns, database
   connection pooling, CDN and edge caching, and SLO design for enterprise
   SaaS production systems. Use this skill whenever the conversation touches:
-  TTL vs. write-through vs. cache-aside vs. event-driven invalidation, the
-  thundering herd / cache stampede problem, probabilistic early expiry (PER),
-  Redis strings, hashes, sorted sets, pub/sub, streams, Lua scripts, Redis
-  Cluster and hash slot routing, N+1 query elimination at the application layer,
-  connection pool sizing, PgBouncer, read replica routing, CDN Cache-Control
-  headers (max-age, s-maxage, stale-while-revalidate, no-store vs. no-cache),
-  cache key design for multi-tenant APIs, invalidation on deploy, P50/P95/P99
-  latency percentiles, error budget, SLO design by operation type, performance
+  cache invalidation strategy, the thundering herd problem, Redis data
+  structures, Lua scripts, Redis Cluster, N+1 query elimination at the
+  application layer, connection pool sizing, read replica routing, CDN
+  Cache-Control headers, cache key design for multi-tenant APIs, latency
+  percentiles, error budget, SLO design by operation type, performance
   investigation methodology, or any question about making a service faster or
   more resilient under load. Not for: database schema design for query performance
   (be-relational-db handles query optimization, cross-reference here for
@@ -23,7 +20,7 @@ domain: engineering
 hub: lead-backend-engineer
 prerequisites: [lead-backend-engineer]
 spec_version: "2.0"
-triggers: [cache invalidation, cache-aside, write-through cache, cache stampede, thundering herd, connection pooling, pgbouncer, stale-while-revalidate]
+triggers: [cache invalidation, cache-aside, write-through cache, cache stampede, thundering herd, connection pooling, pgbouncer, stale-while-revalidate, probabilistic early expiry, redis sorted sets, redis pub/sub, redis streams, hash slot routing, s-maxage, no-store vs. no-cache, invalidation on deploy, p99 latency]
 ---
 
 # Be: Caching & Performance

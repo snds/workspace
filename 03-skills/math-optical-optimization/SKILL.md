@@ -9,9 +9,7 @@ description: >
   analysis of shapes at varying sizes, Weber-Fechner / Stevens power law applied
   to stroke weight perception, APCA / WCAG luminance contrast modeling, perceptual
   uniformity in weight/grade axes, least-squares and gradient descent for
-  parameter fitting, energy minimization for curve smoothness (minimum curvature
-  variation), Laplacian smoothing of point sets, perceptual hashing for shape
-  similarity, area moment analysis for visual center-of-mass, or any formal
+  parameter fitting, area moment analysis for visual center-of-mass, or any formal
   mathematical treatment of making shapes "look right" — the quantitative bridge
   between geometry and human visual perception. This skill provides the
   optimization theory — not the curve math (math-bezier-spline-theory) or the
@@ -22,7 +20,7 @@ tier: spoke
 domain: design
 hub: variable-icon-font-architect
 prerequisites: [variable-icon-font-architect]
-triggers: [overshoot calculation, stroke contrast modeling, counter area optimization for legibility, gradient descent for parameter fitting, energy minimization for curve smoothness, laplacian smoothing of point sets, perceptual hashing for shape similarity]
+triggers: [overshoot calculation, stroke contrast modeling, counter area optimization for legibility, gradient descent for parameter fitting, energy minimization for curve smoothness, minimum curvature variation, laplacian smoothing of point sets, perceptual hashing for shape similarity]
 ---
 
 # Optical Optimization Mathematics

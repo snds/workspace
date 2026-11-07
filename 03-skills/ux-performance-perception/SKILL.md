@@ -9,7 +9,7 @@ description: >
   perceived performance instrumentation, and any question about what to show users
   while they wait. Also trigger on: "what loading state should I use", "how do I design
   the skeleton", "when can I use optimistic UI", "the API is slow — how do I handle that",
-  "how do I communicate that this is taking a long time", "what's the UX for a background
+  "what's the UX for a background
   job", or any question about the designed experience between user action and data display.
   This skill understands that performance perception is a joint design/engineering problem
   and names the backend and frontend constraints that affect perceived performance decisions.
@@ -19,7 +19,7 @@ domain: design
 hub: lead-ux-designer
 prerequisites: [lead-ux-designer]
 spec_version: "2.0"
-triggers: [skeleton screen layout, progress indication for multi-step processes, timeout ux, perceived performance instrumentation, loading state, optimistic ui, skeleton screen, perceived performance]
+triggers: [skeleton screen layout, progress indication for multi-step processes, timeout ux, perceived performance instrumentation, loading state, optimistic ui, skeleton screen, perceived performance, how do i communicate that this is taking a long time]
 ---
 
 # UX — Performance Perception

@@ -2,28 +2,19 @@
 name: browser-fork-maintenance
 description: >
   Keeping a Chromium-based browser fork alive, current and trustworthy. Owns patch-set
-  organisation (small hooks in upstream files, your own code in a separate directory, a
-  patch budget), the automated rebase onto each Chromium release, choosing Stable vs
-  Extended Stable as the base, the security-fix deadline (SLA) and a public "days behind
-  upstream" metric, de-Googling (ungoogled-chromium BSD-3 base vs Helium GPL-3.0 patches,
-  and the hidden Google endpoints: component updater, CRLSet, Certificate Transparency
-  log list, root store, Widevine download, GCM/FCM push, Safe Browsing compile-out,
-  spellcheck dictionaries, translate), release channels and staged rollout with a
-  crash-spike pause, the update system (Chromium updater speaking Omaha against static
-  signed files), reproducible builds, code signing (Windows Authenticode, macOS
-  notarization, Linux repos and Flatpak), SBOM and Sigstore provenance, build-farm sizing,
-  and Rust inside Chromium (GN Rust targets, the cxx bridge, toolchain pinning, a Rust
-  core in a separate sandboxed process). Use for any Chromium fork, de-Googled build or
-  embedder release pipeline. Triggers: chromium fork, chromium rebase, security patch lag,
-  days behind upstream, ungoogled chromium, extended stable, component updater, omaha
-  update protocol, rust in chromium. Not for: content blocking, fingerprinting or other
-  in-browser privacy features (use browser-privacy-engineering); extension APIs, stores
-  and MV2 policy (use browser-extension-platform); tab strip, frame and WebUI pages (use
-  browser-ui-shells); generic web-service CI/CD or release trains (use devops-ci-cd and
+  organisation and budget, the automated rebase onto each Chromium release, the Stable vs
+  Extended Stable base, the security-fix SLA and a public "days behind upstream" metric,
+  de-Googling and its hidden Google endpoints, release channels and staged rollout, the
+  update system, reproducible builds, code signing, SBOM and provenance, build-farm sizing,
+  and Rust inside Chromium. Use for any Chromium fork, de-Googled build or embedder release
+  pipeline. Not for: content blocking, fingerprinting or other in-browser privacy features
+  (use browser-privacy-engineering); extension APIs, stores and MV2 policy (use
+  browser-extension-platform); tab strip, frame and WebUI pages (use browser-ui-shells);
+  generic web-service CI/CD or release trains (use devops-ci-cd and
   devops-release-engineering); npm/cargo dependency hygiene in ordinary apps (use
   sec-supply-chain).
 aliases: [browser-fork-maintenance]
-triggers: [chromium fork, chromium rebase, chromium patch set, security patch lag, days behind upstream, ungoogled chromium, de-googled chromium, extended stable, chromium release channels, component updater, omaha update protocol, chromium updater, reproducible browser build, chromium build farm, rust in chromium]
+triggers: [chromium fork, chromium rebase, chromium patch set, security patch lag, days behind upstream, ungoogled chromium, de-googled chromium, extended stable, chromium release channels, component updater, omaha update protocol, chromium updater, reproducible browser build, chromium build farm, rust in chromium, chromium patch budget, helium patches, crlset, certificate transparency log list, widevine cdm, safe browsing compile-out, chromium code signing, chromium sbom, sigstore provenance, gn rust targets, cxx bridge]
 tier: spoke
 domain: engineering
 hub: lead-browser-engineer

@@ -2,28 +2,18 @@
 name: browser-privacy-engineering
 description: >
   Building the privacy features inside a Chromium-based browser, and proving they work.
-  Owns content blocking (network vs cosmetic vs scriptlet rules; adblock-rust under
-  MPL-2.0; filter-list licences; running the matcher in the network service for speed),
-  fingerprinting defence (randomise or "farble" vs standardise so everyone looks alike,
-  the trade-offs, and measuring with public test suites), storage and cookie
-  partitioning, bounce-tracking protection and query-parameter stripping, containers on
-  Chromium as one StoragePartition per container, encrypted DNS (DoH) and Encrypted
-  Client Hello (ECH), Oblivious HTTP (OHTTP) relays for the browser's own calls, the Safe
-  Browsing privacy-proxy model and its licensing reality (free API non-commercial,
-  commercial means paid Web Risk or a negotiated deal) with open threat-list fallback
-  (URLhaus, PhishTank, OpenPhish), Tor and other private routes (Arti; why a Tor window
-  in a normal browser hides the IP address but not the fingerprint; strict-mode
-  requirements; honest labels), telemetry-free crash reporting (opt-in, readable before
-  sending), and a browser connection log that proves no unwanted calls. Triggers:
-  content blocking engine, adblock-rust, fingerprinting protection, storage partitioning,
-  bounce tracking, query parameter stripping, oblivious http, safe browsing proxy, tor
-  window, browser connection log. Not for: removing Google services from the build,
+  Owns content blocking, fingerprinting defence, storage and cookie partitioning,
+  bounce-tracking protection and query-parameter stripping, containers on Chromium,
+  encrypted DNS and ECH, OHTTP relays for the browser's own calls, the Safe Browsing
+  privacy-proxy model and its licensing, Tor and other private routes, telemetry-free
+  crash reporting, and a browser connection log that proves no unwanted calls.
+  Not for: removing Google services from the build,
   update servers or the patch rebase (use browser-fork-maintenance); extension stores,
   MV2 and extension APIs (use browser-extension-platform); privacy UI layout and
   indicators (use browser-ui-shells); web-app or SaaS privacy posture (use
   be-security-posture); building a formal threat model (use sec-threat-modeling).
 aliases: [browser-privacy-engineering]
-triggers: [content blocking engine, adblock-rust, cosmetic filtering, filter list licence, fingerprinting protection, fingerprint farbling, storage partitioning, cookie partitioning, bounce tracking, query parameter stripping, browser containers, oblivious http, safe browsing proxy, tor window, browser connection log]
+triggers: [content blocking engine, adblock-rust, cosmetic filtering, filter list licence, fingerprinting protection, fingerprint farbling, storage partitioning, cookie partitioning, bounce tracking, query parameter stripping, browser containers, oblivious http, safe browsing proxy, tor window, browser connection log, scriptlet rules, storagepartition containers, encrypted dns, doh, encrypted client hello, ech, ohttp relay, web risk, urlhaus, phishtank, openphish, arti, tor strict mode, telemetry-free crash reporting]
 tier: spoke
 domain: engineering
 hub: lead-browser-engineer

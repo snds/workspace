@@ -2,22 +2,18 @@
 name: visual-qa-dataviz
 description: >-
   Data-visualization QA lens — judgment on whether a rendered chart, table, or dashboard tile
-  encodes its data honestly and legibly. Use when reviewing built or designed data surfaces:
-  "review this chart", "does this graph read", "is this axis misleading", "the series are
-  indistinguishable", "audit this data table", "is this dashboard readable", "review the KPI
-  tile", "these bars look wrong", "critique this visualization". Covers encoding fit (mark vs
-  data type and task), axis honesty (truncated/dual axes, aspect ratio), series
-  differentiation and color independence, labeling and legend strategy, chart junk and
-  data-ink, number formatting/units/precision, missing-vs-zero, data-table craft (numeral
-  alignment, density, header behavior, sortability affordance, totals), state coverage
-  (loading/empty/partial/error/too-much-data), and dark-theme series contrast. Spoke of
+  encodes its data honestly and legibly. Use when reviewing built or designed data surfaces.
+  Covers encoding fit (mark vs data type and task), axis honesty (truncated/dual axes, aspect
+  ratio), series differentiation and color independence, labeling and legend strategy, chart
+  junk and data-ink, number formatting/units/precision, missing-vs-zero, data-table craft,
+  state coverage (loading/empty/partial/error/too-much-data), and dark-theme series contrast. Spoke of
   lead-visual-qa. Do NOT use for: choosing a chart type for an unbuilt need
   (lead-information-designer), encoding theory and perceptual grounding (infod-encoding-theory),
   charting-library or virtualization implementation (fe-data-visualization), statistical
   validity of the underlying analysis (infod-statistical-viz, ds-* skills), or dashboard
   information architecture (infod-dashboard-patterns).
 aliases: [visual-qa-dataviz]
-triggers: [chart review, chart audit, dataviz qa, graph review, data table review, dashboard review, misleading axis, series contrast, legend review, kpi tile review]
+triggers: [chart review, chart audit, dataviz qa, graph review, data table review, dashboard review, misleading axis, series contrast, legend review, kpi tile review, review this chart, does this graph read, is this axis misleading, series are indistinguishable, audit this data table, is this dashboard readable, review the kpi tile, these bars look wrong, critique this visualization, numeral alignment, table density, table header behavior, sortability affordance, table totals]
 tier: cross-cutting
 domain: quality
 hub: lead-visual-qa

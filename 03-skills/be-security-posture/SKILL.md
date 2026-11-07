@@ -5,7 +5,7 @@ description: >
   level. Use this skill whenever the conversation touches: threat modeling with
   STRIDE or PASTA methodology, OWASP Top 10 as applied to SaaS APIs, IDOR and
   horizontal privilege escalation, injection vulnerabilities (SQL, NoSQL, SSRF,
-  template), secrets management (Vault, AWS Secrets Manager, GCP Secret Manager),
+  template), secrets management,
   secret rotation patterns, CI/CD secrets injection, secret scanning (GitLeaks,
   truffleHog), supply chain security (Snyk, Dependabot, SBOM, CycloneDX, SPDX),
   lock file integrity, security headers (CSP, HSTS, X-Frame-Options,
@@ -21,7 +21,7 @@ tier: spoke
 domain: engineering
 prerequisites: [lead-backend-engineer]
 spec_version: "2.0"
-triggers: [horizontal privilege escalation, aws secrets manager, secret rotation patterns, lock file integrity]
+triggers: [horizontal privilege escalation, aws secrets manager, secret rotation patterns, lock file integrity, hashicorp vault, gcp secret manager]
 ---
 
 # Be: Security Posture

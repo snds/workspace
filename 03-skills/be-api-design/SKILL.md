@@ -6,12 +6,11 @@ description: >
   standards for enterprise B2B SaaS. Use this skill whenever the conversation
   touches: REST resource modeling, HTTP semantics and status codes, request and
   response envelope design, HATEOAS tradeoffs, GraphQL type system, DataLoader
-  and N+1 in GraphQL, query complexity limits, schema-first vs. code-first
-  GraphQL, gRPC streaming patterns, Protobuf field numbering and backwards
-  compatibility, API versioning strategies (URL vs. header, breaking vs.
+  and N+1 in GraphQL, query complexity limits, gRPC streaming patterns, API
+  versioning strategies (URL vs. header, breaking vs.
   additive changes, deprecation windows), pagination (offset vs. cursor vs.
   keyset), rate limiting algorithms (token bucket, leaky bucket), OpenAPI 3.x
-  documentation and schema-first generation, Sunset headers (RFC 8594), or any
+  documentation and schema-first generation, or any
   question about the right API contract shape for a feature. Not for:
   authentication and authorization in APIs (be-auth-patterns), backend service
   decomposition (be-service-architecture), or ML prediction endpoint design
@@ -23,7 +22,7 @@ hub: lead-backend-engineer
 prerequisites: [lead-backend-engineer]
 spec_version: "2.0"
 governed_by: [sec-authn-authz, sec-appsec-owasp]
-triggers: [rest resource modeling, http semantics, status codes, response envelope design, hateoas tradeoffs, graphql type system, n+1 in graphql, query complexity limits]
+triggers: [rest resource modeling, http semantics, status codes, response envelope design, hateoas tradeoffs, graphql type system, n+1 in graphql, query complexity limits, schema-first vs. code-first graphql, protobuf field numbering, protobuf backwards compatibility, sunset headers, rfc 8594]
 ---
 
 # Be: API Design

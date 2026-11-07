@@ -4,11 +4,8 @@ description: >-
   The performance measurement harness for frontend work — how to actually run Lighthouse /
   Lighthouse CI and Core Web Vitals budgets in a pipeline, what a budget number means, how to
   read a lab result without fooling yourself, and what to do when no runner is available. Use
-  when the request is about the *measurement apparatus* rather than the optimization itself:
-  "add a Lighthouse check to CI", "set up Lighthouse CI", "what should our performance budget
-  be", "why does the LCP number move between runs", "gate the PR on bundle size / CWV",
-  "lhci autorun", "assert a Lighthouse report", "performance budget failing the build",
-  "lab vs field data", "CrUX vs Lighthouse". Spoke of lead-frontend-engineer. Ships
+  when the request is about the *measurement apparatus* rather than the optimization itself.
+  Spoke of lead-frontend-engineer. Ships
   scripts/fe_perf_budget.py — a stdlib-only budget assertion CLI that takes Lighthouse JSON
   (single run, several runs, or an LHCI directory), asserts category scores, timing metrics,
   and transfer sizes, and exits non-zero on failure. Do NOT use for diagnosing or fixing a
@@ -16,7 +13,7 @@ description: >-
   (ux-performance-perception), animation frame budgets (motion-performance), or backend TTFB
   and caching (be-caching-performance).
 aliases: [fe-perf-harness]
-triggers: [lighthouse ci, lhci, performance budget, web vitals ci, core web vitals gate, perf budget, bundle size budget, lab vs field, crux, performance regression gate]
+triggers: [lighthouse ci, lhci, performance budget, web vitals ci, core web vitals gate, perf budget, bundle size budget, lab vs field, crux, performance regression gate, lighthouse check in ci, lhci autorun, assert lighthouse report, performance budget failing build, lcp variance between runs, gate pr on bundle size, crux vs lighthouse]
 tier: spoke
 domain: engineering
 hub: lead-frontend-engineer

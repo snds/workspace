@@ -5,14 +5,12 @@ description: >
   multi-tenancy strategy, temporal data modeling, soft deletes, audit column
   patterns, and audit trail architecture. Use this skill whenever the
   conversation touches: aggregate root pattern, value objects vs. entities,
-  ubiquitous language, OLTP schema design, multi-tenancy approaches (shared
-  schema vs. separate schema vs. database per tenant vs. hybrid), soft deletes
-  (deleted_at vs. boolean vs. archive table), surrogate keys (UUID v4 vs. v7
-  vs. BIGSERIAL), polymorphic associations (STI, CTI, polymorphic FK, concrete
-  table inheritance), JSONB vs. relational columns decision, valid time vs.
-  transaction time vs. bitemporal modeling, temporal tables, audit log schema
-  design (append-only, trigger-based vs. application-layer), compliance audit
-  requirements, or any question about how to model domain entities and their
+  ubiquitous language, OLTP schema design, multi-tenancy approaches, soft
+  deletes, surrogate keys, polymorphic associations (STI, CTI, polymorphic FK,
+  concrete table inheritance), JSONB vs. relational columns decision, valid
+  time vs. transaction time vs. bitemporal modeling, temporal tables, audit log
+  schema design (append-only, trigger-based vs. application-layer), compliance
+  audit requirements, or any question about how to model domain entities and their
   relationships in the database. Not for: query optimization and index design
   on an existing schema (be-relational-db), authentication data models
   (be-auth-patterns), or analytical/warehouse schema (dsci-data-engineering).
@@ -22,7 +20,7 @@ domain: engineering
 hub: lead-backend-engineer
 prerequisites: [lead-backend-engineer]
 spec_version: "2.0"
-triggers: [aggregate root pattern, oltp schema design, multi-tenancy strategy, soft deletes, surrogate keys, bitemporal, audit trail architecture]
+triggers: [aggregate root pattern, oltp schema design, multi-tenancy strategy, soft deletes, surrogate keys, bitemporal, audit trail architecture, shared schema, separate schema, database per tenant, deleted_at, archive table, uuid v4, uuid v7, bigserial]
 ---
 
 # Be: Data Modeling

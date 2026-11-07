@@ -6,14 +6,9 @@ description: >
   Use this skill whenever the conversation touches: Figma Variables to Style
   Dictionary pipeline, platform output generation (CSS custom properties, JS/TS,
   Android XML, iOS Swift), Style Dictionary configuration and custom transforms,
-  DTCG (Design Token Community Group) format ($value, $type, $description,
-  $extensions), Figma Variable modes as token themes, Figma Tokens or Token
-  Studio export, Figma REST API for token sync, CSS custom property cascading
-  and component-scope vs. :root scope, @layer specificity management, JavaScript
-  token consumption for animation, Emotion/styled-components theme object shape,
-  Tailwind config extension from token JSON, light/dark theme switching via CSS
-  custom properties, color-scheme property, FOUC prevention, token semantic
-  versioning, deprecation patterns, or changelog generation from token diffs.
+  DTCG format, Figma Variable modes as token themes, Figma REST API for token
+  sync, CSS custom property consumption, light/dark theme switching, or token
+  versioning and deprecation.
   Not for: token architecture design decisions and naming strategy (ds-advisor, token-architecture),
   component implementation that consumes tokens (fe-component-architecture),
   or visual design system decisions (lead-ui-designer).
@@ -23,7 +18,7 @@ tier: spoke
 domain: engineering
 prerequisites: [lead-frontend-engineer]
 spec_version: "2.0"
-triggers: [style dictionary configuration, figma tokens, token studio export]
+triggers: [style dictionary configuration, figma tokens, token studio export, dtcg format, css custom property cascading, component scope vs root scope, css layer specificity management, javascript token consumption for animation, emotion theme object shape, styled-components theme object shape, tailwind config extension from token json, color-scheme property, fouc prevention, token semantic versioning, token deprecation patterns, token changelog generation]
 ---
 
 # Fe: Design Tokens

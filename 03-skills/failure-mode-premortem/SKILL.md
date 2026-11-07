@@ -6,19 +6,13 @@ description: >
   surface (shader, post-process chain, volumetric, dither, material, tonemapper, bloom, procedural
   generator, particle system, motion curve, layout, color treatment) and AGAIN at the done-boundary
   before claiming "complete / ready for review / matches the reference." The core sequence: name the
-  technique → consult the Visual Failure-Mode Ledger for its classic failure modes (write the entry if
-  none exists) → argue AGAINST your own plan (oppositional / red-team pass, pros and cons of the
-  scenarios others have hit) → derive plain-English visual acceptance criteria from the reference/article
-  figures using machine vision → build → prove the result against those criteria at native resolution.
-  This is the METHOD behind framework #11 Anticipatory Failure Analysis. It converts reactive "that's a
-  classic symptom" (said after the artifact appears) into proactive detection (caught before the code is
-  written). Trigger on: "before we build this," "what could go wrong," "will this have banding/artifacts,"
-  a linked reference article or concept plate, "is this ready for review," reviewing a rendering approach,
-  or any moment about to reach for a visual technique. Pairs with `native-visual-eval` (native capture),
+  technique → consult the Visual Failure-Mode Ledger → argue AGAINST your own plan → derive visual
+  acceptance criteria from the reference → build → prove the result at native resolution.
+  This is the METHOD behind framework #11 Anticipatory Failure Analysis. Pairs with `native-visual-eval` (native capture),
   `visual-qa-toolkit` (measurement), and `lead-visual-qa` (judgment). Standalone: does NOT require the
   visual-QA hub.
 aliases: [failure-mode-premortem, visual-pre-mortem, anticipatory-failure-analysis, render-premortem]
-triggers: [pre-mortem, premortem, failure mode, what could go wrong, before we build, red team, oppositional, classic symptom, common issue, avoidable, will this band, acceptance criteria, reference comparison, ready for review, pitfall ledger, anticipate bugs, find the bug first]
+triggers: [pre-mortem, premortem, failure mode, what could go wrong, before we build, red team, oppositional, classic symptom, common issue, avoidable, will this band, acceptance criteria, reference comparison, ready for review, pitfall ledger, anticipate bugs, find the bug first, banding, artifacts, reference article, concept plate, rendering approach, visual technique]
 tier: cross-cutting
 domain: quality
 related: [native-visual-eval, visual-qa-toolkit, lead-visual-qa, reference-video-review, render-qa-toolkit, interactive-capture-eval, realtime-visual-craft, plan-ahead, self-improve]

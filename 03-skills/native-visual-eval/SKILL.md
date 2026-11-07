@@ -4,20 +4,15 @@ description: >
   Capture-at-native-resolution discipline — the precondition to ALL visual evaluation. Use BEFORE
   judging any fine visual detail from a rendered preview, screenshot, canvas/WebGL frame, video still,
   render, mockup, or image asset, and ANY time a screenshot/preview tool hands back a downsampled or
-  fit-to-window image. The core rule: never assess banding, posterization, grain, dither, aliasing,
-  moiré, edge sharpness, stroke weight, corner radii, sub-pixel alignment, spacing precision, small-text
-  legibility, contrast at thin features, fine texture/feathering, compression artifacts, or "is this
-  artifact gone?" from a scaled-down image — resampling is a low-pass filter that erases exactly the
-  high-frequency detail the judgment depends on, producing confidently wrong conclusions. This skill is
-  the METHOD: treat any scaled output as a LOCATOR only, then get true native pixels — same-tick
-  canvas/WebGL readback, zoom-the-subject-not-the-image, or capture the frame and read it back in 1:1
-  native BLOCKS (chunk + Read each). Trigger on: "take a high-res screenshot," "native resolution,"
-  "is the banding/aliasing/grain gone," "zoom in and check," "the screenshot looks low-res," reviewing
-  renders/shaders/artifacts/dither, or any pixel-level finish check. Pairs with `visual-qa-toolkit`
-  (measurement) and `lead-visual-qa` (judgment) — capture native FIRST, then measure/judge. Standalone:
-  does NOT require loading the visual-QA hub.
+  fit-to-window image. Never assess banding, grain, aliasing, edge sharpness, alignment, small-text
+  legibility, or "is this artifact gone?" from a scaled-down image — resampling erases exactly the
+  detail the judgment depends on. This skill is the METHOD: treat scaled output as a LOCATOR only, then
+  get true native pixels — same-tick canvas/WebGL readback, zoom-the-subject-not-the-image, or 1:1
+  native BLOCKS (chunk + Read each). Pairs with `visual-qa-toolkit` (measurement) and `lead-visual-qa`
+  (judgment) — capture native FIRST, then measure/judge. Standalone: does NOT require loading the
+  visual-QA hub.
 aliases: [native-visual-eval]
-triggers: [native resolution, high-res screenshot, downsample, downscaled, capture and chunk, 1:1 pixels, canvas readback, preservedrawingbuffer, banding, aliasing, grain, dither, moire, zoom in, full res, pixel-level, retina, screenshot looks low-res]
+triggers: [native resolution, high-res screenshot, downsample, downscaled, capture and chunk, 1:1 pixels, canvas readback, preservedrawingbuffer, banding, aliasing, grain, dither, moire, zoom in, full res, pixel-level, retina, screenshot looks low-res, posterization, stroke weight, corner radii, sub-pixel alignment, spacing precision, small-text legibility, compression artifacts, is the banding gone, is the artifact gone, zoom in and check, shader review, render review, pixel-level finish check]
 tier: cross-cutting
 domain: quality
 related: [visual-qa-toolkit, lead-visual-qa, reference-video-review, render-qa-toolkit, close-out]

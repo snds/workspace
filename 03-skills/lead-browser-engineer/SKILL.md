@@ -3,21 +3,16 @@ name: lead-browser-engineer
 description: >-
   Staff-level hub for building and maintaining a web browser on someone else's engine: a Chromium
   fork on desktop and Android, or a WebKit (WKWebView) shell on iOS. Routes to four spokes: fork
-  maintenance (patch sets, rebasing onto each Chromium release, security-fix speed, de-Googling,
-  release channels, updates, reproducible builds, Rust inside Chromium), privacy engineering
-  (content blocking, fingerprinting defence, storage partitioning and containers, DoH and
-  Oblivious HTTP, Safe Browsing proxies, Tor routes, telemetry-free crash reports), the extension
-  platform (Manifest V2 and V3, Chrome Web Store from a fork, an own catalog, permissions, mobile
-  extensions), and UI shells (the native browser frame, design tokens into Chromium's colour
-  system, WebUI internal pages, Android and iOS shells, session restore, import). Use for "fork
-  Chromium", "how far behind upstream are we", "remove Google from the build", "add a content
-  blocker", "containers on Chromium", "keep MV2 alive", "theme the browser frame from our tokens",
-  "WKWebView browser on iOS", "never lose tabs". Owns the browser-specific gates (patch lag,
+  maintenance (patch sets, rebasing, security-fix speed, de-Googling, release channels, updates),
+  privacy engineering (content blocking, fingerprinting defence, storage partitioning, encrypted
+  DNS), the extension platform (Manifest V2 and V3, stores, permissions), and UI shells (the native
+  browser frame, design tokens, WebUI pages, mobile shells, session restore). Owns the
+  browser-specific gates (patch lag,
   zero unexpected network calls, extension compatibility, profile migration) that general
   frontend, backend and mobile practice do not cover. Not for building websites that run in a
   browser (use lead-frontend-engineer), not for a normal mobile app (use lead-mobile-engineer).
 aliases: [lead-browser-engineer, browser-lead]
-triggers: [browser engineering, chromium fork, fork chromium, browser fork, de-googled chromium, build a browser, browser engine choice, privacy browser, browser release channels, chromium security patches, browser on ios webkit]
+triggers: [browser engineering, chromium fork, fork chromium, browser fork, de-googled chromium, build a browser, browser engine choice, privacy browser, browser release channels, chromium security patches, browser on ios webkit, how far behind upstream are we, remove google from the build, add a content blocker, containers on chromium, keep mv2 alive, theme the browser frame from our tokens, wkwebview browser on ios, never lose tabs]
 tier: hub
 domain: engineering
 area: browser

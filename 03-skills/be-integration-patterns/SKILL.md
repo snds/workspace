@@ -4,16 +4,11 @@ description: >
   Webhook design for enterprise, event streaming with Kafka, message queue
   patterns, API gateway and Backend for Frontend (BFF) architecture, data
   contract evolution, and iPaaS integration strategy for enterprise SaaS.
-  Use this skill whenever the conversation touches: outbound webhook delivery
-  guarantees, HMAC-SHA256 signature verification, webhook retry and dead letter
-  queues, fat vs. thin event payloads, webhook management UI requirements,
-  Kafka topic design and partition strategy, consumer group patterns, Kafka
-  offset management and at-least-once processing, schema registry (Avro,
-  Protobuf), Kafka exactly-once semantics, topic retention policy, compacted
-  topics, RabbitMQ work queues, SQS/SNS fan-out, dead letter queues, priority
-  queues, BFF pattern, API aggregation gateway, consumer-driven contract testing
-  with Pact, additive vs. breaking data contract changes, iPaaS platforms
-  (Zapier, Workato, MuleSoft, Boomi), or any question about how your system
+  Use this skill whenever the conversation touches: webhook delivery and
+  signature verification, Kafka topic and consumer design, schema registry,
+  message queues and dead letter queues, SQS/SNS fan-out, the BFF pattern,
+  consumer-driven contract testing, breaking data contract changes, iPaaS
+  platforms, or any question about how your system
   integrates with other systems, customers, and data pipelines. Not for:
   API contract design for your own REST/GraphQL API (be-api-design), or
   event-driven architecture patterns within your service boundary
@@ -24,7 +19,7 @@ domain: engineering
 hub: lead-backend-engineer
 prerequisites: [lead-backend-engineer]
 spec_version: "2.0"
-triggers: [outbound webhook delivery guarantees, hmac-sha256 signature verification, webhook retry, dead letter queues]
+triggers: [outbound webhook delivery guarantees, hmac-sha256 signature verification, webhook retry, dead letter queues, fat vs. thin event payloads, webhook management ui requirements, kafka topic design, partition strategy, consumer group patterns, kafka offset management, at-least-once processing, schema registry, avro, protobuf, kafka exactly-once semantics, topic retention policy, compacted topics, rabbitmq work queues, sqs/sns fan-out, priority queues, bff pattern, api aggregation gateway, consumer-driven contract testing, pact, additive vs. breaking data contract changes, ipaas platforms, zapier, workato, mulesoft, boomi]
 ---
 
 # Be: Integration Patterns

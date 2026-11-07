@@ -8,13 +8,13 @@ description: >
   on: game design, combat systems, factory mechanics, exploration, AI behavior, resource economy,
   narrative design, visual style, Three.js + WebGPU implementation, Bob clone mechanics, star
   system mechanics, faction systems, RTS gameplay, 4X strategy, factory management, hard sci-fi
-  aesthetics, player progression, combat balance, technology trees, tutorial design, difficulty
+  aesthetics, player progression, combat balance, technology trees, difficulty
   scaling, emergent gameplay, Bobiverse, or any Legion-related feature or system. When this skill
   loads, also load the relevant hub skill (lead-game-designer, lead-art-director, or
   lead-game-developer) based on the topic. If the topic is unclear, load lead-game-designer
   as the default.
 aliases: [legion-project]
-triggers: [legion game, game project]
+triggers: [legion game, game project, tutorial design]
 spec_version: "2.0"
 tier: hub
 domain: game

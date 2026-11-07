@@ -5,13 +5,8 @@ description: >
   skill whenever the conversation involves: reviewing screenshots, video
   playback, interactive visuals, generated outputs, developed UI, rendered
   scenes, or any visual artifact against a reference, standard, or intent.
-  Trigger on: "does this look right", visual review, visual audit, visual
-  polish, comparing output to reference, checking against brand or style
-  guidelines, spotting visual artifacts, reviewing weight/color/spacing/
-  proportion/balance, evaluating aesthetic fidelity, determining if a scene
-  "reads" correctly, checking if a UI feels polished, reviewing typography
-  hierarchy, assessing visual harmony, reviewing animation or motion quality,
-  flagging visual regressions, or any situation where an expectation has been
+  Trigger on visual review, visual audit, comparing output to reference, or any
+  situation where an expectation has been
   set and the output needs to be evaluated against it. Also trigger when other
   skills produce visual output (icons, 3D renders, UI components, game assets,
   architectural renders, generated imagery) as a natural final-step review.
@@ -24,7 +19,7 @@ tier: hub
 domain: quality
 area: visual-qa
 prerequisites: [design-foundations]
-triggers: [lead visual qa, pixel review, last mile craft, does this look right]
+triggers: [lead visual qa, pixel review, last mile craft, does this look right, visual polish, brand or style guidelines, visual artifacts, weight/color/spacing/proportion/balance, aesthetic fidelity, scene reads correctly, UI feels polished, typography hierarchy, visual harmony, animation or motion quality, visual regressions]
 related: [close-out, qa]
 spec_version: "2.0"
 

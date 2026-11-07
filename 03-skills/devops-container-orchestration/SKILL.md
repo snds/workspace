@@ -4,10 +4,8 @@ description: >
   Kubernetes and service mesh for enterprise SaaS. Specialist spoke in the
   lead-devops-engineer network. Use this skill whenever the conversation touches:
   Kubernetes, k8s, Pod, ReplicaSet, Deployment, StatefulSet, DaemonSet, Service,
-  Ingress, Gateway API, ConfigMap, Secret, external-secrets-operator, resource
-  requests, resource limits, CPU throttling, VPA, Vertical Pod Autoscaler, HPA,
-  Horizontal Pod Autoscaler, KEDA, Pod Disruption Budget, PDB, Helm, Helm chart,
-  values.yaml, Helmfile, Kustomize, base overlay, strategic merge patch,
+  Ingress, ConfigMap, Secret, external-secrets-operator, VPA, HPA, KEDA, PDB,
+  Helm, values.yaml, Helmfile, Kustomize, base overlay, strategic merge patch,
   Istio, Envoy, VirtualService, DestinationRule, PeerAuthentication, mTLS,
   Linkerd, service mesh, traffic management, weighted routing, distributed
   tracing from mesh, namespace isolation, NetworkPolicy, ResourceQuota, RBAC in

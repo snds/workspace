@@ -8,7 +8,7 @@ description: >
   DAG design, backfill strategy, data warehouse schema design, star schema, fact tables,
   dimension tables, slowly changing dimensions, SCD Type 1 Type 2, surrogate keys,
   multi-tenancy in the warehouse, row-level security, Great Expectations, data
-  observability, Monte Carlo, Soda, data quality gates, schema evolution, schema registry,
+  observability, data quality gates, schema evolution, schema registry,
   Avro, Protobuf, Kafka, Flink, Spark Streaming, micro-batch, streaming vs. batch
   tradeoff, or any question about designing or debugging the analytical data layer
   between operational systems and analytical consumers. This skill covers analytical
@@ -20,7 +20,7 @@ tier: spoke
 domain: data
 hub: lead-data-scientist
 prerequisites: [lead-data-scientist]
-triggers: [dbt project structure, dbt tests, dbt incremental models, data contracts, pipeline orchestration, dag design, backfill strategy, data warehouse schema design]
+triggers: [dbt project structure, dbt tests, dbt incremental models, data contracts, pipeline orchestration, dag design, backfill strategy, data warehouse schema design, monte carlo, soda]
 ---
 
 # DSci: Data Engineering

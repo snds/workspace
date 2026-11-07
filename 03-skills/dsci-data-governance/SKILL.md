@@ -2,16 +2,9 @@
 name: dsci-data-governance
 description: >
   Data governance for enterprise SaaS. Staff/principal IC level. Use this skill whenever
-  the conversation touches: data classification tiers, PII identification, GDPR Article
-  5, GDPR Article 17 right to erasure, HIPAA data retention, data catalog design, Apache
-  Atlas, DataHub, Alation, Collibra, dbt Docs, business glossary, data lineage, column-level
-  lineage, OpenLineage, impact analysis, data quality framework, completeness, accuracy,
-  consistency, timeliness, validity, Great Expectations, dbt tests, Soda, data quality SLAs,
-  retention policies, soft delete, hard delete, anonymization in place, access governance,
-  principle of least privilege, role-based access control for data, attribute-based access
-  control for data, row-level security, Snowflake row access policies, BigQuery column-level
-  security, data access request workflow, just-in-time access for sensitive data, data
-  stewardship model, data owners, data stewards, domain data ownership, data mesh, or any
+  the conversation touches: data classification, PII identification, GDPR and HIPAA
+  obligations, data catalog design, business glossary, data lineage, data quality framework,
+  retention policies, access governance, data stewardship, data mesh, or any
   question about governing, cataloging, classifying, or controlling access to enterprise data.
   This skill covers governance policy and catalog design — not data pipeline engineering
   (dsci-data-engineering), not warehouse or BI tooling (dsci-bi-platforms), not authentication
@@ -22,7 +15,7 @@ spec_version: "2.0"
 tier: spoke
 domain: data
 prerequisites: [lead-data-scientist]
-triggers: [data classification tiers, pii identification, gdpr article 5, hipaa data retention, data catalog design, apache atlas, dbt docs, business glossary]
+triggers: [data classification tiers, pii identification, gdpr article 5, hipaa data retention, data catalog design, apache atlas, dbt docs, business glossary, gdpr article 17 right to erasure, datahub, alation, collibra, data lineage, column-level lineage, openlineage, impact analysis, data quality framework, completeness, accuracy, consistency, timeliness, validity, great expectations, dbt tests, soda, data quality slas, retention policies, soft delete, hard delete, anonymization in place, access governance, principle of least privilege, role-based access control for data, attribute-based access control for data, row-level security, snowflake row access policies, bigquery column-level security, data access request workflow, just-in-time access for sensitive data, data stewardship model, data owners, data stewards, domain data ownership, data mesh]
 ---
 
 # DSci: Data Governance
