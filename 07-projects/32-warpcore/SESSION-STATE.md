@@ -11,8 +11,8 @@ _Last updated: 2026-11-06 — W4 started: engine contract in; sandbox design nex
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W2 ([SEA-44](https://linear.app/snds/issue/SEA-44)): canvas and live docs, inside the conversation panel (D7 in the UI review).
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: microVM tests finished, server clean. Sean's go-ahead for w4-04 on this design. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: building w4-04 (`apps/sandbox`), then w4-02. Design under the 2026-11-06 second microVM test below. **Never run browser tests on this PC**: CI only, and wait for it before deploying. Screenshots are in CI's `screenshots` artifact.
+- **Last action**: w4-04 in `d082138`, CI green and deployed; the server runs it. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: w4-02, the Claude Code adapter: put Claude Code in the guest image at a pinned version, mint a capped per-task gateway key, connect the gateway to the `warpcore_sandboxes` network, add the API's client for the manager, and apply diffs outside the VM. **Never run browser tests on this PC**: CI only, and wait for it before deploying. Screenshots are in CI's `screenshots` artifact.
 - **Open decisions**: None blocking. Whether to add `moe-120b` is now only about answer quality.
 - **Blocked on**: Yjs 14 stable, for w2-05, w3-01, w3-02, w3-04, w5-03 and the doc half of w7-02.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
@@ -24,11 +24,12 @@ _Last updated: 2026-11-06 — W4 started: engine contract in; sandbox design nex
 - **Machine**: Enterprise PC (Windows)
 - **Project root**: `07-projects/32-warpcore/` (vault baton); code lives in the `snds/warpcore` repo (checkout under the platform's Projects folder)
 - **Server**: `root@10.42.1.162`; code at `/mnt/user/appdata/warpcore/src`, secrets in its `deploy/.env` (mode 600, never committed), read-only deploy key in `/mnt/user/appdata/warpcore/ssh/`. Update with `git pull` there, then `docker compose -f deploy/compose.yaml up -d --build`.
+- **Sandboxes**: `warpcore-sandbox-1` holds the per-task VMs, with `/dev/kvm` and nothing published, on the `warpcore_sandboxes` network with only the API. Self-test: `docker compose -f deploy/compose.yaml run --rm --no-deps -T sandbox node dist/selftest.js`.
 - **Network**: the app isn't published on the LAN. The tunnel route is `http://172.17.0.1:8090`, which relies on `cloudflared` staying on Docker's default bridge network. The gateway publishes no port; `warpcore_default` connects it to the API as `gateway:4000`.
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `27227d2` · the server runs `6d17927`
+- **Repo**: `snds/warpcore` (private) · `main` @ `d082138` · the server runs `d082138`
 
 ---
 
@@ -313,3 +314,11 @@ _Last updated: 2026-11-06 — W4 started: engine contract in; sandbox design nex
 **Cleaned up**: temporary gateway keys deleted, test image, base image and files removed, 7 Warpcore and 29 total containers.
 
 **Design for w4-04**: a manager in `apps/sandbox`, TypeScript, in one non-root container with `/dev/kvm`, on its own Docker network. No general proxy, because allowing a git host by name lets a hijacked agent push anywhere. Instead: the manager clones outside the VM and passes the repo in as a disk with no credentials; npm is a GET-only mirror; model calls go through a route that adds the gateway key outside the VM, so the guest never holds one; changes leave as a diff, for a service outside to apply after approval. Commands run through a guest agent over virtio-serial, so nothing depends on the guest's network.
+
+### 2026-11-06 — W4: sandbox per task
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: `d082138`, w4-04: `apps/sandbox`, 41 unit tests, and a self-test that boots real VMs, run in CI's `images` job and on Unraid. All 18 checks pass in both. A new always-on container, `warpcore-sandbox-1`, and `SANDBOX_TOKEN` in the server's `deploy/.env`. The API restarted once to join the new network. 8 Warpcore and 30 total containers.
+**Decisions**: VMs instead of the plan's rootless containers. No forward proxy, because it can't see inside TLS: the manager fetches the repo and hands it over as a disk, npm is a GET-only mirror, and the gateway route allows model calls only and adds the key outside the VM, so `SandboxHandle.gateway.apiKey` is a placeholder. Commands run through a guest agent over virtio-serial, as a non-root user, and everything the guest sends is validated. Stopping kills QEMU's own process, which the manager starts directly. Limits: memory, cpus, disk size, a time limit, and at most 4 VMs.
+**Checked on Unraid**: boots in about 1.8 s with the fetch included. From the guest: the host's files, off-list addresses, Unraid, the raw disks and the agent's channel are all out of reach, and a push fails. From the manager's container: the database, web and the gateway don't answer.
+**Known gaps**: the manager's container can reach the API's port, which still requires Access. It can't reach the gateway until w4-02 connects it, so a real model call hasn't gone through this manager yet (it did in the spike, and a stand-in gateway proves the route). Only npm has a mirror, so a Python or Rust project can't install packages yet. `SANDBOX_GIT_TOKEN` is untested, so private repos are unproven, and that's Warpcore's own repo too. QEMU must be able to start its `socat` helper, so if QEMU is compromised the container's limits are the remaining wall. Mac, Windows and running without Docker are still untested. Tasks lasting hours are untested. x86 only.
