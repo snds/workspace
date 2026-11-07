@@ -32,6 +32,23 @@ _Sean's notes in full: [app-feedback-2026-10-28.md](app-feedback-2026-10-28.md).
 - [x] Library: the outline always shows, with flyout controls in place of tabs and a wider content area ([notes](app-feedback-2026-10-28.md#f-library-panel)) <a name="i-fb-library-panel"></a> · done in [snds/synapse#40](https://github.com/snds/synapse/pull/40), stacked on the Unicron 0.16.0 bump; open, not merged; flyouts are Unicron sheets until Unicron has a popover <!-- sy:item id=i-fb-library-panel goal=g-feedback-1028 -->
 - [x] Unicron: menu width apart from its trigger, wider dialogs, click outside to close by default, sticky footers ([notes](app-feedback-2026-10-28.md#f-unicron)) <a name="i-fb-unicron"></a> · done in [snds/unicron#60](https://github.com/snds/unicron/pull/60), released in `@unicron/ui` 0.16.0; the app moves onto 0.16.0 (tokens 0.10.0) and uses the new props in [snds/synapse#41](https://github.com/snds/synapse/pull/41), merged 2026-10-29 <!-- sy:item id=i-fb-unicron goal=g-feedback-1028 needs=unicron -->
 
+## Goal: App feedback, 2026-11-07 <!-- sy:goal id=g-feedback-1107 -->
+
+_Sean's notes in full: [app-feedback-2026-11-07.md](app-feedback-2026-11-07.md)._
+
+- [ ] Side panels slide over the content instead of pushing it ([notes](app-feedback-2026-11-07.md#f-panel-overlay)) <a name="i-fb7-panel-overlay"></a> <!-- sy:item id=i-fb7-panel-overlay goal=g-feedback-1107 -->
+- [ ] Remove the copy-link button from the Issues panel; a single issue keeps its link ([notes](app-feedback-2026-11-07.md#f-no-panel-link)) <a name="i-fb7-no-panel-link"></a> <!-- sy:item id=i-fb7-no-panel-link goal=g-feedback-1107 -->
+- [ ] A way back from an issue to the Issues list ([notes](app-feedback-2026-11-07.md#f-issue-back)) <a name="i-fb7-issue-back"></a> <!-- sy:item id=i-fb7-issue-back goal=g-feedback-1107 -->
+- [ ] The sidebar collapses to icons, with counts as circle badges on the icon ([notes](app-feedback-2026-11-07.md#f-sidebar-collapse)) <a name="i-fb7-sidebar"></a> <!-- sy:item id=i-fb7-sidebar goal=g-feedback-1107 -->
+- [ ] Fix "Copy a link to this issues" and make a grammar pass over the app's words ([notes](app-feedback-2026-11-07.md#f-grammar)) <a name="i-fb7-grammar"></a> <!-- sy:item id=i-fb7-grammar goal=g-feedback-1107 -->
+- [ ] Workspace menu label: "On this device", in the overline style ([notes](app-feedback-2026-11-07.md#f-menu-label)) <a name="i-fb7-menu-label"></a> <!-- sy:item id=i-fb7-menu-label goal=g-feedback-1107 -->
+- [ ] Severity shown as an icon only, not a chip ([notes](app-feedback-2026-11-07.md#f-severity-icon)) <a name="i-fb7-severity-icon"></a> <!-- sy:item id=i-fb7-severity-icon goal=g-feedback-1107 -->
+- [ ] A hovercard that shows cut-off text in full, wrapping between a min and max width ([notes](app-feedback-2026-11-07.md#f-hovercard)) <a name="i-fb7-hovercard"></a> <!-- sy:item id=i-fb7-hovercard goal=g-feedback-1107 -->
+- [ ] Make a decision in the app, not only read about it ([notes](app-feedback-2026-11-07.md#f-give-decision)) <a name="i-fb7-give-decision"></a> <!-- sy:item id=i-fb7-give-decision goal=g-feedback-1107 -->
+- [ ] Resolve workspace upkeep issues for the workspace instead of asking the user ([notes](app-feedback-2026-11-07.md#f-upkeep-not-user)) <a name="i-fb7-upkeep"></a> <!-- sy:item id=i-fb7-upkeep goal=g-feedback-1107 -->
+- [ ] A copy icon on output blocks, with a short "Copied" mark ([notes](app-feedback-2026-11-07.md#f-copy-output)) <a name="i-fb7-copy"></a> <!-- sy:item id=i-fb7-copy goal=g-feedback-1107 -->
+- [ ] Send an issue to a connected agent; Synapse checks the fix ([notes](app-feedback-2026-11-07.md#f-send-to-agent)) <a name="i-fb7-send-agent"></a> <!-- sy:item id=i-fb7-send-agent goal=g-feedback-1107 -->
+
 ## Goal: Visual QA findings and Sean's round notes, still open <!-- sy:goal id=g-vqa-open -->
 
 _Checked against `main` at `7015bd1` on 2026-10-28, from the Harnesses runs U3, R4, V2 and 2026-10-28 (reports local at `~/Projects/vqa-trial/`) and Sean's round-2 and round-3 notes, which he unsealed on 2026-10-28 to act on. Already fixed and not listed: term hover help, focus on open, coverage wording, the header summary, version chips, the four tabs, the glossary list, row focus rings._
