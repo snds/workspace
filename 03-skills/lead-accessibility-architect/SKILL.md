@@ -14,7 +14,7 @@ tier: hub
 domain: accessibility
 area: accessibility
 prerequisites: [design-foundations]
-triggers: [accessibility architect, wcag audit, screen reader path, inclusive design, is this accessible, modal accessible, is this modal accessible, accessibility review, a11y, wcag, ada, section 508, universal design, screen reader, keyboard navigation, motor impairment, cognitive accessibility, visual impairment, color blindness, low vision, blindness, deafness, hearing impairment, vestibular disorders, autism, adhd, dyslexia, anxiety design, cognitive load, assistive technology, nvda, jaws, voiceover, talkback, switch access, voice control, dragon naturallyspeaking, en 301 549, eaa, accessibility audit, aria, accessible design, disability, perceivable, operable, understandable, robust, pour, vpat, acr, axe-core, wave, lighthouse accessibility, focus management, skip navigation, alt text, captions, transcripts, color contrast, target size, touch target, neurodiversity, sensory processing, executive function, plain language, curb cut effect]
+triggers: [accessibility architect, wcag audit, screen reader path, inclusive design, is this accessible, modal accessible, is this modal accessible, accessibility review, a11y, wcag, ada, section 508, universal design, screen reader, motor impairment, cognitive accessibility, visual impairment, low vision, blindness, deafness, hearing impairment, autism, adhd, dyslexia, anxiety design, cognitive load, assistive technology, nvda, jaws, voiceover, talkback, switch access, voice control, dragon naturallyspeaking, en 301 549, eaa, accessibility audit, aria, accessible design, disability, perceivable, operable, understandable, robust, pour, vpat, acr, axe-core, wave, lighthouse accessibility, focus management, skip navigation, alt text, captions, transcripts, color contrast, target size, touch target, neurodiversity, sensory processing, executive function, plain language, curb cut effect]
 spec_version: "2.0"
 
 ---
@@ -277,5 +277,5 @@ Governed by [[13-domain-rigor-stack]]. Domain L1: see framework table in that do
 
 ## Related
 - foundation → [[design-foundations]]
-- spoke → [[a11y-assistive-tech]] · [[a11y-audit-toolkit]] · [[a11y-auditory]] · [[a11y-cognitive]] · [[a11y-legal-compliance]] · [[a11y-motor-physical]] · [[a11y-neurodiversity]]
+- spoke → [[a11y-assistive-tech]] · [[a11y-audit-toolkit]] · [[a11y-auditory]] · [[a11y-cognitive]] · [[a11y-legal-compliance]] · [[a11y-motor-physical]] · [[a11y-neurodiversity]] · [[a11y-visual]]
 - peer ↔ [[lead-security-architect]] · [[ai-design-systems]]

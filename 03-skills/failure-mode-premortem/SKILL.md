@@ -12,7 +12,7 @@ description: >
   `visual-qa-toolkit` (measurement), and `lead-visual-qa` (judgment). Standalone: does NOT require the
   visual-QA hub.
 aliases: [failure-mode-premortem, visual-pre-mortem, anticipatory-failure-analysis, render-premortem]
-triggers: [pre-mortem, premortem, failure mode, what could go wrong, before we build, red team, oppositional, classic symptom, common issue, avoidable, will this band, acceptance criteria, reference comparison, ready for review, pitfall ledger, anticipate bugs, find the bug first, banding, artifacts, reference article, concept plate, rendering approach, visual technique]
+triggers: [pre-mortem, premortem, failure mode, what could go wrong, before we build, red team, oppositional, classic symptom, common issue, avoidable, will this band, acceptance criteria, reference comparison, ready for review, pitfall ledger, anticipate bugs, find the bug first, artifacts, reference article, concept plate, rendering approach, visual technique]
 tier: cross-cutting
 domain: quality
 related: [native-visual-eval, visual-qa-toolkit, lead-visual-qa, reference-video-review, render-qa-toolkit, interactive-capture-eval, realtime-visual-craft, plan-ahead, self-improve]

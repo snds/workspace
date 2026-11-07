@@ -11,7 +11,7 @@ description: >
   high-cognitive-load interface. Also trigger on any question that requires reasoning about
   design decisions against technical, data, or organizational constraints.
 aliases: [lead-ux-designer]
-triggers: [challenge this, tear this apart, information architecture, enterprise ux, how should this work, user flow, what's the right pattern for, is this ux good, how do enterprise users think about x, what loading state should i use, how do i design for x constraint, user experience, dashboard design, table design, form design, usability testing, wireframing, prototyping, inclusive design, component design, loading states, skeleton screens, navigation design, wayfinding, mental models]
+triggers: [challenge this, tear this apart, information architecture, enterprise ux, how should this work, user flow, what's the right pattern for, is this ux good, how do enterprise users think about x, what loading state should i use, how do i design for x constraint, user experience, table design, form design, usability testing, wireframing, prototyping, component design, loading states, skeleton screens, navigation design]
 tier: hub
 domain: design
 area: ux

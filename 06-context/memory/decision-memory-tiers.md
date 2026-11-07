@@ -21,7 +21,7 @@ relations:
 
 | Store | Current | Recent | Long-term |
 |---|---|---|---|
-| A project's baton | its **Live handoff** (`SESSION-STATE.md`) | the baton's history section: its newest 5 entries | `history/YYYY-MM.md` beside it, through `history/README.md` (the index) |
+| A project's baton | its **Live handoff** (`SESSION-STATE.md`) | the baton's history section: its newest 5 entries | `history/YYYY-MM.md` beside it, through `history/README.md` (the index); standing reference text (a roadmap, a long spec) in `reference.md` beside it, linked from the Live handoff ([[decision-graceful-growth]], 2026-11-07) |
 | The session log | the head of `06-context/session-log.md` | the rest of `session-log.md` (bounded) and unfolded `06-context/sessions/` fragments | `06-context/session-log-archive.md` |
 | Project context | the stubs in `06-context/project-context.md` | its Pending Items | `06-context/project-context-detail.md` |
 | Durable facts | — | — | `06-context/memory/` (by its index), `08-knowledge/` (by its hints) |

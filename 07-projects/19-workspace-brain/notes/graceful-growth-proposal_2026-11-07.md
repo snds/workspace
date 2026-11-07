@@ -1,7 +1,7 @@
 ---
 title: Graceful growth — limits that stay, and room to grow past them
 date: 2026-11-07
-status: proposal, waiting on Sean's choices (G1–G6)
+status: approved by Sean 2026-11-07 ("Go on all G1-G6"); applied the same day
 related:
   - "[[decision-lint-narrow-or-not-at-all]]"
   - "[[decision-memory-tiers]]"
@@ -14,7 +14,8 @@ _Asked by Sean on 2026-11-07: "come up with solutions that allow the Workspace t
 to necessarily, but retains token conservation where possible. Some projects, skills, batons,
 context, content etc may need to breach the limits, but that doesn't mean limits shouldn't exist."
 Written by Claude Opus 5.5 · Claude Code · cloud, from a read-only survey of every limit the
-workspace enforces. Nothing has changed yet: each numbered choice below waits on Sean._
+workspace enforces. Approved in full the same day; what was applied is under "Applied" at the end.
+The policy lives in [[decision-graceful-growth]]._
 
 ## The short version
 
@@ -129,3 +130,25 @@ It replaces nothing. It ties together the four decisions that each cover part of
 The first step that could break something later: changing the collision check (G1.1) alters what
 CI counts. Its PR will show the before and after counts for every shared trigger, so nothing
 disappears unseen.
+
+## Applied (2026-11-07)
+
+- **G1.** `a11y-visual` names its hub. Ambiguous triggers renamed: `tracking` (letter, object),
+  `flux` (radiant, luminous, fluxcd), `leading` (line leading). The 31 triggers the 2026-11-06
+  description fix added to a second skill came off that skill; the 4 that were new to both went to
+  one owner. Shared triggers went from 58 costing 220,415 tokens to 25 costing 54,302; routing
+  stays 151 of 151. The harness now prices shared triggers against a budget of 57,100 tokens
+  (`TRIGGER_OVERLAP_BUDGET_TOKENS`) instead of counting them.
+- **G2.** Synapse: the description-length fix keeps detail in the body and never adds triggers
+  (Synapse PR).
+- **G3.** `reference.md` beside a baton is the reference tier (`validate-batons.py` says so;
+  [[decision-memory-tiers]] lists it). Warpcore's history move is the workspace app's, which makes
+  it by itself; the reference moves for Lockdown and bootstrap-generator need a person to say what
+  is reference, so the app proposes them.
+- **G4.** `compact-sessions.py` splits on `##` and `###` block headings. Simulated on the live
+  log: 58.7 KB to 47.8 KB, no line lost; the next compaction applies it.
+- **G5.** `02-shared-references/limit-allowances.jsonl` and `09-tools/limit_allowances.py`
+  (`--check`, `--self-test`, in CI and the harness); the shared-trigger check reads it, and the
+  session card lists allowances due a look.
+- **G6.** [[decision-graceful-growth]]. The harness has a `before-commit` run (its connection
+  checks), so a Synapse fix can't commit a break in another limit once the tool is trusted.

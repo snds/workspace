@@ -21,7 +21,7 @@ tier: spoke
 domain: engineering
 prerequisites: [lead-backend-engineer]
 spec_version: "2.0"
-triggers: [horizontal privilege escalation, aws secrets manager, secret rotation patterns, lock file integrity, hashicorp vault, gcp secret manager]
+triggers: [horizontal privilege escalation, aws secrets manager, secret rotation patterns, lock file integrity, gcp secret manager]
 ---
 
 # Be: Security Posture

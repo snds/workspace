@@ -8,7 +8,7 @@ description: >
   inverse square, fresnel, refraction, scattering, subsurface, rendering equation, BRDF physics,
   energy conservation.
 aliases: [img-optics-light]
-triggers: [radiometry, photometry, irradiance, radiance, flux, inverse square, fresnel, refraction, scattering, subsurface, rendering equation, energy conservation, light physics]
+triggers: [radiometry, photometry, irradiance, radiance, radiant flux, luminous flux, inverse square, fresnel, refraction, scattering, subsurface, rendering equation, energy conservation, light physics]
 tier: foundation
 hub: imaging-foundations
 domain: imaging

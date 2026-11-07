@@ -15,7 +15,7 @@ aliases: [lead-frontend-engineer]
 tier: hub
 domain: engineering
 area: frontend
-triggers: [frontend engineer, react component, implement the ui, frontend architecture, front-end, javascript, lcp, inp, cls, code splitting, lazy loading, server state, client state, optimistic updates, tanstack query, pinia, zustand, charts, virtualization, graphql, websocket, server-sent events, pagination, aria, screen reader testing, component testing, visual regression, e2e testing, playwright, storybook, component api design, design system compliance, bundle too large, table performance, loading states, keyboard navigation, axe violations]
+triggers: [frontend engineer, react component, implement the ui, frontend architecture, front-end, javascript, lcp, inp, cls, code splitting, lazy loading, server state, client state, optimistic updates, tanstack query, pinia, zustand, charts, virtualization, websocket, server-sent events, pagination, component testing, e2e testing, playwright, storybook, component api design, design system compliance, bundle too large, table performance, axe violations]
 governed_by: [qa]
 spec_version: "2.0"
 prerequisites: [eng-foundations]

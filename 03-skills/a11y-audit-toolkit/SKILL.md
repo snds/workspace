@@ -14,7 +14,7 @@ description: >-
   yet (visual-qa-accessibility), implementation fixes (fe-accessibility), or conformance/VPAT
   reporting strategy (a11y-legal-compliance).
 aliases: [a11y-audit-toolkit]
-triggers: [accessibility audit, a11y audit, axe, axe-core, pa11y, lighthouse accessibility, wcag violations, aria audit, accessible name, keyboard audit, focus order audit, screen reader audit, vpat evidence, accessibility ci, accessibility ci gate, lighthouse accessibility score, aria roles, accessibility labels, pre-ship accessibility check]
+triggers: [accessibility audit, a11y audit, axe, axe-core, pa11y, lighthouse accessibility, wcag violations, aria audit, accessible name, keyboard audit, focus order audit, screen reader audit, vpat evidence, accessibility ci, accessibility ci gate, lighthouse accessibility score, accessibility labels, pre-ship accessibility check]
 tier: cross-cutting
 domain: accessibility
 hub: lead-accessibility-architect

@@ -26,8 +26,9 @@ are not defects trains everyone to route around it, and then it catches nothing 
 Narrow every automation-layer lint to what means BROKEN or ROTTING, and measure the blast radius
 before wiring anything into CI. Where a rule is right in principle but imprecise in practice, make
 it opt-in (`--strict`) AND narrow its trigger, rather than shipping it loud. Where a count is
-sometimes legitimate, use a declared ceiling instead of zero — cross-chain trigger collisions (25)
-and hub-prose-only spokes (140) are reported against ceilings so growth is a reviewable diff.
+sometimes legitimate, use a declared ceiling instead of zero — shared triggers (a token budget
+since 2026-11-07, [[decision-graceful-growth]]; a count of 25 before) and hub-prose-only spokes
+(140) are reported against ceilings so growth is a reviewable diff.
 
 ## Rationale — why, and what we rejected
 Rejected: ruff defaults (143 findings, most of them doctrine); `E501` (395 hits of style);
@@ -39,4 +40,6 @@ core rule and the fleet includes Windows).
 CI now fails on undefined names, unused imports and import disorder in `09-tools/` and
 `.claude/hooks/` — and on a report that stamps `VERIFIED` without a legend and a re-runnable
 detector. Raising a ceiling or widening a ruleset is a deliberate diff, which is the point.
-Cross-chain collisions sit AT the ceiling (25/25): the next one fails CI on purpose.
+Cross-chain collisions sat AT the ceiling (25/25) until 2026-11-06, when a description fix pushed
+them to 58; since 2026-11-07 shared triggers are priced in tokens against a budget, with named
+allowances for the ones that need room ([[decision-graceful-growth]]).
