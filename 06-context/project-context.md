@@ -97,7 +97,12 @@ _Triaged 2026-04-27 into three buckets: **Active** (next actions), **Deferred** 
 - [ ] **Act on Opus 4.7+ skill audit findings.** (Deferred 2026-10-14: no progress since the 2026-04-21 report.) Resurface on the next skill-network audit, or when `ds-advisor` and `design-engineer` collide on a trigger. Detail → [project-context-detail.md#pc-25](project-context-detail.md#pc-25). ^pc-25
 - [ ] **Add framework-layer pointers to key skills.** (Deferred 2026-10-14.) The six highest-leverage skills (`workspace-bootstrap`, `ds-advisor`, `design-engineer`, `figma-canvas-designer`, `variable-icon-font-architect`, `lead-art-director`) should reference the relevant frameworks on demand. Pattern documented in the audit report. Resurface with ^pc-25 (bundle with the audit-findings session). ^pc-26
 
+- [ ] **Watch the change ledger's first real verdicts.** (Added 2026-11-06, from the plan 16 work.) The ledger (`06-context/change-ledger.jsonl`, `09-tools/change-ledger.py`) has held no real change yet; every test so far used fixtures. Resurface about 14 days after self-improve records its first change, when session end starts giving verdicts: check that holds, regressed and dead read right on real changes, and that a regressed or dead one became an ask, never a revert. ^pc-56
+- [ ] **Decide whether to pool route logs across devices.** (Added 2026-11-06, from the plan 16 work.) The dead test reads only this device's route log (`~/.config/snds-workspace/telemetry/routes/`), so a skill used only on one Mac can read as dead on the other. Pooling would fix that, but the log carries session ids, so it's a privacy call. Recommendation: keep it per device until a false dead verdict happens; resurface then. ^pc-57
+
 ### Recently resolved (prune at next /optimize)
+
+- [x] **Session floor headroom.** (Resolved 2026-11-07.) Budget raised 17,000 → 17,800 on Sean's go, after removing two duplicated style rules; floor 16,836, headroom 964. ^pc-58
 
 Moved out of Active on 2026-09-02 (^pc-45, ^pc-24 on 2026-09-25, ^pc-16 on 2026-10-14). Anchors stay. Do not delete. Pruning: an item leaves this list only when its Linear issue is closed and its text survives in [project-context-detail.md](project-context-detail.md) under its anchor (^pc-04 pruned 2026-10-14; `personal:SEA-11` closed). ^pc-13 and ^pc-24 stay until `personal:SEA-15` and `personal:SEA-22` close.
 

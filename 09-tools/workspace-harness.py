@@ -89,7 +89,11 @@ CODEX_BEACONS = ("00-bootstrap/dist/codex-AGENTS.md", "00-bootstrap/dist/BEACON.
 
 BUDGETS = {
     "contract_floor": 11_800,
-    "session_floor": 17_000,
+    # 17,000 -> 17,800 (2026-11-07, Sean: "increase the headroom unless the rules can be made
+    # succinct and unimpeachable"): measured 16,836 after the snds/workspace#84 trim and the
+    # removal of two duplicated style rules, plus about 5%, rounded up to the next 100. The
+    # remaining rules are distinct, so rewording them would risk their outcome.
+    "session_floor": 17_800,
     "loadset_p95": 14_500,
     "worst_case_legal": 64_000,
     # H6 per-surface floors (wave 1, 2026-09-24, bytes/4 estimate). Each is the value measured

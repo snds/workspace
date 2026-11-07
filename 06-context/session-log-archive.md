@@ -4,6 +4,65 @@ _Older session blocks, moved out of session-log.md to keep the live log token-ch
 
 ## Session Entries
 
+### 2026-09-30 — close employer session
+
+SessionID: 2026-09-30-work-mbp-k4m9
+HostSession: e99647e9-a32b-43b0-a19e-9300741158c6
+--- SESSION BLOCK ---
+Date: 2026-09-30
+Machine: Work MacBook Pro
+Surface: Cursor
+Project(s): employer repo (see H25)
+Summary: Closed the session. Substance stays on the employer tracker.
+Evidence:
+  - merge and issue-close receipts read back from the employer tracker — verified
+Next:
+  - Human review of the open employer pull request
+Employer repos (H25 limits):
+  - emp-fa196873 — branch-pr
+--- END BLOCK ---
+
+### 2026-09-29 — Intent declarations for human review
+
+SessionID: 2026-09-29-work-k4m2
+HostSession: 66dadf59-2524-4185-96e1-822e497b1286
+--- SESSION BLOCK ---
+Date: 2026-09-29
+Machine: Work MacBook Pro
+Surface: Cursor
+Project(s): workspace-brain
+Summary: Two employer intent declarations were opened for human review. One has since merged; the other was closed without merging. Approval text still waits on a human commit, because an agent trailer blocks that line. A one-time inventory of workspace-derived files was printed in chat only.
+Evidence:
+  - Intent declaration merge state read back from the hosting forge — verified
+Decisions:
+  - Approval text is recorded only after a human merge, and not by an agent commit.
+Pending added:
+  - Record approval on the merged intent file with a human commit. Decide whether the closed declaration should be reopened.
+Next:
+  - Human commit for the approval line. Human decision on the closed declaration.
+Employer repos (H25 limits):
+  - emp-f0d5b1d5 — branch-pr
+  - emp-95addf9e — branch-pr
+--- END BLOCK ---
+
+### 2026-09-27 — PlanetCompiler living roadmap
+SessionID: 01a08bae-ad4a-7dc1-bfb2-f6d79fdd25fe-roadmap
+
+--- SESSION BLOCK ---
+Date: 2026-09-27
+Agent: Codex
+Surface: Codex desktop
+Machine: Personal MacBook Pro
+Project(s): PlanetCompiler
+
+Created a stable offline HTML roadmap and editable Markdown source in PlanetCompiler at Sean's request. Preserved the full eleven-step plan, six milestones, acceptance gates and 109 checklist entries. Added maintenance instructions to the local AGENTS, README and canonical handoff so future implementation/review checkpoints update the same artifact. Milestone A remains in progress; no production acceptance was inferred. No background automation was created.
+
+Continuation: Sean directed execution through the roadmap. Added exact resident component reuse and stage/age timing telemetry. Retained all 384 actual components on repeat pose. Five-route cadence 119.76/s; camera gaps improved markedly. Preserved a 45 ms outlier, two non-reproducing repeats, and a lifecycle harness setup failure corrected in a separate passing 53-check run. Core Debug/Release 12/12 pass; seven route records verify and ten scheduling corruptions fail. Updated the living roadmap with two scoped tested tasks; milestone A is still open. Full evidence is PlanetCompiler/evidence/phase-6/reuse/.
+
+Paths: PlanetCompiler/roadmap.html; PlanetCompiler/docs/ROADMAP.md; PlanetCompiler/scripts/build-roadmap.py. Canonical handoff: 07-projects/13-legion/docs/planet-lab-independent/SESSION-STATE.md.
+--- END BLOCK ---
+
+
 ### 2026-09-26 — PlanetCompiler true-scale landmark fixture
 SessionID: 01a08bae-ad4a-7dc1-bfb2-f6d79fdd25fe-phase6
 

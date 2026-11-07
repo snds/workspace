@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-04 12:30 PST — gateway running on Unraid; waiting on Tailscale_
+_Last updated: 2026-11-06 — W4 started: engine contract in; sandbox design next_
 
 ---
 
@@ -9,12 +9,12 @@ _Last updated: 2026-11-04 12:30 PST — gateway running on Unraid; waiting on Ta
 ### 🤝 Live handoff (the baton)
 
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
-- **Current focus**: W1 ([SEA-43](https://linear.app/snds/issue/SEA-43)): the infrastructure it needs, and the chat database.
+- **Current focus**: W2 ([SEA-44](https://linear.app/snds/issue/SEA-44)): canvas and live docs, inside the conversation panel (D7 in the UI review).
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: started the LiteLLM gateway on Unraid (`785dce3`): its own stack and Postgres, the signature-verified v1.106.6 image pinned by digest, no published port. Added the routing registry `02-shared-references/model-gateway.json` and `09-tools/build-gateway-config.py`. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: Sean installs Tailscale on the devices (inf-01) and adds the Anthropic key. Then install Ollama on this PC and pull `qwen3.6:35b` and `qwen3-coder:30b` (42 GB, with his OK), set `OLLAMA_API_BASE`, and run inf-03, inf-06 and inf-07.
-- **Open decisions**: none blocking. Whether to add `moe-120b`: `code-deep` and `reason` use the 30B and 35B models until then.
-- **Blocked on**: Sean: Tailscale account and sign-ins, and the Anthropic API key.
+- **Last action**: w4-01 in `27227d2`, CI green. Contract only, so not deployed: the server stays on `6d17927`. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: w4-04 on the microVM design, once Sean agrees to it, then w4-02. Details under the 2026-11-06 microVM test below. **Never run browser tests on this PC**: CI only, and wait for it before deploying. Screenshots are in CI's `screenshots` artifact.
+- **Open decisions**: None blocking. Whether to add `moe-120b` is now only about answer quality.
+- **Blocked on**: Sean, on how the sandbox starts containers. Separately, Yjs 14 stable, for w2-05, w3-01, w3-02, w3-04, w5-03 and the doc half of w7-02.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
 - **In-flight / do-not-touch**: nothing.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
@@ -28,7 +28,7 @@ _Last updated: 2026-11-04 12:30 PST — gateway running on Unraid; waiting on Ta
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `785dce3` · the server runs `785dce3`
+- **Repo**: `snds/warpcore` (private) · `main` @ `27227d2` · the server runs `6d17927`
 
 ---
 
@@ -105,3 +105,198 @@ _Last updated: 2026-11-04 12:30 PST — gateway running on Unraid; waiting on Ta
 **Accomplishments**: LiteLLM and its Postgres running on Unraid; six aliases generated from the workspace registry, with a validator for fallbacks and caps. inf-04 and inf-05 done. Open WebUI skipped: it isn't installed, and Warpcore replaces it.
 **Learned**: Enterprise is the desktop: RTX 5090 (32 GB), Threadripper 7960X, 128 GB, 2.2 TB free on D:. `qwen3.6:35b` accepts images, so it also serves `vision-qa`. LiteLLM had a second malicious release in 2026, 1.107.0 on 21 October, and changed its signing key from 1.106.3 on; verify with the key from the release notes' pinned commit. The master key and database password were generated on the server and are only in its `deploy/gateway/.env`. The workspace `.gitignore` is an allowlist, so a new tool needs its own line.
 **Next resumption needs**: Tailscale up; then Ollama and the fallback test.
+
+### 2026-11-05 — Local models
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: Ollama on the desktop's Tailscale address only, with `qwen3.6:35b` and `qwen3-coder:30b`. Gateway connected; `code-fast` and `draft` answered through their own keys with no fallback. inf-03 done: the runner exited and the model unloaded after 10 idle minutes. Six keys, each limited to its alias and daily cap, in team `warpcore` with the $10 overall cap; keys are only in the server's `deploy/.env`.
+**Learned**: Ollama's tray app never brings the server up with `OLLAMA_HOST` on a non-loopback address, and it updates itself, so `deploy/desktop/start-ollama.ps1` replaces it. Until `install-startup.ps1` runs, a reboot leaves no server, and every request goes to the fallback. Per-model budgets on a key need LiteLLM's enterprise licence, hence one key per alias. A team budget blocks only when spend is strictly over it, so a team budget of 0 doesn't block; a key budget of 0 does. Budgets reset at midnight UTC. A limited key can still use its alias's fallback. `qwen3.6:35b` spends about 100 tokens reasoning on even a one-word reply, so callers need generous `max_tokens`. Cold load takes about 50 s. With both models loaded alongside a game, the 32 GB card is nearly full (31.4 GB seen with Factorio running). NVIDIA Overlay's 20 GB and dwm's counter readings look wrong; use `nvidia-smi` and `/api/ps`.
+**Next resumption needs**: login entry and Anthropic key. Linear SEA-43 has no comment for this stretch: the connector was unavailable.
+
+### 2026-11-05 — Fallback
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: inf-02 and inf-07 done. Failover time down from about 270 s to 3.8 s. Spend from fallback requests counted on both the alias's key and the team.
+**Learned**: A closed port on the desktop drops connections instead of refusing them, so each connect attempt hung for 134 s. LiteLLM's health checks send real completions, which would keep loading the model and break idle unload, so the 3-second connect limit lives in an nginx proxy. After a failure the alias stays on its fallback for 60 s (cooldown), so the desktop coming back takes up to a minute to be used. If the fallback fails too, both are cooled and requests get 429 for that minute. Nano writes `<file>.save` when its session ends before saving: Sean's first key ended up in `deploy/gateway/.env.save`, was rejected as invalid by Anthropic, and that file is still on the server. The session order test tied on PGlite's clock about one run in four; fixed in `ab4bce0`. `7e2c70c` (a README note) went in on a failing `pnpm check` because the commit didn't depend on the result; CI passed it.
+**Next resumption needs**: nothing.
+
+### 2026-11-05 — Streaming
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: `POST /api/sessions/:id/replies`, `GET .../replies/active`, `GET .../replies/:id/events` (SSE), `POST .../replies/:id/cancel`, `GET /api/spend`; `messages.status` migration; `apps/web/src/chat/follow-reply.ts`, not used by any screen until w1-03. inf-01 done: Sean added the iPad, turned off key expiry and checked cellular.
+**Learned**: dec-02's per-task cap is about agent jobs, so it belongs with W4, not chat (corrects the earlier note that it would come with w1-02). Chat has the 80% warning (`cost` event and `/api/spend`), the gateway's stop at 100%, and 16,000 tokens per reply. LiteLLM's stream gives what's needed without extra config: `x-litellm-model-name`, `x-litellm-attempted-fallbacks`, usage and Claude's cost in the last chunk. Hono's `streamSSE` overwrites `Cache-Control`, so `no-transform` is set on the response afterwards. Team spend can lag the newest reply by up to a minute. Events are in memory, so restarting the API loses a reply in progress, though not finished messages: the person's turn stays and they can retry. To test against the real gateway and database without Access, run a loopback copy inside the API container (`unset CF_ACCESS_TEAM CF_ACCESS_AUD; HOST=127.0.0.1 PORT=8799 WARPCORE_DEV_NO_AUTH=1 node dist/server.js`), and delete its sessions afterwards (owner `dev`).
+**Next resumption needs**: a signed-in browser for the Cloudflare test. Linear SEA-43 has no comments for this stretch: the connector is disconnected.
+
+### 2026-11-05 — Streaming through Cloudflare
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: w1-02 closed after the browser test. Test sessions removed.
+**Learned**: Not exercised: a real phone losing its network, Cloudflare during a wait longer than 13 s (the longest idle seen, shorter than the 15 s heartbeat), and the browser's own automatic retry, which is covered only in tests.
+**Next resumption needs**: nothing.
+
+### 2026-11-05 — Conversation
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: w1-03 done. `GET /api/aliases`, served from generated `deploy/gateway/aliases.json`. A reply that was cut off or stopped can be retried without resending. `apps/web/e2e/conversation.e2e.ts`: axe at four layouts in both themes with the picker and details open, plus hover, tap, keyboard and phone overflow.
+**Learned**: Added `react-markdown` 10.1.0, `remark-gfm` 4.0.1 and `zod` to the web app. A model's images render as links, because loading one would fetch an address the model chose. Unicron's `Badge` has no warning variant, so the near-cap label is a span using the warning tokens: worth adding upstream. Unicron's `CodeDisplay` is for one-time codes, not code blocks. The state lives in `ConversationProvider` above the slots, because a phone switching tabs unmounts the slot. Layout on a Unicron component goes on a parent (`*:w-full`) to keep the DSA ratchet flat. `qwen3.6:35b` used 2,392 output tokens, mostly reasoning, on a 60-word answer, so local replies take a while to start. Git's `usr/bin` lost bash and ssh for some minutes on 2026-11-05 at about 10:47, then recovered, cause unknown. Browser pane screenshots lag: check the DOM.
+**Next resumption needs**: nothing. Not done: sessions and docs lack URLs until w1-07, so a reload returns to the newest conversation; unsent drafts don't survive a reload; no image attachments for `vision-qa`; a conversation past the local models' 32K context loses its oldest text with no warning.
+
+### 2026-11-05 — Installable
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: `apps/web/public/manifest.webmanifest`, icons drawn by `scripts/build-icons.py`, iOS tags in `index.html`, `apps/web/e2e/install.e2e.ts`. Theme-color now comes from `--surface-chrome`, and body shows the same colour in the safe areas.
+**Learned**: Everything is behind Access, including the manifest and icons: a cookieless request gets a redirect. So the manifest link needs `crossorigin="use-credentials"`. If iOS fetches the touch icon without cookies, the home-screen icon will be a screenshot, and the fix would be an Access bypass for the icon paths, which is Sean's to allow. nginx serves `.webmanifest` as `application/octet-stream` unless told otherwise. The DSA ratchet counts a local `*Button` wrapper as a look-alike. Access only answers whole-page navigations with its form, so an expired sign-in needs a reload, and an installed app has no reload control: hence the buttons. A send that fails because the sign-in expired still shows only the connection message.
+**Next resumption needs**: Sean's result from the devices.
+
+### 2026-11-05 — Fit every screen, in Unicron
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Decision**: Sean: responsive fixes, breakpoints and component modes go in Unicron so other apps inherit them. Warpcore keeps only which slots show (`apps/web/src/layout/layout.ts`).
+**Accomplishments**: Unicron PR adds `AppFrame`, `AppFrameNav` (bar, or a rail on a short screen), `FoldPanes`, `useViewport`, and the `short:`, `fold-book:`, `fold-tabletop:`, `frame-tight:`, `frame-minimal:` variants. `apps/web/e2e/form-factors.e2e.ts` covers 15 sizes, rotation, keyboard stand-in and both fold poses.
+**Learned**: Two causes, measured on `e5aa2cc`: the page was 412px tall in 375px and 368px screens, so it could scroll and iOS kept the offset; and at 768px wide and up fields were 14px, which makes iOS zoom. An iPhone on its side passes the tablet breakpoint at a third of the height, hence `short`. iPhone Duo's Safari sizes (WebKit, Safari 27.1): folded 382×580 and 594×368, open 669×867 and 951×585, two windows 385×571. Its crease makes no segments lying flat, and Viewport Segments is behind a flag there. A scroller under a finger beside a resize handle cancels the drag, so the handle's box now covers its press area on touch. `pnpm install --force` while a preview runs leaves native bindings half-replaced.
+**Not verified**: a real iOS device; which of the two causes Sean's phone hit; home-screen viewport sizes on the Duo, which WebKit doesn't publish; Mailbird, Synapse and Lockdown, which get the field and component fixes on their next bump but adopt `AppFrame` by choice.
+
+### 2026-11-05 — Floating nav
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Learned**: WebKit bug 316008: `100vh` and `100lvh` are wrong in a home-screen app not installed with a `black-translucent` status bar, and adding the tag later needs a reinstall. Warpcore keeps `default`, since `black-translucent` means white status text on the light theme. Apple's Design for iPhone Duo: controls go to the side in every pose but the inner display in portrait, and a tab bar stays bottom aligned. Developers report the side follows the camera in landscape and the outer edge in split view; nothing covers home-screen web apps, so the rail is always on the right. Item labels are hidden, as in Sean's YouTube reference; Apple's guidelines suggest labels.
+
+### 2026-11-05 — Reload-safe
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: `apps/web/src/chat/route.ts`, `drafts.ts`, `apps/web/src/shell/new-version.tsx`, `apps/web/e2e/reload-safe.e2e.ts`. The last-used slot is remembered too.
+**Learned**: A new build is detected by comparing the hashed asset names in `/` with the page's own, so no version file or build step is needed. With an expired sign-in, Access answers `/api/me` with a 302 to its own site, which a fetch can't follow; `redirect: "manual"` tells that from a dropped connection. Checked with a signed-out request to the live site, not with a real expired session.
+**For later**: Sean's idea of viewing a Duo at an Apple Store through a temporary open tunnel exposes real conversations and the gateway unless it's a separate build on a fake API. The standing rule says not to weaken access. Offer a demo build. Google SSO in standalone mode may open Safari and not return; the emailed code stays in the app. Linear: this session sees only an unsigned plugin connector and no Linear connector, so SEA-43 has no comments since w1-02.
+
+### 2026-11-05 — Model providers
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Design**: `apps/provider-admin/server.mjs` holds the master key, because LiteLLM's `/model/new` takes any `api_base` and resolves `os.environ/` references: a caller with that key could send the Anthropic key anywhere. It can only connect or remove providers in `deploy/gateway/providers.json`, generated from the workspace registry. Chain: alias, `{alias}-hosted`, `{alias}-fallback`.
+**Learned, against the pinned v1.106.6 in a throwaway stack**: an empty fallback group is skipped. A model added at runtime serves the next request, and a removed one is gone within 5 seconds. `/model/info` doesn't return the key. A model LiteLLM has no price for needs `input_cost_per_token`, or a cap sees $0. Per-alias keys refuse request-level `fallbacks`, so work conversations send `disable_fallbacks`.
+**Server**: `LITELLM_SALT_KEY` added to `deploy/gateway/.env`. Never change it: connected keys couldn't be read. `PROVIDER_ADMIN_TOKEN` is in both `.env` files.
+**Open**: dec-08 says work sessions always go to Claude. They can't reach a hosted provider now, but they can still use the desktop, and no screen creates one yet. Hosted prices in the registry are a copy from 2026-11-05, and OpenRouter's vary by underlying host. Only two providers are listed, against dec-08's "any cloud account"; another is a registry entry.
+**Found**: Ollama wasn't running on the desktop, so replies were going to Claude without anyone being told. Restarted. Cause unknown: last boot was 2026-10-28, so the login shortcut hasn't been tested by a reboot, and nothing restarts it if it stops. Needs an owner.
+
+### 2026-11-05 — First real provider key
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Learned**: OpenRouter's `/api/v1/key` accepts a valid key on an account with no credits, so the setting says Connected and every reply falls through to Claude, with only the model label to show it. Worth checking credit on connect, or saying so in the setting. A failing hosted deployment cools down for 60 seconds, so repeat tests need that gap. Checked: the key is encrypted in the database, in no container's logs, and `disable_fallbacks` gave a 504 with no fallback.
+
+### 2026-11-05 — OpenRouter answers
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Learned**: Setting up auto top-up didn't fund a new OpenRouter account; it needed a first purchase, and the credit reached different models within seconds of each other. Cost check: 17 in and 142 out at $0.10/$0.90 per million is the $0.0001295 recorded. Qwen3.6 spends most of a short reply reasoning: 142 tokens to say ok.
+
+### 2026-11-05 — Ollama stays up
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Learned**: Ollama vanishing was very likely the agent's own doing: all its copies ran inside the tool session's job object. A persistent scheduled task was refused for the agent by the permission system, so Sean ran the installer. Task Scheduler also uses job objects, so `IsProcessInJob` true doesn't by itself mean trouble. Server killed: back in 15 seconds. Supervisor and server killed: back at the next check, 266 seconds. Not tried: a reboot or fresh login, and a real session ending. A status bar colour in oklch may not be read by iOS, so it's hex now. Which of the three status bar causes was the real one isn't known.
+
+### 2026-11-05 — Coming back
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Learned**: The two-client server test passed while the app failed the real try: it proved the API could hand a reply over, not that a suspended app would ask. `unfollow` was never cleared when a reply finished, which silently stopped every later refresh. Moving on is decided by the server's `updatedAt`, not a device's clock.
+
+### 2026-11-05 — Settings, updates, skip arrow
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Note**: This changes w1-07's "instead of reloading mid-task": Sean asked for automatic reloads, so they happen on coming back to the app, and never while typing or with a dialog open. Automatic is the default. Reading position isn't kept across a reload.
+
+### 2026-11-05 — W1 complete
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: w1-01 to w1-08 done. Chat runs on the desktop's models with OpenRouter then Claude behind them, on phones, tablets and foldables, reload-safe, updating itself.
+**Learned**: Real devices found what tests couldn't, every time: the rotation bug, the crop from 100vh, the white status bar, the missing refresh on return. Server tests prove the server. Keep the device step in every exit check.
+
+### 2026-11-05 — Task and effort
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Decision**: Sean: decouple effort from aliases: a task (Chat or Code), then effort, like Claude's model and effort menu. Aliases stay underneath, keeping their caps.
+**Learned, tested on the real gateway**: Effort can't simply pass through. `think: false` is the only control that changes Qwen3.6. `reasoning_effort` does nothing useful on it. Qwen3-coder doesn't reason. Sending `reasoning_effort` to `code-fast` made the local request fail and silently went to paid OpenRouter, so never pass it to a local alias.
+
+### 2026-11-06 — Aliases consolidated
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Learned**: LiteLLM's `PATCH /model/{id}/update` renames a stored model and keeps its encrypted key. A changed `litellm.yaml` needs `restart`, since `up -d` doesn't see a bind-mounted file change. `issue-keys.sh` reset each key's daily spend; the team's total carries on. General falls back to Haiku and Coding to Sonnet, after OpenRouter. Auto's rules have only been tested on written examples, not on real messages.
+
+### 2026-11-06 — Shell slice 2, list data
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: list controls in D4's order, all in `987fc4b`, migration `0002_list_data` applied on the server. `pnpm check` passed with 236 browser tests. Checked live: columns and index exist, search uses the index, every new route answers 401 without sign-in. Not tried through a real signed-in session or on a real device.
+**Decisions beyond the review**: A filter for Work needs Work conversations, and nothing could create one, so the new-conversation composer has a Work toggle. `disable_fallbacks` never stopped an alias whose first choice is a cloud account (Strongest), so the server refuses those for work (dec-08) and the picker hides them. Writing in an archived conversation unarchives it. Unread is per device, as D4 said.
+**Learned**: Postgres's parser keeps `apps/web/shell.tsx` as one token, so the search index replaces punctuation with spaces first; `left(content, 100000)` keeps a long message from exceeding the tsvector limit. `truncate` inside Unicron's ItemTitle doesn't work, because `w-fit` takes the no-wrap text's full width; `line-clamp-1 wrap-anywhere` does. ItemContent has no `min-w-0`, worth fixing upstream with that. `settings.e2e` had two races with reloads, now closed.
+**Sean's correction**: D2's reasoning, that each kind of thing needs its own list, was wrong: canvases, artifacts, HTML files and notes belong to a conversation, and a pivot is for unrelated contexts. D7 in the review proposes the new structure.
+**Next resumption needs**: D7 answers.
+
+### 2026-11-06 — D7: what belongs to a conversation
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Decision (Sean, recommendations accepted)**: Everything has one conversation as its home, and a pivot only moves between unrelated places. Tasks belong to a conversation, with a Tasks place across them. A Library arrives with W2 and owns nothing. Models read a note only if it's attached. Nothing exists without a conversation. New checklist items: w2-07, w2-08, w2-09, w4-08.
+**Accomplishments**: Unicron #74 and release 0.21.0 add `AppFrameDetail` and `viewport.detailPlacement`. Warpcore `b4cfa1d` removes the slots and adds the panel. `pnpm check` passed with 246 browser tests. On the server, the built bundle has the panel and no slot code. Not tried on a real device or real fold hardware.
+**Differences from the D7 page**: The phone panel closes with an X rather than Back, and the ultrawide has one panel rather than a separate details column. Desktop status isn't built.
+**Learned**: Sheet's `fullscreen` only covers the width with `side="bottom"`. A remembered `open` must not reopen a sheet, so sheet and beside keep separate state. `skip-to-latest` had the known icon-font axe flake, now fixed by waiting for fonts.
+**Next resumption needs**: Sean's real-device look.
+
+### 2026-11-06 — W2: live canvases
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: `99bedb4`. `pnpm check` passed with 257 browser tests, including two browser contexts editing one canvas through a real Hocuspocus server, and API tests over real sockets for Access, ownership, persistence and restart. On the server: migration `0003_docs` applied, and the sync route answers 401 with no token and with a forged one. Tracker: w2-02 and w2-07 done.
+**Not tested**: a signed-in WebSocket through Cloudflare Access and the tunnel, and real devices. So w2-01 stays open.
+**Decisions beyond the plan**: Hocuspocus runs inside the API rather than in its own container: shared Access check and database, nothing new to run, and W3's agents get a direct connection. The cost is that deploying the API drops editors for a moment; they reconnect and resend. Easy to split later, as it's one module (`apps/api/src/docs/sync.ts`).
+**Pinned**: Hocuspocus 4.7.1, BlockNote 0.56.0, yjs 13.6.33, y-prosemirror 1.3.7, ws 8.20.0: newest at least two weeks old.
+**Learned**: BlockNote's shadcn flavour moved to Base UI, so Unicron's components slot in through `shadCNComponents` with no adapter; only Card stays BlockNote's, as Unicron has none. Collaboration moved to `withCollaboration` from `@blocknote/core/yjs`, with `y-prosemirror` an optional peer that must be installed; `@blocknote/core/y` is for Yjs 14. Hocuspocus's `handleConnection` doesn't wire up messages from a `ws` socket: forward message, pong and close yourself, and ping, or its 30-second idle limit closes the connection. Upgraded sockets keep an HTTP server open, so shutting down has to terminate them. The API checks `Origin` on upgrade, because a browser applies no same-origin rule to a WebSocket. A connection outlives the Access token it was checked with, until it next reconnects. The editor chunk is about 1 MB (305 KB gzipped), so it loads lazily. Host port 8787 is readarr, as noted earlier: the 401 there isn't Warpcore.
+**Next resumption needs**: Sean's signed-in check.
+
+### 2026-11-06 — My browser tests locked Sean's Windows account
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**What happened**: Sean came back to the desktop and Windows refused sign-in, including after a restart, until a forced shutdown. Security log: `msedge.exe` 4625 failures (logon type 2, `0xc000006d/0xc000006a`, bad password), exactly 10 per burst, with 4740 lockouts at 07:34:28, 07:55:45, 08:17:27, 08:49:48 and 09:14:02, all during my `pnpm check` runs. Policy is 10 bad sign-ins in 10 minutes, locked for 10 minutes. The last lockout expired at 09:24:02 and Sean signed in at 09:24:46, so time cleared it and the restart didn't.
+**Cause**: Playwright starts Edge with fresh profiles under Sean's own account. Most likely Chromium's `CheckBlankPassword`, which calls `LogonUser` with an empty password and remembers the result in a profile. The source shows the call exists; no experiment confirmed it's what fires here. Why each burst stops at 10 isn't explained. Earlier days weren't checked, as the search began at 07:00 today.
+**Fix**: `4deff6f`. `playwright.config.ts` refuses on Windows unless `WARPCORE_E2E_ON_WINDOWS=1`, `pnpm a11y` skips with a note, and AGENTS.md says so. Browser tests now run only in CI on Linux, so a browser failure shows up after pushing to main, and deploys wait for CI. There's no WSL or Docker on this PC. Unicron's own browser tests, if it has any, weren't checked.
+**Also shipped**: `86e1f34`, w2-03 and w2-08: diagrams as a synced block, notes as a doc kind that a model sees only when added to a message. The preload-link bug in the update check was caught by tests before it reached anyone.
+**Learned**: Don't call a locked PC's symptoms unrelated without reading the Security log, which needs admin rights. My first reading of the logs placed the activity overnight, when this session was in fact running until 09:18.
+
+### 2026-11-06 — W2: Library
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: `ffa0724`, w2-09. A `/library` place across conversations, with search over titles and written text, and a filter by kind. Opening an item goes to its conversation with the panel open on it. The phone's capsule, the short screen's rail and a fold's header toggle are back, now there's a second place. `pnpm check` passed here without browsers (130 API tests), CI passed 277 browser tests, and I looked at CI's screenshots at three sizes.
+**Decisions**: `docs.text` holds plain text beside the Yjs state, written on every save and backfilled at API start, with one unreadable doc skipped rather than stopping the start. New activity elsewhere doesn't pull anyone out of the Library. Starting a doc from the Library isn't built, so w2-07's "creates its conversation" case doesn't arise yet.
+**Next resumption needs**: Sean's real-device look; then w2-04.
+**Correction**: I closed w2-01 and w2-06 on "It syncs, carry on", and wrote that Sean had confirmed it on two devices. After this deploy the server showed 0 docs, with `n_tup_ins` 0 for the table, while the database has been up for 2 days. So no canvas has ever been saved live, whatever was seen. Both are reopened. No data was lost: sessions (3) and messages (10) are unchanged. Check the server's rows, not only a report, before closing anything that writes.
+**Update**: At 19:17 UTC a signed-in canvas reached the server: one row, with state and text saved, so sync through Cloudflare and Access works and w2-01 is closed. The earlier zero was real: nothing had reached this server before that. A second device isn't shown by the row, and `/api/docs` had no signed-in request yet, so w2-06 and live Library search are still unverified.
+**Update**: w2-06 is closed, on server evidence. On 2026-11-06 Sean searched the Library on an iPhone (`GET /api/docs?q=` 200, signed in), opened the result, and its canvas grew from 418 to 1026 bytes at 20:25:03 UTC as the iPhone's sync socket closed, with a Windows socket for it still open, and no API errors. What the row can't show is the text appearing live on the other screen: that part is Sean's report, and CI's two-browser test. Remaining in W2: w2-04, w2-05.
+
+### 2026-11-06 — W2: comments
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: `e5d5c5a`, `6d17927`, w2-04. Select text in a canvas, choose Add comment, write it. Replies, resolve, reopen and delete, on every device. `pnpm check` passed here without browsers; CI's first run failed 4 of 281 browser tests, the second passed all.
+**Decisions**: Threads are in the canvas's own Yjs doc (`threads` map, BlockNote's `YjsThreadStore`), so they sync, save and are deleted with it, with no new table. Docked under the canvas, not floating, as a card over text fits neither a narrow panel, a phone's sheet nor a fold. `CommentThread` is in `apps/web/src/canvas/comment-thread.tsx` and knows nothing of the editor. It's a candidate, and moves to Unicron at w3-04, so this needed no Unicron PR: an earlier note here saying it did was wrong. Canvases only: notes have no comments. Not built: editing a comment, reactions, formatting in a comment, and comments in Library search. Models don't read comments yet (W3).
+**Next resumption needs**: w2-04 stays open until a comment made on a real device shows in the server's row (`docs.state` grows). Then w2-05.
+
+### 2026-11-06 — Paused: everything that depends on Yjs
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Decision (Sean)**: "let's pause all work dependent on yjs until 14 is stable and available." It came after I recommended building our own suggestion mark on Yjs 13, which is not being done.
+**Why it came up**: BlockNote 0.56's `SuggestionsExtension` is only in `@blocknote/core/y` (`@y/y` 14, `@y/prosemirror` 2). Warpcore is on `@blocknote/core/yjs` (`yjs` 13.6.33, `y-prosemirror` 1.3.7). On 2026-11-06 npm had `@y/y` at `14.0.0-rc.7` (`beta` tag `rc.29`) and `@y/prosemirror` at `2.0.0-0` (`beta` tag `2.0.0-15`). Hocuspocus 4.8.0, the latest, has a peer dependency on `yjs` ^13.6.8.
+**Paused**: w2-05, w3-01, w3-02, w3-04, w5-03, and the "syncs doc changes" half of w7-02. These are my reading of what depends on it, for Sean to correct.
+**Not paused**: W4, w5-01, w5-02, w3-03, W6, the rest of W7, the monitor. Nothing is removed: canvases, notes, comments and Library stay live on Yjs 13. w2-04 only needs a comment tried on a real device, which is a check and not new work.
+**To resume**, all of: `npm view @y/y dist-tags` shows a non-prerelease 14; the same for `@y/prosemirror` 2; Hocuspocus supports it (or there's a plan for the server); BlockNote's `/y` entry point works against them. Moving will also mean converting saved docs (`docs.state`, Yjs 13 updates), and that's a change to live data, so ask first. Check this at the start of a session touching docs. Nothing watches for it automatically.
+
+### 2026-11-06 — W4: engine contract
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: `27227d2`, w4-01: `packages/contracts/src/engine.ts`, with 42 new tests. `pnpm check` and CI pass. Nothing uses it yet.
+**Decisions**: `resume` also takes a sandbox, which the plan's sketch left out. `Checkpoint` is strict, so a transcript or an engine's session id can't come along. Reported paths must be inside the repo. A task's end state comes from `taskStateAfter`, not from anything the engine claims, and a diff always waits for a person. `engineStreamProblems` is what each adapter's tests must come back empty from. A question ends the stream, and its answer goes in the checkpoint's task file. Not in the contract yet: reporting spend per task (inf-06's per-task cap), which comes with the adapter.
+
+### 2026-11-06 — Direction: one package, on a desktop or a homelab
+
+**Sean's direction, long term and not v1**: Warpcore may go commercial. It should be one package, in Docker for homelabs and launching locally on Mac, Windows and Linux desktops. Root SSH for builds is fine until v1 stable, then revisit.
+**Proposed, not yet decided**: per-task microVMs instead of containers, with the same Linux guest image everywhere and only the virtualizer differing (KVM, Apple's Hypervisor framework, Windows Hypervisor Platform). A Warpcore launcher supervises its own parts, so Docker and desktop are two wrappers around one app. Nothing tested yet. w4-04 waits on Sean's go-ahead for a throwaway test on Unraid.
+
+### 2026-11-06 — microVM test on Unraid
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Setup**: QEMU 10.0.0, Alpine guest with kernel 6.12, 2 GB, 4 cpus, in one Docker container: uid 99, all capabilities dropped, no-new-privileges, only `--device /dev/kvm`, gid 100 for access to it. No ports published. Test image, base image and files removed afterwards.
+**Results**: Boots to the guest's init in about 0.95 s with `-M q35` and 1.75 s with `-M microvm`, so q35 unless microvm is tuned. One-thread CPU work 7.4 s against 7.3 s in the plain container. 512 MB written and synced 4.6 s against 4.7 s (one container run took 8 s). 20,000 small files 0.7 s against 2.7 s, on ext4 in the guest and btrfs for the container, so that isn't a general speedup. QEMU's `-netdev user,restrict=on` with a `guestfwd` to a proxy needs no capability: public internet, public DNS, Unraid over the LAN, the Docker bridge, QEMU's host and DNS were all refused, with the proxy as a control that opened. tinyproxy allowed the two listed hosts and refused example.com and a LAN address. A fresh clone took 5.6 s for a tiny repo, which is slow and unexplained. `npm install -g @anthropic-ai/claude-code` took 4.3 s through the proxy; `claude --version` gives 2.1.319 in 8 ms. 164 MB in use after that.
+**Not tested**: a model call through the gateway, a real build or a long-running task, several VMs at once, Mac, Windows, and running without Docker.
+**Found**: allowing `github.com` by name lets a hijacked agent push to any repo there, or send data out. npm is the same. The proxy has to limit git to the task's own repo, or git goes through a service outside the sandbox.
