@@ -1,7 +1,7 @@
 ---
 title: Picard
 type: project
-status: Planning
+status: planning
 triggers: [picard, privacy browser, chromium fork, browser project]
 frameworks: [engineering-operating-model, security-operating-model, qa-operating-model, ui-ux-operational, design-systems-ai, domain-rigor-stack]
 related_projects: [28-lockdown, 24-vale, 29-unicron]

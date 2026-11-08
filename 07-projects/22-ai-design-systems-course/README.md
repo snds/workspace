@@ -2,7 +2,7 @@
 title: AI and Design Systems Course
 aliases: [22-ai-design-systems-course, 21-ai-design-systems-course, brad frost course]
 type: project
-status: Active
+status: active
 triggers: [ai design systems course, brad frost course, frost ds course]
 frameworks: [qa-operating-model, research-and-evidence, workspace-contribution]
 created: 2026-09-10

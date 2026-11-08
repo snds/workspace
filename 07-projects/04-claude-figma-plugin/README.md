@@ -1,3 +1,9 @@
+---
+title: Figma AI Agent
+type: project
+status: paused
+---
+
 # Figma AI Agent — Phase 1
 
 An AI-powered design agent embedded directly in Figma. Talk to Claude, it acts on the scene graph.

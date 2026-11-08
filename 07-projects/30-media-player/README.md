@@ -1,3 +1,9 @@
+---
+title: media-player
+type: project
+status: building
+---
+
 # media-player (working name)
 
 Research and planning for a new media player family and self-hosted media server.

@@ -1,7 +1,7 @@
 ---
 title: Session Monitor
 type: project
-status: Planning
+status: planning
 triggers: [session monitor, monitoring suite, transcript review, triage session, superadmin monitor]
 frameworks: [engineering-operating-model, security-operating-model, qa-operating-model, anticipatory-failure-analysis, intent-coordination]
 related_projects: [26-synapse, 32-warpcore]

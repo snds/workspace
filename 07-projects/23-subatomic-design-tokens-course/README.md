@@ -2,7 +2,7 @@
 title: Subatomic Design Tokens Course
 aliases: [23-subatomic-design-tokens-course, subatomic course, subatomic design tokens]
 type: project
-status: Active
+status: active
 triggers: [subatomic course, subatomic design tokens, brad frost tokens course, frost token course]
 frameworks: [qa-operating-model, research-and-evidence, workspace-contribution]
 created: 2026-09-23

@@ -1,7 +1,7 @@
 ---
 title: Omni
 type: project
-status: Active
+status: active
 triggers: [omni]
 related_skills: [omni-project]
 ---

@@ -1,7 +1,7 @@
 ---
 title: Workspace Brain
 type: project
-status: Active
+status: active
 triggers: [workspace brain, workspace fix, workspace validation, error correction, verification loop]
 frameworks: [qa-operating-model, integration-and-review, workspace-contribution]
 created: 2026-07-09

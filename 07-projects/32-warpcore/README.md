@@ -1,7 +1,7 @@
 ---
 title: Warpcore
 type: project
-status: Building
+status: building
 triggers: [warpcore, web surface, synapse web surface, single surface, local llm front end]
 frameworks: [engineering-operating-model, security-operating-model, qa-operating-model, ui-ux-operational, design-systems-ai, component-pattern, domain-rigor-stack]
 related_projects: [26-synapse, 29-unicron, 33-session-monitor]

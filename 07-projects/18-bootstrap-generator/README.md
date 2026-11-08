@@ -1,3 +1,9 @@
+---
+title: Bootstrap Generator
+type: project
+status: active
+---
+
 # Bootstrap Generator
 
 **An AI that interviews you, then builds you your own "second brain" — notes, knowledge, and a personal assistant that actually knows you.**
