@@ -1,7 +1,7 @@
 ---
 title: One update service for every app — proposal
 date: 2026-11-07
-status: proposal, waiting on Sean's choices (U1–U6)
+status: approved by Sean 2026-11-08, U1–U6 as recommended
 related:
   - "[[decision-graceful-growth]]"
 ---
@@ -12,7 +12,7 @@ _Asked by Sean on 2026-11-07: "evaluate my personal projects like Vale, Synapse,
 reference or wholesale), Warpcore, etc. to create a unified update service for each of the apps.
 Each will also need a way to force check for updates and an app-reload request for the user which
 triggers a close and re-open of the app." Written by Claude Opus 5.5 · Claude Code · cloud, from a
-read-only survey of the seven repos. Nothing is built yet: each numbered choice waits on Sean._
+read-only survey of the seven repos. **Approved 2026-11-08:** U1 public `snds/releases` ("Agreed"), U2 `snds/app-updates` ("Agreed"), U3 one key per app ("Agreed"), U4 Synapse through the Mac's rebuild until the paid membership ("Makes sense"), U5 servers as a second step ("Agreed"), U6 the order ("Approved")._
 
 ## The short version
 
