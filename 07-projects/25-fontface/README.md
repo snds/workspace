@@ -1,7 +1,7 @@
 ---
 title: Fontface
 type: project
-status: Active
+status: active
 triggers: [fontface, font manager, typeface replacement]
 frameworks: [ui-ux-operational, qa-operating-model, engineering-operating-model]
 related_projects: []

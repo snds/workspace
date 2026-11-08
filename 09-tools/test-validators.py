@@ -3460,6 +3460,41 @@ class TestRuleOfThree(unittest.TestCase):
         self.assertGreater(res["rows"], 0)
 
 
+class TestVocabClosed(unittest.TestCase):
+    """vocab.closed (omnigraph Phase 0): a project status outside the one list warns."""
+
+    def plant(self, root: Path) -> list[dict]:
+        cases = json.loads((TOOLS / "fixtures" / "vocab_closed" / "cases.json").read_text(encoding="utf-8"))
+        for case in cases:
+            path = root / case["path"]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(case["text"], encoding="utf-8")
+        return cases
+
+    def test_each_planted_status_is_judged_as_its_case_says(self):
+        vv = load("validate-vocab")
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            cases = self.plant(root)
+            warns, mix, n = vv.check(root)
+            self.assertEqual(n, sum(1 for c in cases if c["checked"]), warns)
+            for case in cases:
+                hit = any(f": {case['path']}: " in w for w in warns)
+                self.assertEqual(hit, case["warns"], (case["path"], warns))
+            self.assertTrue(all(w.startswith("vocab.closed: ") for w in warns), warns)
+            self.assertEqual(mix["project:Implementing"], 1, mix)
+
+    def test_a_clean_tree_is_quiet(self):
+        vv = load("validate-vocab")
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            readme = root / "07-projects" / "01-a" / "README.md"
+            readme.parent.mkdir(parents=True)
+            for status in vv.VOCAB["project"]:
+                readme.write_text(f"---\ntype: project\nstatus: {status}\n---\n", encoding="utf-8")
+                self.assertEqual(vv.check(root)[0], [], status)
+
+
 def argparse_namespace(**kw):
     import argparse
     return argparse.Namespace(**kw)

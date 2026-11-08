@@ -62,6 +62,7 @@ on:
       - "09-tools/fixtures/identity/**"
       - "09-tools/fixtures/ws_hook/**"
       - "09-tools/fixtures/render_shims/**"
+      - "09-tools/fixtures/vocab_closed/**"
   pull_request:
     paths:
       - "09-tools/validate-*.py"
@@ -118,6 +119,7 @@ on:
       - "09-tools/fixtures/identity/**"
       - "09-tools/fixtures/ws_hook/**"
       - "09-tools/fixtures/render_shims/**"
+      - "09-tools/fixtures/vocab_closed/**"
 
 jobs:
   check:

@@ -172,6 +172,20 @@ python3 09-tools/validate-batons.py --lossless 07-projects/13-legion/SESSION-STA
 python3 09-tools/validate-batons.py --self-test
 ```
 
+## validate-vocab.py
+
+Check `vocab.closed` (omnigraph review, Phase 0): every project's `status:` comes from one list,
+`planning`, `building`, `active`, `paused` or `archived`, so `_PROJECTS.md`'s views never drop a
+project over a spelling. The list lives in the script. Every `07-projects/*/README.md` counts as a
+project, and so does any other file typed `type: project`. Warn-only for now; `--strict` fails on
+a warning once the count reaches zero. The summary counts each value. In CI, with its fixtures in
+`fixtures/vocab_closed/`.
+
+```
+python3 09-tools/validate-vocab.py
+python3 09-tools/validate-vocab.py --self-test
+```
+
 ## evaluate-skill-routing.py
 
 Adversarial Layer 0 harness. Replays curated utterances in

@@ -1,7 +1,7 @@
 ---
 title: ShadeGraph
 type: project
-status: Building
+status: building
 triggers: [shadegraph, shader tool, node shader, shader editor]
 frameworks: [aesthetic-lens, ui-ux-operational, component-pattern, integration, workspace-contribution]
 related_projects: [13-legion]

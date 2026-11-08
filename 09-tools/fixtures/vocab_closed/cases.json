@@ -1,0 +1,14 @@
+[
+  {"path": "07-projects/01-good/README.md", "text": "---\ntitle: Good\ntype: project\nstatus: active\n---\n\n# Good\n", "checked": true, "warns": false},
+  {"path": "07-projects/02-building/README.md", "text": "---\ntitle: Building\ntype: project\nstatus: \"building\"\n---\n\n# Building\n", "checked": true, "warns": false},
+  {"path": "07-projects/03-old-word/README.md", "text": "---\ntitle: Old word\ntype: project\nstatus: Implementing\n---\n\n# Old word\n", "checked": true, "warns": true},
+  {"path": "07-projects/04-capital/README.md", "text": "---\ntitle: Capital\ntype: project\nstatus: Active\n---\n\n# Capital\n", "checked": true, "warns": true},
+  {"path": "07-projects/05-sentence/README.md", "text": "---\ntitle: Sentence\ntype: project\nstatus: wave 3 open; waves 0-2 closed\n---\n\n# Sentence\n", "checked": true, "warns": true},
+  {"path": "07-projects/06-no-front-matter/README.md", "text": "# No front-matter\n\nstatus: active\n", "checked": true, "warns": true},
+  {"path": "07-projects/07-no-status/README.md", "text": "---\ntitle: No status\ntype: project\n---\n\n# No status\n", "checked": true, "warns": true},
+  {"path": "07-projects/08-untyped/README.md", "text": "---\ntitle: Untyped\nstatus: paused\n---\n\n# Untyped, still a project by its place\n", "checked": true, "warns": false},
+  {"path": "00-bootstrap/templates/project-readme.md", "text": "---\ntitle: Template\ntype: project\nstatus: Planning\n---\n", "checked": true, "warns": true},
+  {"path": "08-knowledge/note.md", "text": "---\ntitle: A note\ntype: knowledge\nstatus: noted\n---\n\n# Another type, with no list yet\n", "checked": false, "warns": false},
+  {"path": "07-projects/01-good/docs/plan.md", "text": "---\ntitle: Plan\nstatus: Draft\n---\n", "checked": false, "warns": false},
+  {"path": "_archive/07-projects/old/README.md", "text": "---\ntype: project\nstatus: Done\n---\n", "checked": false, "warns": false}
+]

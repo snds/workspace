@@ -17,7 +17,20 @@ TABLE WITHOUT ID
   file.mtime AS "Last touched"
 FROM "07-projects"
 WHERE type = "project"
-  AND (status = "Active" OR status = "Planning")
+  AND (status = "building" OR status = "active")
+SORT file.mtime DESC
+```
+
+## Planning
+
+```dataview
+TABLE WITHOUT ID
+  file.link AS "Project",
+  join(triggers) AS "Triggers",
+  file.mtime AS "Last touched"
+FROM "07-projects"
+WHERE type = "project"
+  AND status = "planning"
 SORT file.mtime DESC
 ```
 
@@ -30,7 +43,7 @@ TABLE WITHOUT ID
   file.mtime AS "Last touched"
 FROM "07-projects"
 WHERE type = "project"
-  AND (status = "Paused" OR status = "Archived")
+  AND (status = "paused" OR status = "archived")
 SORT file.mtime DESC
 ```
 
@@ -78,5 +91,5 @@ files only** — gitignored Live handoffs stay machine-local (load-miss rec 8).
 ## Notes
 
 - Legacy projects (those without `type: project` frontmatter in their README) won't appear in the Dataview tables. Run `/new-project` or manually add the frontmatter to register them.
-- Status values: `Planning`, `Active`, `Paused`, `Archived`. Stick to these for the queries to work.
+- Status values: `planning`, `building`, `active`, `paused`, `archived`, lowercase. Stick to these for the queries to work; `python3 09-tools/validate-vocab.py` (check `vocab.closed`) warns on any other.
 - Obsidian graph edges come from `[[wikilinks]]` (and markdown links to `.md` files), not from Dataview. Use the Graph index above when a project looks like an island.

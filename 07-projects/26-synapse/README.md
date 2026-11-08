@@ -2,7 +2,7 @@
 title: Synapse
 aliases: [Switchyard]
 type: project
-status: Active
+status: active
 triggers: [synapse, switchyard, workspace app, workspace generator gui, credential router, multi-account gh, gh auth switch, vaultwarden migration]
 frameworks: [engineering-operating-model, security-operating-model, qa-operating-model, ui-ux-operational, workspace-contribution, domain-rigor-stack]
 related_projects: [18-bootstrap-generator, 19-workspace-brain, 25-fontface]

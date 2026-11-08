@@ -1,7 +1,7 @@
 ---
 title: Vale (formerly Mailbird)
 type: project
-status: Active
+status: active
 triggers: [vale, mailbird, pim super app, email calendar contacts notes app, mail client]
 frameworks: [ui-ux-operational, component-pattern, integration, workspace-contribution]
 related_projects: []
