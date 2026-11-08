@@ -11,8 +11,8 @@ _Last updated: 2026-11-06 — W4 started: engine contract in; sandbox design nex
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
 - **Current focus**: W2 ([SEA-44](https://linear.app/snds/issue/SEA-44)): canvas and live docs, inside the conversation panel (D7 in the UI review).
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: found and fixed the cause of tasks stalling and looping on the local model, at `1fd75ee`, deployed. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: w4-05 and w4-08, the first places a task can be started from in the app. **Never run browser tests on this PC**: CI only, and wait for it before deploying. Screenshots are in CI's `screenshots` artifact.
+- **Last action**: pnpm installs work in task VMs, at `d821e41`, deployed. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: a visual design for user-configured download sources (Sean's call before building), then w4-05 and w4-08. **Never run browser tests on this PC**: CI only, and wait for it before deploying. Screenshots are in CI's `screenshots` artifact.
 - **Open decisions**: None blocking. Whether to add `moe-120b` is now only about answer quality.
 - **Blocked on**: Yjs 14 stable, for w2-05, w3-01, w3-02, w3-04, w5-03 and the doc half of w7-02.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
@@ -30,7 +30,7 @@ _Last updated: 2026-11-06 — W4 started: engine contract in; sandbox design nex
 - **SSH from Enterprise PC**: `~/.ssh/warpcore_unraid`, authorized in the Unraid GUI; remove it there to revoke.
 
 ### VCS state
-- **Repo**: `snds/warpcore` (private) · `main` @ `1fd75ee` · the server runs `1fd75ee`
+- **Repo**: `snds/warpcore` (private) · `main` @ `d821e41` · the server runs `d821e41`
 
 ---
 
@@ -382,3 +382,13 @@ _Last updated: 2026-11-06 — W4 started: engine contract in; sandbox design nex
 **Results, 45 tasks each, on `coding`**: before: 22 valid, 47 minutes, 4 deadlines. Tools limited: 32, 25 minutes. With the loop guard: 34. Final: 36 valid, 20 minutes, no deadlines or stalls; the guard stepped in 3 times, all on correct work. Deployed: 12 of 15, and `engine-check` and the question check all passed.
 **What's left is the model**: of the final 9 misses, a rename that misses one spot in button.tsx every time (3), extra files such as a README or scratch tests (3), wrong token counts said with confidence (2), and a script printing zeros (1). All but the counts show in the diff.
 **Found, not fixed**: `pnpm install` fails in the VM with a TLS error (pnpm going past the npm mirror), so a task can't run a pnpm repo's tests; the `real-tests` case is left out of the scored set until that's fixed. `npm install` in Unicron takes about 95 s.
+
+### 2026-11-07 — pnpm in task VMs
+
+**Agent**: Claude Opus 5.5 / Claude Code / Enterprise PC
+**Accomplishments**: `b1cbc1c`, `191690b`, `bc2abb2`, `d821e41`, CI passed, deployed. 9 Warpcore and 31 total containers.
+**Causes**: package metadata names tarballs by the registry's own address; npm swaps it for its configured registry, pnpm doesn't, so every pnpm download (and pnpm switching to a repo's version) went to registry.npmjs.org, which the VM can't reach. Then pnpm put its store at the root of the repo's disk, which is the repo, so the diff was "too large to review".
+**Fixes**: the npm route rewrites tarball links in JSON answers to point back at itself (same GET-only route, nothing new leaves); pnpm 10.28.0 is in the guest; its store is set in its own config in the task's home (an npm env setting made npm warn on every command). The self-test checks pnpm installs in the repo, leaves nothing but the manifest, lockfile and ignore file, and npm prints no warnings.
+**Results**: every task check proven, now including `real-tests`: pnpm install then Unicron's real UI tests in the VM. On the model, 2 of 3; the miss used npm, couldn't install, and said the test "will pass if run in a properly configured environment".
+**Not fixed, on purpose**: a dependency from GitHub (Unicron's `@snds/dsa`) can't be fetched; `real-tests` drops it in setup. Sean's direction (2026-11-07): users configure their own download sources, any host, secure by default, risks shown; no per-host special cases.
+**Also**: `list-data.e2e.ts` failed on `bc2abb2` because the test used the real clock and the run crossed midnight UTC; its clock is pinned to midday now. `AGENTS.md` has Sean's always-on UX rules (fewest words, visuals over text, detail in logs, how-to in help docs).
