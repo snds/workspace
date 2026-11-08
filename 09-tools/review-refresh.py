@@ -32,6 +32,12 @@ another refresh is already handling, is skipped without a word.
    the approval, 2026-10-28); `--repo`, `--path` and `--all` report the lag and leave the pin alone.
 4. **Run.** An app is quit and reopened when one of its `after` steps ran, or opened when it isn't
    running. A server is restarted when rebuilt, and started when it isn't answering.
+   An app with `"updates": "staged"` (and its `bundle_id`) never runs from the build output: a
+   rebuild (its `after` steps include signing) copies the bundle to staged/<App>.app in
+   ~/Library/Application Support/snds/updates/<bundle_id>/ and writes staged.json there; an app
+   whose running.json says it is listening offers Restart to update itself (only a notification
+   here). Otherwise that copy is installed (ditto to a temp sibling, renamed over) to `installed`
+   (default ~/Applications/<name>.app) and that copy is opened.
 
 State and logs: ~/.config/snds-workspace/review-refresh/. Exit 0 when everything is up, 1 when a
 step failed or the checkout was left alone, 2 for a usage error.
@@ -84,6 +90,10 @@ def recipe_problems(name: str, r: dict) -> list[str]:
         for a in x.get("after", []):
             if a not in steps:
                 out.append(f"{name}: {x.get('name')} runs after {a!r}, which isn't a build step")
+        if "updates" in x and (x["updates"] != "staged" or x.get("kind") != "app"):
+            out.append(f"{name}: {x.get('name')}: updates is \"staged\", for an app")
+        if x.get("updates") == "staged" and x.get("kind") == "app" and not (isinstance(x.get("bundle_id"), str) and x["bundle_id"]):
+            out.append(f"{name}: {x.get('name')}: staged updates need a bundle_id")
         if x.get("kind") == "server" and not (x.get("port") or x.get("url")):
             out.append(f"{name}: server {x.get('name')} needs a port or a url to check")
     if not isinstance(r.get("pin", False), bool):
@@ -242,7 +252,9 @@ def wait_for(check, seconds: float) -> bool:
     return check()
 
 
-def run_app(checkout: Path, x: dict, rebuilt: bool, log) -> tuple[bool, str]:
+def run_app(checkout: Path, x: dict, rebuilt: bool, log, home: Path | None = None) -> tuple[bool, str]:
+    if x.get("updates") == "staged":
+        return run_staged_app(checkout, x, rebuilt, log, home or Path.home())
     procs = x.get("processes", [])
     up = running(procs)
     if up and not rebuilt:
@@ -262,6 +274,143 @@ def run_app(checkout: Path, x: dict, rebuilt: bool, log) -> tuple[bool, str]:
     ok = wait_for(lambda: running(procs), x.get("wait_s", 30)) if procs else True
     verb = "reopened on the new build" if up else "opened"
     log(f"{x['name']}: {verb}" + ("" if ok else " but isn't running"))
+    return ok, f"{x['name']} {verb}" if ok else f"{x['name']} was opened but isn't running"
+
+
+# ------------------------------------------------------------------ staged updates (the app picks them up)
+# A run entry with "updates": "staged" (Synapse) never runs from the build output. A rebuild copies
+# the (signed) bundle to <updates>/staged/<App>.app, since the next build rewrites the output in place,
+# and writes staged.json pointing at that copy; a listening app offers Restart to update, anything else is installed to
+# ~/Applications and opened from there. The OS calls go through _os and is_mac so the self-test can fake them.
+
+_os = subprocess.run
+
+
+def is_mac() -> bool:
+    return sys.platform == "darwin"
+
+
+def updates_dir(home: Path, bundle_id: str) -> Path:
+    return home / "Library" / "Application Support" / "snds" / "updates" / bundle_id
+
+
+def installed_path(home: Path, x: dict) -> Path:
+    where = x.get("installed") or f"~/Applications/{x['name']}.app"
+    return home / where[2:] if where.startswith("~/") else Path(where)
+
+
+def app_version(checkout: Path) -> str:
+    for conf in [checkout / "src-tauri" / "tauri.conf.json", *sorted(checkout.glob("*/src-tauri/tauri.conf.json"))]:
+        try:
+            v = json.loads(conf.read_text(encoding="utf-8")).get("version")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if isinstance(v, str) and re.fullmatch(r"\d+\.\d+\.\d+\S*", v):
+            return v
+    return "0.0.0"
+
+
+def staged_record(checkout: Path, x: dict, bundle: Path) -> dict:
+    rc, out = git(checkout, "log", "-1", "--format=%H %ct")
+    sha, ct = out.split() if rc == 0 else ("", "0")
+    utc = lambda t: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+    return {"schema": 1, "app": x["name"], "bundle": str(bundle.resolve()), "commit": sha,
+            "commit_time": utc(int(ct)), "built_at": utc(time.time()), "version": app_version(checkout)}
+
+
+def write_staged(folder: Path, record: dict) -> Path:
+    """staged.json, atomically: a temp file in the same folder, then a rename."""
+    folder.mkdir(parents=True, exist_ok=True)
+    tmp = folder / f".staged.json.{os.getpid()}.tmp"
+    tmp.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, folder / "staged.json")
+    return folder / "staged.json"
+
+
+def app_listening(folder: Path) -> bool:
+    """The running app takes staged builds itself: running.json exists, local_updates is true, pid is alive."""
+    try:
+        info = json.loads((folder / "running.json").read_text(encoding="utf-8"))
+        pid = int(info.get("pid", 0))
+    except (OSError, ValueError, TypeError, AttributeError):
+        return False
+    if info.get("local_updates") is not True or pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        pass
+    except OSError:
+        return False
+    return True
+
+
+def install_bundle(src: Path, dest: Path) -> tuple[bool, str]:
+    """ditto the bundle to a temp sibling of dest, then rename it into place over the old one."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    new, old = dest.with_name(f"{dest.name}.new-{os.getpid()}"), dest.with_name(f"{dest.name}.old-{os.getpid()}")
+    for leftover in (new, old):
+        shutil.rmtree(leftover, ignore_errors=True)
+    p = _os(["ditto", str(src), str(new)], capture_output=True, text=True, timeout=600)
+    if p.returncode != 0 or not new.exists():
+        shutil.rmtree(new, ignore_errors=True)
+        return False, (p.stderr or "").strip() or f"ditto exit {p.returncode}"
+    try:
+        if dest.exists():
+            os.replace(dest, old)
+        os.replace(new, dest)
+    except OSError as e:
+        if old.exists() and not dest.exists():
+            os.replace(old, dest)
+        shutil.rmtree(new, ignore_errors=True)
+        return False, str(e)
+    shutil.rmtree(old, ignore_errors=True)
+    return True, ""
+
+
+def run_staged_app(checkout: Path, x: dict, rebuilt: bool, log, home: Path) -> tuple[bool, str]:
+    procs = x.get("processes", [])
+    up = running(procs)
+    if up and not rebuilt:
+        return True, f"{x['name']} is running the current build"
+    bundle, target = checkout / x["bundle"], installed_path(home, x)
+    if not is_mac():
+        return False, f"{x['name']}: opening an app is only set up for macOS"
+    if rebuilt:
+        if not bundle.exists():
+            return False, f"{x['name']}: {bundle} isn't there to stage"
+        folder = updates_dir(home, x["bundle_id"])
+        copy = folder / "staged" / bundle.name
+        done, why = install_bundle(bundle, copy)
+        if not done:
+            log(f"{x['name']}: staging to {copy} failed: {why}")
+            return False, f"{x['name']}: couldn't stage the build in {copy} ({why})"
+        write_staged(folder, staged_record(checkout, x, copy))
+        log(f"{x['name']}: staged {bundle} as {copy}")
+        if app_listening(folder):
+            return True, f"{x['name']} has an update ready. Restart it when you like."
+    if up:
+        _os(["osascript", "-e", f'quit app "{x["name"]}"'], capture_output=True, timeout=30)
+        time.sleep(2)
+        for p in procs:
+            _os(["pkill", "-TERM", "-f", p], capture_output=True)
+        wait_for(lambda: not any(_os(["pgrep", "-f", p], capture_output=True).returncode == 0 for p in procs), 15)
+    if rebuilt or not target.exists():
+        staged = updates_dir(home, x["bundle_id"]) / "staged" / bundle.name
+        src = staged if staged.exists() else bundle
+        if not src.exists():
+            return False, f"{x['name']}: {bundle} isn't there to install"
+        done, why = install_bundle(src, target)
+        if not done:
+            log(f"{x['name']}: install to {target} failed: {why}")
+            return False, f"{x['name']}: couldn't install to {target} ({why})"
+        log(f"{x['name']}: installed to {target}")
+    _os(["open", str(target)], capture_output=True, timeout=30)
+    ok = wait_for(lambda: running(procs), x.get("wait_s", 30)) if procs else True
+    verb = "reopened on the new build" if up else "opened"
+    log(f"{x['name']}: {verb} from {target}" + ("" if ok else " but isn't running"))
     return ok, f"{x['name']} {verb}" if ok else f"{x['name']} was opened but isn't running"
 
 
@@ -439,11 +588,17 @@ def refresh(repo: str, r: dict, *, dry_run=False, home: Path | None = None, appr
         # 4. Run it for review. A failed build keeps the old one running.
         for x in r.get("run", []):
             rebuilt = bool(ran & set(x.get("after", [])))
+            if dry_run and x.get("updates") == "staged":
+                report["run"].append(f"{x['name']}: would " + (
+                    f"copy the build to {updates_dir(home or Path.home(), x['bundle_id'])}/staged and write staged.json, then tell "
+                    f"the app if it's listening, else install it to {installed_path(home or Path.home(), x)} and open it"
+                    if rebuilt else "open the installed copy if not running"))
+                continue
             if dry_run:
                 report["run"].append(f"{x['name']}: would {'restart' if rebuilt else 'start if not running'}")
                 continue
             if x["kind"] == "app":
-                ok, what = run_app(checkout, x, rebuilt and not failed, log)
+                ok, what = run_app(checkout, x, rebuilt and not failed, log, home)
             else:
                 ok, what = run_server(checkout, x, rebuilt and not failed, repo, log)
             report["run"].append(what)
@@ -591,6 +746,92 @@ def self_test() -> int:
             for pid in listening(port):
                 if pid > 0:
                     os.kill(pid, 15)
+
+            # Staged updates: the OS calls are faked; the pull, build and files are real.
+            global _os, running, is_mac
+            keep_os = (_os, running, is_mac)
+            calls_os: list[list[str]] = []
+            app_up = {"v": False}
+
+            def fake_os(cmd, **kw):
+                calls_os.append(cmd)
+                if cmd[0] == "ditto":
+                    shutil.copytree(cmd[1], cmd[2])
+                if cmd[0] == "open":
+                    app_up["v"] = True
+                return subprocess.CompletedProcess(cmd, 0, "", "")
+
+            _os, running, is_mac = fake_os, (lambda pats: app_up["v"]), (lambda: True)
+            try:
+                (co / "app" / "src-tauri").mkdir(parents=True)
+                (co / "app" / "src-tauri" / "tauri.conf.json").write_text('{"version": "1.2.3"}')
+                make = "import os; os.makedirs('out/Demo.app/Contents', exist_ok=True); open('out/Demo.app/Contents/stamp','w').write(open('app/a.txt').read())"
+                sr = {"checkout": "Projects/demo", "branch": "main",
+                      "build": [{"name": "the app", "cmd": [sys.executable, "-c", make], "when_changed": ["app/"]},
+                                {"name": "sign", "cmd": [sys.executable, "-c", "import os, sys; sys.exit(os.path.exists('nosign'))"],
+                                 "when_changed": ["app/"]}],
+                      "run": [{"kind": "app", "name": "Demo", "bundle": "out/Demo.app", "updates": "staged",
+                               "bundle_id": "t.demo", "processes": ["Demo.app/Contents/MacOS/demo"], "after": ["the app", "sign"], "wait_s": 2}]}
+                ok("a staged recipe is sound", not recipe_problems("s", sr), recipe_problems("s", sr))
+                bad = {**sr, "run": [{**sr["run"][0], "bundle_id": ""}, {"kind": "server", "name": "w", "port": 1, "updates": "staged"}]}
+                ok("staged needs a bundle_id and an app", len(recipe_problems("s", bad)) == 2, recipe_problems("s", bad))
+                folder = updates_dir(home, "t.demo")
+                installed = home / "Applications" / "Demo.app"
+                rep = refresh("t/app", sr, home=home, dry_run=True)
+                ok("a staged dry run says what it would do and writes nothing", rep["ok"] and "would copy the build" in rep["run"][0]
+                   and not folder.exists() and not installed.exists() and not calls_os, (rep, calls_os))
+                rep = refresh("t/app", sr, home=home)
+                st = json.loads((folder / "staged.json").read_text()) if (folder / "staged.json").exists() else {}
+                _, sha = git(co, "rev-parse", "HEAD")
+                ok("a rebuild writes staged.json", st.get("schema") == 1 and st.get("app") == "Demo"
+                   and st.get("bundle") == str((folder / "staged" / "Demo.app").resolve()) and st.get("commit") == sha
+                   and (folder / "staged" / "Demo.app" / "Contents" / "stamp").read_text() == "3"
+                   and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", st.get("commit_time", "")) and
+                   re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", st.get("built_at", "")) and st.get("version") == "1.2.3", st)
+                ok("not listening: installed with ditto, then the installed copy is opened", rep["ok"]
+                   and [c[0] for c in calls_os] == ["ditto", "ditto", "open"] and calls_os[1][1] == st.get("bundle")
+                   and calls_os[2] == ["open", str(installed)]
+                   and (installed / "Contents" / "stamp").read_text() == "3"
+                   and not list(installed.parent.glob("Demo.app.*")), (rep, calls_os))
+                # The app now runs and listens; a new merge is staged for it, never quit or reopened.
+                (folder / "running.json").write_text(json.dumps({"schema": 1, "pid": os.getpid(), "local_updates": True}))
+                (other / "app" / "a.txt").write_text("4")
+                subprocess.run(["git", "-C", str(other), *g, "commit", "-qam", "four"], check=True)
+                subprocess.run(["git", "-C", str(other), "push", "-q", "origin", "main"], check=True, capture_output=True)
+                calls_os.clear()
+                rep = refresh("t/app", sr, home=home)
+                _, sha = git(co, "rev-parse", "HEAD")
+                st = json.loads((folder / "staged.json").read_text())
+                ok("listening: staged, told, not restarted", rep["ok"] and [c[0] for c in calls_os] == ["ditto"]
+                   and st["commit"] == sha and (folder / "staged" / "Demo.app" / "Contents" / "stamp").read_text() == "4"
+                   and rep["run"] == ["Demo has an update ready. Restart it when you like."]
+                   and (installed / "Contents" / "stamp").read_text() == "3", (rep, calls_os))
+                # An older build that doesn't listen (pid gone) is quit, the new one installed over it and opened.
+                (folder / "running.json").write_text(json.dumps({"schema": 1, "pid": 2 ** 22 + 7, "local_updates": True}))
+                (other / "app" / "a.txt").write_text("5")
+                subprocess.run(["git", "-C", str(other), *g, "commit", "-qam", "five"], check=True)
+                subprocess.run(["git", "-C", str(other), "push", "-q", "origin", "main"], check=True, capture_output=True)
+                calls_os.clear()
+                rep = refresh("t/app", sr, home=home)
+                ok("not listening while running: quit, installed over the old copy, reopened", rep["ok"]
+                   and [c[0] for c in calls_os if c[0] != "pgrep"] == ["ditto", "osascript", "pkill", "ditto", "open"]
+                   and calls_os[-1] == ["open", str(installed)] and (installed / "Contents" / "stamp").read_text() == "5"
+                   and "reopened" in rep["run"][0], (rep, calls_os))
+                # Signing fails: nothing is staged or installed; the running build stays.
+                (co / "nosign").write_text("")
+                (other / "app" / "a.txt").write_text("6")
+                subprocess.run(["git", "-C", str(other), *g, "commit", "-qam", "six"], check=True)
+                subprocess.run(["git", "-C", str(other), "push", "-q", "origin", "main"], check=True, capture_output=True)
+                calls_os.clear()
+                before = (folder / "staged.json").read_text()
+                rep = refresh("t/app", sr, home=home)
+                ok("a failed signing stages nothing", not rep["ok"] and (folder / "staged.json").read_text() == before
+                   and not [c for c in calls_os if c[0] in ("ditto", "open", "osascript")]
+                   and (folder / "staged" / "Demo.app" / "Contents" / "stamp").read_text() == "5", (rep, calls_os))
+                (co / "nosign").unlink()
+            finally:
+                _os, running, is_mac = keep_os
+                shutil.rmtree(co / "app" / "src-tauri", ignore_errors=True)
 
             # The pin step, against a stand-in for the pinned pin_lib.py.
             fake = pinned_pin_lib(home)

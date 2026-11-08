@@ -27,7 +27,11 @@ new build) or the server started (or restarted). Recipes per repo live in
 (`00-bootstrap/dist/review-refresh.plist`, installed with `workspace-doctor.sh --install-launchd`) runs
 `--all --timed` every 5 minutes for merges made anywhere else; it acts only on new commits. For the workspace itself (`"pin": true`) a
 merge that changed pinned files also moves the hook pin forward, through the pinned `pin_lib.py
-agent-pin`, which still refuses unless main is clean, forward-only and green. State and logs:
+agent-pin`, which still refuses unless main is clean, forward-only and green. An app entry with
+`"updates": "staged"` (Synapse), once its build and sign steps succeed, copies the bundle to
+`staged/<name>.app` under `~/Library/Application Support/snds/updates/<bundle_id>/` and writes
+`staged.json` there: a listening app offers Restart to update, otherwise that copy is installed to
+`~/Applications/<name>.app` and opened there. State and logs:
 `~/.config/snds-workspace/review-refresh/`.
 
 ```
