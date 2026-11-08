@@ -1,5 +1,5 @@
 {
-  "doc": "How each repository is brought up for Sean's review after a merge (review-refresh.py). checkout is the main checkout under the home folder; branch is the one it follows. build steps run in order, each only when the merge changed a path it names in when_changed (all of them on the first refresh). run says what to start for review: an app (quit and reopen when it was rebuilt or isn't running) or a server (restart when rebuilt, start when it isn't answering). pin: true (the workspace only) also moves the hook pin forward after a merge that changed pinned files, through the pinned pin_lib.py agent-pin. These are commands, so they change by reviewed PR, and the hook only runs the pinned copy. A build step must not change tracked files (npm ci, not npm install), or the next pull is blocked.",
+  "doc": "How each repository is brought up for Sean's review after a merge (review-refresh.py). checkout is the main checkout under the home folder; branch is the one it follows. build steps run in order, each only when the merge changed a path it names in when_changed (all of them on the first refresh). run says what to start for review: an app (quit and reopen when it was rebuilt or isn't running) or a server (restart when rebuilt, start when it isn't answering). An app with updates: \"staged\" and its bundle_id isn't quit on a rebuild: once its after steps (build, then sign) succeed, the bundle is copied to staged/<name>.app in ~/Library/Application Support/snds/updates/<bundle_id>/ and staged.json there points at it, for the running app to offer Restart to update; if it isn't listening, that copy is installed to its installed path (default ~/Applications/<name>.app) and opened from there. pin: true (the workspace only) also moves the hook pin forward after a merge that changed pinned files, through the pinned pin_lib.py agent-pin. These are commands, so they change by reviewed PR, and the hook only runs the pinned copy. A build step must not change tracked files (npm ci, not npm install), or the next pull is blocked.",
   "repos": {
     "snds/synapse": {
       "checkout": "Projects/synapse",
@@ -38,6 +38,21 @@
             "Cargo.lock"
           ],
           "timeout_s": 1800
+        },
+        {
+          "name": "sign the app",
+          "cmd": [
+            "python3",
+            "scripts/sign-mac.py",
+            "target/release/bundle/macos/Synapse.app"
+          ],
+          "when_changed": [
+            "app/",
+            "crates/",
+            "brand/",
+            "Cargo.toml",
+            "Cargo.lock"
+          ]
         },
         {
           "name": "the sy CLI",
@@ -119,12 +134,15 @@
           "kind": "app",
           "name": "Synapse",
           "bundle": "target/release/bundle/macos/Synapse.app",
+          "updates": "staged",
+          "bundle_id": "design.snds.sy",
           "processes": [
             "Synapse.app/Contents/MacOS/sy-app",
             "Synapse.app/Contents/Library/LoginItems/Synapse Service.app/Contents/MacOS/sy-service"
           ],
           "after": [
-            "the app"
+            "the app",
+            "sign the app"
           ]
         }
       ]
