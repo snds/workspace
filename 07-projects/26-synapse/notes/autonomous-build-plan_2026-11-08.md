@@ -72,10 +72,13 @@ submissions, money, or anything only Sean's machines can do.
 3. Lockdown and Synapse move their About sections onto `@unicron/ui` 0.22's update components.
 
 ### Lane D — Servers (U5)
-1. Warpcore: CI builds and publishes its image; the server reads the release index and shows Check for
-   updates, Update and Reload in its web UI.
-2. The restart helper for the Unraid host (code, tests, install notes; installing it is Sean's).
-3. The Vale gateway and the Lockdown server get the same server form.
+Warpcore last: its own session (Enterprise PC) is building it now, and its deploy is `git pull` plus a
+compose build on Unraid, so its update form is agreed through its baton before any code.
+1. The Lockdown server: CI already builds its image; publish it, and show Check for updates, Update and
+   Reload in its admin UI, reading the release index.
+2. The Vale gateway: the same server form.
+3. The restart helper for the Unraid host (code, tests, install notes; installing it is Sean's).
+4. Warpcore: the same, once its baton says how it wants its image and deploy to work.
 
 ## Parked: needs Sean
 
