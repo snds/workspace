@@ -38,6 +38,7 @@ Sean's workspace is the north star.
 | `docs/plan/access/` | Personas & access module: logins, devices, Vaultwarden |
 | `docs/stage-0/STAGE-0.md` | Stage 0 tracker |
 | `scripts/build-plan-html.py` | Builds the readable page from `docs/plan/` |
+| `floorplan/` | Code map (local to the Mac that built it; not in git). Any agent: `node floorplan/query.mjs find "<words>"` / `show` / `path` / `overview` from the repo root, before searching the code. Instructions: the repo's `AGENTS.md`. |
 
 **Readable copy:** https://claude.ai/artifact/VoPXvWfgPkc8ArsmtmESHt. It is built by `scripts/build-plan-html.py` into `05-artifacts/active/synapse-plan_v2.15_2026-10-15.html`. Artifacts aren't git-tracked. Edit the markdown in the repo, never the HTML.
 
