@@ -102,3 +102,22 @@ review the rest.
 
 Read it, then record its answers as a decision in Warpcore's README, or change the plan. Either way,
 clear the line in the baton's **Open decisions** that points here.
+
+## Status: helper change landed (2026-11-09)
+
+D12 answered question 2 with (a): extend the helper. That is merged as
+[snds/app-updates#6](https://github.com/snds/app-updates/pull/6), commit `2a2a63f0f9a48c2e60e454307df237805fc14b20`.
+Pin the client to that rev. The shape is as Warpcore asked:
+
+- **Allow-list:** `images = [warpcore-web, warpcore-api, warpcore-sandbox]`; services web, api and sandbox, never
+  db or backup; a `before` backup step; an `after` self-test with `no_deps`. Warpcore's block is in
+  `host-helper/deploy/allow-list.example.toml`.
+- **Request:** `tag` must be a version (x.y.z-main.<time>). `expect_digests` maps each repository to its
+  `sha256:` digest. It is required, and must name all three and nothing else.
+- **Order:** pull all, check all, before, tag, recreate together, after. If any pull, check or `before` fails,
+  nothing is recreated. A failed `after` is reported in the reply (`after.ok = false`), never undone.
+- **Progress:** `status()` returns `progress.running` (operation, step, started) while an update runs, and
+  `progress.last` (ok, failed_step, error, after) once it ends.
+
+The details are in `host-helper/README.md`, under "Several images, and steps around an update". Next is Warpcore's
+side: CI publishing, `latest.json`, the API check, and Settings → Updates.
