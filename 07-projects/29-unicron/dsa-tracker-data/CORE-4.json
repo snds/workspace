@@ -1,0 +1,8 @@
+{
+ "group": "core",
+ "title": "Phase 2: core engine, run history, add-on API, parity harness",
+ "status": "done",
+ "order": 4,
+ "link": "https://github.com/snds/dsa/pull/5",
+ "linkText": "#5"
+}

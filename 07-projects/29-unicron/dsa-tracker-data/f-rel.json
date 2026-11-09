@@ -1,0 +1,10 @@
+{
+ "kind": "feature",
+ "key": "rel",
+ "label": "REL",
+ "name": "Releases",
+ "desc": "Ship what's merged as a versioned release.",
+ "start": "2026-11-11",
+ "end": "2026-11-18",
+ "order": 9
+}

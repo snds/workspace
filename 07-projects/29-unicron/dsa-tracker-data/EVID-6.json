@@ -1,0 +1,8 @@
+{
+ "group": "evid",
+ "title": "Draw every element not reached live from the app's code",
+ "status": "done",
+ "order": 6,
+ "link": "https://github.com/snds/dsa/pull/44",
+ "linkText": "#44"
+}

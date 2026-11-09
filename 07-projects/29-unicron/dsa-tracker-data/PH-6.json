@@ -1,0 +1,8 @@
+{
+ "group": "photos",
+ "title": "Fix the type error that failed CI",
+ "status": "done",
+ "order": 6,
+ "link": "https://github.com/snds/dsa/pull/50",
+ "linkText": "#50"
+}

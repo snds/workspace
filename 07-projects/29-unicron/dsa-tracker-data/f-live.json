@@ -1,0 +1,10 @@
+{
+ "kind": "feature",
+ "key": "live",
+ "label": "LIVE",
+ "name": "Live page",
+ "desc": "The published dashboard rescans by itself and takes fresh photos.",
+ "start": "2026-11-07",
+ "end": "2026-11-16",
+ "order": 8
+}

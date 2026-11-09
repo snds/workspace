@@ -1,0 +1,8 @@
+{
+ "group": "photos",
+ "title": "Proposals carry the element's own content; empty tiles removed",
+ "status": "done",
+ "order": 1,
+ "link": "https://github.com/snds/dsa/pull/49",
+ "linkText": "#49"
+}

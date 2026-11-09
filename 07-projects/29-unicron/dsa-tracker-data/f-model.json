@@ -1,0 +1,12 @@
+{
+ "kind": "feature",
+ "key": "model",
+ "label": "MODEL",
+ "name": "System model",
+ "desc": "Recognise any design system and any markup: concepts, facets, tokens and archetypes, tested on systems never used for tuning.",
+ "start": "2026-10-30",
+ "end": "2026-10-30",
+ "order": 2,
+ "link": "https://github.com/snds/dsa/pull/11",
+ "linkText": "#11"
+}

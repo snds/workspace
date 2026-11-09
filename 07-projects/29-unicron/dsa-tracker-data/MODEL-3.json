@@ -1,0 +1,9 @@
+{
+ "group": "model",
+ "title": "Variant axes, parts and tokens for every concept",
+ "status": "done",
+ "order": 3,
+ "detail": "Facets, token tiers, modes and component bindings.",
+ "link": "https://github.com/snds/dsa/pull/14",
+ "linkText": "#14"
+}

@@ -1,0 +1,9 @@
+{
+ "group": "photos",
+ "title": "Photos in the look each card proposes",
+ "status": "done",
+ "order": 3,
+ "detail": "Fresh run: 52 of 118 cards show the proposed look, up from about 20. 78 different photos; the most-used photo is on 30 cards.",
+ "link": "https://github.com/snds/dsa/pull/50",
+ "linkText": "#50"
+}
