@@ -45,6 +45,16 @@ It is built on Unicron and reached through the Cloudflare tunnel behind Cloudfla
 - **D9 (2026-11-03):** frontier spend cap is a setting, $0–$50/day (default $10), per task $0–$10 (default $2) (`dec-02`).
 - **D10 (2026-11-03):** phone offline is read-only (`dec-07`).
 - **D11 (2026-11-03):** hosted open-model fallback is a bring-your-own-account setting; none connected means Claude; work sessions always Claude (`dec-08`).
+- **D12 (2026-11-08):** one-click updates as [update-form-proposal_2026-11-08](notes/update-form-proposal_2026-11-08.md) lays out, with these answers and changes:
+  1. **Private images:** a read-only ghcr.io token (packages:read), held only in the helper's Docker login on Unraid: never in git, `deploy/.env` or the browser. Revisit at v1 if Warpcore ships to others.
+  2. **Three images, one update:** (a), extend the helper. A stack lists several images. One Update runs a *before* step, pulls all three, checks every digest, recreates them together, then runs an *after* step. If any pull or check fails, nothing is recreated. This goes to the Synapse updates session (snds/app-updates).
+  3. **Migrations:** w7-01 has landed, so back up from the start. The *before* step is `backup.sh once`, and Update stops if it fails. Settings names the backup that goes with each version, so going back means `restore.sh` plus the older digests. No automatic rollback.
+  4. **Running tasks:** refuse, and name them. Tasks that hold a VM count as running, paused ones included. Once Update starts, the API starts no new task until the stack is back.
+  5. **Gateway stack:** left out; its upstream images stay pinned and updated by hand.
+  - **Changes to the plan:**
+    - **Publish only after CI passes on that commit**, same rule as deploys today.
+    - **The server keeps its checkout.** `compose.yaml`, the backup scripts, `gateway/aliases.json`, and `provider-admin` and `ollama-repair` (Warpcore's own code, mounted from `src/`) aren't in any image. `latest.json` gains `byHand: true` when any of those changed since the running version, and Settings then shows the `git pull` + `up -d` command instead of Update.
+    - **The *after* step is the sandbox self-test** (`node dist/selftest.js`). A failure shows in Settings, with the backup named.
 - **Proposed:** gaming mode instead of gaming off: CPU lane on spare cores, optional small GPU lane per game, per-game profiles measured from play (`inf-11`, `inf-12`).
 
 ## Walls
