@@ -494,3 +494,52 @@ reason given was wrong, and the open centre that attempt 06 still has is where t
 
 **Sean's search.** The words "lcars msd enterprise d" in an image search returned these two
 and many other ships and eras. Other ships are fair sources for a frame or a panel idea.
+
+## Attempt 07, in two frames
+
+Sean, 2026-11-09: build one of each and see which comes together better. Both take three
+things from the references: the main title moves into the top bar at the right, the
+"EPS Power Distribution Status" line goes, and the subheading stays.
+
+| | 07A, tree frame | 07B, bars only |
+|---|---|---|
+| File | `attempt-07a-tree.png` | `attempt-07b-bars.png` |
+| Figma | `28:22984` | `27:16503` |
+| Frame | A two-band trunk down the centre, behind the ship. A curve bar sweeps off it to each side, top and bottom. The right side is full weight, the left is 0.6 of it | One bar across the top and one across the bottom, equal in weight. No curve bars |
+| Taken from | U.S.S. Patrick Moore display; Stargazer ultrawide | Galaxy class "Engineering" display; Titan power display |
+| Title | In the right top bar | In the top bar, at the right |
+| Subheading | Top right, under the bar | In the bottom bar, at the left, so the two bars answer each other |
+| Controls | Pills and numbers top left; numbers top right; a block of eight cells bottom left | Pills and numbers at both ends of one row, mirrored |
+| Panels | Nacelle detail left, conduit trace right. **The load chart is left out**: the trunk takes its room | All three, centred under the ship |
+
+The schematic component gained a ground-coloured hull silhouette at its back, so the trunk is
+hidden where the ship crosses it. The left curve bars are the kit's elbow, mirrored and scaled.
+
+**Measured**
+
+| | Attempt 06 | 07A tree | 07B bars |
+|---|---|---|---|
+| Whole-image lean (left is negative) | −0.095 | −0.027 | −0.006 |
+| Left half / right half of the weight | 0.61 / 0.38 | 0.54 / 0.46 | 0.53 / 0.47 |
+| Top half / bottom half | 0.48 / 0.49 | 0.46 / 0.54 | 0.50 / 0.50 |
+| Largest closed-in empty area | 5.2% | 4.1% | 4.8% |
+| Empty share of the content | 29% | 29% | 38% |
+| Balance findings | 3 | 3, all on the two top rows | 0 |
+| Census against the family, accents | within, clear | within, clear | within, clear |
+
+The reference maximum for lean is 0.07, so both are now inside the family. The frame was the
+cause of the lean, as Sean said; no move of the labels had cured it.
+
+**Reading the findings on 07A.** The check flags its top bar as short and leaning right, and its
+control row as leaning left. The first is the design: the left bar is thinner on purpose. The
+second is real: pills and numbers sit left, with only numbers and the subheading to answer them.
+
+**Seen by eye, not measured**
+
+- 07A is denser and has more character. The trunk fills the centre that was open in 05 and 06.
+  It also splits the screen, so nothing can span it: the load chart had to go.
+- 07A: one numbered trunk cell is partly cut by the hull edge.
+- 07B is calmer and the ship has the most room. Its sides are open: 184 px of margin each side
+  of the schematic, and the widest empty area sits top centre between the control blocks.
+- 07B: the subheading at title size in the bottom bar reads as a second title.
+- Both: the number table appears twice with the same figures. That is a placeholder, not content.
