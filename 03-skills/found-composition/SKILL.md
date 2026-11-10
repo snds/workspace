@@ -33,8 +33,10 @@ with space, not lines. Most layout cleanup is tightening alignment and fixing pr
 
 ## Balance
 Distribution of visual weight across the field: **symmetric** (stable, formal), **asymmetric** (dynamic,
-requires counter-weighting a heavy element with space or a smaller dense one), **radial**. Balance is judged
-by the eye ([[found-perception]] visual weight), not measured.
+requires counter-weighting a heavy element with space or a smaller dense one), **radial**, **all-over**.
+The structure (frame, sidebar, header) carries weight too: check it before moving content. Balance is judged
+by the eye ([[found-perception]] visual weight); `vqa balance` points at lean and trapped space but does not
+decide. Detail at joints, shared rhythm in pairs, redraw-not-scale: [[visual-balance-and-reference-use]].
 
 ## White space + rhythm
 **Negative space is an active material**, not leftover. It creates grouping, emphasis, and pace. **Rhythm**

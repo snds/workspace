@@ -577,3 +577,7 @@ alignment, and the right scale of that detail.
 breaks in paired elements that do not line up across an axis, and the same mark drawn at two
 sizes. Neither is built. The balance check passed 07A's trunk because it weighs ink and does
 not look at rhythm.
+
+**Abstracted.** The principles from attempts 05 to 07, with no reference to this project's style,
+are in `08-knowledge/design/visual-balance-and-reference-use.md`. That file is the lesson; this
+record is the evidence for it.
