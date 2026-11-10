@@ -543,3 +543,37 @@ second is real: pills and numbers sit left, with only numbers and the subheading
   of the schematic, and the widest empty area sits top centre between the control blocks.
 - 07B: the subheading at title size in the bottom bar reads as a second title.
 - Both: the number table appears twice with the same figures. That is a placeholder, not content.
+
+## After attempt 07: curves are drawn to need, and the trunk stays whole
+
+Sean, 2026-11-09, with five more references (two Galaxy class "Engineering" displays, U.S.S.
+Ibn Majid, Enterprise-E Sovereign class, Sagan class Stargazer; held as reduced chat copies,
+2000 px wide). He was teaching, not prescribing.
+
+**What 07A got wrong**
+
+| Fault in 07A | What the references do |
+|---|---|
+| The right trunk is a copied side rail: eight pieces, four tones, three numbered cells | The trunk is one unbroken band, or broken once or twice. Detail sits at its ends, small |
+| The left trunk has six pieces on a different rhythm, so no break lines up across the pair | Where both trunks carry breaks, the breaks sit at the same heights on both |
+| The left curve is the right curve scaled to 0.6 and mirrored. Its bar is 36 px against 60, its radii shrank with it, and its notch marks shrank too | Opposing curves are close to equal. One may be thinner, but each is drawn for its place: band width, outer radius and inner radius are set on their own |
+| Decoration is spread along the whole trunk | Decoration is spent where bars meet or end, and it is the same size wherever it appears |
+
+**Why it happened.** The build reused what the kit had: one elbow component at one size, and a
+rail made for a screen edge. Scaling and mirroring were the only ways to make it fit. The
+workspace rule "use real components, never hand-built shapes" was read as "use the instance
+that exists". The references say the opposite about curves: each is redrawn for the need.
+
+**What follows for the kit**, as a direction and not yet built: the curve needs to be a family,
+not one part. Band width, bar thickness, outer radius and inner radius should be set
+separately, each from a token, so a thin curve keeps a full-size bar and a true radius. Marks
+such as notches keep one size at every scale. A trunk is its own part: a plain band with
+optional end detail, built in matched pairs.
+
+**The three things to judge**, in Sean's words: the balance of decorative detail, visual
+alignment, and the right scale of that detail.
+
+**What a check could catch.** Two of these are measurable without naming any design system:
+breaks in paired elements that do not line up across an axis, and the same mark drawn at two
+sizes. Neither is built. The balance check passed 07A's trunk because it weighs ink and does
+not look at rhythm.
