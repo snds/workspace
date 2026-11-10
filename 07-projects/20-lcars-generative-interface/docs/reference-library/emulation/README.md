@@ -88,3 +88,74 @@ The profile is too loose to say why. Where the attempt sits inside the family's 
   under the Lc 60 body floor and over the Lc 45 floor for large text. The palette itself is the
   limit; recorded, not fixed.
 - Alert modes exist in the variables and were not rendered or checked.
+
+## Attempts 02 and 03
+
+Sean chose "focal drawing, elbows" as the first gap to tighten, then pointed at the Galaxy-class
+vector file (`1701_D_Mk4.ai`, beside the LCARS reference folder) and said to extrapolate from it,
+since it is TNG-era.
+
+**Attempt 02** (`attempt-02.png`)
+
+- Elbows rebuilt as two nested bands of different tone with a keyline between them and small
+  square notches near the band ends, after looking at reference elbows at native size.
+- A new Cap component: the half-round end that closes a row or bar.
+- A focal schematic, drawn from scratch: a vessel in plan view, with sector wedges, deck rings,
+  coil cells and leaders out to the lists on either side.
+- Layout re-cut around the focal drawing: lists left and right on the leaders' 72 px pitch, the
+  title on the ground at top right in peach, meters below.
+
+**Attempt 03** (`attempt-03.png`)
+
+- The schematic is replaced by a side view whose hull outline is the real one from the vector
+  file: the 167-point hull path and the 43-point nacelle path, scaled and restyled to the role
+  variables.
+- Inside the hull: a generated deck grid of hairlines clipped to the outline, plus about 90 of
+  the file's own interior volumes (nacelle coils, warp core, deflector) as blocks.
+- Leaders are orthogonal with rounded turns and end dots, nested so none cross, as in the file.
+
+**What the vector file taught** (dissected through `pdftocairo`; 35,655 paths)
+
+| Finding | Number | Use |
+|---|---|---|
+| Weight ladder | Hull outline 9 pt; leaders 6 pt; structure about 1 pt; deck and room lines 0.25 to 0.5 pt | Four classes, each several times the next. Detail lines outnumber outline strokes by hundreds to one |
+| Where the paths are | 13,542 stroked, 15,303 filled, 308 both | Shapes are either a line or a fill, almost never both |
+| Fine lines dominate | 5,223 strokes at 0.2 to 0.35 pt, against 59 at 7 pt or more | Density comes from the thinnest class |
+| Line ends | 13,635 butt caps, 215 round; mitre joins | Square, technical ends |
+| Colour | About ten fills in two hue families; 2,469 gradients, used on large volumes only | Flat fills for structure, gradients for energy and mass |
+| Leaders | Six-point paths: straight runs with one rounded turn | Copied as the leader construction |
+
+**Scores against the Picard-era family**
+
+| Measure | 01 | 02 | 03 | Family (min / median / max) |
+|---|---|---|---|---|
+| Area in the five largest shapes | 0.16 | 0.38 | 0.35 | 0.22 / 0.36 / 0.72 |
+| Lead hue's share of colour | 0.69 | 0.91 | 0.91 | 0.51 / 0.83 / 0.96 |
+| Warm accent share | 1.4% | 2.6% | 2.5% | median 2.5% |
+| Distinct colours | 20 | 22 | 23 | 19 / 25 / 34 |
+| Commonest thin stroke | 4 px | 12 px | 4 px | 1 / 2 / 5 px |
+| Edge crispness | 0.75 | 0.77 | 1.00 | 0.48 / 0.59 / 0.68 |
+| Spread in how labels fit | 0.08 | 0.08 | 0.08 | 0.10 / 0.45 / 0.77 |
+
+The three measures attempt 01 missed on (big shapes, hue balance, accent) are now at the family
+median. Two checks now fail outright: attempt 02's commonest line is its 12 px leader, and
+attempt 03's edges are perfectly hard. Both are honest. Being too regular has not moved.
+
+**Still wrong, by eye**
+
+- The ship is small in its panel. The references fill the frame with the drawing.
+- The attention section on the hull is a crude solid block. It should tint real rooms.
+- A seam shows where the nacelle outline overlaps the hull outline.
+- The deck grid is uniform. The file's interior varies by region: rooms, voids, machinery.
+- Every cell is still the same size and every label fits the same way.
+- Leader ends are placed by estimate, so some dots sit a little off the hull edge.
+
+**Not done**
+
+- Only the Cell component was run through the bind probe. The new elbows, Cap and both
+  schematics were not.
+- The schematics contain raw positions and several raw sizes inside the drawing. That is
+  drawing geometry, not layout, but it has not been judged against the binding rules.
+- Alert modes were still not rendered.
+- The reference outline is someone's artwork of a Star Trek ship. Fine for a private test;
+  not something to ship.
