@@ -10,6 +10,7 @@ Subcommands:
   perceive        — pixel-derived region inventory + shape grammar + ledger flags
   census          — composition census of a screen; build a family profile from exemplars; check against one
   accents         — every patch of accent colour: does one stand alone, far larger than the rest?
+  balance         — where the visual weight sits, which rows stop short, and which empty areas are closed in
   pathcheck       — SVG path data: a straight run that was never in the drawing (a closed-off open path)
   check           — one entry point for a design artefact: accents and census on each image, the closing guard on each source SVG
   prove           — run a declarative cuespec against a build capture
@@ -39,7 +40,7 @@ from pathlib import Path
 SKILL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SKILL_DIR))
 
-from scripts import _core, accents, calibrate, capture, census, compare, evidence, geometry, interact, judge, mesh, motion, pathcheck, perceive, plant, prove, review_captures, trajectory  # noqa: E402
+from scripts import _core, accents, balance, calibrate, capture, census, compare, evidence, geometry, interact, judge, mesh, motion, pathcheck, perceive, plant, prove, review_captures, trajectory  # noqa: E402
 
 
 def _print(payload: dict) -> None:
@@ -223,10 +224,24 @@ def cmd_pathcheck(args) -> int:
     return 0 if report["verdict"] == "clear" else 1
 
 
+def cmd_balance(args) -> int:
+    if args.self_test:
+        report = balance.self_test()
+        _print(report)
+        return 0 if report["verdict"] == "calibrated" else 1
+    if not args.images:
+        print("vqa balance: give at least one image, or --self-test", file=sys.stderr)
+        return 2
+    region = tuple(int(v) for v in args.region.split(",")) if args.region else None
+    reports = [balance.measure(_core.load_image(path), region=region) for path in args.images]
+    _print(reports[0] if len(reports) == 1 else {"reports": reports})
+    return 0 if all(r["verdict"] == "clear" for r in reports) else 1
+
+
 def _composition_cases() -> list:
     """The self-test rows of census, accents and pathcheck, in the intent gate's case shape."""
     rows = []
-    for tool, report in (("census", census.self_test()), ("accents", accents.self_test()), ("pathcheck", pathcheck.self_test())):
+    for tool, report in (("census", census.self_test()), ("accents", accents.self_test()), ("pathcheck", pathcheck.self_test()), ("balance", balance.self_test())):
         for r in report["rows"]:
             rows.append({"id": f"{tool}/{r['case']}", "expect": str(r["expect"]), "observed": str(r["observed"]),
                          "detail": str(r.get("detail", "")), "ok": bool(r["ok"])})
@@ -268,6 +283,13 @@ def cmd_check(args) -> int:
                 findings.append({"check": "accents", "target": path, "rule": o["rule"], "where": o["bbox_px"],
                                  "found": f"{o['times_the_usual_patch']} times the usual patch, nothing drawn inside",
                                  "expected": "accent on parts of a kind that recurs", "fix": o["fix"]})
+        bal = balance.measure(img)
+        ran.append({"check": "balance", "target": path, "verdict": bal["verdict"], "lean": [bal.get("lean_x"), bal.get("lean_y")]})
+        for b in bal["findings"]:
+            found = (f"an empty area {b['share_of_content']:.0%} of the content, closed on {len(b['closed_sides'])} sides" if b["rule"] == "balance/hole"
+                     else f"lean {b.get('lean_x')}" + (f", {b['width_used']:.0%} of the width used" if "width_used" in b else ""))
+            findings.append({"check": "balance", "target": path, "rule": b["rule"], "where": b["where"], "found": found,
+                             "expected": "weight shared across the content, unless the imbalance carries meaning", "fix": b["fix"]})
         if profile:
             res = census.check(census.census(img), profile, layers=layers)
             ran.append({"check": "census", "target": path, "profile": profile["name"], "verdict": res["verdict"],
@@ -508,6 +530,11 @@ def main(argv=None) -> int:
     p.add_argument("images", nargs="*")
     p.add_argument("--self-test", action="store_true")
 
+    p = sub.add_parser("balance", help="where the weight sits and where nothing sits: exit 0 clear, 1 look")
+    p.add_argument("images", nargs="*")
+    p.add_argument("--region", help="x0,y0,x1,y1 in image pixels: judge one block by itself")
+    p.add_argument("--self-test", action="store_true")
+
     p = sub.add_parser("pathcheck", help="a straight run that was never in the drawing: exit 0 clear, 1 look")
     p.add_argument("file", nargs="?", help="an SVG file")
     p.add_argument("--d", help="path data to check directly")
@@ -595,6 +622,7 @@ def main(argv=None) -> int:
         "perceive": cmd_perceive,
         "census": cmd_census,
         "accents": cmd_accents,
+        "balance": cmd_balance,
         "check": cmd_check,
         "pathcheck": cmd_pathcheck,
         "prove": cmd_prove,

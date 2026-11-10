@@ -444,6 +444,53 @@
    ],
    "n": 3,
    "why": "Added 39 cases: the planted and clean self-test cases of census (22), accents (6) and pathcheck (11), so the composition checks built on 2026-11-09 cannot be weakened without an amendment. Nothing existing changed: the 65 calibration cases replay as locked. Sean asked for the checks to be wired in."
+  },
+  {
+   "at": "2026-11-09",
+   "changes": [
+    {
+     "case": "balance/clean/answered_run_does_not_lean",
+     "kind": "added"
+    },
+    {
+     "case": "balance/clean/even_field_no_finding",
+     "kind": "added"
+    },
+    {
+     "case": "balance/clean/open_corner_is_margin",
+     "kind": "added"
+    },
+    {
+     "case": "balance/clean/short_run_answered",
+     "kind": "added"
+    },
+    {
+     "case": "balance/determinism/twice",
+     "kind": "added"
+    },
+    {
+     "case": "balance/planted/band_leans",
+     "kind": "added"
+    },
+    {
+     "case": "balance/planted/band_stops_short",
+     "kind": "added"
+    },
+    {
+     "case": "balance/planted/hole_closed_on_four_sides",
+     "kind": "added"
+    },
+    {
+     "case": "balance/planted/weight_to_one_side",
+     "kind": "added"
+    },
+    {
+     "case": "balance/scale/2x_hole_still_found",
+     "kind": "added"
+    }
+   ],
+   "n": 4,
+   "why": "Added 10 cases: the planted and clean self-test cases of the balance check built on 2026-11-09 (lean, rows that stop short, closed-in empty areas), so it cannot be weakened without an amendment. Nothing existing changed. Sean asked for balance to be looked at from a scripting standpoint."
   }
  ],
  "cases": {
@@ -481,6 +528,66 @@
    "detail": "",
    "expect": "look",
    "observed": "look",
+   "ok": true
+  },
+  "balance/clean/answered_run_does_not_lean": {
+   "detail": "",
+   "expect": "absent",
+   "observed": "absent",
+   "ok": true
+  },
+  "balance/clean/even_field_no_finding": {
+   "detail": "",
+   "expect": "absent",
+   "observed": "absent",
+   "ok": true
+  },
+  "balance/clean/open_corner_is_margin": {
+   "detail": "",
+   "expect": "absent",
+   "observed": "absent",
+   "ok": true
+  },
+  "balance/clean/short_run_answered": {
+   "detail": "",
+   "expect": "absent",
+   "observed": "absent",
+   "ok": true
+  },
+  "balance/determinism/twice": {
+   "detail": "",
+   "expect": "equal",
+   "observed": "equal",
+   "ok": true
+  },
+  "balance/planted/band_leans": {
+   "detail": "",
+   "expect": "found",
+   "observed": "found",
+   "ok": true
+  },
+  "balance/planted/band_stops_short": {
+   "detail": "",
+   "expect": "found",
+   "observed": "found",
+   "ok": true
+  },
+  "balance/planted/hole_closed_on_four_sides": {
+   "detail": "",
+   "expect": "found",
+   "observed": "found",
+   "ok": true
+  },
+  "balance/planted/weight_to_one_side": {
+   "detail": "",
+   "expect": "found",
+   "observed": "found",
+   "ok": true
+  },
+  "balance/scale/2x_hole_still_found": {
+   "detail": "",
+   "expect": "found",
+   "observed": "found",
    "ok": true
   },
   "capture_gate/copied_manifest": {

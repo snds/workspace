@@ -398,3 +398,66 @@ from the open paths.
 - **The rest of the screen is attempt 04's.** The frame, the pills and the meters did not
   change, and the two hull edges under the nacelle are still inferred.
 - **The source drawing is fan-made.** "Canonical" here means true to that drawing.
+
+## Attempt 06, and the balance check
+
+Sean, 2026-11-09, on attempt 05: taking the source's vectors as they are also takes on how its
+leaders were drawn, and leaves holes where the source had other illustrations. The lesson is
+not to copy everything across. It is to learn what must change, most of all when a source is
+used, so the visual weight evens out. He marked two empty areas and the lower block. He added:
+balance matters less than meaning. A display that marks faulted systems may be lopsided on
+purpose. And the lower block should be new drawings that follow the northstar, not a copy.
+
+Saved as `attempt-06.png`. Figma: screen `25:10109`; panels `25:9981`, `25:10037`, `25:10057`.
+
+**The check, built first.** `vqa balance` (`03-skills/visual-prove-engine/scripts/balance.py`)
+names no design system. Weight is how far a pixel stands off the ground colour. It reports
+three things: the lean of the whole image, rows that lean or stop short, and empty areas closed
+in by content on three sides or more. Thresholds sit just outside the spread of the 26
+reference screens; 17 of them come back clear. Run on attempt 05 before anything was moved, it
+returned the two areas Sean had marked by hand, and nothing else of that kind:
+
+| Found on attempt 05 | Where (px) | Size |
+|---|---|---|
+| Empty area, closed on 4 sides | 432,336 to 2304,672 (above the left labels) | 8.6% of content |
+| Empty area, closed on 3 sides | 1584,1440 to 3744,1632 (below the right labels) | 5.7% |
+| Lower block leans left; its tick row uses 59% of the width | 464,1660 to 3744,2004 | lean −0.098 |
+
+**What changed**
+
+- **Labels and leaders.** All four label groups now share one top line and one bottom line. The
+  upper-left group moved up and the lower-right group moved down. Their 21 leaders were redrawn.
+  Every start point is unchanged, each line still turns once, and none cross. No label changed
+  side: the source labels nothing in the middle of the ship, so a label moved across would have
+  to run its line over the whole drawing.
+- **The lower block is three new drawings**, built from kit parts and role colours:
+  a power conduit trace, a 1.8× detail of the nacelle's forward end cut from the source
+  vectors, and a load chart with one column per labelled system. All three carry the same five
+  faulted systems the leaders mark, so the red means one thing across the screen.
+
+**Measured, 05 to 06**
+
+| | Attempt 05 | Attempt 06 |
+|---|---|---|
+| Largest closed-in empty area | 8.6% | 5.2% |
+| Closed-in empty areas over 5% | 2 | 1 |
+| Empty share of the content | 34% | 29% |
+| Top half / bottom half of the weight | 0.44 / 0.54 | 0.48 / 0.49 |
+| Lower block lean | −0.098, three findings | +0.039, no finding |
+| Whole-image lean (left is negative) | −0.104 | −0.095 |
+
+**Still wrong, or not settled**
+
+- **The image still leans left**, −0.095 against a reference maximum of 0.07. The wide left
+  rail is most of it. The schematic alone leans −0.036. Nothing was moved to chase this number.
+- **One empty strip remains**, 5.2%, between the top row of controls and the label groups. It
+  sits right at the threshold. It may be fair breathing room; that is a judgement.
+- **The top centre is still open**, between the upper-left labels and the upper-right leaders.
+  The check does not flag it, because leaders cross it. The eye may.
+- **The conduit trace is invented.** Which system feeds which is my drawing, not canon. The
+  load values are made up, fixed by a formula so they do not change between runs.
+- **The detail panel is cut off hard** at its right edge.
+- **The block cutter is best effort.** On a framed screen it needed `--region` to judge the
+  lower block by itself. Its finding on the middle band includes the rail.
+- **Attempt 05's frame in Figma changed too.** It uses the same schematic component, so it now
+  shows the rebalanced labels and lost two red leaders. `attempt-05.png` is the record of it.
