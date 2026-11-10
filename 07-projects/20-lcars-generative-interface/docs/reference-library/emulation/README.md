@@ -209,3 +209,47 @@ Both faults passed every check. Neither can be seen by the census as built.
 - **Chasing a number.** I added the block because a measure said the accent was under-spent. A
   measure that can be satisfied by adding meaningless colour needs a companion that asks what
   the colour is attached to.
+
+## The two checks, built
+
+Both live in the visual prove engine and name no design system.
+
+**`vqa accents`: a blank block of accent colour over fine structure**
+
+| Run on | Result |
+|---|---|
+| Attempt 03 as first built | Flags the red block, and only it: 13 times the usual red patch, nothing drawn inside, fine structure on every side |
+| Attempt 03 corrected; attempts 01 and 02 | Clear |
+| 40 reference screens (26 Picard-era, 3 alert, 5 classic, 6 device) | 0 flagged |
+| Self-test | 6 of 6 |
+
+The first rule I wrote was "one patch far larger than the rest, with no peer". It failed both
+ways: it missed the red block, which was not large against the screen, only against what
+surrounded it; and it flagged 8 of the 26 references, on drawings that are one large detailed
+shape. Size was the wrong signal. The second version flagged the rail's flat attention bar. The
+rule that holds is three conditions together: far larger than the accent's usual patch,
+completely blank inside, and fine structure on every side.
+
+**`vqa pathcheck`: do not close an open source path**
+
+| Run on | Result |
+|---|---|
+| The nacelle outline, as it is in the file | `do not close`: closing would add a 613 px edge, 35 times the usual segment, 81% of the path's extent |
+| The hull outline | `safe to close`: the gap is 6 px |
+| All 19 white outline strokes in the ship area | 15 safe to close, 4 do not close |
+| Self-test | 11 of 11 |
+
+This is a guard to run on source paths before building, not a lint for finished artwork. Run on
+the whole reference file as a lint, it flagged 4,313 of 35,655 paths, because closing a shape
+along its own flat side is normal drawing.
+
+**Limits**
+
+- The accent rule's thresholds were set against one real fault and 40 clean references. One
+  positive example is thin. Treat the first new false alarm or miss as evidence, and expect the
+  numbers to move.
+- It will not see a block that is slightly textured, or accent laid over a plain area.
+- Neither check is wired to run by itself. Each is a command to call.
+- "Chasing a number" has no check. The guard against it is the rule, now written down: an
+  accent share is something to observe, never a target to fill.
+

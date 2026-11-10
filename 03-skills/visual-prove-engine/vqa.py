@@ -9,6 +9,8 @@ Subcommands:
   evidence        — assemble a harness run's evidence folder from captures
   perceive        — pixel-derived region inventory + shape grammar + ledger flags
   census          — composition census of a screen; build a family profile from exemplars; check against one
+  accents         — every patch of accent colour: does one stand alone, far larger than the rest?
+  pathcheck       — SVG path data: a straight run that was never in the drawing (a closed-off open path)
   prove           — run a declarative cuespec against a build capture
   compare         — reference vs build(s): registration, SSIM, FLIP, delta-E, ranking
   motion          — frame-sequence smoothness/stutter/flicker/easing + tracks/photon
@@ -36,7 +38,7 @@ from pathlib import Path
 SKILL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SKILL_DIR))
 
-from scripts import _core, calibrate, capture, census, compare, evidence, geometry, interact, judge, mesh, motion, perceive, plant, prove, review_captures, trajectory  # noqa: E402
+from scripts import _core, accents, calibrate, capture, census, compare, evidence, geometry, interact, judge, mesh, motion, pathcheck, perceive, plant, prove, review_captures, trajectory  # noqa: E402
 
 
 def _print(payload: dict) -> None:
@@ -183,6 +185,41 @@ def cmd_census(args) -> int:
         _core.write_json(payload, args.output)
     _print(payload)
     return 0
+
+
+def cmd_accents(args) -> int:
+    if args.self_test:
+        report = accents.self_test()
+        _print(report)
+        return 0 if report["verdict"] == "calibrated" else 1
+    if not args.images:
+        print("vqa accents: give at least one image, or --self-test", file=sys.stderr)
+        return 2
+    reports = [accents.measure(_core.load_image(path)) for path in args.images]
+    if any(not r.get("available", True) for r in reports):
+        _print(reports[0])
+        return 2
+    _print(reports[0] if len(reports) == 1 else {"reports": reports})
+    return 0 if all(r["verdict"] == "clear" for r in reports) else 1
+
+
+def cmd_pathcheck(args) -> int:
+    if args.self_test:
+        report = pathcheck.self_test()
+        _print(report)
+        return 0 if report["verdict"] == "calibrated" else 1
+    text = args.d if args.d else (Path(args.file).read_text() if args.file else None)
+    if text is not None and args.mode == "closing":
+        report = pathcheck.closing_svg(text)
+    elif text is not None:
+        report = pathcheck.check_svg(text)
+    elif False:
+        report = None
+    else:
+        print("vqa pathcheck: give an SVG file, --d PATHDATA, or --self-test", file=sys.stderr)
+        return 2
+    _print(report)
+    return 0 if report["verdict"] == "clear" else 1
 
 
 def cmd_prove(args) -> int:
@@ -394,6 +431,17 @@ def main(argv=None) -> int:
     p.add_argument("--self-test", action="store_true",
                    help="planted defects and clean variants on a synthetic scene")
 
+    p = sub.add_parser("accents", help="accent patches with no peer: exit 0 clear, 1 look, 2 unknown")
+    p.add_argument("images", nargs="*")
+    p.add_argument("--self-test", action="store_true")
+
+    p = sub.add_parser("pathcheck", help="a straight run that was never in the drawing: exit 0 clear, 1 look")
+    p.add_argument("file", nargs="?", help="an SVG file")
+    p.add_argument("--d", help="path data to check directly")
+    p.add_argument("--mode", choices=["closing", "built"], default="closing",
+                   help="closing: source paths, before building (the guard). built: finished paths (noisy; look only)")
+    p.add_argument("--self-test", action="store_true")
+
     p = sub.add_parser("prove", help="run a cuespec against a build capture")
     p.add_argument("build")
     p.add_argument("cuespec")
@@ -465,6 +513,8 @@ def main(argv=None) -> int:
         "evidence": cmd_evidence,
         "perceive": cmd_perceive,
         "census": cmd_census,
+        "accents": cmd_accents,
+        "pathcheck": cmd_pathcheck,
         "prove": cmd_prove,
         "compare": cmd_compare,
         "motion": cmd_motion,
