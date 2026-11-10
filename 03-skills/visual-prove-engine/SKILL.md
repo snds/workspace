@@ -54,7 +54,7 @@ same probes the calibration suite validates.
 | `vqa evidence DIR PNG...` | Assemble a harness run's evidence folder (Synapse `visual-qa.literal`): the first PNG becomes `capture.png`, its manifest plus app, build, the capture matrix and supported widths becomes `capture.json`, `--cuespec` is copied in as `cuespec.json`, `--reference` as `reference.png` (with its manifest) for c4, every capture goes to `matrix/`. Refuses a capture with no theme or a run with no app or build |
 | `vqa verify-capture IMG` | Validate a capture manifest (viewport, DPR, freeze state). Missing `renderer` / `rng_frozen` is a **warning**, not unverified |
 | `vqa perceive IMG` | Structure-independent inventory: regions, shapes, palette, background, plus ledger failure-mode detectors (banding, blowout, illegal shapes) |
-| `vqa census IMG...` | Composition census: what a screen is made of, as numbers (chromatic share, hue families, distinct colours, tone levels, density, empty space, balance, mass concentration, edge alignment; corner radii are advisory). `--profile-from -o P.json` builds a family profile from exemplar screens; `--against P.json` checks a screen against it (exit 0 within, 1 outside, each finding carries a plain fix); `--litmus M.json` runs a profile on real screens and planted copies (exit 0 holds, 1 fails, 2 unknown, which includes nothing ran); `--self-test` plants defects on a synthetic scene. Two layers: **composition** on a copy scaled to 1280 wide, and **detail** on source pixels, never scaled (commonest thin stroke and small gap, how consistent each is, edge crispness, fill cleanliness). Measures coherence with a family, never beauty, and never asks a model. Prove answers "does this match that reference"; census answers "is this composed like its family" |
+| `vqa census IMG...` | Composition census: what a screen is made of, as numbers (chromatic share, hue families, distinct colours, tone levels, density, empty space, balance, mass concentration, edge alignment; corner radii are advisory). `--profile-from -o P.json` builds a family profile from exemplar screens; `--against P.json` checks a screen against it (exit 0 within, 1 outside, each finding carries a plain fix); `--litmus M.json` runs a profile on real screens and planted copies (exit 0 holds, 1 fails, 2 unknown, which includes nothing ran); `--self-test` plants defects on a synthetic scene. Three layers: **composition** on a copy scaled to 1280 wide; **detail** on source pixels, never scaled (commonest thin stroke and small gap, how consistent each is, edge crispness, fill cleanliness); **relations** on source pixels (`scripts/relations.py`: how content fits its container, how edges line up with close neighbours and how many nearly do, whether neighbours share a size and a gap, how a run of text sits beside a shape). `--layers` picks which to check. Measures coherence with a family, never beauty, and never asks a model. Prove answers "does this match that reference"; census answers "is this composed like its family" |
 | `vqa prove BUILD CUESPEC` | Run a cuespec, emit `*.prove.json` + `*.prove.md` with measured/attested split, altitude coverage, uncued residuals |
 | `vqa compare REF BUILD...` | Register (phase correlation), SSIM + FLIP + delta-E maps, rank candidates by closeness |
 | `vqa motion --frames DIR\|--video F` | Duplicate/stutter, flicker, trajectory smoothness, optional labeled tracks (NCC floor) + input-to-photon |
@@ -88,8 +88,17 @@ A profile holds an aesthetic envelope. It must never turn a reference's arbitrar
 requirement, and it says nothing about what a colour means: that is a design decision recorded
 elsewhere. Build profiles from independent designs only: one file per design, cropped to the screen.
 
-Not measured yet: relations (how content fits its container, alignment within a local context,
-shared modules, optical against geometric alignment). The global `alignment_ratio` is not that.
+**Relations know no design system.** The module sees elements, containers and neighbours, never
+bars, pills or headers. A container is read at its local thickness where the content sits, so an
+L-shaped or stepped shape is measured at the arm in use. Geometric and optical readings are
+reported side by side. Judgement is by consistency: a median says where a family puts things, a
+spread says how faithfully, so an offset used everywhere reads as intent and one used once as
+error. Relations are sharp against one reference and loose across a family of different layouts,
+so a multi-exemplar profile records relation bands but checks composition and detail by default
+(`default_layers`). Plant for real images: `band_shift`.
+
+Not measured yet: optical corrections beyond ink weight (overshoot of round shapes, gaps judged
+by the space the eye sees), rotated text, and relations inside photographs or soft captures.
 
 Limits, measured 2026-11-09: the census sees composition-level change. It does not see a small
 layout shift (that is `prove`). A layered page ground reads as one large region on app screens.

@@ -17,6 +17,9 @@ Two layers, measured differently on purpose:
   composition  on a copy scaled to NORM_WIDTH wide, so counts compare across captures of
                different sizes. Scaling throws detail away, which is fine for "how much
                of the screen is coloured" and wrong for anything fine.
+  relations    on the source pixels: how content fits its container, how edges line up
+               within a local context, whether neighbours share a size and a gap. See
+               relations.py. It knows no design system.
   detail       on the source pixels, never scaled: stroke widths, gap widths, how crisp
                an edge is, how clean a flat fill is. Fidelity lives here. Sizes are
                reported in source pixels and in thousandths of the image height, so a 4K
@@ -31,7 +34,7 @@ from typing import Optional
 
 import numpy as np
 
-from . import _core, perceive
+from . import _core, perceive, relations
 from ._core import Img
 
 CENSUS_FORMAT = "census/1"
@@ -358,6 +361,7 @@ def census(img: Img, background: Optional[tuple] = None) -> dict:
             "alignment_ratio": round(alignment_ratio, 4),
         },
         "detail": detail(img, background=background),
+        "relations": relations.measure(img, background=background),
         "advisory": {
             "radius_classes": len(radius_set),
             "rounded_share": round(rounded / float(cornered), 4) if cornered else 0.0,
@@ -389,6 +393,16 @@ def build_profile(reports: list, name: str) -> dict:
         lo, hi = min(vals), max(vals)
         tol = max(float(DETAIL_ABS_TOL[m]), REL_TOL * max(abs(lo), abs(hi)))
         detail_bands[m] = [round(max(0.0, lo - tol), 5), round(hi + tol, 5)]
+    relation_bands = {}
+    for m in relations.METRICS:
+        vals = [float(r["relations"]["metrics"][m]) for r in reports
+                if r.get("relations", {}).get("metrics", {}).get(m) is not None]
+        if len(vals) < max(1, (len(reports) + 1) // 2):
+            continue                           # too few exemplars could be measured: no band, not a guess
+        lo, hi = min(vals), max(vals)
+        tol = max(float(relations.ABS_TOL[m]), REL_TOL * max(abs(lo), abs(hi)))
+        low = lo - tol if m in relations.SIGNED else max(0.0, lo - tol)
+        relation_bands[m] = [round(low, 5), round(hi + tol, 5)]
     # A hue belongs to the family when enough exemplars show it at a size that matters.
     # Without this, one stray tint in one exemplar makes that hue legal for everyone.
     need = max(1, int(np.ceil(HUE_SUPPORT * len(reports))))
@@ -420,20 +434,27 @@ def build_profile(reports: list, name: str) -> dict:
         "hues": sorted(round(h, 1) for h in hues),
         "bands": bands,
         "detail_bands": detail_bands,
+        "relation_bands": relation_bands,
+        # Relations are local. Across a family of different layouts their ranges are too wide
+        # to mean much (measured 2026-11-09: 26 designs, near-miss share 0.07 to 0.60). Against
+        # one reference they are sharp. So a family profile checks composition and detail by
+        # default, and a single-reference profile checks all three.
+        "default_layers": list(LAYERS) if len(reports) == 1 else ["composition", "detail"],
     }
 
 
-LAYERS = ("composition", "detail")
+LAYERS = ("composition", "detail", "relations")
 
 
-def check(report: dict, profile: dict, layers: tuple = LAYERS) -> dict:
+def check(report: dict, profile: dict, layers: Optional[tuple] = None) -> dict:
     """Findings for every metric outside its band. Empty findings means within the family."""
+    layers = tuple(layers) if layers else tuple(profile.get("default_layers") or LAYERS)
     findings = []
 
     def add(rule, found, expected, layer="composition"):
         if layer in layers:
             findings.append({"rule": f"census/{rule}", "layer": layer, "found": found,
-                             "expected": expected, "fix": FIX[rule]})
+                             "expected": expected, "fix": FIX.get(rule) or relations.FIX[rule]})
 
     # A profile written by hand from a stated direction may carry only the parts the
     # direction states: a missing key is "not stated", never "anything goes" by accident.
@@ -462,6 +483,18 @@ def check(report: dict, profile: dict, layers: tuple = LAYERS) -> dict:
         v = float(report["detail"]["metrics"][m])
         if v < lo or v > hi:
             add(m, report["detail"]["metrics"][m], [lo, hi], layer="detail")
+    relation_bands = profile.get("relation_bands") or {}
+    measured = (report.get("relations") or {}).get("metrics") or {}
+    unmeasured = []
+    for m in relations.METRICS:
+        if m not in relation_bands:
+            continue
+        if measured.get(m) is None:
+            unmeasured.append(m)               # the screen has too few instances to say: not a pass, not a fail
+            continue
+        lo, hi = relation_bands[m]
+        if float(measured[m]) < lo or float(measured[m]) > hi:
+            add(m, measured[m], [lo, hi], layer="relations")
     return {
         "format": "census-check/1",
         "image": report["image"],
@@ -471,7 +504,10 @@ def check(report: dict, profile: dict, layers: tuple = LAYERS) -> dict:
         "checked": sorted(
             ((["background_tone"] if tones else []) + (["foreign_hue"] if hues is not None else [])
              + [m for m in NUMERIC if m in bands] if "composition" in layers else [])
-            + ([m for m in DETAIL if m in detail_bands] if "detail" in layers else [])),
+            + ([m for m in DETAIL if m in detail_bands] if "detail" in layers else [])
+            + ([m for m in relations.METRICS if m in relation_bands and m not in unmeasured]
+               if "relations" in layers else [])),
+        "unmeasured": unmeasured if "relations" in layers else [],
         "verdict": "within" if not findings else "outside",
         "findings": findings,
     }
@@ -501,12 +537,17 @@ def _plant(rgb: np.ndarray, kind: str) -> np.ndarray:
         ys, xs = np.mgrid[0 : rgb.shape[0], 0 : rgb.shape[1]]
         wobble = (((xs * 7 + ys * 13) % 5) - 2) * 3
         return np.clip(rgb.astype(np.int16) + wobble[..., None], 0, 255).astype(np.uint8)
+    if kind == "band_shift":       # relations defect: alternate 64-px bands pushed 3 px sideways
+        out = rgb.copy()
+        for y in range(64, rgb.shape[0], 128):
+            out[y : y + 64] = np.roll(rgb[y : y + 64], 3, axis=1)
+        return out
     if kind == "half_size":        # a clean control: the same screen captured smaller
         return _core.resize_rgb(rgb, max(1, rgb.shape[1] // 2), max(1, rgb.shape[0] // 2))
     raise ValueError(f"unknown plant: {kind}")
 
 
-PLANTS = ("hue_rotate", "desaturate", "light_ground", "soften", "grain", "half_size")
+PLANTS = ("hue_rotate", "desaturate", "light_ground", "soften", "grain", "band_shift", "half_size")
 
 
 def litmus(manifest_path: str | Path) -> dict:
@@ -544,8 +585,7 @@ def litmus(manifest_path: str | Path) -> dict:
         rgb = _core.load_image(img_path).rgb
         if case.get("plant"):
             rgb = _plant(rgb, case["plant"])
-        res = check(census(_core.from_array(rgb)), profiles[pfile],
-                    layers=tuple(case.get("layers", LAYERS)))
+        res = check(census(_core.from_array(rgb)), profiles[pfile], layers=case.get("layers"))
         fired = sorted(f["rule"] for f in res["findings"])
         missing = [r for r in case.get("must_fire", []) if r not in fired]
         row.update(observed=res["verdict"], fired=fired,
@@ -639,6 +679,9 @@ def self_test() -> dict:
     row("planted/thicker_strokes", "caught",
         "caught" if any(f["rule"] == "census/stroke_permille" for f in res["findings"]) else "missed",
         ",".join(f["rule"] for f in res["findings"]))
+    # Relations: its own neutral scene, its own planted defects.
+    for case, expect, got, why in relations.self_test_rows():
+        row(case, expect, got, why)
     # One stray tint in a large exemplar set must not become a family hue.
     many = [census(_core.from_array(_scene(nudge=n))) for n in range(0, 22, 2)]
     many.append(census(_core.from_array(_scene(extra=(820, 270, 400, 110, (200, 40, 160))))))

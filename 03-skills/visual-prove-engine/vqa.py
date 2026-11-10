@@ -171,7 +171,8 @@ def cmd_census(args) -> int:
         if profile.get("format") != census.PROFILE_FORMAT:
             print(f"vqa census: {args.against} is not a {census.PROFILE_FORMAT} file", file=sys.stderr)
             return 2
-        results = [census.check(r, profile) for r in reports]
+        layers = tuple(args.layers.split(",")) if args.layers else None
+        results = [census.check(r, profile, layers=layers) for r in reports]
         payload = results[0] if len(results) == 1 else {"results": results}
         if args.output:
             _core.write_json(payload, args.output)
@@ -388,6 +389,7 @@ def main(argv=None) -> int:
     p.add_argument("--name", help="profile name (default: the output file's stem)")
     p.add_argument("--against", help="a profile to check the image(s) against: exit 0 within, 1 outside")
     p.add_argument("--output", "-o", help="write the JSON here")
+    p.add_argument("--layers", help="comma list of composition,detail,relations (default: the profile's own)")
     p.add_argument("--litmus", help="run a census-litmus/1 manifest: exit 0 holds, 1 fails, 2 unknown")
     p.add_argument("--self-test", action="store_true",
                    help="planted defects and clean variants on a synthetic scene")

@@ -117,6 +117,56 @@
    1.594
   ]
  },
+ "relation_bands": {
+  "aligned_edge_share": [
+   0.37532,
+   1.01338
+  ],
+  "near_miss_share": [
+   0.0,
+   0.69368
+  ],
+  "sibling_size_match": [
+   0.09233,
+   0.83467
+  ],
+  "sibling_gap_consistency": [
+   0.0703,
+   0.7315
+  ],
+  "fit_ratio_median": [
+   0.2866,
+   0.83639
+  ],
+  "fit_ratio_spread": [
+   0.0,
+   0.89033
+  ],
+  "fit_centred_share": [
+   0.3283,
+   1.0681
+  ],
+  "fit_offset_median": [
+   -0.0683,
+   0.0766
+  ],
+  "fit_offset_spread": [
+   0.0,
+   0.25588
+  ],
+  "beside_ratio_median": [
+   0.21341,
+   1.26799
+  ],
+  "beside_flush_share": [
+   0.0,
+   0.7333
+  ]
+ },
+ "default_layers": [
+  "composition",
+  "detail"
+ ],
  "status": "proposed: membership is Claude's reading of the review notes; Sean confirms",
- "note": "26 independent Picard-era normal-state screens. Left out: same art at another size, files with a card margin or bezel (crop first), alert states, idle starfield variants, device formats. Bands describe the aesthetic envelope only. They say nothing about what a colour means: that belongs to a colour-role decision record."
+ "note": "26 independent Picard-era normal-state screens. Left out: same art at another size, files with a card margin or bezel (crop first), alert states, idle starfield variants, device formats. Bands describe the aesthetic envelope only. They say nothing about what a colour means: that belongs to a colour-role decision record. Relation bands are recorded but not checked by default: across 26 different layouts they are too wide to discriminate. Check relations against one reference."
 }

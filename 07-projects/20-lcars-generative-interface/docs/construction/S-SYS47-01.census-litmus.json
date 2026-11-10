@@ -58,6 +58,18 @@
       ]
     },
     {
+      "id": "planted/band-shift",
+      "image": "captures/S-SYS47-01.png",
+      "plant": "band_shift",
+      "expect": "outside",
+      "layers": [
+        "relations"
+      ],
+      "must_fire": [
+        "census/near_miss_share"
+      ]
+    },
+    {
       "id": "planted/half-size-loses-detail",
       "image": "captures/S-SYS47-01.png",
       "plant": "half_size",

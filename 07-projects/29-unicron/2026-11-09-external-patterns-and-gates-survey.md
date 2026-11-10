@@ -499,7 +499,7 @@ census that shrinks every image to 1280 pixels wide.
 
 **Not built**
 
-- <a id="a-10"></a>**A-10 Relations layer.** Per ruling 2, with a planted-defect test per
+- <a id="a-10"></a>**A-10 Relations layer** (built the same day; see §12.3). Per ruling 2, with a planted-defect test per
   relation and a run on four unlike things (an LCARS screen, a Legion linework screen, a Unicron
   app screen, a document page).
 - <a id="a-11"></a>**A-11 Colour-role record and its check.** Per ruling 3: same state, same
@@ -507,6 +507,69 @@ census that shrinks every image to 1280 pixels wide.
 - <a id="a-12"></a>**A-12 Per-region measurement.** Sharpness and noise by region, and cropping
   a file to its screen before whole-image numbers.
 - Legion layer profiles. Too few clean, measurable references per layer today.
+
+### 12.3 Relations layer built (2026-11-09)
+
+A-10 exists: `03-skills/visual-prove-engine/scripts/relations.py`, reached through `vqa census`.
+
+**It is not tied to any system.** The code sees three things: elements (shapes, and runs of
+small marks in a row, which is how text reads), containers (a shape with something inside,
+filled or outlined) and neighbours. It has no word for a bar, a pill or a header.
+
+**What it measures, on source pixels**
+
+| Relation | Numbers |
+|---|---|
+| Fit | Share of the container's local thickness the content takes; share of content that sits centred; the usual offset and its spread; the ink's centre of weight beside the geometric centre |
+| Alignment | Share of edges on a line a neighbour also uses; share that sit a few pixels off a close neighbour's line (the near miss) |
+| Module | Share of row or column neighbours with the same size; how often gaps repeat |
+| Beside | For a run next to a shape in its row: run height against the shape's thickness where they meet; share flush top and bottom |
+
+"Local thickness" answers Sean's curve-bar point in general form: a stepped or L-shaped container
+is read at the arm the content sits in, not at its bounding box.
+
+**Proof**
+
+- Self-test 22 of 22. Eight relation defects planted on a neutral scene of buttons, outlined
+  boxes and a table, each caught by its own measure. One intent case: move every label 4 pixels
+  low and the median moves while the spread stays at zero, so a consistent offset reads as
+  intent, not error.
+- Runs unchanged on eight unlike screens: Picard-era and classic LCARS, two Legion linework
+  pieces, the Unicron playground, a Synapse screen, a typeset document page, a Legion game build.
+  Under 3 seconds each.
+- On the real LCARS northstar, shifting alternate bands 3 pixels sideways is caught by the
+  near-miss measure. All three litmus files hold.
+
+**Sean's observation about header text and bars, measured**
+
+Across 26 Picard-era and 5 classic screens:
+
+- **Text beside a shape in the same row is the shape's height.** Median run height against
+  shape thickness: 0.97 Picard-era, 1.04 in alert states, 1.22 classic. It is flush top and
+  bottom in a median 59% of cases on classic screens and 33% on Picard-era ones.
+- **Text inside a cell is about half the cell.** Picard-era median 0.48; 42% of 2,960 measured
+  fits fall between 0.4 and 0.5. Classic screens cluster at 0.5 to 0.6 and 0.7 to 0.8.
+
+So the observation holds for a header sitting in line with a bar, and not for a label inside a
+cell. They are two different relations, and my first single reading (0.56) was the second kind.
+
+**What the first run taught**
+
+- **Relations are local, as Sean said.** Across 26 different layouts the ranges are too wide to
+  discriminate (near-miss share 0.07 to 0.60). Against one reference they are sharp. So a family
+  profile records relation bands but checks composition and detail by default; a
+  single-reference profile checks all three.
+- **Near misses must be judged against the closest few neighbours.** Against everything within
+  reach, a dense screen always has something a few pixels off by chance.
+- **Both LCARS builds differ from their reference in relations.** For example, text beside
+  shapes is full height in the builds and about half in the reference. The reference is a soft
+  video capture, so this needs a look by eye before it is called a defect.
+
+**Not done**
+
+- Optical corrections beyond ink weight: overshoot of round shapes, gaps judged by visible space.
+- Rotated text. Relations inside photographs.
+- Colour-role record (A-11) and per-region measurement (A-12) are still open.
 
 **The limit.** These methods verify coherence and catch known failures. They do not verify
 beauty. The choice between two coherent options stays Sean's. A-5 and A-6 matter most because they
