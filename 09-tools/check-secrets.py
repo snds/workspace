@@ -16,7 +16,10 @@ identity checks use), read through `profile_resolve.load_table`. Output is
 `02-shared-references/employer-substance-baseline.json` (may only shrink):
 `--baseline-check` fails on any count above it (the workspace pre-commit lane runs it
 with `--staged`; CI runs it on the full tree) and names counts below it so the
-baseline gets lowered with `--write-baseline`. Cache-derived slug hits stay
+baseline gets lowered with `--write-baseline`. Sean's signed overrides (`gate_override.py`) add
+to what is allowed, only when their signature verifies. On a machine with no ssh-keygen none can
+verify: the check still fails, and it says an override line names those counts instead of asking
+for the content to be removed. Cache-derived slug hits stay
 informational (never compared with the baseline). Files that hand hits to each other by
 design form one baseline pool (`BASELINE_POOLS`): session-log compaction moves blocks from
 `06-context/session-log.md` into `session-log-archive.md`, so that pair is compared as one
@@ -594,15 +597,25 @@ def with_overrides(baseline: dict, root: Path, *, staged: bool = False) -> tuple
     comparison only: the baseline file itself never grows. Unsigned or forged lines allow nothing; a
     missing module or ssh-keygen allows nothing. Returns (merged, number of (path, rule) allowances)."""
     try:
-        if str(TOOLS) not in sys.path:
-            sys.path.insert(0, str(TOOLS))
-        import gate_override  # noqa: PLC0415
-
-        extra = gate_override.allowances(root, index=staged)
+        extra = _gate_override().allowances(root, index=staged)
     except Exception:  # noqa: BLE001
         return baseline, 0
     if not extra:
         return baseline, 0
+    return _plus_counts(baseline, extra)
+
+
+def _gate_override() -> Any:
+    """Lazy import of the ledger reader (3d import rules). Raises when it cannot load."""
+    if str(TOOLS) not in sys.path:
+        sys.path.insert(0, str(TOOLS))
+    import gate_override  # noqa: PLC0415
+
+    return gate_override
+
+
+def _plus_counts(baseline: dict, extra: dict) -> tuple[dict, int]:
+    """A copy of `baseline` with `extra` ({path: {rule: count}}) added. Returns (merged, pairs added)."""
     merged = dict(baseline)
     merged["paths"] = {k: dict(v) if isinstance(v, dict) else v for k, v in (baseline.get("paths") or {}).items()}
     n = 0
@@ -612,6 +625,26 @@ def with_overrides(baseline: dict, root: Path, *, staged: bool = False) -> tuple
             tgt[rule] = (tgt.get(rule, 0) if isinstance(tgt.get(rule), int) else 0) + c
             n += 1
     return merged, n
+
+
+def unverified_growth(grew: list[tuple[str, str, int, int]], compare: dict, baseline: dict, root: Path, *,
+                      staged: bool = False, only: Optional[set] = None) -> set[tuple[str, str]]:
+    """The (path, rule) pairs in `grew` that a ledger line names but this machine cannot verify,
+    because ssh-keygen is missing. Wording only: every pair stays in `grew` and the check still fails.
+    A pair is named when the unverified counts, added to what is allowed, would cover it. Without
+    this, a machine with no OpenSSH tells the reader to remove content Sean signed an override for.
+    Empty on any error, and always empty when ssh-keygen is present."""
+    if not grew:
+        return set()
+    try:
+        pending = _gate_override().unverifiable(root, index=staged)
+        if not pending:
+            return set()
+        would, _added = _plus_counts(baseline, pending)
+        still = {(p, r) for p, r, _now, _cap in baseline_growth(compare, would, only=only)}
+    except Exception:  # noqa: BLE001 — wording must never break the gate
+        return set()
+    return {(p, r) for p, r, _now, _cap in grew} - still
 
 
 def pool_label(pool: tuple[str, ...]) -> str:
@@ -775,12 +808,25 @@ def run_employer(
         baseline, granted = with_overrides(baseline, root, staged=args.staged)
         env["overrides"] = granted
         grew = baseline_growth(compare, baseline, only=only)
-        env["growth"] = [{"path": p, "rule": r, "count": n, "baseline": c} for p, r, n, c in grew]
+        # Pairs an override line names but this machine cannot verify (no ssh-keygen). They still fail.
+        held = unverified_growth(grew, compare, baseline, root, staged=args.staged, only=only)
+        env["unverified_overrides"] = len(held)
+        env["growth"] = [
+            {"path": p, "rule": r, "count": n, "baseline": c, **({"override": "unverified"} if (p, r) in held else {})}
+            for p, r, n, c in grew
+        ]
         for p, r, n, c in grew:
-            print(f"  ✗ {p} {r} {n} > baseline {c}", file=sys.stderr)
+            note = " (an override line names this; not verified here)" if (p, r) in held else ""
+            print(f"  ✗ {p} {r} {n} > baseline {c}{note}", file=sys.stderr)
         if grew:
-            print(f"employer-substance baseline EXCEEDED — {len(grew)} (path, rule) count(s). Remove the "
-                  f"employer content; the baseline never grows", file=sys.stderr)
+            if len(grew) > len(held):
+                print(f"employer-substance baseline EXCEEDED — {len(grew) - len(held)} (path, rule) count(s). "
+                      f"Remove the employer content; the baseline never grows", file=sys.stderr)
+            if held:
+                print(f"employer-substance: {len(held)} (path, rule) count(s) are named by an override line in "
+                      f"{_gate_override().LEDGER_REL} whose signature this machine cannot check (ssh-keygen not found). "
+                      f"They still count, so the check fails. Install OpenSSH and run it again before "
+                      f"removing anything", file=sys.stderr)
             return finish(1)
         shrink = 0 if args.staged else baseline_shrink(paths, baseline)
         env["below_baseline"] = shrink
@@ -1371,6 +1417,78 @@ def self_test() -> int:
         (proot / "notes" / "b.md").write_text(planted_text, encoding="utf-8")
         rc, _ = _run_captured(pargv, fake, home)
         check("pool: files outside a pool stay per-file", rc == 1, f"rc={rc}")
+
+        # Override lines this machine cannot verify (no ssh-keygen): they allow nothing, and the
+        # failure names them instead of asking for the content to be removed. New content, a count
+        # above what the line names, and a line that could never verify keep the plain message.
+        oroot = tmp / "override"
+        (oroot / "notes").mkdir(parents=True)
+        (oroot / Path(REMOTES_REL).parent).mkdir(parents=True)
+        shutil.copy(FIXTURES / "context-remotes.json", oroot / REMOTES_REL)
+        shutil.copy(FIXTURES / "devices.json", oroot / DEVICES_REL)
+        (oroot / "notes" / "a.md").write_text("# nothing yet\n", encoding="utf-8")
+        oargv = ["--class", EMP_CLASS, "--baseline-check", "--root", str(oroot)]
+        rc, _ = _run_captured(["--class", EMP_CLASS, "--write-baseline", "--root", str(oroot)], fake, home)
+        check("override: baseline written", rc == 0, f"rc={rc}")
+        (oroot / "notes" / "a.md").write_text(planted_text, encoding="utf-8")
+        named: dict[str, int] = {}
+        for _line, rule in rules.scan_text(planted_text):
+            named[rule] = named.get(rule, 0) + 1
+        grow_rules = {rule for _line, rule in rules.scan_text(grow)}
+        go = _gate_override()
+        entry = {"id": "ovr-1", "gate": "H25", "reason": "r", "at": "t", "device": "dev-a", "surface": "s",
+                 "sig": "not checked here",
+                 "items": [{"path": "notes/a.md", "rule": r, "count": c} for r, c in sorted(named.items())]}
+        (oroot / go.LEDGER_REL).write_text(json.dumps(entry) + "\n", encoding="utf-8")
+        (oroot / go.SIGNERS_REL).write_text('dev-a namespaces="fixture" ssh-ed25519 AAAA\n', encoding="utf-8")
+        plain, unverified = "Remove the employer content", "whose signature this machine cannot check"
+        real_bin = go._keygen_bin
+        try:
+            go._keygen_bin = lambda: None
+            rc, text = _run_captured(oargv, fake, home)
+            check("unverified override → still exit 1", rc == 1, f"rc={rc}")
+            check("unverified override → the failure says so",
+                  unverified in text and "not verified here" in text, text[-300:])
+            check("unverified override → never asks for the content to be removed", plain not in text)
+            check("unverified override → output never prints planted text", not leaks(text))
+            rc, text = _run_captured(oargv + ["--json"], fake, home)
+            try:
+                env, _end = json.JSONDecoder().raw_decode(text)
+                check("unverified override → json marks every count",
+                      rc == 1 and env["unverified_overrides"] == len(named) == len(env["growth"])
+                      and all(g.get("override") == "unverified" for g in env["growth"]), f"rc={rc}")
+            except (ValueError, KeyError) as exc:
+                check("unverified override json", False, repr(exc))
+            (oroot / "notes" / "b.md").write_text(grow, encoding="utf-8")
+            rc, text = _run_captured(oargv, fake, home)
+            check("new content beside an unverified override is still blamed",
+                  rc == 1 and unverified in text
+                  and f"EXCEEDED — {len(grow_rules)} (path, rule) count(s). {plain}" in text, text[-400:])
+            (oroot / "notes" / "b.md").unlink()
+            (oroot / "notes" / "a.md").write_text(planted_text + grow, encoding="utf-8")
+            rc, text = _run_captured(oargv + ["--json"], fake, home)
+            try:
+                env, _end = json.JSONDecoder().raw_decode(text)
+                over = [g for g in env["growth"] if g["count"] > named.get(g["rule"], 0)]
+                rest = [g for g in env["growth"] if g not in over]
+                check("a count above what the line names is still blamed",
+                      rc == 1 and bool(over) and all("override" not in g for g in over)
+                      and all(g.get("override") == "unverified" for g in rest)
+                      and f"EXCEEDED — {len(over)} (path, rule) count(s). {plain}" in text, text[-400:])
+            except (ValueError, KeyError) as exc:
+                check("count above the line json", False, repr(exc))
+            (oroot / "notes" / "a.md").write_text(planted_text, encoding="utf-8")
+            (oroot / go.LEDGER_REL).write_text(json.dumps(dict(entry, sig="")) + "\n", encoding="utf-8")
+            rc, text = _run_captured(oargv, fake, home)
+            check("a line with no signature → plain message", rc == 1 and plain in text and unverified not in text,
+                  text[-300:])
+        finally:
+            go._keygen_bin = real_bin
+        if go._keygen_bin():   # with ssh-keygen, a line that does not verify is never softened
+            (oroot / go.LEDGER_REL).write_text(json.dumps(entry) + "\n", encoding="utf-8")
+            rc, text = _run_captured(oargv, fake, home)
+            check("ssh-keygen present, line does not verify → plain message",
+                  rc == 1 and plain in text and unverified not in text, text[-300:])
 
         # --staged reads the index, not the working tree.
         git_env = dict(os.environ, HOME=str(home), GIT_CONFIG_NOSYSTEM="1",
