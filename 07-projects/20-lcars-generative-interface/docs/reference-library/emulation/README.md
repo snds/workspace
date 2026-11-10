@@ -333,3 +333,68 @@ last row has not moved in four attempts: every label still fits its cell identic
 - **Two hull edges are still inferred**, at the gap under the nacelle.
 - **Every cell is still the same size**, and every label fits the same way.
 - **The kit is unprobed** beyond the Cell component.
+
+## Attempt 05
+
+Sean, 2026-11-09, on attempt 04: true lines to the canonical places matter more than true
+names; keep the labels grouped; the TNG art often drops the block frame round a label and uses
+connector lines that run square, which wins back space; and look harder at the shapes: rounded
+coils, finer decks, a better deflector.
+
+Saved as `attempt-05.png`. Figma: screen `22:3986`, schematic component `21:3916`, label set
+`21:3915`.
+
+**What changed**
+
+| Part | Attempt 04 | Attempt 05 |
+|---|---|---|
+| Interior | 1,939 blocks read from a picture of the drawing, 14 px each | The drawing's own vectors: 21,482 paths in 5,086 layers, every one bound to a role colour |
+| Warp coils | Square blocks | The drawing's rounded coil shapes |
+| Deflector, warp core, collector dome | Blocks | The drawing's shapes |
+| Leaders | 24, placed by column | 42, each starting where the drawing's own leader starts |
+| Labels | Cells in two strips, names made up | Four lists with no block frame: a dot and a name. Names read from the drawing |
+| Leader colour | Same blue as the ship | Slate, the same family as the label, so a line reads apart from the drawing |
+
+**How the true lines were found.** The source file already carries 42 leaders in four groups.
+Each is one path: it starts at the system, runs straight, turns once and ends at a label list.
+The start points were taken as they are. The label names are outlined in the file, so they were
+read by eye from four native-size crops and matched to the leaders by order. Data:
+`tools/source-leaders.json`.
+
+**What was kept and what was changed in the routing.** Kept: every start point, the single
+square turn, the nesting order that stops lines crossing. Changed: the lists sit closer to the
+ship, and the rows are 28 px apart where the drawing's scale would give 15, so the names can be
+read. The row nearest the ship stays where the drawing has it; the rest step away from it.
+
+**How the shapes were found.** Two things in the file hid the real shapes from the earlier
+reads. Most shaded shapes are drawn as a rectangle seen through a clipping shape, so the
+rectangle is not the shape: the clip is. And the whole drawing sits inside the file's
+definitions block, shifted by a fixed amount. `tools/source-vectors-parse.py` walks the file
+with transforms, clips and reuse honoured, and takes the clip as the shape where a rectangle is
+painted through one. `tools/source-vectors-svg.py` keeps only what lies inside the hull, maps
+each colour to a role, and writes one SVG. That SVG went into Figma through the asset upload,
+which imports SVG as editable vectors. Typing the paths in by hand was the limit before.
+
+**Colour.** The drawing's hues were mapped by job, not copied. Orange and yellow (energy:
+coils, core, conduits) became the strong data blue. Lavender line work became the mid blue.
+Mauve and dark purple became the two dim blues. Black stays ground. Five of 42 leaders carry
+the attention colour, all tied to the power fault the screen is about. That is 1 in 8.
+
+**Checks.** `vqa check` on the export: clear. Accents clear; composition and detail inside the
+family profile with no finding. Attempt 04's one finding, edges too sharp, is gone because the
+interior is now fine line work. No source path was closed: the outline is attempt 04's, built
+from the open paths.
+
+**Still wrong**
+
+- **Names were read by eye** from the drawing, 42 of them. Not checked by a second reader.
+- **Stacking order is approximate.** Fills are laid first and lines on top. The file's own
+  order mixes them. No fault was seen at native size, but it was not compared pixel for pixel.
+- **571 paths keep a real clip** in Figma as mask groups. They render right but are heavier
+  layers than plain vectors.
+- **Shading is flattened.** Each gradient became one flat role colour.
+- **The label type is small**: 20 px on a 3840 px screen. It matches the drawing's density, but
+  it was not tested for reading distance.
+- **The rest of the screen is attempt 04's.** The frame, the pills and the meters did not
+  change, and the two hull edges under the nacelle are still inferred.
+- **The source drawing is fan-made.** "Canonical" here means true to that drawing.
