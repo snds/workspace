@@ -144,6 +144,19 @@ is the one to read first.
 
 A clear result means "nothing of this kind was found", not "this is good".
 
+## 7. Reporting: tolerance and proportion
+
+- **Good design has a margin.** A measure a little outside a range, or a pointer on a surface
+  that reads well, is inside a designed margin of error. The eye of the person who owns the
+  work outranks the number.
+- **Separate what is wrong from what is merely noted.** A report that lists every small
+  reservation as "still wrong" hides the things that matter and undersells work that has
+  landed. Say plainly when something has landed.
+- **Give each item its size.** For each reservation, say whether it changes how the surface
+  reads, or is housekeeping, or is a limit of the tooling. Only the first kind is a fault.
+- **A pointer that the owner overrules is data about the check**, not about the design. Record
+  it, so the check's range can be widened if the same call keeps being overruled.
+
 ## Where this came from
 
 The worked record, with images and measures for each round:

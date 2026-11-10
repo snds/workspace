@@ -660,3 +660,16 @@ it. By eye the trunks now match. The number does not prove it.
 - The curve's dimensions were read from tokens when it was drawn. A vector path cannot stay
   bound to them, so a token change will not redraw the curves.
 - The kit's old Elbow component is still there and still used by attempts 01 to 06.
+
+**Sean's verdict on attempt 08, 2026-11-10.** The closest yet to a true LCARS screen. The
+structure, the awareness of context and the intent are good. He noted that much of the ship's
+detail comes from the source file's assets. He judged the "still wrong" list above as having
+some merit but almost unnecessary, and overruled one item: the trunks are not too heavy. They
+sit inside a reasonable margin. That item was my reading by eye, not a finding of the checks;
+the full check on attempt 08 is clear. The one script reading that stays off is the centre
+band's grain, which the ship's drawing explains.
+
+Re-sorted by size, the remaining items are: none that change how the screen reads; two of
+housekeeping (the duplicated number table, the old Elbow component); two limits of tooling (the
+curves do not follow a token change, the centre-band reading cannot separate frame from
+drawing); and one design choice left open (whether the load chart returns).
