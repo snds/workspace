@@ -11,6 +11,7 @@ Subcommands:
   census          — composition census of a screen; build a family profile from exemplars; check against one
   accents         — every patch of accent colour: does one stand alone, far larger than the rest?
   balance         — where the visual weight sits, which rows stop short, and which empty areas are closed in
+  field           — density, grain, position and evenness of the whole surface, as numbers on one scale
   rhythm          — paired stacks that break at different places, and one mark drawn at two sizes
   pathcheck       — SVG path data: a straight run that was never in the drawing (a closed-off open path)
   check           — one entry point for a design artefact: accents and census on each image, the closing guard on each source SVG
@@ -41,7 +42,7 @@ from pathlib import Path
 SKILL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SKILL_DIR))
 
-from scripts import _core, accents, balance, calibrate, capture, census, compare, evidence, geometry, interact, judge, mesh, motion, pathcheck, perceive, plant, prove, review_captures, rhythm, trajectory  # noqa: E402
+from scripts import _core, accents, balance, calibrate, field, capture, census, compare, evidence, geometry, interact, judge, mesh, motion, pathcheck, perceive, plant, prove, review_captures, rhythm, trajectory  # noqa: E402
 
 
 def _print(payload: dict) -> None:
@@ -239,6 +240,27 @@ def cmd_balance(args) -> int:
     return 0 if all(r["verdict"] == "clear" for r in reports) else 1
 
 
+def cmd_field(args) -> int:
+    if args.self_test:
+        report = field.self_test()
+        _print(report)
+        return 0 if report["verdict"] == "calibrated" else 1
+    if not args.images:
+        print("vqa field: give at least one image, or --self-test", file=sys.stderr)
+        return 2
+    region = tuple(int(v) for v in args.region.split(",")) if args.region else None
+    bands = json.loads(Path(args.profile).read_text()).get("field_bands") if args.profile else None
+    reports = []
+    for path in args.images:
+        rep = field.measure(_core.load_image(path), region=region)
+        if bands and not region and "measures" in rep:
+            rep["findings"] += field.against(rep["measures"], bands)
+            rep["verdict"] = "clear" if not rep["findings"] else "look"
+        reports.append(rep)
+    _print(reports[0] if len(reports) == 1 else {"reports": reports})
+    return 0 if all(r["verdict"] == "clear" for r in reports) else 1
+
+
 def cmd_rhythm(args) -> int:
     if args.self_test:
         report = rhythm.self_test()
@@ -258,7 +280,7 @@ def cmd_rhythm(args) -> int:
 def _composition_cases() -> list:
     """The self-test rows of census, accents and pathcheck, in the intent gate's case shape."""
     rows = []
-    for tool, report in (("census", census.self_test()), ("accents", accents.self_test()), ("pathcheck", pathcheck.self_test()), ("balance", balance.self_test()), ("rhythm", rhythm.self_test())):
+    for tool, report in (("census", census.self_test()), ("accents", accents.self_test()), ("pathcheck", pathcheck.self_test()), ("balance", balance.self_test()), ("rhythm", rhythm.self_test()), ("field", field.self_test())):
         for r in report["rows"]:
             rows.append({"id": f"{tool}/{r['case']}", "expect": str(r["expect"]), "observed": str(r["observed"]),
                          "detail": str(r.get("detail", "")), "ok": bool(r["ok"])})
@@ -307,6 +329,17 @@ def cmd_check(args) -> int:
                      else f"lean {b.get('lean_x')}" + (f", {b['width_used']:.0%} of the width used" if "width_used" in b else ""))
             findings.append({"check": "balance", "target": path, "rule": b["rule"], "where": b["where"], "found": found,
                              "expected": "weight shared across the content, unless the imbalance carries meaning", "fix": b["fix"]})
+        fld = field.measure(img)
+        fl = list(fld.get("findings", []))
+        if profile and profile.get("field_bands") and "measures" in fld:
+            fl += field.against(fld["measures"], profile["field_bands"])
+        ran.append({"check": "field", "target": path, "verdict": "clear" if not fl else "look", "measures": fld.get("measures")})
+        for f in fl:
+            if f["rule"] == "field/mirror-grain":
+                found, expected = f"{f['halves']} are {f['alike_in_weight']} alike in weight and {f['alike_in_grain']} alike in grain", "halves that answer each other in weight also answer in grain, or differ plainly"
+            else:
+                found, expected = f"{f['measure']} is {f['value']}, {f['side']} the family range {f['band'][0]} to {f['band'][1]} (median {f['median']})", "inside the range of the family in the profile"
+            findings.append({"check": "field", "target": path, "rule": f["rule"], "where": "whole frame", "found": found, "expected": expected, "fix": f["fix"]})
         rhy = rhythm.measure(img)
         if not rhy.get("available", True):
             unknown.append({"check": "rhythm", "target": path, "reason": rhy.get("reason")})
@@ -566,6 +599,12 @@ def main(argv=None) -> int:
     p.add_argument("--region", help="x0,y0,x1,y1 in image pixels: judge one block by itself")
     p.add_argument("--self-test", action="store_true")
 
+    p = sub.add_parser("field", help="density, position and evenness of the whole surface: exit 0 clear, 1 look")
+    p.add_argument("images", nargs="*")
+    p.add_argument("--region", help="x0,y0,x1,y1 in image pixels: read one area as its own frame")
+    p.add_argument("--profile", help="a census profile with field_bands: also report measures outside the family")
+    p.add_argument("--self-test", action="store_true")
+
     p = sub.add_parser("rhythm", help="paired stacks that break at different places, one mark at two sizes: exit 0 clear, 1 look")
     p.add_argument("images", nargs="*")
     p.add_argument("--self-test", action="store_true")
@@ -658,6 +697,7 @@ def main(argv=None) -> int:
         "census": cmd_census,
         "accents": cmd_accents,
         "balance": cmd_balance,
+        "field": cmd_field,
         "rhythm": cmd_rhythm,
         "check": cmd_check,
         "pathcheck": cmd_pathcheck,

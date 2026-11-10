@@ -585,3 +585,31 @@ record is the evidence for it.
 **Two of the three checks are now built** (`vqa rhythm`, 2026-11-09). On 07A it returns both
 faults Sean named: the two trunks break at different places, and the notch mark appears at 12 px
 and 20 px. 07B and attempt 06 come back clear. The third, detail spread along a band, is not built.
+
+## The model, restated at the level of the surface
+
+Sean, 2026-11-09: the two checks above describe how pieces are built. The matter is overall
+density, and the position and spatial relationships between elements. After reading Tullis on
+screen density and Ngo, Teo and Byrne on layout measures, the model was rewritten round three
+questions (density, position, spatial relationships) and a general measure was built,
+`vqa field`. It reads the surface as two maps, weight and grain, and knows nothing of parts.
+
+| | Attempt 06 | 07A tree | 07B bars | 26 references: min / median / max |
+|---|---|---|---|---|
+| Overall density | 0.76 | 0.76 | 0.71 | 0.62 / 0.84 / 1.00 |
+| Local density | 0.87 | 0.89 | 0.88 | 0.78 / 0.89 / 0.95 |
+| Grain for weight | 1.28 | 1.22 | **1.61** | 0.49 / 0.96 / 1.24 |
+| Equilibrium, left to right | **−0.096** | −0.025 | −0.006 | −0.07 / 0.00 / 0.08 |
+
+Two things this shows that the earlier checks did not.
+
+- **07B is outside the family on grain.** With the frame gone, nearly all of its weight is fine
+  line work, and there is too little plain mass beside it. The balance check had ranked 07B
+  first, because it weighs ink and both halves weigh the same. 07A is inside the family on
+  every measure.
+- **07A's fault is one fault.** Read as its own frame, the centre band is 0.71 alike in weight
+  across its axis and 0.53 alike in grain. That is the trunk: balanced as mass, unbalanced as
+  texture. "Breaks that do not line up" and "a mark at two sizes" were two descriptions of it.
+
+All three attempts are grainier than the family median. The ship drawing is finer than
+anything the references carry at this size, and the plain mass round it has not grown to match.

@@ -550,6 +550,49 @@
    ],
    "n": 5,
    "why": "Added 13 cases: the planted and clean self-test cases of the rhythm check built on 2026-11-09 (paired stacks that break at different places, one mark at two sizes), so it cannot be weakened without an amendment. Nothing existing changed. Sean asked for both checks to be built."
+  },
+  {
+   "at": "2026-11-09",
+   "changes": [
+    {
+     "case": "field/clean/halves_match_fine",
+     "kind": "added"
+    },
+    {
+     "case": "field/clean/halves_match_flat",
+     "kind": "added"
+    },
+    {
+     "case": "field/clean/one_sided_is_not_a_pair",
+     "kind": "added"
+    },
+    {
+     "case": "field/determinism/twice",
+     "kind": "added"
+    },
+    {
+     "case": "field/order/even_field_is_more_even_than_a_clump",
+     "kind": "added"
+    },
+    {
+     "case": "field/order/fine_work_has_more_grain",
+     "kind": "added"
+    },
+    {
+     "case": "field/order/one_sided_leans",
+     "kind": "added"
+    },
+    {
+     "case": "field/planted/like_weight_unlike_grain",
+     "kind": "added"
+    },
+    {
+     "case": "field/scale/2x_still_found",
+     "kind": "added"
+    }
+   ],
+   "n": 6,
+   "why": "Added 9 cases: the planted and clean self-test cases of the field measure built on 2026-11-09 (density, grain, evenness, equilibrium and mirror likeness of the whole surface), so it cannot be weakened without an amendment. Nothing existing changed. Sean asked for the model to be restated at the level of density, position and spatial relationships."
   }
  ],
  "cases": {
@@ -869,6 +912,60 @@
    "detail": "",
    "expect": "runs; provenance kept as note",
    "observed": "verdict=matches",
+   "ok": true
+  },
+  "field/clean/halves_match_fine": {
+   "detail": "",
+   "expect": "absent",
+   "observed": "absent",
+   "ok": true
+  },
+  "field/clean/halves_match_flat": {
+   "detail": "",
+   "expect": "absent",
+   "observed": "absent",
+   "ok": true
+  },
+  "field/clean/one_sided_is_not_a_pair": {
+   "detail": "",
+   "expect": "absent",
+   "observed": "absent",
+   "ok": true
+  },
+  "field/determinism/twice": {
+   "detail": "",
+   "expect": "equal",
+   "observed": "equal",
+   "ok": true
+  },
+  "field/order/even_field_is_more_even_than_a_clump": {
+   "detail": "",
+   "expect": "yes",
+   "observed": "yes",
+   "ok": true
+  },
+  "field/order/fine_work_has_more_grain": {
+   "detail": "",
+   "expect": "yes",
+   "observed": "yes",
+   "ok": true
+  },
+  "field/order/one_sided_leans": {
+   "detail": "",
+   "expect": "yes",
+   "observed": "yes",
+   "ok": true
+  },
+  "field/planted/like_weight_unlike_grain": {
+   "detail": "",
+   "expect": "found",
+   "observed": "found",
+   "ok": true
+  },
+  "field/scale/2x_still_found": {
+   "detail": "",
+   "expect": "found",
+   "observed": "found",
    "ok": true
   },
   "flip/fill_shift_worse": {
