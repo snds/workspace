@@ -461,3 +461,36 @@ returned the two areas Sean had marked by hand, and nothing else of that kind:
   lower block by itself. Its finding on the middle band includes the rail.
 - **Attempt 05's frame in Figma changed too.** It uses the same schematic component, so it now
   shows the rebalanced labels and lost two red leaders. `attempt-05.png` is the record of it.
+
+## After attempt 06: widen the references when a revision stalls
+
+Sean, 2026-11-09. Two lessons, and two new references he brought in chat (not yet in the
+reference folder; held only as reduced copies, 1315 px and 2000 px wide).
+
+**Lesson 1: a reference can supply one feature.** A frame shape, a title position or a way of
+grouping labels can be taken from one reference and used with a drawing from another. The
+result may diverge from every single source and still follow the northstar.
+
+**Lesson 2: when rounds of revision do not fix a fault, look for more references.** If the same
+finding survives two rounds, the cause may be the reference, not the execution. Search for
+other treatments of the same subject, in the highest resolution to be found, before another
+round of adjusting. Attempts 05 and 06 both carried a left lean that no move of the labels
+could cure, because it came from the frame. That was the moment to look wider.
+
+**What the two new references show**
+
+| Reference | Feature | Bearing on this screen |
+|---|---|---|
+| Galaxy class, "Engineering", blue and gold | No curve bars round the drawing. One bar across the top holds the title at the left and the section name at the right. The ship is centred. Control panels fill the bottom edge to edge | The bars-only frame |
+| The same | Labels in small groups, each group sharing one leader that ends in a bracket | A third way to group labels: fewer lines, more space |
+| Master Systems Display, U.S.S. Patrick Moore | Two frames back to back. A column of stacked blocks runs down the middle and a curve bar sweeps off it to each side. The title sits in the top bar | The tree frame |
+| The same | It is the same drawing as the vector file used here | See the correction below |
+
+**A correction to attempt 05.** The build script dropped three tall shapes that crossed behind
+the ship and logged them as "page slabs". The second reference shows what they are: the trunk
+of the tree frame, which the source runs behind the hull. They were part of the composition,
+not stray page furniture. Dropping them was right for a screen with a different frame, but the
+reason given was wrong, and the open centre that attempt 06 still has is where they stood.
+
+**Sean's search.** The words "lcars msd enterprise d" in an image search returned these two
+and many other ships and eras. Other ships are fair sources for a frame or a panel idea.
