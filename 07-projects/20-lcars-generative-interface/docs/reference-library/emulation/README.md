@@ -273,3 +273,63 @@ calibration cases fail "on the untouched main checkout too". They fail only insi
 sandbox, where the text-reading engine cannot run. Outside it the engine calibrates 65 of 65 and
 its intent lock holds.
 
+
+## Attempt 04
+
+Aim: the gaps left after attempt 03. The ship was small in its panel, its deck grid was uniform,
+and leader ends were placed by estimate. `attempt-04.png`.
+
+**What changed**
+
+- **The ship fills the width.** Its side view is long and low, so the lists moved from left and
+  right to a strip of twelve cell pairs above it and twelve below, as the reference file itself
+  lays out its labels. The ship is now 3,080 px wide, up from 2,100.
+- **The interior follows the real drawing.** The file was rendered at the target size and read
+  in 14 px blocks. Each block inside the hull was classed as void, mass, energy system or rooms.
+  Voids are left dark, masses and energy systems are filled, deck lines stop where the drawing
+  has a void, and a bulkhead is drawn only where the drawing has a strong vertical edge. 1,939
+  elements, against a uniform generated grid before.
+- **Leaders end on the hull.** The hull's top and bottom edge were measured at every column from
+  the silhouette, and each leader is drawn to that exact point.
+- **Attention marks real parts only:** four coil segments and a few rooms at the ends of the
+  three attention leaders.
+
+**Checked before and after building**
+
+- The source paths went through the closing guard first: hull safe to close, nacelle not.
+- `vqa check` on the export: the accent check is clear. One census finding, edge crispness at
+  1.0 against a family range up to 0.78. That is a vector export being sharper than photographed
+  and compressed references. I have left it: softening a clean export to match a number would
+  repeat the mistake of the red block.
+- A fault I caught by measuring, not by eye: the strip columns came out 262.33 px wide while the
+  leaders sit on a 274 px pitch, a drift of almost 4 px by the last column. Columns are now bound
+  to a 262 px width and their centres match the leaders exactly.
+
+**Measures against the family** (none of these was aimed at)
+
+| Measure | 01 | 03 | 04 | Family (min / median / max) |
+|---|---|---|---|---|
+| Area in the five largest shapes | 0.16 | 0.35 | 0.57 | 0.22 / 0.36 / 0.72 |
+| Lead hue's share of colour | 0.69 | 0.91 | 0.92 | 0.51 / 0.83 / 0.96 |
+| Distinct colours | 20 | 23 | 26 | 19 / 25 / 34 |
+| Commonest thin stroke | 4 px | 4 px | 2 px | 1 / 2 / 5 px |
+| The same, per thousand of height | 1.85 | 1.85 | 0.93 | 0.36 / 0.92 / 2.63 |
+| Edge density | 0.021 | 0.020 | 0.023 | 0.013 / 0.024 / 0.036 |
+| Warm accent share | 1.4% | 2.5% | 2.2% | median 2.5% |
+| Spread in how labels fit | 0.08 | 0.08 | 0.08 | 0.10 / 0.45 / 0.77 |
+
+The commonest line is now a 2 px hairline, as in 24 of the 26 references. It got there because
+the interior is built from fine structure, not because a line weight was chosen to match. The
+last row has not moved in four attempts: every label still fits its cell identically.
+
+**Still wrong**
+
+- **The labels are not true.** "Main Bridge", "Warp Core" and the rest are placed by column, not
+  by where those systems are in the ship. A leader labelled Main Bridge does not end at the
+  bridge. This is the same fault as the red block in another form: marks that mean nothing. The
+  file's own labels are outlined paths, so they cannot be read back; the mapping would have to
+  be made by hand or from a deck plan.
+- **The coils are blocky.** They are 14 px blocks, where the drawing has rounded coil shapes.
+- **Two hull edges are still inferred**, at the gap under the nacelle.
+- **Every cell is still the same size**, and every label fits the same way.
+- **The kit is unprobed** beyond the Cell component.
