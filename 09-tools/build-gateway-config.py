@@ -101,6 +101,7 @@ def build(registry: dict) -> str:
             "num_retries": 0,
             "allowed_fails": 1,
             "cooldown_time": 60,
+            "optional_pre_call_checks": ["enforce_model_rate_limits"],
         },
         "litellm_settings": {"drop_params": True, "telemetry": False},
         "general_settings": {
@@ -134,29 +135,6 @@ def build_aliases(registry: dict) -> str:
     }, indent=2) + "\n"
 
 
-def build_providers(registry: dict) -> str:
-    """What apps/provider-admin may connect, and nothing else. No secrets: keys arrive from the settings screen."""
-    physical = registry["physical"]
-    local = {n: a for n, a in registry["aliases"].items() if physical[a["route"]]["backend"] == "desktop"}
-    return json.dumps({
-        name: {
-            "label": provider["label"],
-            "keysUrl": provider["keys_url"],
-            "verifyUrl": provider["verify_url"],
-            "deployments": [
-                {
-                    "alias": alias_name,
-                    "model": provider["models"][alias["route"]]["model"],
-                    "inputCostPerToken": round(provider["models"][alias["route"]]["input_per_m"] / 1_000_000, 12),
-                    "outputCostPerToken": round(provider["models"][alias["route"]]["output_per_m"] / 1_000_000, 12),
-                }
-                for alias_name, alias in local.items()
-            ],
-        }
-        for name, provider in registry.get("hosted_providers", {}).items()
-    }, indent=2) + "\n"
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True)
@@ -172,7 +150,7 @@ def main() -> int:
         args.out: build(registry),
         args.out.with_name("caps.json"): build_caps(registry),
         args.out.with_name("aliases.json"): build_aliases(registry),
-        args.out.with_name("providers.json"): build_providers(registry),
+        # providers.json is not generated: Warpcore owns its provider catalog (inf-14, free and paid plans).
     }
     if args.check:
         stale = [p for p, text in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
