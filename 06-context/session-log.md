@@ -67,6 +67,7 @@ Keep entries concise. This is a handoff log, not a journal.
 
 
 
+
 SessionID: 2026-10-28-mbp-696ee2-plan13
 
 ## 2026-10-28 — Plan 13 and W0–W2 merged · Claude Opus 5.5 / Claude Code / Work MBP
@@ -185,6 +186,16 @@ SessionID: 2026-10-26-cloud-w6fan1-s
 
 
 
+
+
+## Session Block — 2026-11-06 · Claude Opus 5.5 / Claude Code / Enterprise PC
+SessionID: windows-harness-honest-2026-11-06
+
+- **Did:** made `workspace-harness.py` safe and truthful on Windows. New `09-tools/win_compat.py` runs the gate chain in a throwaway home with no `gh` login and makes fixture stubs really intercept. A gate that cannot run says why and shows as SKIPPED; off Windows exit 3 stays a failure.
+- **Real bugs fixed:** `profile_resolve._is_under` never matched on Windows, which switched off the employer path walls (seen in `backup-projects`). `pin_lib` needed `pwd`; its real-home guard now asks the OS, not an env var. `externals` sent Ctrl+C-class `os.kill(pid, 0)` risk is gone and it reads tracked-symlink placeholders. `nightly`'s pre-commit lane skipped itself on an export path error.
+- **Incident:** before the sandbox existed, a self-test ignored its fake HOME and rebuilt the real `~/.claude/local-plugins/snds-local` with paths into a temporary worktree. Rebuilt from the main checkout with `build-local-skill-plugin.py --plugin`; no other real-home change found.
+- **State:** verdict on the Enterprise PC is FAIL for one real defect (`07-projects/28-lockdown/roadmap.html` links `#d121`, which has no id; also on main, unrelated to Windows), with 15 gates named as not verified there. `core.longpaths` set in the main checkout's `.git/config` and in `bootstrap.ps1`.
+- **Next:** Developer Mode on this PC would unlock the symlink gates; expect new honest failures behind them. Running one tool's `--self-test` alone on Windows is still outside the sandbox; use the harness or `test-validators.py`.
 
 ### 2026-11-06 — Plan 16, the change evaluator: approved and built through step 6a
 
@@ -607,214 +618,4 @@ Next:
   - Sean: rebase + merge `worktree-b-fixes-b1-b10` and merge `claude/kind-diffie-41820e`, then re-pin (^pc-51)
   - Sean: one Centric push from Claude closes ^pc-50 + ^pc-09; DSDS decision (^pc-54); Enterprise install route (^pc-53)
   - Open Agent Engine filing skipped: the personal Linear lane MCP did not connect this session; ^pc-51–^pc-54 have no issues yet
---- END BLOCK ---
-
-### 2026-10-14 — Fontface renumbered 24 → 25; its baton now syncs through git
-
-SessionID: 2026-10-14-work-mbp-renum25
---- SESSION BLOCK ---
-Date: 2026-10-14
-Machine: Work MacBook Pro
-Surface: Claude Code (desktop) · side session of the GitHub-route landing session
-Agent: Claude Opus 5.5
-Project(s): 25-fontface, 24-vale (index only)
-Summary: Two projects held number 24. Mailbird (2026-10-13) was already on GitHub; Fontface
-(2026-10-12) was older but had never been committed, because `.gitignore` had no allow-entry for
-its folder. Sean chose: Mailbird keeps 24, Fontface moves to 25 (same rule as 22: whoever reaches
-GitHub first keeps the number), and Fontface's baton is now tracked like 21–24. The folder was
-untracked, so it moved with a plain `mv`, not `git mv`; Mailbird did not change at all.
-Decisions: project numbers go to whoever reaches origin first (now applied twice: 22, 25).
-Changed: 07-projects/25-fontface/{README,SESSION-STATE}.md (renamed from 24-fontface, now tracked),
-.gitignore (allow-entry), _PROJECTS.md, 06-context/project-registry.md, 06-context/project-context.md.
-Verification: no `24-fontface` references remain except the history note. validate-integrity went
-from 3 errors (the untracked Fontface links) to 0. nightly rebuild wrote 0 files.
-Incident: a sibling session's accidental `git reset --hard` at 07:37 PDT wiped the three index
-edits. The Fontface files and .gitignore were restored by that session; the three index edits were
-rebuilt from this session's transcript (the staged Fontface lines plus the 25 renumber). Nothing lost.
-Pending: none for the renumber.
---- END BLOCK ---
-
-### 2026-10-13 — Walls: one GitHub route for every surface; file edits are their own class
-
-SessionID: 2026-10-14-work-mbp-ghroute
---- SESSION BLOCK ---
-Date: 2026-10-13 (landed 2026-10-14)
-Machine: Work MacBook Pro
-Surface: Claude Code (desktop) · session cb042892-48fa-4e0e-864c-1fec1fe4e8fd
-Agent: Claude Opus 5.5
-Project(s): 19-workspace-brain (walls)
-Summary: Sean was blocked switching GitHub accounts, fighting the gates, and unable to comment,
-open issues or merge. Diagnosis: six stacked gate layers. Claude's gh knew only `snds`; gh cannot
-verify TLS or read the keychain inside Claude Code's sandbox; P31 denied plain file edits on an
-employer default branch; the auto-mode profile named ~/fontface as the only trusted repo; and
-GitHub never lets Sean approve his own PRs, which Claude opens as him. Built (Sean chose "Build all
-four", merge after a GitHub rule change): 09-tools/gh_route.py (pinned) routes every GitHub login by
-repo owner for git (bin/git-credential-ws) and gh (bin/gh, linked as ~/.local/bin/gh); overlay v6;
-the lanes include carries the route and sends routed owners' SSH forms over HTTPS; file writes are
-class `edit` (never branch-checked); commit and push on default stay denied. Merged origin/main and
-pushed main (7 stuck local commits went up).
-Decisions: decision-claude-employer-surface amendment 2026-10-13. The employer insteadOf lives only in
-the lanes include, not the tracked overlay (H25 employer-substance). No admin-override merges.
-Changed: 09-tools/{gh_route,git_lanes,wall_guard,profile_resolve,pr-desk,test-validators}.py,
-00-bootstrap/doctor/{pin_lib,installers,render_shims}.py, 00-bootstrap/dist/{gh,git-credential-ws,
-claude-overlay.env,git/lanes/ws-lanes.inc}, devices.json, surfaces.json, action-policy.json (+fixture),
-fixtures (wall_guard, git_lanes, identity), .gitignore, the decision note.
-Verification: pin checks 7/7 (profile_resolve 406/406 outside the sandbox), installers 72/72,
-git_lanes 67/67, render_shims 67/67, affected test-validators classes green, ruff clean,
-employer-substance clean. Harness red only on pre-existing items (evidence-grades census from the
-mechanization review) and sandbox-environment timeouts (nightly 74/74 outside the sandbox).
-Pending: Sean runs --install-pin, --install-git-hooks, --install-claude-overlay (in that order) and
-starts a fresh session; updates the auto-mode profile and /sandbox (gh, git) himself; changes GitHub
-rules on the two merge-list repos. Then ^pc-09 and ^pc-50 can close after one real Centric push.
-Incident: a stray `git reset` during landing unstaged other sessions' work on main; restored exactly
-from the landing stash's index tree (no content lost). Two projects share number 24 (mailbird, fontface).
---- END BLOCK ---
-
-### 2026-10-13 — Mailbird (working name): research + Phase 0 foundation
-
-SessionID: 2026-10-13-cloud-mb24
---- SESSION BLOCK ---
-Date: 2026-10-13
-Machine: Claude cloud session (no local device)
-Surface: Claude Code (web) · session_0144yFcMoSfdF3X1gnyuaC76
-Agent: Claude Opus 5.5
-Project(s): 24-vale (github.com/snds/Mailbird, personal-solo, public)
-Summary: Started a cross-platform PIM super app with mail, calendar, contacts, and notes.
-Research covered competitors and protocols. The OSS license audit verified every dependency. Then
-the scaffold went up: a React + shadcn (Base UI, Nova) mobile-first shell, 3-tier tokens, Material
-Symbols through a local shadcn transform, a Tauri 2 shell, and a Rust capability matrix. It is in
-PR #1.
-Decisions: the Material Symbols variable font is drawn inside an <svg>, which keeps shadcn's svg
-selectors and the live axes. Icon axes are @property tokens. Tauri 2 everywhere, with Capacitor as
-the mobile fallback. Mail stays on the device to limit Google CASA scope. Notes are Markdown + Yjs,
-with import instead of sync for Keep and Apple Notes.
-Changed: 07-projects/24-vale/{README,SESSION-STATE}.md, _PROJECTS.md.
-Verification: in the code repo, lint, build, cargo test (4), and cargo check of the shell pass.
-Phone, tablet, and desktop screenshots checked.
-Pending: product rename (name collides with Mailbird, Inc.); Tauri mobile spike.
---- END BLOCK ---
-
-### 2026-10-08 — Emphasis Engine: native examples for 12 design systems + knowledge survey
-
-SessionID: 2026-10-08-cloud-ee7n4t
---- SESSION BLOCK ---
-Date: 2026-10-08
-Machine: Claude cloud session (no local device)
-Surface: Claude (claude.ai, cloud workspace) · session_013599uzq7Yw95BjZS2GJFrB
-Agent: Claude Opus 5.5
-Project(s): emphasis-engine (github.com/snds/emphasis-engine, personal-solo)
-Summary: Built native example pages for 12 design systems in Emphasis Engine. Each one uses the
-system's own components and guidelines and lives on its own iframe page. The app sends the solved
-theme by postMessage, and a service worker precaches every page. Earlier the same day: a
-Photos-style phone editor, with a tick scrubber, color strips, a bottom dock and sheets. Recorded
-what theming each system taught us as knowledge entries, plus ranked ideas for the Centric design
-system.
-Decisions: info must never alias brand. Component tokens must be var() references. The kit's
-restore never overwrites provider-written variables.
-Changed: 08-knowledge/design/ds-native-theming-survey.md (hub), ds-native-<13 systems>.md,
-centric-ds-ideas-from-ds-survey.md, 08-knowledge/_INDEX.md, 02-shared-references/knowledge-hints.json.
-Verification: vault-health clean; validate-integrity, validate-links, build-related, check-secrets
-(incl. employer-substance baseline), validate-workspace, and the dispatcher self-test all pass.
-Later the same session: fixed the profile bugs at the root, in the probe and generator. Generated
-profiles are now probed from the native pages. Each trace is confirmed by a second sentinel pass.
-Scoped stock values are read from the declaring rule, and status names beat chroma (selectors
-count). Ant Design and Coinbase CDS take the solved values in their theme objects. The lessons are
-in the survey entry's "Probing a design system from outside" section.
-Pending: none for this thread.
---- END BLOCK ---
-
-### 2026-10-06 — Claude becomes an employer-approved surface
-
-SessionID: 2026-10-06-work-mbp-cl7e01
---- SESSION BLOCK ---
-Date: 2026-10-06
-Machine: Work MacBook Pro
-Surface: Claude Desktop / Cowork (linked to this computer; tests run in a cloud copy with git 2.54)
-Agent: Claude Opus 5.5
-Project(s): 19-workspace-brain
-Summary: Centric moved its agent tooling to Claude. Retired the "every Claude surface is personal-only"
-rule. Claude now follows the same device and identity model as Cursor and Codex, and Centric repos
-run under centric-engineering (branch → PR → human review). Kept the walls: personal content never
-lands in an employer repo (I1 at the floor and in the guard, now for Claude too); conduct binds Claude
-through P30–P32 and a new floor rule that refuses employer default-branch, unreadable-default and
-non-branch pushes (I2); credentials stay scoped per repo (snds over HTTPS with Claude's gh; Centric over
-the github-work SSH alias and the device-default gh).
-Decisions: [[decision-claude-employer-surface]] (new; supersedes the Claude exception in
-[[feedback-credential-scoping]], whose old text is quoted in its History). Sean said the Claude login
-account is not an identity key: a personal account may do Centric work when the content stays in
-Centric repos and project folders. Work devices = Work MBP only (default). No employer content in
-personal claude.ai memory, Projects or artifacts (default).
-Changed: action-policy (P11–P14 retired, P30–P33 cover claude, P21 scoped to third-party/unknown),
-devices (IR1 personal repos only, I2 all-agent branch rule), profile_resolve (identity, floor, cached
-HEAD reads), wall_guard (R3 for Claude; off-device R1 denies; R7 notice), render_shims (no transport
-block; employer identity include; work-device permissions), installers, session-status, closure,
-intent-run, beacons and every dist beacon, docs, and the wall_guard, identity, closure, git-lane and
-action-policy fixtures. New wall_guard cases prove a personal identity into an employer repo is still
-denied (R3) for Claude.
-Verification: nightly --phases rebuild OK; workspace-harness all lanes PASS (44 quality gates,
-connections, tokens) with git 2.54, where the hook-level floor fixtures run instead of skipping.
-Committed separately first: the in-flight plain-language change (ec31408).
-Next: ^pc-50 — reinstall the Claude overlay on each Mac, re-paste BEACON.md into the claude.ai profile,
---install-pin; Centric HTTPS fallback for Claude; prove Claude Code prompt routes in an employer cwd.
---- END BLOCK ---
-
-### 2026-09-30 — Catalogue leftover primitives
-
-SessionID: 2026-09-30-work-n8p4
-HostSession: 96ff1652-9409-4c69-925c-b886a0451f97
---- SESSION BLOCK ---
-Date: 2026-09-30
-Machine: Work MacBook Pro
-Surface: Cursor
-Project(s): employer repo (see H25)
-Summary: Closed leftover catalogue docs work. Substance stays on the employer tracker.
-Evidence:
-  - employer pull request merge and CI success read back from the tracker — verified
-Pending resolved:
-  - Remaining shipped primitives get docs pages and Storybook entries.
-Next:
-  - Continue remaining waves when asked. Do not bump the host pin.
-Employer repos (H25 limits):
-  - emp-58e872c4 — branch-pr
---- END BLOCK ---
-
-### 2026-09-30 — close employer session
-
-SessionID: 2026-09-30-work-mbp-k4m9
-HostSession: e99647e9-a32b-43b0-a19e-9300741158c6
---- SESSION BLOCK ---
-Date: 2026-09-30
-Machine: Work MacBook Pro
-Surface: Cursor
-Project(s): employer repo (see H25)
-Summary: Closed the session. Substance stays on the employer tracker.
-Evidence:
-  - merge and issue-close receipts read back from the employer tracker — verified
-Next:
-  - Human review of the open employer pull request
-Employer repos (H25 limits):
-  - emp-fa196873 — branch-pr
---- END BLOCK ---
-
-### 2026-09-29 — Intent declarations for human review
-
-SessionID: 2026-09-29-work-k4m2
-HostSession: 66dadf59-2524-4185-96e1-822e497b1286
---- SESSION BLOCK ---
-Date: 2026-09-29
-Machine: Work MacBook Pro
-Surface: Cursor
-Project(s): workspace-brain
-Summary: Two employer intent declarations were opened for human review. One has since merged; the other was closed without merging. Approval text still waits on a human commit, because an agent trailer blocks that line. A one-time inventory of workspace-derived files was printed in chat only.
-Evidence:
-  - Intent declaration merge state read back from the hosting forge — verified
-Decisions:
-  - Approval text is recorded only after a human merge, and not by an agent commit.
-Pending added:
-  - Record approval on the merged intent file with a human commit. Decide whether the closed declaration should be reopened.
-Next:
-  - Human commit for the approval line. Human decision on the closed declaration.
-Employer repos (H25 limits):
-  - emp-f0d5b1d5 — branch-pr
-  - emp-95addf9e — branch-pr
 --- END BLOCK ---
