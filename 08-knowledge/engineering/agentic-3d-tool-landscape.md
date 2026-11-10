@@ -35,7 +35,7 @@ adopted in 2026-09. The row-by-row table is [[agentic-3d-tool-catalogue-2026-11]
 
 ## For future agent
 
-- **TL;DR:** 217 tools reviewed on 2026-11-10: 18 to adopt, 56 to pilot, 118 to watch, 25 to skip.
+- **TL;DR:** 229 tools reviewed on 2026-11-10: 19 to adopt, 55 to pilot, 129 to watch, 26 to skip.
   **Nothing here is wired into the capability registry yet. Sean has not chosen.** The start-here
   list below is a proposal.
 - **As of:** 2026-11-10 · **Status:** working. Versions and prices move weekly; re-check before relying on one.
@@ -103,7 +103,7 @@ its reference share a camera before the image metrics run).
 
 ## What the process taught
 
-- **A second agent told to disprove each verdict changed 43 of 154 reviewed verdicts.**
+- **A second agent told to disprove each verdict changed 52 of 185 reviewed verdicts.**
   Most changes were downgrades for a version mismatch, a hidden price gate, telemetry on by
   default, or overlap with an adopted tool. A single research pass would have overstated the list.
 - **Web search is a shared budget per turn.** The first six researchers used all of it, and four
