@@ -1,7 +1,7 @@
 {
  "format": "reference-review/1",
  "reviewed": "2026-11-09",
- "by": "Claude Fable 5 · Claude Code · Personal MBP",
+ "by": "Claude Fable 5 \u00b7 Claude Code \u00b7 Personal MBP",
  "method": "Each still viewed whole, then native-size crops. The 583 Homeworld frames and 66 galaxy frames are consecutive video frames: 24 were sampled, not all viewed.",
  "root": "$LEGION_REF is the Legion Reference folder (on the Personal MBP desktop on 2026-11-09).",
  "entries": [
@@ -34,7 +34,15 @@
     "Selected row (Mission 12) is marked only by a slightly lighter fill; weak"
    ],
    "why_it_works": "One coloured button on a monochrome dialog makes the primary action unmissable. Status is carried by a coloured word, not an icon, so the list stays a clean text column.",
-   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 ｜ Campaign ｜ Ep 11_frames/interval_0001.png"
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0001.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-001",
@@ -66,7 +74,15 @@
     "No wear or grime, so surfaces read clean and slightly toy-like"
    ],
    "why_it_works": "Scale comes from small repeated lights and panel grids on a huge surface. Colour is functional livery (hazard stripes, faction red), not decoration.",
-   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 ｜ Campaign ｜ Ep 11_frames/interval_0037.png"
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0037.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-002",
@@ -95,7 +111,15 @@
     "world": "Very dark plum starfield, sparse 1-2px stars; ships lit by their own blue-white engine and bay lights."
    },
    "why_it_works": "Unit class is a shape and allegiance is a colour, so a fleet reads at a glance at any zoom. The panel stays in one fixed column and never covers the action.",
-   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 ｜ Campaign ｜ Ep 11_frames/interval_0073.png"
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0073.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-003",
@@ -126,7 +150,15 @@
     "world": "Faint warm brown nebula top, plum-black elsewhere."
    },
    "why_it_works": "The same shape language in two colours makes the front line readable instantly. A red number on the cap counter explains why the rows are disabled.",
-   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 ｜ Campaign ｜ Ep 11_frames/interval_0109.png"
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0109.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-004",
@@ -157,7 +189,15 @@
     "world": "Capital ships trail thin curved engine streaks; debris field centre."
    },
    "why_it_works": "Health sits next to the thing it describes, at a fixed thickness, so damage is read without opening a panel.",
-   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 ｜ Campaign ｜ Ep 11_frames/interval_0145.png"
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0145.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-005",
@@ -188,7 +228,15 @@
     "world": "Bloom on explosions blows out to white; ship about 520px long with lit windows and stripe livery; asteroids top-left are rough brown."
    },
    "why_it_works": "With overlays almost off, the ship still explains itself: livery colour gives the faction and the light grid gives the size.",
-   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 ｜ Campaign ｜ Ep 11_frames/interval_0181.png"
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0181.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-006",
@@ -219,7 +267,15 @@
     "world": "Sparse; ships are 40-80px and read mainly through their glyphs."
    },
    "why_it_works": "Progress is the fill of the label itself, so one row shows what is being built, how many, and how far along.",
-   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 ｜ Campaign ｜ Ep 11_frames/interval_0217.png"
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0217.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-007",
@@ -250,7 +306,15 @@
     "Hull texture resolution is visibly low at this distance"
    ],
    "why_it_works": "A single flat coloured plane against a detailed hull makes an abstract event (a jump) readable as an object.",
-   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 ｜ Campaign ｜ Ep 11_frames/interval_0253.png"
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0253.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-008",
@@ -281,7 +345,15 @@
     "world": "Dark, the battlecruiser is lit from the engine side with red livery."
    },
    "why_it_works": "Threat is drawn as geometry: every line ends on the ship that is being hit, so focus fire is obvious.",
-   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 ｜ Campaign ｜ Ep 11_frames/interval_0289.png"
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0289.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-009",
@@ -312,7 +384,15 @@
     "world": "Close pass under a carrier: grey plates, yellow docking bay, white floodlights."
    },
    "why_it_works": "Shows the limit of text-on-world HUD: it works on dark space and fails on a bright hull.",
-   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 ｜ Campaign ｜ Ep 11_frames/interval_0325.png"
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0325.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-010",
@@ -343,7 +423,15 @@
     "world": "Ship under the disc is tinted red."
    },
    "why_it_works": "Position in 3D is solved with a stalk and a ground ellipse per unit. Every number has its own colour and icon, so the stat card needs no labels.",
-   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 ｜ Campaign ｜ Ep 11_frames/interval_0361.png"
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0361.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-011",
@@ -363,7 +451,7 @@
     "note": "1080p video frame; 1px lines survive, soft ringing on thin diagonal lines"
    },
    "defects": [
-    "Scanline texture moirés with video compression",
+    "Scanline texture moir\u00e9s with video compression",
     "Amber fill is heavy and muddy"
    ],
    "details": {
@@ -375,7 +463,15 @@
     "world": "One ship still rendered in 3D for scale."
    },
    "why_it_works": "Switching to flat fills and outlines turns the scene into a chart without changing the glyph language.",
-   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 ｜ Campaign ｜ Ep 11_frames/interval_0397.png"
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0397.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-012",
@@ -395,7 +491,7 @@
     "note": "1080p video frame; 1px lines survive, soft ringing on thin diagonal lines"
    },
    "defects": [
-    "Scanline moiré",
+    "Scanline moir\u00e9",
     "Orange grid over amber fill has low contrast"
    ],
    "details": {
@@ -407,7 +503,15 @@
     "world": "none beyond tinted ships"
    },
    "why_it_works": "One colour is kept for the thing the player must do. It is the brightest, thickest mark on the screen.",
-   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 ｜ Campaign ｜ Ep 11_frames/interval_0433.png"
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0433.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-013",
@@ -439,7 +543,15 @@
     "world": "Engine trails are long tapered white cones with heavy bloom, converging to a vanishing point top-left, which gives speed and depth. Hulls are grey with orange panels and visible panel lines."
    },
    "why_it_works": "Trails act as perspective lines, so formation and direction read before any ship does.",
-   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 ｜ Campaign ｜ Ep 11_frames/interval_0469.png"
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0469.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-014",
@@ -468,7 +580,15 @@
     "world": "Dark; enemy carrier lit yellow and white along its top edge."
    },
    "why_it_works": "The stalk-and-ellipse device shows altitude in a 3D space on a flat screen with only 1px lines.",
-   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 ｜ Campaign ｜ Ep 11_frames/interval_0505.png"
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0505.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-015",
@@ -499,7 +619,15 @@
     "Subject is small in frame"
    ],
    "why_it_works": "Shows that the glyph layer alone carries the battle state when the chrome is removed.",
-   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 ｜ Campaign ｜ Ep 11_frames/interval_0541.png"
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0541.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-016",
@@ -530,7 +658,14 @@
     "Not relevant to Legion except as the first step of a scale sequence"
    ],
    "why_it_works": "Only useful as the anchor for a powers-of-ten zoom.",
-   "path": "$LEGION_REF/galaxy videos/frames/Stunning_New_Universe_Fly-Thro_t001.jpg"
+   "path": "$LEGION_REF/galaxy videos/frames/Stunning_New_Universe_Fly-Thro_t001.jpg",
+   "contexts": [
+    "background-sky",
+    "background-body",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-017",
@@ -561,7 +696,14 @@
     "Planet is evenly lit with no terminator, so it looks flat"
    ],
    "why_it_works": "Star colours vary and sizes follow brightness, which reads as real sky rather than white noise.",
-   "path": "$LEGION_REF/galaxy videos/frames/Stunning_New_Universe_Fly-Thro_t009.jpg"
+   "path": "$LEGION_REF/galaxy videos/frames/Stunning_New_Universe_Fly-Thro_t009.jpg",
+   "contexts": [
+    "background-sky",
+    "background-body",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-018",
@@ -589,7 +731,14 @@
     "world": "Band is a soft glow about 120px thick with a darker dust lane through the middle. Star density is higher inside the band. Bright stars have a 6-10px halo."
    },
    "why_it_works": "Density changes across the frame, so the sky has structure and a direction.",
-   "path": "$LEGION_REF/galaxy videos/frames/Stunning_New_Universe_Fly-Thro_t017.jpg"
+   "path": "$LEGION_REF/galaxy videos/frames/Stunning_New_Universe_Fly-Thro_t017.jpg",
+   "contexts": [
+    "background-sky",
+    "background-body",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-019",
@@ -620,7 +769,14 @@
     "Too soft to take detail from"
    ],
    "why_it_works": "The curved disc edge gives a sense of being inside a huge object.",
-   "path": "$LEGION_REF/galaxy videos/frames/Stunning_New_Universe_Fly-Thro_t025.jpg"
+   "path": "$LEGION_REF/galaxy videos/frames/Stunning_New_Universe_Fly-Thro_t025.jpg",
+   "contexts": [
+    "background-sky",
+    "background-body",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-020",
@@ -648,7 +804,14 @@
     "world": "About a thousand stars drawn as 4-20px streaks pointing away from a centre; streak length grows with distance from the centre."
    },
    "why_it_works": "Streak length tied to radius gives a clear sense of forward speed.",
-   "path": "$LEGION_REF/galaxy videos/frames/Stunning_New_Universe_Fly-Thro_t033.jpg"
+   "path": "$LEGION_REF/galaxy videos/frames/Stunning_New_Universe_Fly-Thro_t033.jpg",
+   "contexts": [
+    "background-sky",
+    "background-body",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-021",
@@ -679,7 +842,13 @@
     "Burned-in caption and logo"
    ],
    "why_it_works": "A single object on pure black with a soft halo; emptiness does the work of scale.",
-   "path": "$LEGION_REF/galaxy videos/frames/The_best_Milky_Way_animation,__t007.jpg"
+   "path": "$LEGION_REF/galaxy videos/frames/The_best_Milky_Way_animation,__t007.jpg",
+   "contexts": [
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-022",
@@ -710,7 +879,13 @@
     "Logo burned in"
    ],
    "why_it_works": "One saturated hue against a neutral grain. The thin circle shows an annotation can sit on a busy image if it is 1px and white.",
-   "path": "$LEGION_REF/galaxy videos/frames/The_most_accurate_3D_map_of_st_t002.jpg"
+   "path": "$LEGION_REF/galaxy videos/frames/The_most_accurate_3D_map_of_st_t002.jpg",
+   "contexts": [
+    "background-sky",
+    "interface",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "frame-023",
@@ -742,7 +917,13 @@
     "Low contrast"
    ],
    "why_it_works": "Weak; kept only as the horizontal-band variant of frame-018.",
-   "path": "$LEGION_REF/galaxy videos/frames/The_most_accurate_3D_map_of_st_t010.jpg"
+   "path": "$LEGION_REF/galaxy videos/frames/The_most_accurate_3D_map_of_st_t010.jpg",
+   "contexts": [
+    "background-sky",
+    "interface",
+    "motion"
+   ],
+   "rating": null
   },
   {
    "id": "legion-000",
@@ -771,7 +952,11 @@
    "defects": [],
    "pillar_fit": "Strong on function over ornament and colour discipline (no hue). Low information density: half the square is empty ground.",
    "why_it_works": "One typeface, one stroke weight and one grid do everything, so state changes (filled ticks) are the only thing that moves the eye.",
-   "path": "$LEGION_REF/0af28dec7dbf5c86af655183ddfa6843.jpg"
+   "path": "$LEGION_REF/0af28dec7dbf5c86af655183ddfa6843.jpg",
+   "contexts": [
+    "interface"
+   ],
+   "rating": null
   },
   {
    "id": "legion-001",
@@ -803,7 +988,11 @@
    ],
    "pillar_fit": "Fits colour discipline (neutral plus one accent) but the accent is red, not the pillars' blue or orange. The blur and glow are ornament.",
    "why_it_works": "Red is reserved for limits, so the one coloured thing on screen is the thing to watch.",
-   "path": "$LEGION_REF/0d5399bd03c41e3ddb35d8d55aabcaef.jpg"
+   "path": "$LEGION_REF/0d5399bd03c41e3ddb35d8d55aabcaef.jpg",
+   "contexts": [
+    "interface"
+   ],
+   "rating": null
   },
   {
    "id": "legion-002",
@@ -835,7 +1024,12 @@
    ],
    "pillar_fit": "High information density and function-coded colour. Contradicts colour discipline: fully saturated blue and yellow chrome, not neutral greys.",
    "why_it_works": "Colour is a strict code (yellow = cost and header, blue = structure, red = module), so a dense panel still scans.",
-   "path": "$LEGION_REF/1024full-homeworld-2-screenshot.jpg"
+   "path": "$LEGION_REF/1024full-homeworld-2-screenshot.jpg",
+   "contexts": [
+    "interface",
+    "foreground-units"
+   ],
+   "rating": null
   },
   {
    "id": "legion-003",
@@ -867,7 +1061,12 @@
    ],
    "pillar_fit": "Direct fit: function over ornament, industrial scale, neutral greys with blue and orange markings.",
    "why_it_works": "Every shape is a recognisable engineering part, and the only colour is small livery, which is exactly the stated palette.",
-   "path": "$LEGION_REF/12bdf3af32757154b878e5031976bbb0.jpg"
+   "path": "$LEGION_REF/12bdf3af32757154b878e5031976bbb0.jpg",
+   "contexts": [
+    "foreground-units",
+    "photography"
+   ],
+   "rating": null
   },
   {
    "id": "legion-004",
@@ -898,7 +1097,13 @@
    ],
    "pillar_fit": "Strong fit on material honesty, industrial scale and colour discipline. Accent is red-orange, close to the pillars' orange.",
    "why_it_works": "It looks buildable: modules, trusses and radiators are distinct, and colour appears only where a real craft would paint warnings.",
-   "path": "$LEGION_REF/16cd4835c34c16f2d96d0ec1b9e3e38a.jpg"
+   "path": "$LEGION_REF/16cd4835c34c16f2d96d0ec1b9e3e38a.jpg",
+   "contexts": [
+    "foreground-units",
+    "photography",
+    "background-body"
+   ],
+   "rating": null
   },
   {
    "id": "legion-005",
@@ -930,7 +1135,12 @@
    ],
    "pillar_fit": "Best fit for information density and function-coded colour. Breaks colour discipline: chrome is saturated blue and yellow, and the backdrop is red.",
    "why_it_works": "Shape tabs plus schematic thumbnails let you pick a ship class without reading.",
-   "path": "$LEGION_REF/2b9f3f82-7c82-46b7-9925-d90a0b2a2379.jpg"
+   "path": "$LEGION_REF/2b9f3f82-7c82-46b7-9925-d90a0b2a2379.jpg",
+   "contexts": [
+    "interface",
+    "foreground-units"
+   ],
+   "rating": null
   },
   {
    "id": "legion-006",
@@ -962,7 +1172,11 @@
    ],
    "pillar_fit": "Fits information density and coded colour per faction. Uses six hues, far past neutral plus blue and orange.",
    "why_it_works": "One flat hue per faction on black makes ownership readable from across the room.",
-   "path": "$LEGION_REF/373a524b31e145f11c0a631bc010ea11.jpg"
+   "path": "$LEGION_REF/373a524b31e145f11c0a631bc010ea11.jpg",
+   "contexts": [
+    "strategic-map"
+   ],
+   "rating": null
   },
   {
    "id": "legion-007",
@@ -994,7 +1208,12 @@
    ],
    "pillar_fit": "Closest UI match to the pillars: neutral ground, blue-grey ink, orange as the single action colour, dense but ordered.",
    "why_it_works": "Three inks with fixed jobs (blue-grey = structure, yellow = measurement, orange = active or danger) keep a dense panel calm.",
-   "path": "$LEGION_REF/3914dea80a5b0303af2c0254222cda65.jpg"
+   "path": "$LEGION_REF/3914dea80a5b0303af2c0254222cda65.jpg",
+   "contexts": [
+    "interface",
+    "tactical-map"
+   ],
+   "rating": null
   },
   {
    "id": "legion-008",
@@ -1023,7 +1242,11 @@
    "defects": [],
    "pillar_fit": "Function over ornament and colour discipline at the extreme (no hue). Medium density.",
    "why_it_works": "With colour removed, state is carried by stroke weight alone, which proves the layout holds without it.",
-   "path": "$LEGION_REF/3d9b9655db81d7b2de94dd2ace8beb5b.jpg"
+   "path": "$LEGION_REF/3d9b9655db81d7b2de94dd2ace8beb5b.jpg",
+   "contexts": [
+    "interface"
+   ],
+   "rating": null
   },
   {
    "id": "legion-009",
@@ -1055,7 +1278,11 @@
    ],
    "pillar_fit": "Fits colour discipline in spirit (neutral plus two signal colours) but teal is not in the stated palette. The lens effects are ornament.",
    "why_it_works": "One odd-coloured node in a field of identical white ones is found instantly.",
-   "path": "$LEGION_REF/3e49e2f1608f0e8f193b0668d9bf35d4.jpg"
+   "path": "$LEGION_REF/3e49e2f1608f0e8f193b0668d9bf35d4.jpg",
+   "contexts": [
+    "interface"
+   ],
+   "rating": null
   },
   {
    "id": "legion-010",
@@ -1087,7 +1314,11 @@
    ],
    "pillar_fit": "One signal colour on neutral fits the discipline, but the colour is teal, outside the stated blue and orange.",
    "why_it_works": "State is a brightness ladder of a single hue, so selected, active and idle are ranked without extra colours.",
-   "path": "$LEGION_REF/4395175ea8e538d746588278cb70bdc4.jpg"
+   "path": "$LEGION_REF/4395175ea8e538d746588278cb70bdc4.jpg",
+   "contexts": [
+    "interface"
+   ],
+   "rating": null
   },
   {
    "id": "legion-011",
@@ -1119,7 +1350,11 @@
    ],
    "pillar_fit": "Strong on function and colour discipline (grey scale, a trace of blue). Dense on the right, sparse on the left.",
    "why_it_works": "Two line weights give the map depth without any fill, leaving the tiny cyan crosses free to mark points.",
-   "path": "$LEGION_REF/48105235875ce7c7c336140a4fad82d2.jpg"
+   "path": "$LEGION_REF/48105235875ce7c7c336140a4fad82d2.jpg",
+   "contexts": [
+    "interface"
+   ],
+   "rating": null
   },
   {
    "id": "legion-012",
@@ -1150,7 +1385,12 @@
    ],
    "pillar_fit": "High information density. Contradicts colour discipline: pastel orange, blue and lavender in large fills.",
    "why_it_works": "A 3D grid of labelled sector boxes turns a star field into addressable territory.",
-   "path": "$LEGION_REF/4971bcc24360ecc156f010bd8e3bd468.jpg"
+   "path": "$LEGION_REF/4971bcc24360ecc156f010bd8e3bd468.jpg",
+   "contexts": [
+    "strategic-map",
+    "interface"
+   ],
+   "rating": null
   },
   {
    "id": "legion-013",
@@ -1182,7 +1422,11 @@
    ],
    "pillar_fit": "Two-ink restraint fits the discipline in method. Purple and gold are outside the stated palette; it is a print piece, not UI.",
    "why_it_works": "A single repeated stroke at fixed spacing carries the whole data set, so the picture and the chart are the same thing.",
-   "path": "$LEGION_REF/4a5d49fc8dec152ee01f36c7f1608e9d.jpg"
+   "path": "$LEGION_REF/4a5d49fc8dec152ee01f36c7f1608e9d.jpg",
+   "contexts": [
+    "other"
+   ],
+   "rating": null
   },
   {
    "id": "legion-014",
@@ -1213,7 +1457,11 @@
    ],
    "pillar_fit": "Colour discipline yes. Function over ornament no: it is ornament.",
    "why_it_works": "One rule (every point connects to one origin) produces a strong shape with no drawing.",
-   "path": "$LEGION_REF/4f0acacd709795a384cf33419ef44346.jpg"
+   "path": "$LEGION_REF/4f0acacd709795a384cf33419ef44346.jpg",
+   "contexts": [
+    "other"
+   ],
+   "rating": null
   },
   {
    "id": "legion-015",
@@ -1244,7 +1492,11 @@
    ],
    "pillar_fit": "Colour discipline yes. The cinematic blur is mood, not function.",
    "why_it_works": "Inverting a single value to white-on-black is enough to mark it live with no colour.",
-   "path": "$LEGION_REF/74f645ce5d74225c64dc880bab80a09c.jpg"
+   "path": "$LEGION_REF/74f645ce5d74225c64dc880bab80a09c.jpg",
+   "contexts": [
+    "interface"
+   ],
+   "rating": null
   },
   {
    "id": "legion-016",
@@ -1276,7 +1528,11 @@
    ],
    "pillar_fit": "Good information density and clear ownership coding. Contradicts colour discipline outright: about two thirds of the frame is saturated fill.",
    "why_it_works": "Dark fills with bright same-hue edges keep huge colour areas from glaring while borders stay crisp.",
-   "path": "$LEGION_REF/837d0f3dc46afb36a6cee63376f34c4a.jpg"
+   "path": "$LEGION_REF/837d0f3dc46afb36a6cee63376f34c4a.jpg",
+   "contexts": [
+    "strategic-map"
+   ],
+   "rating": null
   },
   {
    "id": "legion-017",
@@ -1308,7 +1564,11 @@
    ],
    "pillar_fit": "Colour discipline yes. Low information density and decorative emptiness work against function.",
    "why_it_works": "Small white-filled chips act as anchors that give a sparse screen a few clear landing points.",
-   "path": "$LEGION_REF/9232bca2cb529cc674267db0b6eab453.jpg"
+   "path": "$LEGION_REF/9232bca2cb529cc674267db0b6eab453.jpg",
+   "contexts": [
+    "interface"
+   ],
+   "rating": null
   },
   {
    "id": "legion-018",
@@ -1339,7 +1599,12 @@
    ],
    "pillar_fit": "Function over ornament and colour discipline, with a real sense of scale from the cropped circles. Low density.",
    "why_it_works": "Three opacities of one white give foreground, midground and background with no colour and no fills.",
-   "path": "$LEGION_REF/ab5b1f92db41c1c00f8472184469a292.jpg"
+   "path": "$LEGION_REF/ab5b1f92db41c1c00f8472184469a292.jpg",
+   "contexts": [
+    "tactical-map",
+    "interface"
+   ],
+   "rating": null
   },
   {
    "id": "legion-019",
@@ -1370,7 +1635,12 @@
    ],
    "pillar_fit": "Dense and functional as a map. The pastel three-hue frame contradicts neutral colour discipline.",
    "why_it_works": "Territories are quiet dark tints, so the small bright dots and callouts on top are what you read.",
-   "path": "$LEGION_REF/b04c6418d57bc17bb15311978e7a1e34.jpg"
+   "path": "$LEGION_REF/b04c6418d57bc17bb15311978e7a1e34.jpg",
+   "contexts": [
+    "strategic-map",
+    "interface"
+   ],
+   "rating": null
   },
   {
    "id": "legion-020",
@@ -1402,7 +1672,12 @@
    ],
    "pillar_fit": "Function over ornament and colour discipline, with real scale from the huge empty circle. Very low information density.",
    "why_it_works": "Only the stretch of orbit that matters is lit, so a nearly empty screen still tells you where to look.",
-   "path": "$LEGION_REF/b62314d40c3f8f5996f671c988a35a29.jpg"
+   "path": "$LEGION_REF/b62314d40c3f8f5996f671c988a35a29.jpg",
+   "contexts": [
+    "tactical-map",
+    "interface"
+   ],
+   "rating": null
   },
   {
    "id": "legion-021",
@@ -1431,7 +1706,13 @@
    "defects": [],
    "pillar_fit": "Direct fit: industrial scale, neutral greys, material read from light alone. No blue or orange is needed.",
    "why_it_works": "Scale comes from repeating one hull shape at five sizes along a single line of travel.",
-   "path": "$LEGION_REF/b89faec614382ffc41b9904b037bf91b.jpg"
+   "path": "$LEGION_REF/b89faec614382ffc41b9904b037bf91b.jpg",
+   "contexts": [
+    "foreground-units",
+    "photography",
+    "background-sky"
+   ],
+   "rating": null
   },
   {
    "id": "legion-022",
@@ -1462,7 +1743,11 @@
    ],
    "pillar_fit": "Fits neutral palette and 'wear tells a story'. Too loose for material honesty.",
    "why_it_works": "The damage reads instantly because the breach is the only place the ground colour cuts into the hull.",
-   "path": "$LEGION_REF/c6b6da3134e970afe943a862b1236120.jpg"
+   "path": "$LEGION_REF/c6b6da3134e970afe943a862b1236120.jpg",
+   "contexts": [
+    "foreground-units"
+   ],
+   "rating": null
   },
   {
    "id": "legion-023",
@@ -1494,7 +1779,12 @@
    ],
    "pillar_fit": "High information density with clear function. Colour count contradicts the neutral-plus-two rule, though hatching mutes it.",
    "why_it_works": "Hatched, slightly dull fills let a neutral white instrument layer sit on top of five colours without a fight.",
-   "path": "$LEGION_REF/c8ab59754fa48c9fe30a802b661cf203.jpg"
+   "path": "$LEGION_REF/c8ab59754fa48c9fe30a802b661cf203.jpg",
+   "contexts": [
+    "strategic-map",
+    "interface"
+   ],
+   "rating": null
   },
   {
    "id": "legion-024",
@@ -1526,7 +1816,12 @@
    ],
    "pillar_fit": "Functional and dense. Red as the dominant field is outside the stated blue and orange, and far more than an accent.",
    "why_it_works": "The course is the only thick, bright line on a field of thin dim ones, so the plan is readable in one glance.",
-   "path": "$LEGION_REF/ca8ff748a9efa6412b058d4553308c4a.jpg"
+   "path": "$LEGION_REF/ca8ff748a9efa6412b058d4553308c4a.jpg",
+   "contexts": [
+    "interface",
+    "tactical-map"
+   ],
+   "rating": null
   },
   {
    "id": "legion-025",
@@ -1555,7 +1850,12 @@
    "defects": [],
    "pillar_fit": "Scale and colour discipline at their purest. No information density; it is atmosphere.",
    "why_it_works": "Three shapes at wildly different sizes are enough to state planetary scale.",
-   "path": "$LEGION_REF/ced0aeb8b77f7bc0a77a913928391073.jpg"
+   "path": "$LEGION_REF/ced0aeb8b77f7bc0a77a913928391073.jpg",
+   "contexts": [
+    "background-body",
+    "photography"
+   ],
+   "rating": null
   },
   {
    "id": "legion-026",
@@ -1586,7 +1886,11 @@
    ],
    "pillar_fit": "Closest non-film match to the stated palette: neutral ground, white, blue and orange-red, each with one job. Function over ornament throughout.",
    "why_it_works": "Line style and three inks encode who, when and which leg, so the diagram needs almost no labels.",
-   "path": "$LEGION_REF/dc57432a85f49f3da73806572679675c.jpg"
+   "path": "$LEGION_REF/dc57432a85f49f3da73806572679675c.jpg",
+   "contexts": [
+    "tactical-map"
+   ],
+   "rating": null
   },
   {
    "id": "legion-027",
@@ -1618,7 +1922,13 @@
    ],
    "pillar_fit": "Industrial scale and material read fit well. The frame is dominated by warm amber, far beyond an orange accent.",
    "why_it_works": "A dark engineered silhouette against a huge lit natural surface sells scale without showing detail.",
-   "path": "$LEGION_REF/e1a4fa2674383a44ae270f52379c02a8.jpg"
+   "path": "$LEGION_REF/e1a4fa2674383a44ae270f52379c02a8.jpg",
+   "contexts": [
+    "foreground-units",
+    "photography",
+    "background-body"
+   ],
+   "rating": null
   },
   {
    "id": "legion-028",
@@ -1651,7 +1961,12 @@
    ],
    "pillar_fit": "Dense, but breaks colour discipline hardest of the set. A lesson in what to avoid.",
    "why_it_works": "The polar grid gives every system a bearing and distance from the capital at a glance.",
-   "path": "$LEGION_REF/e781c4fe546fdd04e51af5320b9b05f4.jpg"
+   "path": "$LEGION_REF/e781c4fe546fdd04e51af5320b9b05f4.jpg",
+   "contexts": [
+    "strategic-map"
+   ],
+   "rating": null
   }
- ]
+ ],
+ "contexts_note": "Added 2026-11-10 after Sean's ruling N-3. `contexts` lists every context an image serves; one image can serve several, and each is judged separately. Assigned by family as a first pass, not image by image. `rating` is Sean's to fill: 0 not a guide, 1 useful, 2 strong, 3 lead for its context."
 }
