@@ -569,7 +569,7 @@ cell. They are two different relations, and my first single reading (0.56) was t
 
 - Optical corrections beyond ink weight: overshoot of round shapes, gaps judged by visible space.
 - Rotated text. Relations inside photographs.
-- Colour-role record (A-11) and per-region measurement (A-12) are still open.
+- Colour-role record (A-11): drafted for LCARS as [ADR-002](../20-lcars-generative-interface/docs/adr/ADR-002-colour-roles.md), nine rulings open, no check built. Per-region measurement (A-12) is still open.
 
 **The limit.** These methods verify coherence and catch known failures. They do not verify
 beauty. The choice between two coherent options stays Sean's. A-5 and A-6 matter most because they
