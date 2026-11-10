@@ -1,6 +1,6 @@
 # SESSION-STATE — Unicron (+ DSA)
 
-_Last updated: 2026-10-15 — 0.1.0 released; PRs #2 and #3 ready for Sean (checkpoint)_
+_Last updated: 2026-11-09 — external patterns and gates survey filed for review_
 
 ---
 
@@ -28,6 +28,7 @@ _Last updated: 2026-10-15 — 0.1.0 released; PRs #2 and #3 ready for Sean (chec
 - **Inbound 2026-10-18 · gaps from Lockdown's sharing slice (Lockdown #8, doc 18 §11):** (1) No QR code component, so Lockdown shows fingerprints as digits only. (2) No fingerprint display, which would group digits for reading aloud and comparing. (3) No timeline or event list for signed history (membership changes, emergency-access steps). (4) The `SecretField` host contract is per value, so a list of opened values needs one host each. Candidates for promotion; none block Lockdown.
 - **Inbound 2026-10-18 · gaps from Lockdown's web vault (Lockdown #10, doc 17 §11):** (1) `DropdownMenuLabel` is Base UI's `Menu.GroupLabel`, which throws outside a group. This crashed Lockdown's desktop menus. Export a label that works on its own, or document that it needs a group. (2) `Toaster` relies on sonner injecting its stylesheet at run time, which a strict `style-src` CSP refuses. unicron could import sonner's stylesheet itself so hosts with no inline style work.
 - **Inbound 2026-10-18 · gaps from Lockdown's vault-depth slice (Lockdown #12, doc 21 §7):** no QR code (second request, after sharing), no meter (for generator strength), no slider (generator length), no popover, and no print-only region (the Wi-Fi printable card). Candidates for promotion; none block Lockdown.
+- **Inbound 2026-11-09 · external survey (Sean asked):** eight sources read for patterns, AI chat components, gates and scripts, each checked against what Unicron and the workspace already hold, in [2026-11-09-external-patterns-and-gates-survey.md](2026-11-09-external-patterns-and-gates-survey.md). Headline: most of it we already have; the additions are a chat layer (C-1 to C-14, Warpcore needs it), structural gates (G-1 to G-15) and one shared findings format with a runner and fix codemods in DSA (M-1 to M-12). Eleven clashes listed (X-1 to X-11). X-9 is drift inside Unicron: raw durations and `transition-all` in source against docs/02-tokens.md. §12 adds nine ideas for more reliable aesthetic decisions (A-1 to A-9), with LCARS and Legion as litmus tests for any aesthetic tool. Open decisions: N-5 chat runtime, X-10 touch targets, V-3 press scale. Nothing started; nothing changed in either repo. By Claude Fable 5 · Claude Code · Personal MBP.
 - **In-flight / do-not-touch**: nothing. The four contrast waivers and the hairline question were closed by #27 (control borders now 3:1).
 - **Agent thread**: Claude Fable 5.1/Claude Code cloud (2026-10-15): project created, both repos scaffolded; next = verify and wire.
 
