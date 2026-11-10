@@ -407,6 +407,45 @@ case (M-8). Second, neither is an app UI. Passing both shows the apparatus can f
 that is not its own. It does not show the result is good for Vale or Warpcore; A-5's exemplar set
 does that job.
 
+### 12.1 Built 2026-11-09: the census and both litmus tests
+
+A-4 and A-9 now exist as a command in the visual prove engine, `vqa census`
+(`03-skills/visual-prove-engine/scripts/census.py`). It lives there, not in DSA, because it reads
+pixels and reuses the engine's region inventory. The DOM-level counts (type sizes, radii from
+computed styles) still belong with the state matrix (G-4) and are not built.
+
+- **What it counts.** Chromatic share, hue families, distinct colours, tone levels, density, empty
+  space, left-right and top-bottom balance, how much area the five largest shapes hold, and shared
+  left edges. Corner radii are reported but never fail a screen: that estimate has no
+  planted-defect proof yet.
+- **Profiles.** `--profile-from` turns exemplar screens into bands. `--against` checks a screen
+  and returns each miss with a plain fix. A profile can also be written by hand from a stated
+  direction, carrying only what the direction states.
+- **Self-test: 9 of 9.** Four planted defects caught by the rule that names them, two clean
+  variants pass, same pixels give the same bytes, and a double-size copy still passes.
+- **LCARS litmus: holds, 10 of 10** on this machine (7 of 7 from vault files alone). The clean
+  reference sits within. Hue rotation, desaturation and a light ground are each caught by the
+  right rule. Unicron, Synapse and Legion screens all sit outside.
+- **Legion litmus: holds, 4 of 4.** Two Legion builds keep to the stated hue set; a hue-rotated
+  copy of each is caught. Its images are machine-local, so on another machine it reports unknown.
+
+What the first run taught:
+
+- **LCARS has one composed exemplar, not four.** `_t30s` is the same frame as the reference;
+  `_t2s` and `_t12s` are boot frames. The profile is tolerance around a single screen until more
+  composed LCARS screens are added.
+- **The census gives an independent read on builds.** Both LCARS builds sit outside the
+  reference's profile: v4 has less drawn area and less colour; v3 has fewer distinct colours and
+  looser edge alignment. Both already score Partial under `prove`, so the two methods agree.
+- **App screens expose a limit.** On the Unicron playground the off-white page ground reads as one
+  huge shape. The census needs a ground-layer rule before an app profile means much.
+- **Legion's test is thin.** The pillars state hues and little else that pixels can check.
+  "Material honesty" and "industrial scale" have no detector. A real Legion profile needs
+  reference frames Sean picks.
+- **Not done:** the half of A-9 that runs an outside tool (such as Impeccable's detector) on
+  correct LCARS to see whether it wrongly objects. That needs the LCARS app checkout and a
+  download.
+
 **The limit.** These methods verify coherence and catch known failures. They do not verify
 beauty. The choice between two coherent options stays Sean's. A-5 and A-6 matter most because they
 capture his choices so they repeat.

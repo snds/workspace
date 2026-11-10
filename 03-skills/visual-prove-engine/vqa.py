@@ -8,6 +8,7 @@ Subcommands:
   verify-capture  — validate a capture PNG against its *.capture.json manifest
   evidence        — assemble a harness run's evidence folder from captures
   perceive        — pixel-derived region inventory + shape grammar + ledger flags
+  census          — composition census of a screen; build a family profile from exemplars; check against one
   prove           — run a declarative cuespec against a build capture
   compare         — reference vs build(s): registration, SSIM, FLIP, delta-E, ranking
   motion          — frame-sequence smoothness/stutter/flicker/easing + tracks/photon
@@ -35,7 +36,7 @@ from pathlib import Path
 SKILL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SKILL_DIR))
 
-from scripts import _core, calibrate, capture, compare, evidence, geometry, interact, judge, mesh, motion, perceive, plant, prove, review_captures, trajectory  # noqa: E402
+from scripts import _core, calibrate, capture, census, compare, evidence, geometry, interact, judge, mesh, motion, perceive, plant, prove, review_captures, trajectory  # noqa: E402
 
 
 def _print(payload: dict) -> None:
@@ -138,6 +139,48 @@ def cmd_perceive(args) -> int:
         ("image", "size", "background", "region_count", "gutters", "palette", "ledger_flags", *(
             ("artifacts",) if "artifacts" in payload else ()))
     })
+    return 0
+
+
+def cmd_census(args) -> int:
+    if args.self_test:
+        report = census.self_test()
+        _print(report)
+        return 0 if report["verdict"] == "calibrated" else 1
+    if args.litmus:
+        report = census.litmus(args.litmus)
+        if args.output:
+            _core.write_json(report, args.output)
+        _print(report)
+        return {"holds": 0, "fails": 1, "unknown": 2}[report["verdict"]]
+    if not args.images:
+        print("vqa census: give at least one image, --litmus MANIFEST, or --self-test", file=sys.stderr)
+        return 2
+    bg = _core.hex_to_rgb(args.background) if args.background else None
+    reports = [census.census(_core.load_image(path), background=bg) for path in args.images]
+    if args.profile_from:
+        if not args.output:
+            print("vqa census --profile-from needs --output PROFILE.json", file=sys.stderr)
+            return 2
+        profile = census.build_profile(reports, args.name or Path(args.output).stem)
+        _core.write_json(profile, args.output)
+        _print(profile)
+        return 0
+    if args.against:
+        profile = json.loads(Path(args.against).read_text())
+        if profile.get("format") != census.PROFILE_FORMAT:
+            print(f"vqa census: {args.against} is not a {census.PROFILE_FORMAT} file", file=sys.stderr)
+            return 2
+        results = [census.check(r, profile) for r in reports]
+        payload = results[0] if len(results) == 1 else {"results": results}
+        if args.output:
+            _core.write_json(payload, args.output)
+        _print(payload)
+        return 0 if all(r["verdict"] == "within" for r in results) else 1
+    payload = reports[0] if len(reports) == 1 else {"reports": reports}
+    if args.output:
+        _core.write_json(payload, args.output)
+    _print(payload)
     return 0
 
 
@@ -337,6 +380,18 @@ def main(argv=None) -> int:
     p.add_argument("--output", help="write perceive.json + annotated png here")
     p.add_argument("--full", action="store_true", help="print full region list")
 
+    p = sub.add_parser("census", help="composition census; family profile; check against a profile")
+    p.add_argument("images", nargs="*")
+    p.add_argument("--background", help="known background hex, e.g. '#000000'")
+    p.add_argument("--profile-from", action="store_true",
+                   help="treat the images as exemplars and write a profile to --output")
+    p.add_argument("--name", help="profile name (default: the output file's stem)")
+    p.add_argument("--against", help="a profile to check the image(s) against: exit 0 within, 1 outside")
+    p.add_argument("--output", "-o", help="write the JSON here")
+    p.add_argument("--litmus", help="run a census-litmus/1 manifest: exit 0 holds, 1 fails, 2 unknown")
+    p.add_argument("--self-test", action="store_true",
+                   help="planted defects and clean variants on a synthetic scene")
+
     p = sub.add_parser("prove", help="run a cuespec against a build capture")
     p.add_argument("build")
     p.add_argument("cuespec")
@@ -407,6 +462,7 @@ def main(argv=None) -> int:
         "verify-capture": cmd_verify_capture,
         "evidence": cmd_evidence,
         "perceive": cmd_perceive,
+        "census": cmd_census,
         "prove": cmd_prove,
         "compare": cmd_compare,
         "motion": cmd_motion,

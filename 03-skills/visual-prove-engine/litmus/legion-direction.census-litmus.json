@@ -1,0 +1,40 @@
+{
+  "format": "census-litmus/1",
+  "name": "legion-direction",
+  "profile": "legion-direction.census-profile.json",
+  "purpose": "Direction litmus: does a screen keep to Legion's stated colour discipline. The captures are machine-local (vqa-trial), so every case is optional until Sean picks reference frames to keep in the vault.",
+  "cases": [
+    {
+      "id": "build/local-L3",
+      "image": "$VQA_TRIAL/L3/capture.png",
+      "expect": "within",
+      "optional": true
+    },
+    {
+      "id": "build/deployed-L4",
+      "image": "$VQA_TRIAL/L4/capture.png",
+      "expect": "within",
+      "optional": true
+    },
+    {
+      "id": "planted/hue-rotate-L3",
+      "image": "$VQA_TRIAL/L3/capture.png",
+      "plant": "hue_rotate",
+      "expect": "outside",
+      "must_fire": [
+        "census/foreign_hue"
+      ],
+      "optional": true
+    },
+    {
+      "id": "planted/hue-rotate-L4",
+      "image": "$VQA_TRIAL/L4/capture.png",
+      "plant": "hue_rotate",
+      "expect": "outside",
+      "must_fire": [
+        "census/foreign_hue"
+      ],
+      "optional": true
+    }
+  ]
+}

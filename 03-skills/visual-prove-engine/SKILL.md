@@ -54,6 +54,7 @@ same probes the calibration suite validates.
 | `vqa evidence DIR PNG...` | Assemble a harness run's evidence folder (Synapse `visual-qa.literal`): the first PNG becomes `capture.png`, its manifest plus app, build, the capture matrix and supported widths becomes `capture.json`, `--cuespec` is copied in as `cuespec.json`, `--reference` as `reference.png` (with its manifest) for c4, every capture goes to `matrix/`. Refuses a capture with no theme or a run with no app or build |
 | `vqa verify-capture IMG` | Validate a capture manifest (viewport, DPR, freeze state). Missing `renderer` / `rng_frozen` is a **warning**, not unverified |
 | `vqa perceive IMG` | Structure-independent inventory: regions, shapes, palette, background, plus ledger failure-mode detectors (banding, blowout, illegal shapes) |
+| `vqa census IMG...` | Composition census: what a screen is made of, as numbers (chromatic share, hue families, distinct colours, tone levels, density, empty space, balance, mass concentration, edge alignment; corner radii are advisory). `--profile-from -o P.json` builds a family profile from exemplar screens; `--against P.json` checks a screen against it (exit 0 within, 1 outside, each finding carries a plain fix); `--litmus M.json` runs a profile on real screens and planted copies (exit 0 holds, 1 fails, 2 unknown, which includes nothing ran); `--self-test` plants defects on a synthetic scene. Measures coherence with a family, never beauty, and never asks a model. Prove answers "does this match that reference"; census answers "is this composed like its family" |
 | `vqa prove BUILD CUESPEC` | Run a cuespec, emit `*.prove.json` + `*.prove.md` with measured/attested split, altitude coverage, uncued residuals |
 | `vqa compare REF BUILD...` | Register (phase correlation), SSIM + FLIP + delta-E maps, rank candidates by closeness |
 | `vqa motion --frames DIR\|--video F` | Duplicate/stutter, flicker, trajectory smoothness, optional labeled tracks (NCC floor) + input-to-photon |
@@ -65,6 +66,27 @@ same probes the calibration suite validates.
 | `vqa planted REF CUESPEC` | The harness's c4 (`vqa.planted-defect`): the reference must pass its own cuespec (any failing cue is a false fire), then three fresh copies each get 2-4 defects (shift, colour cast, delete, soften) on label-like regions, and each defect must be covered by a failing cue. A miss names the box no cue looked at: that is the coverage gap to cue. Defects are drawn fresh at gate time and listed only after the verdict. Exit 2 when the reference has too few label-like regions to hide them. SSIM reads brightness only, so a cuespec that covers its reference pairs it with a colour probe (`flip_region`) |
 | `vqa review-captures STATES` | `visual-qa.review`'s c7 (`vqa.review-captures`, D154): every capture `states.json` lists is present beside it and verifies, matches the state's viewport and density, and no intermediate state is the same image as its triggered or default one. Plain lines only; `--json` adds the report (`vqa planted` too) |
 | `vqa calibrate` | Self-test: synthesizes a scene with planted defects + known-good variants, requires every detector to catch every defect with zero false fires |
+
+## Census profiles and litmus files
+
+A **profile** (`census-profile/1`) is a set of bands. Built from exemplars, each band is the
+exemplars' range plus a tolerance. Written by hand from a stated direction (`"source": "direction"`),
+it carries only what the direction states; a missing key is not checked and is listed as such in
+the result's `checked` field.
+
+A **litmus** (`census-litmus/1`) keeps a profile honest. It names clean screens that must sit
+within, planted copies (`hue_rotate`, `desaturate`, `light_ground`) that must be caught by a named
+rule, a clean control (`half_size`), and screens from other families that must sit outside. Image
+paths are relative to the manifest; `$VQA_TRIAL` may point at machine-local captures, and those
+cases are marked `optional`.
+
+First two: `07-projects/20-lcars-generative-interface/docs/construction/S-SYS47-01.census-litmus.json`
+(known answer) and `litmus/legion-direction.census-litmus.json` beside this file (stated direction; it lives here because the vault tracks only the Legion baton).
+
+Limits, measured 2026-11-09: the census sees composition-level change. It does not see a small
+layout shift (that is `prove`). A layered page ground reads as one large region on app screens.
+One exemplar gives a band of tolerance only, so a profile needs several composed screens before
+its bands mean much.
 
 ## The reliability contract
 

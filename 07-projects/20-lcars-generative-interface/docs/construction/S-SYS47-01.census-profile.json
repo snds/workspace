@@ -1,0 +1,68 @@
+{
+  "format": "census-profile/1",
+  "engine": "vqa/1.1",
+  "name": "lcars-sys47",
+  "source": "exemplars",
+  "exemplars": [
+    "captures/S-SYS47-01.png"
+  ],
+  "exemplar_count": 1,
+  "background_tones": [
+    "dark"
+  ],
+  "hues": [
+    76.8,
+    253.3
+  ],
+  "bands": {
+    "ink_coverage": [
+      0.30472,
+      0.41228
+    ],
+    "chromatic_fraction": [
+      0.2249,
+      0.3249
+    ],
+    "top_hue_share": [
+      0.76321,
+      1.03259
+    ],
+    "hue_family_count": [
+      1.0,
+      3.0
+    ],
+    "distinct_colours": [
+      33.15,
+      44.85
+    ],
+    "tone_levels": [
+      7.65,
+      10.35
+    ],
+    "edge_density": [
+      0.02103,
+      0.03303
+    ],
+    "empty_cells": [
+      0.0194,
+      0.1794
+    ],
+    "balance_x": [
+      -0.2217,
+      0.0183
+    ],
+    "balance_y": [
+      -0.215,
+      0.025
+    ],
+    "mass_top5": [
+      0.6033,
+      0.8433
+    ],
+    "alignment_ratio": [
+      0.3983,
+      0.5983
+    ]
+  },
+  "note": "One composed exemplar. S-SYS47-01_t30s.png is the same frame; _t2s and _t12s are boot frames, not the composed screen. Bands are tolerance around one screen until more composed LCARS screens are added."
+}
