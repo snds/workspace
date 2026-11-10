@@ -249,7 +249,27 @@ along its own flat side is normal drawing.
   positive example is thin. Treat the first new false alarm or miss as evidence, and expect the
   numbers to move.
 - It will not see a block that is slightly textured, or accent laid over a plain area.
-- Neither check is wired to run by itself. Each is a command to call.
+- Wired in on 2026-11-09 (see below). They still need an artefact handed to them: an export or a source file.
 - "Chasing a number" has no check. The guard against it is the rule, now written down: an
   accent share is something to observe, never a target to fill.
+
+## Wired in
+
+- **One command.** `vqa check --image <export.png> --svg-source <source.svg> --profile <profile.json>`
+  runs the accent check, the census against a profile, and the closing guard, and returns one
+  list of findings in one shape. Run on attempt 03 as first built with its source paths, it
+  reports both faults Sean named: the blank red block and the path that must not be closed.
+- **Close-out.** The `figma`, `ds` and `redesign` hubs in `09-tools/close-out-dispatch.py` now
+  run the 39 self-test cases, and carry a named step telling the agent to run `vqa check` on
+  what it made. That step is a named skip, not a pass: the dispatcher cannot know which file was
+  made.
+- **Protected.** The 39 cases are in the engine's intent lock (104 cases in all), so the checks
+  cannot be weakened without a written amendment.
+- **Order of use.** Source paths are checked before building from them. Exports are checked
+  after. A profile is optional; without one, the command says the census was not run.
+
+**Correction to an earlier statement.** I reported several times that two of the engine's
+calibration cases fail "on the untouched main checkout too". They fail only inside the command
+sandbox, where the text-reading engine cannot run. Outside it the engine calibrates 65 of 65 and
+its intent lock holds.
 

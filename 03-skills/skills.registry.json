@@ -10208,7 +10208,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:74dc142aebfcb5bf7319d6567e230f6ca18e13ed195a4cef49c7d90b5dced23e"
+      "hash": "sha256:bb3df38e4a71aeaa60154d0a4c8366c33d2bc58cdda9e02a91cbef59a58f0b08"
     },
     "visual-qa-accessibility": {
       "path": "03-skills/visual-qa-accessibility/SKILL.md",

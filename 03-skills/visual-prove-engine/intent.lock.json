@@ -281,9 +281,208 @@
    ],
    "n": 2,
    "why": "playprove/balanced_sim's observed text no longer carries the run's temp folder: play-prove prints the spec's resolved path, which on macOS (/private/var/\u2026) the cleanup missed, so the case replayed differently on Sean's Mac. Same verdict and measures; only the path in the text changed."
+  },
+  {
+   "at": "2026-11-09",
+   "changes": [
+    {
+     "case": "accents/clean/large_block_with_a_label",
+     "kind": "added"
+    },
+    {
+     "case": "accents/clean/large_cell_among_flat_cells",
+     "kind": "added"
+    },
+    {
+     "case": "accents/clean/marks_only",
+     "kind": "added"
+    },
+    {
+     "case": "accents/determinism/twice",
+     "kind": "added"
+    },
+    {
+     "case": "accents/planted/blank_block_over_fine_structure",
+     "kind": "added"
+    },
+    {
+     "case": "accents/scale/2x_still_caught",
+     "kind": "added"
+    },
+    {
+     "case": "census/clean/nudged",
+     "kind": "added"
+    },
+    {
+     "case": "census/clean/same",
+     "kind": "added"
+    },
+    {
+     "case": "census/determinism/twice",
+     "kind": "added"
+    },
+    {
+     "case": "census/hue_support/stray_tint",
+     "kind": "added"
+    },
+    {
+     "case": "census/planted/colour_flood",
+     "kind": "added"
+    },
+    {
+     "case": "census/planted/foreign_hue",
+     "kind": "added"
+    },
+    {
+     "case": "census/planted/grain",
+     "kind": "added"
+    },
+    {
+     "case": "census/planted/light_ground",
+     "kind": "added"
+    },
+    {
+     "case": "census/planted/mass_shift",
+     "kind": "added"
+    },
+    {
+     "case": "census/planted/soften",
+     "kind": "added"
+    },
+    {
+     "case": "census/planted/thicker_strokes",
+     "kind": "added"
+    },
+    {
+     "case": "census/profile/round_trip",
+     "kind": "added"
+    },
+    {
+     "case": "census/relations/determinism",
+     "kind": "added"
+    },
+    {
+     "case": "census/relations/intent/consistent_offset",
+     "kind": "added"
+    },
+    {
+     "case": "census/relations/planted/beside_flush_share",
+     "kind": "added"
+    },
+    {
+     "case": "census/relations/planted/fit_centred_share",
+     "kind": "added"
+    },
+    {
+     "case": "census/relations/planted/fit_offset_spread",
+     "kind": "added"
+    },
+    {
+     "case": "census/relations/planted/fit_ratio_spread",
+     "kind": "added"
+    },
+    {
+     "case": "census/relations/planted/near_miss_share",
+     "kind": "added"
+    },
+    {
+     "case": "census/relations/planted/sibling_gap_consistency",
+     "kind": "added"
+    },
+    {
+     "case": "census/relations/planted/sibling_size_match",
+     "kind": "added"
+    },
+    {
+     "case": "census/scale/2x_composition",
+     "kind": "added"
+    },
+    {
+     "case": "pathcheck/clean/closed_circle",
+     "kind": "added"
+    },
+    {
+     "case": "pathcheck/clean/frame_corner",
+     "kind": "added"
+    },
+    {
+     "case": "pathcheck/clean/open_outline",
+     "kind": "added"
+    },
+    {
+     "case": "pathcheck/clean/rectangle",
+     "kind": "added"
+    },
+    {
+     "case": "pathcheck/clean/relative_commands",
+     "kind": "added"
+    },
+    {
+     "case": "pathcheck/closing/already_closed",
+     "kind": "added"
+    },
+    {
+     "case": "pathcheck/closing/open_horseshoe",
+     "kind": "added"
+    },
+    {
+     "case": "pathcheck/closing/ring_with_a_small_gap",
+     "kind": "added"
+    },
+    {
+     "case": "pathcheck/planted/closed_with_z",
+     "kind": "added"
+    },
+    {
+     "case": "pathcheck/planted/closing_line_baked_in",
+     "kind": "added"
+    },
+    {
+     "case": "pathcheck/planted/relative_then_close",
+     "kind": "added"
+    }
+   ],
+   "n": 3,
+   "why": "Added 39 cases: the planted and clean self-test cases of census (22), accents (6) and pathcheck (11), so the composition checks built on 2026-11-09 cannot be weakened without an amendment. Nothing existing changed: the 65 calibration cases replay as locked. Sean asked for the checks to be wired in."
   }
  ],
  "cases": {
+  "accents/clean/large_block_with_a_label": {
+   "detail": "",
+   "expect": "clear",
+   "observed": "clear",
+   "ok": true
+  },
+  "accents/clean/large_cell_among_flat_cells": {
+   "detail": "",
+   "expect": "clear",
+   "observed": "clear",
+   "ok": true
+  },
+  "accents/clean/marks_only": {
+   "detail": "",
+   "expect": "clear",
+   "observed": "clear",
+   "ok": true
+  },
+  "accents/determinism/twice": {
+   "detail": "",
+   "expect": "equal",
+   "observed": "equal",
+   "ok": true
+  },
+  "accents/planted/blank_block_over_fine_structure": {
+   "detail": "[(15.4, 0.0, 0.358)]",
+   "expect": "look",
+   "observed": "look",
+   "ok": true
+  },
+  "accents/scale/2x_still_caught": {
+   "detail": "",
+   "expect": "look",
+   "observed": "look",
+   "ok": true
+  },
   "capture_gate/copied_manifest": {
    "detail": "the manifest belongs to another image (its image_sha256 doesn't match this PNG)",
    "expect": "unverified",
@@ -318,6 +517,138 @@
    "detail": "",
    "expect": "verdict capped at partial",
    "observed": "partial",
+   "ok": true
+  },
+  "census/clean/nudged": {
+   "detail": "",
+   "expect": "within",
+   "observed": "within",
+   "ok": true
+  },
+  "census/clean/same": {
+   "detail": "",
+   "expect": "within",
+   "observed": "within",
+   "ok": true
+  },
+  "census/determinism/twice": {
+   "detail": "",
+   "expect": "equal",
+   "observed": "equal",
+   "ok": true
+  },
+  "census/hue_support/stray_tint": {
+   "detail": "",
+   "expect": "caught",
+   "observed": "caught",
+   "ok": true
+  },
+  "census/planted/colour_flood": {
+   "detail": "census/alignment_ratio,census/chromatic_fraction,census/empty_cells,census/mass_top5,census/top_hue_share",
+   "expect": "caught",
+   "observed": "caught",
+   "ok": true
+  },
+  "census/planted/foreign_hue": {
+   "detail": "census/foreign_hue",
+   "expect": "caught",
+   "observed": "caught",
+   "ok": true
+  },
+  "census/planted/grain": {
+   "detail": "census/fill_noise",
+   "expect": "caught",
+   "observed": "caught",
+   "ok": true
+  },
+  "census/planted/light_ground": {
+   "detail": "census/background_tone",
+   "expect": "caught",
+   "observed": "caught",
+   "ok": true
+  },
+  "census/planted/mass_shift": {
+   "detail": "census/balance_x,census/chromatic_fraction,census/empty_cells,census/ink_coverage,census/mass_top5",
+   "expect": "caught",
+   "observed": "caught",
+   "ok": true
+  },
+  "census/planted/soften": {
+   "detail": "census/edge_sharpness",
+   "expect": "caught",
+   "observed": "caught",
+   "ok": true
+  },
+  "census/planted/thicker_strokes": {
+   "detail": "census/stroke_permille",
+   "expect": "caught",
+   "observed": "caught",
+   "ok": true
+  },
+  "census/profile/round_trip": {
+   "detail": "",
+   "expect": "equal",
+   "observed": "equal",
+   "ok": true
+  },
+  "census/relations/determinism": {
+   "detail": "",
+   "expect": "equal",
+   "observed": "equal",
+   "ok": true
+  },
+  "census/relations/intent/consistent_offset": {
+   "detail": "median 0.0 -> 0.0833, spread 0.0 -> 0.0",
+   "expect": "median moves, spread quiet",
+   "observed": "median moves, spread quiet",
+   "ok": true
+  },
+  "census/relations/planted/beside_flush_share": {
+   "detail": "0.7059 -> 0.0",
+   "expect": "caught",
+   "observed": "caught",
+   "ok": true
+  },
+  "census/relations/planted/fit_centred_share": {
+   "detail": "1.0 -> 0.6",
+   "expect": "caught",
+   "observed": "caught",
+   "ok": true
+  },
+  "census/relations/planted/fit_offset_spread": {
+   "detail": "0.0 -> 0.0625",
+   "expect": "caught",
+   "observed": "caught",
+   "ok": true
+  },
+  "census/relations/planted/fit_ratio_spread": {
+   "detail": "0.0 -> 0.1944",
+   "expect": "caught",
+   "observed": "caught",
+   "ok": true
+  },
+  "census/relations/planted/near_miss_share": {
+   "detail": "0.1335 -> 0.2415",
+   "expect": "caught",
+   "observed": "caught",
+   "ok": true
+  },
+  "census/relations/planted/sibling_gap_consistency": {
+   "detail": "0.6271 -> 0.5",
+   "expect": "caught",
+   "observed": "caught",
+   "ok": true
+  },
+  "census/relations/planted/sibling_size_match": {
+   "detail": "0.4407 -> 0.3273",
+   "expect": "caught",
+   "observed": "caught",
+   "ok": true
+  },
+  "census/scale/2x_composition": {
+   "detail": "",
+   "expect": "within",
+   "observed": "within",
    "ok": true
   },
   "compare/local_banding": {
@@ -482,11 +813,91 @@
    "observed": "{'backend': 'ncc', 'n_points': 1, 'jerk_rms_mean': 0.0, 'mean_ncc': 0.0, 'points': [[[180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0], [180.0, 364.0]]]}",
    "ok": true
   },
+  "ocr/condensed_light_on_dark_reads": {
+   "detail": "",
+   "env": true,
+   "expect": "pass '11.30/AM'",
+   "observed": "pass '11.30/AM'",
+   "ok": true
+  },
+  "ocr/wrong_text_fails": {
+   "detail": "",
+   "env": true,
+   "expect": "fail",
+   "observed": "fail",
+   "ok": true
+  },
   "optional/dreamsim_skip_or_pass": {
    "detail": "",
    "env": true,
    "expect": "skipped or pass (optional)",
    "observed": "skipped",
+   "ok": true
+  },
+  "pathcheck/clean/closed_circle": {
+   "detail": "",
+   "expect": "",
+   "observed": "",
+   "ok": true
+  },
+  "pathcheck/clean/frame_corner": {
+   "detail": "",
+   "expect": "",
+   "observed": "",
+   "ok": true
+  },
+  "pathcheck/clean/open_outline": {
+   "detail": "",
+   "expect": "",
+   "observed": "",
+   "ok": true
+  },
+  "pathcheck/clean/rectangle": {
+   "detail": "",
+   "expect": "",
+   "observed": "",
+   "ok": true
+  },
+  "pathcheck/clean/relative_commands": {
+   "detail": "",
+   "expect": "",
+   "observed": "",
+   "ok": true
+  },
+  "pathcheck/closing/already_closed": {
+   "detail": "",
+   "expect": "already closed",
+   "observed": "already closed",
+   "ok": true
+  },
+  "pathcheck/closing/open_horseshoe": {
+   "detail": "",
+   "expect": "do not close",
+   "observed": "do not close",
+   "ok": true
+  },
+  "pathcheck/closing/ring_with_a_small_gap": {
+   "detail": "",
+   "expect": "safe to close",
+   "observed": "safe to close",
+   "ok": true
+  },
+  "pathcheck/planted/closed_with_z": {
+   "detail": "",
+   "expect": "pathcheck/implicit-close",
+   "observed": "pathcheck/implicit-close",
+   "ok": true
+  },
+  "pathcheck/planted/closing_line_baked_in": {
+   "detail": "",
+   "expect": "pathcheck/explicit",
+   "observed": "pathcheck/explicit",
+   "ok": true
+  },
+  "pathcheck/planted/relative_then_close": {
+   "detail": "",
+   "expect": "pathcheck/implicit-close",
+   "observed": "pathcheck/implicit-close",
    "ok": true
   },
   "perceive/ledger_C09": {

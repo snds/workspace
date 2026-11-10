@@ -11,6 +11,7 @@ Subcommands:
   census          — composition census of a screen; build a family profile from exemplars; check against one
   accents         — every patch of accent colour: does one stand alone, far larger than the rest?
   pathcheck       — SVG path data: a straight run that was never in the drawing (a closed-off open path)
+  check           — one entry point for a design artefact: accents and census on each image, the closing guard on each source SVG
   prove           — run a declarative cuespec against a build capture
   compare         — reference vs build(s): registration, SSIM, FLIP, delta-E, ranking
   motion          — frame-sequence smoothness/stutter/flicker/easing + tracks/photon
@@ -222,6 +223,75 @@ def cmd_pathcheck(args) -> int:
     return 0 if report["verdict"] == "clear" else 1
 
 
+def _composition_cases() -> list:
+    """The self-test rows of census, accents and pathcheck, in the intent gate's case shape."""
+    rows = []
+    for tool, report in (("census", census.self_test()), ("accents", accents.self_test()), ("pathcheck", pathcheck.self_test())):
+        for r in report["rows"]:
+            rows.append({"id": f"{tool}/{r['case']}", "expect": str(r["expect"]), "observed": str(r["observed"]),
+                         "detail": str(r.get("detail", "")), "ok": bool(r["ok"])})
+    return rows
+
+
+def cmd_check(args) -> int:
+    """
+    One entry point for a design artefact. Every finding has the same shape: which check, which
+    rule, where, what was found, what was expected, and what to do. Exit 0 clear, 1 findings,
+    2 when nothing could be checked (which is never a pass).
+    """
+    if args.self_test:
+        rows = _composition_cases()
+        bad = [r for r in rows if not r["ok"]]
+        _print({"format": "vqa-check-self-test/1", "verdict": "calibrated" if not bad else "miscalibrated",
+                "cases": f"{len(rows) - len(bad)}/{len(rows)}", "failing": bad})
+        return 0 if not bad else 1
+    images, sources = args.image or [], args.svg_source or []
+    if not images and not sources:
+        print("vqa check: give --image and/or --svg-source, or --self-test", file=sys.stderr)
+        return 2
+    profile = None
+    if args.profile:
+        profile = json.loads(Path(args.profile).read_text())
+        if profile.get("format") != census.PROFILE_FORMAT:
+            print(f"vqa check: {args.profile} is not a {census.PROFILE_FORMAT} file", file=sys.stderr)
+            return 2
+    layers = tuple(args.layers.split(",")) if args.layers else None
+    findings, ran, unknown = [], [], []
+    for path in images:
+        img = _core.load_image(path)
+        acc = accents.measure(img)
+        if not acc.get("available", True):
+            unknown.append({"check": "accents", "target": path, "reason": acc.get("reason")})
+        else:
+            ran.append({"check": "accents", "target": path, "verdict": acc["verdict"]})
+            for o in acc["orphans"]:
+                findings.append({"check": "accents", "target": path, "rule": o["rule"], "where": o["bbox_px"],
+                                 "found": f"{o['times_the_usual_patch']} times the usual patch, nothing drawn inside",
+                                 "expected": "accent on parts of a kind that recurs", "fix": o["fix"]})
+        if profile:
+            res = census.check(census.census(img), profile, layers=layers)
+            ran.append({"check": "census", "target": path, "profile": profile["name"], "verdict": res["verdict"],
+                        "layers": res["layers"], "unmeasured": res["unmeasured"]})
+            for f in res["findings"]:
+                findings.append({"check": "census", "target": path, "rule": f["rule"], "where": f["layer"],
+                                 "found": f["found"], "expected": f["expected"], "fix": f["fix"]})
+    for path in sources:
+        rep = pathcheck.closing_svg(Path(path).read_text())
+        ran.append({"check": "pathcheck", "target": path, "verdict": rep["verdict"], "paths": rep["paths"], "open": rep["open"]})
+        for r in rep["do_not_close"]:
+            findings.append({"check": "pathcheck", "target": path, "rule": "pathcheck/do-not-close", "where": f"path {r['path']}",
+                             "found": f"closing adds a {r['gap']} px edge, {r['gap_vs_usual']} times the usual segment",
+                             "expected": "the open path left open; the fill built as its own shape", "fix": r["fix"]})
+    verdict = "unknown" if (unknown or not ran) else ("clear" if not findings else "look")
+    payload = {"format": "vqa-check/1", "verdict": verdict, "ran": ran, "unknown": unknown, "findings": findings,
+               "not_checked": ([] if profile else ["census (no --profile given)"])
+               + ["relations against a single reference (give that reference's profile)", "meaning of colour (no check exists)"]}
+    if args.output:
+        _core.write_json(payload, args.output)
+    _print(payload)
+    return {"clear": 0, "look": 1, "unknown": 2}[verdict]
+
+
 def cmd_prove(args) -> int:
     try:
         payload = prove.run_prove(args.build, args.cuespec, out_dir=args.output,
@@ -341,6 +411,7 @@ def cmd_review_captures(args) -> int:
 
 def cmd_calibrate(args) -> int:
     report = calibrate.run_calibration(out_dir=args.output, keep_images=args.keep_images)
+    extra = _composition_cases()
     if args.cases:
         # The intent gate's replay (intent-lock/1): one row per calibration case, with the run's own
         # folder taken out so two runs of the same engine print the same bytes.
@@ -353,17 +424,19 @@ def cmd_calibrate(args) -> int:
                        "observed": clean(r["observed"]), "detail": clean(r["detail"]), "ok": r["ok"],
                        # Cases an optional dependency decides: compared only where both sides ran them.
                        **({"env": True} if r["detector"] in ("ocr", "optional") else {})}
-                      for r in report["rows"]],
+                      for r in report["rows"]] + extra,
         }, indent=1, sort_keys=True))
-        return 0 if report["verdict"] == "calibrated" else 1
+        return 0 if (report["verdict"] == "calibrated" and all(r["ok"] for r in extra)) else 1
     _print({
         "verdict": report["verdict"],
         "cases": f"{report['cases_ok']}/{report['cases_total']}",
         "per_detector": report["per_detector"],
         "misses": report["misses"],
+        "composition_checks": f"{sum(1 for r in extra if r['ok'])}/{len(extra)}",
+        "composition_misses": [r for r in extra if not r["ok"]],
         "out_dir": report["out_dir"],
     })
-    return 0 if report["verdict"] == "calibrated" else 1
+    return 0 if (report["verdict"] == "calibrated" and all(r["ok"] for r in extra)) else 1
 
 
 def main(argv=None) -> int:
@@ -442,6 +515,14 @@ def main(argv=None) -> int:
                    help="closing: source paths, before building (the guard). built: finished paths (noisy; look only)")
     p.add_argument("--self-test", action="store_true")
 
+    p = sub.add_parser("check", help="one entry point for a design artefact: exit 0 clear, 1 findings, 2 unknown")
+    p.add_argument("--image", action="append", help="a rendered export to check (repeatable)")
+    p.add_argument("--svg-source", action="append", help="source vector paths, before they are built from (repeatable)")
+    p.add_argument("--profile", help="a census profile to check each image against")
+    p.add_argument("--layers", help="comma list of composition,detail,relations (default: the profile's own)")
+    p.add_argument("--output", "-o", help="write the JSON here")
+    p.add_argument("--self-test", action="store_true", help="every planted case of census, accents and pathcheck")
+
     p = sub.add_parser("prove", help="run a cuespec against a build capture")
     p.add_argument("build")
     p.add_argument("cuespec")
@@ -514,6 +595,7 @@ def main(argv=None) -> int:
         "perceive": cmd_perceive,
         "census": cmd_census,
         "accents": cmd_accents,
+        "check": cmd_check,
         "pathcheck": cmd_pathcheck,
         "prove": cmd_prove,
         "compare": cmd_compare,
