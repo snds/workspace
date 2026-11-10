@@ -493,6 +493,8 @@ python3 09-tools/session-status.py --json
 python3 09-tools/session-status.py --check
 ```
 
+In a cloud or unknown container the first notice is the cloud line: what the harness still needs there and who may fix it (`00-bootstrap/cloud/cloud_ready.py` owns the wording; a declared device and a ready container get no line). It is the trigger that sends any agent to [00-bootstrap/cloud/README.md](../00-bootstrap/cloud/README.md).
+
 Session-start card; one conditional `CI:` line (H10) shows the latest origin/main check-run conclusion, read anonymously from api.github.com (3 s, silent on failure, no credential; `WS_CARD_OFFLINE=1` skips it; `--check` never reads the network) and the unlaned-commit count since the lane epoch; --family auto|claude|cursor|codex (Claude shows only personal-* projects: centric-* ones collapse to one count, projects with no declared profile to another, and the pending line splits; the Cursor shim passes --family cursor); label from profile_resolve.device_label(); --self-test runs the 2ff02e7 oracle.
 
 ## check-secrets.py

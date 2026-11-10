@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "doc": "What a cloud or remote container needs before the workspace harness can run in full, and who may fix each need. Read by 00-bootstrap/cloud/cloud_ready.py, which also checks this file's shape. Guide: 00-bootstrap/cloud/README.md. Approval record: 06-context/memory/decision-cloud-session-readiness.md. A fix is never a free command: `kind` names one of the fixed actions the tool implements.",
+  "approvals": {
+    "standing": "Sean approved this once, for every cloud session. Any agent may do it inside a cloud container without asking.",
+    "ask": "Ask Sean first, in each session. Say what it unlocks and what it changes.",
+    "human-only": "Only Sean does this, outside the session. An agent never does it and never works around it."
+  },
+  "needs": [
+    {
+      "id": "cloud-marker",
+      "what": "the container is marked as a cloud session",
+      "why": "The workspace picks its rules by device. Without a marker the container is an unknown device: the most restrictive rules apply, and --apply is refused.",
+      "probe": {"kind": "cloud-device"},
+      "approval": "human-only",
+      "fix": {
+        "kind": "manual",
+        "how": "Sean sets WS_CLOUD_SESSION=1 in the vendor's environment settings. Claude Code on the web sets CLAUDE_CODE_REMOTE=true by itself. An agent never sets a marker: it changes which rules apply."
+      },
+      "unlocks": ["cloud_ready.py --apply", "the cloud conduct rules (action-policy P37 to P39)"]
+    },
+    {
+      "id": "full-history",
+      "what": "the workspace clone has its full git history",
+      "why": "Vendors clone shallow. Checks that read old commits fail on a shallow clone, and the failure looks like a defect in the tree.",
+      "probe": {"kind": "git-full-history"},
+      "approval": "standing",
+      "approved": "Sean, 2026-11-10, by the agent's reading of his brief; he confirms it in review (see the decision record)",
+      "fix": {"kind": "git-unshallow"},
+      "unlocks": ["workspace-harness.py rule-of-three", "session-status.py --self-test (the oracle from history)"]
+    },
+    {
+      "id": "ssh-keygen",
+      "what": "OpenSSH's ssh-keygen is installed",
+      "why": "Sean's gate overrides are signed. Only ssh-keygen can verify a signature, so without it every override allows nothing and the H25 check fails on content he already approved.",
+      "probe": {"kind": "command", "name": "ssh-keygen"},
+      "approval": "standing",
+      "approved": "Sean, 2026-11-10",
+      "fix": {"kind": "os-package", "packages": {"apt-get": "openssh-client"}},
+      "unlocks": [
+        "check-secrets.py --class employer-substance --baseline-check (H25)",
+        "gate_override.py check",
+        "gate_override.py --self-test"
+      ]
+    },
+    {
+      "id": "git-2.54",
+      "what": "git is 2.54 or newer",
+      "why": "The git lanes use config-based hooks, which git gained in 2.54. On an older git their fixtures cannot run, so three gates stay unverified.",
+      "probe": {"kind": "min-version", "command": "git", "min": "2.54"},
+      "approval": "ask",
+      "fix": {
+        "kind": "manual",
+        "how": "On Ubuntu the Git project's own PPA (ppa:git-core/ppa) carries a newer git. Installing it adds a third-party package source and replaces the container's git, which the vendor's own tooling also uses. Checked 2026-11-10: that PPA offers 2.56 for Ubuntu 24.04. The install has not been run in a session yet."
+      },
+      "unlocks": [
+        "git_lanes.py --self-test",
+        "profile_resolve.py --self-test (the floor cases)",
+        "test-validators.py test_stub_ancestor_chain"
+      ]
+    }
+  ]
+}
