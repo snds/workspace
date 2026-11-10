@@ -581,3 +581,7 @@ not look at rhythm.
 **Abstracted.** The principles from attempts 05 to 07, with no reference to this project's style,
 are in `08-knowledge/design/visual-balance-and-reference-use.md`. That file is the lesson; this
 record is the evidence for it.
+
+**Two of the three checks are now built** (`vqa rhythm`, 2026-11-09). On 07A it returns both
+faults Sean named: the two trunks break at different places, and the notch mark appears at 12 px
+and 20 px. 07B and attempt 06 come back clear. The third, detail spread along a band, is not built.

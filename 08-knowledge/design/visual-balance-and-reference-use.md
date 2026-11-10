@@ -120,15 +120,16 @@ Checks in [[visual-prove-engine]] (`vqa`), none of which names a design system:
 | Trapped space (§2) | `vqa balance`: empty areas closed on three sides or more | Built |
 | Accent with nothing attached to it (§6) | `vqa accents` | Built |
 | A source path closed to make it fillable (§6) | `vqa pathcheck --mode closing` | Built |
-| Breaks in paired elements that do not line up (§4) | not built | Open |
-| One mark drawn at two sizes (§5) | not built | Open |
+| Breaks in paired elements that do not line up (§4) | `vqa rhythm`: stacks side by side whose breaks differ | Built; sees only breaks that are not hidden behind something |
+| One mark drawn at two sizes (§5) | `vqa rhythm`: one colour and shape on a plain field at two near sizes | Built; marks only, not strokes or radii |
+| A scaled part's stroke or radius (§5) | not built | Open |
 | Detail spread along a band, not at its joints (§3) | not built | Open; may not be measurable |
 | Which kind of balance was intended (§1) | none | A judgement |
 | Whether an imbalance carries meaning (§1) | none | A judgement |
 
 A passing check means "nothing of this kind was found", not "this is balanced". The balance
 check weighs ink. It passed a frame whose two halves had different rhythms, because rhythm is
-not weight.
+not weight; `vqa rhythm` was built for that and caught both faults on the same frame.
 
 ## Where this came from
 

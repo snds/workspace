@@ -11,6 +11,7 @@ Subcommands:
   census          — composition census of a screen; build a family profile from exemplars; check against one
   accents         — every patch of accent colour: does one stand alone, far larger than the rest?
   balance         — where the visual weight sits, which rows stop short, and which empty areas are closed in
+  rhythm          — paired stacks that break at different places, and one mark drawn at two sizes
   pathcheck       — SVG path data: a straight run that was never in the drawing (a closed-off open path)
   check           — one entry point for a design artefact: accents and census on each image, the closing guard on each source SVG
   prove           — run a declarative cuespec against a build capture
@@ -40,7 +41,7 @@ from pathlib import Path
 SKILL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SKILL_DIR))
 
-from scripts import _core, accents, balance, calibrate, capture, census, compare, evidence, geometry, interact, judge, mesh, motion, pathcheck, perceive, plant, prove, review_captures, trajectory  # noqa: E402
+from scripts import _core, accents, balance, calibrate, capture, census, compare, evidence, geometry, interact, judge, mesh, motion, pathcheck, perceive, plant, prove, review_captures, rhythm, trajectory  # noqa: E402
 
 
 def _print(payload: dict) -> None:
@@ -238,10 +239,26 @@ def cmd_balance(args) -> int:
     return 0 if all(r["verdict"] == "clear" for r in reports) else 1
 
 
+def cmd_rhythm(args) -> int:
+    if args.self_test:
+        report = rhythm.self_test()
+        _print(report)
+        return 0 if report["verdict"] == "calibrated" else 1
+    if not args.images:
+        print("vqa rhythm: give at least one image, or --self-test", file=sys.stderr)
+        return 2
+    reports = [rhythm.measure(_core.load_image(path)) for path in args.images]
+    if any(not r.get("available", True) for r in reports):
+        _print(reports[0])
+        return 2
+    _print(reports[0] if len(reports) == 1 else {"reports": reports})
+    return 0 if all(r["verdict"] == "clear" for r in reports) else 1
+
+
 def _composition_cases() -> list:
     """The self-test rows of census, accents and pathcheck, in the intent gate's case shape."""
     rows = []
-    for tool, report in (("census", census.self_test()), ("accents", accents.self_test()), ("pathcheck", pathcheck.self_test()), ("balance", balance.self_test())):
+    for tool, report in (("census", census.self_test()), ("accents", accents.self_test()), ("pathcheck", pathcheck.self_test()), ("balance", balance.self_test()), ("rhythm", rhythm.self_test())):
         for r in report["rows"]:
             rows.append({"id": f"{tool}/{r['case']}", "expect": str(r["expect"]), "observed": str(r["observed"]),
                          "detail": str(r.get("detail", "")), "ok": bool(r["ok"])})
@@ -290,6 +307,20 @@ def cmd_check(args) -> int:
                      else f"lean {b.get('lean_x')}" + (f", {b['width_used']:.0%} of the width used" if "width_used" in b else ""))
             findings.append({"check": "balance", "target": path, "rule": b["rule"], "where": b["where"], "found": found,
                              "expected": "weight shared across the content, unless the imbalance carries meaning", "fix": b["fix"]})
+        rhy = rhythm.measure(img)
+        if not rhy.get("available", True):
+            unknown.append({"check": "rhythm", "target": path, "reason": rhy.get("reason")})
+        else:
+            ran.append({"check": "rhythm", "target": path, "verdict": rhy["verdict"]})
+            for r in rhy["findings"]:
+                if r["rule"] == "rhythm/pair-breaks":
+                    found = f"two {r['direction']} side by side with {r['breaks'][0]} and {r['breaks'][1]} breaks, {r['lined_up']} lined up, {r['nearly']} nearly"
+                    expected = "paired stacks break at the same places, or one is left whole"
+                else:
+                    found = f"a {r['shape']} mark at {r['sizes_px'][0]} px ({r['counts'][0]} times) and {r['sizes_px'][1]} px ({r['counts'][1]} times)"
+                    expected = "one mark, one size, unless the sizes are a ladder chosen on purpose"
+                findings.append({"check": "rhythm", "target": path, "rule": r["rule"], "where": r["where"], "found": found,
+                                 "expected": expected, "fix": r["fix"]})
         if profile:
             res = census.check(census.census(img), profile, layers=layers)
             ran.append({"check": "census", "target": path, "profile": profile["name"], "verdict": res["verdict"],
@@ -535,6 +566,10 @@ def main(argv=None) -> int:
     p.add_argument("--region", help="x0,y0,x1,y1 in image pixels: judge one block by itself")
     p.add_argument("--self-test", action="store_true")
 
+    p = sub.add_parser("rhythm", help="paired stacks that break at different places, one mark at two sizes: exit 0 clear, 1 look")
+    p.add_argument("images", nargs="*")
+    p.add_argument("--self-test", action="store_true")
+
     p = sub.add_parser("pathcheck", help="a straight run that was never in the drawing: exit 0 clear, 1 look")
     p.add_argument("file", nargs="?", help="an SVG file")
     p.add_argument("--d", help="path data to check directly")
@@ -623,6 +658,7 @@ def main(argv=None) -> int:
         "census": cmd_census,
         "accents": cmd_accents,
         "balance": cmd_balance,
+        "rhythm": cmd_rhythm,
         "check": cmd_check,
         "pathcheck": cmd_pathcheck,
         "prove": cmd_prove,

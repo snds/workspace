@@ -491,6 +491,65 @@
    ],
    "n": 4,
    "why": "Added 10 cases: the planted and clean self-test cases of the balance check built on 2026-11-09 (lean, rows that stop short, closed-in empty areas), so it cannot be weakened without an amendment. Nothing existing changed. Sean asked for balance to be looked at from a scripting standpoint."
+  },
+  {
+   "at": "2026-11-09",
+   "changes": [
+    {
+     "case": "rhythm/clean/a_clear_size_ladder",
+     "kind": "added"
+    },
+    {
+     "case": "rhythm/clean/marks_at_one_size",
+     "kind": "added"
+    },
+    {
+     "case": "rhythm/clean/one_of_the_pair_is_whole",
+     "kind": "added"
+    },
+    {
+     "case": "rhythm/clean/pair_breaks_line_up",
+     "kind": "added"
+    },
+    {
+     "case": "rhythm/clean/runs_on_a_line_are_writing",
+     "kind": "added"
+    },
+    {
+     "case": "rhythm/clean/stacks_that_are_not_a_pair",
+     "kind": "added"
+    },
+    {
+     "case": "rhythm/determinism/twice",
+     "kind": "added"
+    },
+    {
+     "case": "rhythm/planted/one_mark_at_two_sizes",
+     "kind": "added"
+    },
+    {
+     "case": "rhythm/planted/pair_breaks_differ",
+     "kind": "added"
+    },
+    {
+     "case": "rhythm/planted/pair_breaks_nearly_line_up",
+     "kind": "added"
+    },
+    {
+     "case": "rhythm/planted/rows_break_differently",
+     "kind": "added"
+    },
+    {
+     "case": "rhythm/scale/2x_marks_still_found",
+     "kind": "added"
+    },
+    {
+     "case": "rhythm/scale/2x_pair_still_found",
+     "kind": "added"
+    }
+   ],
+   "n": 5,
+   "why": "Added 13 cases: the planted and clean self-test cases of the rhythm check built on 2026-11-09 (paired stacks that break at different places, one mark at two sizes), so it cannot be weakened without an amendment. Nothing existing changed. Sean asked for both checks to be built."
   }
  ],
  "cases": {
@@ -1155,6 +1214,84 @@
    "detail": "",
    "expect": "fail",
    "observed": "fail: state saving: capture states/gone.png is missing",
+   "ok": true
+  },
+  "rhythm/clean/a_clear_size_ladder": {
+   "detail": "",
+   "expect": "absent",
+   "observed": "absent",
+   "ok": true
+  },
+  "rhythm/clean/marks_at_one_size": {
+   "detail": "",
+   "expect": "absent",
+   "observed": "absent",
+   "ok": true
+  },
+  "rhythm/clean/one_of_the_pair_is_whole": {
+   "detail": "",
+   "expect": "absent",
+   "observed": "absent",
+   "ok": true
+  },
+  "rhythm/clean/pair_breaks_line_up": {
+   "detail": "",
+   "expect": "absent",
+   "observed": "absent",
+   "ok": true
+  },
+  "rhythm/clean/runs_on_a_line_are_writing": {
+   "detail": "",
+   "expect": "absent",
+   "observed": "absent",
+   "ok": true
+  },
+  "rhythm/clean/stacks_that_are_not_a_pair": {
+   "detail": "",
+   "expect": "absent",
+   "observed": "absent",
+   "ok": true
+  },
+  "rhythm/determinism/twice": {
+   "detail": "",
+   "expect": "equal",
+   "observed": "equal",
+   "ok": true
+  },
+  "rhythm/planted/one_mark_at_two_sizes": {
+   "detail": "",
+   "expect": "found",
+   "observed": "found",
+   "ok": true
+  },
+  "rhythm/planted/pair_breaks_differ": {
+   "detail": "",
+   "expect": "found",
+   "observed": "found",
+   "ok": true
+  },
+  "rhythm/planted/pair_breaks_nearly_line_up": {
+   "detail": "",
+   "expect": "found",
+   "observed": "found",
+   "ok": true
+  },
+  "rhythm/planted/rows_break_differently": {
+   "detail": "",
+   "expect": "found",
+   "observed": "found",
+   "ok": true
+  },
+  "rhythm/scale/2x_marks_still_found": {
+   "detail": "",
+   "expect": "found",
+   "observed": "found",
+   "ok": true
+  },
+  "rhythm/scale/2x_pair_still_found": {
+   "detail": "",
+   "expect": "found",
+   "observed": "found",
    "ok": true
   },
   "saliency/structure_over_empty": {
