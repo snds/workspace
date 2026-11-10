@@ -613,3 +613,50 @@ Two things this shows that the earlier checks did not.
 
 All three attempts are grainier than the family median. The ship drawing is finer than
 anything the references carry at this size, and the plain mass round it has not grown to match.
+
+## Attempt 08: the tree frame, drawn to need
+
+Built from 07A on 2026-11-09, guided by the field model. Saved as `attempt-08.png`. Figma:
+screen `30:29477`, curve set `30:29476`.
+
+**What changed**
+
+- **A curve family in the kit.** Four corners at two band widths (320 and a new `band/narrow`
+  of 200). Bar thickness, outer radius, inner radius and the mark are the same size in every
+  variant; only the band width differs. Each corner is drawn directly. Nothing is scaled or
+  flipped.
+- **Matched trunks.** Each is one long plain band with a short piece at each end. The breaks
+  sit at the same heights on both sides.
+- **Equal bars.** All four bars are the full 60 px. In 07A the left ones were 36.
+- **A mirrored control row.** Pills and numbers at the left, numbers and pills at the right.
+- **The subheading moved** into the bottom right bar, so it no longer competes with the title.
+
+**Measured**
+
+| | 07A | 08 | References: lowest / middle / highest |
+|---|---|---|---|
+| Full check, findings | 5 | 0 | |
+| Overall density | 0.76 | 0.78 | 0.62 / 0.84 / 1.00 |
+| Local density | 0.89 | 0.90 | 0.78 / 0.89 / 0.95 |
+| Grain for weight | 1.22 | 1.15 | 0.49 / 0.96 / 1.24 |
+| Left-right position | −0.025 | −0.022 | −0.07 / 0.00 / 0.08 |
+| Top-bottom position | 0.034 | 0.012 | −0.05 / 0.01 / 0.06 |
+| Halves alike in weight | 0.65 | 0.73 | 0.54 / 0.64 / 0.74 |
+| Halves alike in grain | 0.63 | 0.66 | 0.44 / 0.66 / 0.73 |
+
+Every measure moved toward the family's middle, and none was aimed at. Grain fell because the
+plain trunks added mass without adding edges.
+
+**Not confirmed by number.** The centre band, read as its own frame, still shows halves less
+alike in grain than in weight (0.68 against 0.56; 07A was 0.72 against 0.54). The ship's fine
+drawing crosses that band unevenly, and the measure cannot tell the frame from the drawing over
+it. By eye the trunks now match. The number does not prove it.
+
+**Still wrong**
+
+- The trunk is heavy: two slabs 532 px wide through the middle of a 3840 px screen.
+- The number table appears twice with the same figures. It is a placeholder.
+- The load chart is still left out; the trunk takes its room.
+- The curve's dimensions were read from tokens when it was drawn. A vector path cannot stay
+  bound to them, so a token change will not redraw the curves.
+- The kit's old Elbow component is still there and still used by attempts 01 to 06.
