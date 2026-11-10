@@ -10,10 +10,13 @@
       "expect": "within"
     },
     {
-      "id": "clean/reference-half-size",
+      "id": "clean/reference-half-size-composition",
       "image": "captures/S-SYS47-01.png",
       "plant": "half_size",
-      "expect": "within"
+      "expect": "within",
+      "layers": [
+        "composition"
+      ]
     },
     {
       "id": "clean/same-frame-t30s",
@@ -36,6 +39,31 @@
       "expect": "outside",
       "must_fire": [
         "census/chromatic_fraction"
+      ]
+    },
+    {
+      "id": "planted/soften",
+      "image": "captures/S-SYS47-01.png",
+      "plant": "soften",
+      "expect": "outside",
+      "note": "Caught through stroke and gap consistency, not edge_sharpness. This reference is a video capture and already soft (0.43 against 0.48-0.68 for the vector screens in the reference library), so further blur stays inside its sharpness band."
+    },
+    {
+      "id": "planted/grain",
+      "image": "captures/S-SYS47-01.png",
+      "plant": "grain",
+      "expect": "outside",
+      "must_fire": [
+        "census/fill_noise"
+      ]
+    },
+    {
+      "id": "planted/half-size-loses-detail",
+      "image": "captures/S-SYS47-01.png",
+      "plant": "half_size",
+      "expect": "outside",
+      "layers": [
+        "detail"
       ]
     },
     {

@@ -1,12 +1,12 @@
 {
-  "format": "census-profile/1",
-  "name": "legion-direction",
-  "source": "direction",
-  "note": "Written by hand from the Visual Identity pillars in 03-skills/legion-project/SKILL.md, not measured from exemplars. It states only what the pillars state: the hue set (industrial blue, orange, energy yellow). No bands: Legion has no chosen reference frames yet.",
-  "exemplar_count": 0,
-  "hues": [
-    55.0,
-    90.0,
-    270.0
-  ]
+ "format": "census-profile/1",
+ "name": "legion-direction",
+ "source": "direction",
+ "note": "Written by hand from the Visual Identity pillars in 03-skills/legion-project/SKILL.md. It states only the pillars' hue set (industrial blue, orange, energy yellow). The 2026-11-09 reference review found this fits the 3D-world references and not the interface references, which are mostly hue-free with a red, teal or cyan signal colour. Whether the hue list governs the interface is Sean's call; until then read this as the world-layer direction.",
+ "exemplar_count": 0,
+ "hues": [
+  55.0,
+  90.0,
+  270.0
+ ]
 }

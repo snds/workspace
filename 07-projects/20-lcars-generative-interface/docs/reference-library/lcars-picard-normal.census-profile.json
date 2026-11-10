@@ -1,0 +1,122 @@
+{
+ "format": "census-profile/1",
+ "engine": "vqa/1.1",
+ "name": "lcars-picard-normal",
+ "source": "exemplars",
+ "exemplars": [
+  "$LCARS_REF/1000 Followers/Titan Deck Wallpaper 2.jpg",
+  "$LCARS_REF/1000 Followers/Titan Deck Wallpaper.jpg",
+  "$LCARS_REF/Desktop/Star Trek 4K Wallpaper V1.png",
+  "$LCARS_REF/Desktop/Star Trek 4K Wallpaper V3.png",
+  "$LCARS_REF/Flj2n_JXgAEyNUV.jpg",
+  "$LCARS_REF/FnW7GWAWIAEaVJv.jpg",
+  "$LCARS_REF/Fn_WfomXEAA0QNV.jpg",
+  "$LCARS_REF/Fnbz4rZXwAQxKyt.jpg",
+  "$LCARS_REF/Fnbz4rbXwAAPyaf.jpg",
+  "$LCARS_REF/Fnbz4rdXoAUI6RD.jpg",
+  "$LCARS_REF/FoEnWAGWAAAVg8N.jpg",
+  "$LCARS_REF/FpITn1YWIAAmFSJ.jpg",
+  "$LCARS_REF/FqWBziDWwAcJi4a.jpg",
+  "$LCARS_REF/FrZ07VcWYAAXJG5.jpg",
+  "$LCARS_REF/Frontier Day - 4K.png",
+  "$LCARS_REF/FvOuK1MWcAE41ex.jpg",
+  "$LCARS_REF/FvSPYN2XgAMQMHq.jpg",
+  "$LCARS_REF/FwKXgw7XgAI94Ux.jpg",
+  "$LCARS_REF/Titan - Alerts 2 - 4K.png",
+  "$LCARS_REF/Titan - Status - 4K.png",
+  "$LCARS_REF/Titan Bridge Wallpaper 1/Titan Bridge Wallpaper V1 -  No Frame.png",
+  "$LCARS_REF/Titan EPS Wallpaper/Titan Wallpaper No Frame.jpg",
+  "$LCARS_REF/Titan Turbolift Wallpaper/Titan Turbo Lift MacBook.jpg",
+  "$LCARS_REF/Titan Ultrawide - Status.png",
+  "$LCARS_REF/Turbolift - 4K.png",
+  "$LCARS_REF/Turbolift - Macbook V2.png"
+ ],
+ "exemplar_count": 26,
+ "hue_support": 3,
+ "background_tones": [
+  "dark"
+ ],
+ "hues": [
+  30.8,
+  245.4,
+  272.2
+ ],
+ "bands": {
+  "ink_coverage": [
+   0.14748,
+   0.60352
+  ],
+  "chromatic_fraction": [
+   0.06339,
+   0.46851
+  ],
+  "top_hue_share": [
+   0.36745,
+   1.09825
+  ],
+  "hue_family_count": [
+   1.0,
+   5.0
+  ],
+  "distinct_colours": [
+   13.9,
+   39.1
+  ],
+  "tone_levels": [
+   5.65,
+   10.35
+  ],
+  "edge_density": [
+   0.00741,
+   0.04153
+  ],
+  "empty_cells": [
+   0.0,
+   0.3655
+  ],
+  "balance_x": [
+   -0.2766,
+   0.2566
+  ],
+  "balance_y": [
+   -0.2055,
+   0.2288
+  ],
+  "mass_top5": [
+   0.0983,
+   0.8345
+  ],
+  "alignment_ratio": [
+   0.1458,
+   0.6428
+  ]
+ },
+ "detail_bands": {
+  "stroke_permille": [
+   0.0,
+   3.232
+  ],
+  "stroke_consistency": [
+   0.36211,
+   1.0296
+  ],
+  "gap_permille": [
+   0.0,
+   18.7634
+  ],
+  "gap_consistency": [
+   0.1563,
+   0.6934
+  ],
+  "edge_sharpness": [
+   0.38115,
+   0.78085
+  ],
+  "fill_noise": [
+   0.0,
+   1.594
+  ]
+ },
+ "status": "proposed: membership is Claude's reading of the review notes; Sean confirms",
+ "note": "26 independent Picard-era normal-state screens. Left out: same art at another size, files with a card margin or bezel (crop first), alert states, idle starfield variants, device formats. Bands describe the aesthetic envelope only. They say nothing about what a colour means: that belongs to a colour-role decision record."
+}

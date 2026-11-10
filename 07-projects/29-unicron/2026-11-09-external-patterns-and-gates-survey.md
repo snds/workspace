@@ -446,6 +446,68 @@ What the first run taught:
   correct LCARS to see whether it wrongly objects. That needs the LCARS app checkout and a
   download.
 
+### 12.2 Full-resolution pass over Sean's reference libraries (2026-11-09)
+
+Sean pointed at his LCARS and Legion reference folders and asked that every image be judged at
+full resolution, because fidelity lives in the details. The first pass had used thumbnails and a
+census that shrinks every image to 1280 pixels wide.
+
+**What was done**
+
+- Every still was viewed whole and then in three crops at native pixel size: 102 LCARS, 29
+  curated Legion, and 24 sampled video frames (the other 625 are consecutive frames of two
+  videos). About 450 crops. Notes per image: line weights, corners, gaps, type, where the accent
+  is spent, flaws.
+- The census gained a **detail layer** read from source pixels, never scaled: the commonest thin
+  stroke and small gap, how consistent each is, edge crispness, and fill cleanliness. Self-test
+  13 of 13, with blur, grain and thicker strokes each caught by the rule that names it.
+- One reviewer's image viewer failed on five images and it wrote notes anyway. It reported this
+  itself. Those five were discarded and re-reviewed with a rule to record "not seen" on failure.
+
+**What changed from the thumbnail pass**
+
+- **49 "Picard-era screens" became 26 independent designs.** Nine files were the same art at
+  another size, four carry a card margin or bezel, and the rest were alert states, idle variants
+  or device formats. One design must count once.
+- **The LCARS folder is several families.** Detail and results:
+  [reference-library/README.md](../20-lcars-generative-interface/docs/reference-library/README.md).
+  The Picard-era family is tight: one slate-blue lead hue, a warm accent on a median 2.5% of the
+  screen in all 26, hairlines of 1 or 2 source pixels. Classic TNG is not tight: five screens,
+  six hue families.
+- **The Legion references serve different layers** (interface chrome, tactical map, strategic
+  map, 3D world, backdrop), each with its own colour behaviour. One Legion profile would be
+  wrong. The written pillars' hue list (blue, orange, yellow) fits the 3D renders. The interface
+  references are mostly hue-free with a red, teal or cyan signal. Five of them are photographed
+  or blurred and cannot be measured: mood, not specification.
+- **The census cannot see what the reviewers saw.** Shared row heights and gaps inside a group,
+  label text at a steady 0.43 to 0.46 of its cell, long edges drifting 2 to 5 pixels, a sharp
+  frame around soft artwork, two or three reds with no rule.
+
+**Three rulings from Sean that shape what comes next**
+
+1. **Detail at full resolution is the point.** Done for viewing and for four measures; not done
+   for relations.
+2. **Grid and spatial tooling must not be tied to LCARS.** It measures general relations: how
+   content fits its container, alignment within a local context, shared modules, neighbour
+   relations. It reports geometric and optical readings side by side, and judges consistency
+   within a context, not absolute values. What a family expects lives in its profile, as data.
+3. **A reference shows the look, not the meaning.** Some colour is meaningful (alert states),
+   some is aesthetic direction, some is arbitrary (much classic TNG) and would need homogenising
+   in real software. The tool cannot tell these apart. Profiles hold the aesthetic envelope only;
+   meaning goes in a colour-role decision record that a person writes. The tool may point at
+   candidates, such as colour that changes between like elements with no state change.
+
+**Not built**
+
+- <a id="a-10"></a>**A-10 Relations layer.** Per ruling 2, with a planted-defect test per
+  relation and a run on four unlike things (an LCARS screen, a Legion linework screen, a Unicron
+  app screen, a document page).
+- <a id="a-11"></a>**A-11 Colour-role record and its check.** Per ruling 3: same state, same
+  colour; one colour, one meaning. Modes (default, yellow alert, red alert) as separate palettes.
+- <a id="a-12"></a>**A-12 Per-region measurement.** Sharpness and noise by region, and cropping
+  a file to its screen before whole-image numbers.
+- Legion layer profiles. Too few clean, measurable references per layer today.
+
 **The limit.** These methods verify coherence and catch known failures. They do not verify
 beauty. The choice between two coherent options stays Sean's. A-5 and A-6 matter most because they
 capture his choices so they repeat.

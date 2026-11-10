@@ -12,8 +12,15 @@ It measures coherence with a family. It does not measure beauty, and it never as
 model. Every number is a pure function of the pixels, so the same image gives the same
 bytes.
 
-All work happens on a copy scaled to NORM_WIDTH wide, so pixel counts compare across
-captures taken at different sizes.
+Two layers, measured differently on purpose:
+
+  composition  on a copy scaled to NORM_WIDTH wide, so counts compare across captures of
+               different sizes. Scaling throws detail away, which is fine for "how much
+               of the screen is coloured" and wrong for anything fine.
+  detail       on the source pixels, never scaled: stroke widths, gap widths, how crisp
+               an edge is, how clean a flat fill is. Fidelity lives here. Sizes are
+               reported in source pixels and in thousandths of the image height, so a 4K
+               capture and a laptop capture of the same design can be compared.
 """
 from __future__ import annotations
 
@@ -59,6 +66,21 @@ ABS_TOL = {
     "alignment_ratio": 0.10,
 }
 NUMERIC = tuple(ABS_TOL)
+
+# Detail layer (native pixels). Same band rule as above.
+DETAIL_ABS_TOL = {
+    "stroke_permille": 0.6,      # the commonest thin stroke, in thousandths of the height
+    "stroke_consistency": 0.10,  # share of thin strokes at the two commonest widths (+-1 px)
+    "gap_permille": 0.8,         # the commonest small gap
+    "gap_consistency": 0.10,
+    "edge_sharpness": 0.10,      # 1-px step as a share of the 3-px step across an edge
+    "fill_noise": 0.6,           # roughness inside flat fills, in 8-bit luma steps
+}
+DETAIL = tuple(DETAIL_ABS_TOL)
+TILE = 2048                      # images above TILE_LIMIT pixels are read as native tiles
+TILE_LIMIT = 16_000_000
+SIGNED = ("balance_x", "balance_y")   # every other metric cannot go below zero
+HUE_SUPPORT = 0.10       # share of exemplars that must show a hue before the family owns it
 # Reported but never banded: the engine's corner-radius estimate has no planted-defect
 # proof at census scale yet, so it may inform a reader and may not fail a screen.
 ADVISORY = ("radius_classes", "rounded_share")
@@ -79,6 +101,12 @@ FIX = {
     "balance_y": "Visual mass sits higher or lower than in the family.",
     "mass_top5": "The largest shapes hold a different share of the drawn area. The family's big-to-small contrast is missing.",
     "alignment_ratio": "Shapes share fewer or more left edges than in the family. Snap to the family's columns.",
+    "stroke_permille": "The commonest thin stroke is thicker or thinner than the family's. Match its line weight for this output size.",
+    "stroke_consistency": "Thin strokes come in more widths than in the family. Use the family's one or two line weights only.",
+    "gap_permille": "The commonest small gap differs from the family's. Use its gutter for this output size.",
+    "gap_consistency": "Small gaps vary more than in the family. One gutter value, repeated, is what reads as built.",
+    "edge_sharpness": "Edges are softer or harder than in the family. Check for scaling, blur, or missing antialiasing.",
+    "fill_noise": "Flat fills are rougher or cleaner than in the family. Check for compression, banding or added texture.",
 }
 
 
@@ -127,6 +155,114 @@ def _hue_families(hue_deg: np.ndarray, chromatic: np.ndarray, total: int) -> lis
         families.append({"hue": round(centre, 1), "fraction": round(share, 4)})
     families.sort(key=lambda f: (-f["fraction"], f["hue"]))
     return families
+
+
+# ── Detail, at native resolution ─────────────────────────────
+
+EDGE_STEP = 24      # a channel jump this large between neighbours is an edge
+
+
+def _thin_segments(tile: np.ndarray, bg: np.ndarray, stroke_cap: int, gap_cap: int) -> tuple:
+    """
+    Cut every row into runs of near-constant colour. A thin run whose two neighbours are
+    the same colour as each other is a mark drawn across a surface: a gap if it is the
+    page ground, a stroke otherwise. This sees a rule on a coloured bar and text on a
+    fill, which a ground-versus-ink mask cannot. Returns (stroke lengths, gap lengths).
+    """
+    h, w = tile.shape[:2]
+    a = tile.astype(np.int16)
+    starts_at = np.ones((h, w), dtype=bool)
+    starts_at[:, 1:] = np.abs(a[:, 1:] - a[:, :-1]).max(axis=-1) > EDGE_STEP
+    starts = np.flatnonzero(starts_at.ravel())
+    lengths = np.diff(np.append(starts, h * w))
+    row = starts // w
+    colour = a.reshape(-1, 3)[starts + lengths // 2]
+    if starts.size < 3:
+        return np.zeros(0, dtype=np.int64), np.zeros(0, dtype=np.int64)
+    mid = slice(1, -1)
+    same_row = (row[:-2] == row[mid]) & (row[2:] == row[mid])
+    like_sides = np.abs(colour[:-2] - colour[2:]).max(axis=-1) < EDGE_STEP
+    is_ground = np.abs(colour[mid] - bg).max(axis=-1) <= 20
+    ok = same_row & like_sides
+    seg = lengths[mid]
+    return seg[ok & ~is_ground & (seg <= stroke_cap)], seg[ok & is_ground & (seg <= gap_cap)]
+
+
+def _tiles(rgb: np.ndarray) -> list:
+    """The whole image, or an even grid of native tiles when it is very large."""
+    h, w = rgb.shape[:2]
+    if h * w <= TILE_LIMIT:
+        return [rgb]
+    th, tw = min(TILE, h), min(TILE, w)
+    ys = sorted({int(round(v)) for v in np.linspace(0, h - th, 2)})
+    xs = sorted({int(round(v)) for v in np.linspace(0, w - tw, 3)})
+    return [rgb[y : y + th, x : x + tw] for y in ys for x in xs]
+
+
+def _modes(lengths: np.ndarray, cap: int) -> tuple:
+    """(commonest length, share of runs within one pixel of the two commonest lengths)."""
+    lengths = lengths[(lengths >= 1) & (lengths <= cap)]
+    if lengths.size < 50:
+        return 0, 0.0, 0
+    hist = np.bincount(lengths, minlength=cap + 2).astype(np.float64)
+    order = np.argsort(-hist, kind="stable")
+    top = [int(order[0])]
+    for cand in order[1:]:
+        if abs(int(cand) - top[0]) > 1:
+            top.append(int(cand))
+            break
+    covered = set()
+    for t in top:
+        covered.update(v for v in (t - 1, t, t + 1) if 1 <= v <= cap)
+    share = float(sum(hist[v] for v in covered) / hist.sum())
+    return top[0], share, int(lengths.size)
+
+
+def detail(img: Img, background: Optional[tuple] = None) -> dict:
+    """Fine measures on the source pixels. Nothing here is scaled."""
+    rgb = img.rgb
+    height = rgb.shape[0]
+    bg = np.asarray(background if background is not None else _core.estimate_background(rgb), dtype=np.int16)
+    stroke_cap = max(4, int(round(0.012 * height)))
+    gap_cap = max(6, int(round(0.025 * height)))
+    strokes, gaps, ratios, rough = [], [], [], []
+    tiles = _tiles(rgb)
+    for tile in tiles:
+        for view in (tile, tile.transpose(1, 0, 2)):             # across, then down
+            st, gp = _thin_segments(view, bg, stroke_cap, gap_cap)
+            strokes.append(st)
+            gaps.append(gp)
+            lum = _core.luma(view)
+            step = np.abs(view[:, 1:].astype(np.int16) - view[:, :-1].astype(np.int16)).max(axis=-1) > EDGE_STEP
+            one = np.abs(lum[:, 2:-1] - lum[:, 1:-2])            # the edge between x+1 and x+2
+            three = np.abs(lum[:, 3:] - lum[:, :-3])
+            sel = step[:, 1:-1] & (three > 30.0)
+            if sel.any():
+                ratios.append((one[sel] / three[sel]).astype(np.float32))
+            calm = ~(step[:, :-3] | step[:, 1:-2] | step[:, 2:-1] | step[:, 3:])   # no edge within two pixels
+            if calm.any():
+                second = np.abs(lum[:, 1:-3] - 2.0 * lum[:, 2:-2] + lum[:, 3:-1])
+                rough.append(second[calm].astype(np.float32))
+    stroke_px, stroke_share, stroke_n = _modes(np.concatenate(strokes), stroke_cap)
+    gap_px, gap_share, gap_n = _modes(np.concatenate(gaps), gap_cap)
+    sharp = float(np.median(np.concatenate(ratios))) if ratios else 0.0
+    noise = float(np.concatenate(rough).mean()) if rough else 0.0
+    return {
+        "measured_at": [img.width, img.height],
+        "tiles": len(tiles),
+        "stroke_px": stroke_px,
+        "gap_px": gap_px,
+        "thin_strokes": stroke_n,
+        "small_gaps": gap_n,
+        "metrics": {
+            "stroke_permille": round(stroke_px * 1000.0 / height, 3),
+            "stroke_consistency": round(stroke_share, 4),
+            "gap_permille": round(gap_px * 1000.0 / height, 3),
+            "gap_consistency": round(gap_share, 4),
+            "edge_sharpness": round(sharp, 4),
+            "fill_noise": round(noise, 4),
+        },
+    }
 
 
 def census(img: Img, background: Optional[tuple] = None) -> dict:
@@ -221,6 +357,7 @@ def census(img: Img, background: Optional[tuple] = None) -> dict:
             "mass_top5": round(mass_top5, 4),
             "alignment_ratio": round(alignment_ratio, 4),
         },
+        "detail": detail(img, background=background),
         "advisory": {
             "radius_classes": len(radius_set),
             "rounded_share": round(rounded / float(cornered), 4) if cornered else 0.0,
@@ -244,12 +381,33 @@ def build_profile(reports: list, name: str) -> dict:
         vals = [float(r["metrics"][m]) for r in reports]
         lo, hi = min(vals), max(vals)
         tol = max(float(ABS_TOL[m]), REL_TOL * max(abs(lo), abs(hi)))
-        bands[m] = [round(lo - tol, 5), round(hi + tol, 5)]
-    hues: list = []
+        low = lo - tol if m in SIGNED else max(0.0, lo - tol)
+        bands[m] = [round(low, 5), round(hi + tol, 5)]
+    detail_bands = {}
+    for m in DETAIL:
+        vals = [float(r["detail"]["metrics"][m]) for r in reports]
+        lo, hi = min(vals), max(vals)
+        tol = max(float(DETAIL_ABS_TOL[m]), REL_TOL * max(abs(lo), abs(hi)))
+        detail_bands[m] = [round(max(0.0, lo - tol), 5), round(hi + tol, 5)]
+    # A hue belongs to the family when enough exemplars show it at a size that matters.
+    # Without this, one stray tint in one exemplar makes that hue legal for everyone.
+    need = max(1, int(np.ceil(HUE_SUPPORT * len(reports))))
+    seen: list = []          # [hue, exemplars showing it]
     for r in reports:
+        counted = set()
         for fam in r["hue_families"]:
-            if not any(_hue_gap(fam["hue"], h) <= HUE_MATCH_DEG / 2.0 for h in hues):
-                hues.append(fam["hue"])
+            if fam["fraction"] < HUE_FOREIGN_MIN:
+                continue
+            for i, (h, _) in enumerate(seen):
+                if _hue_gap(fam["hue"], h) <= HUE_MATCH_DEG / 2.0:
+                    if i not in counted:
+                        seen[i][1] += 1
+                        counted.add(i)
+                    break
+            else:
+                seen.append([fam["hue"], 1])
+                counted.add(len(seen) - 1)
+    hues = [h for h, n in seen if n >= need]
     return {
         "format": PROFILE_FORMAT,
         "engine": _core.ENGINE_VERSION,
@@ -257,18 +415,25 @@ def build_profile(reports: list, name: str) -> dict:
         "source": "exemplars",
         "exemplars": [r["image"] for r in reports],
         "exemplar_count": len(reports),
+        "hue_support": need,
         "background_tones": sorted({r["background_tone"] for r in reports}),
         "hues": sorted(round(h, 1) for h in hues),
         "bands": bands,
+        "detail_bands": detail_bands,
     }
 
 
-def check(report: dict, profile: dict) -> dict:
+LAYERS = ("composition", "detail")
+
+
+def check(report: dict, profile: dict, layers: tuple = LAYERS) -> dict:
     """Findings for every metric outside its band. Empty findings means within the family."""
     findings = []
 
-    def add(rule, found, expected):
-        findings.append({"rule": f"census/{rule}", "found": found, "expected": expected, "fix": FIX[rule]})
+    def add(rule, found, expected, layer="composition"):
+        if layer in layers:
+            findings.append({"rule": f"census/{rule}", "layer": layer, "found": found,
+                             "expected": expected, "fix": FIX[rule]})
 
     # A profile written by hand from a stated direction may carry only the parts the
     # direction states: a missing key is "not stated", never "anything goes" by accident.
@@ -289,14 +454,24 @@ def check(report: dict, profile: dict) -> dict:
         v = float(report["metrics"][m])
         if v < lo or v > hi:
             add(m, report["metrics"][m], [lo, hi])
+    detail_bands = profile.get("detail_bands") or {}
+    for m in DETAIL:
+        if m not in detail_bands:
+            continue
+        lo, hi = detail_bands[m]
+        v = float(report["detail"]["metrics"][m])
+        if v < lo or v > hi:
+            add(m, report["detail"]["metrics"][m], [lo, hi], layer="detail")
     return {
         "format": "census-check/1",
         "image": report["image"],
         "profile": profile["name"],
         "exemplar_count": profile.get("exemplar_count", 0),
+        "layers": list(layers),
         "checked": sorted(
-            (["background_tone"] if tones else []) + (["foreign_hue"] if hues is not None else [])
-            + [m for m in NUMERIC if m in bands]),
+            ((["background_tone"] if tones else []) + (["foreign_hue"] if hues is not None else [])
+             + [m for m in NUMERIC if m in bands] if "composition" in layers else [])
+            + ([m for m in DETAIL if m in detail_bands] if "detail" in layers else [])),
         "verdict": "within" if not findings else "outside",
         "findings": findings,
     }
@@ -316,12 +491,22 @@ def _plant(rgb: np.ndarray, kind: str) -> np.ndarray:
         out = rgb.copy()
         out[~_core.foreground_mask(rgb, bg)] = (244, 246, 248)
         return out
+    if kind == "soften":           # detail defect: a 3x3 box blur, twice. Composition is untouched
+        out = rgb.astype(np.float32)
+        for _ in range(2):
+            pad = np.pad(out, ((1, 1), (1, 1), (0, 0)), mode="edge")
+            out = sum(pad[dy : dy + out.shape[0], dx : dx + out.shape[1]] for dy in range(3) for dx in range(3)) / 9.0
+        return np.clip(out, 0, 255).astype(np.uint8)
+    if kind == "grain":            # detail defect: deterministic +-6 luma noise on every pixel
+        ys, xs = np.mgrid[0 : rgb.shape[0], 0 : rgb.shape[1]]
+        wobble = (((xs * 7 + ys * 13) % 5) - 2) * 3
+        return np.clip(rgb.astype(np.int16) + wobble[..., None], 0, 255).astype(np.uint8)
     if kind == "half_size":        # a clean control: the same screen captured smaller
         return _core.resize_rgb(rgb, max(1, rgb.shape[1] // 2), max(1, rgb.shape[0] // 2))
     raise ValueError(f"unknown plant: {kind}")
 
 
-PLANTS = ("hue_rotate", "desaturate", "light_ground", "half_size")
+PLANTS = ("hue_rotate", "desaturate", "light_ground", "soften", "grain", "half_size")
 
 
 def litmus(manifest_path: str | Path) -> dict:
@@ -359,7 +544,8 @@ def litmus(manifest_path: str | Path) -> dict:
         rgb = _core.load_image(img_path).rgb
         if case.get("plant"):
             rgb = _plant(rgb, case["plant"])
-        res = check(census(_core.from_array(rgb)), profiles[pfile])
+        res = check(census(_core.from_array(rgb)), profiles[pfile],
+                    layers=tuple(case.get("layers", LAYERS)))
         fired = sorted(f["rule"] for f in res["findings"])
         missing = [r for r in case.get("must_fire", []) if r not in fired]
         row.update(observed=res["verdict"], fired=fired,
@@ -400,6 +586,8 @@ def _scene(ground=(8, 12, 16), nudge=0, extra=None, flood=False, lean=False) -> 
         if not lean:
             block(820 + nudge, 130 + i * 70, 400, 40, pale if i % 3 == 0 else blue)
     block(60 + nudge, 600, 1160 + shift * 2, 60, teal)
+    for i in range(40):                       # a field of 2-px rules on a 10-px pitch
+        block(70 + nudge, 170 + i * 10, 280, 2, pale)
     if flood:
         block(400, 130, 820, 440, teal)
     if extra:
@@ -439,14 +627,33 @@ def self_test() -> dict:
     for label, rgb, rule in planted:
         got, detail = verdict_of(rgb, rule)
         row(label, "caught", got, detail)
+    # Detail defects must be caught on the detail layer, by the rule that names them.
+    for label, kind, rule in (("planted/soften", "soften", "edge_sharpness"), ("planted/grain", "grain", "fill_noise")):
+        res = check(census(_core.from_array(_plant(_scene(), kind))), profile)
+        det = [f["rule"] for f in res["findings"] if f["layer"] == "detail"]
+        row(label, "caught", "caught" if f"census/{rule}" in det else "missed", ",".join(det))
+    thick = _scene()
+    for i in range(40):                       # the same rules drawn 4 px thick
+        thick[170 + i * 10 : 174 + i * 10, 70:350] = (150, 190, 215)
+    res = check(census(_core.from_array(thick)), profile)
+    row("planted/thicker_strokes", "caught",
+        "caught" if any(f["rule"] == "census/stroke_permille" for f in res["findings"]) else "missed",
+        ",".join(f["rule"] for f in res["findings"]))
+    # One stray tint in a large exemplar set must not become a family hue.
+    many = [census(_core.from_array(_scene(nudge=n))) for n in range(0, 22, 2)]
+    many.append(census(_core.from_array(_scene(extra=(820, 270, 400, 110, (200, 40, 160))))))
+    wide = build_profile(many, "self-test-many")
+    res = check(census(_core.from_array(_scene(extra=(820, 340, 400, 110, (200, 40, 160))))), wide)
+    row("hue_support/stray_tint", "caught",
+        "caught" if any(f["rule"] == "census/foreign_hue" for f in res["findings"]) else "missed")
     # Same pixels, same bytes.
     a = json.dumps(census(_core.from_array(_scene())), sort_keys=True)
     b = json.dumps(census(_core.from_array(_scene())), sort_keys=True)
     row("determinism/twice", "equal", "equal" if a == b else "differs")
     # Size must not change the answer: the same scene at twice the size stays within.
     big = np.repeat(np.repeat(_scene(), 2, axis=0), 2, axis=1)
-    got, detail = verdict_of(big)
-    row("scale/2x", "within", got, detail)
+    res = check(census(_core.from_array(big)), profile, layers=("composition",))
+    row("scale/2x_composition", "within", res["verdict"], ",".join(f["rule"] for f in res["findings"]))
     # A profile round-trips through JSON unchanged.
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "p.json"

@@ -1,0 +1,90 @@
+{
+ "format": "census-litmus/1",
+ "name": "lcars-picard-normal",
+ "profile": "lcars-picard-normal.census-profile.json",
+ "purpose": "Family litmus on the reference library. Images live outside the vault, so every case is optional: set LCARS_REF to the reference folder. With it unset the run is unknown, never a pass.",
+ "cases": [
+  {
+   "id": "clean/titan-status-4k",
+   "image": "$LCARS_REF/Titan - Status - 4K.png",
+   "expect": "within",
+   "optional": true
+  },
+  {
+   "id": "clean/transporter",
+   "image": "$LCARS_REF/FqWBziDWwAcJi4a.jpg",
+   "expect": "within",
+   "optional": true
+  },
+  {
+   "id": "clean/frontier-day-4k",
+   "image": "$LCARS_REF/Frontier Day - 4K.png",
+   "expect": "within",
+   "optional": true
+  },
+  {
+   "id": "planted/hue-rotate",
+   "image": "$LCARS_REF/Titan - Status - 4K.png",
+   "expect": "outside",
+   "optional": true,
+   "plant": "hue_rotate",
+   "must_fire": [
+    "census/foreign_hue"
+   ]
+  },
+  {
+   "id": "planted/desaturate",
+   "image": "$LCARS_REF/Titan - Status - 4K.png",
+   "expect": "outside",
+   "optional": true,
+   "plant": "desaturate",
+   "must_fire": [
+    "census/chromatic_fraction"
+   ]
+  },
+  {
+   "id": "planted/soften",
+   "image": "$LCARS_REF/Titan - Status - 4K.png",
+   "expect": "outside",
+   "optional": true,
+   "plant": "soften",
+   "must_fire": [
+    "census/edge_sharpness"
+   ]
+  },
+  {
+   "id": "planted/grain",
+   "image": "$LCARS_REF/Titan - Status - 4K.png",
+   "expect": "outside",
+   "optional": true,
+   "plant": "grain",
+   "must_fire": [
+    "census/fill_noise"
+   ]
+  },
+  {
+   "id": "other-family/classic-voyager",
+   "image": "$LCARS_REF/024_voyager_msd/Voyager.png",
+   "expect": "outside",
+   "optional": true
+  },
+  {
+   "id": "other-family/device-lock-screen",
+   "image": "$LCARS_REF/iPad/Lock Screen/LCARS-iPad V1.png",
+   "expect": "outside",
+   "optional": true
+  },
+  {
+   "id": "other-state/red-alert",
+   "image": "$LCARS_REF/Fleet Formation Mode - 4K.png",
+   "expect": "outside",
+   "optional": true
+  },
+  {
+   "id": "not-a-screen/set-photo",
+   "image": "$LCARS_REF/FwKXgwxX0AAIROS.jpg",
+   "expect": "outside",
+   "optional": true
+  }
+ ]
+}
