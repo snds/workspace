@@ -159,3 +159,53 @@ attempt 03's edges are perfectly hard. Both are honest. Being too regular has no
 - Alert modes were still not rendered.
 - The reference outline is someone's artwork of a Star Trek ship. Fine for a private test;
   not something to ship.
+
+## Attempt 03, corrected after Sean's review
+
+Sean named the two biggest faults in attempt 03: **an arbitrary large red square**, and **an
+unnatural cut in the ship's outline**. `attempt-03.png` is now the corrected version.
+
+**The cut: what went wrong**
+
+The file draws the ship's outline as open paths. The nacelle path starts at the stern, runs
+round the nacelle, and stops where it meets the hull. I closed it with a straight line back to
+its start so it could be filled. That line was never in the drawing: it ran diagonally through
+the hull, and the fill beneath it left a false wedge.
+
+**The cut: the fix**
+
+- The outline is now the file's own open paths, stroked as they are. Nothing is auto-closed.
+- The file has 19 white outline strokes in the ship area, not two. The other 17 are now drawn at
+  the lighter structure weight: the saucer rim lines, the bridge, the deflector housing, and the
+  curve under the nacelle that bounds the real gap between nacelle and hull.
+- The fill is built separately from the outline: hull plus nacelle region, minus that gap.
+- Two edges of the gap are **not in the file as white strokes** and are my inference: the
+  underside of the nacelle and the inner edge of the stern pylon. They are drawn dimmer and named
+  `Hull / Structure Inferred` so they can be found and corrected.
+
+**The red square: what went wrong**
+
+I added a block of attention colour to raise the accent share toward the family's 2.5%. It
+marked nothing. It was colour spent to hit a number, which is the arbitrary use ADR-002 exists
+to prevent.
+
+**The red square: the fix**
+
+It is gone. Attention now sits only on things an attention leader points at: three nacelle coils
+(port pylon row), and a handful of rooms at the ends of the other two attention leaders.
+
+**What this says about the tools**
+
+Both faults passed every check. Neither can be seen by the census as built.
+
+- **Accent with no referent.** A check is possible: every attention-coloured region should be an
+  element of a kind that exists elsewhere on the screen (a cell, a room, a leader), and none
+  should be far larger than the usual attention element. The red block was about forty times the
+  size of an attention room.
+- **A false edge.** This is a construction rule, not an image check: when building from source
+  vectors, never close an open path to make it fillable. Build the fill as its own shape. A
+  secondary check is possible on the result: one long straight run in an outline that is
+  otherwise all curves.
+- **Chasing a number.** I added the block because a measure said the accent was under-spent. A
+  measure that can be satisfied by adding meaningless colour needs a companion that asks what
+  the colour is attached to.
