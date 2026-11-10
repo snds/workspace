@@ -136,6 +136,24 @@ Each needs Sean. My recommendation is given where I have one, with the reason.
 - <a id="r-6"></a>**R-6 Fix the token collisions in §1.3.** `frame.amber` equals `action.amber`;
   the two mauves are 4.5 apart; the one alert sits in the frame's hue. *Recommendation:* fix
   regardless of the other rulings. A control must be distinguishable from structure.
+  **Status 2026-11-09: Sean said fix it. Two of three parts are changed, staged and not yet
+  committed**, on branch `fix/token-collisions` of the app repo (a separate checkout at
+  `~/Projects/lcars-r6-token-collisions`). A workspace guard refused the commit until the repo
+  is confirmed as personal from a plain terminal.
+  - `action.amber` `#FFCC66` → `#FFDA8A`: 13.9 from `frame.amber`, Lc 86.9 under dark ink.
+  - `action.mauve` `#F0C0D8` → `#F4BCEA`: 13.3 from `frame.mauve`, Lc 77.2.
+  - New gate: every light fill at least 12 (CIE76) from every other, and dark ink clears the
+    body-label floors on every light fill. 67 tests pass; lint clean.
+  - **The values are Claude's pick and are easy to change.** The fills sit in a narrow band
+    because dark ink must clear Lc 75, so the room to move is small: a darker, richer control
+    fails the floor, and the most colourful legal options are garish. These two are lighter or
+    slightly pinker tints of the same family.
+  - **Not changed:** `alert.orange` still shares the amber frame's hue (19.8 away, so it passes
+    the gate). Moving its hue is R-2 and R-9, which are open.
+  - **Not verified by eye.** No capture was taken. The Literal surface uses its own measured
+    values, so it should not move, but that was not proved.
+  - Found in passing: `alert.orange` is used as a plain gauge colour for healthy readings in
+    `idle-demo.ts` ("Shields 100", "Neural 88"). That is the arbitrary use this record is about.
 - <a id="r-7"></a>**R-7 How selection shows.** A brightness step on the same hue, or a colour.
   *Recommendation:* brightness, so selection can never be read as attention.
 - <a id="r-8"></a>**R-8 The accent budget.** The references hold a median 2.5% of the screen and
