@@ -60,9 +60,12 @@ color_extraction:
   auto_detect_count: 16
 
 visual_diff:
+  # Calibrated on planted defects: `python3 -m scripts.calibrate_visual_diff` must pass
+  # for this file. A quiet result means "nothing above this floor", not "matches".
   reference_path: null
-  ssim_threshold: 0.92         # game scenes have animated backgrounds — tolerate more
-  pixel_diff_threshold: 30
+  pixel_diff_threshold: 10     # game UI: tolerate a little more
+  edge_tolerance: 0.5
+  local_average_px: 2.0
   min_region_area: 300
   dilation_iterations: 4
   overlay_alpha: 0.5

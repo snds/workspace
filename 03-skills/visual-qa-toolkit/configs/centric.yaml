@@ -63,9 +63,12 @@ color_extraction:
   sample_radius: 3
 
 visual_diff:
+  # Calibrated on planted defects: `python3 -m scripts.calibrate_visual_diff` must pass
+  # for this file. A quiet result means "nothing above this floor", not "matches".
   reference_path: null
-  ssim_threshold: 0.97       # enterprise: less tolerance for implementation drift
-  pixel_diff_threshold: 20
+  pixel_diff_threshold: 6    # enterprise: less tolerance for implementation drift
+  edge_tolerance: 0.5
+  local_average_px: 2.0
   min_region_area: 150
   dilation_iterations: 3
   overlay_alpha: 0.5

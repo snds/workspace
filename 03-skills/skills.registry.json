@@ -10546,7 +10546,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:3de5acde51482a30326269aabfebd3fbb4eb82c064a8b6afd3e8396970c5b013"
+      "hash": "sha256:0726bd2e587f33aba572778ad6d300db3ccae8d0cfb5fe2a6d6283e1a6136708"
     },
     "visual-qa-type": {
       "path": "03-skills/visual-qa-type/SKILL.md",
