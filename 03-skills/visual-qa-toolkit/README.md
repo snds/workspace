@@ -81,12 +81,31 @@ python3 qa-suite.py --context ~/proj/.ctx.yaml --input ~/today-screen.png
 | `qa_spacing.py` | Image | Gaps between elements vs. a scale |
 | `qa_contrast.py` | Image | WCAG 2.x contrast for text regions |
 | `qa_color_extraction.py` | Image | Sampled colors vs. token palette (Δe) |
-| `qa_visual_diff.py` | Image + reference | SSIM + pixel diff |
+| `qa_visual_diff.py` | Image + reference | Diff regions, calibrated on planted defects. SSIM as a number. No match verdict |
 | `qa_color_vision.py` | Image | CVD simulation + color pair collapse |
 | `qa_icon_consistency.py` | Folder | Bbox / weight / stroke outliers |
 | `qa_typography.py` | Image | Cap-height vs. type scale |
 | `qa_grid_overlay.py` | Image | Grid + baseline + ruler overlay (viz only) |
 | `qa_state_comparison.py` | Folder | Pairwise SSIM between states |
+
+## Calibrating `visual_diff`
+
+```bash
+python3 -m scripts.calibrate_visual_diff                      # the three shipped configs
+python3 -m scripts.calibrate_visual_diff --config my.yaml     # a project config
+```
+
+`visual_diff` has to catch planted defects and stay quiet on harmless noise before its output is
+trusted. The calibration renders the visual prove engine's scene (`03-skills/visual-prove-engine`,
+which must sit beside this folder) and fails when a planted defect yields no diff region or a
+noise frame yields one. Run it after changing the check or a config's `visual_diff` section. CI
+runs it too.
+
+![Reference, the rule before 2026-11-11, and the calibrated rule on three calibration frames](tests/calibration-evidence.png)
+
+Measured 2026-11-11 on that scene: the earlier rule raised 22 findings on the noise frame and none
+on two planted defects (a fill color shift and gradient banding). The calibrated rule lists all
+eight planted defects and none on the noise frames.
 
 ## Invocation modes
 
@@ -150,7 +169,9 @@ See `SKILL.md` → "Project context files" for full schema and precedence rules.
 - `2` — at least one critical finding
 
 Useful for CI integration — wire the exit code into a pre-merge gate when
-visual diff is run against a design-export reference.
+visual diff is run against a design-export reference. `visual_diff` raises every
+listed region as high, so the gate fails when any region is listed. Exit `0`
+means no region above its floor. It does not mean the two images match.
 
 ## Limits to hold honestly
 
@@ -163,6 +184,11 @@ visual diff is run against a design-export reference.
   comparison.
 - Image alignment/registration for `visual_diff` is not attempted. Both
   images must be the same size and pixel-aligned.
+- A quiet `visual_diff` is not a match verdict. It lists differences above a
+  floor that the report prints: a faint tint, a very small region, or a
+  hairline that fades slightly stays under it. The calibration scene has no
+  text. For a verdict against named cues, run `vqa prove`
+  (`03-skills/visual-prove-engine`). See `SKILL.md` → "Honest limits".
 - Color-vision simulation uses Machado/Oliveira/Fernandes approximation
   matrices. Industry standard, but not a substitute for user testing.
 

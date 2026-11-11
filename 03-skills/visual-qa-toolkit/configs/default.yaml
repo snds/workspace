@@ -69,9 +69,12 @@ color_extraction:
 
 # ─── Visual diff ────────────────────────────────────────────────────
 visual_diff:
+  # Calibrated on planted defects: `python3 -m scripts.calibrate_visual_diff` must pass
+  # for this file. A quiet result means "nothing above this floor", not "matches".
   reference_path: null       # required — path to reference image
-  ssim_threshold: 0.95
-  pixel_diff_threshold: 25
+  pixel_diff_threshold: 8    # levels (0–255) the worst color channel must move by
+  edge_tolerance: 0.5        # a single pixel must move by more than this share of the local contrast
+  local_average_px: 2.0      # blur radius of the local average (anti-aliasing cancels out in it)
   min_region_area: 200
   dilation_iterations: 3
   overlay_alpha: 0.5
