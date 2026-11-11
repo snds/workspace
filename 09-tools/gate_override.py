@@ -25,9 +25,10 @@ reference masked, device, surface, session, time. The commit and PR are derived 
 Each line is signed with the device key `control/override-signing-key` (`ssh-keygen -Y sign`, namespace
 `ws-gate-override`); public keys are in tracked `02-shared-references/override-signers`. check-secrets
 allows, per (path, rule), the baseline PLUS verified ledger counts: the baseline never grows, and an
-unsigned or forged line allows nothing. The pre-push hold: `apply --gate GATE` marks the grant with
-HEAD; git_lanes' gate_push honours it once. Every apply, refusal and use also lands in the local
-`.workspace/state/receipts.jsonl`.
+unsigned or forged line allows nothing. A machine with no ssh-keygen cannot verify any line, so every
+line allows nothing there; `unverifiable()` lets check-secrets say so. The pre-push hold:
+`apply --gate GATE` marks the grant with HEAD; git_lanes' gate_push honours it once. Every apply,
+refusal and use also lands in the local `.workspace/state/receipts.jsonl`.
 
   gate_override.py intent --host H          stdin: the prompt-hook payload (never blocks; exit 0)
   gate_override.py guard --host H           stdin: the PreToolUse payload (never blocks on error)
@@ -480,19 +481,42 @@ def verified_entries(root: Path, *, index: bool = False) -> List[Tuple[dict, boo
     return [(e, *verify(e, signers)) for e in led]
 
 
+def _add_items(out: Dict[str, Dict[str, int]], entry: dict) -> None:
+    """Sum one ledger line's (path, rule, count) items into `out`."""
+    for it in entry.get("items") or []:
+        if not isinstance(it, dict):
+            continue
+        p, r, c = it.get("path"), it.get("rule"), it.get("count")
+        if isinstance(p, str) and isinstance(r, str) and isinstance(c, int) and c > 0:
+            out.setdefault(p, {})
+            out[p][r] = out[p].get(r, 0) + c
+
+
 def allowances(root: Path, *, index: bool = False) -> Dict[str, Dict[str, int]]:
     """{path: {rule: extra}} from VERIFIED H25 lines only. check-secrets adds these to the baseline."""
     out: Dict[str, Dict[str, int]] = {}
     for e, ok, _why in verified_entries(root, index=index):
-        if not ok or e.get("gate") != "H25":
-            continue
-        for it in e.get("items") or []:
-            if not isinstance(it, dict):
-                continue
-            p, r, c = it.get("path"), it.get("rule"), it.get("count")
-            if isinstance(p, str) and isinstance(r, str) and isinstance(c, int) and c > 0:
-                out.setdefault(p, {})
-                out[p][r] = out[p].get(r, 0) + c
+        if ok and e.get("gate") == "H25":
+            _add_items(out, e)
+    return out
+
+
+def unverifiable(root: Path, *, index: bool = False) -> Dict[str, Dict[str, int]]:
+    """{path: {rule: count}} named by H25 lines whose signature this machine cannot check, because
+    ssh-keygen is missing. These lines allow NOTHING (`allowances` stays empty for them). check-secrets
+    reads this only to word its failure: without it, a machine with no OpenSSH reports a signed override
+    as new employer content and asks for it to be removed. A line that could never verify (no signature,
+    no device, no signers declared) is left out. Always empty when ssh-keygen is present."""
+    if _keygen_bin():
+        return {}
+    if not read_text(root, SIGNERS_REL, index=index).strip():
+        return {}
+    led, _ = parse_ledger(read_text(root, LEDGER_REL, index=index))
+    out: Dict[str, Dict[str, int]] = {}
+    for e in led:
+        sig = e.get("sig")
+        if e.get("gate") == "H25" and isinstance(sig, str) and sig.strip() and e.get("device"):
+            _add_items(out, e)
     return out
 
 
@@ -861,6 +885,28 @@ def self_test() -> int:
                not verify(e, signers.replace(NAMESPACE, "git"))[0])
         else:
             ok("ssh-keygen present for signing tests", False, "skipped")
+
+        # A machine with no ssh-keygen: a line that carries a signature is listed as unverifiable and
+        # still allows nothing. Lines that could never verify are not listed.
+        vroot = Path(td) / "no-keygen-vault"
+        (vroot / LEDGER_REL).parent.mkdir(parents=True)
+        line = {"id": "ovr-9", "gate": "H25", "items": [{"path": "a.md", "rule": "emp-slug", "count": 2}],
+                "reason": "r", "at": "t", "device": "dev-a", "surface": "s", "sig": "not checked here"}
+        rows = [line, dict(line, id="ovr-10", sig=""), dict(line, id="ovr-11", gate="GATE")]
+        (vroot / LEDGER_REL).write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+        (vroot / SIGNERS_REL).write_text(f'dev-a namespaces="{NAMESPACE}" ssh-ed25519 AAAA\n', encoding="utf-8")
+        mod, real_bin = globals(), _keygen_bin
+        try:
+            mod["_keygen_bin"] = lambda: None
+            ok("no ssh-keygen: the signed line is listed as unverifiable",
+               unverifiable(vroot) == {"a.md": {"emp-slug": 2}}, str(unverifiable(vroot)))
+            ok("no ssh-keygen: nothing is allowed", allowances(vroot) == {})
+            (vroot / SIGNERS_REL).write_text("", encoding="utf-8")
+            ok("no ssh-keygen and no signers: nothing is listed", unverifiable(vroot) == {})
+            mod["_keygen_bin"] = lambda: "ssh-keygen"   # never run: unverifiable returns before any call
+            ok("ssh-keygen present: nothing is listed as unverifiable", unverifiable(vroot) == {})
+        finally:
+            mod["_keygen_bin"] = real_bin
 
     class FakeRules:
         def scan_text(self, t):
