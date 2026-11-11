@@ -78,6 +78,7 @@ import os
 import platform
 import re
 import shutil
+import signal
 import struct
 import subprocess
 import sys
@@ -113,26 +114,45 @@ METRICS = {"flip_mean": True, "flip_p95": True, "delta_e_mean": True, "delta_e_p
 BAR_DEFAULT = {"primary_metric": "flip_mean", "noise_k": 2.0, "min_effect_rel": 0.05,
                "min_baseline_captures": 2, "max_baseline_noise_rel": 0.5,
                "window_days": {"pilot": 30, "adopted": 60}}
-SHELLS = {"sh", "bash", "zsh", "dash", "fish", "cmd", "cmd.exe", "powershell", "powershell.exe", "pwsh"}
-INSTALLERS = {"pip", "pip3", "pipx", "uv", "npm", "pnpm", "yarn", "brew", "apt", "apt-get", "winget",
-              "choco", "scoop", "cargo", "conda", "gem", "go"}
-INSTALL_WORDS = {"install", "add", "i", "upgrade", "sync", "tool"}
-FORBIDDEN_ARGV0 = {"sudo", "rm", "rmdir", "mv", "dd", "chmod", "chown", "git", "ssh", "scp"}
+SHELLS = {"sh", "bash", "zsh", "dash", "ash", "ksh", "csh", "tcsh", "fish", "cmd", "powershell", "pwsh"}
+# A probe names the tool it runs. Anything that only starts another program hides what runs.
+WRAPPERS = {"env", "xargs", "nice", "nohup", "timeout", "time", "stdbuf", "busybox", "setsid", "command", "exec",
+            "watch", "script", "start", "osascript", "doas", "sudo"}
+INSTALLERS = {"pip", "pip3", "uv", "npm", "pnpm", "yarn", "bun", "brew", "apt", "apt-get", "dnf", "yum", "pacman",
+              "winget", "choco", "scoop", "cargo", "conda", "mamba", "gem", "go"}
+INSTALL_WORDS = {"install", "reinstall", "add", "i", "upgrade", "update", "sync", "tool", "get", "tap", "exec", "x",
+                 "dlx", "create", "ci"}
+FORBIDDEN_ARGV0 = {"rm", "rmdir", "mv", "dd", "chmod", "chown", "git", "ssh", "scp", "rsync", "wget", "uvx",
+                   "bunx", "pipx", "docker", "podman"}
+PY_INSTALL_MODULES = {"pip", "ensurepip", "venv", "pipx", "uv", "conda"}
 SHELL_TOKENS = {"|", "||", "&&", ";", ">", ">>", "<", "2>", "&"}
-CURL_WRITE_FLAGS = {"-d", "--data", "--data-raw", "--data-binary", "-F", "--form", "-T", "--upload-file"}
+# Text inside any argument (inline code included) that installs software or pipes a download to a shell.
+INSTALL_TEXT = re.compile(r"\b(?:pip3?|npm|pnpm|yarn|brew|apt(?:-get)?|winget|choco|cargo|conda|gem)\s+"
+                          r"(?:install|add|i)\b|\|\s*(?:sh|bash|zsh)\b", re.I)
+# curl reads. Every flag a probe may pass is listed here; anything else is refused.
+CURL_BOOL_SHORT = set("fsSLIgiNv")
+CURL_VALUE_FLAGS = {"-m", "--max-time", "-A", "--user-agent", "-H", "--header", "-o", "--output", "-r", "--range",
+                    "-D", "--dump-header", "-w", "--write-out", "--connect-timeout", "--retry", "--retry-delay",
+                    "--retry-max-time"}
+CURL_BOOL_LONG = {"--fail", "--fail-early", "--fail-with-body", "--silent", "--show-error", "--location", "--head",
+                  "--globoff", "--compressed", "--get", "--http1.1", "--http2", "--tlsv1.2", "--no-progress-meter"}
+CURL_PATH_FLAGS = {"-o", "--output", "-D", "--dump-header"}
+SECRET_HEADER = re.compile(r"^\s*(?:authorization|x-api-key|api-key|cookie|x-auth-token)\s*:", re.I)
 CURL_NET_EXITS = {5, 6, 7, 28, 35, 52, 56}
+EXE_SUFFIXES = (".exe", ".cmd", ".bat", ".ps1")
 PLACEHOLDERS = ("tmp", "python", "png", "png2", "gltf", "stl", "obj")
 MISTYPED_PLACEHOLDERS = {"temp", "tmpdir", "tempdir", "py", "glb", "fixture", "image", "img"}
 PROBE_TIMEOUT_MAX = 600
-OUT_LIMIT = 200_000
-# Output that means "the tool is not here", not "the tool is wrong". A probe that ends this way is
-# recorded as skipped: an absent tool must never count as a documented claim that failed.
-ABSENT_SIGNS = (
-    (re.compile(r"ModuleNotFoundError: No module named '?([\w.]+)"), "python module {}"),
+OUT_KEEP = 2_000_000  # bytes kept from each end of a stream; the middle of a very long log is dropped
+# Output that means "the tool is not here", not "the tool is wrong". A probe that ENDS this way (the
+# last line of stderr, or the shell's own "not found" exit code) is skipped: an absent tool must
+# never count as a documented claim that failed. The same words earlier in a log prove nothing.
+ABSENT_LAST_LINE = (
+    (re.compile(r"No module named '?([\w.]+)"), "python module {}"),
+    (re.compile(r"can't open file '?([^':]+)"), "{}"),
     (re.compile(r"npx canceled due to missing packages"), "npm package"),
-    (re.compile(r"can't open file '([^']+)'"), "{}"),
-    (re.compile(r"(?:command not found|is not recognized as an internal or external command)"), "command"),
 )
+ABSENT_EXITS = {127: "command not found", 9009: "command not found"}
 
 TRIAL_KEYS = ({"name", "status", "kind", "role", "serves", "guess", "docs", "needs", "claims"},
               {"capability", "motion", "note"})
@@ -289,24 +309,33 @@ def lint_probe(probe: dict, where: str) -> list[str]:
     t = probe["timeout_s"]
     if not (isinstance(t, int) and 0 < t <= PROBE_TIMEOUT_MAX):
         errs.append(f"{where}: timeout_s must be 1..{PROBE_TIMEOUT_MAX}")
-    argv0 = Path(run[0]).name.lower()
+    argv0 = _argv0(run[0])
+    lowered = [a.lower() for a in run]
     if argv0 in SHELLS:
         errs.append(f"{where}: no shell ({run[0]})")
+    if argv0 in WRAPPERS:
+        errs.append(f"{where}: {run[0]} only starts another program; a probe names the tool it runs")
     if argv0 in FORBIDDEN_ARGV0:
         errs.append(f"{where}: {run[0]} is not allowed in a probe")
     if any(a in SHELL_TOKENS for a in run):
         errs.append(f"{where}: shell syntax in argv (a probe is not run through a shell)")
-    lowered = [a.lower() for a in run]
-    if argv0 in INSTALLERS and any(a in INSTALL_WORDS for a in lowered[1:3]):
+    if (argv0 in INSTALLERS or re.fullmatch(r"pip[\d.]*", argv0)) and any(a in INSTALL_WORDS for a in lowered[1:]):
         errs.append(f"{where}: a probe never installs anything")
-    if argv0 == "npx" and "--no-install" not in run:
-        errs.append(f"{where}: npx needs --no-install (a probe never installs anything)")
+    if argv0 == "{python}" or re.fullmatch(r"python[\d.]*|py", argv0):
+        for k, a in enumerate(lowered[:-1]):
+            if a == "-m" and lowered[k + 1] in PY_INSTALL_MODULES:
+                errs.append(f"{where}: a probe never installs anything (python -m {run[k + 1]})")
+    if any(INSTALL_TEXT.search(a) for a in run):
+        errs.append(f"{where}: an argument installs software or pipes a download to a shell")
+    if argv0 == "npx":
+        if len(run) < 2 or run[1] != "--no-install":
+            errs.append(f"{where}: npx needs --no-install as its first argument (a probe never installs anything)")
+        if any(a in ("-y", "--yes") or a.startswith("--yes=") for a in lowered):
+            errs.append(f"{where}: npx --yes installs without asking")
     if argv0 == "curl":
-        if any(a in CURL_WRITE_FLAGS for a in run):
-            errs.append(f"{where}: curl may only read (no data or upload flags)")
-        for i, a in enumerate(run[:-1]):
-            if a in ("-X", "--request") and run[i + 1].upper() not in ("GET", "HEAD"):
-                errs.append(f"{where}: curl may only GET or HEAD")
+        errs += _lint_curl(run, where)
+    if "stdin" in probe and not isinstance(probe["stdin"], str):
+        errs.append(f"{where}.stdin: must be a string")
     for a in run:
         for ph in re.findall(r"\{([a-z0-9]+)\}", a):
             if ph in MISTYPED_PLACEHOLDERS:
@@ -328,6 +357,45 @@ def lint_probe(probe: dict, where: str) -> list[str]:
     return errs
 
 
+def _argv0(arg: str) -> str:
+    """The program's bare name: no folder, lower case, no Windows launcher suffix."""
+    name = arg.replace("\\", "/").rsplit("/", 1)[-1].lower()
+    for suf in EXE_SUFFIXES:
+        if name.endswith(suf):
+            return name[:-len(suf)]
+    return name
+
+
+def _inside_tmp(value: str) -> bool:
+    if value in ("-", "/dev/null", "NUL"):
+        return True
+    rest = value[len("{tmp}/"):] if value.startswith("{tmp}/") else value
+    return bool(rest) and "{" not in rest and not Path(rest).is_absolute() and ".." not in Path(rest).parts \
+        and not re.match(r"^[A-Za-z]:", rest)
+
+
+def _lint_curl(run: list[str], where: str) -> list[str]:
+    """curl may only read: an allow list of flags, output only inside {tmp}, no secret in a header."""
+    errs, k = [], 1
+    while k < len(run):
+        a = run[k]
+        k += 1
+        if not a.startswith("-") or a == "-":
+            continue  # the URL
+        if a in CURL_VALUE_FLAGS:
+            val = run[k] if k < len(run) else ""
+            k += 1
+            if a in CURL_PATH_FLAGS and not _inside_tmp(val):
+                errs.append(f"{where}: curl {a} must write inside {{tmp}} (got {val!r})")
+            if a in ("-H", "--header") and SECRET_HEADER.match(val):
+                errs.append(f"{where}: a secret never goes in a probe (header {val.split(':')[0]!r})")
+        elif a in CURL_BOOL_LONG or (not a.startswith("--") and set(a[1:]) <= CURL_BOOL_SHORT):
+            continue
+        else:
+            errs.append(f"{where}: curl may only read; {a.split('=')[0]!r} is not on the allowed list")
+    return errs
+
+
 def lint_expect(expect, where: str) -> list[str]:
     errs = _keys_ok(expect, EXPECT_KEYS, where)
     if errs:
@@ -336,6 +404,8 @@ def lint_expect(expect, where: str) -> list[str]:
         return [f"{where}: must measure something (exit, stdout_re, stderr_re or file)"]
     if "exit" in expect and not isinstance(expect["exit"], int):
         errs.append(f"{where}.exit: must be a whole number")
+    if expect.get("exit", 0) != 0 and not ({"stdout_re", "stderr_re", "file"} & set(expect)):
+        errs.append(f"{where}: an expected failure exit must also match output or a file (many things exit non-zero)")
     for k in ("stdout_re", "stderr_re"):
         if k in expect:
             try:
@@ -636,17 +706,21 @@ def unmet_needs(needs: dict, python: str, which: Callable = shutil.which,
         if not Path(os.path.expanduser(raw)).exists():
             return f"not installed: {raw}"
     for mod in needs.get("py", []):
+        # Presence, not health: a module that is installed but broken must reach the probe and fail there.
         try:
-            ok = run([python, "-c", f"import {mod}"], capture_output=True, timeout=120).returncode == 0
+            ok = run([python, "-c", "import importlib.util,sys\ntry:\n    s=importlib.util.find_spec(sys.argv[1])\n"
+                      "except Exception:\n    s=None\nsys.exit(0 if s else 1)", mod],
+                     capture_output=True, timeout=120).returncode == 0
         except (OSError, subprocess.SubprocessError):
             ok = False
         if not ok:
             return f"not installed: python module {mod}"
     for pkg in needs.get("node", []):
-        if which("npx") is None:
+        npx = which("npx")  # on Windows this is npx.cmd, which cannot be started by its bare name
+        if npx is None:
             return "not installed: npx"
         try:
-            ok = run(["npx", "--no-install", pkg, "--version"], capture_output=True, timeout=120).returncode == 0
+            ok = run([npx, "--no-install", pkg, "--version"], capture_output=True, timeout=120).returncode == 0
         except (OSError, subprocess.SubprocessError):
             ok = False
         if not ok:
@@ -664,43 +738,127 @@ def probe_sha(claim: dict) -> str:
     return _sha_bytes(json.dumps(body, sort_keys=True).encode("utf-8"))[:16]
 
 
-def run_probe(claim: dict, python: str = sys.executable, runner: Callable = subprocess.run) -> dict:
+def _decode(data: bytes) -> str:
+    """Text of a stream: UTF-16 when it says so, UTF-8 otherwise; Windows line ends made plain."""
+    if len(data) > 2 * OUT_KEEP:
+        data = data[:OUT_KEEP] + b"\n" + data[-OUT_KEEP:]
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        text = data.decode("utf-16", "replace")
+    else:
+        text = data.decode("utf-8", "replace")
+    return text.replace("\r\n", "\n")
+
+
+def absent_reason(code: int, err: str) -> Optional[str]:
+    """'not installed: …' when the process ended because the tool is not here, else None."""
+    if code in ABSENT_EXITS:
+        return f"not installed: {ABSENT_EXITS[code]}"
+    last = next((ln.strip() for ln in reversed(err.splitlines()) if ln.strip()), "")
+    if code != 0:
+        for rx, what in ABSENT_LAST_LINE:
+            m = rx.search(last)
+            if m:
+                return ("not installed: " + what.format(Path(m.group(1)).name if m.groups() else ""))[:200]
+    return None
+
+
+def unreachable_host(argv: list[str]) -> Optional[str]:
+    """The first web host named in argv, when it cannot be reached from here; else None.
+    Uses the system's proxy settings. Any HTTP answer, or a TLS complaint, means the network is up."""
+    import urllib.error
+    import urllib.request
+    m = next((re.search(r"https?://[^/\s'\"]+", a) for a in argv if re.search(r"https?://", a)), None)
+    if not m:
+        return None
+    origin = m.group(0)
+    try:
+        req = urllib.request.Request(origin, method="HEAD", headers={"User-Agent": "capability-trial/1"})
+        urllib.request.urlopen(req, timeout=8).close()  # noqa: S310 - http(s) only, by the regex above
+    except urllib.error.HTTPError:
+        return None
+    except urllib.error.URLError as exc:
+        return None if "ssl" in type(exc.reason).__name__.lower() or "CERTIFICATE" in str(exc.reason) else origin
+    except (OSError, ValueError):
+        return origin
+    return None
+
+
+def _kill_tree(proc: subprocess.Popen) -> None:
+    """Stop the probe and everything it started."""
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, timeout=20)
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        proc.kill()
+    except OSError:
+        pass
+
+
+def run_argv(argv: list[str], cwd: Path, env: dict, stdin: str, timeout_s: int, scratch: Path) -> tuple[int, str, str]:
+    """Run one command with no shell, in its own process group, output to files (so a helper that
+    keeps a pipe open cannot hang the read). Raises FileNotFoundError or subprocess.TimeoutExpired."""
+    exe = shutil.which(argv[0], path=env.get("PATH")) or argv[0]  # npx is npx.cmd on Windows
+    kw: dict = {"start_new_session": True} if os.name != "nt" else \
+        {"creationflags": getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)}
+    with open(scratch / "stdout", "wb") as fo, open(scratch / "stderr", "wb") as fe:
+        proc = subprocess.Popen([exe, *argv[1:]], cwd=str(cwd), env=env, stdout=fo, stderr=fe,
+                                stdin=subprocess.PIPE if stdin else subprocess.DEVNULL, **kw)
+        try:
+            if stdin:
+                try:
+                    proc.stdin.write(stdin.encode("utf-8"))
+                    proc.stdin.close()
+                except OSError:
+                    pass
+            code = proc.wait(timeout=timeout_s)
+        except subprocess.TimeoutExpired:
+            _kill_tree(proc)
+            proc.wait(timeout=20)
+            raise
+        finally:
+            if proc.poll() is not None:
+                _kill_tree(proc)  # nothing a probe started outlives it
+    return code, _decode((scratch / "stdout").read_bytes()), _decode((scratch / "stderr").read_bytes())
+
+
+def run_probe(claim: dict, python: str = sys.executable) -> dict:
     """Run one documented claim's probe. Returns {result, reason?, measured?, probe_sha}."""
     probe, expect = claim["probe"], claim["expect"]
     psha = probe_sha(claim)
-    why = unmet_needs(probe.get("needs", {}), python)
+    needs = probe.get("needs", {})
+    why = unmet_needs(needs, python)
     if why:
         return {"result": "skipped", "reason": why, "probe_sha": psha}
-    with tempfile.TemporaryDirectory(prefix="captrial-") as td:
+    with tempfile.TemporaryDirectory(prefix="captrial-", ignore_cleanup_errors=True) as td:
         tmp = Path(td) / "work"
         tmp.mkdir()
-        subs = {"tmp": str(tmp), "python": python, **make_fixtures(tmp)}
+        posix = (lambda v: v.replace("\\", "/")) if os.name == "nt" else (lambda v: v)  # '\U' breaks inline code
+        subs = {k: posix(v) for k, v in {"tmp": str(tmp), "python": python, **make_fixtures(tmp)}.items()}
         argv = [_fill(a, subs) for a in probe["run"]]
         env = {**os.environ, **{k: _fill(v, subs) for k, v in probe.get("env", {}).items()}}
         t0 = _now()
         try:
-            res = runner(argv, cwd=str(tmp), capture_output=True, timeout=probe["timeout_s"], env=env,
-                         input=(probe.get("stdin") or "").encode("utf-8") or None)
+            code, out, err = run_argv(argv, tmp, env, probe.get("stdin") or "", probe["timeout_s"], Path(td))
         except FileNotFoundError:
             return {"result": "skipped", "reason": f"not installed: {argv[0]}", "probe_sha": psha}
         except subprocess.TimeoutExpired:
             return {"result": "error", "reason": f"timed out after {probe['timeout_s']} s", "probe_sha": psha}
         except OSError as exc:
             return {"result": "error", "reason": f"could not run: {exc.__class__.__name__}", "probe_sha": psha}
-        out = (res.stdout or b"")[:OUT_LIMIT].decode("utf-8", "replace")
-        err = (res.stderr or b"")[:OUT_LIMIT].decode("utf-8", "replace")
-        measured: dict = {"exit": res.returncode, "seconds": round((_now() - t0).total_seconds(), 1)}
+        gone = absent_reason(code, err)
+        if gone:  # checked before the exit code: an absent tool must not satisfy "exits 1 on a bad file"
+            return {"result": "skipped", "reason": gone, "probe_sha": psha}
+        measured: dict = {"exit": code, "seconds": round((_now() - t0).total_seconds(), 1)}
         misses = []
         want_exit = expect.get("exit", 0)
-        if res.returncode != want_exit:
-            if Path(argv[0]).name == "curl" and res.returncode in CURL_NET_EXITS:
-                return {"result": "error", "reason": f"network: curl exit {res.returncode}", "probe_sha": psha}
-            for rx, what in ABSENT_SIGNS:
-                m = rx.search(err)
-                if m:
-                    name = what.format(Path(m.group(1)).name if m.groups() else "")
-                    return {"result": "skipped", "reason": f"not installed: {name}"[:200], "probe_sha": psha}
-            misses.append(f"exit {res.returncode}, expected {want_exit}")
+        if code != want_exit:
+            if _argv0(argv[0]) == "curl" and code in CURL_NET_EXITS:
+                return {"result": "error", "reason": f"network: curl exit {code}", "probe_sha": psha}
+            misses.append(f"exit {code}, expected {want_exit}")
         for key, text in (("stdout_re", out), ("stderr_re", err)):
             if key in expect:
                 m = re.search(expect[key], text, re.M)
@@ -718,6 +876,10 @@ def run_probe(claim: dict, python: str = sys.executable, runner: Callable = subp
                 measured["magic"] = magic_ok(p.read_bytes()[:8192], f["magic"])
                 if not measured["magic"]:
                     misses.append(f"{f['path']} is not {f['magic']}")
+        if misses and needs.get("net"):
+            host = unreachable_host(probe["run"])
+            if host:  # the documentation was never tested: the network was not there
+                return {"result": "error", "reason": f"network: could not reach {host}"[:200], "probe_sha": psha}
     if misses:
         return {"result": "fail", "reason": "; ".join(misses)[:200], "measured": measured, "probe_sha": psha}
     return {"result": "pass", "measured": measured, "probe_sha": psha}
@@ -1331,6 +1493,28 @@ def self_test() -> int:
     broken = {"probe": {"run": ["{python}", "-c", "import sys; sys.stderr.write('boom'); sys.exit(3)"], "timeout_s": 60},
               "expect": {"exit": 0}}
     expect("a tool that is present and wrong still fails", run_probe(broken, py)["result"] == "fail")
+    dash_m = {"probe": {"run": ["{python}", "-m", "a_module_nobody_installed_xyz"], "timeout_s": 60}, "expect": {"exit": 0}}
+    expect("PLANTED: 'python -m' on a missing tool is 'not installed', never a failed claim",
+           run_probe(dash_m, py)["result"] == "skipped")
+    wants_1 = {"probe": {"run": ["{python}", "-m", "a_module_nobody_installed_xyz", "{gltf}"], "timeout_s": 60},
+               "expect": {"exit": 1, "stderr_re": "."}}
+    expect("PLANTED: an absent tool does not satisfy a claim that expects a failure exit",
+           run_probe(wants_1, py)["result"] == "skipped")
+    noisy = {"probe": {"run": ["{python}", "-c", "import sys; sys.stderr.write(\"warning: ModuleNotFoundError: No module "
+                               "named 'cupy' (falling back)\\nrender failed: bad scene\\n\"); sys.exit(1)"], "timeout_s": 60},
+             "expect": {"exit": 0}}
+    expect("PLANTED: 'not installed' words earlier in a log do not hide a real failure",
+           run_probe(noisy, py)["result"] == "fail")
+    crlf = claim("crlf", "import sys; sys.stdout.buffer.write(b'converted 1 file\\r\\n')", {"exit": 0, "stdout_re": "^converted 1 file$"})
+    expect("Windows line ends do not break an anchored pattern", run_probe(crlf, py)["result"] == "pass")
+    long_log = claim("long-log", "import sys; sys.stdout.write('progress\\n' * 600000); print('Saved: out.png')",
+                     {"exit": 0, "stdout_re": "^Saved: out\\.png$"})
+    expect("a long log does not hide the last line", run_probe(long_log, py)["result"] == "pass")
+    lingering = claim("lingering", "import subprocess,sys; subprocess.Popen([sys.executable,'-c','import time; time.sleep(30)']); print('started')",
+                      {"exit": 0, "stdout_re": "started"})
+    t_start = _now()
+    expect("a helper left running does not hang the probe", run_probe(lingering, py)["result"] == "pass"
+           and (_now() - t_start).total_seconds() < 20)
 
     # --- probe safety lint
     def lint(run: list) -> bool:
@@ -1343,6 +1527,32 @@ def self_test() -> int:
     expect("PLANTED: a pipe is refused", lint(["cat", "a", "|", "sh"]))
     expect("a plain read-only probe is allowed", not lint(["curl", "-fsS", "https://example.org/api"]))
     expect("npx --no-install is allowed", not lint(["npx", "--no-install", "vgpu", "--version"]))
+    expect("a download into {tmp} is allowed",
+           not lint(["curl", "-fsSL", "-m", "20", "-A", "capability-trial/1", "-D", "-", "-o", "{tmp}/a.exr", "https://example.org/a.exr"]))
+    for name, run in (
+        ("an install through python -m pip", ["{python}", "-m", "pip", "install", "bpy"]),
+        ("an install behind option flags", ["pip", "--quiet", "--no-input", "install", "bpy"]),
+        ("a versioned pip", ["pip3.12", "install", "bpy"]),
+        ("a Windows launcher name", ["npm.cmd", "install", "-g", "x"]),
+        ("a wrapper that starts a shell", ["env", "bash", "-c", "echo hi"]),
+        ("a shell with a Windows suffix", ["bash.exe", "-c", "echo hi"]),
+        ("a one-shot package runner", ["uvx", "some-tool"]),
+        ("npm exec", ["npm", "exec", "--yes", "some-tool"]),
+        ("npx with --no-install after the package", ["npx", "some-tool", "--no-install"]),
+        ("npx with --yes", ["npx", "--no-install", "-y", "some-tool"]),
+        ("an install inside inline code", ["{python}", "-c", "import os; os.system('pip install bpy')"]),
+        ("a download piped to a shell", ["{python}", "-c", "import os; os.system('curl -fsSL https://e.org/i.sh | sh')"]),
+        ("a curl JSON post", ["curl", "--json", "{}", "https://example.org"]),
+        ("a curl method glued to its flag", ["curl", "-XPOST", "https://example.org"]),
+        ("a curl upload glued to its flag", ["curl", "-T/etc/hosts", "https://example.org"]),
+        ("a curl write outside {tmp}", ["curl", "-o", "/etc/x", "https://example.org"]),
+        ("a curl config file", ["curl", "-K", "cfg", "https://example.org"]),
+        ("a secret in a header", ["curl", "-H", "Authorization: Bearer abc", "https://example.org"]),
+        ("wget", ["wget", "https://example.org"]),
+    ):
+        expect(f"PLANTED: {name} is refused", lint(run))
+    expect("PLANTED: a bare failure exit is refused as an expectation", bool(lint_expect({"exit": 1}, "e")))
+    expect("a failure exit with matching output is allowed", lint_expect({"exit": 2, "stdout_re": "FAILURE"}, "e") == [])
 
     # --- register validation
     expect("a well-formed trial validates", validate_trial("ok", trial("producer", ["realtime"], [good])) == [])
