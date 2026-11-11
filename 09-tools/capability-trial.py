@@ -443,8 +443,8 @@ def validate_row(row: dict, trials: dict, retired: Optional[dict] = None) -> lis
     if kind == "probe":
         # A row for a claim that was since edited or dropped is history, not an error: the gate
         # ignores it, because it matches results to the current probe by `probe_sha`.
-        if row["result"] not in RESULTS:
-            errs.append(f"result one of {sorted(RESULTS)}")
+        if row["result"] not in RESULTS - {"skipped"}:
+            errs.append("result is pass, fail or error (a skipped probe is never recorded)")
         if not (isinstance(row["probe_sha"], str) and re.fullmatch(r"[0-9a-f]{16}", row["probe_sha"])):
             errs.append("probe_sha must be the 16-character hash the tool stamps")
         if row["result"] in ("pass", "fail") and not isinstance(row.get("measured"), dict):
@@ -1140,10 +1140,22 @@ def cmd_probe(args, root: Path) -> int:
     if not rows:
         print("no claim with a probe matched", file=sys.stderr)
         return 2
-    rc = _emit(rows, args, root)
-    if not args.json:
+    # A skipped probe never ran, so there is nothing measured to keep: it is printed, not recorded.
+    ran = [r for r in rows if r["result"] != "skipped"]
+    rc = 0
+    if args.write and ran:
+        why = _may_write()
+        if why:
+            print(why, file=sys.stderr)
+            rc = 1
+        else:
+            for r in ran:
+                _append(root, r)
+    if args.json:
+        print(json.dumps(rows, indent=2, sort_keys=True))
+    else:
         print(f"{args.id}: " + ", ".join(f"{v} {k}" for k, v in counts.items() if v)
-              + ("" if args.write else " (not recorded; add --write)"))
+              + (f" ({len(ran)} recorded)" if args.write and not rc else " (not recorded; add --write)"))
     return rc or (1 if counts["fail"] else 0 if counts["pass"] else 2)
 
 
@@ -1471,6 +1483,8 @@ def self_test() -> int:
         expect("a row for a claim that was since dropped is history, not an error",
                validate_row(dict(okp, claim="gone"), trials) == [])
         expect("PLANTED: a probe row with a made-up hash is refused", bool(validate_row(dict(okp, probe_sha="n/a"), trials)))
+        expect("PLANTED: a skipped probe typed into the ledger is refused",
+               bool(validate_row({k: v for k, v in dict(okp, result="skipped").items() if k != "measured"}, trials)))
         reg_p = root / TRIALS_REL
         keep = reg_p.read_text(encoding="utf-8")
         both = json.loads(keep)
