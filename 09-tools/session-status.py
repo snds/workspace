@@ -917,6 +917,12 @@ def _pinned(mods: list, consts: dict, doctor: Path, label: str):
             # oracle predates it. Pinned off here; its own cases (planted stamps) run below.
             keep["routing_stamp_stale"] = mod.routing_stamp_stale
             mod.routing_stamp_stale = lambda *a, **k: None
+        if hasattr(mod, "change_ledger_notice"):
+            # The change-ledger line reads the live ledger on the real clock, so it appears whenever a
+            # row comes due; the oracle predates it. Pinned off here; change-ledger.py --self-test
+            # carries its cases.
+            keep["change_ledger_notice"] = mod.change_ledger_notice
+            mod.change_ledger_notice = lambda *a, **k: None
         saved.append((mod, keep))
         for k, v in consts.items():
             setattr(mod, k, v)

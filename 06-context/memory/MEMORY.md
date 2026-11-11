@@ -17,6 +17,7 @@ New entry: copy `_template.md`, fill it in, add a line below.
 - [[fact-intent-app]] — `fact` · Intent.app + intentd 0.9.12 on Personal MBP; `git.autoCommit` false; secrets stay off-git.
 - [[fact-claude-code-sandbox-limits]] — `fact` · Claude Code's Bash sandbox on the Work MBP blocks `api.github.com` (so `gh` says "token invalid" while git works), denies `ps`, and slows git (xcrun cache); run slow harness gates outside it; the wall guard refuses PATH-swapped git and `GH_CONFIG_DIR=` overrides.
 - [[fact-work-mbp-desktop-onedrive-backup]] — `fact` · on the Work MBP the Desktop is backed up to the employer's OneDrive by policy; a personal file there is expected, not a separation slip (2026-10-18).
+- [[fact-device-graphics-hardware]] — `fact` · graphics hardware per device: the Windows PC `Enterprise` has an NVIDIA RTX 5090, the MacBook Pros are Apple Silicon, cloud sessions have no GPU; decides where a GPU-gated tool or a real-time measurement can run.
 - [[fact-unraid-server]] — `fact` · Sean's Unraid home server: how to reach it (LAN / key / sandbox) + what runs on it.
 - [[fact-github-actions-billing]] — `fact` · `snds` has a payment method and an Actions budget since 2026-10-19; private-repo CI runs past the free 2,000 minutes, up to the budget; cadence per [[github-actions-private-repo-minutes]].
 - [[feedback-infra-ip-disclosure]] — `feedback` · internal/LAN IPs OK to record; external/WAN IP never (the real attack surface).
@@ -74,5 +75,6 @@ New entry: copy `_template.md`, fill it in, add a line below.
 - [[decision-public-residual-detail]] — `decision` · gap detail follows the repo's visibility: in this public vault a known gap is written at class level with a stable ID; recipes and machine posture stay held, code and fixtures stay public (F-14, 2026-09-23).
 - [[decision-one-matcher-per-workspace]] — `decision` · one Layer-0 matcher (`prompt_route.py`); every surface delegates and `evaluate-surface-trajectories.py` proves each real entry point delivers the same context.
 - [[decision-reachability-is-a-detector]] — `decision` · validators prove files are well-formed; `workspace-harness.py` proves an agent can reach them and prices the traversal — reachability + token budget are CI detectors now.
+- [[decision-capability-trials]] — `decision` · 3D tools enter on trial (2026-11-10): documented claims run as probes, gain measured against a northstar row, a 30-day window in the change ledger, an ask to Sean at the end; `09-tools/capability-trial.py`.
 - [[decision-vgpu-default-web-3d]] — `decision` · new web 3D/shader/GPU work defaults to vgpu (vgpu.sh); existing Three trees stay on the adapter; DCC unchanged.
 - [[relational-context]] — `feedback` · the working-relationship texture, in the agent's voice, carried across sessions (lives at `../relational-context.md`).

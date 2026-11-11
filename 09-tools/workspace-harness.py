@@ -143,6 +143,8 @@ QUALITY_CHAIN = [
     ("validate-status-anchors.py", ["--self-test"]),
     ("validate-workspace.py", []),
     ("validate-capabilities.py", ["--check"]),
+    ("capability-trial.py", ["validate"]),
+    ("capability-trial.py", ["--self-test"]),
     ("validate-evidence-grades.py", []),
     ("validate-evidence-grades.py", ["--self-test"]),
     ("validate-evidence-grades.py", ["--status"]),

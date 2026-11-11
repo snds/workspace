@@ -35,11 +35,15 @@
         "*"
       ],
       "requires": [
-        "gltf-transform"
+        "gltf-transform",
+        "f3d",
+        "trimesh",
+        "pyvista",
+        "splat-transform"
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:6866b6e41075437200d7a671a45b965b167baaeeea4963ba33c8d666ae93ba0f"
+      "hash": "sha256:b749f2348878044a9281374b0db0419f9734b554c163cb9d5be2d0849b5e2149"
     },
     "3d-lighting-rendering": {
       "path": "03-skills/3d-lighting-rendering/SKILL.md",
@@ -850,10 +854,14 @@
       "surfaces": [
         "*"
       ],
-      "requires": [],
+      "requires": [
+        "blender-headless",
+        "modal",
+        "janction-render"
+      ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:d582c0ac3932e5436c519c5f80ad296ded990e0b386ea63401e10f627c670999"
+      "hash": "sha256:06e8f69e022d8a836aeb83905f2a75c9155380b98989f479b3765dfe62ae8a0c"
     },
     "be-api-design": {
       "path": "03-skills/be-api-design/SKILL.md",
@@ -4450,10 +4458,14 @@
       "surfaces": [
         "*"
       ],
-      "requires": [],
+      "requires": [
+        "chrome-devtools-mcp",
+        "webgpu-inspector",
+        "apple-gpu-tools"
+      ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:6f32eac9d61c96ee11d405588433e6344ed6880f68272c4d64e1452526753b7a"
+      "hash": "sha256:5134a58b9b9dac5467aab1e5e1c3b8d1196e24163ae2cb3187801ad86587abf3"
     },
     "harness-map": {
       "path": "03-skills/harness-map/SKILL.md",
@@ -7914,11 +7926,15 @@
         "*"
       ],
       "requires": [
-        "ffmpeg"
+        "ffmpeg",
+        "openimageio",
+        "colorvideovdp",
+        "vismatch",
+        "vmaf-cambi"
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:ec6ff45e3d044f3f6e9b78c9c22a977e04d9946aff61dcb463c0c5fd3c0387e5"
+      "hash": "sha256:5cb9fffa743f0eef008c92772c35b35b2a7d2e36a5494e998e847a97e33cdcfe"
     },
     "rendering-guild": {
       "path": "03-skills/rendering-guild/SKILL.md",
@@ -9822,11 +9838,15 @@
         "*"
       ],
       "requires": [
-        "blender-mcp"
+        "blender-mcp",
+        "blender-headless",
+        "blender-lab-mcp",
+        "fxhoudinimcp",
+        "yt"
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:1d566143342075832820e7830dfd9c2200ccd9b72cbb6a2f00a19de2d349972b"
+      "hash": "sha256:fbb0e60c3829d07553380ba1ec545f70b9f7a6cd5783053ca7edbc86cbf0eae4"
     },
     "vgpu-webgpu": {
       "path": "03-skills/vgpu-webgpu/SKILL.md",
@@ -10742,7 +10762,9 @@
       "requires": [
         "chisel-mcp",
         "maige-3d-mcp",
-        "godot-mcp"
+        "godot-mcp",
+        "manifold",
+        "gda"
       ],
       "defers_to": [
         "vgpu-webgpu",
@@ -10751,7 +10773,7 @@
         "framework-17"
       ],
       "rigor_role": "command-hub",
-      "hash": "sha256:ffe7b074897b0fe99dc18d388f425da413aeb3bb325ac2821c103d248ef0dff9"
+      "hash": "sha256:b74a47b8119e3da204ca38adb33991a76b3ce7b96b4ab9e554add19febeac892"
     },
     "web-automation": {
       "path": "03-skills/web-automation/SKILL.md",

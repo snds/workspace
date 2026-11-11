@@ -18,7 +18,7 @@ tier: cross-cutting
 domain: quality
 hub: realtime-visual-craft
 related: [visual-qa-toolkit, native-visual-eval, failure-mode-premortem, reference-video-review, realtime-render-performance, interactive-capture-eval, realtime-visual-craft, lead-visual-qa, visual-qa-photoreal-rendering]
-requires: [ffmpeg]
+requires: [ffmpeg, openimageio, colorvideovdp, vismatch, vmaf-cambi]
 surfaces: ["*"]
 spec_version: "2.1"
 ---
@@ -245,6 +245,17 @@ render-qa-toolkit/
     ├── default.yaml
     └── legion.yaml
 ```
+
+## External tools on trial
+
+Preflight each id in [[capability-registry]]; `python3 09-tools/capability-trial.py cap <id>` prints one entry, so do not read the whole registry. A `pilot` is on trial. When you use one, record what it did (`capability-trial.py probe <id> --write`). When it changes a render, measure the change against the project's northstar row (`capability-trial.py impact …`). Use that is not measured proves nothing.
+
+| Capability | Status | Reach for it when |
+|---|---|---|
+| `openimageio` | adopted | The input is EXR or HDR (the checks read 8-bit PNG): convert with `oiiotool` first, and say what tone mapping you used. |
+| `colorvideovdp` | adopted | Two clips must be compared as video, flicker included. Nothing in this toolkit scores a clip against a reference clip. |
+| `vismatch` | pilot | You must confirm a capture and its reference share a camera before any same-pose metric means anything. |
+| `vmaf-cambi` | pilot | You suspect banding in a gradient and want CAMBI's number for it. |
 
 ## Related
 - hub → [[realtime-visual-craft]]
