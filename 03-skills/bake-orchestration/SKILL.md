@@ -11,6 +11,7 @@ tier: spoke
 hub: realtime-visual-craft
 domain: imaging
 related: [3d-lighting-rendering, 3d-asset-pipeline, dynamic-gi-production, adapter-webgpu-three, adapter-unreal, adapter-unity-hdrp]
+requires: [blender-headless, modal, janction-render]
 surfaces: ["*"]
 spec_version: "2.0"
 ---
@@ -109,6 +110,16 @@ Checklist:
 2. Bake farm: deterministic seed + locked addon versions.
 3. Pack writes content-addressed atlas + `bake-manifest.json`.
 4. Runtime asserts manifest hash matches loaded assets.
+
+## External tools on trial
+
+Preflight each id in [[capability-registry]]; `python3 09-tools/capability-trial.py cap <id>` prints one entry, so do not read the whole registry. A `pilot` is on trial. When you use one, record what it did (`capability-trial.py probe <id> --write`). When it changes a render, measure the change against the project's northstar row (`capability-trial.py impact …`). Use that is not measured proves nothing.
+
+| Capability | Status | Reach for it when |
+|---|---|---|
+| `blender-headless` | adopted | A bake or an offline plate should run from a script with no window. Cycles on a CPU works in a cloud session. |
+| `modal` | adopted | A bake is too slow locally and renting a GPU by the second is worth the cost. Ask before spending. |
+| `janction-render` | pilot | A Blender scene should render on a hosted farm. It uploads the scene and costs money: ask first. |
 
 ## Related
 - hub → [[realtime-visual-craft]]

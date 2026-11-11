@@ -133,6 +133,19 @@ Low-res imagery will make you think something looks better than it actually is. 
 
 ---
 
+## 9. Tool admission (every tool is a guess)
+
+A renderer, DCC bridge, generator, metric, API, or skill pack enters this work on trial and stays only on measured evidence. The rule does not depend on the project: the tool must move a real-time frame or a pre-rendered clip measurably closer to a named northstar row, or, for an instrument, catch planted defects with no misses and no false fires.
+
+- **Docs are claims.** Each documented claim becomes a probe a script runs. A claim that fails on every device it ran on fails the trial.  
+- **Gain beats noise.** Candidate against two or more baseline captures, same pose, same reference, a metric named before the run. A delta inside the baseline spread is not a gain.  
+- **Both delivery modes.** A tool that serves real-time and pre-rendered work is proven on each. A tool whose effect is temporal is proven on a clip, never a still.  
+- **Unproven is not passed.** When the window ends the change ledger runs the gate and Sean decides. Nothing is removed automatically, and nothing is kept by default.  
+
+Mechanics: `09-tools/capability-trial.py`, the register `02-shared-references/capability-trials.json`, and [Capability trials](../02-shared-references/capability-registry.md#capability-trials) in the capability registry.
+
+---
+
 ## Relationship to other frameworks
 
 | Framework | Role relative to #12 |

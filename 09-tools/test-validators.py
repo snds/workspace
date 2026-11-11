@@ -3526,6 +3526,34 @@ def main(argv: list) -> int:
     return 0
 
 
+
+class TestCapabilityTrial(unittest.TestCase):
+    """capability-trial.py: a trial's evidence is measured by the tool, never typed; a pilot has
+    documented claims, a role and a deadline; the registry's `status` field is a closed set."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ct = load("capability-trial")
+
+    def test_self_test(self):
+        self.assertEqual(self.ct.self_test(), 0)
+
+    def test_live_register_and_ledger_valid(self):
+        self.assertEqual(self.ct.check(ROOT_DIR)["failures"], [])
+
+    def test_registry_status_is_a_closed_set(self):
+        vc = load("validate-capabilities")
+        cap = {"kind": "cli", "provides": "p", "detect": {}, "install": {}, "fallback": "degrade", "powers": []}
+        errors, _ = vc.check_contract({"x": dict(cap, status="trialing")}, {}, "x")
+        self.assertTrue(any("status" in e for e in errors), errors)
+        self.assertEqual(vc.check_contract({"x": dict(cap, status="pilot")}, {}, "x")[0], [])
+        self.assertEqual(vc.check_contract({"x": cap}, {}, "x")[0], [])  # absent means adopted
+
+    def test_gate_exit_codes_feed_the_change_ledger(self):
+        # change-ledger's `check` test reads only the exit code: 0 holds, anything else is an ask.
+        trial = {"role": "producer", "serves": ["realtime"], "claims": [{"id": "c", "probe": {}}]}
+        self.assertEqual(self.ct.evaluate(trial, [])[1], 2)  # no evidence is never a pass
+
 if __name__ == "__main__":
     _windows_test_guard()
     sys.exit(main(sys.argv[1:]))
