@@ -52,8 +52,11 @@ render made with a tool against one made without it.
   the vault measured repeat-capture noise and a delta inside the noise is not a gain.
 - Rejected: automatic removal. The vault's rule is that the author never grades alone and a regressed
   change is a proposal.
-- Rejected: `render-qa-toolkit` `reference_match` as the judge. A read of it on 2026-11-10 found it
-  reported "Match OK" on all eight planted defects from the prove engine's calibration scene.
+- Rejected: `render-qa-toolkit` `reference_match` as the judge. VERIFIED by running it on 2026-11-11
+  (`qa-suite.py --only reference_match`, default config, the prove engine's calibration scene): it
+  reported "Match OK" on all eight planted defects and on the noise-only variant. Its thresholds
+  (SSIM 0.90 or more, RGB difference 18 or less) pass every one; the lowest SSIM among the defects
+  was 0.946.
 - Rejected: a vision model's opinion as evidence. It is testimony ([[measured-visual-verdicts]]).
 - Rejected: a new hub skill. The how-to lives in the registry file and in the six skills that call
   these tools.
