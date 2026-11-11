@@ -18,7 +18,8 @@ Log: `06-context/change-ledger.jsonl`, append-only, one JSON object per line; un
     test      one of:
                 {"type": "route",  "utterance": str, "expect": [skill, …], "forbid": [skill, …],
                  "exact": bool}
-                {"type": "check",  "tool": "09-tools/<name>.py", "args": [str, …]}
+                {"type": "check",  "tool": "09-tools/<name>.py", "args": [str, …],
+                 "inconclusive": [int, …]}   (optional: exit codes that mean "could not decide")
                 {"type": "repeat", "pattern": <rule-of-three slug>}
                 {"type": "none"}   (only Sean can close it; `check` never reaches holds)
                 {"type": "cost",   "metric": <token metric>, "max_increase": int}
@@ -52,7 +53,9 @@ Tests (the cheap, no-agent ones from plan 16 §3):
           no route log, or one that starts after the window does, the dead test is skipped and
           the evidence says so. The log is per device: a dead verdict means "not used here".
   A test that can't run gives probation. A failed test gives regressed. A second probation is
-  reported as needing Sean.
+  reported as needing Sean. A check whose script exits with a code listed in `inconclusive` also
+  gives probation: the script ran and could not decide (capability-trial.py exits 2 for "unproven"),
+  which is neither a pass nor a regression.
 
 Due (D185: days and relevant sessions, whichever comes later): a change with no closing verdict
 (holds, regressed, dead) whose window_days have passed since its own ts, or since its latest
@@ -97,7 +100,7 @@ VERDICTS = {"holds", "probation", "regressed", "dead"}
 CLOSING = {"holds", "regressed", "dead"}
 TEST_KEYS = {
     "route": ({"type", "utterance", "expect"}, {"forbid", "exact"}),
-    "check": ({"type", "tool"}, {"args"}),
+    "check": ({"type", "tool"}, {"args", "inconclusive"}),
     "repeat": ({"type", "pattern"}, set()),
     "cost": ({"type", "metric"}, {"max_increase"}),
     "none": ({"type"}, set()),
@@ -186,6 +189,9 @@ def validate_test(test, root: Path) -> list[str]:
         args = test.get("args", [])
         if not isinstance(args, list) or not all(isinstance(a, str) for a in args):
             errs.append("test (check): args must be a list of strings")
+        inc = test.get("inconclusive", [])
+        if not isinstance(inc, list) or not all(isinstance(c, int) and not isinstance(c, bool) and c != 0 for c in inc):
+            errs.append("test (check): inconclusive must be a list of non-zero exit codes")
     elif t == "repeat":
         if not (isinstance(test["pattern"], str) and SLUG.match(test["pattern"])):
             errs.append("test (repeat): pattern must be a rule-of-three slug")
@@ -388,7 +394,8 @@ def run_check(test: dict, root: Path):
     if res.returncode == 0:
         return "holds", f"{test['tool']} exited 0"
     tail = (res.stdout + res.stderr).strip().splitlines()[-1:] or [""]
-    return "regressed", f"{test['tool']} exited {res.returncode}: {tail[0][:120]}"
+    verdict = "probation" if res.returncode in test.get("inconclusive", []) else "regressed"
+    return verdict, f"{test['tool']} exited {res.returncode}: {tail[0][:120]}"
 
 
 def run_repeat(test: dict, change: dict, root: Path):
@@ -619,10 +626,13 @@ def summary(root: Path = ROOT) -> Optional[str]:
     st = state(rows, routes)
     d = len(due(rows, routes=routes))
     reg = sum(1 for s in st.values() if s["closed"] == "regressed")
-    bits = ([f"{d} change(s) due for a verdict"] if d else []) + ([f"{reg} regressed"] if reg else [])
+    # An open change with two or more probations has been asked about and is still undecided.
+    waiting = sum(1 for s in st.values() if not s["closed"] and s["probations"] >= 2)
+    bits = ([f"{d} change(s) due for a verdict"] if d else []) + ([f"{reg} regressed"] if reg else []) \
+        + ([f"{waiting} waiting on Sean"] if waiting else [])
     if not bits:
         return None
-    return "Change ledger: " + " · ".join(bits) + " — python3 09-tools/change-ledger.py check --due"
+    return "Change ledger: " + " · ".join(bits) + " — python3 09-tools/change-ledger.py check --due --write"
 
 
 def cmd_validate(args, root: Path) -> int:
@@ -692,6 +702,13 @@ def self_test() -> int:
             [{**route, "test": {**route["test"], "exact": "yes"}}], root)))
         expect("check holds on exit 0", evaluate(st["c1"], root)[0] == "holds")
         expect("check regresses on exit 3", evaluate(st["c2"], root)[0] == "regressed")
+        unsure = {**chk_bad, "id": "c3", "test": {"type": "check", "tool": "09-tools/bad.py", "inconclusive": [3]}}
+        expect("an exit code declared inconclusive is probation, not regressed",
+               evaluate(state([unsure])["c3"], root)[0] == "probation")
+        expect("inconclusive must be exit codes", bool(validate_rows(
+            [{**chk_ok, "test": {"type": "check", "tool": "09-tools/ok.py", "inconclusive": ["2"]}}], root)))
+        expect("exit 0 can't be declared inconclusive", bool(validate_rows(
+            [{**chk_ok, "test": {"type": "check", "tool": "09-tools/ok.py", "inconclusive": [0]}}], root)))
         expect("repeat holds with no new rows", evaluate(st["p1"], root)[0] == "holds")
         (root / "06-context/rule-of-three.jsonl").write_text(json.dumps(
             {"ts": _ts(t0 + timedelta(days=2)), "pattern": "some-gap", "instance_ref": "x.md"}) + "\n")
@@ -708,6 +725,15 @@ def self_test() -> int:
                         "family": "x", "device": "x"}]
         expect("probation extends the window", "n1" not in {s["change"]["id"] for s in due(prob)})
         expect("summary is None with no log", summary(root) is None)
+        asked = [none] + [{"kind": "verdict", "id": "n1", "ts": _ts(_now() - timedelta(days=d)),
+                           "verdict": "probation", "evidence": "", "by": "check", "surface": "x",
+                           "family": "x", "device": "x"} for d in (3, 1)]
+        log_path = root / LOG_REL
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        log_path.write_text("\n".join(json.dumps(r) for r in asked) + "\n", encoding="utf-8")
+        expect("the card says who is waiting on Sean after a second probation",
+               "1 waiting on Sean" in (summary(root) or ""))
+        log_path.unlink()
 
         # cost test
         cost = {**base, "id": "k1", "baseline": 1000,

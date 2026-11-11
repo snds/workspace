@@ -307,12 +307,12 @@ DIFF_CLASSES: dict[str, dict] = {
     },
     "context": {
         "globs": ["06-context/**"],
-        "owns": ["artifact-find.py --check"],
+        "owns": ["artifact-find.py --check", "capability-trial.py validate"],
         "tree": ["validate-workspace.py", "artifact-find.py --self-test", "session-status.py --check", "vault-health.py"],
     },
     "references": {
         "globs": ["02-shared-references/**"],
-        "owns": [],
+        "owns": ["capability-trial.py validate"],
         "tree": ["validate-integrity.py", "validate-evidence-grades.py"],
     },
     "markdown": {

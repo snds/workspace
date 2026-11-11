@@ -14,7 +14,7 @@ aliases: [3d-asset-pipeline]
 tier: spoke
 domain: design
 prerequisites: [lead-3d-designer]
-requires: [gltf-transform]
+requires: [gltf-transform, f3d, trimesh, pyvista, splat-transform]
 spec_version: "2.1"
 metadata:
   triggers: [FBX, glTF, GLB, USDZ, OBJ, Alembic, file format choice, glTF schema,
@@ -636,6 +636,17 @@ implementation for bpy export automation; folded here rather than added as a dup
 | `3d-spatial-design-for-games` | LOD *design* decisions (the philosophy); this skill covers LOD generation and pipeline execution |
 | `glsl-shader-architect` | Custom shader code for engine materials (post-import) |
 | `threejs-materials-master` | Three.js material class implementation details after glTF import |
+
+## External tools on trial
+
+Preflight each id in [[capability-registry]]; `python3 09-tools/capability-trial.py cap <id>` prints one entry, so do not read the whole registry. A `pilot` is on trial. When you use one, record what it did (`capability-trial.py probe <id> --write`). When it changes a render, measure the change against the project's northstar row (`capability-trial.py impact …`). Use that is not measured proves nothing.
+
+| Capability | Status | Reach for it when |
+|---|---|---|
+| `f3d` | adopted | You exported a model and need to look at it: one command renders glTF, STEP or STL to a PNG, with no game or CAD app. |
+| `trimesh` | adopted | You need numbers about a mesh: watertight or not, volume, bounds, face count. |
+| `pyvista` | pilot | You want a second geometry check (`pyvista validate`). It shows no materials. |
+| `splat-transform` | pilot | The asset is a Gaussian splat that needs converting, filtering or compressing. |
 
 ## Related
 - hub → [[lead-3d-designer]]
