@@ -30,8 +30,11 @@ Roles and the evidence each needs before `gate` exits 0:
   reference    supplies what a northstar row is judged against. Needs a `reference` row.
   fabrication  CAD, printing, electronics, building data. Outside the rendering bar: `gate`
                never exits 0; Sean decides.
-Every role also needs its documented claims to hold: each claim that has a probe must have
-passed on at least one device, and none may have failed on every device it ran on.
+Every role also needs its documented claims to hold: each claim that has a probe must pass on at
+least one device. A probe that passed before and now passes on no device fails the trial. A probe
+that has only ever failed is disputed, not a verdict: a check nobody has seen pass may be the thing
+that is wrong, so the trial stays unproven until someone fixes the check or confirms the tool is
+at fault.
 A result counts only for the probe that produced it (`probe_sha` covers the command, its inputs
 and its expectation), so editing a probe after a run resets that claim to unproven.
 
@@ -58,7 +61,7 @@ Usage:
 Probe placeholders: {tmp} {python} {png} {png2} {gltf} {stl} {obj}. A probe is an argv list run
 with no shell, in a fresh temp directory. It never installs anything.
 
-Exit: gate 0 holds · 1 failed (a documented claim is false, or the measure got worse) ·
+Exit: gate 0 holds · 1 failed (a claim that used to pass no longer does, or the measure got worse) ·
       2 unproven or outside the bar. Other commands: 0 ok · 1 refused or invalid · 2 usage or
       nothing could be measured.
 Stdlib only. Image measures come from `03-skills/visual-prove-engine/vqa.py compare`, run as a
@@ -945,24 +948,37 @@ def record_reference(root: Path, tid: str, trial: dict, project: Path, northstar
 # ------------------------------------------------------------------------------ the gate
 
 def docs_state(trial: dict, rows: list[dict]) -> tuple[str, str]:
-    """passed | failed | unproven | unprobeable, and a short count."""
+    """passed | failed | disputed | unproven | unprobeable, and a short count.
+
+    A probe is a detector, and a detector that has never passed has unknown false fires: its
+    failure may be a wrongly written probe as easily as a false claim. So a claim whose probe has
+    only ever failed is `disputed` (someone must read the error and fix the probe or blame the
+    tool), and only a probe that passed before and now passes on no device makes the trial fail."""
     probed = {c["id"]: probe_sha(c) for c in trial["claims"] if "probe" in c}
     if not probed:
         return "unprobeable", "no claim has a probe"
     latest: dict[tuple, str] = {}
+    ever_passed: set = set()
     for r in rows:
         if r.get("kind") == "probe" and r["result"] in ("pass", "fail") and probed.get(r["claim"]) == r["probe_sha"]:
             latest[(r["claim"], r["device"])] = r["result"]
-    passed = failed = 0
+            if r["result"] == "pass":
+                ever_passed.add(r["claim"])
+    passed = broke = disputed = 0
     for c in probed:
         seen = [v for (cid, _), v in latest.items() if cid == c]
         if "pass" in seen:
             passed += 1
+        elif seen and c in ever_passed:
+            broke += 1
         elif seen:
-            failed += 1
-    count = f"claims {passed}/{len(probed)} pass" + (f", {failed} fail" if failed else "")
-    if failed:
+            disputed += 1
+    count = f"claims {passed}/{len(probed)} pass" + (f", {broke} stopped passing" if broke else "") \
+            + (f", {disputed} never passed" if disputed else "")
+    if broke:
         return "failed", count
+    if disputed:
+        return "disputed", count
     return ("passed" if passed == len(probed) else "unproven"), count
 
 
@@ -1011,13 +1027,15 @@ def evaluate(trial: dict, rows: list[dict]) -> tuple[str, int, str]:
     d, dcount = docs_state(trial, rows)
     b, bwhy = bar_state(trial, rows)
     if d == "failed":
-        return "failed", 1, f"failed: a documented claim does not hold ({dcount})"
+        return "failed", 1, f"failed: a documented claim that passed before now passes on no device ({dcount})"
     if b == "regressed":
         return "failed", 1, f"failed: {bwhy} ({dcount})"
     if b == "outside":
         return "outside", 2, f"outside: {bwhy} ({dcount})"
     if d == "passed" and b == "met":
         return "holds", 0, f"holds: {bwhy} ({dcount})"
+    if d == "disputed":
+        return "unproven", 2, f"unproven: a claim's check fails and has never passed: fix the check or blame the tool ({dcount})"
     why = bwhy if b != "met" else ("claims not all proven" if d == "unproven" else "no claim can be probed by a script")
     return "unproven", 2, f"unproven: {why} ({dcount})"
 
@@ -1060,6 +1078,8 @@ def report(root: Path, now: Optional[datetime] = None) -> list[dict]:
             ask = "remove"
         elif over:
             ask = "remove" if t["status"] == "pilot" else "review"
+        elif "never passed" in line:
+            ask = "diagnose"
         else:
             ask = "keep-trying"
         out.append({"id": tid, "status": t["status"], "role": t["role"], "state": state, "exit": code, "line": line,
@@ -1156,6 +1176,10 @@ def cmd_probe(args, root: Path) -> int:
     else:
         print(f"{args.id}: " + ", ".join(f"{v} {k}" for k, v in counts.items() if v)
               + (f" ({len(ran)} recorded)" if args.write and not rc else " (not recorded; add --write)"))
+        if counts["fail"]:
+            print("  a failed check is a question, not yet an answer: re-run its command by hand and read the "
+                  f"error. If the check is wrong, fix it in {TRIALS_REL} (that resets the claim). If the tool "
+                  "is wrong, leave the failure standing.")
     return rc or (1 if counts["fail"] else 0 if counts["pass"] else 2)
 
 
@@ -1418,8 +1442,13 @@ def self_test() -> int:
         r_pre = impact("prod", "prerendered", "b1", [], compare=fake)
         expect("claims pass and both modes gained: holds (exit 0)", evaluate(trials["prod"], [okp, r_rt, r_pre])[1] == 0)
         expect("PLANTED: a gain with unproven claims does not hold", evaluate(trials["prod"], [r_rt, r_pre])[1] == 2)
-        expect("PLANTED: a documented claim that fails everywhere it ran is failed (exit 1)",
-               evaluate(trials["liar"], [probe_row("liar", "says-ok", "fail")])[1] == 1)
+        never = evaluate(trials["liar"], [probe_row("liar", "says-ok", "fail")])
+        expect("PLANTED: a check that has never passed cannot convict a tool alone (unproven, exit 2)",
+               never[1] == 2 and "never passed" in never[2])
+        expect("PLANTED: a claim that passed before and now passes nowhere is failed (exit 1)",
+               evaluate(trials["liar"], [probe_row("liar", "says-ok", "pass"), probe_row("liar", "says-ok", "fail")])[1] == 1)
+        expect("PLANTED: a never-passed check still blocks 'holds'",
+               evaluate(trials["prod"], [probe_row("prod", "writes-png", "fail"), r_rt, r_pre])[1] == 2)
         expect("a claim that fails on one device and passes on another is not failed",
                evaluate(trials["liar"], [probe_row("liar", "says-ok", "fail", "a"), probe_row("liar", "says-ok", "pass", "b")])[0] != "failed")
         loosened = json.loads(json.dumps(trials["prod"]))

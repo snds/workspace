@@ -74,6 +74,12 @@ render made with a tool against one made without it.
   calibration catches that same file.
 - A recorded result belongs to the probe that produced it. Editing a probe or its expectation resets
   that claim to unproven.
+- A check that has never passed cannot convict a tool. The probes were written from documentation by
+  agents who could not run most of the tools. On the first real runs (2026-11-10 and 11, cloud session)
+  two failures out of about 100 runnable checks were both wrongly written probes, not faulty tools
+  (an integer where Mitsuba wants a float; a skill-pack folder that was not declared as a need). So a
+  probe that has only ever failed leaves the trial unproven with a "diagnose" ask, and only a probe
+  that passed before and now passes on no device fails it.
 - Removing a tool is Sean's decision. The trial moves to `retired` in the register and its evidence
   rows stay as history.
 - There is still no measure of a clip against a reference clip beyond frame-by-frame comparison.

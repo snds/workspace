@@ -1249,8 +1249,15 @@ What the gate needs before it exits 0, by role:
 - **fabrication** (CAD, printing, electronics, building data): outside the rendering bar. The gate
   never exits 0 for these; Sean decides whether they stay.
 
-Every role also needs its documented claims to hold: each probed claim passed on some device, and
-none failed on every device it ran on. A probe that could not run is `skipped`, which proves nothing.
+Every role also needs its documented claims to hold: each probed claim passes on some device. A probe
+that could not run is `skipped`, which proves nothing and is not recorded.
+
+A failed check is a question first. Most of these probes were written from documentation and have
+never run on a machine with the tool, so a check that fails the first time may be the thing that is
+wrong. A check that has only ever failed leaves the trial unproven and `report` asks for a diagnosis:
+re-run the command by hand, read the error, then fix the check in the register or leave the failure
+standing. A check that passed before and now passes on no device fails the trial.
+
 A result counts only for the probe that produced it: edit a probe or what it expects, and that claim
 is unproven again until the new probe runs.
 

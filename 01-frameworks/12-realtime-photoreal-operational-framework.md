@@ -137,7 +137,7 @@ Low-res imagery will make you think something looks better than it actually is. 
 
 A renderer, DCC bridge, generator, metric, API, or skill pack enters this work on trial and stays only on measured evidence. The rule does not depend on the project: the tool must move a real-time frame or a pre-rendered clip measurably closer to a named northstar row, or, for an instrument, catch planted defects with no misses and no false fires.
 
-- **Docs are claims.** Each documented claim becomes a probe a script runs. A claim that fails on every device it ran on fails the trial.  
+- **Docs are claims.** Each documented claim becomes a probe a script runs. A probe that used to pass and now passes nowhere fails the trial. A probe that has never passed is itself unproven: diagnose it before blaming the tool.  
 - **Gain beats noise.** Candidate against two or more baseline captures, same pose, same reference, a metric named before the run. A delta inside the baseline spread is not a gain.  
 - **Both delivery modes.** A tool that serves real-time and pre-rendered work is proven on each. A tool whose effect is temporal is proven on a clip, never a still.  
 - **Unproven is not passed.** When the window ends the change ledger runs the gate and Sean decides. Nothing is removed automatically, and nothing is kept by default.  
