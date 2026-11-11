@@ -493,6 +493,8 @@ python3 09-tools/session-status.py --json
 python3 09-tools/session-status.py --check
 ```
 
+In a cloud or unknown container the first notice is the cloud line: what the harness still needs there and who may fix it (`00-bootstrap/cloud/cloud_ready.py` owns the wording; a declared device and a ready container get no line). It is the trigger that sends any agent to [00-bootstrap/cloud/README.md](../00-bootstrap/cloud/README.md).
+
 Session-start card; one conditional `CI:` line (H10) shows the latest origin/main check-run conclusion, read anonymously from api.github.com (3 s, silent on failure, no credential; `WS_CARD_OFFLINE=1` skips it; `--check` never reads the network) and the unlaned-commit count since the lane epoch; --family auto|claude|cursor|codex (Claude shows only personal-* projects: centric-* ones collapse to one count, projects with no declared profile to another, and the pending line splits; the Cursor shim passes --family cursor); label from profile_resolve.device_label(); --self-test runs the 2ff02e7 oracle.
 
 ## check-secrets.py
@@ -760,7 +762,7 @@ Global config-based git lanes for every local committer (H18): one rendered incl
 
 ## gate_override.py
 
-Sean's gate override ([decision-gate-override-by-sean](../06-context/memory/decision-gate-override-by-sean.md)). `intent` is the prompt hook: Sean's typed `override <gate>` (never pasted, quoted, fenced or another session's text) mints a 30-minute, single-use grant in `control/grants/`. `guard` is the PreToolUse hook: it turns `ws-hook override apply` into the app's Allow prompt quoting him, denies it with no grant for the session, and denies agent writes to the ledger and signers file. `apply --gate H25 [--path P]` signs one line into `02-shared-references/gate-overrides.jsonl` and stages it; `apply --gate GATE` lets the pre-push hold pass HEAD once. `grant` and `keygen` are human-only (plain terminal). `check [--base REF]` is the CI step (every line verifies, append-only, no signer change in the same range); `list [--json]` is what Synapse's History place reads. check-secrets adds verified H25 counts to the baseline for the comparison; the baseline file never grows.
+Sean's gate override ([decision-gate-override-by-sean](../06-context/memory/decision-gate-override-by-sean.md)). `intent` is the prompt hook: Sean's typed `override <gate>` (never pasted, quoted, fenced or another session's text) mints a 30-minute, single-use grant in `control/grants/`. `guard` is the PreToolUse hook: it turns `ws-hook override apply` into the app's Allow prompt quoting him, denies it with no grant for the session, and denies agent writes to the ledger and signers file. `apply --gate H25 [--path P]` signs one line into `02-shared-references/gate-overrides.jsonl` and stages it; `apply --gate GATE` lets the pre-push hold pass HEAD once. `grant` and `keygen` are human-only (plain terminal). `check [--base REF]` is the CI step (every line verifies, append-only, no signer change in the same range); `list [--json]` is what Synapse's History place reads. check-secrets adds verified H25 counts to the baseline for the comparison; the baseline file never grows. Verifying needs OpenSSH's `ssh-keygen`. On a machine without it no line can be verified, so every line allows nothing and the H25 check fails there; `unverifiable()` lets check-secrets say an override line names those counts instead of asking for the content to be removed.
 
 ## fixtures/git_lanes/
 

@@ -2,7 +2,7 @@
 
 Deterministic measurement for realtime / photoreal render QA. Sibling of
 `visual-qa-toolkit`. Ten scripts + orchestrator for frame-budget JSON, native
-tile grids, exposure/histogram, temporal shimmer, northstar match, and ledger hints.
+tile grids, exposure/histogram, temporal shimmer, northstar distances, and ledger hints.
 
 Implements the measurement side of the **triple done-gate**: native stills +
 motion frames + measured ms (`?perfcapture`).
@@ -68,9 +68,14 @@ Do not ask the toolkit to find capture dumps on disk.
 | `qa_false_color_exposure.py` | Image | False-color overlay |
 | `qa_temporal_delta.py` | Folder | Mean abs diff / shimmer |
 | `qa_motion_stress.py` | Folder | Labeled stress peaks |
-| `qa_reference_match.py` | Image + ref | SSIM + RGB/Lab MAD |
+| `qa_reference_match.py` | Image + ref | SSIM + RGB/Lab MAD distances and diff images. No verdict |
 | `qa_video_extract.py` | Video | ffmpeg frame extract |
 | `qa_ledger_detect.py` | Image | Heuristic ledger ID hints |
+
+`qa_reference_match.py` reports how far a frame sits from its reference. It does not say
+whether the frame matches. Its old thresholds passed every planted defect in the prove engine's
+calibration scene (measured 2026-11-11), so the "Match OK" line was removed. For a match verdict,
+run `vqa prove` from `03-skills/visual-prove-engine` against a cuespec.
 
 ## Configs
 
@@ -82,6 +87,9 @@ Do not ask the toolkit to find capture dumps on disk.
 - `0` — clean (no critical/high)
 - `1` — high findings
 - `2` — critical (including over-budget)
+
+`reference_match` only reports distances, so it never moves the exit code on a distance.
+Exit `0` from it means "measured", not "matches".
 
 ## See also
 

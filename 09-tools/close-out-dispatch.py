@@ -262,7 +262,8 @@ DIFF_CLASSES: dict[str, dict] = {
     },
     "hooks": {
         "globs": [".claude/hooks/**", "00-bootstrap/**"],
-        "owns": ["../00-bootstrap/doctor/render_shims.py --check", "../.claude/hooks/dispatcher.py --self-test"],
+        "owns": ["../00-bootstrap/doctor/render_shims.py --check", "../.claude/hooks/dispatcher.py --self-test",
+                 "../00-bootstrap/cloud/cloud_ready.py --self-test"],
         "tree": ["ws_hook.py --self-test", "ws_hook.py --self-test-shell", "../00-bootstrap/doctor/installers.py --self-test",
                  "../00-bootstrap/doctor/pin_lib.py --self-test", "git_lanes.py --self-test", "nightly.py --self-test"],
     },

@@ -1391,3 +1391,7 @@ docs, and the three.js upgrade. `agent-browser-webgpu` is a preset of `agent-bro
    (`python3 09-tools/change-ledger.py add --id trial-<id> --ref 02-shared-references/capability-trials.json --class other --guess "<the trial's guess>" --test '{"type":"check","tool":"09-tools/capability-trial.py","args":["gate","<id>"],"inconclusive":[2]}' --window-days 15`;
    15 days for a pilot and 30 for an adopted pick, which is half the trial's window).
    `python3 09-tools/capability-trial.py validate` fails without both.
+
+What the **harness itself** needs in a cloud container (OpenSSH, full history, a newer git) is not a
+capability: no skill requires it. Those needs, and who may fix each, are rows in
+[00-bootstrap/cloud/needs.json](../00-bootstrap/cloud/needs.json).

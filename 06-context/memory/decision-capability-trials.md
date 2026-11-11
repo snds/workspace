@@ -56,7 +56,8 @@ render made with a tool against one made without it.
   (`qa-suite.py --only reference_match`, default config, the prove engine's calibration scene): it
   reported "Match OK" on all eight planted defects and on the noise-only variant. Its thresholds
   (SSIM 0.90 or more, RGB difference 18 or less) pass every one; the lowest SSIM among the defects
-  was 0.946.
+  was 0.946. Fixed the same day in [workspace PR #105](https://github.com/snds/workspace/pull/105):
+  the check now reports distances and prints no verdict.
 - Rejected: a vision model's opinion as evidence. It is testimony ([[measured-visual-verdicts]]).
 - Rejected: a new hub skill. The how-to lives in the registry file and in the six skills that call
   these tools.
