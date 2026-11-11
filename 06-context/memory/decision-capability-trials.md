@@ -35,10 +35,14 @@ render made with a tool against one made without it.
 3. **Evidence only from the tool.** `06-context/capability-trials.jsonl` is written by
    `capability-trial.py` and by nothing else. A typed row fails validation.
 4. **The change ledger owns the deadline.** One change row per trial, test `check` on
-   `capability-trial.py gate <id>`, 30 days for a pilot and 60 for an adopted pick.
-5. **Role decides the evidence.** A producer needs a measured gain on each mode it serves. An
-   instrument needs a calibration against planted defects. A reference needs a plate measured against
-   a capture for a named northstar row. Fabrication tools (CAD, printing, electronics, building data)
+   `capability-trial.py gate <id>`. The window is 30 days for a pilot and 60 for an adopted pick. The
+   row is first checked at half the window: still unproven is `probation` (the gate ran and could not
+   decide), and the second check, on the deadline, is the ask to Sean. `change-ledger.py` gained an
+   `inconclusive` list on `check` tests for this, so "unproven" is never recorded as "regressed".
+5. **Role decides the evidence.** A producer needs a measured gain on each mode it serves, from
+   captures of that mode. An instrument needs a calibration against planted defects, with its metric
+   command registered in its trial first. A reference needs a plate measured against a capture for a
+   named northstar row, for each mode it serves. Fabrication tools (CAD, printing, electronics, building data)
    sit outside the rendering bar, and only Sean can keep them.
 
 ## Rationale — why, and what we rejected
@@ -54,10 +58,24 @@ render made with a tool against one made without it.
 - Rejected: a new hub skill. The how-to lives in the registry file and in the six skills that call
   these tools.
 
+- A second agent reviewed the tool before any evidence was recorded (2026-11-11, five lenses, each
+  finding challenged by another agent). It found ways to reach "holds" without evidence: the same
+  capture as both baseline arms, one capture labelled as both delivery modes, a one-frame folder as
+  a clip, a verdict typed over its numbers, a failing claim made manual, any command "calibrating"
+  an instrument, an anti-reference row cited as a northstar. Each is now refused and has a planted
+  case in the self-test.
+
 ## Consequences — what this commits us to
 - Using a pilot carries a duty: run its probes and, when it changes a render, measure the change.
 - A producer can only be proven on a same-pose pair, so a project needs same-pose references for the
-  northstar rows it wants tools judged against. Rows judged in the spirit of a reference cannot prove a tool.
+  northstar rows it wants tools judged against. Rows judged in the spirit of a reference cannot prove a
+  tool, and the tool refuses them. The row must name the reference file and `NORTHSTAR.md` must be
+  committed before the measurement, so a reference cannot be picked to fit a result.
+- An instrument is unproven until someone registers its metric command in its trial. No instrument
+  has one yet. Choosing that command is a reviewed diff, not a command-line flag.
+- The evidence ledger is a text file. `validate` re-derives each row's verdict from the row's own
+  numbers and the gate ignores rows that fail, which stops a typed verdict. It cannot stop a fully
+  fabricated row. The diff review of the ledger is the last defence.
 - The thresholds (primary metric `flip_mean`, noise factor 2, minimum effect 5 percent) were declared,
   not derived from a reference. They live in the `bar` block of the trial register; changing them is a
   reviewed diff.
@@ -72,6 +90,16 @@ render made with a tool against one made without it.
 - An instrument is calibrated on the defects it claims to see (banding for a banding detector, flicker
   for a video metric), with two or more benign variants. A defect it missed stays open until a later
   calibration catches that same file.
+- **`idiff` is not a judge either.** VERIFIED on 2026-11-11 by a dry run of `calibrate` with OpenImageIO
+  3.2.2 on the same scene (`idiff -v -a`, RMS error; benign: the clean image and the noise-only
+  variant): the noise scored 0.0102 and three of eight planted defects did not clear it (fill shift
+  0.0160, one wrong corner 0.0163, banding 0.0121, against a line of 0.0204). Nothing was recorded,
+  because no metric command is registered for that trial. Use OpenImageIO to read and convert images.
+  Do not use its difference number as a verdict.
+- **First real runs.** 2026-11-11, cloud session, no GPU: 87 of the register's 203 runnable checks ran
+  and passed, across 34 trials. 113 were skipped because the tool is not installed there, and 3 were
+  held because they use a key for a paid service. No trial holds yet: none has a measured gain, a
+  calibration or a reference plate.
 - A recorded result belongs to the probe that produced it. Editing a probe or its expectation resets
   that claim to unproven.
 - A check that has never passed cannot convict a tool. The probes were written from documentation by

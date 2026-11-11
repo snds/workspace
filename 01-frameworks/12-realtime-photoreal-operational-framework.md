@@ -139,7 +139,8 @@ A renderer, DCC bridge, generator, metric, API, or skill pack enters this work o
 
 - **Docs are claims.** Each documented claim becomes a probe a script runs. A probe that used to pass and now passes nowhere fails the trial. A probe that has never passed is itself unproven: diagnose it before blaming the tool.  
 - **Gain beats noise.** Candidate against two or more baseline captures, same pose, same reference, a metric named before the run. A delta inside the baseline spread is not a gain.  
-- **Both delivery modes.** A tool that serves real-time and pre-rendered work is proven on each. A tool whose effect is temporal is proven on a clip, never a still.  
+- **Both delivery modes.** A tool that serves real-time and pre-rendered work is proven on each, with captures of that mode. A tool whose effect is temporal is proven on a clip, never a still.  
+- **A real northstar row.** The row is committed, its contract is Literal, and it names the reference file. An anti-reference is never a target.  
 - **Unproven is not passed.** When the window ends the change ledger runs the gate and Sean decides. Nothing is removed automatically, and nothing is kept by default.  
 
 Mechanics: `09-tools/capability-trial.py`, the register `02-shared-references/capability-trials.json`, and [Capability trials](../02-shared-references/capability-registry.md#capability-trials) in the capability registry.

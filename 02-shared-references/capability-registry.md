@@ -1223,61 +1223,80 @@ Three files carry it:
   It also covers picks that are not capabilities (web APIs, code libraries, skill packs).
 - `06-context/capability-trials.jsonl` is the evidence ledger. Only `capability-trial.py` writes it.
 
-Each trial also has a row in the change ledger whose test is `capability-trial.py gate <id>`. That
-row owns the deadline: 30 days for a pilot, 60 for an adopted pick. When the window ends,
-`change-ledger.py check --due` runs the gate and the result goes on the session card.
+Each trial also has a row in the change ledger whose test is `capability-trial.py gate <id>`. The
+trial's window lives in the `bar` block of the register: 30 days for a pilot, 60 for an adopted pick.
+The change row is first checked at half that window. A gate that is still unproven then is recorded
+as `probation` (the gate ran and could not decide), and the second check, on the deadline, becomes
+an ask to Sean. A gate that failed is an ask at once.
 
 | When | Run |
 |---|---|
 | Before using a tool | `python3 09-tools/capability-trial.py cap <id>` |
 | After installing or first using it | `python3 09-tools/capability-trial.py probe <id> --write` runs its documented claims as checks |
 | After it changed a render | `python3 09-tools/capability-trial.py impact --id <id> --project <dir> --northstar <row> --mode realtime\|prerendered --reference <same-pose image or frames> --baseline <two or more captures without it> --candidate <captures with it> --write` |
-| For a measuring tool | `python3 09-tools/capability-trial.py calibrate …` with two or more benign variants and planted defects (`vqa calibrate --output <dir> --keep-images` writes a ready set) |
-| For a source of reference plates | `python3 09-tools/capability-trial.py reference …` |
+| For a measuring tool | Add a `calibration` block to its trial (the metric command and the pattern that reads its number), then `python3 09-tools/capability-trial.py calibrate --id <id> --reference <clean> --benign <two or more> --planted <defects> --write`. `vqa calibrate --output <dir> --keep-images` writes a ready set. |
+| For a source of reference plates | `python3 09-tools/capability-trial.py reference --id <id> --project <dir> --northstar <row> --mode … --plate <file> --capture <file> --write` |
 | To see what needs a decision | `python3 09-tools/capability-trial.py report` |
 
 What the gate needs before it exits 0, by role:
 
-- **producer** (changes pixels): a measured gain on every mode it claims to serve, larger than the
-  spread of two or more baseline captures and larger than 5 percent of the baseline. No row may have
-  got worse with none better.
-- **instrument** (measures): a calibration in which every planted defect scored clear of every
-  benign variant. Two or more benign variants set the noise floor. A missed defect stays missed
-  until a later calibration catches that same file; leaving it out of the next run clears nothing.
+- **producer** (changes pixels): a measured gain on every mode it claims to serve, larger than twice
+  the spread of two or more baseline captures and larger than 5 percent of the distance left to a
+  perfect match. Each mode needs its own captures: one capture cannot prove both. A gain that made
+  another metric worse does not count. A trial marked `motion` needs a clip of two or more frames.
+- **instrument** (measures): a calibration, with the metric command registered in its trial, in which
+  every planted defect scored clear of every benign variant by the benign variants' own spread. Two
+  or more benign variants set the noise floor. A missed defect stays missed until a later
+  calibration catches that same file; leaving it out of the next run clears nothing.
 - **reference** (supplies what a northstar row is judged against): a plate measured against a real
-  capture for a named northstar row.
+  capture for a named northstar row, for each mode it serves.
 - **fabrication** (CAD, printing, electronics, building data): outside the rendering bar. The gate
   never exits 0 for these; Sean decides whether they stay.
 
+A measurement must stand on a real northstar row. The row must be in the project's `NORTHSTAR.md`,
+the file must be committed, the row's contract must be Literal (a Spirit row has no same-pose image),
+the row must name the reference file, and an anti-reference row is refused. Add the plate to the
+row and commit before you measure.
+
 Every role also needs its documented claims to hold: each probed claim passes on some device. A probe
-that could not run is `skipped`, which proves nothing and is not recorded.
+whose tool is not installed is `skipped`, which proves nothing and is not recorded.
 
 A failed check is a question first. Most of these probes were written from documentation and have
 never run on a machine with the tool, so a check that fails the first time may be the thing that is
 wrong. A check that has only ever failed leaves the trial unproven and `report` asks for a diagnosis:
 re-run the command by hand, read the error, then fix the check in the register or leave the failure
-standing. A check that passed before and now passes on no device fails the trial.
+standing. A check that passed before and now passes on no device fails the trial. A failed claim is
+not cleared by deleting it or making it manual.
 
 A result counts only for the probe that produced it: edit a probe or what it expects, and that claim
 is unproven again until the new probe runs.
+
+Probes run on your machines, so the register is linted as a safety boundary: no shell, no wrapper
+command, no installer, `npx` only with `--no-install` first, `curl` only with read-only flags and
+output inside the probe's temp folder, no secret in a header. The lint cannot see inside inline
+code beyond obvious install commands; a new or edited probe is a reviewed diff.
 
 **When a trial ends.** The gate proposes; Sean decides. On his decision to remove a tool: move its
 id from `trials` to `retired` in `capability-trials.json` (`{date, decision, why}`; decisions are
 `removed`, `kept-by-sean` and `merged`), delete its entry here, drop it from each skill's `requires`,
 run `python3 09-tools/nightly.py --phases rebuild`, and close its change row with
 `change-ledger.py verdict`. Its ledger rows stay as history. On his decision to keep a pilot that
-passed: set `status` to `adopted` here and in the trial, and open a new 60-day change row.
+passed: set `status` to `adopted` here and in the trial, and open a new change row for it.
 
 Thresholds are declared before the measurement and live in the `bar` block of
 `capability-trials.json` (primary metric `flip_mean` from `vqa compare`, noise factor 2, minimum
 effect 5 percent). They were set by declaration on 2026-11-10, not derived from a reference;
-changing them is a reviewed diff.
+changing them is a reviewed diff, and `validate` refuses a bar loose enough to pass anything.
 
 **Known limit.** `flip_mean` is a whole-image mean, so a change that covers a small area is diluted.
 On the prove engine's calibration scene it scored three of eight planted defects below the noise-only
 variant (measured 2026-11-10; numbers in [[decision-capability-trials]]). The gate never credits a gain
 inside the baseline noise, but it can miss a real local gain. Compare a crop of the region the
 northstar row names, the same crop for every arm.
+
+**What a script cannot settle.** A row in the evidence ledger is checked against its own numbers, so
+a verdict typed over them is refused, but the ledger is a text file: the last defence is the diff
+review of `06-context/capability-trials.jsonl`.
 
 Capabilities added with the survey:
 
@@ -1350,5 +1369,6 @@ docs, and the three.js upgrade. `agent-browser-webgpu` is a preset of `agent-bro
 4. Run `python3 09-tools/build-registry.py && python3 09-tools/validate-capabilities.py`.
 5. A capability that is new to 3D work starts as `"status": "pilot"`. Add its trial to
    `capability-trials.json` (guess, role, serves, claims) and a change-ledger row
-   (`change-ledger.py add --class other --test '{"type":"check","tool":"09-tools/capability-trial.py","args":["gate","<id>"]}' --window-days 30`).
+   (`python3 09-tools/change-ledger.py add --id trial-<id> --ref 02-shared-references/capability-trials.json --class other --guess "<the trial's guess>" --test '{"type":"check","tool":"09-tools/capability-trial.py","args":["gate","<id>"],"inconclusive":[2]}' --window-days 15`;
+   15 days for a pilot and 30 for an adopted pick, which is half the trial's window).
    `python3 09-tools/capability-trial.py validate` fails without both.

@@ -109,8 +109,9 @@ RETIRE_DECISIONS = {"removed", "kept-by-sean", "merged"}
 GPUS = {"none", "any", "nvidia", "apple"}
 OSES = {"macos", "linux", "windows"}
 MAGICS = {"png", "jpeg", "exr", "gltf", "glb", "stl", "step", "obj", "ply", "3mf", "json", "pdf", "mp4", "svg"}
-# metric -> True when a lower value is closer to the reference
-METRICS = {"flip_mean": True, "flip_p95": True, "delta_e_mean": True, "delta_e_p95": True, "ssim": False}
+# metric -> (a lower value is closer to the reference, the value a perfect match scores)
+METRICS = {"flip_mean": (True, 0.0), "flip_p95": (True, 0.0), "delta_e_mean": (True, 0.0),
+           "delta_e_p95": (True, 0.0), "ssim": (False, 1.0)}
 BAR_DEFAULT = {"primary_metric": "flip_mean", "noise_k": 2.0, "min_effect_rel": 0.05,
                "min_baseline_captures": 2, "max_baseline_noise_rel": 0.5,
                "window_days": {"pilot": 30, "adopted": 60}}
@@ -155,7 +156,8 @@ ABSENT_LAST_LINE = (
 ABSENT_EXITS = {127: "command not found", 9009: "command not found"}
 
 TRIAL_KEYS = ({"name", "status", "kind", "role", "serves", "guess", "docs", "needs", "claims"},
-              {"capability", "motion", "note"})
+              {"capability", "motion", "note", "calibration"})
+CALIBRATION_KEYS = ({"metric_cmd", "value_re"}, {"lower_is_worse"})
 NEEDS_KEYS = ({"os", "gpu", "account", "paid", "app", "net"}, set())
 CLAIM_KEYS = ({"id", "says", "source"}, {"probe", "expect", "manual"})
 PROBE_KEYS = ({"run", "timeout_s"}, {"needs", "env", "stdin"})
@@ -165,10 +167,11 @@ STAMP = {"kind", "v", "ts", "id", "by", "surface", "family", "device"}
 ROW_KEYS = {
     "probe": (STAMP | {"claim", "result", "os", "probe_sha"}, {"reason", "measured"}),
     "impact": (STAMP | {"project", "northstar", "northstar_sha", "mode", "medium", "reference_sha", "backend",
-                        "primary", "baseline", "candidate", "movement"},
-               {"noise", "delta", "threshold", "newly_worse", "frames", "anchor", "note"}),
-    "calibration": (STAMP | {"metric_cmd", "value_re", "lower_is_worse", "reference_sha", "benign", "planted",
-                             "separation", "margin", "misses", "result"}, set()),
+                        "primary", "baseline", "candidate", "movement", "noise", "delta", "threshold",
+                        "newly_worse"},
+               {"frames", "anchor", "note"}),
+    "calibration": (STAMP | {"calibration_sha", "metric_cmd", "value_re", "lower_is_worse", "reference_sha",
+                             "benign", "planted", "separation", "margin", "misses", "result"}, set()),
     "reference": (STAMP | {"project", "northstar", "northstar_sha", "mode", "plate_sha", "capture_sha",
                            "backend", "distance"}, set()),
 }
@@ -272,6 +275,8 @@ def load_rows(root: Path) -> list[dict]:
             continue
         if isinstance(row, dict):
             out.append(row)
+    # `merge=union` can put older rows after newer ones; every "latest" in the gate means latest by time.
+    out.sort(key=lambda r: str(r.get("ts", "")))
     return out
 
 
@@ -322,16 +327,22 @@ def lint_probe(probe: dict, where: str) -> list[str]:
     if (argv0 in INSTALLERS or re.fullmatch(r"pip[\d.]*", argv0)) and any(a in INSTALL_WORDS for a in lowered[1:]):
         errs.append(f"{where}: a probe never installs anything")
     if argv0 == "{python}" or re.fullmatch(r"python[\d.]*|py", argv0):
-        for k, a in enumerate(lowered[:-1]):
-            if a == "-m" and lowered[k + 1] in PY_INSTALL_MODULES:
-                errs.append(f"{where}: a probe never installs anything (python -m {run[k + 1]})")
+        for k, a in enumerate(lowered[1:], 1):
+            m = None if a.startswith("--") else re.fullmatch(r"-[a-z]*?m(.*)", a)  # -m pip, -mpip, -Im pip
+            if m:
+                mod = m.group(1) or (lowered[k + 1] if k + 1 < len(lowered) else "")
+                if mod.split(".")[0] in PY_INSTALL_MODULES:
+                    errs.append(f"{where}: a probe never installs anything (python -m {mod})")
+                break  # everything after the module name belongs to the module
+            if not a.startswith("-"):
+                break
+    if argv0 == "uv" and any(a.startswith("--with") for a in lowered):
+        errs.append(f"{where}: uv --with installs a package; a probe never installs anything")
     if any(INSTALL_TEXT.search(a) for a in run):
         errs.append(f"{where}: an argument installs software or pipes a download to a shell")
-    if argv0 == "npx":
-        if len(run) < 2 or run[1] != "--no-install":
-            errs.append(f"{where}: npx needs --no-install as its first argument (a probe never installs anything)")
-        if any(a in ("-y", "--yes") or a.startswith("--yes=") for a in lowered):
-            errs.append(f"{where}: npx --yes installs without asking")
+    if argv0 == "npx" and (len(run) < 3 or run[1] != "--no-install" or run[2].startswith("-")):
+        # npx stops reading its own flags at the package name, so nothing after it can undo --no-install
+        errs.append(f"{where}: npx must be written `npx --no-install <package> …` (a probe never installs anything)")
     if argv0 == "curl":
         errs += _lint_curl(run, where)
     if "stdin" in probe and not isinstance(probe["stdin"], str):
@@ -428,6 +439,31 @@ def lint_expect(expect, where: str) -> list[str]:
     return errs
 
 
+def lint_calibration(cal, role: str, where: str) -> list[str]:
+    """An instrument's metric command, declared in the register before any calibration runs."""
+    if role != "instrument":
+        return [f"{where}: only an instrument has a calibration"]
+    errs = _keys_ok(cal, CALIBRATION_KEYS, where)
+    if errs:
+        return errs
+    cmd = cal["metric_cmd"]
+    errs += lint_probe({"run": cmd, "timeout_s": PROBE_TIMEOUT_MAX}, where)
+    if isinstance(cmd, list) and not any("{test}" in str(a) for a in cmd):
+        errs.append(f"{where}: metric_cmd must contain {{test}} (and {{ref}} when it compares against a reference)")
+    try:
+        if re.compile(cal["value_re"]).groups != 1:
+            errs.append(f"{where}: value_re needs exactly one capture group around the number")
+    except (re.error, TypeError):
+        errs.append(f"{where}: value_re is not a valid regular expression")
+    if not isinstance(cal.get("lower_is_worse", False), bool):
+        errs.append(f"{where}: lower_is_worse is true or false")
+    return errs
+
+
+def calibration_sha(cal: dict) -> str:
+    return _sha_bytes(json.dumps(cal, sort_keys=True).encode("utf-8"))[:16]
+
+
 def validate_trial(tid: str, t: dict) -> list[str]:
     w = f"trial '{tid}'"
     if not SLUG.match(tid):
@@ -470,6 +506,8 @@ def validate_trial(tid: str, t: dict) -> list[str]:
             errs.append(f"{w}.needs.app: a string")
     if "motion" in t and not isinstance(t["motion"], bool):
         errs.append(f"{w}: motion is true or false")
+    if "calibration" in t:
+        errs += lint_calibration(t["calibration"], t["role"], f"{w}.calibration")
     if t.get("capability") is not None and not (isinstance(t["capability"], str) and SLUG.match(t["capability"])):
         errs.append(f"{w}: capability is a registry id or null")
     claims = t["claims"]
@@ -523,29 +561,131 @@ def validate_row(row: dict, trials: dict, retired: Optional[dict] = None) -> lis
         if row["result"] in ("pass", "fail") and not isinstance(row.get("measured"), dict):
             errs.append("a pass or fail must carry what was measured")
     elif kind == "impact":
-        if row["movement"] not in MOVEMENTS:
-            errs.append(f"movement one of {sorted(MOVEMENTS)}")
-        if row["mode"] not in MODES or row["medium"] not in ("still", "clip"):
-            errs.append("mode or medium is not valid")
-        if row["primary"] not in METRICS:
-            errs.append(f"primary one of {sorted(METRICS)}")
-        for arm in ("baseline", "candidate"):
-            a = row[arm]
-            if not (isinstance(a, list) and a and all(isinstance(x, dict) and "sha" in x and "value" in x for x in a)):
-                errs.append(f"{arm} must list measured captures")
+        errs += _impact_row_errors(row)
     elif kind == "calibration":
-        if row["result"] not in ("pass", "fail"):
-            errs.append("result is pass or fail")
-        for arm in ("benign", "planted"):
-            a = row[arm]
-            if not (isinstance(a, list) and a and all(isinstance(x, dict) and "sha" in x and "value" in x for x in a)):
-                errs.append(f"{arm} must list measured files")
-        if isinstance(row["planted"], list) and row["misses"] != sum(
-                1 for x in row["planted"] if isinstance(x, dict) and not x.get("caught")):
-            errs.append("misses does not match the planted list")
-        if (row["result"] == "pass") != (row["misses"] == 0):
-            errs.append("result does not match misses")
+        errs += _calibration_row_errors(row)
+    elif kind == "reference":
+        if row["plate_sha"] == row["capture_sha"]:
+            errs.append("the plate and the capture are the same file: nothing was measured")
+        if row["mode"] not in MODES:
+            errs.append("mode is not valid")
     return errs
+
+
+def _measured_list(arm) -> bool:
+    return isinstance(arm, list) and bool(arm) and all(
+        isinstance(x, dict) and isinstance(x.get("sha"), str) and "value" in x for x in arm)
+
+
+def _impact_row_errors(row: dict) -> list[str]:
+    """An impact row must follow from its own numbers: a verdict typed over them is refused."""
+    errs = []
+    if row["movement"] not in MOVEMENTS:
+        errs.append(f"movement one of {sorted(MOVEMENTS)}")
+    if row["mode"] not in MODES or row["medium"] not in ("still", "clip"):
+        errs.append("mode or medium is not valid")
+    if row["primary"] not in METRICS:
+        return errs + [f"primary one of {sorted(METRICS)}"]
+    if not (_measured_list(row["baseline"]) and _measured_list(row["candidate"])):
+        return errs + ["baseline and candidate must list measured captures"]
+    prim = row["primary"]
+    try:
+        b = [float(x["value"][prim]) for x in row["baseline"]]
+        c = [float(x["value"][prim]) for x in row["candidate"]]
+        delta, noise, thr = float(row["delta"]), float(row["noise"]), float(row["threshold"])
+    except (KeyError, TypeError, ValueError):
+        return errs + ["captures must carry the primary metric, and delta, noise and threshold must be numbers"]
+    if len(b) < 2:
+        errs.append("fewer than two baseline captures: no noise floor")
+    shas = [x["sha"] for x in row["baseline"] + row["candidate"]]
+    if len(set(shas)) < len(shas) or row["reference_sha"] in shas:
+        errs.append("the same capture appears twice, or a capture is the reference")
+    lower, _ = METRICS[prim]
+    want_delta = (sum(b) / len(b) - sum(c) / len(c)) if lower else (sum(c) / len(c) - sum(b) / len(b))
+    if abs(want_delta - delta) > 1e-4 or abs((max(b) - min(b)) - noise) > 1e-4:
+        errs.append("delta or noise does not follow from the recorded captures")
+    elif thr + 1e-6 < noise or thr < 0:
+        errs.append("threshold is below the baseline's own spread")
+    elif row["movement"] != "rebaselined":
+        want = "improved" if delta > thr else "regressed" if delta < -thr else "flat"
+        if want != row["movement"]:
+            errs.append(f"movement '{row['movement']}' does not follow from the recorded numbers ({want})")
+    if not (isinstance(row["newly_worse"], list) and set(row["newly_worse"]) <= set(METRICS)):
+        errs.append("newly_worse must list metric names")
+    if row["medium"] == "clip" and not (isinstance(row.get("frames"), dict) and row["frames"].get("used", 0) >= 2):
+        errs.append("a clip row must say how many frames were measured (two or more)")
+    return errs
+
+
+def _calibration_row_errors(row: dict) -> list[str]:
+    errs = []
+    if row["result"] not in ("pass", "fail"):
+        errs.append("result is pass or fail")
+    if not (_measured_list(row["benign"]) and _measured_list(row["planted"])):
+        return errs + ["benign and planted must list measured files"]
+    try:
+        sign = -1.0 if row["lower_is_worse"] else 1.0
+        bv = [sign * float(x["value"]) for x in row["benign"]]
+        pv = [sign * float(x["value"]) for x in row["planted"]]
+        margin = float(row["margin"])
+    except (TypeError, ValueError):
+        return errs + ["scores and margin must be numbers"]
+    if len({x["sha"] for x in row["benign"]}) < 2:
+        errs.append("fewer than two distinct benign variants: no noise floor")
+    if abs((max(bv) - min(bv)) - margin) > 1e-4:
+        errs.append("margin does not follow from the benign variants")
+    elif any(bool(x.get("caught")) != (v > max(bv) + margin) for x, v in zip(row["planted"], pv)):
+        errs.append("a planted defect's 'caught' does not follow from its score")
+    if row["misses"] != sum(1 for x in row["planted"] if not x.get("caught")):
+        errs.append("misses does not match the planted list")
+    if (row["result"] == "pass") != (row["misses"] == 0):
+        errs.append("result does not match misses")
+    return errs
+
+
+def trial_rows(rows: list[dict], tid: str, trials: dict, retired: Optional[dict] = None) -> list[dict]:
+    """The rows the gate may count for one trial: well formed, and no capture used to prove a second
+    delivery mode (the first use keeps it)."""
+    out: list[dict] = []
+    mode_of: dict[str, str] = {}
+    for r in rows:
+        if not isinstance(r, dict) or r.get("id") != tid or validate_row(r, trials, retired):
+            continue
+        if r["kind"] == "impact":
+            shas = [x["sha"] for x in r["candidate"]]
+            if any(mode_of.get(sha, r["mode"]) != r["mode"] for sha in shas):
+                continue
+            for sha in shas:
+                mode_of.setdefault(sha, r["mode"])
+        out.append(r)
+    return out
+
+
+def lint_bar(bar: dict) -> list[str]:
+    """The declared thresholds. A bar loose enough to pass anything is refused."""
+    errs = []
+    num = (int, float)
+    if bar.get("primary_metric") not in METRICS:
+        errs.append(f"bar.primary_metric one of {sorted(METRICS)}")
+    if not (isinstance(bar.get("noise_k"), num) and bar["noise_k"] >= 1):
+        errs.append("bar.noise_k must be 1 or more: a gain has to clear the baseline's own spread")
+    if not (isinstance(bar.get("min_effect_rel"), num) and 0 < bar["min_effect_rel"] <= 1):
+        errs.append("bar.min_effect_rel must be above 0 and at most 1")
+    if not (isinstance(bar.get("min_baseline_captures"), int) and bar["min_baseline_captures"] >= 2):
+        errs.append("bar.min_baseline_captures must be 2 or more")
+    if not (isinstance(bar.get("max_baseline_noise_rel"), num) and 0 < bar["max_baseline_noise_rel"] <= 1):
+        errs.append("bar.max_baseline_noise_rel must be above 0 and at most 1")
+    w = bar.get("window_days")
+    if not (isinstance(w, dict) and all(isinstance(w.get(k), int) and 2 <= w[k] <= 365 for k in STATUSES)):
+        errs.append(f"bar.window_days needs whole days (2 to 365) for {sorted(STATUSES)}")
+    return errs
+
+
+def _window(bar: dict, trial: dict) -> int:
+    try:
+        return int(bar["window_days"][trial["status"]])
+    except (KeyError, TypeError, ValueError):
+        return int(BAR_DEFAULT["window_days"].get(trial.get("status"), 30))
 
 
 def check(root: Path = ROOT) -> dict:
@@ -559,8 +699,7 @@ def check(root: Path = ROOT) -> dict:
     if not isinstance(trials, dict):
         return {"trials": 0, "rows": 0, "failures": [f"{TRIALS_REL}: trials must be an object"]}
     bar = reg["bar"]
-    if bar.get("primary_metric") not in METRICS:
-        fails.append(f"bar.primary_metric one of {sorted(METRICS)}")
+    fails += lint_bar(bar)
     for tid in sorted(trials):
         fails += validate_trial(tid, trials[tid])
     retired = reg.get("retired") or {}
@@ -582,8 +721,8 @@ def check(root: Path = ROOT) -> dict:
             elif caps[cid].get("status", "adopted") != trials[tid].get("status"):
                 fails.append(f"trial '{tid}': status differs from registry capability '{cid}'")
         for cid, c in sorted(caps.items()):
-            if c.get("status") == "pilot" and cid not in linked:
-                fails.append(f"capability '{cid}' is a pilot with no trial (no claims, no deadline)")
+            if "status" in c and cid not in linked:
+                fails.append(f"capability '{cid}' is {c['status']} with no trial (no claims, no deadline)")
     raw = read_rows(root)
     rows = 0
     for i, line in raw:
@@ -595,19 +734,36 @@ def check(root: Path = ROOT) -> dict:
         rows += 1
         fails += [f"{LOG_REL}:{i}: {e}" for e in
                   (validate_row(row, trials, retired) if isinstance(row, dict) else ["not an object"])]
+    all_rows = load_rows(root)
+    for tid in sorted(trials):
+        mine = [r for r in all_rows if r.get("id") == tid and r.get("kind") == "impact"
+                and not validate_row(r, trials, retired)]
+        if len(mine) != len([r for r in trial_rows(all_rows, tid, trials, retired) if r["kind"] == "impact"]):
+            fails.append(f"trial '{tid}': one capture is recorded under both delivery modes; each mode needs its own")
     cl = root / CHANGE_LOG_REL
     if cl.is_file() and trials:
-        gated = set()
+        gated: dict[str, dict] = {}
         for line in cl.read_text(encoding="utf-8").splitlines():
             try:
                 r = json.loads(line)
             except json.JSONDecodeError:
                 continue
             test = r.get("test") if isinstance(r, dict) else None
-            if isinstance(test, dict) and test.get("tool") == f"09-tools/{NAME}" and test.get("args", [])[:1] == ["gate"]:
-                gated.update(test.get("args", [])[1:2])
-        for tid in sorted(set(trials) - gated):
-            fails.append(f"trial '{tid}' has no change-ledger row (no deadline): add one with change-ledger.py")
+            if isinstance(test, dict) and test.get("tool") == f"09-tools/{NAME}" and test.get("args", [])[:1] == ["gate"] \
+                    and len(test.get("args", [])) > 1:
+                gated[test["args"][1]] = r
+        for tid in sorted(trials):
+            r = gated.get(tid)
+            if r is None:
+                fails.append(f"trial '{tid}' has no change-ledger row (no deadline): add one with change-ledger.py")
+                continue
+            limit = _window(bar, trials[tid]) // 2
+            if not isinstance(r.get("window_days"), int) or r["window_days"] > max(1, limit):
+                fails.append(f"trial '{tid}': its change row must be checked within {max(1, limit)} days (half its "
+                             "window), so an unproven trial is asked about on the deadline")
+            if r["test"].get("inconclusive") != [2]:
+                fails.append(f"trial '{tid}': its change row's test needs \"inconclusive\": [2], or the change "
+                             "ledger records an unproven trial as regressed")
     return {"trials": len(trials), "rows": rows, "failures": fails}
 
 
@@ -827,8 +983,11 @@ def run_argv(argv: list[str], cwd: Path, env: dict, stdin: str, timeout_s: int, 
 
 def run_probe(claim: dict, python: str = sys.executable) -> dict:
     """Run one documented claim's probe. Returns {result, reason?, measured?, probe_sha}."""
-    probe, expect = claim["probe"], claim["expect"]
+    probe, expect = claim["probe"], claim.get("expect")
     psha = probe_sha(claim)
+    unsafe = lint_probe(probe, "probe") + lint_expect(expect, "expect")
+    if unsafe:  # the safety lint is not only for `validate`: nothing it refuses is ever run
+        return {"result": "error", "reason": f"refused, not run: {unsafe[0]}"[:200], "probe_sha": psha}
     needs = probe.get("needs", {})
     why = unmet_needs(needs, python)
     if why:
@@ -887,22 +1046,69 @@ def run_probe(claim: dict, python: str = sys.executable) -> dict:
 
 # ------------------------------------------------------------------------------ measurement
 
-def northstar_ids(project: Path) -> tuple[set, str]:
-    """Row ids named in the first cell of any table row in NORTHSTAR.md, and the file's hash."""
+def northstar_rows(project: Path) -> tuple[dict, str]:
+    """Rows of NORTHSTAR.md by id ({id: {text, cells, section}}), and the file's hash. An id is a
+    backticked word, or a short code such as S01, in the first cell of a table row."""
     p = project / "NORTHSTAR.md"
     if not p.is_file():
         raise ValueError(f"{p} not found: a measurement must cite a northstar row")
     text = p.read_text(encoding="utf-8")
-    ids = set()
+    rows: dict[str, dict] = {}
+    section = ""
     for line in text.splitlines():
+        if line.startswith("#"):
+            section = line.lstrip("#").strip()
+            continue
         if not line.lstrip().startswith("|"):
             continue
-        cells = line.strip().strip("|").split("|")
-        first = cells[0].strip() if cells else ""
-        ids.update(re.findall(r"`([A-Za-z0-9][A-Za-z0-9_.-]*)`", first))
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        first = cells[0].strip("*").strip() if cells else ""
+        ids = re.findall(r"`([A-Za-z0-9][A-Za-z0-9_.-]*)`", first)
         if re.fullmatch(r"[A-Za-z]{1,4}-?\d{1,3}", first):
-            ids.add(first)
-    return ids, _sha_bytes(text.encode("utf-8"))
+            ids.append(first)
+        for i in ids:
+            rows.setdefault(i, {"text": line, "cells": cells, "section": section})
+    return rows, _sha_bytes(text.encode("utf-8"))
+
+
+def northstar_ids(project: Path) -> tuple[set, str]:
+    rows, sha = northstar_rows(project)
+    return set(rows), sha
+
+
+def northstar_committed(project: Path) -> bool:
+    """NORTHSTAR.md is tracked by git and has no uncommitted edit."""
+    try:
+        tracked = subprocess.run(["git", "-C", str(project), "ls-files", "--error-unmatch", "NORTHSTAR.md"],
+                                 capture_output=True, timeout=30).returncode == 0
+        dirty = subprocess.run(["git", "-C", str(project), "status", "--porcelain", "--", "NORTHSTAR.md"],
+                               capture_output=True, text=True, timeout=30).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return tracked and not dirty
+
+
+def cite_northstar(project: Path, row_id: str, reference: Path, committed: Callable) -> str:
+    """Refuse a measurement that does not stand on a real northstar row. Returns the file's hash.
+    The row must exist, be a reference to move toward, have a same-pose reference, name the
+    reference file, and be committed (so it was not written to fit the result)."""
+    rows, sha = northstar_rows(project)
+    if row_id not in rows:
+        raise ValueError(f"northstar row '{row_id}' is not in {project.name}/NORTHSTAR.md")
+    row = rows[row_id]
+    if re.search(r"\banti[- ]?ref", row["section"], re.I):
+        raise ValueError(f"'{row_id}' is an anti-reference: moving toward it is not a gain")
+    rest = row["cells"][1:]
+    if any(re.match(r"^\W*spirit\b", c, re.I) for c in rest) and not any(re.search(r"\bliteral\b", c, re.I) for c in rest):
+        raise ValueError(f"'{row_id}' is judged in the spirit of its reference, so it has no same-pose image "
+                         "to measure against. Use a row whose contract is Literal.")
+    names = {reference.name, reference.parent.name} | (set() if reference.is_dir() else {reference.stem})
+    if not any(len(n) >= 4 and n.lower() in row["text"].lower() for n in names):
+        raise ValueError(f"row '{row_id}' does not name the reference ({reference.name}). Add the plate to the row "
+                         "first: the reference is the northstar's, not one picked for the result.")
+    if not committed(project):
+        raise ValueError(f"{project.name}/NORTHSTAR.md is not committed: the northstar comes before the measurement")
+    return sha
 
 
 def vqa_compare(root: Path, reference: Path, builds: list[Path]) -> list[dict]:
@@ -949,7 +1155,12 @@ def measure_arms(root: Path, reference: Path, arms: list[Path], max_frames: int,
         arm_frames = [_frames(a) for a in arms]
         if not ref_frames or any(len(f) != len(ref_frames) for f in arm_frames):
             raise ValueError("every clip must have the same number of frames as the reference clip")
+        if len(ref_frames) < 2 or max_frames < 2:
+            raise ValueError("a clip needs two or more frames, and --max-frames 2 or more; one frame is a still")
         idx = _sample(len(ref_frames), max_frames)
+        for frames in [ref_frames, *arm_frames]:
+            if len({_sha_file(frames[i]) for i in idx}) < 2:
+                raise ValueError("a clip whose frames are all the same image is a still, not a clip")
         sums = [dict.fromkeys(METRICS, 0.0) for _ in arms]
         worst = [0.0 for _ in arms]
         backend = ""
@@ -982,11 +1193,12 @@ def _hash_arm(p: Path) -> str:
 
 def judge(metric: str, baseline: list[float], candidate: list[float], bar: dict) -> dict:
     """Movement of one metric: the gain must beat the baseline's own spread and a minimum effect."""
-    lower = METRICS[metric]
+    lower, perfect = METRICS[metric]
     b_mean = sum(baseline) / len(baseline)
     c_mean = sum(candidate) / len(candidate)
     noise = max(baseline) - min(baseline)
-    threshold = max(bar["noise_k"] * noise, bar["min_effect_rel"] * abs(b_mean))
+    # the minimum effect is a share of the distance still left to a perfect match
+    threshold = max(bar["noise_k"] * noise, bar["min_effect_rel"] * abs(b_mean - perfect))
     delta = (b_mean - c_mean) if lower else (c_mean - b_mean)
     movement = "improved" if delta > threshold else "regressed" if delta < -threshold else "flat"
     return {"movement": movement, "delta": round(delta, 6), "noise": round(noise, 6),
@@ -994,35 +1206,45 @@ def judge(metric: str, baseline: list[float], candidate: list[float], bar: dict)
 
 
 def previous_anchor(rows: list[dict], key: tuple) -> Optional[float]:
-    """Where the last record for this measurement left the primary metric (continuity anchor)."""
+    """Where the last record for this measurement put its BASELINE (the continuity anchor). The
+    baseline is "without the tool" every time, so it should sit where it sat before; if it moved,
+    the scene changed and the new row only resets the footing."""
     for r in reversed(rows):
         if r.get("kind") == "impact" and (r["id"], r["project"], r["northstar"], r["mode"], r["medium"],
                                           r["reference_sha"], r["backend"], r["primary"]) == key:
-            arm = r["candidate"] if r["movement"] in ("improved", "rebaselined") else r["baseline"]
-            vals = [x["value"][r["primary"]] for x in arm]
+            vals = [x["value"][r["primary"]] for x in r["baseline"]]
             return sum(vals) / len(vals)
     return None
 
 
 def record_impact(root: Path, tid: str, trial: dict, bar: dict, project: Path, northstar: str, mode: str,
                   reference: Path, baseline: list[Path], candidate: list[Path], max_frames: int,
-                  rows: list[dict], compare: Callable = vqa_compare, det: Optional[dict] = None) -> dict:
+                  rows: list[dict], compare: Callable = vqa_compare, det: Optional[dict] = None,
+                  committed: Callable = northstar_committed) -> dict:
     if trial["role"] not in ("producer", "reference"):
         raise ValueError(f"'{tid}' is a {trial['role']}: an impact measurement is for something that changes pixels")
     if mode not in trial["serves"]:
         raise ValueError(f"'{tid}' does not claim to serve {mode} (register says {trial['serves']})")
-    ids, ns_sha = northstar_ids(project)
-    if northstar not in ids:
-        raise ValueError(f"northstar row '{northstar}' is not in {project.name}/NORTHSTAR.md")
     if len(baseline) < bar["min_baseline_captures"]:
         raise ValueError(f"need {bar['min_baseline_captures']} or more baseline captures: one capture has no noise floor")
     for p in [reference, *baseline, *candidate]:
         if not p.exists():
             raise ValueError(f"{p} not found")
+    ns_sha = cite_northstar(project, northstar, reference, committed)
     arms = [*baseline, *candidate]
     shas = [_hash_arm(a) for a in arms]
     if set(shas[:len(baseline)]) & set(shas[len(baseline):]):
         raise ValueError("a candidate capture is byte-identical to a baseline capture")
+    if len(set(shas)) < len(shas):
+        raise ValueError("the same capture was given twice: repeat captures must be separate captures, "
+                         "or the noise floor is zero")
+    if _hash_arm(reference) in shas:
+        raise ValueError("a capture is byte-identical to the reference: nothing would be measured")
+    elsewhere = {x["sha"] for r in rows if r.get("kind") == "impact" and r.get("id") == tid and r.get("mode") != mode
+                 for x in r.get("candidate", [])}
+    if elsewhere & set(shas[len(baseline):]):
+        raise ValueError(f"a candidate capture is already recorded for this trial under the other delivery mode: "
+                         f"{mode} needs its own captures")
     values, backend, medium, frames = measure_arms(root, reference, arms, max_frames, compare)
     primary = bar["primary_metric"]
     nb = len(baseline)
@@ -1051,56 +1273,70 @@ def record_impact(root: Path, tid: str, trial: dict, bar: dict, project: Path, n
     return row
 
 
-def record_calibration(root: Path, tid: str, trial: dict, metric_cmd: list[str], value_re: str, reference: Path,
-                       benign: list[Path], planted: list[Path], lower_is_worse: bool, bar: dict,
+def record_calibration(root: Path, tid: str, trial: dict, reference: Path, benign: list[Path], planted: list[Path],
                        runner: Callable = subprocess.run, det: Optional[dict] = None) -> dict:
     if trial["role"] != "instrument":
         raise ValueError(f"'{tid}' is a {trial['role']}: calibration is evidence for an instrument")
+    cal = trial.get("calibration")
+    if not cal:
+        raise ValueError(f"'{tid}' names no metric command. Add a `calibration` block (metric_cmd, value_re, "
+                         f"lower_is_worse) to its trial in {TRIALS_REL} first, so the measure is declared "
+                         "before the run and reviewed like any other change.")
+    errs = lint_calibration(cal, trial["role"], "calibration")
+    if errs:
+        raise ValueError(errs[0])
     if len(benign) < 2 or not planted:
         raise ValueError("calibration needs two or more benign variants (clean or noise-only), so the metric's "
                          "noise floor is measured, and one or more planted defects")
+    for p in [reference, *benign, *planted]:
+        if not p.is_file():
+            raise ValueError(f"{p} not found")
     if len({_sha_file(p) for p in benign}) < 2:
         raise ValueError("the benign variants are byte-identical: they measure no noise floor")
-    errs = lint_probe({"run": metric_cmd, "timeout_s": 600}, "metric-cmd")
-    if errs:
-        raise ValueError(errs[0])
-    if not any("{test}" in a for a in metric_cmd) or not any("{ref}" in a for a in metric_cmd):
-        raise ValueError("metric-cmd must contain {ref} and {test}")
+    if {_sha_file(p) for p in benign} & {_sha_file(p) for p in planted}:
+        raise ValueError("a file is given as both benign and planted")
+    metric_cmd, value_re, lower_is_worse = cal["metric_cmd"], cal["value_re"], bool(cal.get("lower_is_worse", False))
     rx = re.compile(value_re)
-    if rx.groups != 1:
-        raise ValueError("value-re needs exactly one capture group around the number")
 
     def score(test: Path) -> float:
         argv = [a.replace("{ref}", str(reference)).replace("{test}", str(test)) for a in metric_cmd]
-        res = runner(argv, capture_output=True, text=True, timeout=600)
+        argv[0] = shutil.which(argv[0]) or argv[0]
+        res = runner(argv, capture_output=True, text=True, timeout=PROBE_TIMEOUT_MAX)
         m = rx.search((res.stdout or "") + "\n" + (res.stderr or ""))
         if not m:
-            raise ValueError(f"no number matched value-re in the metric's output for {test.name}")
+            raise ValueError(f"no number matched value_re in the metric's output for {test.name}")
         return float(m.group(1))
 
     sign = -1.0 if lower_is_worse else 1.0
     b = [{"sha": _sha_file(p), "value": score(p)} for p in benign]
     pl = [{"sha": _sha_file(p), "value": score(p)} for p in planted]
     floor = max(sign * x["value"] for x in b)
-    spread = floor - min(sign * x["value"] for x in b)
-    margin = max(spread, bar["min_effect_rel"] * abs(floor))
+    # A planted defect must clear the worst benign score by the benign variants' own spread.
+    margin = round(floor - min(sign * x["value"] for x in b), 6)
     for x in pl:
         x["caught"] = sign * x["value"] > floor + margin
     misses = sum(1 for x in pl if not x["caught"])
     separation = min(sign * x["value"] for x in pl) - floor
-    return {**_stamp("calibration", tid, root, det),
-            "metric_cmd": metric_cmd, "value_re": value_re, "lower_is_worse": lower_is_worse, "reference_sha": _sha_file(reference), "benign": b, "planted": pl,
-            "separation": round(separation, 6), "margin": round(margin, 6), "misses": misses,
+    return {**_stamp("calibration", tid, root, det), "calibration_sha": calibration_sha(cal),
+            "metric_cmd": metric_cmd, "value_re": value_re, "lower_is_worse": lower_is_worse,
+            "reference_sha": _sha_file(reference), "benign": b, "planted": pl,
+            "separation": round(separation, 6), "margin": margin, "misses": misses,
             "result": "pass" if misses == 0 else "fail"}
 
 
 def record_reference(root: Path, tid: str, trial: dict, project: Path, northstar: str, mode: str, plate: Path,
-                     capture: Path, compare: Callable = vqa_compare, det: Optional[dict] = None) -> dict:
+                     capture: Path, compare: Callable = vqa_compare, det: Optional[dict] = None,
+                     committed: Callable = northstar_committed) -> dict:
     if trial["role"] not in ("reference", "producer"):
         raise ValueError(f"'{tid}' is a {trial['role']}: a reference record is for something that supplies plates")
-    ids, ns_sha = northstar_ids(project)
-    if northstar not in ids:
-        raise ValueError(f"northstar row '{northstar}' is not in {project.name}/NORTHSTAR.md")
+    if mode not in trial["serves"]:
+        raise ValueError(f"'{tid}' does not claim to serve {mode} (register says {trial['serves']})")
+    for p in (plate, capture):
+        if not p.is_file():
+            raise ValueError(f"{p} not found")
+    if _sha_file(plate) == _sha_file(capture):
+        raise ValueError("the plate and the capture are the same file: nothing would be measured")
+    ns_sha = cite_northstar(project, northstar, plate, committed)
     vals = compare(root, plate, [capture])[0]
     return {**_stamp("reference", tid, root, det), "project": project.name, "northstar": northstar,
             "northstar_sha": ns_sha, "mode": mode, "plate_sha": _sha_file(plate), "capture_sha": _sha_file(capture),
@@ -1110,15 +1346,13 @@ def record_reference(root: Path, tid: str, trial: dict, project: Path, northstar
 # ------------------------------------------------------------------------------ the gate
 
 def docs_state(trial: dict, rows: list[dict]) -> tuple[str, str]:
-    """passed | failed | disputed | unproven | unprobeable, and a short count.
+    """passed | failed | disputed | dropped | unproven | unprobeable, and a short count.
 
     A probe is a detector, and a detector that has never passed has unknown false fires: its
     failure may be a wrongly written probe as easily as a false claim. So a claim whose probe has
     only ever failed is `disputed` (someone must read the error and fix the probe or blame the
     tool), and only a probe that passed before and now passes on no device makes the trial fail."""
     probed = {c["id"]: probe_sha(c) for c in trial["claims"] if "probe" in c}
-    if not probed:
-        return "unprobeable", "no claim has a probe"
     latest: dict[tuple, str] = {}
     ever_passed: set = set()
     for r in rows:
@@ -1126,6 +1360,14 @@ def docs_state(trial: dict, rows: list[dict]) -> tuple[str, str]:
             latest[(r["claim"], r["device"])] = r["result"]
             if r["result"] == "pass":
                 ever_passed.add(r["claim"])
+    # A claim whose check failed and was then dropped or made manual is not cleared by the edit.
+    gone: dict[tuple, str] = {}
+    for r in rows:
+        if r.get("kind") == "probe" and r["result"] in ("pass", "fail") and r["claim"] not in probed:
+            gone[(r["claim"], r["device"])] = r["result"]
+    dropped = {c for (c, _), v in gone.items() if v == "fail"} - {c for (c, _), v in gone.items() if v == "pass"}
+    if not probed:
+        return ("dropped", f"{len(dropped)} failed then dropped") if dropped else ("unprobeable", "no claim has a probe")
     passed = broke = disputed = 0
     for c in probed:
         seen = [v for (cid, _), v in latest.items() if cid == c]
@@ -1139,20 +1381,26 @@ def docs_state(trial: dict, rows: list[dict]) -> tuple[str, str]:
             + (f", {disputed} never passed" if disputed else "")
     if broke:
         return "failed", count
+    if dropped:
+        return "dropped", count + f", {len(dropped)} failed then dropped"
     if disputed:
         return "disputed", count
     return ("passed" if passed == len(probed) else "unproven"), count
 
 
-def bar_state(trial: dict, rows: list[dict]) -> tuple[str, str]:
+def bar_state(trial: dict, rows: list[dict], bar: Optional[dict] = None) -> tuple[str, str]:
     """met | regressed | unproven | outside, and why."""
     role = trial["role"]
+    primary = (bar or BAR_DEFAULT)["primary_metric"]
     if role == "fabrication":
         return "outside", "outside the rendering bar: no visual evidence is possible"
     if role == "instrument":
-        cal = [r for r in rows if r.get("kind") == "calibration"]
+        if not trial.get("calibration"):
+            return "unproven", "no metric command registered for this instrument (add `calibration` to its trial)"
+        want = calibration_sha(trial["calibration"])
+        cal = [r for r in rows if r.get("kind") == "calibration" and r.get("calibration_sha") == want]
         if not cal:
-            return "unproven", "no calibration recorded"
+            return "unproven", "no calibration recorded for the registered metric command"
         # A missed defect stays missed until a later calibration catches that same file. Leaving the
         # hard case out of the next run does not clear it.
         open_misses: set = set()
@@ -1162,32 +1410,39 @@ def bar_state(trial: dict, rows: list[dict]) -> tuple[str, str]:
         if open_misses:
             return "regressed", f"calibration missed {len(open_misses)} planted defect(s) not caught since"
         return ("met", "calibration passed") if cal[-1]["result"] == "pass" else ("unproven", "calibration did not pass")
-    if role == "reference" and any(r.get("kind") == "reference" for r in rows):
-        return "met", "reference plate in use"
+    # Only rows judged on the registered primary metric count: the measure is named before the run.
     latest: dict[tuple, dict] = {}
     for r in rows:
-        if r.get("kind") == "impact" and r["movement"] != "rebaselined":
-            latest[(r["project"], r["northstar"], r["mode"], r["medium"])] = r
+        if r.get("kind") == "impact" and r["movement"] != "rebaselined" and r["primary"] == primary:
+            latest[(r["project"], r["northstar"], r["mode"], r["medium"], r["reference_sha"])] = r
     need_clip = bool(trial.get("motion"))
-    good = {m for (_, _, m, med), r in latest.items() if r["movement"] == "improved" and (med == "clip" or not need_clip)}
+
+    def proves(r: dict) -> bool:
+        if r["movement"] != "improved" or r.get("newly_worse"):
+            return False
+        return not need_clip or (r["medium"] == "clip" and r.get("frames", {}).get("used", 0) >= 2)
+
+    good = {r["mode"] for r in latest.values() if proves(r)}
+    if role == "reference":
+        good |= {r["mode"] for r in rows if r.get("kind") == "reference"}
     worse = [k for k, r in latest.items() if r["movement"] == "regressed"]
-    hidden = sorted({w for r in latest.values() if r["movement"] == "improved" for w in r.get("newly_worse", [])})
+    tainted = sorted({w for r in latest.values() if r["movement"] == "improved" for w in r.get("newly_worse", [])})
     missing = [m for m in trial["serves"] if m not in good]
-    if role == "reference" and not latest:
-        return "unproven", "no reference plate recorded against a northstar row"
     if worse and not good:
         return "regressed", f"measured worse on {len(worse)} northstar row(s), better on none"
     if missing or worse:
-        bits = ([f"no measured gain for {', '.join(missing)}" + (" (needs a clip)" if need_clip else "")] if missing else []) \
+        what = "reference plate" if role == "reference" else "measured gain"
+        bits = ([f"no {what} for {', '.join(missing)}" + (" (needs a clip)" if need_clip else "")] if missing else []) \
+               + ([f"a gain on {primary} made {', '.join(tainted)} worse"] if tainted else []) \
                + ([f"{len(worse)} row(s) regressed"] if worse else [])
         return "unproven", "; ".join(bits)
-    return "met", "measured gain for " + ", ".join(trial["serves"]) + (f"; got worse: {', '.join(hidden)}" if hidden else "")
+    return "met", ("reference plate in use for " if role == "reference" else "measured gain for ") + ", ".join(trial["serves"])
 
 
-def evaluate(trial: dict, rows: list[dict]) -> tuple[str, int, str]:
+def evaluate(trial: dict, rows: list[dict], bar: Optional[dict] = None) -> tuple[str, int, str]:
     """(state, exit code, one line). holds 0 · failed 1 · unproven or outside 2."""
     d, dcount = docs_state(trial, rows)
-    b, bwhy = bar_state(trial, rows)
+    b, bwhy = bar_state(trial, rows, bar)
     if d == "failed":
         return "failed", 1, f"failed: a documented claim that passed before now passes on no device ({dcount})"
     if b == "regressed":
@@ -1196,14 +1451,18 @@ def evaluate(trial: dict, rows: list[dict]) -> tuple[str, int, str]:
         return "outside", 2, f"outside: {bwhy} ({dcount})"
     if d == "passed" and b == "met":
         return "holds", 0, f"holds: {bwhy} ({dcount})"
+    if d == "dropped":
+        return "unproven", 2, f"unproven: a claim whose check failed was dropped or made manual; Sean decides ({dcount})"
     if d == "disputed":
         return "unproven", 2, f"unproven: a claim's check fails and has never passed: fix the check or blame the tool ({dcount})"
     why = bwhy if b != "met" else ("claims not all proven" if d == "unproven" else "no claim can be probed by a script")
     return "unproven", 2, f"unproven: {why} ({dcount})"
 
 
-def deadlines(root: Path) -> dict[str, datetime]:
-    """When each trial's window ends, from its change-ledger row."""
+def deadlines(root: Path, reg: Optional[dict] = None) -> dict[str, datetime]:
+    """When Sean is asked about each trial: the start of its change-ledger row plus the trial's
+    window from the register's bar (30 days for a pilot, 60 for an adopted pick)."""
+    reg = reg or load_register(root)
     out: dict[str, datetime] = {}
     p = root / CHANGE_LOG_REL
     if not p.is_file():
@@ -1214,33 +1473,36 @@ def deadlines(root: Path) -> dict[str, datetime]:
         except json.JSONDecodeError:
             continue
         test = r.get("test") if isinstance(r, dict) else None
-        if r.get("kind") == "change" and isinstance(test, dict) and test.get("tool") == f"09-tools/{NAME}":
+        if isinstance(r, dict) and r.get("kind") == "change" and isinstance(test, dict) \
+                and test.get("tool") == f"09-tools/{NAME}":
             args = test.get("args", [])
             start = _parse_ts(r.get("ts"))
-            if args[:1] == ["gate"] and len(args) > 1 and start:
-                out[args[1]] = start + timedelta(days=int(r.get("window_days", 0)))
+            if args[:1] == ["gate"] and len(args) > 1 and start and args[1] in reg["trials"]:
+                out[args[1]] = start + timedelta(days=_window(reg["bar"], reg["trials"][args[1]]))
     return out
 
 
 def report(root: Path, now: Optional[datetime] = None) -> list[dict]:
     reg = load_register(root)
     rows = load_rows(root)
-    ends = deadlines(root)
+    ends = deadlines(root, reg)
     now = now or _now()
     out = []
     for tid in sorted(reg["trials"]):
         t = reg["trials"][tid]
-        mine = [r for r in rows if r.get("id") == tid]
-        state, code, line = evaluate(t, mine)
+        mine = trial_rows(rows, tid, reg["trials"], reg.get("retired") or {})
+        state, code, line = evaluate(t, mine, reg["bar"])
         end = ends.get(tid)
         over = bool(end and now >= end)
         if state == "holds":
             ask = "promote" if t["status"] == "pilot" else "keep"
         elif state == "failed":
             ask = "remove"
+        elif state == "outside":
+            ask = "decide"  # no visual evidence is possible, so no window will settle it
         elif over:
             ask = "remove" if t["status"] == "pilot" else "review"
-        elif "never passed" in line:
+        elif "never passed" in line or "was dropped" in line:
             ask = "diagnose"
         else:
             ask = "keep-trying"
@@ -1304,8 +1566,15 @@ def cmd_probe(args, root: Path) -> int:
     except ValueError as exc:
         print(exc, file=sys.stderr)
         return 1
+    py = args.python or sys.executable
+    if os.sep in py or (os.altsep and os.altsep in py):
+        py = os.path.abspath(py)  # the probe runs in a temp folder; a relative path would not resolve there
+    blocked = _may_write() if args.write else None
+    if blocked:
+        print(blocked, file=sys.stderr)
+        return 1
     det = _detect(root)
-    rows, counts = [], dict.fromkeys(sorted(RESULTS), 0)
+    rows, counts, recorded, held = [], dict.fromkeys(sorted(RESULTS), 0), 0, 0
     for c in trial["claims"]:
         if args.claim and c["id"] != args.claim:
             continue
@@ -1313,36 +1582,34 @@ def cmd_probe(args, root: Path) -> int:
             if not args.json:
                 print(f"  manual   {c['id']}: {c['manual'][:90]}")
             continue
-        res = run_probe(c, python=args.python or sys.executable)
+        if trial["needs"].get("paid") and c["probe"].get("needs", {}).get("env") and not args.allow_paid:
+            held += 1  # a key for a paid service: the only place a probe could spend
+            if not args.json:
+                print(f"  held     {c['id']}: uses a key for a paid service. Ask Sean, then re-run with --allow-paid")
+            continue
+        res = run_probe(c, python=py)
         counts[res["result"]] += 1
         row = {**_stamp("probe", args.id, root, det), "claim": c["id"], "os": _os_name(), **res}
         rows.append(row)
+        # A skipped probe never ran, so there is nothing measured to keep: it is printed, not recorded.
+        if args.write and res["result"] != "skipped":
+            _append(root, row)  # at once, so a later crash cannot lose what already ran
+            recorded += 1
         if not args.json:
             print(f"  {res['result']:<8} {c['id']}" + (f": {res['reason']}" if res.get("reason") else ""))
     if not rows:
-        print("no claim with a probe matched", file=sys.stderr)
+        print("no claim with a probe ran" + (f" ({held} held for --allow-paid)" if held else ""), file=sys.stderr)
         return 2
-    # A skipped probe never ran, so there is nothing measured to keep: it is printed, not recorded.
-    ran = [r for r in rows if r["result"] != "skipped"]
-    rc = 0
-    if args.write and ran:
-        why = _may_write()
-        if why:
-            print(why, file=sys.stderr)
-            rc = 1
-        else:
-            for r in ran:
-                _append(root, r)
     if args.json:
         print(json.dumps(rows, indent=2, sort_keys=True))
     else:
         print(f"{args.id}: " + ", ".join(f"{v} {k}" for k, v in counts.items() if v)
-              + (f" ({len(ran)} recorded)" if args.write and not rc else " (not recorded; add --write)"))
+              + (f" ({recorded} recorded)" if args.write else " (not recorded; add --write)"))
         if counts["fail"]:
             print("  a failed check is a question, not yet an answer: re-run its command by hand and read the "
                   f"error. If the check is wrong, fix it in {TRIALS_REL} (that resets the claim). If the tool "
                   "is wrong, leave the failure standing.")
-    return rc or (1 if counts["fail"] else 0 if counts["pass"] else 2)
+    return 1 if counts["fail"] else 0 if counts["pass"] else 2
 
 
 def cmd_impact(args, root: Path) -> int:
@@ -1366,12 +1633,10 @@ def cmd_impact(args, root: Path) -> int:
 
 def cmd_calibrate(args, root: Path) -> int:
     try:
-        reg, trial = _trial(root, args.id)
-        cmd = json.loads(args.metric_cmd)
-        row = record_calibration(root, args.id, trial, cmd, args.value_re, Path(args.reference),
-                                 [Path(p) for p in args.benign], [Path(p) for p in args.planted],
-                                 args.lower_is_worse, reg["bar"])
-    except (ValueError, OSError, json.JSONDecodeError, subprocess.SubprocessError) as exc:
+        _, trial = _trial(root, args.id)
+        row = record_calibration(root, args.id, trial, Path(args.reference), [Path(p) for p in args.benign],
+                                 [Path(p) for p in args.planted])
+    except (ValueError, OSError, subprocess.SubprocessError) as exc:
         print(f"not calibrated: {exc}", file=sys.stderr)
         return 2
     rc = _emit(row, args, root)
@@ -1401,11 +1666,12 @@ def cmd_reference(args, root: Path) -> int:
 
 def cmd_gate(args, root: Path) -> int:
     try:
-        _, trial = _trial(root, args.id)
-    except ValueError as exc:
+        reg, trial = _trial(root, args.id)
+    except (ValueError, json.JSONDecodeError, OSError) as exc:
         print(f"unproven: {exc}")
         return 2
-    _, code, line = evaluate(trial, [r for r in load_rows(root) if r.get("id") == args.id])
+    mine = trial_rows(load_rows(root), args.id, reg["trials"], reg.get("retired") or {})
+    _, code, line = evaluate(trial, mine, reg["bar"])
     print(line[:118])
     return code
 
@@ -1416,9 +1682,11 @@ def cmd_report(args, root: Path) -> int:
         print(json.dumps(rep, indent=2))
         return 0
     words = {"remove": "Propose removal (Sean decides)", "review": "Adopted but unproven (Sean decides)",
+             "diagnose": "A check fails and has never passed: fix the check or blame the tool",
+             "decide": "Outside the rendering bar (CAD, printing, electronics, building data): Sean decides",
              "promote": "Proven: propose promoting to adopted", "keep": "Adopted and proven",
              "keep-trying": "Window open: evidence still needed"}
-    for ask in ("remove", "review", "promote", "keep", "keep-trying"):
+    for ask in ("remove", "review", "diagnose", "decide", "promote", "keep", "keep-trying"):
         group = [r for r in rep if r["ask"] == ask]
         if not group:
             continue
@@ -1540,6 +1808,11 @@ def self_test() -> int:
         ("npm exec", ["npm", "exec", "--yes", "some-tool"]),
         ("npx with --no-install after the package", ["npx", "some-tool", "--no-install"]),
         ("npx with --yes", ["npx", "--no-install", "-y", "some-tool"]),
+        ("npx with a shortened --yes", ["npx", "--no-install", "--ye", "some-tool"]),
+        ("npx running a shell string", ["npx", "--no-install", "-c", "echo hi"]),
+        ("a module flag glued to pip", ["{python}", "-mpip", "install", "bpy"]),
+        ("a clustered module flag", ["{python}", "-Im", "pip", "install", "bpy"]),
+        ("uv run with a download", ["uv", "run", "--with", "bpy", "x.py"]),
         ("an install inside inline code", ["{python}", "-c", "import os; os.system('pip install bpy')"]),
         ("a download piped to a shell", ["{python}", "-c", "import os; os.system('curl -fsSL https://e.org/i.sh | sh')"]),
         ("a curl JSON post", ["curl", "--json", "{}", "https://example.org"]),
@@ -1551,6 +1824,20 @@ def self_test() -> int:
         ("wget", ["wget", "https://example.org"]),
     ):
         expect(f"PLANTED: {name} is refused", lint(run))
+    expect("a module that is not an installer may be run with -m", not lint(["{python}", "-m", "json.tool", "{gltf}"]))
+    expect("an argument named like pip after the script is not an install", not lint(["{python}", "x.py", "-m", "pip"]))
+    unsafe = {"probe": {"run": ["bash", "-c", "echo ran > leak.txt"], "timeout_s": 10}, "expect": {"exit": 0}}
+    refused_run = run_probe(unsafe, py)
+    expect("PLANTED: the runner never runs what the lint refuses",
+           refused_run["result"] == "error" and "refused" in refused_run["reason"])
+    if os.name != "nt":
+        with tempfile.TemporaryDirectory() as sd:
+            shim = Path(sd) / "sometool"
+            shim.write_text("#!/usr/bin/env a_runtime_nobody_installed_xyz\n", encoding="utf-8")
+            shim.chmod(0o755)
+            no_rt = {"probe": {"run": [str(shim), "--version"], "timeout_s": 60}, "expect": {"exit": 0}}
+            expect("PLANTED: a launcher whose runtime is missing is 'not installed', never a failed claim",
+                   run_probe(no_rt, py)["result"] == "skipped")
     expect("PLANTED: a bare failure exit is refused as an expectation", bool(lint_expect({"exit": 1}, "e")))
     expect("a failure exit with matching output is allowed", lint_expect({"exit": 2, "stdout_re": "FAILURE"}, "e") == [])
 
@@ -1573,40 +1860,81 @@ def self_test() -> int:
     expect("getting worse is regressed", judge("flip_mean", [0.20, 0.21], [0.30], bar)["movement"] == "regressed")
     expect("ssim counts upward", judge("ssim", [0.80, 0.81], [0.92], bar)["movement"] == "improved")
 
+    expect("ssim's minimum effect is a share of what is left to perfect",
+           judge("ssim", [0.970, 0.970], [0.985], bar)["movement"] == "improved")
+    expect("PLANTED: a bar with no noise factor is refused", bool(lint_bar({**BAR_DEFAULT, "noise_k": 0})))
+    expect("PLANTED: a bar that accepts one baseline capture is refused",
+           bool(lint_bar({**BAR_DEFAULT, "min_baseline_captures": 1})))
+    expect("the declared bar is valid", lint_bar(dict(BAR_DEFAULT)) == [])
+
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         (root / "02-shared-references").mkdir()
         (root / "06-context").mkdir()
         proj = root / "game"
         proj.mkdir()
-        (proj / "NORTHSTAR.md").write_text("| ID | Ref |\n|---|---|\n| `se-planet` | plate |\n| S01 | still |\n",
-                                          encoding="utf-8")
+        (proj / "NORTHSTAR.md").write_text(
+            "## Stills\n| ID | Reference | Contract |\n|---|---|---|\n"
+            "| `se-planet` | ref.png, and the clip folder ref-clip | Literal |\n| S01 | ref.png | Literal |\n"
+            "| `mood` | ref.png | Spirit |\n| `unnamed` | a plate nobody has added yet | Literal |\n"
+            "## Anti-references (what we are not)\n| ID | Example |\n|---|---|\n| A01 | ref.png |\n", encoding="utf-8")
+
+        def metric(scores: dict) -> list:
+            return [py, "-c", f"import os,sys; print('score', {scores!r}[os.path.basename(sys.argv[2])[:2]])", "{ref}", "{test}"]
+
+        cal_def = {"metric_cmd": metric({"a1": 0.01, "a2": 0.02, "b1": 0.50, "b2": 0.015}), "value_re": r"score ([0-9.]+)"}
+        jod_def = {"metric_cmd": metric({"a1": 9.9, "a2": 9.8, "b1": 9.4}), "value_re": r"score ([0-9.]+)",
+                   "lower_is_worse": True}
         trials = {
             "prod": trial("producer", ["realtime", "prerendered"], [good]),
-            "inst": trial("instrument", ["realtime"], [good]),
+            "inst": trial("instrument", ["realtime"], [good], calibration=cal_def),
+            "jod": trial("instrument", ["realtime"], [good], calibration=jod_def),
+            "bare": trial("instrument", ["realtime"], [good]),
             "refr": trial("reference", ["realtime"], [good]),
+            "refr2": trial("reference", ["realtime", "prerendered"], [good]),
             "fab": trial("fabrication", [], [good]),
             "mot": trial("producer", ["realtime"], [good], motion=True),
             "liar": trial("producer", ["realtime"], [lying]),
         }
+        expect("a trial with a registered metric command validates", validate_trial("inst", trials["inst"]) == [])
+        expect("PLANTED: a calibration block on a producer is refused",
+               bool(validate_trial("p", trial("producer", ["realtime"], [good], calibration=cal_def))))
         (root / TRIALS_REL).write_text(json.dumps({"spec_version": 1, "trials": trials}), encoding="utf-8")
         det = {"surface": "x", "family": "x", "device": "unknown"}
         files = {}
-        for k, n in enumerate(("ref", "a1", "a2", "b1", "b2", "c1")):
+        for k, n in enumerate(("ref", "a1", "a2", "b1", "b2", "c1", "d1")):
             files[n] = root / f"{n}.png"
-            files[n].write_bytes(_png(8, 8, lambda x, y, k=k: (x * 9 % 256, y * 9 % 256, 40 * k)))
-        table = {"a1": 0.20, "a2": 0.21, "b1": 0.12, "b2": 0.30, "c1": 0.12}
+            files[n].write_bytes(_png(8, 8, lambda x, y, k=k: (x * 9 % 256, y * 9 % 256, 36 * k)))
+        clips = {}
+        for k, n in enumerate(("ref", "a1", "a2", "b1", "one", "same")):
+            clips[n] = root / f"{n}-clip"
+            clips[n].mkdir()
+            for fno in range(1 if n == "one" else 2):
+                shade = 0 if n == "same" else fno
+                (clips[n] / f"f{fno}.png").write_bytes(_png(8, 8, lambda x, y, k=k, s_=shade: (x * 7 % 256, 30 * k + 3, 90 * s_)))
+        table = {"a1": 0.20, "a2": 0.21, "b1": 0.12, "b2": 0.30, "c1": 0.12, "d1": 0.12, "re": 0.0, "on": 0.2, "sa": 0.2}
 
         def fake(_root, _ref, builds, worse_ssim=False):
-            return [{"flip_mean": table[b.stem], "flip_p95": table[b.stem] * 2, "delta_e_mean": 5.0,
-                     "delta_e_p95": 9.0, "ssim": (0.5 if worse_ssim and b.stem.startswith("b") else 0.9),
+            def key(b):
+                return b.stem if b.stem in table else b.parent.name[:2]
+            return [{"flip_mean": table[key(b)], "flip_p95": table[key(b)] * 2, "delta_e_mean": 5.0,
+                     "delta_e_p95": 9.0, "ssim": (0.5 if worse_ssim and key(b).startswith("b") else 0.9),
                      "backend": "flip-lite"} for b in builds]
 
-        expect("the ids in NORTHSTAR.md are read", northstar_ids(proj)[0] == {"se-planet", "S01"})
+        expect("the ids in NORTHSTAR.md are read", northstar_ids(proj)[0] == {"se-planet", "S01", "mood", "unnamed", "A01"})
+        in_git = lambda _p: True  # noqa: E731
 
         def impact(tid: str, mode: str, cand: str, rows: list, **kw) -> dict:
-            return record_impact(root, tid, trials[tid], bar, proj, kw.pop("row", "se-planet"), mode, files["ref"],
-                                 [files["a1"], files["a2"]], [files[cand]], 60, rows, det=det, **kw)
+            kw.setdefault("committed", in_git)
+            kw.setdefault("compare", fake)
+            base = kw.pop("base", ["a1", "a2"])
+            return record_impact(root, tid, trials[tid], bar, proj, kw.pop("row", "se-planet"), mode, files[kw.pop("ref", "ref")],
+                                 [files[b] for b in base], [files[cand]], 60, rows, det=det, **kw)
+
+        def clip_impact(tid: str, cand: str, max_frames: int = 60, ref: str = "ref") -> dict:
+            return record_impact(root, tid, trials[tid], bar, proj, "se-planet", "realtime", clips[ref],
+                                 [clips["a1"], clips["a2"]], [clips[cand]], max_frames, [], compare=fake, det=det,
+                                 committed=in_git)
 
         def refused(fn) -> bool:
             try:
@@ -1615,28 +1943,55 @@ def self_test() -> int:
                 return True
             return False
 
-        r_rt = impact("prod", "realtime", "b1", [], compare=fake)
+        r_rt = impact("prod", "realtime", "b1", [])
         expect("a measured gain is recorded as improved", r_rt["movement"] == "improved" and r_rt["by"] == NAME)
         expect("PLANTED: a northstar row that does not exist is refused",
-               refused(lambda: impact("prod", "realtime", "b1", [], compare=fake, row="made-up")))
-        expect("PLANTED: one baseline capture is refused (no noise floor)", refused(lambda: record_impact(
-            root, "prod", trials["prod"], bar, proj, "se-planet", "realtime", files["ref"], [files["a1"]],
-            [files["b1"]], 60, [], compare=fake, det=det)))
-        expect("PLANTED: a candidate identical to a baseline is refused", refused(lambda: record_impact(
-            root, "prod", trials["prod"], bar, proj, "se-planet", "realtime", files["ref"],
-            [files["a1"], files["a2"]], [files["a1"]], 60, [], compare=fake, det=det)))
+               refused(lambda: impact("prod", "realtime", "b1", [], row="made-up")))
+        expect("PLANTED: an anti-reference row is refused (moving toward it is not a gain)",
+               refused(lambda: impact("prod", "realtime", "b1", [], row="A01")))
+        expect("PLANTED: a row judged in the spirit of its reference is refused",
+               refused(lambda: impact("prod", "realtime", "b1", [], row="mood")))
+        expect("PLANTED: a reference the northstar row does not name is refused",
+               refused(lambda: impact("prod", "realtime", "b1", [], row="unnamed")))
+        expect("PLANTED: a NORTHSTAR.md that is not committed is refused",
+               refused(lambda: impact("prod", "realtime", "b1", [], committed=lambda _p: False)))
+        expect("a folder with no git history is not a committed northstar", northstar_committed(proj) is False)
+        expect("PLANTED: one baseline capture is refused (no noise floor)",
+               refused(lambda: impact("prod", "realtime", "b1", [], base=["a1"])))
+        expect("PLANTED: the same baseline capture given twice is refused (the noise floor would be zero)",
+               refused(lambda: impact("prod", "realtime", "b1", [], base=["a1", "a1"])))
+        expect("PLANTED: a candidate identical to a baseline is refused",
+               refused(lambda: impact("prod", "realtime", "a1", [])))
+        expect("PLANTED: the reference passed off as the candidate is refused",
+               refused(lambda: impact("prod", "realtime", "ref", [])))
+        expect("PLANTED: one capture cannot prove a second delivery mode",
+               refused(lambda: impact("prod", "prerendered", "b1", [r_rt])))
         expect("PLANTED: a mode the trial does not serve is refused",
-               refused(lambda: impact("mot", "prerendered", "b1", [], compare=fake)))
+               refused(lambda: impact("mot", "prerendered", "b1", [])))
         expect("PLANTED: a fabrication tool cannot record a visual gain",
-               refused(lambda: impact("fab", "realtime", "b1", [], compare=fake)))
+               refused(lambda: impact("fab", "realtime", "b1", [])))
         mixed = lambda r, f, b: [dict(v, backend=("nvidia-flip" if i else "flip-lite")) for i, v in enumerate(fake(r, f, b))]  # noqa: E731
         expect("PLANTED: mixed FLIP backends are refused", refused(lambda: impact("prod", "realtime", "b1", [], compare=mixed)))
         hid = impact("prod", "realtime", "b1", [], compare=lambda r, f, b: fake(r, f, b, worse_ssim=True))
         expect("PLANTED: a gain that hides a worse secondary metric says so", hid["newly_worse"] == ["ssim"])
+        expect("PLANTED: a gain recorded earlier does not turn a later loss into a new footing",
+               impact("prod", "realtime", "b2", [r_rt])["movement"] == "regressed")
         table["a1"], table["a2"] = 0.40, 0.41
-        drift = impact("prod", "realtime", "c1", [r_rt], compare=fake)
+        drift = impact("prod", "realtime", "c1", [r_rt])
         expect("PLANTED: a baseline that drifted from the last record judges nothing", drift["movement"] == "rebaselined")
+        expect("after the footing is reset, the same pair is judged again",
+               impact("prod", "realtime", "c1", [r_rt, drift])["movement"] == "improved")
         table["a1"], table["a2"] = 0.20, 0.21
+
+        # --- clips
+        clip_row = clip_impact("mot", "b1")
+        expect("a clip is measured frame by frame", clip_row["medium"] == "clip" and clip_row["frames"]["used"] == 2
+               and clip_row["movement"] == "improved")
+        expect("PLANTED: a folder holding one frame is not a clip", refused(lambda: record_impact(
+            root, "mot", trials["mot"], bar, proj, "se-planet", "realtime", clips["one"], [clips["one"], clips["one"]],
+            [clips["one"]], 60, [], compare=fake, det=det, committed=in_git)))
+        expect("PLANTED: a clip made of one repeated still is refused", refused(lambda: clip_impact("mot", "same")))
+        expect("PLANTED: sampling one frame of a clip is refused", refused(lambda: clip_impact("mot", "b1", max_frames=1)))
 
         # --- the gate
         def probe_row(tid: str, cid: str, result: str, device: str = "unknown") -> dict:
@@ -1649,9 +2004,13 @@ def self_test() -> int:
         expect("PLANTED: claims that pass with no measured gain stay unproven", evaluate(trials["prod"], [okp])[1] == 2)
         expect("PLANTED: a gain in one mode only stays unproven when two are claimed",
                evaluate(trials["prod"], [okp, r_rt])[1] == 2)
-        r_pre = impact("prod", "prerendered", "b1", [], compare=fake)
+        r_pre = impact("prod", "prerendered", "d1", [r_rt])
         expect("claims pass and both modes gained: holds (exit 0)", evaluate(trials["prod"], [okp, r_rt, r_pre])[1] == 0)
         expect("PLANTED: a gain with unproven claims does not hold", evaluate(trials["prod"], [r_rt, r_pre])[1] == 2)
+        expect("PLANTED: a gain that made a secondary metric worse does not hold",
+               evaluate(trials["prod"], [okp, hid, r_pre])[1] == 2)
+        expect("PLANTED: a gain judged on a metric that is not the registered one does not count",
+               evaluate(trials["prod"], [okp, dict(r_rt, primary="ssim"), r_pre])[1] == 2)
         never = evaluate(trials["liar"], [probe_row("liar", "says-ok", "fail")])
         expect("PLANTED: a check that has never passed cannot convict a tool alone (unproven, exit 2)",
                never[1] == 2 and "never passed" in never[2])
@@ -1669,30 +2028,50 @@ def self_test() -> int:
         rerun["claims"][0]["probe"]["run"] = ["true"]
         expect("PLANTED: a failure cannot be cleared by editing the probe, only by a new run",
                evaluate(rerun, [probe_row("liar", "says-ok", "fail")])[0] == "unproven")
+        manualized = json.loads(json.dumps(trials["prod"]))
+        manualized["claims"] = [{"id": "writes-png", "says": "The tool writes the file it says it writes.",
+                                 "source": "https://example.org/docs", "manual": "Needs a window open to check."}]
+        dropped_line = evaluate(manualized, [probe_row("prod", "writes-png", "fail"), r_rt, r_pre])
+        expect("PLANTED: a failed claim is not cleared by making it manual or deleting it",
+               dropped_line[1] == 2 and "dropped" in dropped_line[2])
         expect("a skipped probe proves nothing", evaluate(trials["prod"], [probe_row("prod", "writes-png", "skipped"), r_rt, r_pre])[1] == 2)
-        r_bad = impact("prod", "realtime", "b2", [], compare=fake)
+        r_bad = impact("prod", "realtime", "b2", [])
         expect("PLANTED: measured worse and never better is failed (exit 1)", evaluate(trials["prod"], [okp, r_bad])[1] == 1)
+        expect("PLANTED: a loss against one reference is not erased by a gain against another",
+               evaluate(trials["prod"], [okp, r_bad, dict(r_rt, reference_sha="f" * 64), r_pre])[1] == 2)
         expect("a rebaselined row is neither a gain nor a loss", evaluate(trials["prod"], [okp, drift])[1] == 2)
+        mot_ok = probe_row("mot", "writes-png", "pass")
         expect("PLANTED: a still does not prove a motion claim",
-               evaluate(trials["mot"], [probe_row("mot", "writes-png", "pass"), impact("mot", "realtime", "b1", [], compare=fake)])[1] == 2)
+               evaluate(trials["mot"], [mot_ok, impact("mot", "realtime", "b1", [])])[1] == 2)
+        expect("a clip proves a motion claim", evaluate(trials["mot"], [mot_ok, clip_row])[1] == 0)
+        expect("PLANTED: a row that says clip but measured one frame does not prove motion",
+               evaluate(trials["mot"], [mot_ok, dict(clip_row, frames={"used": 1, "total": 1})])[1] == 2)
         expect("fabrication never holds on visual grounds", evaluate(trials["fab"], [probe_row("fab", "writes-png", "pass")])[0] == "outside")
 
-        # --- instruments: a detector must detect
-        metric = [py, "-c", "import sys; print('score', {'a1':0.01,'a2':0.02,'b1':0.50,'b2':0.015}[sys.argv[2].split('/')[-1].split('\\\\')[-1][:2]])", "{ref}", "{test}"]
-        cal = record_calibration(root, "inst", trials["inst"], metric, r"score ([0-9.]+)", files["ref"],
-                                 [files["a1"], files["a2"]], [files["b1"]], False, bar, det=det)
+        # --- instruments: a detector must detect, with the metric command it registered
+        def calibrate(tid: str, benign: list, planted: list) -> dict:
+            return record_calibration(root, tid, trials[tid], files["ref"], [files[b] for b in benign],
+                                      [files[p_] for p_ in planted], det=det)
+
+        cal = calibrate("inst", ["a1", "a2"], ["b1"])
         expect("a planted defect clear of every benign variant passes calibration", cal["result"] == "pass")
-        miss = record_calibration(root, "inst", trials["inst"], metric, r"score ([0-9.]+)", files["ref"],
-                                  [files["a1"], files["a2"]], [files["b1"], files["b2"]], False, bar, det=det)
+        miss = calibrate("inst", ["a1", "a2"], ["b1", "b2"])
         expect("PLANTED: a defect the metric cannot tell from noise fails calibration", miss["result"] == "fail" and miss["misses"] == 1)
+        jod = calibrate("jod", ["a1", "a2"], ["b1"])
+        expect("a higher-is-better score is judged against the benign spread, not a share of the score",
+               jod["result"] == "pass" and jod["margin"] < 0.2)
         ip = probe_row("inst", "writes-png", "pass")
         expect("a calibrated instrument holds", evaluate(trials["inst"], [ip, cal])[1] == 0)
         expect("PLANTED: an instrument that missed a planted defect is failed", evaluate(trials["inst"], [ip, miss])[1] == 1)
         expect("PLANTED: an instrument with no calibration is unproven", evaluate(trials["inst"], [ip])[1] == 2)
-        expect("PLANTED: calibration is refused for a producer", refused(lambda: record_calibration(
-            root, "prod", trials["prod"], metric, r"score ([0-9.]+)", files["ref"], [files["a1"]], [files["b1"]], False, bar, det=det)))
-        expect("PLANTED: one benign variant is refused (no noise floor)", refused(lambda: record_calibration(
-            root, "inst", trials["inst"], metric, r"score ([0-9.]+)", files["ref"], [files["a1"]], [files["b1"]], False, bar, det=det)))
+        expect("PLANTED: an instrument with no registered metric command cannot be calibrated",
+               refused(lambda: calibrate("bare", ["a1", "a2"], ["b1"])))
+        expect("PLANTED: a calibration made with another command does not count",
+               evaluate(trials["inst"], [ip, dict(cal, calibration_sha="0" * 16)])[1] == 2)
+        expect("PLANTED: calibration is refused for a producer", refused(lambda: calibrate("prod", ["a1", "a2"], ["b1"])))
+        expect("PLANTED: one benign variant is refused (no noise floor)", refused(lambda: calibrate("inst", ["a1"], ["b1"])))
+        expect("PLANTED: a file given as both benign and planted is refused",
+               refused(lambda: calibrate("inst", ["a1", "a2"], ["a2"])))
         expect("PLANTED: a missed defect is not cleared by leaving it out of the next calibration",
                evaluate(trials["inst"], [ip, miss, cal])[1] == 1)
         fixed = json.loads(json.dumps(miss))
@@ -1702,18 +2081,33 @@ def self_test() -> int:
         expect("a missed defect caught by a later calibration is cleared", evaluate(trials["inst"], [ip, miss, fixed])[1] == 0)
         expect("PLANTED: a calibration row whose result contradicts its misses is refused",
                bool(validate_row(dict(miss, result="pass"), trials)))
+        expect("PLANTED: a calibration row whose 'caught' does not follow from its score is refused",
+               bool(validate_row(fixed, trials)))
 
         # --- references
         ref_row = record_reference(root, "refr", trials["refr"], proj, "S01", "realtime", files["ref"], files["a1"],
-                                   compare=fake, det=det)
+                                   compare=fake, det=det, committed=in_git)
         expect("a reference plate in use holds", evaluate(trials["refr"], [probe_row("refr", "writes-png", "pass"), ref_row])[1] == 0)
+        expect("PLANTED: a plate measured against itself is refused", refused(lambda: record_reference(
+            root, "refr", trials["refr"], proj, "S01", "realtime", files["ref"], files["ref"], compare=fake, det=det,
+            committed=in_git)))
+        expect("PLANTED: a reference that serves two modes is not proven by a plate for one",
+               evaluate(trials["refr2"], [probe_row("refr2", "writes-png", "pass"), dict(ref_row, id="refr2")])[1] == 2)
 
-        # --- the ledger only accepts what the tool measured
-        for row in (okp, r_rt, r_pre, cal, ref_row):
+        # --- the ledger only accepts what the tool measured, and the gate only counts what validates
+        for row in (okp, r_rt, r_pre, cal, ref_row, clip_row):
             _append(root, row)
         expect("the ledger validates", check(root)["failures"] == [])
         typed = dict(okp, by="an-agent")
         expect("PLANTED: a typed row is refused", bool(validate_row(typed, trials)))
+        expect("PLANTED: the gate does not count a row that validation refuses",
+               trial_rows([typed, r_rt], "prod", trials) == [r_rt])
+        expect("PLANTED: a verdict typed over the measured numbers is refused",
+               bool(validate_row(dict(r_bad, movement="improved"), trials)))
+        expect("PLANTED: an impact row with one baseline capture is refused",
+               bool(validate_row(dict(r_rt, baseline=r_rt["baseline"][:1]), trials)))
+        expect("PLANTED: the gate keeps one delivery mode per capture",
+               len(trial_rows([r_rt, dict(r_pre, candidate=r_rt["candidate"])], "prod", trials)) == 1)
         expect("PLANTED: a pass with nothing measured is refused",
                bool(validate_row({k: v for k, v in okp.items() if k != "measured"}, trials)))
         expect("PLANTED: an unknown key is refused", bool(validate_row(dict(okp, verdict="pass"), trials)))
@@ -1737,27 +2131,40 @@ def self_test() -> int:
                any("retired 'old-tool'" in f for f in check(root)["failures"]))
         reg_p.write_text(keep, encoding="utf-8")
 
-        # --- deadlines and asks come from the change ledger
+        # --- deadlines and asks: the change ledger carries the row, the register's bar carries the window
         old = _ts(_now() - timedelta(days=40))
-        (root / CHANGE_LOG_REL).write_text("\n".join(json.dumps(
-            {"kind": "change", "id": f"trial-{t}", "ts": old, "window_days": 30,
-             "test": {"type": "check", "tool": f"09-tools/{NAME}", "args": ["gate", t]}}) for t in trials) + "\n",
-            encoding="utf-8")
+
+        def change_rows(window: int, test_extra: dict) -> str:
+            return "\n".join(json.dumps(
+                {"kind": "change", "id": f"trial-{t}", "ts": old, "window_days": window,
+                 "test": {"type": "check", "tool": f"09-tools/{NAME}", "args": ["gate", t], **test_extra}})
+                for t in trials) + "\n"
+
+        (root / CHANGE_LOG_REL).write_text(change_rows(15, {"inconclusive": [2]}), encoding="utf-8")
         asks = {r["id"]: r["ask"] for r in report(root)}
         expect("a proven pilot is proposed for promotion", asks["prod"] == "promote")
-        expect("PLANTED: an unproven pilot past its window is proposed for removal", asks["mot"] == "remove")
+        expect("PLANTED: an unproven pilot past its window is proposed for removal", asks["liar"] == "remove")
         expect("every trial has a deadline", check(root)["failures"] == [])
+        (root / CHANGE_LOG_REL).write_text(change_rows(30, {"inconclusive": [2]}), encoding="utf-8")
+        expect("PLANTED: a change row first checked after the deadline fails validation",
+               any("half its window" in f for f in check(root)["failures"]))
+        (root / CHANGE_LOG_REL).write_text(change_rows(15, {}), encoding="utf-8")
+        expect("PLANTED: a change row that would record 'unproven' as regressed fails validation",
+               any("inconclusive" in f for f in check(root)["failures"]))
         (root / CHANGE_LOG_REL).write_text("", encoding="utf-8")
-        expect("an open window keeps trying", {r["id"]: r["ask"] for r in report(root)}["mot"] == "keep-trying")
+        expect("an open window keeps trying", {r["id"]: r["ask"] for r in report(root)}["liar"] == "keep-trying")
         (root / CHANGE_LOG_REL).write_text(json.dumps({"kind": "change", "id": "x", "ts": old, "window_days": 30,
                                                         "test": {"type": "none"}}) + "\n", encoding="utf-8")
         expect("PLANTED: a trial with no deadline fails validation", any("no deadline" in f for f in check(root)["failures"]))
 
-        # --- registry links
+        # --- registry links: every capability that carries a status is on trial
         (root / REGISTRY_REL).write_text("```json\n" + json.dumps({"capabilities": {
-            "lonely": {"status": "pilot"}}}) + "\n```\n", encoding="utf-8")
+            "lonely": {"status": "pilot"}, "waved-through": {"status": "adopted"}}}) + "\n```\n", encoding="utf-8")
+        links = check(root)["failures"]
         expect("PLANTED: a pilot capability with no trial fails validation",
-               any("pilot with no trial" in f for f in check(root)["failures"]))
+               any("'lonely' is pilot with no trial" in f for f in links))
+        expect("PLANTED: an adopted capability with no trial fails validation",
+               any("'waved-through' is adopted with no trial" in f for f in links))
 
     with tempfile.TemporaryDirectory() as td:
         os.environ["GITHUB_ACTIONS"], prior = "true", os.environ.get("GITHUB_ACTIONS")
@@ -1791,6 +2198,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     p.add_argument("id")
     p.add_argument("--claim")
     p.add_argument("--python", help="interpreter that has the tool installed (default: this one)")
+    p.add_argument("--allow-paid", action="store_true",
+                   help="also run checks that use a key for a paid service (ask Sean first)")
     p.add_argument("--write", action="store_true", help="append the measured rows to the ledger")
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("impact")
@@ -1806,12 +2215,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("calibrate")
     p.add_argument("--id", required=True)
-    p.add_argument("--metric-cmd", required=True, help="JSON argv with {ref} and {test}")
-    p.add_argument("--value-re", required=True, help="regex with one group around the number")
     p.add_argument("--reference", required=True)
     p.add_argument("--benign", required=True, nargs="+", help="clean or noise-only variants")
     p.add_argument("--planted", required=True, nargs="+", help="variants with a planted defect")
-    p.add_argument("--lower-is-worse", action="store_true")
     p.add_argument("--write", action="store_true")
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("reference")
