@@ -67,8 +67,10 @@ What that became:
 
 ## Consequences — what this commits us to
 
-- **Each vendor's environment needs the setup command once.** Sean approves it in Claude Code on
-  the web. He sets it, with `WS_CLOUD_SESSION=1`, in Cursor's and Codex's environment settings.
+- **Each vendor's environment needs the setup command once.** In Claude Code on the web, Sean
+  approved a setup script on his Default environment on 2026-11-10. It installs OpenSSH, and it is
+  unproven until a fresh session starts there. Any other Claude environment of his still needs it.
+  He sets the command, with `WS_CLOUD_SESSION=1`, in Cursor's and Codex's environment settings.
   Until then the card line still gets an agent there inside the session.
 - **A new standing approval is two edits:** the row's `approved` field, and a line here with
   Sean's words and the date.

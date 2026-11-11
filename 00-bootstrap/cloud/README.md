@@ -86,7 +86,7 @@ WS_CLOUD_SESSION=1 python3 00-bootstrap/cloud/cloud_ready.py --apply || true
 
 | Vendor | State |
 |---|---|
-| Claude Code on the web | The command ran in a session on 2026-11-10 and fixed both standing needs. Sean approves the setup script on the environment. |
+| Claude Code on the web | The command ran in a session on 2026-11-10 and fixed both standing needs. Sean's Default environment has a setup script that installs OpenSSH, which he approved that day. It is unproven until a fresh session starts there. It can call this tool once this folder is on `main`. |
 | Cursor cloud agents | Not run yet. Its environment settings need the setup command and `WS_CLOUD_SESSION=1`. |
 | Codex cloud | Not run yet. Its environment settings need the setup command and `WS_CLOUD_SESSION=1`. |
 

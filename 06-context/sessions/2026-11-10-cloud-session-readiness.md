@@ -27,6 +27,8 @@ Summary:
   session may not run downloaded code, so that row stays an `ask`.
 - **Wired in:** the harness quality chain, the `hooks` diff class and `TestCloudReady`.
 - **Same as before on this container:** the harness still shows three checks that need git 2.54.
-- **Next (Sean's calls):** approve the setup command on the Claude cloud environment; set it, with
-  `WS_CLOUD_SESSION=1`, in Cursor's and Codex's environment settings; decide on git 2.54.
+- **Approved after the build:** Sean approved a setup script on his Default Claude cloud environment.
+  It installs OpenSSH when a container is built. It is unproven until a fresh session starts there.
+- **Next (Sean's calls):** the same script on any other Claude environment he uses; the setup
+  command, with `WS_CLOUD_SESSION=1`, in Cursor's and Codex's environment settings; git 2.54.
 --- END BLOCK ---
