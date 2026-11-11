@@ -604,3 +604,7 @@ inside the app bundle, so a missing `codex` on PATH is not a missing install.
 2. Add `requires: [<id>]` to each skill that needs it (its name must appear in `powers`).
 3. Document it under "Per-capability notes".
 4. Run `python3 09-tools/build-registry.py && python3 09-tools/validate-capabilities.py`.
+
+What the **harness itself** needs in a cloud container (OpenSSH, full history, a newer git) is not a
+capability: no skill requires it. Those needs, and who may fix each, are rows in
+[00-bootstrap/cloud/needs.json](../00-bootstrap/cloud/needs.json).

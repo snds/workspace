@@ -2701,6 +2701,36 @@ class TestWorkspaceMcp(unittest.TestCase):
                 self.assertIn("09-tools/workspace_mcp.py", rs.render_output(t, o, ROOT_DIR))
 
 
+class TestCloudReady(unittest.TestCase):
+    """00-bootstrap/cloud: what a cloud container needs for the harness, and who may fix it."""
+
+    def _quiet(self, fn, *a, **kw):
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return fn(*a, **kw)
+
+    def test_self_test_fixtures(self):
+        cr = load("00-bootstrap/cloud/cloud_ready.py")
+        self.assertEqual(self._quiet(cr.self_test), 0)
+
+    def test_live_table_never_lets_the_tool_act_without_a_standing_approval(self):
+        cr = load("00-bootstrap/cloud/cloud_ready.py")
+        table = cr.read_needs(ROOT_DIR)
+        for need in table["needs"]:
+            with self.subTest(need=need["id"]):
+                if need["fix"]["kind"] in cr.FIXERS:
+                    self.assertEqual(need["approval"], "standing")
+                    self.assertTrue(need.get("approved"))
+
+    def test_card_line_is_wired(self):
+        # The session-start card is the trigger every agent sees: it must ask the tool.
+        card = load("session-status")
+        self.assertEqual(card.CLOUD_READY, ROOT_DIR / "00-bootstrap" / "cloud" / "cloud_ready.py")
+        self.assertEqual(card.cloud_notices(lambda: "x"), ["x"])
+        self.assertEqual(card.cloud_notices(lambda: None), [])
+
+
 class TestEmployerSubstance(unittest.TestCase):
     """H25: employer-substance class of check-secrets (blocking against the baseline since W1-10)."""
 

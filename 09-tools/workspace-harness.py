@@ -172,6 +172,7 @@ QUALITY_CHAIN = [
     ("prune-our-branches.py", ["--self-test"]),
     ("../00-bootstrap/doctor/pin_lib.py", ["--self-test"]),
     ("../00-bootstrap/doctor/installers.py", ["--self-test"]),
+    ("../00-bootstrap/cloud/cloud_ready.py", ["--self-test"]),
     ("ws_hook.py", ["--self-test"]),
     ("ws_hook.py", ["--self-test-shell"]),
     ("closure.py", ["--self-test"]),
