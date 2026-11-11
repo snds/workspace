@@ -47,9 +47,9 @@ What that became:
    it. `ask`: ask Sean in each session. `human-only`: only Sean, outside the session.
 4. **Standing approvals so far:**
    - **OpenSSH (`ssh-keygen`).** Sean named it.
-   - **The full git history.** This one is the agent's reading of "take full advantage of the
+   - **The full git history.** The agent first read this from "take full advantage of the
      workspace harnesses". It fetches more of the same repo into the same clone and changes
-     nothing else. Sean confirms or changes it when he reviews the pull request.
+     nothing else. Sean confirmed it when he approved the pull request on 2026-11-10.
 5. **Not approved:** a newer git. It is an `ask` (see the open item below).
 
 ## Rationale — why, and what was rejected

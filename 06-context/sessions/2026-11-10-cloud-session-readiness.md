@@ -18,7 +18,8 @@ Summary:
   the command. On an unknown device it says only Sean sets the cloud marker. A declared device
   sees nothing. No always-loaded file grew: `AGENTS.md` was 48 bytes under its ceiling.
 - **Approvals:** three tiers, `standing`, `ask` and `human-only`. Standing so far: OpenSSH (Sean
-  named it) and the full git history (the agent's reading of his brief; he confirms it in review).
+  named it) and the full git history (the agent's reading of his brief; he confirmed it when he
+  approved the pull request).
   Record: [[decision-cloud-session-readiness]].
 - **Proved here:** with OpenSSH removed and a shallow copy of the clone, `--apply` ran
   `git fetch --unshallow origin`, `apt-get update -q` and `apt-get install -y -q openssh-client`,

@@ -25,7 +25,7 @@
       "why": "Vendors clone shallow. Checks that read old commits fail on a shallow clone, and the failure looks like a defect in the tree.",
       "probe": {"kind": "git-full-history"},
       "approval": "standing",
-      "approved": "Sean, 2026-11-10, by the agent's reading of his brief; he confirms it in review (see the decision record)",
+      "approved": "Sean, 2026-11-10: the agent read it from his brief, and he confirmed it when he approved the pull request",
       "fix": {"kind": "git-unshallow"},
       "unlocks": ["workspace-harness.py rule-of-three", "session-status.py --self-test (the oracle from history)"]
     },
