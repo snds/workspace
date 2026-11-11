@@ -2855,7 +2855,12 @@ class TestEmployerSubstance(unittest.TestCase):
             self.skipTest("profile_resolve not importable (pre-T2 tree)")
         with tempfile.TemporaryDirectory() as td:
             rc = self._quiet(cs.main, ["--class", "employer-substance", "--baseline-check"], home=Path(td))
-        self.assertEqual(rc, 0)
+        # Signed overrides allow nothing on a machine that cannot verify them, so say that is the cause.
+        why = "employer-substance baseline check failed on the live tree"
+        if not load("gate_override")._keygen_bin():
+            why += (" — ssh-keygen is missing here, so no signed override can be verified. Install OpenSSH and "
+                    "re-run before removing anything")
+        self.assertEqual(rc, 0, why)
 
 
 class TestNightly(unittest.TestCase):
