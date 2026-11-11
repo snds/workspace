@@ -65,14 +65,30 @@ render made with a tool against one made without it.
   an instrument, an anti-reference row cited as a northstar. Each is now refused and has a planted
   case in the self-test.
 
+- A second round on the fixed code (three of six lenses finished) found more: a recorded loss turned
+  into a gain by capturing a worse baseline twice, a failure cleared by a no-op edit to its probe, a
+  northstar row "naming" any file whose name was a word in the row, a paid key reaching checks that
+  were not held, and a session-card test that would have failed in CI on 2026-11-26, the day the
+  first trial rows come due. All are fixed, with planted cases. The gate-logic and document lenses
+  of that round did not finish.
+
 ## Consequences — what this commits us to
 - Using a pilot carries a duty: run its probes and, when it changes a render, measure the change.
 - A producer can only be proven on a same-pose pair, so a project needs same-pose references for the
   northstar rows it wants tools judged against. Rows judged in the spirit of a reference cannot prove a
   tool, and the tool refuses them. The row must name the reference file and `NORTHSTAR.md` must be
   committed before the measurement, so a reference cannot be picked to fit a result.
-- An instrument is unproven until someone registers its metric command in its trial. No instrument
-  has one yet. Choosing that command is a reviewed diff, not a command-line flag.
+- An instrument is unproven until someone registers its metric command in its trial, or, for a
+  profiler or debugger with no number of its own, until a picture gain made with it is measured. No
+  instrument has a metric command yet. Choosing one is a reviewed diff, not a command-line flag.
+- **The bar measures pictures, not frame time.** A tool whose guess is about the frame budget
+  (Chrome DevTools MCP, the GPU capture tools) cannot be proven on milliseconds here. It holds only
+  through a picture gain made with the time it freed. Framework 12's third gate (frame budget) has
+  no trial evidence path yet.
+- All cloud sessions record as one device, `cloud`, so the latest cloud run decides for the cloud.
+  Keeping them apart would let a pass from a container that no longer exists stand for ever.
+- A baseline that got worse never becomes the new footing for a measurement. If a scene really did
+  get worse, tools cannot be proven on that northstar row until it is fixed or another row is used.
 - The evidence ledger is a text file. `validate` re-derives each row's verdict from the row's own
   numbers and the gate ignores rows that fail, which stops a typed verdict. It cannot stop a fully
   fabricated row. The diff review of the ledger is the last defence.
@@ -97,7 +113,7 @@ render made with a tool against one made without it.
   because no metric command is registered for that trial. Use OpenImageIO to read and convert images.
   Do not use its difference number as a verdict.
 - **First real runs.** 2026-11-11, cloud session, no GPU: 87 of the register's 203 runnable checks ran
-  and passed, across 34 trials. 113 were skipped because the tool is not installed there, and 3 were
+  and passed, across 34 trials. 112 were skipped because the tool is not installed there, and 4 were
   held because they use a key for a paid service. No trial holds yet: none has a measured gain, a
   calibration or a reference plate.
 - A recorded result belongs to the probe that produced it. Editing a probe or its expectation resets

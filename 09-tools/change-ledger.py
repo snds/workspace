@@ -626,10 +626,13 @@ def summary(root: Path = ROOT) -> Optional[str]:
     st = state(rows, routes)
     d = len(due(rows, routes=routes))
     reg = sum(1 for s in st.values() if s["closed"] == "regressed")
-    bits = ([f"{d} change(s) due for a verdict"] if d else []) + ([f"{reg} regressed"] if reg else [])
+    # An open change with two or more probations has been asked about and is still undecided.
+    waiting = sum(1 for s in st.values() if not s["closed"] and s["probations"] >= 2)
+    bits = ([f"{d} change(s) due for a verdict"] if d else []) + ([f"{reg} regressed"] if reg else []) \
+        + ([f"{waiting} waiting on Sean"] if waiting else [])
     if not bits:
         return None
-    return "Change ledger: " + " · ".join(bits) + " — python3 09-tools/change-ledger.py check --due"
+    return "Change ledger: " + " · ".join(bits) + " — python3 09-tools/change-ledger.py check --due --write"
 
 
 def cmd_validate(args, root: Path) -> int:
@@ -722,6 +725,15 @@ def self_test() -> int:
                         "family": "x", "device": "x"}]
         expect("probation extends the window", "n1" not in {s["change"]["id"] for s in due(prob)})
         expect("summary is None with no log", summary(root) is None)
+        asked = [none] + [{"kind": "verdict", "id": "n1", "ts": _ts(_now() - timedelta(days=d)),
+                           "verdict": "probation", "evidence": "", "by": "check", "surface": "x",
+                           "family": "x", "device": "x"} for d in (3, 1)]
+        log_path = root / LOG_REL
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        log_path.write_text("\n".join(json.dumps(r) for r in asked) + "\n", encoding="utf-8")
+        expect("the card says who is waiting on Sean after a second probation",
+               "1 waiting on Sean" in (summary(root) or ""))
+        log_path.unlink()
 
         # cost test
         cost = {**base, "id": "k1", "baseline": 1000,

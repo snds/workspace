@@ -34,7 +34,7 @@
           "says": "The public API in io_mesh_3mf.api provides headless/programmatic access to the full 3MF pipeline, and import_3mf and export_3mf \"work in --background mode but not outside Blender entirely\".",
           "source": "https://www.clonecore.net/docs/3mf/guide",
           "probe": {
-            "run": ["blender", "--background", "--python-exit-code", "1", "--python-expr", "import bpy, importlib, sys\napi = bpy.app.driver_namespace.get('io_mesh_3mf')\nfor n in ('io_mesh_3mf.api', 'bl_ext.blender_org.ThreeMF_io.api', 'bl_ext.user_default.ThreeMF_io.api'):\n    if api is not None:\n        break\n    try:\n        api = importlib.import_module(n)\n    except ModuleNotFoundError as e:\n        if not n.startswith(e.name or n):\n            raise\nif api is None:\n    sys.stderr.write(\"ModuleNotFoundError: No module named 'io_mesh_3mf'\\n\")\n    sys.stderr.flush()\n    raise ModuleNotFoundError(\"No module named 'io_mesh_3mf'\")\nbpy.ops.mesh.primitive_cube_add(size=20)\nob = bpy.context.active_object\nout = r'{tmp}/probe.3mf'\nr = api.export_3mf(out, objects=[ob], use_orca_format='STANDARD')\ni = api.inspect_3mf(out)\nprint('3MF_PROBE', r.status, r.num_written, i.status, i.num_objects, i.num_triangles_total)\n"],
+            "run": ["blender", "--background", "--python-exit-code", "1", "--python-expr", "import bpy, importlib, sys\napi = bpy.app.driver_namespace.get('io_mesh_3mf')\nfor n in ('io_mesh_3mf.api', 'bl_ext.blender_org.ThreeMF_io.api', 'bl_ext.user_default.ThreeMF_io.api'):\n    if api is not None:\n        break\n    try:\n        api = importlib.import_module(n)\n    except ModuleNotFoundError as e:\n        if not n.startswith(e.name or n):\n            raise\nif api is None:\n    sys.stderr.write(\"ModuleNotFoundError: No module named 'io_mesh_3mf'\\n\")\n    sys.stderr.flush()\n    import os\n    os._exit(127)\nbpy.ops.mesh.primitive_cube_add(size=20)\nob = bpy.context.active_object\nout = r'{tmp}/probe.3mf'\nr = api.export_3mf(out, objects=[ob], use_orca_format='STANDARD')\ni = api.inspect_3mf(out)\nprint('3MF_PROBE', r.status, r.num_written, i.status, i.num_objects, i.num_triangles_total)\n"],
             "timeout_s": 180,
             "needs": {
               "cmd": ["blender"]
@@ -51,7 +51,7 @@
           "says": "Standard 3MF round-trip support is \"Full\": spec-compliant geometry, materials, textures, metadata, and extension-aware export.",
           "source": "https://github.com/Clonephaze/3MF-Blender-Add-on---Maintained",
           "probe": {
-            "run": ["blender", "--background", "--python-exit-code", "1", "--python-expr", "import bpy, importlib, sys\napi = bpy.app.driver_namespace.get('io_mesh_3mf')\nfor n in ('io_mesh_3mf.api', 'bl_ext.blender_org.ThreeMF_io.api', 'bl_ext.user_default.ThreeMF_io.api'):\n    if api is not None:\n        break\n    try:\n        api = importlib.import_module(n)\n    except ModuleNotFoundError as e:\n        if not n.startswith(e.name or n):\n            raise\nif api is None:\n    sys.stderr.write(\"ModuleNotFoundError: No module named 'io_mesh_3mf'\\n\")\n    sys.stderr.flush()\n    raise ModuleNotFoundError(\"No module named 'io_mesh_3mf'\")\nbpy.ops.mesh.primitive_cube_add(size=20)\nob = bpy.context.active_object\nout = r'{tmp}/probe.3mf'\nr = api.export_3mf(out, objects=[ob], use_orca_format='STANDARD')\nr2 = api.import_3mf(out)\nm = [x for x in r2.objects if x.type == 'MESH']\no = m[0]\nbpy.context.view_layer.update()\no.data.calc_loop_triangles()\nprint('3MF_IMPORT', r2.status, r2.num_loaded, 'meshes=%d' % len(m), 'tris=%d' % len(o.data.loop_triangles), 'dim=%.2f' % max(o.dimensions))\n"],
+            "run": ["blender", "--background", "--python-exit-code", "1", "--python-expr", "import bpy, importlib, sys\napi = bpy.app.driver_namespace.get('io_mesh_3mf')\nfor n in ('io_mesh_3mf.api', 'bl_ext.blender_org.ThreeMF_io.api', 'bl_ext.user_default.ThreeMF_io.api'):\n    if api is not None:\n        break\n    try:\n        api = importlib.import_module(n)\n    except ModuleNotFoundError as e:\n        if not n.startswith(e.name or n):\n            raise\nif api is None:\n    sys.stderr.write(\"ModuleNotFoundError: No module named 'io_mesh_3mf'\\n\")\n    sys.stderr.flush()\n    import os\n    os._exit(127)\nbpy.ops.mesh.primitive_cube_add(size=20)\nob = bpy.context.active_object\nout = r'{tmp}/probe.3mf'\nr = api.export_3mf(out, objects=[ob], use_orca_format='STANDARD')\nr2 = api.import_3mf(out)\nm = [x for x in r2.objects if x.type == 'MESH']\no = m[0]\nbpy.context.view_layer.update()\no.data.calc_loop_triangles()\nprint('3MF_IMPORT', r2.status, r2.num_loaded, 'meshes=%d' % len(m), 'tris=%d' % len(o.data.loop_triangles), 'dim=%.2f' % max(o.dimensions))\n"],
             "timeout_s": 180,
             "needs": {
               "cmd": ["blender"]
@@ -793,7 +793,7 @@
         "account": false,
         "paid": false,
         "app": "Blender with a Blender MCP add-on connected (5.1+ for the official Blender Lab MCP, 4.0+ for the ahujasid server)",
-        "net": false
+        "net": true
       },
       "claims": [
         {
@@ -1419,7 +1419,7 @@
         "account": false,
         "paid": false,
         "app": "",
-        "net": false
+        "net": true
       },
       "claims": [
         {
@@ -2064,7 +2064,7 @@
         "account": false,
         "paid": false,
         "app": "",
-        "net": false
+        "net": true
       },
       "claims": [
         {
@@ -2126,7 +2126,7 @@
     "janction-render": {
       "name": "JANCTION Render (cloud GPU Cycles for agents)",
       "status": "pilot",
-      "kind": "cli",
+      "kind": "mcp",
       "role": "producer",
       "serves": ["prerendered"],
       "capability": "janction-render",
@@ -2136,7 +2136,7 @@
         "os": ["macos", "linux", "windows"],
         "gpu": "none",
         "account": true,
-        "paid": false,
+        "paid": true,
         "app": "",
         "net": true
       },
@@ -2690,7 +2690,7 @@
     "meshy": {
       "name": "Meshy (CLI and skills; MCP server for desktop)",
       "status": "pilot",
-      "kind": "cli",
+      "kind": "mcp",
       "role": "producer",
       "serves": ["realtime"],
       "capability": "meshy",
@@ -2715,7 +2715,7 @@
             "needs": {
               "cmd": ["meshy"]
             },
-            "env": {"MESHY_CLI_NO_UPDATE_NOTIFIER": "1"}
+            "env": {"MESHY_CLI_NO_UPDATE_NOTIFIER": "1", "MESHY_API_KEY": "capability-trial-dry-run"}
           },
           "expect": {
             "exit": 0,
@@ -2866,7 +2866,7 @@
         "os": ["macos", "linux", "windows"],
         "gpu": "none",
         "account": true,
-        "paid": false,
+        "paid": true,
         "app": "",
         "net": true
       },
@@ -3155,7 +3155,7 @@
       "name": "OpenImageIO (oiiotool, idiff, maketx)",
       "status": "adopted",
       "kind": "cli",
-      "role": "instrument",
+      "role": "reference",
       "serves": ["realtime", "prerendered"],
       "capability": "openimageio",
       "guess": "If agents use OpenImageIO to turn linear EXR references into the same display-referred PNGs the capture harness produces, the measured FLIP and DreamSim error between an offline reference and its matching browser capture drops, because colour-pipeline mismatch no longer counts as rendering error.",
@@ -3494,7 +3494,7 @@
         "account": false,
         "paid": true,
         "app": "Rhino 8 or 9 (licensed or in its 90-day evaluation) with the Rhino-MCP-Platform plugin",
-        "net": false
+        "net": true
       },
       "claims": [
         {
@@ -3670,7 +3670,7 @@
     "solidcraft": {
       "name": "SolidCraft (parametric CAD with a headless CLI and MCP server)",
       "status": "pilot",
-      "kind": "mcp",
+      "kind": "cli",
       "role": "fabrication",
       "serves": [],
       "capability": "solidcraft",
@@ -3753,7 +3753,7 @@
         "account": false,
         "paid": false,
         "app": "WebGL2 browser",
-        "net": false
+        "net": true
       },
       "claims": [
         {
@@ -3933,7 +3933,7 @@
         "account": false,
         "paid": false,
         "app": "",
-        "net": false
+        "net": true
       },
       "claims": [
         {
@@ -4141,7 +4141,7 @@
         "account": false,
         "paid": false,
         "app": "",
-        "net": false
+        "net": true
       },
       "claims": [
         {
@@ -4295,7 +4295,7 @@
         "account": false,
         "paid": false,
         "app": "",
-        "net": false
+        "net": true
       },
       "claims": [
         {
@@ -4588,7 +4588,7 @@
         "account": false,
         "paid": false,
         "app": "",
-        "net": false
+        "net": true
       },
       "claims": [
         {
@@ -4904,7 +4904,7 @@
         "account": false,
         "paid": false,
         "app": "",
-        "net": false
+        "net": true
       },
       "claims": [
         {
@@ -4967,7 +4967,7 @@
         "account": false,
         "paid": false,
         "app": "Chrome or Edge",
-        "net": false
+        "net": true
       },
       "claims": [
         {

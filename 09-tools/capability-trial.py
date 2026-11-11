@@ -8,14 +8,18 @@ to one exit code. `change-ledger.py` owns the deadline: each trial has a change 
 the evidence here. A failed or unproven trial becomes an ask to Sean. This tool removes nothing.
 
 Doctrine (measured-visual-verdicts, change-evaluation, framework 12):
-  - Only a measured result counts. This tool runs the probe or the comparison itself; a row a
-    person or agent typed is refused by `validate`. "Unproven" is not a pass and not a failure.
+  - Only a measured result counts. This tool runs the probe or the comparison itself. `validate`
+    re-derives each row's verdict from the row's own numbers and refuses one that does not follow,
+    and the gate counts only rows that validate. "Unproven" is not a pass and not a failure.
   - A gain must beat the noise. A producer's gain is judged on the pre-registered primary metric
     against the spread of two or more baseline captures, and against a minimum effect.
   - A detector must detect. An instrument's evidence is a calibration: every planted defect must
     score clear of every benign variant.
-  - A baseline may not drift to make a candidate look better (continuity with the last record).
+  - A baseline may not drift to make a candidate look better: it is compared with the last record,
+    and a baseline that got worse never becomes the new footing.
   - Movement on the primary metric never hides a secondary metric that got worse.
+  - A measurement stands on a real northstar row: committed, Literal, and naming the reference file.
+  - A recorded failure is cleared by a pass, never by an edit to the probe or the claim.
 
 Register: `02-shared-references/capability-trials.json` (one entry per trial: guess, role, the
           modes it serves, and its documented claims as runnable probes).
@@ -26,10 +30,12 @@ Roles and the evidence each needs before `gate` exits 0:
   producer     changes pixels. Needs an `impact` row with movement `improved` for every mode in
                `serves` (realtime, prerendered), and no latest row that regressed. A trial marked
                `motion: true` needs that evidence from a clip, not a still.
-  instrument   measures. Needs a `calibration` row that passed.
-  reference    supplies what a northstar row is judged against. Needs a `reference` row.
-  fabrication  CAD, printing, electronics, building data. Outside the rendering bar: `gate`
-               never exits 0; Sean decides.
+  instrument   measures or shows. Needs a `calibration` row that passed, with its metric command
+               registered in its trial; or, for a profiler or debugger, a measured gain made with it.
+  reference    supplies what a northstar row is judged against. Needs a `reference` row for every
+               mode in `serves`.
+  fabrication  CAD, 3D printing, electronics. Outside the rendering bar: `gate` never exits 0;
+               Sean decides.
 Every role also needs its documented claims to hold: each claim that has a probe must pass on at
 least one device. A probe that passed before and now passes on no device fails the trial. A probe
 that has only ever failed is disputed, not a verdict: a check nobody has seen pass may be the thing
@@ -44,13 +50,12 @@ Removing a trial is Sean's decision. It moves the id from `trials` to `retired`
 Usage:
   python3 09-tools/capability-trial.py list [--status pilot|adopted] [--json]
   python3 09-tools/capability-trial.py cap <id>                      (one registry entry + its trial)
-  python3 09-tools/capability-trial.py probe <id> [--claim C] [--python PATH] [--write] [--json]
+  python3 09-tools/capability-trial.py probe <id> [--claim C] [--python PATH] [--allow-paid] [--write] [--json]
   python3 09-tools/capability-trial.py impact --id <id> --project DIR --northstar ROW \\
       --mode realtime|prerendered --reference FILE|DIR --baseline A A2 [...] --candidate B [...] \\
       [--max-frames N] [--write] [--json]
-  python3 09-tools/capability-trial.py calibrate --id <id> --metric-cmd '<json argv>' \\
-      --value-re REGEX --reference FILE --benign F [...] --planted F [...] \\
-      [--lower-is-worse] [--write] [--json]
+  python3 09-tools/capability-trial.py calibrate --id <id> --reference FILE --benign F F2 [...] \\
+      --planted F [...] [--write] [--json]      (the metric command comes from the trial's `calibration`)
   python3 09-tools/capability-trial.py reference --id <id> --project DIR --northstar ROW \\
       --mode realtime|prerendered --plate FILE --capture FILE [--write] [--json]
   python3 09-tools/capability-trial.py gate <id>
@@ -59,9 +64,12 @@ Usage:
   python3 09-tools/capability-trial.py --self-test
 
 Probe placeholders: {tmp} {python} {png} {png2} {gltf} {stl} {obj}. A probe is an argv list run
-with no shell, in a fresh temp directory. It never installs anything.
+with no shell, in a fresh temp directory, in its own process group. It never installs anything,
+and the runner refuses whatever the register's safety lint refuses. Without --allow-paid, a check
+that declares a key for a paid service is held, and the trial's other checks do not inherit it.
 
-Exit: gate 0 holds · 1 failed (a claim that used to pass no longer does, or the measure got worse) ·
+Exit: gate 0 holds · 1 failed (a claim that used to pass no longer does, a calibration missed a
+      planted defect, or the measure got worse and never better) ·
       2 unproven or outside the bar. Other commands: 0 ok · 1 refused or invalid · 2 usage or
       nothing could be measured.
 Stdlib only. Image measures come from `03-skills/visual-prove-engine/vqa.py compare`, run as a
@@ -121,10 +129,15 @@ WRAPPERS = {"env", "xargs", "nice", "nohup", "timeout", "time", "stdbuf", "busyb
             "watch", "script", "start", "osascript", "doas", "sudo"}
 INSTALLERS = {"pip", "pip3", "uv", "npm", "pnpm", "yarn", "bun", "brew", "apt", "apt-get", "dnf", "yum", "pacman",
               "winget", "choco", "scoop", "cargo", "conda", "mamba", "gem", "go"}
-INSTALL_WORDS = {"install", "reinstall", "add", "i", "upgrade", "update", "sync", "tool", "get", "tap", "exec", "x",
-                 "dlx", "create", "ci"}
+# The subcommand (the first argument that is not a flag) of an installer that changes what is installed.
+INSTALL_WORDS = {"install", "reinstall", "uninstall", "remove", "rm", "add", "i", "in", "ins", "inst", "isntall", "it",
+                 "upgrade", "update", "up", "sync", "tool", "get", "tap", "link", "init", "exec", "x", "dlx", "create",
+                 "ci", "run"}
 FORBIDDEN_ARGV0 = {"rm", "rmdir", "mv", "dd", "chmod", "chown", "git", "ssh", "scp", "rsync", "wget", "uvx",
-                   "bunx", "pipx", "docker", "podman"}
+                   "bunx", "pipx", "pnpx", "docker", "podman"}
+# A shell named anywhere in argv is a shell behind a wrapper the list above does not know (arch, caffeinate, uv run).
+SHELL_ARGS = {"sh", "bash", "zsh", "ksh", "csh", "tcsh", "dash", "pwsh", "powershell"}
+PY_VALUE_OPTIONS = {"-w", "-x", "--check-hash-based-pycs"}  # lower-cased: -W and -X take a separate value
 PY_INSTALL_MODULES = {"pip", "ensurepip", "venv", "pipx", "uv", "conda"}
 SHELL_TOKENS = {"|", "||", "&&", ";", ">", ">>", "<", "2>", "&"}
 # Text inside any argument (inline code included) that installs software or pipes a download to a shell.
@@ -133,8 +146,7 @@ INSTALL_TEXT = re.compile(r"\b(?:pip3?|npm|pnpm|yarn|brew|apt(?:-get)?|winget|ch
 # curl reads. Every flag a probe may pass is listed here; anything else is refused.
 CURL_BOOL_SHORT = set("fsSLIgiNv")
 CURL_VALUE_FLAGS = {"-m", "--max-time", "-A", "--user-agent", "-H", "--header", "-o", "--output", "-r", "--range",
-                    "-D", "--dump-header", "-w", "--write-out", "--connect-timeout", "--retry", "--retry-delay",
-                    "--retry-max-time"}
+                    "-D", "--dump-header", "--connect-timeout", "--retry", "--retry-delay", "--retry-max-time"}
 CURL_BOOL_LONG = {"--fail", "--fail-early", "--fail-with-body", "--silent", "--show-error", "--location", "--head",
                   "--globoff", "--compressed", "--get", "--http1.1", "--http2", "--tlsv1.2", "--no-progress-meter"}
 CURL_PATH_FLAGS = {"-o", "--output", "-D", "--dump-header"}
@@ -148,11 +160,10 @@ OUT_KEEP = 2_000_000  # bytes kept from each end of a stream; the middle of a ve
 # Output that means "the tool is not here", not "the tool is wrong". A probe that ENDS this way (the
 # last line of stderr, or the shell's own "not found" exit code) is skipped: an absent tool must
 # never count as a documented claim that failed. The same words earlier in a log prove nothing.
-ABSENT_LAST_LINE = (
-    (re.compile(r"No module named '?([\w.]+)"), "python module {}"),
-    (re.compile(r"can't open file '?([^':]+)"), "{}"),
-    (re.compile(r"npx canceled due to missing packages"), "npm package"),
-)
+PY_NO_MODULE = re.compile(r"No module named '?([\w.]+)")
+PY_NO_SCRIPT = re.compile(r"^\S*py\S*: can't open file '?([^':]+)")  # the interpreter's own message only
+NODE_NO_MODULE = re.compile(r"Cannot find (?:module|package) '([^'./][^']*)'")  # a bare name, not a path
+NPM_NOISE = re.compile(r"^(?:npm (?:error|ERR!) A complete log of this run|Node\.js v\d)")
 ABSENT_EXITS = {127: "command not found", 9009: "command not found"}
 
 TRIAL_KEYS = ({"name", "status", "kind", "role", "serves", "guess", "docs", "needs", "claims"},
@@ -324,10 +335,19 @@ def lint_probe(probe: dict, where: str) -> list[str]:
         errs.append(f"{where}: {run[0]} is not allowed in a probe")
     if any(a in SHELL_TOKENS for a in run):
         errs.append(f"{where}: shell syntax in argv (a probe is not run through a shell)")
-    if (argv0 in INSTALLERS or re.fullmatch(r"pip[\d.]*", argv0)) and any(a in INSTALL_WORDS for a in lowered[1:]):
-        errs.append(f"{where}: a probe never installs anything")
-    if argv0 == "{python}" or re.fullmatch(r"python[\d.]*|py", argv0):
-        for k, a in enumerate(lowered[1:], 1):
+    if any(_argv0(a) in SHELL_ARGS for a in run[1:]):
+        errs.append(f"{where}: a shell is named in argv (a probe names the tool it runs, with no shell behind it)")
+    if argv0 in INSTALLERS or re.fullmatch(r"pip[\d.]*", argv0):
+        sub = next((a for a in lowered[1:] if not a.startswith("-")), "")
+        if sub in INSTALL_WORDS:
+            errs.append(f"{where}: a probe never installs anything ({run[0]} {sub})")
+    if argv0 == "{python}" or re.fullmatch(r"python[\d.]*w?|pypy[\d.]*|py", argv0):
+        k = 1
+        while k < len(lowered):
+            a = lowered[k]
+            if a in PY_VALUE_OPTIONS:
+                k += 2  # the option's value is not the script
+                continue
             m = None if a.startswith("--") else re.fullmatch(r"-[a-z]*?m(.*)", a)  # -m pip, -mpip, -Im pip
             if m:
                 mod = m.group(1) or (lowered[k + 1] if k + 1 < len(lowered) else "")
@@ -336,7 +356,8 @@ def lint_probe(probe: dict, where: str) -> list[str]:
                 break  # everything after the module name belongs to the module
             if not a.startswith("-"):
                 break
-    if argv0 == "uv" and any(a.startswith("--with") for a in lowered):
+            k += 1
+    if argv0 == "uv" and any(a == "-w" or a.startswith("--with") for a in lowered):
         errs.append(f"{where}: uv --with installs a package; a probe never installs anything")
     if any(INSTALL_TEXT.search(a) for a in run):
         errs.append(f"{where}: an argument installs software or pipes a download to a shell")
@@ -391,8 +412,10 @@ def _lint_curl(run: list[str], where: str) -> list[str]:
     while k < len(run):
         a = run[k]
         k += 1
-        if not a.startswith("-") or a == "-":
-            continue  # the URL
+        if not a.startswith("-"):
+            if not re.match(r"^https?://", a, re.I):
+                errs.append(f"{where}: curl may only fetch http(s) URLs (got {a[:40]!r})")
+            continue
         if a in CURL_VALUE_FLAGS:
             val = run[k] if k < len(run) else ""
             k += 1
@@ -450,6 +473,10 @@ def lint_calibration(cal, role: str, where: str) -> list[str]:
     errs += lint_probe({"run": cmd, "timeout_s": PROBE_TIMEOUT_MAX}, where)
     if isinstance(cmd, list) and not any("{test}" in str(a) for a in cmd):
         errs.append(f"{where}: metric_cmd must contain {{test}} (and {{ref}} when it compares against a reference)")
+    if isinstance(cmd, list):
+        other = sorted({ph for a in cmd for ph in re.findall(r"\{([a-z0-9]+)\}", str(a))} - {"ref", "test", "python"})
+        if other:
+            errs.append(f"{where}: metric_cmd may only use {{ref}}, {{test}} and {{python}} (got {other})")
     try:
         if re.compile(cal["value_re"]).groups != 1:
             errs.append(f"{where}: value_re needs exactly one capture group around the number")
@@ -504,6 +531,11 @@ def validate_trial(tid: str, t: dict) -> list[str]:
                 errs.append(f"{w}.needs.{k}: true or false")
         if not isinstance(n["app"], str):
             errs.append(f"{w}.needs.app: a string")
+        if n.get("net") is False and isinstance(t.get("claims"), list) and any(
+                isinstance(c, dict) and isinstance(c.get("probe"), dict)
+                and isinstance(c["probe"].get("needs"), dict) and c["probe"]["needs"].get("net") is True
+                for c in t["claims"]):
+            errs.append(f"{w}.needs.net: false, but one of its checks needs the network")
     if "motion" in t and not isinstance(t["motion"], bool):
         errs.append(f"{w}: motion is true or false")
     if "calibration" in t:
@@ -720,6 +752,8 @@ def check(root: Path = ROOT) -> dict:
                 fails.append(f"trial '{tid}': capability '{cid}' is not in the capability registry")
             elif caps[cid].get("status", "adopted") != trials[tid].get("status"):
                 fails.append(f"trial '{tid}': status differs from registry capability '{cid}'")
+            elif caps[cid].get("kind") in ("mcp", "cli") and caps[cid]["kind"] != trials[tid].get("kind"):
+                fails.append(f"trial '{tid}': kind differs from registry capability '{cid}' ({caps[cid]['kind']})")
         for cid, c in sorted(caps.items()):
             if "status" in c and cid not in linked:
                 fails.append(f"capability '{cid}' is {c['status']} with no trial (no claims, no deadline)")
@@ -741,14 +775,19 @@ def check(root: Path = ROOT) -> dict:
         if len(mine) != len([r for r in trial_rows(all_rows, tid, trials, retired) if r["kind"] == "impact"]):
             fails.append(f"trial '{tid}': one capture is recorded under both delivery modes; each mode needs its own")
     cl = root / CHANGE_LOG_REL
-    if cl.is_file() and trials:
+    if trials:  # a missing change ledger is an empty one: every trial then lacks its deadline
         gated: dict[str, dict] = {}
-        for line in cl.read_text(encoding="utf-8").splitlines():
+        closing: dict[str, str] = {}
+        for line in (cl.read_text(encoding="utf-8").splitlines() if cl.is_file() else []):
             try:
                 r = json.loads(line)
             except json.JSONDecodeError:
                 continue
-            test = r.get("test") if isinstance(r, dict) else None
+            if not isinstance(r, dict):
+                continue
+            if r.get("kind") == "verdict" and r.get("verdict") in ("holds", "regressed", "dead"):
+                closing[str(r.get("id"))] = r["verdict"]
+            test = r.get("test")
             if isinstance(test, dict) and test.get("tool") == f"09-tools/{NAME}" and test.get("args", [])[:1] == ["gate"] \
                     and len(test.get("args", [])) > 1:
                 gated[test["args"][1]] = r
@@ -761,6 +800,10 @@ def check(root: Path = ROOT) -> dict:
             if not isinstance(r.get("window_days"), int) or r["window_days"] > max(1, limit):
                 fails.append(f"trial '{tid}': its change row must be checked within {max(1, limit)} days (half its "
                              "window), so an unproven trial is asked about on the deadline")
+            if closing.get(str(r.get("id"))) == "holds" and evaluate(
+                    trials[tid], trial_rows(all_rows, tid, trials, retired), bar)[1] != 0:
+                fails.append(f"trial '{tid}': its change row is closed as holds, but the gate does not hold "
+                             "(a verdict typed into the change ledger cannot stand in for evidence)")
             if r["test"].get("inconclusive") != [2]:
                 fails.append(f"trial '{tid}': its change row's test needs \"inconclusive\": [2], or the change "
                              "ledger records an unproven trial as regressed")
@@ -872,16 +915,43 @@ def unmet_needs(needs: dict, python: str, which: Callable = shutil.which,
         if not ok:
             return f"not installed: python module {mod}"
     for pkg in needs.get("node", []):
-        npx = which("npx")  # on Windows this is npx.cmd, which cannot be started by its bare name
+        npx, npm = which("npx"), which("npm")  # on Windows these are .cmd files; a bare name cannot be started
         if npx is None:
             return "not installed: npx"
-        try:
-            ok = run([npx, "--no-install", pkg, "--version"], capture_output=True, timeout=120).returncode == 0
-        except (OSError, subprocess.SubprocessError):
-            ok = False
+        # Looked for from a neutral folder, the way the probe will see it: a program npx can run without
+        # installing, or a library installed globally (a library has no program to run).
+        bare = re.sub(r"(?<=.)@[^@/]*$", "", pkg)
+        ok = False
+        for argv in ([npx, "--no-install", pkg, "--version"], *([[npm, "ls", "-g", "--depth=0", bare]] if npm else [])):
+            try:
+                ok = run(argv, capture_output=True, timeout=120, cwd=tempfile.gettempdir(),
+                         stdin=subprocess.DEVNULL).returncode == 0
+            except (OSError, subprocess.SubprocessError):
+                ok = False
+            if ok:
+                break
         if not ok:
             return f"not installed: npm package {pkg}"
     return None
+
+
+_NPM_ROOT: list = []
+
+
+def npm_global_root() -> str:
+    """Where globally installed npm libraries live ('' when npm is absent), so `require()` finds them from
+    the probe's temp folder."""
+    if not _NPM_ROOT:
+        npm, root = shutil.which("npm"), ""
+        if npm:
+            try:
+                res = subprocess.run([npm, "root", "-g"], capture_output=True, text=True, timeout=60,
+                                     cwd=tempfile.gettempdir(), stdin=subprocess.DEVNULL)
+                root = res.stdout.strip() if res.returncode == 0 else ""
+            except (OSError, subprocess.SubprocessError):
+                root = ""
+        _NPM_ROOT.append(root)
+    return _NPM_ROOT[0]
 
 
 def probe_sha(claim: dict) -> str:
@@ -905,16 +975,34 @@ def _decode(data: bytes) -> str:
     return text.replace("\r\n", "\n")
 
 
-def absent_reason(code: int, err: str) -> Optional[str]:
-    """'not installed: …' when the process ended because the tool is not here, else None."""
+def absent_reason(code: int, err: str, present_py: tuple = ()) -> Optional[str]:
+    """'not installed: …' when the process ended because the tool is not here, else None.
+    `present_py` are the modules the probe's needs just confirmed are installed."""
     if code in ABSENT_EXITS:
         return f"not installed: {ABSENT_EXITS[code]}"
-    last = next((ln.strip() for ln in reversed(err.splitlines()) if ln.strip()), "")
-    if code != 0:
-        for rx, what in ABSENT_LAST_LINE:
-            m = rx.search(last)
-            if m:
-                return ("not installed: " + what.format(Path(m.group(1)).name if m.groups() else ""))[:200]
+    if code == 0:
+        return None
+    lines = [ln.strip() for ln in err.splitlines() if ln.strip() and not NPM_NOISE.match(ln.strip())]
+    last = lines[-1] if lines else ""
+    m = PY_NO_MODULE.search(last)
+    if m:
+        mod = m.group(1)
+        parts = mod.split(".")
+        # `pkg.sub` missing means `pkg` imported: the tool is here and a documented part of it is not.
+        # So a dotted name is "absent" only when nothing above it was confirmed present, and a package
+        # that merely has no __main__ is never absent.
+        known = any(".".join(parts[:k]) in present_py for k in range(1, len(parts) + 1))
+        if parts[-1] != "__main__" and not known:
+            return f"not installed: python module {mod}"[:200]
+    m = PY_NO_SCRIPT.search(last)
+    if m:
+        return f"not installed: {Path(m.group(1)).name}"[:200]
+    tail = lines[-15:]
+    if any("npx canceled due to missing packages" in ln for ln in tail[-5:]):
+        return "not installed: npm package"
+    m = next((NODE_NO_MODULE.search(ln) for ln in tail if NODE_NO_MODULE.search(ln)), None)
+    if m and any("MODULE_NOT_FOUND" in ln for ln in tail):
+        return f"not installed: npm package {m.group(1)}"[:200]
     return None
 
 
@@ -955,21 +1043,16 @@ def _kill_tree(proc: subprocess.Popen) -> None:
 
 
 def run_argv(argv: list[str], cwd: Path, env: dict, stdin: str, timeout_s: int, scratch: Path) -> tuple[int, str, str]:
-    """Run one command with no shell, in its own process group, output to files (so a helper that
-    keeps a pipe open cannot hang the read). Raises FileNotFoundError or subprocess.TimeoutExpired."""
+    """Run one command with no shell, in its own process group, with output and input as files (so a
+    helper that keeps a pipe open cannot hang the read, and a large input cannot block before the
+    timeout starts). Raises FileNotFoundError or subprocess.TimeoutExpired."""
     exe = shutil.which(argv[0], path=env.get("PATH")) or argv[0]  # npx is npx.cmd on Windows
     kw: dict = {"start_new_session": True} if os.name != "nt" else \
         {"creationflags": getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)}
-    with open(scratch / "stdout", "wb") as fo, open(scratch / "stderr", "wb") as fe:
-        proc = subprocess.Popen([exe, *argv[1:]], cwd=str(cwd), env=env, stdout=fo, stderr=fe,
-                                stdin=subprocess.PIPE if stdin else subprocess.DEVNULL, **kw)
+    (scratch / "stdin").write_bytes(stdin.encode("utf-8"))
+    with open(scratch / "stdout", "wb") as fo, open(scratch / "stderr", "wb") as fe, open(scratch / "stdin", "rb") as fi:
+        proc = subprocess.Popen([exe, *argv[1:]], cwd=str(cwd), env=env, stdout=fo, stderr=fe, stdin=fi, **kw)
         try:
-            if stdin:
-                try:
-                    proc.stdin.write(stdin.encode("utf-8"))
-                    proc.stdin.close()
-                except OSError:
-                    pass
             code = proc.wait(timeout=timeout_s)
         except subprocess.TimeoutExpired:
             _kill_tree(proc)
@@ -981,8 +1064,9 @@ def run_argv(argv: list[str], cwd: Path, env: dict, stdin: str, timeout_s: int, 
     return code, _decode((scratch / "stdout").read_bytes()), _decode((scratch / "stderr").read_bytes())
 
 
-def run_probe(claim: dict, python: str = sys.executable) -> dict:
-    """Run one documented claim's probe. Returns {result, reason?, measured?, probe_sha}."""
+def run_probe(claim: dict, python: str = sys.executable, drop_env: tuple = ()) -> dict:
+    """Run one documented claim's probe. Returns {result, reason?, measured?, probe_sha}.
+    `drop_env` names environment variables the probe must not inherit (a paid service's key)."""
     probe, expect = claim["probe"], claim.get("expect")
     psha = probe_sha(claim)
     unsafe = lint_probe(probe, "probe") + lint_expect(expect, "expect")
@@ -992,13 +1076,17 @@ def run_probe(claim: dict, python: str = sys.executable) -> dict:
     why = unmet_needs(needs, python)
     if why:
         return {"result": "skipped", "reason": why, "probe_sha": psha}
-    with tempfile.TemporaryDirectory(prefix="captrial-", ignore_cleanup_errors=True) as td:
+    td = tempfile.mkdtemp(prefix="captrial-")  # mkdtemp + rmtree: works on Python 3.9, tolerates a locked file
+    try:
         tmp = Path(td) / "work"
         tmp.mkdir()
         posix = (lambda v: v.replace("\\", "/")) if os.name == "nt" else (lambda v: v)  # '\U' breaks inline code
         subs = {k: posix(v) for k, v in {"tmp": str(tmp), "python": python, **make_fixtures(tmp)}.items()}
         argv = [_fill(a, subs) for a in probe["run"]]
-        env = {**os.environ, **{k: _fill(v, subs) for k, v in probe.get("env", {}).items()}}
+        env = {k: v for k, v in os.environ.items() if k not in drop_env}
+        if needs.get("node") and npm_global_root():
+            env["NODE_PATH"] = os.pathsep.join(x for x in (npm_global_root(), env.get("NODE_PATH", "")) if x)
+        env.update({k: _fill(v, subs) for k, v in probe.get("env", {}).items()})
         t0 = _now()
         try:
             code, out, err = run_argv(argv, tmp, env, probe.get("stdin") or "", probe["timeout_s"], Path(td))
@@ -1008,7 +1096,7 @@ def run_probe(claim: dict, python: str = sys.executable) -> dict:
             return {"result": "error", "reason": f"timed out after {probe['timeout_s']} s", "probe_sha": psha}
         except OSError as exc:
             return {"result": "error", "reason": f"could not run: {exc.__class__.__name__}", "probe_sha": psha}
-        gone = absent_reason(code, err)
+        gone = absent_reason(code, err, tuple(needs.get("py", [])))
         if gone:  # checked before the exit code: an absent tool must not satisfy "exits 1 on a bad file"
             return {"result": "skipped", "reason": gone, "probe_sha": psha}
         measured: dict = {"exit": code, "seconds": round((_now() - t0).total_seconds(), 1)}
@@ -1036,9 +1124,12 @@ def run_probe(claim: dict, python: str = sys.executable) -> dict:
                 if not measured["magic"]:
                     misses.append(f"{f['path']} is not {f['magic']}")
         if misses and needs.get("net"):
-            host = unreachable_host(probe["run"])
+            # A command-line tool names no URL; the page the claim cites stands in as "is the network up".
+            host = unreachable_host(probe["run"]) or unreachable_host([str(claim.get("source", ""))])
             if host:  # the documentation was never tested: the network was not there
                 return {"result": "error", "reason": f"network: could not reach {host}"[:200], "probe_sha": psha}
+    finally:
+        shutil.rmtree(td, ignore_errors=True)
     if misses:
         return {"result": "fail", "reason": "; ".join(misses)[:200], "measured": measured, "probe_sha": psha}
     return {"result": "pass", "measured": measured, "probe_sha": psha}
@@ -1102,10 +1193,16 @@ def cite_northstar(project: Path, row_id: str, reference: Path, committed: Calla
     if any(re.match(r"^\W*spirit\b", c, re.I) for c in rest) and not any(re.search(r"\bliteral\b", c, re.I) for c in rest):
         raise ValueError(f"'{row_id}' is judged in the spirit of its reference, so it has no same-pose image "
                          "to measure against. Use a row whose contract is Literal.")
-    names = {reference.name, reference.parent.name} | (set() if reference.is_dir() else {reference.stem})
-    if not any(len(n) >= 4 and n.lower() in row["text"].lower() for n in names):
-        raise ValueError(f"row '{row_id}' does not name the reference ({reference.name}). Add the plate to the row "
-                         "first: the reference is the northstar's, not one picked for the result.")
+    cell = (row["cells"][1] if len(row["cells"]) > 1 else "").lower()
+    tokens = set(re.findall(r"[\w.\-]+", cell))               # whole path parts, never a substring of prose
+    folders = set(re.findall(r"([\w.\-]+)/(?![\w.\-])", cell))  # a name written as a folder: "plates/"
+    named = reference.name.lower() in tokens \
+        or (not reference.is_dir() and len(reference.stem) >= 4 and reference.stem.lower() in tokens) \
+        or reference.parent.name.lower() in folders
+    if not named:
+        raise ValueError(f"row '{row_id}' does not name the reference ({reference.name}) in its reference cell. "
+                         "Add the plate to the row first: the reference is the northstar's, not one picked "
+                         "for the result.")
     if not committed(project):
         raise ValueError(f"{project.name}/NORTHSTAR.md is not committed: the northstar comes before the measurement")
     return sha
@@ -1208,12 +1305,19 @@ def judge(metric: str, baseline: list[float], candidate: list[float], bar: dict)
 def previous_anchor(rows: list[dict], key: tuple) -> Optional[float]:
     """Where the last record for this measurement put its BASELINE (the continuity anchor). The
     baseline is "without the tool" every time, so it should sit where it sat before; if it moved,
-    the scene changed and the new row only resets the footing."""
+    the scene changed and the new row only resets the footing. A row that was itself `rebaselined`
+    becomes the footing only when its baseline moved CLOSER to the reference: a baseline that got
+    worse never does, or capturing a worse baseline twice would turn a recorded loss into a gain."""
     for r in reversed(rows):
         if r.get("kind") == "impact" and (r["id"], r["project"], r["northstar"], r["mode"], r["medium"],
                                           r["reference_sha"], r["backend"], r["primary"]) == key:
             vals = [x["value"][r["primary"]] for x in r["baseline"]]
-            return sum(vals) / len(vals)
+            mean = sum(vals) / len(vals)
+            if r["movement"] == "rebaselined" and "anchor" in r:
+                _, perfect = METRICS[r["primary"]]
+                if abs(mean - perfect) > abs(float(r["anchor"]) - perfect):
+                    continue  # worse than the footing it was measured against: look further back
+            return mean
     return None
 
 
@@ -1221,8 +1325,9 @@ def record_impact(root: Path, tid: str, trial: dict, bar: dict, project: Path, n
                   reference: Path, baseline: list[Path], candidate: list[Path], max_frames: int,
                   rows: list[dict], compare: Callable = vqa_compare, det: Optional[dict] = None,
                   committed: Callable = northstar_committed) -> dict:
-    if trial["role"] not in ("producer", "reference"):
-        raise ValueError(f"'{tid}' is a {trial['role']}: an impact measurement is for something that changes pixels")
+    if trial["role"] == "fabrication":
+        raise ValueError(f"'{tid}' is a fabrication tool: it sits outside the rendering bar, so there is no "
+                         "visual gain to record")
     if mode not in trial["serves"]:
         raise ValueError(f"'{tid}' does not claim to serve {mode} (register says {trial['serves']})")
     if len(baseline) < bar["min_baseline_captures"]:
@@ -1299,9 +1404,12 @@ def record_calibration(root: Path, tid: str, trial: dict, reference: Path, benig
     rx = re.compile(value_re)
 
     def score(test: Path) -> float:
-        argv = [a.replace("{ref}", str(reference)).replace("{test}", str(test)) for a in metric_cmd]
+        argv = [a.replace("{ref}", str(reference.resolve())).replace("{test}", str(test.resolve()))
+                .replace("{python}", sys.executable) for a in metric_cmd]
         argv[0] = shutil.which(argv[0]) or argv[0]
-        res = runner(argv, capture_output=True, text=True, timeout=PROBE_TIMEOUT_MAX)
+        with tempfile.TemporaryDirectory(prefix="captrial-cal-") as cwd:  # a metric that writes a file writes it here
+            res = runner(argv, capture_output=True, text=True, timeout=PROBE_TIMEOUT_MAX, cwd=cwd,
+                         stdin=subprocess.DEVNULL)
         m = rx.search((res.stdout or "") + "\n" + (res.stderr or ""))
         if not m:
             raise ValueError(f"no number matched value_re in the metric's output for {test.name}")
@@ -1351,38 +1459,52 @@ def docs_state(trial: dict, rows: list[dict]) -> tuple[str, str]:
     A probe is a detector, and a detector that has never passed has unknown false fires: its
     failure may be a wrongly written probe as easily as a false claim. So a claim whose probe has
     only ever failed is `disputed` (someone must read the error and fix the probe or blame the
-    tool), and only a probe that passed before and now passes on no device makes the trial fail."""
+    tool), and only a probe that passed before and now passes on no device makes the trial fail.
+
+    A recorded failure is cleared by a pass, never by an edit: deleting the claim, making it
+    manual, or changing its probe leaves the failure standing until the claim passes again."""
     probed = {c["id"]: probe_sha(c) for c in trial["claims"] if "probe" in c}
-    latest: dict[tuple, str] = {}
+    latest: dict[tuple, str] = {}       # (claim, device) -> latest result of the CURRENT probe
     ever_passed: set = set()
+    earlier: dict[tuple, str] = {}      # (claim, device) -> latest result of an older probe, or of a claim now gone
+    earlier_passed: set = set()
     for r in rows:
-        if r.get("kind") == "probe" and r["result"] in ("pass", "fail") and probed.get(r["claim"]) == r["probe_sha"]:
+        if r.get("kind") != "probe" or r["result"] not in ("pass", "fail"):
+            continue
+        if probed.get(r["claim"]) == r["probe_sha"]:
             latest[(r["claim"], r["device"])] = r["result"]
             if r["result"] == "pass":
                 ever_passed.add(r["claim"])
-    # A claim whose check failed and was then dropped or made manual is not cleared by the edit.
-    gone: dict[tuple, str] = {}
-    for r in rows:
-        if r.get("kind") == "probe" and r["result"] in ("pass", "fail") and r["claim"] not in probed:
-            gone[(r["claim"], r["device"])] = r["result"]
-    dropped = {c for (c, _), v in gone.items() if v == "fail"} - {c for (c, _), v in gone.items() if v == "pass"}
+        else:
+            earlier[(r["claim"], r["device"])] = r["result"]
+            if r["result"] == "pass":
+                earlier_passed.add(r["claim"])
+    # an outstanding earlier failure: it failed on some device and passed on none, under a probe that is gone
+    unpaid = {c for (c, _), v in earlier.items() if v == "fail"} - {c for (c, _), v in earlier.items() if v == "pass"}
+    dropped = {c for c in unpaid if c not in probed}
     if not probed:
         return ("dropped", f"{len(dropped)} failed then dropped") if dropped else ("unprobeable", "no claim has a probe")
-    passed = broke = disputed = 0
+    passed = broke = disputed = edited = 0
     for c in probed:
         seen = [v for (cid, _), v in latest.items() if cid == c]
         if "pass" in seen:
             passed += 1
         elif seen and c in ever_passed:
             broke += 1
+        elif c in unpaid and c in earlier_passed:
+            broke += 1       # it passed, then failed, then the probe was edited: still failed until it passes
         elif seen:
             disputed += 1
+        elif c in unpaid:
+            edited += 1      # it only ever failed, then the probe was edited: the new probe has to pass
     count = f"claims {passed}/{len(probed)} pass" + (f", {broke} stopped passing" if broke else "") \
-            + (f", {disputed} never passed" if disputed else "")
+            + (f", {disputed} never passed" if disputed else "") \
+            + (f", {len(dropped)} failed then dropped" if dropped else "") \
+            + (f", {edited} failed then edited" if edited else "")
     if broke:
         return "failed", count
-    if dropped:
-        return "dropped", count + f", {len(dropped)} failed then dropped"
+    if dropped or edited:
+        return "dropped", count
     if disputed:
         return "disputed", count
     return ("passed" if passed == len(probed) else "unproven"), count
@@ -1394,22 +1516,28 @@ def bar_state(trial: dict, rows: list[dict], bar: Optional[dict] = None) -> tupl
     primary = (bar or BAR_DEFAULT)["primary_metric"]
     if role == "fabrication":
         return "outside", "outside the rendering bar: no visual evidence is possible"
+    cal_why = ""
     if role == "instrument":
+        # An instrument holds by a calibration (it measures), or by a measured gain made with it (a
+        # profiler or debugger whose use led to a better frame). A calibration that missed a planted
+        # defect fails it either way.
         if not trial.get("calibration"):
-            return "unproven", "no metric command registered for this instrument (add `calibration` to its trial)"
-        want = calibration_sha(trial["calibration"])
-        cal = [r for r in rows if r.get("kind") == "calibration" and r.get("calibration_sha") == want]
-        if not cal:
-            return "unproven", "no calibration recorded for the registered metric command"
-        # A missed defect stays missed until a later calibration catches that same file. Leaving the
-        # hard case out of the next run does not clear it.
-        open_misses: set = set()
-        for r in cal:
-            for x in r["planted"]:
-                (open_misses.discard if x.get("caught") else open_misses.add)(x["sha"])
-        if open_misses:
-            return "regressed", f"calibration missed {len(open_misses)} planted defect(s) not caught since"
-        return ("met", "calibration passed") if cal[-1]["result"] == "pass" else ("unproven", "calibration did not pass")
+            cal_why = "no metric command registered for this instrument (add `calibration` to its trial)"
+        else:
+            want = calibration_sha(trial["calibration"])
+            cal = [r for r in rows if r.get("kind") == "calibration" and r.get("calibration_sha") == want]
+            # A missed defect stays missed until a later calibration catches that same file. Leaving the
+            # hard case out of the next run does not clear it, and neither does editing the metric
+            # command: misses are counted over every calibration this trial ever recorded.
+            open_misses: set = set()
+            for r in (r for r in rows if r.get("kind") == "calibration"):
+                for x in r["planted"]:
+                    (open_misses.discard if x.get("caught") else open_misses.add)(x["sha"])
+            if open_misses:
+                return "regressed", f"calibration missed {len(open_misses)} planted defect(s) not caught since"
+            if cal and cal[-1]["result"] == "pass":
+                return "met", "calibration passed"
+            cal_why = "no calibration recorded for the registered metric command"
     # Only rows judged on the registered primary metric count: the measure is named before the run.
     latest: dict[tuple, dict] = {}
     for r in rows:
@@ -1430,9 +1558,10 @@ def bar_state(trial: dict, rows: list[dict], bar: Optional[dict] = None) -> tupl
     missing = [m for m in trial["serves"] if m not in good]
     if worse and not good:
         return "regressed", f"measured worse on {len(worse)} northstar row(s), better on none"
-    if missing or worse:
+    if missing or worse or tainted:
         what = "reference plate" if role == "reference" else "measured gain"
-        bits = ([f"no {what} for {', '.join(missing)}" + (" (needs a clip)" if need_clip else "")] if missing else []) \
+        bits = ([cal_why] if cal_why else []) \
+               + ([f"no {what} for {', '.join(missing)}" + (" (needs a clip)" if need_clip else "")] if missing else []) \
                + ([f"a gain on {primary} made {', '.join(tainted)} worse"] if tainted else []) \
                + ([f"{len(worse)} row(s) regressed"] if worse else [])
         return "unproven", "; ".join(bits)
@@ -1452,7 +1581,7 @@ def evaluate(trial: dict, rows: list[dict], bar: Optional[dict] = None) -> tuple
     if d == "passed" and b == "met":
         return "holds", 0, f"holds: {bwhy} ({dcount})"
     if d == "dropped":
-        return "unproven", 2, f"unproven: a claim whose check failed was dropped or made manual; Sean decides ({dcount})"
+        return "unproven", 2, f"unproven: a failed check was dropped or edited; it must pass again, or Sean decides ({dcount})"
     if d == "disputed":
         return "unproven", 2, f"unproven: a claim's check fails and has never passed: fix the check or blame the tool ({dcount})"
     why = bwhy if b != "met" else ("claims not all proven" if d == "unproven" else "no claim can be probed by a script")
@@ -1502,7 +1631,7 @@ def report(root: Path, now: Optional[datetime] = None) -> list[dict]:
             ask = "decide"  # no visual evidence is possible, so no window will settle it
         elif over:
             ask = "remove" if t["status"] == "pilot" else "review"
-        elif "never passed" in line or "was dropped" in line:
+        elif "never passed" in line or "dropped or edited" in line:
             ask = "diagnose"
         else:
             ask = "keep-trying"
@@ -1574,6 +1703,10 @@ def cmd_probe(args, root: Path) -> int:
         print(blocked, file=sys.stderr)
         return 1
     det = _detect(root)
+    # Without --allow-paid, no check of a paid trial inherits the keys its other checks declare: a
+    # command-line tool reads its key from the environment whether or not the probe says so.
+    keys = tuple(sorted({n for c in trial["claims"] for n in c.get("probe", {}).get("needs", {}).get("env", [])})) \
+        if trial["needs"].get("paid") and not args.allow_paid else ()
     rows, counts, recorded, held = [], dict.fromkeys(sorted(RESULTS), 0), 0, 0
     for c in trial["claims"]:
         if args.claim and c["id"] != args.claim:
@@ -1587,7 +1720,7 @@ def cmd_probe(args, root: Path) -> int:
             if not args.json:
                 print(f"  held     {c['id']}: uses a key for a paid service. Ask Sean, then re-run with --allow-paid")
             continue
-        res = run_probe(c, python=py)
+        res = run_probe(c, python=py, drop_env=keys)
         counts[res["result"]] += 1
         row = {**_stamp("probe", args.id, root, det), "claim": c["id"], "os": _os_name(), **res}
         rows.append(row)
@@ -1683,7 +1816,7 @@ def cmd_report(args, root: Path) -> int:
         return 0
     words = {"remove": "Propose removal (Sean decides)", "review": "Adopted but unproven (Sean decides)",
              "diagnose": "A check fails and has never passed: fix the check or blame the tool",
-             "decide": "Outside the rendering bar (CAD, printing, electronics, building data): Sean decides",
+             "decide": "Outside the rendering bar (CAD, printing, electronics): Sean decides",
              "promote": "Proven: propose promoting to adopted", "keep": "Adopted and proven",
              "keep-trying": "Window open: evidence still needed"}
     for ask in ("remove", "review", "diagnose", "decide", "promote", "keep", "keep-trying"):
@@ -1838,6 +1971,99 @@ def self_test() -> int:
             no_rt = {"probe": {"run": [str(shim), "--version"], "timeout_s": 60}, "expect": {"exit": 0}}
             expect("PLANTED: a launcher whose runtime is missing is 'not installed', never a failed claim",
                    run_probe(no_rt, py)["result"] == "skipped")
+    expect("PLANTED: a documented submodule that is gone is a failed claim, not 'not installed'",
+           absent_reason(1, "ModuleNotFoundError: No module named 'pkg.sub'", ("pkg",)) is None)
+    expect("a dotted module with nothing above it confirmed present is still 'not installed'",
+           absent_reason(1, "ModuleNotFoundError: No module named 'pkg.sub'") is not None)
+    expect("PLANTED: a package with no __main__ is installed, not absent",
+           absent_reason(1, "/usr/bin/python3: No module named json.__main__; 'json' is a package and cannot be directly executed") is None)
+    expect("PLANTED: a program's own \"can't open file\" is its failure, not an absent tool",
+           absent_reason(1, "Error: can't open file 'printer.ini' (error 2: No such file or directory)") is None)
+    expect("the interpreter's own \"can't open file\" is an absent script",
+           absent_reason(2, "/usr/bin/python3: can't open file '/x/no_such.py': [Errno 2] No such file or directory") is not None)
+    expect("PLANTED: npm's log line after 'npx canceled' does not hide an absent package", absent_reason(
+        1, "npm error npx canceled due to missing packages and no YES option: [\"x@1\"]\n"
+           "npm error A complete log of this run can be found in: /root/.npm/_logs/x.log") is not None)
+    expect("PLANTED: node's missing-module error is an absent package", absent_reason(
+        1, "Error: Cannot find module 'mediabunny'\nRequire stack:\n- /tmp/[eval]\n  code: 'MODULE_NOT_FOUND',\n"
+           "  requireStack: [ '/tmp/[eval]' ]\n}\n\nNode.js v22.0.0") is not None)
+    expect("PLANTED: a missing relative file in node is the tool's failure, not an absent package", absent_reason(
+        1, "Error: Cannot find module './lib/gone.js'\n  code: 'MODULE_NOT_FOUND'\n}\nNode.js v22.0.0") is None)
+    os.environ["CAPTRIAL_SELFTEST_KEY"] = "sk-not-a-real-key"
+    try:
+        sees = claim("sees-key", "import os; print('KEY=%s' % bool(os.environ.get('CAPTRIAL_SELFTEST_KEY')))",
+                     {"exit": 0, "stdout_re": "^KEY=False$"})
+        expect("PLANTED: a check that is not held does not inherit a paid service's key",
+               run_probe(sees, py, drop_env=("CAPTRIAL_SELFTEST_KEY",))["result"] == "pass"
+               and run_probe(sees, py)["result"] == "fail")
+    finally:
+        del os.environ["CAPTRIAL_SELFTEST_KEY"]
+    hog = claim("big-stdin", "import time; time.sleep(30)", {"exit": 0})
+    hog["probe"].update(stdin="x" * 300_000, timeout_s=2)
+    t_hog = _now()
+    expect("PLANTED: a large input the tool never reads cannot outlast the timeout",
+           run_probe(hog, py)["result"] == "error" and (_now() - t_hog).total_seconds() < 20)
+    for name, run in (
+        ("an install behind a Python option that takes a value", ["{python}", "-W", "ignore", "-m", "pip", "install", "bpy"]),
+        ("npx with no --no-install at all", ["npx", "some-tool", "arg"]),
+        ("a shell given by its full path", ["/bin/bash", "-c", "echo hi"]),
+        ("an installer given by its full path", ["/usr/bin/pip", "install", "x"]),
+        ("an install through a named python", ["python3", "-m", "pip", "install", "x"]),
+        ("a curl write that climbs out of {tmp}", ["curl", "-o", "{tmp}/../x", "https://example.org"]),
+        ("a curl header dump outside {tmp}", ["curl", "-D", "/etc/x", "https://example.org"]),
+        ("an API key in a header", ["curl", "-H", "X-Api-Key: k", "https://example.org"]),
+        ("uv run with the short download flag", ["uv", "run", "-w", "bpy", "x.py"]),
+        ("a shell behind an unlisted wrapper", ["arch", "-arm64", "bash", "-c", "echo hi"]),
+        ("an uninstall", ["pip", "uninstall", "-y", "numpy"]),
+        ("npm's short install alias", ["npm", "in", "-g", "three"]),
+        ("pnpx", ["pnpx", "cowsay"]),
+        ("curl with a non-web scheme", ["curl", "-fsS", "telnet://example.org:23"]),
+        ("curl --write-out (it can write any file)", ["curl", "-fsS", "-w", "%output{/tmp/x}", "https://example.org"]),
+    ):
+        expect(f"PLANTED: {name} is refused", lint(run))
+    not_on_path = {"probe": {"run": ["definitely-not-a-real-command-xyz", "--version"], "timeout_s": 10}, "expect": {"exit": 0}}
+    expect("PLANTED: a program that is not on PATH is 'not installed', never a failed claim",
+           run_probe(not_on_path, py)["result"] == "skipped")
+    for need in ({"env": ["CAPTRIAL_NO_SUCH_VAR_XYZ"]}, {"py": ["a_module_nobody_installed_xyz"]},
+                 {"os": ["plan9"]}, {"gpu": "nvidia"} if not shutil.which("nvidia-smi") else {"os": ["plan9"]}):
+        unmet = claim("unmet", "print(1)", {"exit": 0})
+        unmet["probe"]["needs"] = need
+        expect(f"PLANTED: an unmet need ({next(iter(need))}) skips the probe", run_probe(unmet, py)["result"] == "skipped")
+    quiet = claim("stderr", "import sys; sys.stderr.write('ok\\n')", {"exit": 0, "stderr_re": "^converted"})
+    expect("PLANTED: a stderr expectation that does not match fails", run_probe(quiet, py)["result"] == "fail")
+    small = claim("small", "open(r'{tmp}/o.bin','wb').write(b'x' * 10)", {"file": {"path": "o.bin", "min_bytes": 500}})
+    expect("PLANTED: a file under its minimum size fails", run_probe(small, py)["result"] == "fail")
+    if os.path.isdir("/proc"):
+        with tempfile.TemporaryDirectory() as pd:
+            pidfile = (Path(pd) / "pid").as_posix()
+            spawn = ("import subprocess,sys,time; p=subprocess.Popen([sys.executable,'-c','import time; time.sleep(60)']); "
+                     f"open(r'{pidfile}','w').write(str(p.pid)); ")
+
+            def alive() -> bool:
+                """Is the child the probe started still running? The kill signal lands a moment after it is
+                sent, so look for up to three seconds before saying yes."""
+                import time
+                for _ in range(30):
+                    try:
+                        stat = Path(f"/proc/{int(Path(pidfile).read_text())}/stat").read_text()
+                    except (OSError, ValueError):
+                        return False
+                    if stat.rsplit(")", 1)[-1].split()[0] == "Z":  # a zombie is dead, only not yet reaped
+                        return False
+                    time.sleep(0.1)
+                return True
+
+            hung = claim("hung", spawn + "time.sleep(60)", {"exit": 0})
+            hung["probe"]["timeout_s"] = 3
+            run_probe(hung, py)
+            expect("PLANTED: a timed-out probe's child process is killed with it", not alive())
+            left = claim("left", spawn + "print('started')", {"exit": 0, "stdout_re": "started"})
+            run_probe(left, py)
+            expect("PLANTED: a helper the probe left running is killed when the probe ends", not alive())
+    expect("reading an installer's settings is allowed", not lint(["npm", "config", "get", "prefix"])
+           and not lint(["pip", "config", "get", "global.index-url"]))
+    expect("PLANTED: a trial that says it needs no network while a check does is refused", bool(validate_trial(
+        "n", trial("producer", ["realtime"], [{**good, "probe": {**good["probe"], "needs": {"net": True}}}]))))
     expect("PLANTED: a bare failure exit is refused as an expectation", bool(lint_expect({"exit": 1}, "e")))
     expect("a failure exit with matching output is allowed", lint_expect({"exit": 2, "stdout_re": "FAILURE"}, "e") == [])
 
@@ -1865,6 +2091,9 @@ def self_test() -> int:
     expect("PLANTED: a bar with no noise factor is refused", bool(lint_bar({**BAR_DEFAULT, "noise_k": 0})))
     expect("PLANTED: a bar that accepts one baseline capture is refused",
            bool(lint_bar({**BAR_DEFAULT, "min_baseline_captures": 1})))
+    expect("PLANTED: a bar with no minimum effect is refused", bool(lint_bar({**BAR_DEFAULT, "min_effect_rel": 0})))
+    expect("PLANTED: a bar that accepts any baseline spread is refused", bool(lint_bar({**BAR_DEFAULT, "max_baseline_noise_rel": 5})))
+    expect("PLANTED: a bar with no window is refused", bool(lint_bar({**BAR_DEFAULT, "window_days": {"pilot": 30}})))
     expect("the declared bar is valid", lint_bar(dict(BAR_DEFAULT)) == [])
 
     with tempfile.TemporaryDirectory() as td:
@@ -1875,14 +2104,16 @@ def self_test() -> int:
         proj.mkdir()
         (proj / "NORTHSTAR.md").write_text(
             "## Stills\n| ID | Reference | Contract |\n|---|---|---|\n"
-            "| `se-planet` | ref.png, and the clip folder ref-clip | Literal |\n| S01 | ref.png | Literal |\n"
+            "| `se-planet` | ref.png, and the clip folders ref-clip and one-clip | Literal |\n| S01 | ref.png | Literal |\n"
             "| `mood` | ref.png | Spirit |\n| `unnamed` | a plate nobody has added yet | Literal |\n"
+            "| `file-row` | plates/hero.png | Literal |\n| `folder-row` | every frame in plates/ | Literal |\n"
             "## Anti-references (what we are not)\n| ID | Example |\n|---|---|\n| A01 | ref.png |\n", encoding="utf-8")
 
         def metric(scores: dict) -> list:
             return [py, "-c", f"import os,sys; print('score', {scores!r}[os.path.basename(sys.argv[2])[:2]])", "{ref}", "{test}"]
 
-        cal_def = {"metric_cmd": metric({"a1": 0.01, "a2": 0.02, "b1": 0.50, "b2": 0.015}), "value_re": r"score ([0-9.]+)"}
+        cal_def = {"metric_cmd": metric({"a1": 0.01, "a2": 0.02, "b1": 0.50, "b2": 0.015, "c1": 0.025}),
+                   "value_re": r"score ([0-9.]+)"}
         jod_def = {"metric_cmd": metric({"a1": 9.9, "a2": 9.8, "b1": 9.4}), "value_re": r"score ([0-9.]+)",
                    "lower_is_worse": True}
         trials = {
@@ -1895,7 +2126,15 @@ def self_test() -> int:
             "fab": trial("fabrication", [], [good]),
             "mot": trial("producer", ["realtime"], [good], motion=True),
             "liar": trial("producer", ["realtime"], [lying]),
+            "two": trial("producer", ["realtime"], [good, lying]),
+            "broke": trial("producer", ["realtime"], [lying]),
+            "solo": trial("producer", ["realtime"], [good]),
+            "away": trial("producer", ["realtime"], [absent]),
         }
+        key_probe = claim("uses-key", f"open(r'{root.as_posix()}/paid-probe-ran.txt', 'w').write('ran')", {"exit": 0})
+        key_probe["probe"]["needs"] = {"env": ["CAPTRIAL_SELFTEST_KEY"]}
+        trials["paid"] = trial("producer", ["realtime"], [key_probe])
+        trials["paid"]["needs"]["paid"] = True
         expect("a trial with a registered metric command validates", validate_trial("inst", trials["inst"]) == [])
         expect("PLANTED: a calibration block on a producer is refused",
                bool(validate_trial("p", trial("producer", ["realtime"], [good], calibration=cal_def))))
@@ -1906,13 +2145,17 @@ def self_test() -> int:
             files[n] = root / f"{n}.png"
             files[n].write_bytes(_png(8, 8, lambda x, y, k=k: (x * 9 % 256, y * 9 % 256, 36 * k)))
         clips = {}
-        for k, n in enumerate(("ref", "a1", "a2", "b1", "one", "same")):
+        for k, n in enumerate(("ref", "a1", "a2", "b1", "one", "o1", "o2", "o3", "same")):
             clips[n] = root / f"{n}-clip"
             clips[n].mkdir()
-            for fno in range(1 if n == "one" else 2):
+            for fno in range(1 if n.startswith("o") else 2):
                 shade = 0 if n == "same" else fno
                 (clips[n] / f"f{fno}.png").write_bytes(_png(8, 8, lambda x, y, k=k, s_=shade: (x * 7 % 256, 30 * k + 3, 90 * s_)))
-        table = {"a1": 0.20, "a2": 0.21, "b1": 0.12, "b2": 0.30, "c1": 0.12, "d1": 0.12, "re": 0.0, "on": 0.2, "sa": 0.2}
+        table = {"a1": 0.20, "a2": 0.21, "b1": 0.12, "b2": 0.30, "c1": 0.12, "d1": 0.12, "re": 0.0, "on": 0.2, "sa": 0.2,
+                 "o1": 0.20, "o2": 0.21, "o3": 0.12}
+        (root / "plates").mkdir()
+        for k, n in enumerate(("hero", "other", "literal")):
+            (root / "plates" / f"{n}.png").write_bytes(_png(8, 8, lambda x, y, k=k: (200, 20 * k, x * 9 % 256)))
 
         def fake(_root, _ref, builds, worse_ssim=False):
             def key(b):
@@ -1921,8 +2164,34 @@ def self_test() -> int:
                      "delta_e_p95": 9.0, "ssim": (0.5 if worse_ssim and key(b).startswith("b") else 0.9),
                      "backend": "flip-lite"} for b in builds]
 
-        expect("the ids in NORTHSTAR.md are read", northstar_ids(proj)[0] == {"se-planet", "S01", "mood", "unnamed", "A01"})
+        expect("the ids in NORTHSTAR.md are read",
+               northstar_ids(proj)[0] == {"se-planet", "S01", "mood", "unnamed", "A01", "file-row", "folder-row"})
         in_git = lambda _p: True  # noqa: E731
+
+        def cited(row_id: str, ref: Path) -> bool:
+            try:
+                cite_northstar(proj, row_id, ref, in_git)
+            except ValueError:
+                return False
+            return True
+
+        plates = root / "plates"
+        expect("a row that names the plate accepts it", cited("file-row", plates / "hero.png"))
+        expect("PLANTED: another file in the named plate's folder is refused", not cited("file-row", plates / "other.png"))
+        expect("PLANTED: a file named after a word elsewhere in the row is refused", not cited("file-row", plates / "literal.png"))
+        expect("a row that names a folder accepts a frame inside it", cited("folder-row", plates / "other.png"))
+        if shutil.which("git"):
+            gp = root / "gitproj"
+            gp.mkdir()
+            (gp / "NORTHSTAR.md").write_text("| `r` | ref.png | Literal |\n", encoding="utf-8")
+            g = ["git", "-C", str(gp), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+            subprocess.run([*g, "init", "-q"], capture_output=True)
+            expect("PLANTED: a NORTHSTAR.md that is not tracked is not committed", northstar_committed(gp) is False)
+            subprocess.run([*g, "add", "NORTHSTAR.md"], capture_output=True)
+            subprocess.run([*g, "commit", "-q", "-m", "northstar"], capture_output=True)
+            expect("a committed NORTHSTAR.md is committed", northstar_committed(gp) is True)
+            (gp / "NORTHSTAR.md").write_text("| `r` | another.png | Literal |\n", encoding="utf-8")
+            expect("PLANTED: an uncommitted edit to NORTHSTAR.md is not committed", northstar_committed(gp) is False)
 
         def impact(tid: str, mode: str, cand: str, rows: list, **kw) -> dict:
             kw.setdefault("committed", in_git)
@@ -1945,6 +2214,11 @@ def self_test() -> int:
 
         r_rt = impact("prod", "realtime", "b1", [])
         expect("a measured gain is recorded as improved", r_rt["movement"] == "improved" and r_rt["by"] == NAME)
+        ref_row_early = record_reference(root, "refr", trials["refr"], proj, "S01", "realtime", files["ref"], files["a1"],
+                                         compare=fake, det=det, committed=in_git)
+        expect("PLANTED: a reference record for a row that does not exist is refused", refused(lambda: record_reference(
+            root, "refr", trials["refr"], proj, "made-up", "realtime", files["ref"], files["a1"], compare=fake, det=det,
+            committed=in_git)))
         expect("PLANTED: a northstar row that does not exist is refused",
                refused(lambda: impact("prod", "realtime", "b1", [], row="made-up")))
         expect("PLANTED: an anti-reference row is refused (moving toward it is not a gain)",
@@ -1979,17 +2253,33 @@ def self_test() -> int:
         table["a1"], table["a2"] = 0.40, 0.41
         drift = impact("prod", "realtime", "c1", [r_rt])
         expect("PLANTED: a baseline that drifted from the last record judges nothing", drift["movement"] == "rebaselined")
+        expect("PLANTED: a baseline that got worse never becomes the footing, however often it is repeated",
+               impact("prod", "realtime", "c1", [r_rt, drift])["movement"] == "rebaselined")
+        table["a1"], table["a2"] = 0.15, 0.16
+        closer = impact("prod", "realtime", "c1", [r_rt])
+        expect("a baseline that moved closer resets the footing", closer["movement"] == "rebaselined")
         expect("after the footing is reset, the same pair is judged again",
-               impact("prod", "realtime", "c1", [r_rt, drift])["movement"] == "improved")
+               impact("prod", "realtime", "c1", [r_rt, closer])["movement"] == "improved")
+        table["a1"], table["a2"] = 0.10, 0.30
+        expect("PLANTED: baseline captures that disagree too much judge nothing",
+               refused(lambda: impact("prod", "realtime", "b1", [])))
         table["a1"], table["a2"] = 0.20, 0.21
+        expect("PLANTED: a gain between one and two times the baseline spread is flat",
+               judge("flip_mean", [0.20, 0.22], [0.18], bar)["movement"] == "flat")
 
         # --- clips
         clip_row = clip_impact("mot", "b1")
         expect("a clip is measured frame by frame", clip_row["medium"] == "clip" and clip_row["frames"]["used"] == 2
                and clip_row["movement"] == "improved")
-        expect("PLANTED: a folder holding one frame is not a clip", refused(lambda: record_impact(
-            root, "mot", trials["mot"], bar, proj, "se-planet", "realtime", clips["one"], [clips["one"], clips["one"]],
-            [clips["one"]], 60, [], compare=fake, det=det, committed=in_git)))
+        def one_frame() -> str:
+            try:
+                record_impact(root, "mot", trials["mot"], bar, proj, "se-planet", "realtime", clips["one"],
+                              [clips["o1"], clips["o2"]], [clips["o3"]], 60, [], compare=fake, det=det, committed=in_git)
+            except ValueError as exc:
+                return str(exc)
+            return ""
+
+        expect("PLANTED: a folder holding one frame is not a clip", "two or more frames" in one_frame())
         expect("PLANTED: a clip made of one repeated still is refused", refused(lambda: clip_impact("mot", "same")))
         expect("PLANTED: sampling one frame of a clip is refused", refused(lambda: clip_impact("mot", "b1", max_frames=1)))
 
@@ -2040,6 +2330,43 @@ def self_test() -> int:
         expect("PLANTED: a loss against one reference is not erased by a gain against another",
                evaluate(trials["prod"], [okp, r_bad, dict(r_rt, reference_sha="f" * 64), r_pre])[1] == 2)
         expect("a rebaselined row is neither a gain nor a loss", evaluate(trials["prod"], [okp, drift])[1] == 2)
+        table["a1"], table["a2"] = 0.40, 0.41
+        rb = impact("prod", "realtime", "b2", [r_bad])
+        rb2 = impact("prod", "realtime", "b2", [r_bad, rb])
+        table["a1"], table["a2"] = 0.20, 0.21
+        expect("PLANTED: a recorded loss is not turned into a gain by capturing a worse baseline twice",
+               rb2["movement"] == "rebaselined" and evaluate(trials["prod"], [okp, r_bad, rb, rb2])[1] == 1)
+        expect("PLANTED: a gain followed by a loss on the same measurement is failed",
+               evaluate(trials["solo"], [probe_row("solo", "writes-png", "pass"), dict(r_rt, id="solo"), dict(r_bad, id="solo")])[1] == 1)
+        clean_s01 = impact("prod", "realtime", "c1", [], row="S01")
+        expect("PLANTED: a gain that made a secondary metric worse is not hidden by a clean gain on another row",
+               evaluate(trials["prod"], [okp, hid, clean_s01, r_pre])[1] == 2)
+        two_ok, two_gain = probe_row("two", "writes-png", "pass"), dict(r_rt, id="two")
+        expect("PLANTED: one claim passing and one never run does not hold", evaluate(trials["two"], [two_ok, two_gain])[1] == 2)
+        one_left = json.loads(json.dumps(trials["two"]))
+        one_left["claims"] = one_left["claims"][:1]
+        cut = evaluate(one_left, [two_ok, probe_row("two", "says-ok", "fail"), two_gain])
+        expect("PLANTED: deleting the one failing claim of two does not clear it", cut[1] == 2 and "dropped" in cut[2])
+        expect("PLANTED: a trial whose claims are all manual does not hold on a gain alone",
+               evaluate(manualized, [r_rt, r_pre])[1] == 2)
+        expect("PLANTED: a producer is not proven by a reference row",
+               evaluate(trials["solo"], [probe_row("solo", "writes-png", "pass"), dict(ref_row_early, id="solo")])[1] == 2)
+        for field, value in (("stdin", "x"), ("env", {"A": "1"}), ("run", ["{python}", "-c", "print(1)"])):
+            changed = json.loads(json.dumps(trials["prod"]))
+            changed["claims"][0]["probe"][field] = value
+            expect(f"PLANTED: a pass recorded before the probe's {field} changed does not carry over",
+                   evaluate(changed, [okp, r_rt, r_pre])[1] == 2)
+        expect("a pass on one device then a fail on another is not failed",
+               evaluate(trials["liar"], [probe_row("liar", "says-ok", "pass", "b"), probe_row("liar", "says-ok", "fail", "a")])[0] != "failed")
+        lp, lf = probe_row("liar", "says-ok", "pass"), probe_row("liar", "says-ok", "fail")
+        noop = json.loads(json.dumps(trials["liar"]))
+        noop["claims"][0]["probe"]["env"] = {"NOOP": "1"}
+        expect("PLANTED: a no-op edit to a probe does not clear a claim that stopped passing", evaluate(noop, [lp, lf])[1] == 1)
+        only_failed = evaluate(noop, [lf])
+        expect("PLANTED: editing a check that only ever failed still reports the failure",
+               only_failed[1] == 2 and "edited" in only_failed[2])
+        expect("a pass by the edited check clears the earlier failure",
+               "edited" not in evaluate(noop, [lf, dict(lp, probe_sha=probe_sha(noop["claims"][0]))])[2])
         mot_ok = probe_row("mot", "writes-png", "pass")
         expect("PLANTED: a still does not prove a motion claim",
                evaluate(trials["mot"], [mot_ok, impact("mot", "realtime", "b1", [])])[1] == 2)
@@ -2064,6 +2391,13 @@ def self_test() -> int:
         expect("a calibrated instrument holds", evaluate(trials["inst"], [ip, cal])[1] == 0)
         expect("PLANTED: an instrument that missed a planted defect is failed", evaluate(trials["inst"], [ip, miss])[1] == 1)
         expect("PLANTED: an instrument with no calibration is unproven", evaluate(trials["inst"], [ip])[1] == 2)
+        bare_gain = impact("bare", "realtime", "b1", [])
+        expect("an instrument with no metric of its own holds by a measured gain made with it",
+               evaluate(trials["bare"], [probe_row("bare", "writes-png", "pass"), bare_gain])[1] == 0)
+        expect("PLANTED: a missed planted defect still fails an instrument that also shows a gain",
+               evaluate(trials["inst"], [ip, miss, dict(bare_gain, id="inst")])[1] == 1)
+        expect("PLANTED: a metric command with a placeholder the calibration does not fill is refused",
+               bool(lint_calibration({"metric_cmd": ["tool", "{tmp}/x", "{test}"], "value_re": "(\\d+)"}, "instrument", "c")))
         expect("PLANTED: an instrument with no registered metric command cannot be calibrated",
                refused(lambda: calibrate("bare", ["a1", "a2"], ["b1"])))
         expect("PLANTED: a calibration made with another command does not count",
@@ -2083,6 +2417,15 @@ def self_test() -> int:
                bool(validate_row(dict(miss, result="pass"), trials)))
         expect("PLANTED: a calibration row whose 'caught' does not follow from its score is refused",
                bool(validate_row(fixed, trials)))
+        near = calibrate("inst", ["a1", "a2"], ["c1"])
+        expect("PLANTED: a planted defect above the worst benign score but inside the margin is a miss",
+               near["result"] == "fail" and near["planted"][0]["value"] > 0.02)
+        edited_cal = json.loads(json.dumps(trials["inst"]))
+        edited_cal["calibration"]["value_re"] = r"score +([0-9.]+)"
+        expect("PLANTED: editing the metric command does not forget a missed defect",
+               evaluate(edited_cal, [ip, miss, dict(cal, calibration_sha=calibration_sha(edited_cal["calibration"]))])[1] == 1)
+        expect("PLANTED: a metric command that starts a shell is refused",
+               bool(lint_calibration({"metric_cmd": ["bash", "-c", "echo {test}"], "value_re": "(\\d+)"}, "instrument", "c")))
 
         # --- references
         ref_row = record_reference(root, "refr", trials["refr"], proj, "S01", "realtime", files["ref"], files["a1"],
@@ -2095,17 +2438,43 @@ def self_test() -> int:
                evaluate(trials["refr2"], [probe_row("refr2", "writes-png", "pass"), dict(ref_row, id="refr2")])[1] == 2)
 
         # --- the ledger only accepts what the tool measured, and the gate only counts what validates
+        old = _ts(_now() - timedelta(days=40))
+
+        def change_rows(window: int, test_extra: dict, verdicts: tuple = ()) -> str:
+            rows_ = [{"kind": "change", "id": f"trial-{t}", "ts": old, "window_days": window,
+                      "test": {"type": "check", "tool": f"09-tools/{NAME}", "args": ["gate", t], **test_extra}}
+                     for t in trials]
+            rows_ += [{"kind": "verdict", "id": f"trial-{t}", "ts": _ts(_now()), "verdict": v} for t, v in verdicts]
+            return "\n".join(json.dumps(r) for r in rows_) + "\n"
+
         for row in (okp, r_rt, r_pre, cal, ref_row, clip_row):
             _append(root, row)
+        expect("PLANTED: a missing change ledger means no trial has a deadline",
+               any("no deadline" in f for f in check(root)["failures"]))
+        (root / CHANGE_LOG_REL).write_text(change_rows(15, {"inconclusive": [2]}), encoding="utf-8")
         expect("the ledger validates", check(root)["failures"] == [])
+        (root / CHANGE_LOG_REL).write_text(change_rows(15, {"inconclusive": [2]}, (("liar", "holds"), ("prod", "holds"))),
+                                           encoding="utf-8")
+        typed_holds = check(root)["failures"]
+        expect("PLANTED: a 'holds' typed into the change ledger for an unproven trial fails validation",
+               any("'liar'" in f and "closed as holds" in f for f in typed_holds))
+        expect("a 'holds' verdict for a trial that does hold is fine", not any("'prod'" in f for f in typed_holds))
+        (root / CHANGE_LOG_REL).write_text(change_rows(15, {"inconclusive": [2]}), encoding="utf-8")
         typed = dict(okp, by="an-agent")
         expect("PLANTED: a typed row is refused", bool(validate_row(typed, trials)))
         expect("PLANTED: the gate does not count a row that validation refuses",
                trial_rows([typed, r_rt], "prod", trials) == [r_rt])
         expect("PLANTED: a verdict typed over the measured numbers is refused",
                bool(validate_row(dict(r_bad, movement="improved"), trials)))
+        one_base = dict(r_rt, baseline=r_rt["baseline"][:1], noise=0.0,
+                        delta=round(r_rt["baseline"][0]["value"]["flip_mean"] - r_rt["candidate"][0]["value"]["flip_mean"], 6))
         expect("PLANTED: an impact row with one baseline capture is refused",
-               bool(validate_row(dict(r_rt, baseline=r_rt["baseline"][:1]), trials)))
+               validate_row(one_base, trials) == ["fewer than two baseline captures: no noise floor"])
+        expect("PLANTED: an impact row with a typed delta is refused", bool(validate_row(dict(r_rt, delta=0.5), trials)))
+        expect("PLANTED: an impact row with a threshold under its own noise is refused",
+               bool(validate_row(dict(r_rt, threshold=0.0), trials)))
+        expect("PLANTED: an impact row that repeats a capture is refused", bool(validate_row(
+            dict(r_rt, reference_sha=r_rt["candidate"][0]["sha"]), trials)))
         expect("PLANTED: the gate keeps one delivery mode per capture",
                len(trial_rows([r_rt, dict(r_pre, candidate=r_rt["candidate"])], "prod", trials)) == 1)
         expect("PLANTED: a pass with nothing measured is refused",
@@ -2131,16 +2500,67 @@ def self_test() -> int:
                any("retired 'old-tool'" in f for f in check(root)["failures"]))
         reg_p.write_text(keep, encoding="utf-8")
 
+        # --- the commands themselves, run through main() on the temp root
+        import contextlib
+        import io
+
+        def run_cmd(*argv: str, env: Optional[dict] = None) -> tuple[int, str]:
+            saved = {k: os.environ.get(k) for k in ("GITHUB_ACTIONS", *(env or {}))}
+            os.environ.pop("GITHUB_ACTIONS", None)
+            os.environ.update(env or {})
+            out, err = io.StringIO(), io.StringIO()
+            try:
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    code = main(list(argv), root)
+            finally:
+                for k, v in saved.items():
+                    os.environ.pop(k, None)
+                    if v is not None:
+                        os.environ[k] = v
+            return code, out.getvalue() + err.getvalue()
+
+        for row in (probe_row("broke", "says-ok", "pass"), probe_row("broke", "says-ok", "fail")):
+            _append(root, row)
+        ledger_file = root / LOG_REL
+        expect("the gate command exits 0 for a trial that holds", run_cmd("gate", "prod")[0] == 0)
+        expect("PLANTED: the gate command exits 2 for an unproven trial", run_cmd("gate", "liar")[0] == 2)
+        expect("PLANTED: the gate command exits 1 for a failed trial", run_cmd("gate", "broke")[0] == 1)
+        expect("the validate command passes a clean tree", run_cmd("validate")[0] == 0)
+        clean_ledger = ledger_file.read_text(encoding="utf-8")
+        ledger_file.write_text(clean_ledger + json.dumps(dict(r_rt, id="liar", by="an-agent")) + "\n", encoding="utf-8")
+        expect("PLANTED: the validate command fails on a typed row", run_cmd("validate")[0] == 1)
+        expect("PLANTED: the gate command does not count a typed row", run_cmd("gate", "liar")[0] == 2)
+        ledger_file.write_text(clean_ledger, encoding="utf-8")
+        unsafe_reg = json.loads(keep)
+        unsafe_reg["trials"]["liar"]["claims"][0]["probe"]["run"] = ["bash", "-c", "echo hi"]
+        reg_p.write_text(json.dumps(unsafe_reg), encoding="utf-8")
+        expect("PLANTED: the validate command fails on an unsafe probe in the register", run_cmd("validate")[0] == 1)
+        loose_reg = json.loads(keep)
+        loose_reg["bar"] = {**BAR_DEFAULT, "noise_k": 0}
+        reg_p.write_text(json.dumps(loose_reg), encoding="utf-8")
+        expect("PLANTED: the validate command fails on a bar with no noise factor", run_cmd("validate")[0] == 1)
+        reg_p.write_text(keep, encoding="utf-8")
+        code, _ = run_cmd("probe", "prod", "--write", env={"GITHUB_ACTIONS": "true"})
+        expect("PLANTED: the probe command writes nothing from CI",
+               code == 1 and ledger_file.read_text(encoding="utf-8") == clean_ledger)
+        code, text = run_cmd("probe", "paid", env={"CAPTRIAL_SELFTEST_KEY": "sk-not-a-real-key"})
+        expect("PLANTED: a check that needs a paid service's key is held, not run",
+               code == 2 and "held" in text and not (root / "paid-probe-ran.txt").exists())
+        code, text = run_cmd("probe", "away", "--write")
+        expect("PLANTED: a skipped check is printed and never recorded",
+               code == 2 and "skipped" in text and ledger_file.read_text(encoding="utf-8") == clean_ledger)
+        code, _ = run_cmd("probe", "prod", "--write")
+        expect("a check that ran is recorded by the probe command",
+               code == 0 and len(ledger_file.read_text(encoding="utf-8").splitlines()) == len(clean_ledger.splitlines()) + 1)
+        late, early = dict(lf, id="solo", claim="writes-png", probe_sha=probe_sha(trials["solo"]["claims"][0])), None
+        early = dict(late, result="pass", ts=_ts(_now() - timedelta(days=2)))
+        late["ts"] = _ts(_now() - timedelta(days=1))
+        ledger_file.write_text("\n".join(json.dumps(r) for r in (late, early)) + "\n", encoding="utf-8")
+        expect("PLANTED: a newer failure written above an older pass is still the latest",
+               evaluate(trials["solo"], load_rows(root))[1] == 1)
+        ledger_file.write_text(clean_ledger, encoding="utf-8")
+
         # --- deadlines and asks: the change ledger carries the row, the register's bar carries the window
-        old = _ts(_now() - timedelta(days=40))
-
-        def change_rows(window: int, test_extra: dict) -> str:
-            return "\n".join(json.dumps(
-                {"kind": "change", "id": f"trial-{t}", "ts": old, "window_days": window,
-                 "test": {"type": "check", "tool": f"09-tools/{NAME}", "args": ["gate", t], **test_extra}})
-                for t in trials) + "\n"
-
-        (root / CHANGE_LOG_REL).write_text(change_rows(15, {"inconclusive": [2]}), encoding="utf-8")
         asks = {r["id"]: r["ask"] for r in report(root)}
         expect("a proven pilot is proposed for promotion", asks["prod"] == "promote")
         expect("PLANTED: an unproven pilot past its window is proposed for removal", asks["liar"] == "remove")
@@ -2159,8 +2579,14 @@ def self_test() -> int:
 
         # --- registry links: every capability that carries a status is on trial
         (root / REGISTRY_REL).write_text("```json\n" + json.dumps({"capabilities": {
-            "lonely": {"status": "pilot"}, "waved-through": {"status": "adopted"}}}) + "\n```\n", encoding="utf-8")
+            "lonely": {"status": "pilot"}, "waved-through": {"status": "adopted"},
+            "prod-cap": {"status": "pilot", "kind": "mcp"}}}) + "\n```\n", encoding="utf-8")
+        linked_reg = json.loads(keep)
+        linked_reg["trials"]["prod"]["capability"] = "prod-cap"
+        reg_p.write_text(json.dumps(linked_reg), encoding="utf-8")
         links = check(root)["failures"]
+        expect("PLANTED: a trial whose kind differs from its registry capability fails validation",
+               any("kind differs" in f for f in links))
         expect("PLANTED: a pilot capability with no trial fails validation",
                any("'lonely' is pilot with no trial" in f for f in links))
         expect("PLANTED: an adopted capability with no trial fails validation",
@@ -2185,7 +2611,7 @@ def self_test() -> int:
 
 # ------------------------------------------------------------------------------ main
 
-def main(argv: Optional[list[str]] = None) -> int:
+def main(argv: Optional[list[str]] = None, root: Path = ROOT) -> int:
     ap = argparse.ArgumentParser(description="Capability trials: documented claims as probes, measured gain, one gate.")
     ap.add_argument("--self-test", action="store_true")
     sub = ap.add_subparsers(dest="cmd")
@@ -2243,7 +2669,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     if args.cmd not in cmds:
         ap.print_help()
         return 2
-    return cmds[args.cmd](args, ROOT)
+    return cmds[args.cmd](args, root)
 
 
 if __name__ == "__main__":

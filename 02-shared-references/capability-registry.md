@@ -1244,19 +1244,28 @@ What the gate needs before it exits 0, by role:
   the spread of two or more baseline captures and larger than 5 percent of the distance left to a
   perfect match. Each mode needs its own captures: one capture cannot prove both. A gain that made
   another metric worse does not count. A trial marked `motion` needs a clip of two or more frames.
-- **instrument** (measures): a calibration, with the metric command registered in its trial, in which
-  every planted defect scored clear of every benign variant by the benign variants' own spread. Two
-  or more benign variants set the noise floor. A missed defect stays missed until a later
-  calibration catches that same file; leaving it out of the next run clears nothing.
+- **instrument** (measures or shows): a calibration, with the metric command registered in its trial,
+  in which every planted defect scored clear of every benign variant by the benign variants' own
+  spread. Two or more benign variants set the noise floor. A missed defect stays missed until a later
+  calibration catches that same file; leaving it out of the next run, or editing the metric command,
+  clears nothing. A profiler or debugger with no number of its own can hold instead by a measured
+  gain made with it, recorded with `impact` like a producer's.
 - **reference** (supplies what a northstar row is judged against): a plate measured against a real
   capture for a named northstar row, for each mode it serves.
-- **fabrication** (CAD, printing, electronics, building data): outside the rendering bar. The gate
-  never exits 0 for these; Sean decides whether they stay.
+- **fabrication** (CAD, 3D printing, electronics): outside the rendering bar. The gate never exits 0
+  for these; Sean decides whether they stay. (The building-model tools are producers: their guess is
+  an architecture render.)
 
 A measurement must stand on a real northstar row. The row must be in the project's `NORTHSTAR.md`,
 the file must be committed, the row's contract must be Literal (a Spirit row has no same-pose image),
-the row must name the reference file, and an anti-reference row is refused. Add the plate to the
-row and commit before you measure.
+and an anti-reference row is refused. The row's second cell must name the reference: the file's
+name, or a folder written with a trailing slash (`plates/`) that holds it. Add the plate to the row
+and commit before you measure.
+
+The baseline is "without the tool" every time, so it is compared with the last record for the same
+measurement. A baseline that moved only resets the footing, and a baseline that got worse never
+becomes the footing: capturing a worse baseline cannot turn a recorded loss into a gain. If the scene
+itself got worse, fix that first or measure against another row.
 
 Every role also needs its documented claims to hold: each probed claim passes on some device. A probe
 whose tool is not installed is `skipped`, which proves nothing and is not recorded.
@@ -1265,8 +1274,13 @@ A failed check is a question first. Most of these probes were written from docum
 never run on a machine with the tool, so a check that fails the first time may be the thing that is
 wrong. A check that has only ever failed leaves the trial unproven and `report` asks for a diagnosis:
 re-run the command by hand, read the error, then fix the check in the register or leave the failure
-standing. A check that passed before and now passes on no device fails the trial. A failed claim is
-not cleared by deleting it or making it manual.
+standing. A check that passed before and now passes on no device fails the trial. A recorded failure
+is cleared by a pass, never by an edit: deleting the claim, making it manual, or changing its probe
+leaves the failure standing until the claim passes again.
+
+All cloud sessions record as one device (`cloud`), so the latest cloud run decides for the cloud. A
+check that needs a key for a paid service is held unless `--allow-paid` is given, and the trial's
+other checks do not inherit that key. Ask Sean before you pass the flag.
 
 A result counts only for the probe that produced it: edit a probe or what it expects, and that claim
 is unproven again until the new probe runs.
@@ -1288,7 +1302,11 @@ Thresholds are declared before the measurement and live in the `bar` block of
 effect 5 percent). They were set by declaration on 2026-11-10, not derived from a reference;
 changing them is a reviewed diff, and `validate` refuses a bar loose enough to pass anything.
 
-**Known limit.** `flip_mean` is a whole-image mean, so a change that covers a small area is diluted.
+**Known limit: images only.** The bar measures pictures. It does not measure frame time, so a tool
+whose guess is about the frame budget can hold only through a picture gain made with the time it
+freed; until then it is unproven and Sean decides at its deadline.
+
+**Known limit: local changes.** `flip_mean` is a whole-image mean, so a change that covers a small area is diluted.
 On the prove engine's calibration scene it scored three of eight planted defects below the noise-only
 variant (measured 2026-11-10; numbers in [[decision-capability-trials]]). The gate never credits a gain
 inside the baseline noise, but it can miss a real local gain. Compare a crop of the region the
@@ -1356,7 +1374,8 @@ MCP match globs for these pilots were written from documentation, not from an in
 Picks that are **not** capabilities and live only in the trial register: the keyless web APIs
 (`poly-haven-api`, `ambientcg-api`, `physically-based-api`, `nasa-svs-api`,
 `nasa-image-library-api`, `nasa-epic-api`, `helioviewer-api`), the `at-hyg` star catalogue, the
-key-only `marble` API, code libraries that belong in a product repository
+key-only `marble` API, the 3MF add-on for Blender (`3mf-import-export-for-blender`, used through
+`blender-headless`), code libraries that belong in a product repository
 (`takram-three-atmosphere`, `tsl-textures`, `spark-splats`, `mediabunny`), skill packs and model
 docs, and the three.js upgrade. `agent-browser-webgpu` is a preset of `agent-browser`, and
 `unity-cli` is the successor of the server behind `unity-mcp`.
