@@ -82,14 +82,18 @@ def main() -> int:
     ap = argparse.ArgumentParser(
         description=(
             "Orchestrator for the render-qa-toolkit "
-            "(frame budget, native grid, temporal, northstar match)."
+            "(frame budget, native grid, temporal, northstar distances)."
         )
     )
     ap.add_argument("--config", required=True, type=Path, help="YAML config")
     ap.add_argument("--output", required=True, type=Path, help="Output directory")
     ap.add_argument("--perf", type=Path, help="perfcapture JSON (?perfcapture paste)")
     ap.add_argument("--image", type=Path, help="PNG/JPG still for image checks")
-    ap.add_argument("--reference", type=Path, help="Northstar still for reference_match")
+    ap.add_argument(
+        "--reference",
+        type=Path,
+        help="Northstar still for reference_match (distances only, no verdict)",
+    )
     ap.add_argument("--frames", type=Path, help="Folder of frames (temporal / motion stress)")
     ap.add_argument("--video", type=Path, help="Local video for video_extract (needs ffmpeg)")
     ap.add_argument(
