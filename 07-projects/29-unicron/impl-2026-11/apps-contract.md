@@ -78,6 +78,13 @@ can really undo; a needs-you strip cannot be swiped away; every action has a non
 the outermost drawn action does not exist in the backend (Warpcore's Pause), the swipe ships
 without a full-swipe action.
 
+## 4a. One answer for the same job
+
+[cross-app-decisions.md](cross-app-decisions.md) settles how all four apps handle messages (five
+channels), needs-you, updates, sign-in and first run, settings, search and keys, switchers,
+undrawn places on a phone, errors and empty states, confirmations, diffs, words, numbers and
+widths. Follow it; it overrides a brief that says otherwise.
+
 ## 5. Emphasis
 
 One primary button per screen (per layer when a sheet or dialog is open). Selected rows are
@@ -87,7 +94,7 @@ carry meaning alone: keep the icon, the word, the `+` and `−`.
 
 ## 6. How to work
 
-- Read, in order: this file; [unicron-contract.md](unicron-contract.md) sections 1 to 6;
+- Read, in order: this file; [cross-app-decisions.md](cross-app-decisions.md); [unicron-contract.md](unicron-contract.md) sections 1 to 6;
   [rules.md](rules.md); your app's `app-<name>.md` in full; your app's `app-<name>-undrawn.md`
   (the briefs for everything Figma does not draw); the groundwork hand-off
   (`scratchpad/handoff/apps/<name>-groundwork.md`) for the exact install, check and screenshot

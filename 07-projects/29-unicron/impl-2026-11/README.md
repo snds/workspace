@@ -22,3 +22,7 @@ Unicron, Vale, Warpcore, Lockdown and Synapse builds from one written source.
 | `app-<name>.md` | per app: Figma screens and flows, the code today, and the build plan |
 | `unicron-contract.md` | the Unicron 1.0 build contract: names, theme model, icons, components, ownership |
 | `apps-contract.md` | the rules every app build agent follows |
+| `cross-app-decisions.md` | one answer for the same job in all four apps |
+| `app-<name>-undrawn.md` | per app: the redesign of every area Figma does not draw |
+| `critique/` | the critics' findings, as JSON |
+| `STATUS.md` | live status |

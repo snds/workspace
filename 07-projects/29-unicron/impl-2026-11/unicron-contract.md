@@ -127,7 +127,7 @@ New state and diff roles (not in Figma; proposals, section 9):
 |---|---|---|
 | `state-hover` | `color-mix(in oklab, {text-body} 6%, transparent)` | hover wash on neutral, transparent controls and rows |
 | `state-pressed` | `color-mix(in oklab, {text-body} 10%, transparent)` | pressed wash |
-| `diff-added` | `{primary-soft}` (as drawn in the Warpcore and Synapse review frames) | added line wash; the `+` and `−` marks always show, color never carries the meaning alone |
+| `diff-added` | a neutral wash: `color-mix(in oklab, {text-body} 8%, {surface-ground})` ([cross-app decisions](cross-app-decisions.md) §11: Synapse's primary-soft and critical-soft read as one color) | added line wash; the `+` and `−` marks always show, color never carries the meaning alone |
 | `diff-removed` | `{critical-soft}` | removed line wash |
 
 Solid fills (`primary-fill`, `critical-fill`, the needs-you button) show hover as the fill at 90%
@@ -291,6 +291,85 @@ strip, time grid, month grid, recipient field, date and time pickers and rich-te
 Lockdown's card art and density setting; Warpcore's sequence-diagram theme; per-calendar and
 per-note colors.
 
+### 5.1b Round 2 additions: the merged needs of the four undrawn-area briefs
+
+The four briefs asked for 105 things; the cross-app critic merged them into 58 parts
+([critique/cross-app.json](critique/cross-app.json), finding 1) and the orchestrator settled the
+conflicts in [cross-app-decisions.md](cross-app-decisions.md). Round 2 builds these on top of 5.1
+and 5.1a. The last column is the round-2 owner (section 8). "Source" ids are the briefs' own.
+
+| # | Part and what it adds | Source | Owner |
+|---|---|---|---|
+| 1 | `AppFrameFocus`: a centred column, width knob 432, optional folio, one primary; for sign-in, unlock, first run | Vale U5, Lockdown L-05, Synapse SY-05, Warpcore U-26 | shell-frame |
+| 2 | `AppFrameBottomRow` detail variant: start, fill, end slots, no tab bar | Vale U4, Lockdown L-04, Synapse SY-06, Warpcore 4.0 | shell-frame |
+| 3 | `FloatButton extended`: icon plus a visible word (approve, allow, spend on a phone) | Synapse SY-06, Warpcore | shell-chrome |
+| 4 | `StatusItem` for `AppFrameStatusLine` and `AppFrameTopBar`: square mark or icon, text, tone neutral / live / warning / critical (never needs-you), text action, countdown, segmented progress, button or link; two at most; crumbs as links; one Badge; a back slot; Warpcore's top-bar collapse order | Vale U6, Lockdown L-06, Warpcore N-05, Synapse SY-01 | shell-frame |
+| 5 | `Accessory`: `progress`, `onDismiss` (never on needs-you), tone critical | Vale U6, Lockdown L-06, Warpcore N-02 | shell-chrome |
+| 6 | `PageHead`: `size` lg / md / sm, `actions` slot, `switcher` (the whole head is the button), a status Badge slot, meta as a button | Vale U3, Lockdown L-03, Warpcore N-08, Synapse SY-04 | shell-chrome |
+| 7 | One `mark` API on `TabBarItem`, `TopTab`, `RailItem`, `NavItem`: a count or a square mark, tone neutral / needs-you, joined to the accessible name; counts follow decisions §13 | Lockdown L-16, L-09, Warpcore N-01, Synapse SY-02a, SY-08 | shell-chrome |
+| 8 | `NavItem`: `level`, `expanded`, trailing `action`, `description`, tone critical, `swatch`, `disabled`; `NavSection` trailing action | Vale U15, Lockdown L-09, Synapse SY-08 | shell-chrome |
+| 9 | `AppFrameSidebar`: a footer control slot (collapse, Lock), a pinned footer over a scrolling middle, a drawer at medium width, `leadingInset` for macOS window buttons | Lockdown L-29, Synapse SY-02, Vale 3.3 | shell-frame |
+| 10 | List + detail: `peek`, `focus`, a side panel, a fold-aware split, a resizable companion pane | Synapse SY-03, Warpcore N-06, N-07, Vale | shell-frame |
+| 11 | Short-screen chrome: `TabBar orientation="vertical"`, the bottom row as a trailing column; inherited by all four | Warpcore N-04 | shell-chrome (TabBar), shell-frame (layout) |
+| 12 | `TabBar` hidden with fewer than two sections; a second tap on the active tab calls `onReselect` | Vale U22, decisions §8 | shell-chrome |
+| 13 | `SettingsFrame`: section list 204, content up to 720, overline groups past seven sections, a section head of title and one line, a phone list that pushes, "Find a setting" from ten sections | decisions §5 | shell-frame |
+| 14 | One table of width knobs: sidebar, rail, list, detail, reading, side panel, settings list, context panel | Warpcore N-17, Synapse SY-24, Lockdown 4.0, Vale 3.3 | shell-frame |
+| 15 | Dialog sizes by name: question 480, review 560, form 640, compose 720, viewer 960, full | all four | overlays |
+| 16 | `AdaptiveDialog`, `AdaptiveMenu`, `AdaptivePopover`: dialog, menu or popover on desktop, a sheet on a phone | all four | overlays |
+| 17 | `ConfirmDialog`: focus starts on Cancel; default or destructive; the yes repeats the verb | all four, decisions §10 | overlays |
+| 18 | `PopoverHeader` (overline, title, close) | Synapse SY-19, Warpcore U-12, Vale | overlays |
+| 19 | `Toaster`: offset read from the frame (bottom left of the content on desktop), one focusable action, focus hand-back after a removal, default times, cap three | all four, decisions §1 | overlays |
+| 20 | `TruncatedText`: `lines`, a middle cut | Synapse SY-20, Lockdown X6 | overlays |
+| 21 | `ListRow`: `leading`, `marks`, a status Badge, a `detail` line, a trailing `action`, `size="compact"`, `disabled`, an overflow menu button (decisions §10); message layout `count`, `tag`, `account`, `previewLines` | Vale U7, Lockdown L-25, Warpcore N-15, Synapse SY-07 | data-a |
+| 22 | `FieldRow` and `ToggleRow`: `description`, a control in the value slot, `action` as any trigger, two text actions, a Badge after the value, Kbd in the label, a `meta` slot | Vale U14, Lockdown L-08, Synapse SY-10, Warpcore U-24 | data-b |
+| 23 | `RadioGroup` in the new look, and `RadioRow` (a choice with a sentence) | Vale U26, Lockdown L-10, Synapse SY-14 | primitives |
+| 24 | `ChipField` (the Text Field box holding chips) and `Chip` tone critical | Vale U16, Lockdown L-11, Synapse SY-10 | primitives |
+| 25 | `FilterChipGroup` `scroll`, chip `count`, a trailing action | Vale U20, Lockdown L-07, Synapse SY-21, Warpcore U-15, U-19 | data-a |
+| 26 | `SectionHeader` `collapsible` (one `summary` line) and `variant="index"` (letter headers) | Lockdown L-26, L-27, Synapse SY-12, Vale P1 | data-a |
+| 27 | `Banner size="compact"` | Vale U10, Lockdown L-12, Synapse SY-21, Warpcore U-11 | data-b |
+| 28 | `EmptyState tone="critical"` | Vale U19, Lockdown L-13, Synapse SY-21, Warpcore U-26 | primitives |
+| 29 | Segmented `Progress`: `segments` 3 to 64, tone neutral / primary / live / warning / critical, `tick` | Lockdown L-17, Warpcore N-13, Synapse SY-21, Vale U6 | primitives |
+| 30 | `FileChip`: press, trailing action, busy, critical, thumbnail | Vale U11, Lockdown L-15 | data-a |
+| 31 | `Table` (header row of overlines, rule rows, numeric columns in mono) | Synapse SY-09, Warpcore | data-a |
+| 32 | `Steps` (a vertical list of steps; one folio line on a phone) | Synapse SY-13 | data-b |
+| 33 | `Tile` (a raised panel with a primary top edge; Lockdown's card art uses it) | Vale U17, Lockdown | data-b |
+| 34 | `TextField` number type with steppers | Lockdown L-28 | primitives |
+| 35 | `Toolbar` (a row of ghost icon buttons and separators, roving focus) | Vale U8, Warpcore, Synapse | primitives |
+| 36 | `SplitButton` (a primary pair that counts as one primary) | Vale U27 | primitives |
+| 37 | Disabled with a visible reason: a `disabledReason` line tied by `aria-describedby`; the control stays focusable (contract 6.3 is amended by this) | Synapse SY-11, Vale X8, Lockdown F1, Warpcore U-15 | primitives (Button, fields), data-b (rows) |
+| 38 | `Metric` and `LogRow` as links | Synapse SY-22 | data-b (Metric), data-a (LogRow) |
+| 39 | `CalendarEvent`: `swatch`, compact, selected, a mark | Vale U13 | data-b |
+| 40 | `NeedsYou` `secondaryActions` (up to two text actions) and the `// +1` suffix | Vale U9, decisions §2 | data-b |
+| 41 | `Prose` with `variant` body / response (headings, lists, links, quotes, inline code, tables) | Lockdown L-19, Warpcore N-09 | chat |
+| 42 | `CodeBlock` with copy and an optional label | Warpcore N-09, Synapse SY-16, Lockdown L-19 | chat |
+| 43 | `DiffBlock` for many files: header, `+n −n`, a state Badge (ADDED, MODIFIED, DELETED, RENAMED), fold, show more, copy, wrap; the neutral added wash | Synapse SY-15, Warpcore U-15, decisions §11 | data-a |
+| 44 | `AgentPrompt` in the needs-you look, a countdown, a reply field, one option marked `safe` that is solid and takes focus | Warpcore N-03, Synapse SY-17, decisions §2 | chat |
+| 45 | `Highlight` for matched words (`primary-soft` behind the match) | Warpcore N-10, Synapse SY-21, Vale X2, Lockdown X4 | data-a |
+| 46 | `Composer`: `waiting`, `disabled` with a line, a one-line size, a second leading action | Warpcore N-11, Vale U28 | chat |
+| 47 | `ChatMessage`: `actions`, meta as a button, a phase label, end marks | Warpcore N-12 | chat |
+| 48 | `SummaryBlock`: states, children, footer, actions | Vale U12 | chat |
+| 49 | `SecretField` edit mode, remote buttons, `fillOnly` | Lockdown L-20, Vale T5, T7, N5, Warpcore U-22, U-23 | security |
+| 50 | `CodeDisplay` layouts row / tile / field / compact, and the counter kind | Lockdown L-21 | security |
+| 51 | `ApprovalSheet` matching modes; sheet or dialog by width | Lockdown L-22 | security |
+| 52 | `DigitGroups` (digits in groups for reading aloud and comparing) | Lockdown L-23 | security |
+| 53 | `QrCode` (SVG, no `data:` URL, strict-CSP safe) | Lockdown L-24, Vale P2 | security |
+| 54 | A plain-CSS token sheet for extension frames (`@unicron/tokens/plain.css`: no `@theme`, no nesting) | Lockdown L-30 | foundation |
+| 55 | `swatch-01` to `swatch-12` color roles, solved for both grounds, for calendars, notes and labels | Vale U23, Synapse SY-23 | foundation |
+| 56 | `edge-t` and `edge-b` utilities (2 px primary edges, like `edge-l`) | Vale U24 | foundation |
+| 57 | The curated icon list from Lockdown L-31, Warpcore N-18, Synapse SY-25 | three | foundation |
+| 58 | `Comment` (author, time, text, actions) | Vale U18, Warpcore N-20 | app-level in both until Warpcore tracker item w3-04 |
+
+**Already in the contract (extend, do not rebuild):** Dialog and Sheet shells, the sidebar Switcher
+slot and collapsed rail, AppFrameStatusLine, PageHead meta and count, segmented Progress,
+TruncatedText, FileChip, MetaList, LogRow, DiffBlock, SummaryBlock, Metric hero, Checkbox, Badge
+tones, SearchField, Kbd, ButtonGroup, Collapsible, ResizablePanes, Command, Sonner, Banner tones and
+dismiss, Accessory compact, FloatButton `current`, ContextPanel, the update rows.
+
+**App-level (stay out of core):** Vale's recipient field, month grid, pickers, week strip, time grid,
+key capture, sketch and scan tools, HTML mail frame; Lockdown's print pages, camera view, density
+setting; Warpcore's editor skin and diagram theme; Synapse's graph stage, editor skin, merge
+chooser, severity marks, scope menu and tray.
+
 ### 5.2 Shells (the shell agent owns the detail)
 
 Apps must not lay out system components with `className` (their DSA ratchets count it), so the
@@ -391,7 +470,8 @@ row width. Uses `rubberBand()` and the spring tokens. Stops under reduced motion
 | **tokens** | `packages/tokens/**` except `tokens/component/<area>.json` and `scripts/recipes/<area>.mjs` owned by others; `docs/02-tokens.md` |
 | **styles** | `packages/ui/src/styles/**`, font dependencies, `apps/playground/src/App.tsx` + the view registry and theme switcher, `apps/playground/tests/**`, `apps/playground/playwright*.ts` |
 | **icons** | `packages/ui/src/components/icon.tsx`, `icon-button.tsx`, `packages/ui/src/icons/**`, `packages/ui/scripts/build-icons.mjs`, `packages/ui/codemod/**`, `tools/shadcn-material/**`, `packages/ui/components.json`, `NOTICE` |
-| **primitives**, **overlays**, **security**, **shell**, **data**, **chat** | the files named in 5.1 for that owner, their tests, their knob file, recipe file and playground views |
+| **primitives**, **overlays**, **security**, **shell-chrome**, **shell-frame**, **data-a**, **data-b**, **chat** | the files named in 5.1, 5.1a and 5.1b for that owner (the round-2 task names them), their tests, their knob file, recipe file and playground views |
+| **foundation** (round 2) | additions only: `packages/tokens/tokens/global.json` and `semantic.json` (swatches, diff-added), `packages/tokens/scripts/build.mjs` (the plain-CSS sheet), `packages/ui/src/styles/index.css` (edge utilities), `packages/ui/src/icons/names.json` and the generated icon data |
 | **integrator** | `packages/ui/src/index.ts`, `packages/ui/package.json` exports and bin, `pnpm-lock.yaml` at merge, `apps/playground/src/showcase.tsx` (retired into views), `docs/**` except `02-tokens.md`, `DESIGN.md`, `README.md`, `.changeset/**`, `.dsa/baseline.json` |
 
 `packages/ui/package.json` dependencies: styles adds the fonts, icons adds `@carbon/icons`; the
