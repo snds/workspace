@@ -310,6 +310,11 @@ frame parts carry the layout.
 - List + detail columns, the reading column (720–768 px) and the context panel are frame parts too.
 - The old floating frosted nav capsule and pivot go away. Fold and short-screen rules in
   `useViewport` are kept.
+- **Width classes** (proposal; the sources name only 390 and 1440): compact (under 600 px) = the
+  phone chrome; medium (600 to 1023 px) = the desktop shell with one content column, the sidebar
+  collapsed to its rail or the top bar kept, list and detail as pushed screens; expanded (1024 px
+  and up) = the full desktop shell with list + detail. The frame parts switch by themselves from
+  `useViewport`; apps write no shell media queries.
 
 ## 6. States the Figma file does not draw (proposal, applied to every component)
 

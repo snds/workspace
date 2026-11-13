@@ -1,0 +1,114 @@
+---
+title: App redesign contract — rules every app build agent follows
+type: implementation-spec
+status: Active
+date: 2026-11-13
+related_projects: [24-vale, 26-synapse, 28-lockdown, 32-warpcore, 29-unicron]
+---
+
+# App redesign contract
+
+_By Claude · Claude Code (cloud), 2026-11-13. Written by the orchestrating session for the agents
+that rebuild Vale, Warpcore, Lockdown and Synapse on Unicron 1.0. It applies Sean's
+[decision record](../design-direction-2026-11.md) and [rules.md](rules.md) to the facts the four
+discovery specs found (`app-<name>.md`). Sean was away when it was written; every choice here that
+is not his is listed as a question for him in section 8._
+
+## 1. What "redesign" means here
+
+1. **The look and the shell change everywhere.** Every screen in the app moves onto Unicron 1.0:
+   the app's theme (`data-theme="<app>"`, graphite and stone), Geist, Carbon icons, the new
+   components, the new desktop shell and the phone floating chrome.
+2. **Drawn screens are built as drawn.** The Figma frames for the app are the target for layout,
+   content hierarchy and flow. The app spec has a subsection and a screenshot for each.
+3. **Nothing that exists today becomes unreachable or stops working.** The designs cover part of
+   each product. A feature the design does not draw keeps its behavior, takes the nearest drawn
+   pattern for its look, and keeps a way in: a further Nav Item on desktop, the settings or "more"
+   surface on phone. Where the spec proposes a home for an undrawn place, use it and list it for Sean.
+4. **No fake data in product UI.** Where the design shows something the code has no data for, build
+   the "smallest honest version" the spec names: leave the element out, or show what is true. Never
+   hard-code the design's sample values. Never add a control that does nothing.
+5. **No new backend features** in this pass (endpoints, core fields, schema). They are listed for
+   Sean instead. A small read of data that already exists is fine.
+6. **Recorded product decisions stand** (ADRs, D-numbers) unless the design visibly replaces them;
+   then record the change the way the repo records decisions, as a proposal with the question for Sean.
+
+## 2. Unicron only
+
+- Components, tokens and icons come from `@unicron/ui` and `@unicron/tokens` 1.0. No hard-coded
+  color, spacing, radius or font. No local look-alike of a Unicron component.
+- Do not style a Unicron component through `className` (each repo's DSA ratchet counts it). Layout
+  wrappers are plain elements in app code; looks belong in Unicron.
+- A missing piece is a Unicron gap. Write it in your hand-off with the screen that needs it; build
+  the app-level version in the app's extension layer only when the contract says the piece is
+  app-level (Vale's calendar grids and pickers, Lockdown's card art, Warpcore's diagram theme).
+- Secrets, codes and approvals in Lockdown are drawn only with Unicron's security components
+  (`SecretField`, `CodeDisplay`, `ApprovalSheet`, `CrownJewel`). Never compose them from generic parts.
+- Icons: run `unicron-codemod icons` first, then fix what `tsc` reports. Use the Carbon name the
+  Figma frame shows for a place.
+- `text-primary` and `bg-primary` now mean the app's identity color. Where the old code used them
+  for "strongest ink", change to `text-foreground` (or `text-primary-text` for identity-colored text).
+
+## 3. Shell and sizes
+
+| Width | Shell |
+|---|---|
+| compact (under 600 px) | phone floating chrome: top row (lockup, profile or settings), bottom row (search, icon tab bar, create), status strip, scrolled behavior, scroll-edge fade |
+| medium (600 to 1023 px) | the desktop shell with one content column: sidebar collapsed to its rail (Vale, Lockdown, Synapse) or the top bar (Warpcore); list and detail are pushed screens |
+| expanded (1024 px and up) | the full desktop shell: sidebar or top tabs, list + detail |
+
+- These breakpoints are a proposal (the sources name only 390 and 1440). Use Unicron's
+  `useViewport` and frame parts; do not write media queries for the shell in app code.
+- Phone tabs are the sections the app's Figma page draws. Other places are pushed screens.
+- "Mobile" in this pass is the responsive web UI at phone width. Where an app has no phone target
+  yet (Synapse's Tauri window, Vale), the layout is built and tested in a browser at 390 × 844 and
+  the missing target is listed for Sean.
+- Active state must be true: on a destination that is not a nav item, no item shows active.
+
+## 4. Gestures
+
+Row swipes use Unicron's `SwipeRow` with this app's actions (rules.md 7.1). Safety rules are not
+optional: approvals never run on a swipe; a full swipe runs only a reversible action that the code
+can really undo; a needs-you strip cannot be swiped away; every action has a non-gesture path. If
+the outermost drawn action does not exist in the backend (Warpcore's Pause), the swipe ships
+without a full-swipe action.
+
+## 5. Emphasis
+
+One primary button per screen (per layer when a sheet or dialog is open). Selected rows are
+`primary-soft` with the 2 px edge. The live color only on live or agent activity. At most one
+needs-you block or strip per screen, with one solid action. Critical and identity colors never
+carry meaning alone: keep the icon, the word, the `+` and `−`.
+
+## 6. How to work
+
+- Read, in order: this file; [unicron-contract.md](unicron-contract.md) sections 1 to 6;
+  [rules.md](rules.md); your app's `app-<name>.md` in full; the groundwork hand-off
+  (`scratchpad/handoff/apps/<name>-groundwork.md`) for the exact install, check and screenshot
+  commands; the repo's `AGENTS.md`; the project baton's Live handoff.
+- Work in the repo on branch `claude/keen-ritchie-q2hgb2` (or the worktree you are given). Commit
+  per slice with the repo's conventions. Never push; the orchestrator pushes.
+- A slice is done when: the repo's checks are green (never by weakening or skipping a test), the
+  tests that named changed controls are updated in the same slice, screenshots exist at
+  390 × 844 and 1440 × 900 in graphite and stone for every screen the slice touched, and you have
+  looked at each beside its Figma PNG and fixed what differs for no reason.
+- Self-check each built screen against rules.md section 12: reading text on the 4 px grid,
+  spacing on the scale, one primary action, no hot spots, no glass, no decorative gradient.
+- Keep accessible names stable where the design allows.
+- Hand-off file per slice group at `scratchpad/handoff/apps/<name>-<slice>.md`: what was built,
+  screen by screen; what was left out and why; Unicron gaps; questions for Sean; what is not verified.
+
+## 7. Unicron while it is unreleased
+
+Unicron 1.0 is not released until Sean merges its pull request. Until then the apps install the
+pre-release tarballs the orchestrator names in the task (a pinned URL or a local file). The
+committed dependency lines are set by the orchestrator at the end.
+
+## 8. For Sean: choices made here
+
+1. Undrawn features stay, restyled, with a way in (section 1.3). The alternative is to cut the
+   product down to the drawn screens.
+2. Drawn features with no backend are left out or shown in their smallest honest form (1.4, 1.5).
+3. The three width classes and what each shell does at medium width (section 3).
+4. "Mobile" is the responsive web UI at phone width; no new native or packaged phone target.
+5. Each app spec's own list of questions (its "Risks and open questions") still stands.
