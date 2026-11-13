@@ -213,18 +213,30 @@ FRONTMATTER_LIST = re.compile(r"^(trigger_words|triggers):\s*(.*?)(?=^\S|\Z)", r
 # --------------------------------------------------------------------------- tokens
 
 def est_tokens(text: str) -> int:
-    """Token estimate. Exact where tiktoken happens to be installed, bytes/4 otherwise.
+    """Token estimate: bytes/4, on every machine.
 
     bytes/4 is the vault's own stated convention (compact-sessions.py: 48 KB ~ 12k).
     It is an ESTIMATE and every report says so — the harness gates on relative
     regression, which the heuristic tracks faithfully, not on an absolute truth.
+
+    This used to return an exact count wherever tiktoken happened to be installed. The
+    budgets were measured in bytes/4, so the same tree passed in CI and failed on a Mac
+    with the package (web_pack: 4,589 estimated, 4,939 exact, budget 4,700; 2026-11-12),
+    and a change-ledger cost baseline could be recorded in one unit and judged in the
+    other. A gate may not depend on an optional package. `exact_tokens` reports the
+    exact count beside the estimate where it can; nothing is gated on it.
     """
+    return round(len(text.encode("utf-8")) / 4)
+
+
+def exact_tokens(text: str) -> int | None:
+    """The cl100k count where tiktoken is installed, else None. Reported, never gated."""
     try:
         import tiktoken  # type: ignore
 
         return len(tiktoken.get_encoding("cl100k_base").encode(text))
-    except Exception:
-        return round(len(text.encode("utf-8")) / 4)
+    except Exception:  # noqa: BLE001 - absent or broken package: no exact count, no failure
+        return None
 
 
 def file_tokens(path: Path, head_lines: int | None = None) -> int:
@@ -1172,7 +1184,8 @@ def run_tokens() -> dict:
         "lane": "tokens",
         "failed": 1 if over else 0,
         "always_loaded_bytes": ceilings["sizes"],
-        "estimator": "tiktoken" if _has_tiktoken() else "bytes/4 (estimate)",
+        "estimator": "bytes/4 (estimate)",
+        "exact_floors": exact_floors(floors),
         "measured": measured,
         "budgets": BUDGETS,
         "over_budget": over,
@@ -1218,13 +1231,15 @@ def surface_floors(root: Path = ROOT) -> dict:
     }
 
 
-def _has_tiktoken() -> bool:
-    try:
-        import tiktoken  # noqa: F401
-
-        return True
-    except Exception:
-        return False
+def exact_floors(floors: dict, root: Path = ROOT) -> dict:
+    """Exact per-surface totals for the report line, or {} without tiktoken."""
+    out = {}
+    for key, files in floors.items():
+        counts = [exact_tokens((root / rel).read_text(encoding="utf-8", errors="replace")) for rel in files]
+        if not counts or any(c is None for c in counts):
+            return {}
+        out[key] = sum(counts)
+    return out
 
 
 # -------------------------------------------------------------------------- reporting
@@ -1283,6 +1298,11 @@ def print_report(report: dict) -> None:
             mark = "✗" if ceiling and m[key] > ceiling else "·"
             budget = f"  (budget {ceiling:,})" if ceiling else ""
             print(f"  {mark} {label:<44} {m[key]:>7,}{budget}")
+        if t.get("exact_floors"):
+            ex = t["exact_floors"]
+            print("  · exact count (tiktoken; shown, not gated): "
+                  + " · ".join(f"{k.replace('_', ' ')} {ex[k]:,}" for k in ("cursor_floor", "claude_floor", "web_pack")
+                               if k in ex))
         d = t["detail"]
         print(f"  · worst load chain: {' → '.join(d['worst_loadset_chain'])}")
         if m.get("avoided_by_retrieval"):
@@ -1503,6 +1523,10 @@ def self_test() -> int:
 
     expect("token estimate is monotonic", est_tokens("a" * 4000) > est_tokens("a" * 400))
     expect("token estimate of empty is zero", est_tokens("") == 0)
+    expect("the gated estimate is bytes/4 whether or not a tokenizer is installed",
+           est_tokens("`09-tools/x.py` → [[y]] | " * 400) == round(len(("`09-tools/x.py` → [[y]] | " * 400).encode("utf-8")) / 4))
+    expect("exact floors of nothing are empty, and an exact count is a number or absent",
+           exact_floors({}) == {} and (exact_tokens("x") is None or exact_tokens("x") >= 1))
     expect("head read is cheaper than whole file",
            file_tokens(ROOT / "AGENTS.md", 5) < file_tokens(ROOT / "AGENTS.md"))
 
