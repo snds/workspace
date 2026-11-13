@@ -2,6 +2,11 @@
 
 _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once it passed 12 KB. Generated; don't edit by hand. Newest month first._
 
+## [2026-10](2026-10.md) — 2 entries
+
+- 2026-10-18 — The "Agent thread" entry for the 2026-10-18 rewrite
+- 2026-10-18 — The tail of "Last action" as it stood after the 2026-10-18 rewrite
+
 ## [2026-09](2026-09.md) — 2 entries
 
 - 2026-09-24 — Current state as it stood before the 2026-10-18 rewrite (environment, servers, VCS, tooling, configuration)

@@ -1,0 +1,8 @@
+{
+ "group": "acc",
+ "title": "The app's own tests as a render tier",
+ "status": "done",
+ "order": 11,
+ "link": "https://github.com/snds/dsa/pull/47",
+ "linkText": "#47"
+}

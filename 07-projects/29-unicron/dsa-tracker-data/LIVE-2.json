@@ -1,0 +1,8 @@
+{
+ "group": "live",
+ "title": "Replace the read token for the test app",
+ "status": "blocked",
+ "order": 2,
+ "detail": "PROTO_READ_TOKEN. The live page can't take fresh photos until it's replaced.",
+ "owner": "sean"
+}

@@ -38,7 +38,7 @@ hub: lead-game-developer
 prerequisites: [lead-game-developer]
 related: [vgpu-webgpu, adapter-webgpu-three, adapter-unreal, adapter-unity-hdrp, 3d-modeling-fundamentals, 3d-asset-pipeline, motion, lead-3d-designer, intent-coordination]
 defers_to: [vgpu-webgpu, framework-12, realtime-visual-craft, framework-17]
-requires: [chisel-mcp, maige-3d-mcp, godot-mcp]
+requires: [chisel-mcp, maige-3d-mcp, godot-mcp, manifold, gda]
 rigor_role: command-hub
 surfaces: ["*"]
 spec_version: "2.2"
@@ -157,6 +157,15 @@ user file if Sean wants it sticky) and continues.
 | Cursor | Project `.cursor/mcp.json` or a one-session add from the template |
 | Claude Code | `claude mcp add` **local** (cwd) for editor bridges |
 | Generic | stdio `npx` as in the template, or Unity HTTP while the Editor is up |
+
+## External tools on trial
+
+Preflight each id in [[capability-registry]]; `python3 09-tools/capability-trial.py cap <id>` prints one entry, so do not read the whole registry. A `pilot` is on trial. When you use one, record what it did (`capability-trial.py probe <id> --write`). When it changes a render, measure the change against the project's northstar row (`capability-trial.py impact …`). Use that is not measured proves nothing.
+
+| Capability | Status | Reach for it when |
+|---|---|---|
+| `manifold` | pilot | A mesh boolean must come back watertight and chisel's boxes are not enough. |
+| `gda` | pilot | A Godot project must be driven with the editor closed (one-shot commands, JSON out). |
 
 ## Related
 - hub → [[lead-game-developer]]

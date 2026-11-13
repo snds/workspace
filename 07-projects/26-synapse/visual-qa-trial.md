@@ -338,3 +338,50 @@ _R1–R5 under `visual-qa.review` v3, each in a fresh session; your notes were s
 - c5 passes for all five.
 - In normal use a review may read memory and other sessions: feedback usually starts it, and missed guidance should be found. Isolation is for calibration rounds only: your notes sealed, memory services and other sessions out of reach, the result compared over several sessions. Self-improvement stays the default, behind the intent gate, with a periodic re-test (monthly by default, your setting) that the app starts for you.
 
+## 15. Grounding pilot: is a judged finding tied to its region? (2026-11-12)
+
+_Claude Fable 5.2 · Claude Code · Personal MBP. A one-off pilot on round 3's evidence folders, with no engine or gate change. Like §14, this section names no surface's issues, only finding ids._
+
+**The question.** A measured cue is proved by planted defects. A judged finding (step 4 of the review) has no such test: nothing checks that it depends on the region it names. The idea comes from [V-Zero](https://github.com/eVI-group-SCU/V-Zero), a training method that scores a model's reasoning against the relevant crop of an image and against an irrelevant one. Hosted models don't expose the scores it uses, so this pilot asks a fresh judge instead.
+
+**The method.**
+- 33 findings: class `visual`, not motion, with a region under 60% of the capture, from the five round-3 folders in §14.
+- Four crops per finding, each with one claim (the finding's `observed` text):
+  - `pos`: the named region;
+  - `near`: a same-size region beside it with no overlap (one finding had no room for it);
+  - `black`: a black image of the same size;
+  - `swap`: the named region with another project's claim.
+- 131 judgments by eight fresh agents, answering yes, no or cannot tell. File names were random, and no agent saw two crops of one finding or the same claim twice.
+
+**The controls held.**
+
+| Control | Wrongly confirmed |
+|---|---|
+| `swap` | 0 of 33 (3 cannot tell) |
+| `black`, claim says something is present | 0 of 31 |
+| `black`, claim says something is missing | 2 of 2 |
+
+A black image does show a missing element, so black is no control for an absence claim (R5-round3b `f-left-rail` and `f-timestamp`; both were confirmed in `pos` and refused in `near`).
+
+**The findings.**
+
+| Outcome | Count |
+|---|---|
+| Grounded: seen in `pos`, not in `near` | 26 |
+| Cannot tell from one crop | 5 |
+| Seen in `near` too: a band that continues past its region | 1 (R5-round3b `f-wide-overlap`) |
+| Not in the named region | 1 (PL1 `F14`) |
+
+- **PL1 `F14` names the wrong region.** What it describes is in the `near` crop, one crop to the right; both crops were opened and checked by the agent that ran the pilot. The finding stands and its coordinates are wrong. `visual-qa.review` doesn't check that a region contains what its finding describes.
+- **The five "cannot tell"** rest on something outside one crop: another state, a reference, or a wider view (PL1 `F7`; R5-round3b `f-header-offset`; R7 `f14`, `f16`; harnesses `F17`).
+- No finding was invented.
+
+**Limits.** The judges were one model family, most likely the family that wrote the findings; `vqa judge` asks for two. Crops wider than about 2,000 px were shrunk when opened. One run, no repeats. It says nothing about missed defects, which is what Review 2 (§11) found to be the larger problem.
+
+**Verdict: the check is sound, and round 3 didn't need it.** No `vqa ground` command and no new gate check for now. Three lessons to keep:
+1. A finding's region must contain what the finding describes.
+2. An absence claim needs a control other than a black image, such as the same region in a state or reference where the element is present.
+3. About one localised finding in six can't be judged from a single crop, so a grounding check would need paired crops for those.
+
+Re-run it if a later round shows findings you judge to be invented. The crops, answers and key were in a session scratch folder and weren't kept.
+

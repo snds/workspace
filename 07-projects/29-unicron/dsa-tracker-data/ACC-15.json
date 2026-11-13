@@ -1,0 +1,8 @@
+{
+ "group": "acc",
+ "title": "Isolated renders with recorded props count as evidence",
+ "status": "done",
+ "order": 15,
+ "link": "https://github.com/snds/dsa/pull/47",
+ "linkText": "#47"
+}

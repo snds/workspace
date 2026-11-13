@@ -1,0 +1,399 @@
+<title>DSA Tracker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: same family as the Warpcore and Synapse trackers. A stage chart (Gantt) on top, feature cards
+   below; a card opens its checklist (#f-<key>); an item's own ID is a shareable link (#<id>).
+   Features and items both live in the page's database (kind "feature" for features). Colors mirror
+   Unicron's semantic tokens (neutral hue 260, its status roles). */
+:root {
+  --bg: oklch(1 0 0);
+  --surface: oklch(0.974 0.003 260);
+  --card: oklch(1 0 0);
+  --fg: oklch(0.145 0.006 260);
+  --muted: oklch(0.49 0.012 260);
+  --border: oklch(0.91 0.006 260);
+  --track: oklch(0.948 0.004 260);
+  --est: oklch(0.82 0.008 260);
+  --done: oklch(0.55 0.13 160);
+  --doing: oklch(0.6 0.19 255);
+  --blocked: oklch(0.55 0.17 27.3);
+  --decide: oklch(0.72 0.15 76);
+  --today: oklch(0.72 0.15 76);
+  --ring: oklch(0.185 0.008 260);
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius: 0.75rem;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: oklch(0.145 0.006 260); --surface: oklch(0.185 0.008 260); --card: oklch(0.17 0.007 260); --fg: oklch(0.987 0.002 260);
+  --muted: oklch(0.78 0.008 260); --border: oklch(1 0 0 / 0.1); --track: oklch(0.21 0.008 260); --est: oklch(0.42 0.01 260);
+  --done: oklch(0.85 0.15 160); --doing: oklch(0.72 0.15 255); --blocked: oklch(0.82 0.08 22.2); --decide: oklch(0.82 0.14 80);
+  --today: oklch(0.82 0.14 80); --ring: oklch(0.948 0.004 260); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: oklch(0.145 0.006 260); --surface: oklch(0.185 0.008 260); --card: oklch(0.17 0.007 260); --fg: oklch(0.987 0.002 260);
+  --muted: oklch(0.78 0.008 260); --border: oklch(1 0 0 / 0.1); --track: oklch(0.21 0.008 260); --est: oklch(0.42 0.01 260);
+  --done: oklch(0.85 0.15 160); --doing: oklch(0.72 0.15 255); --blocked: oklch(0.82 0.08 22.2); --decide: oklch(0.82 0.14 80);
+  --today: oklch(0.82 0.14 80); --ring: oklch(0.948 0.004 260); color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); font-size: 14px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 32px 64px; display: grid; gap: 28px; }
+header { display: grid; gap: 6px; }
+h1 { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 17px; font-weight: 600; margin: 0; }
+.sub { color: var(--muted); margin: 0; max-width: 70ch; }
+.sub a, .row a, .links a, .goal a { color: inherit; text-underline-offset: 2px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.goal { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 12px 16px; display: grid; gap: 4px; }
+.goal b { font-weight: 600; }
+.goal p { margin: 0; max-width: 75ch; }
+
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.stat { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; display: grid; gap: 2px; }
+.stat b { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 12px; }
+
+/* Gantt */
+.panel { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); padding: 18px; display: grid; gap: 14px; }
+.gantt-scroll { overflow-x: auto; }
+.gantt { --label: 210px; min-width: 680px; display: grid; grid-template-columns: var(--label) minmax(0, 1fr); row-gap: 8px; position: relative; }
+@media (max-width: 560px) { .gantt { --label: 140px; min-width: 560px; } .glabel { font-size: 13px; } .glabel .k { width: 22px; } }
+.axis { grid-column: 2; position: relative; height: 20px; }
+.tick { position: absolute; top: 0; font: 12px var(--font-mono); color: var(--muted); transform: translateX(-2px); white-space: nowrap; }
+.glabel { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; display: flex; gap: 8px; align-items: center; min-height: 24px; min-width: 0; }
+.glabel .k { font: 500 12px var(--font-mono); color: var(--muted); width: 26px; flex: none; }
+.glabel .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.glabel:hover .n { text-decoration: underline; text-underline-offset: 3px; }
+.track { position: relative; height: 24px; background: var(--track); border-radius: 6px; }
+.seg { position: absolute; top: 5px; height: 14px; border-radius: 7px; min-width: 8px; }
+.seg.done { background: var(--done); }
+.seg.doing { background: var(--doing); }
+.seg.est { background: var(--est); }
+.seg.paused { background: transparent; border: 2px dashed var(--decide); top: 6px; height: 12px; box-sizing: border-box; }
+.todayline { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--today); pointer-events: none; }
+.todaytag { position: absolute; top: -2px; font: 600 12px var(--font-mono); color: var(--today); transform: translateX(6px); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.legend i { width: 18px; height: 8px; border-radius: 4px; display: inline-block; }
+
+/* Feature cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); padding: 16px; display: grid; gap: 10px; align-content: start;
+  text-align: left; cursor: pointer; transition: border-color 120ms ease; }
+.card:hover { border-color: var(--muted); }
+.card h3 { margin: 0; font-size: 16px; font-weight: 600; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.card h3 .k { font: 500 12px var(--font-mono); color: var(--muted); }
+.card .desc { color: var(--muted); margin: 0; }
+.dots { display: flex; gap: 3px; flex-wrap: wrap; }
+.dots i { flex: 1 1 10px; min-width: 6px; max-width: 48px; height: 8px; border-radius: 3px; background: var(--track); }
+.dots i.done { background: var(--done); } .dots i.doing { background: var(--doing); }
+.dots i.blocked { background: var(--blocked); } .dots i.decide { background: var(--decide); }
+.counts { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.counts .you { color: var(--decide); font-weight: 500; }
+.now { font-weight: 500; }
+.now b { font-weight: 600; }
+.badge { font: 500 11px var(--font-mono); padding: 2px 7px; border-radius: 999px; border: 1px dashed var(--decide); color: var(--decide); }
+
+/* Drill-in */
+.back { border: 1px solid var(--border); background: var(--bg); border-radius: 999px; padding: 4px 12px; cursor: pointer; justify-self: start; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { font-size: 13px; border: 1px solid var(--border); background: var(--bg); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.mode { margin-left: auto; color: var(--muted); font-size: 12px; }
+ol.rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.row { display: grid; grid-template-columns: 112px 72px minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--border); scroll-margin-top: 16px; }
+.row:target { background: var(--surface); }
+.row .id { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 3px; text-decoration: none; overflow-wrap: anywhere; }
+.row .body { min-width: 0; }
+.row .title { font-weight: 500; }
+.row .detail { color: var(--muted); font-size: 13px; }
+.row .links { font-size: 12px; color: var(--muted); }
+.row[data-status="done"] .title { color: var(--muted); }
+select.status { font: inherit; font-size: 12px; font-weight: 500; border-radius: 999px; padding: 2px 8px; border: 1px solid currentColor; background: var(--bg); width: 100%; cursor: pointer; }
+select.status:disabled { cursor: default; opacity: 1; }
+.s-todo { color: var(--muted); } .s-doing { color: var(--doing); } .s-blocked { color: var(--blocked); } .s-done { color: var(--done); } .s-decide { color: var(--decide); }
+.empty { border: 1px dashed var(--border); border-radius: var(--radius); padding: 24px; color: var(--muted); text-align: center; }
+.toast { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 8px 14px; border-radius: 999px; font-size: 13px; }
+
+@media (max-width: 560px) {
+  .row { grid-template-columns: 104px minmax(0, 1fr); }
+  .row .id { grid-column: 2; grid-row: 1; }
+  .row .body { grid-column: 1 / -1; }
+  .mode { margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>DSA tracker</h1>
+    <p class="sub">Design System Analytics: finds where an app's raw elements should use a design-system component, and shows a person enough to decide. Code: <a href="https://github.com/snds/dsa" target="_blank" rel="noopener">snds/dsa</a> · <a href="https://github.com/snds/dsa/pulls" target="_blank" rel="noopener">pull requests</a> · <a href="https://github.com/snds/dsa/blob/main/docs/checklist.md" target="_blank" rel="noopener">checklist</a>.</p>
+  </header>
+
+  <div class="goal">
+    <b>The goal</b>
+    <p>A reviewer can look at a recommendation and say "I'm 99% confident". Every card shows the element, the proposal drawn with the element's own content, and real photos of how the app already uses that component. People decide; the tool suggests.</p>
+  </div>
+
+  <div class="summary" id="summary" aria-live="polite"></div>
+
+  <div id="overview">
+    <div style="display:grid;gap:28px">
+      <section class="panel" aria-labelledby="stages-h">
+        <h2 id="stages-h">Stages</h2>
+        <div class="gantt-scroll"><div class="gantt" id="gantt"></div></div>
+        <div class="legend" aria-hidden="true">
+          <span><i style="background:var(--done)"></i>Done</span>
+          <span><i style="background:var(--doing)"></i>Under way</span>
+          <span><i style="background:var(--est)"></i>Estimate</span>
+          <span><i style="border:2px dashed var(--decide);height:6px"></i>Paused</span>
+        </div>
+      </section>
+      <section aria-labelledby="features-h" style="display:grid;gap:14px">
+        <h2 id="features-h">Features</h2>
+        <div class="cards" id="cards"><div class="empty">Features appear here once the tracker's data loads.</div></div>
+      </section>
+    </div>
+  </div>
+
+  <section id="detail" hidden style="display:grid;gap:14px"></section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const STATUSES = [["todo", "To do"], ["doing", "Doing"], ["blocked", "Blocked"], ["decide", "Decide"], ["done", "Done"]];
+const LABEL = Object.fromEntries(STATUSES);
+const DAY = 86400000;
+let items = [], features = [], filter = "all", db = null, canWrite = false, view = null, loaded = false;
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const day = (s) => Date.parse(s + "T00:00:00Z");
+const fmt = (t) => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+const today = () => { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); };
+const safeUrl = (u) => typeof u === "string" && /^https:\/\//.test(u);
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, 2200);
+}
+
+const needsYou = (it) => it.status !== "done" && (it.owner === "sean" || it.status === "decide");
+const itemsOf = (key) => items.filter((i) => i.group === key).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+function stateOf(f) {
+  const list = itemsOf(f.key);
+  const done = list.filter((i) => i.status === "done").length;
+  if (f.paused && done < list.length) return "paused";
+  if (list.length && done === list.length) return "done";
+  if (list.some((i) => i.status === "doing" || i.status === "done")) return "doing";
+  return "todo";
+}
+
+function renderSummary() {
+  const total = items.length, done = items.filter((i) => i.status === "done").length;
+  const doing = items.filter((i) => i.status === "doing").length;
+  const blocked = items.filter((i) => i.status === "blocked").length;
+  const you = items.filter(needsYou).length;
+  $("summary").innerHTML = "";
+  [[done + " / " + total, "done"], [doing, "under way"], [blocked, "blocked"], [you, "need you"]].forEach(([v, l]) => {
+    const d = el("div", "stat"); d.append(el("b", null, v), el("span", null, l)); $("summary").append(d);
+  });
+}
+
+function spanOf(f, now) {
+  const list = itemsOf(f.key), state = stateOf(f);
+  let s = day(f.start), e = Math.max(day(f.end), s + DAY);
+  if (state === "doing") e = Math.max(e, now + DAY);
+  return { s, e, state, done: list.filter((i) => i.status === "done").length, total: list.length };
+}
+
+function renderGantt() {
+  const g = $("gantt"); g.innerHTML = "";
+  if (!features.length) return;
+  const now = today();
+  const spans = features.map((f) => spanOf(f, now));
+  const min = Math.min(...spans.map((x) => x.s), now) - 3 * DAY;
+  const max = Math.max(...spans.map((x) => x.e), now) + 7 * DAY;
+  const pct = (t) => (100 * (t - min)) / (max - min) + "%";
+  const width = (a, b) => Math.max(0, (100 * (b - a)) / (max - min)) + "%";
+
+  g.append(el("div"));
+  const axis = el("div", "axis");
+  // Weekly ticks: the project runs in weeks, not months.
+  const d = new Date(min); d.setUTCDate(d.getUTCDate() + ((8 - d.getUTCDay()) % 7));
+  for (; d.getTime() < max; d.setUTCDate(d.getUTCDate() + 7)) {
+    const t = el("span", "tick", fmt(d.getTime()));
+    t.style.left = pct(d.getTime()); axis.append(t);
+  }
+  g.append(axis);
+
+  features.forEach((f, i) => {
+    const b = el("button", "glabel"); b.type = "button";
+    b.append(el("span", "k", f.label || ""), el("span", "n", f.name));
+    b.addEventListener("click", () => go(f.key));
+    const track = el("div", "track");
+    const { s, e, state, done, total } = spans[i];
+    const title = f.name + ": " + fmt(s) + " to " + fmt(e) + " · " + done + " of " + total + " done";
+    const seg = (cls, a, z, t) => { const x = el("div", "seg " + cls); x.style.left = pct(a); x.style.width = width(a, z); x.title = t; track.append(x); };
+    if (state === "done") seg("done", s, e, title);
+    else if (state === "paused") seg("paused", s, e, title + " · paused: " + f.paused);
+    else if (state === "doing") { seg("doing", s, Math.max(now, s + DAY), title); if (e > now) seg("est", now, e, "Estimate to " + fmt(e)); }
+    else seg("est", s, e, title + " · estimate");
+    track.setAttribute("role", "img");
+    track.setAttribute("aria-label", title + ", " + (state === "paused" ? "paused" : state === "doing" ? "under way" : state === "done" ? "done" : "estimate"));
+    g.append(b, track);
+  });
+  const line = el("div", "todayline");
+  line.style.left = `calc(var(--label) + (100% - var(--label)) * ${(now - min) / (max - min)})`;
+  line.append(el("span", "todaytag", "Today"));
+  g.append(line);
+}
+
+function renderCards() {
+  const wrap = $("cards"); wrap.innerHTML = "";
+  if (!features.length) { wrap.append(el("div", "empty", loaded ? "No features yet." : db ? "Loading…" : "The tracker's data isn't available in this view. Sign in to see live progress.")); return; }
+  for (const f of features) {
+    const list = itemsOf(f.key);
+    const done = list.filter((i) => i.status === "done").length;
+    const you = list.filter(needsYou).length;
+    const c = el("button", "card"); c.type = "button"; c.setAttribute("aria-label", f.name + ": " + done + " of " + list.length + " done. Open its checklist");
+    const h = el("h3"); if (f.label) h.append(el("span", "k", f.label)); h.append(document.createTextNode(f.name));
+    if (f.paused && done < list.length) h.append(el("span", "badge", "paused"));
+    c.append(h, el("p", "desc", f.desc || ""));
+    const dots = el("div", "dots"); dots.setAttribute("aria-hidden", "true");
+    for (const i of list) { const d = el("i", i.status); d.title = i.id + " · " + LABEL[i.status]; dots.append(d); }
+    c.append(dots);
+    const counts = el("div", "counts"); counts.append(el("span", null, done + " of " + list.length + " done"));
+    if (you) counts.append(el("span", "you", you + " need" + (you === 1 ? "s" : "") + " you"));
+    c.append(counts);
+    const cur = list.find((i) => i.status === "doing");
+    const next = list.find((i) => i.status !== "done");
+    if (cur || next) { const n = el("div", "now"); n.append(el("b", null, cur ? "Now: " : "Next: "), document.createTextNode((cur || next).title)); c.append(n); }
+    c.addEventListener("click", () => go(f.key));
+    wrap.append(c);
+  }
+}
+
+function visible(it) {
+  if (filter === "open") return it.status !== "done";
+  if (filter === "done") return it.status === "done";
+  if (filter === "you") return needsYou(it);
+  return true;
+}
+
+function renderDetail() {
+  const box = $("detail"); box.innerHTML = "";
+  const f = features.find((x) => x.key === view);
+  if (!f) { box.append(el("div", "empty", "Loading…")); return; }
+  const back = el("button", "back", "← All features"); back.type = "button"; back.addEventListener("click", () => go(null));
+  const h = el("h2"); h.textContent = (f.label ? f.label + " · " : "") + f.name;
+  const list = itemsOf(f.key), done = list.filter((i) => i.status === "done").length;
+  const meta = el("p", "sub");
+  meta.append(done + " of " + list.length + " done · " + fmt(day(f.start)) + " to " + fmt(day(f.end)));
+  if (f.paused) meta.append(" · paused: " + f.paused);
+  if (safeUrl(f.link)) { meta.append(" · "); const a = el("a", null, f.linkText || "plan"); a.href = f.link; a.target = "_blank"; a.rel = "noopener"; meta.append(a); }
+  const desc = el("p", "sub", f.desc || "");
+  const dots = el("div", "dots"); dots.setAttribute("aria-hidden", "true");
+  for (const i of list) dots.append(el("i", i.status));
+
+  const controls = el("div", "controls"); controls.setAttribute("role", "group"); controls.setAttribute("aria-label", "Show");
+  for (const [k, l] of [["all", "All"], ["open", "Open"], ["you", "Needs you"], ["done", "Done"]]) {
+    const b = el("button", "chip", l); b.type = "button"; b.id = "f-chip-" + k; b.setAttribute("aria-pressed", String(filter === k));
+    b.addEventListener("click", () => { filter = k; renderDetail(); });
+    controls.append(b);
+  }
+  controls.append(el("span", "mode", canWrite ? "Changes save for everyone" : "View only"));
+
+  const ol = el("ol", "rows");
+  for (const it of list.filter(visible)) ol.append(row(it));
+  box.append(back, h, desc, meta, dots, controls);
+  box.append(ol.children.length ? ol : el("div", "empty", "Nothing matches this filter."));
+  if (location.hash.length > 1 && !location.hash.startsWith("#f-")) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }
+}
+
+function row(it) {
+  const li = el("li", "row"); li.id = it.id; li.dataset.status = it.status;
+  const sel = el("select", "status s-" + it.status); sel.id = "st-" + it.id;
+  sel.setAttribute("aria-label", "Status of " + it.title);
+  for (const [v, l] of STATUSES) { const o = el("option", null, l); o.value = v; if (v === it.status) o.selected = true; sel.append(o); }
+  sel.disabled = !canWrite;
+  sel.addEventListener("change", () => save(it, sel.value, sel));
+  const id = el("a", "id", it.id); id.href = "#" + it.id;
+  const body = el("div", "body"); body.append(el("div", "title", it.title));
+  if (it.detail) body.append(el("div", "detail", it.detail));
+  const bits = [];
+  if (needsYou(it)) bits.push("needs you");
+  if (it.note) bits.push(it.note);
+  if (bits.length || safeUrl(it.link)) {
+    const l = el("div", "links");
+    if (bits.length) l.append(bits.join(" · "));
+    if (safeUrl(it.link)) { if (bits.length) l.append(" · "); const a = el("a", null, it.linkText || "Open"); a.href = it.link; a.target = "_blank"; a.rel = "noopener"; l.append(a); }
+    body.append(l);
+  }
+  li.append(sel, id, body);
+  return li;
+}
+
+async function save(it, status, sel) {
+  const prev = it.status;
+  it.status = status; sel.className = "status s-" + status;
+  try {
+    await db.doc("items/" + it.id).update({ status, updatedAt: new Date().toISOString() });
+    toast(it.id + " set to " + LABEL[status]);
+  } catch (e) {
+    it.status = prev; sel.value = prev; sel.className = "status s-" + prev;
+    toast(e && e.code === "permission_denied" ? "You can view this tracker but not change it." : "Couldn't save. Try again.");
+  }
+}
+
+// #f-<key> opens a feature; an item's own #id opens its feature too.
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  let key = null;
+  if (h.startsWith("f-")) key = h.slice(2);
+  else if (h) { const it = items.find((i) => i.id === h); if (it) key = it.group; }
+  view = key && features.some((f) => f.key === key) ? key : null;
+  $("overview").hidden = Boolean(view);
+  $("detail").hidden = !view;
+  render();
+}
+function go(key) {
+  filter = "all";
+  if (key) location.hash = "f-" + key;
+  else { try { history.replaceState(null, "", location.pathname + location.search); } catch {} route(); }
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+
+function render() {
+  renderSummary();
+  if (view) renderDetail(); else { renderGantt(); renderCards(); }
+}
+
+render();
+(async () => {
+  const timer = setTimeout(() => { if (!loaded) render(); }, 10000);
+  try {
+    if (!window.claude?.use) throw new Error("no runtime");
+    db = await window.claude.use("db");
+    const user = await window.claude.use("user");
+    if (!db) { clearTimeout(timer); render(); return; }
+    canWrite = user ? ((await user.canEdit()) || (await user.isOwner())) : false;
+    render();
+    db.collection("items").onSnapshot((snap) => {
+      clearTimeout(timer); loaded = true;
+      const all = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      features = all.filter((d) => d.kind === "feature").sort((a, b) => a.order - b.order);
+      items = all.filter((d) => d.kind !== "feature");
+      route();
+    }, () => { clearTimeout(timer); db = null; render(); });
+  } catch (e) {
+    clearTimeout(timer); render();
+  }
+})();
+</script>

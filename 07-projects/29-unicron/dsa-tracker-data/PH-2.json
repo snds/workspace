@@ -1,0 +1,9 @@
+{
+ "group": "photos",
+ "title": "Photograph how the app already uses each proposed component",
+ "status": "done",
+ "order": 2,
+ "detail": "Found 1,198 uses once local re-export files were followed.",
+ "link": "https://github.com/snds/dsa/pull/50",
+ "linkText": "#50"
+}

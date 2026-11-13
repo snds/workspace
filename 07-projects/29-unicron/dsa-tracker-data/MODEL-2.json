@@ -1,0 +1,8 @@
+{
+ "group": "model",
+ "title": "Scan, ratchet and run read through the model",
+ "status": "done",
+ "order": 2,
+ "link": "https://github.com/snds/dsa/pull/12",
+ "linkText": "#12"
+}
