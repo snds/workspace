@@ -17,7 +17,7 @@ _How to read the ids: `D###` is a row in the repo's decision log, [docs/plan/dec
 - **Figma:** 64 frames on the page. 32 graphite (16 phone, 12 desktop, 4 states) and 32 stone copies. The stone copies are structurally identical (checked on all 32 pairs, node by node: type, name, size, visibility and text all match). Only the frame's `Unicron / Theme` mode differs (`lockdown / graphite` → `lockdown / stone`).
 - **What the screens map to:** the **desktop row** is the Tauri desktop app (`apps/desktop`) and, at wide widths, the web vault (`apps/web`), because the web vault compiles the desktop's own views. The **phone row** has no native target today. Native mobile is deferred (D122). The phone screens can only land on the same React UI at narrow width: the web vault in a phone browser, the desktop window made narrow, and the capture harness at 390 px. The **extension** (popup and in-page frames) has **no Figma screen**.
 - **Code:** React 19, Vite 8, Tailwind 4, no router (one `nav` state object), `@unicron/ui` 0.22.0 / `@unicron/tokens` 0.14.0 on desktop, web and capture; 0.12.0 / 0.6.0 on the extension. Light and dark follow the system through a `.dark` class. There is no app theme yet.
-- **Checks here:** the web vault, capture harness, desktop UI and extension checks were run in this container; results and exact commands are under [Verification commands](#verification-commands). `pnpm install --frozen-lockfile` fails for `apps/desktop` and `extension` here because the private `@snds/dsa` tarball is refused (HTTP 403 from `codeload.github.com`).
+- **Checks here:** every UI check CI runs was run in this container and passed, except the Tauri shell build and the WebKit engine check. Web vault: 50 unit tests and 13 end-to-end tests. Desktop UI: 285 component tests, build, ratchet. Extension: 80 browser tests. Capture harness: typecheck, lint, build, engine check, screenshots. Two workarounds were needed: `pnpm install --frozen-lockfile` fails for `apps/desktop` and `extension` because the private `@snds/dsa` tarball is refused (HTTP 403 from `codeload.github.com`), and the container's Playwright browser is the wrong build. Exact commands and times are under [Verification commands](#verification-commands).
 - **Biggest gaps between design and code:** the design shows a remote sign-in request with place and "locks this login", a health score out of 100, an "old password" count, a passkey-provider switch and per-passkey device sync. The core has none of these. Touch ID unlock is probed by the app but its button is drawn disabled today. The design also drops about half of today's navigation (Sharing, Devices, Recovery, Status, seven smart views, folders, tags, Lock) without saying where they go.
 - **Rules that bind the build:** this is a security product. Secrets never pass through the UI as strings, reveals and copies go through Unicron's security components, approvals run through a gate in the app window, and the web vault's Content Security Policy (CSP) allows no inline style or script. See [Rules that constrain the build](#rules-that-constrain-the-build).
 
@@ -819,7 +819,12 @@ Also done to the container, outside the repo: `rustup target add wasm32-wasip1` 
 | Desktop: ratchet | `node <dsa>/dist/cli.js ratchet --config ../../dsa.config.json` (what `pnpm ds:ratchet` runs) | copy | pass: `classNameOverrides` 4 of 4, the other three 0 | 17 s |
 | Extension: install | `pnpm install --frozen-lockfile` | repo, `extension` | **fail: 403 on `@snds/dsa`** | 1 s |
 | Extension: ratchet | `node <dsa>/dist/cli.js ratchet --config dsa.config.json` | copy | pass: all four counts 0 | 6 s |
-EXTENSION_ROWS
+| Extension: typecheck | `pnpm typecheck` | copy, before the wasm build | fails by design: `Cannot find module '../../pkg/lockdown_wasm.js'` | 9 s |
+| Extension: wasm | `pnpm run build:wasm` (after `rustup target add wasm32-unknown-unknown` and `cargo install wasm-bindgen-cli --version 0.2.129 --locked`, 69 s) | copy | pass | 69 s |
+| Extension: native host | `pnpm run build:native` | copy | pass (it builds `lockdown-desktop`'s `browser-endpoint` example without the `shell` feature, so no WebKitGTK is needed) | 30 s |
+| Extension: typecheck | `pnpm typecheck` | copy, after the wasm build | pass | 2 s |
+| Extension: build | `pnpm build` (Chromium and Firefox) | copy | pass | 2 s |
+| Extension: browser tests | `PLAYWRIGHT_BROWSERS_PATH=… pnpm exec playwright install chromium firefox`, then `pnpm test` | copy | **pass: 80 of 80** (red team, clickjacking, a11y, passkeys, bridges, tokens, manifest, package, Firefox) | 138 s |
 | Rust: format | `cargo fmt --all --check` | copy | pass | 2 s |
 | Desktop: Tauri shell | `cargo clippy` / `cargo test -p lockdown-desktop --features shell,…`, `pnpm tauri dev` | — | **not run:** `webkit2gtk-4.1` and `gtk+-3.0` are not installed (`pkg-config` finds neither). `apt-get` lists `libwebkit2gtk-4.1-dev`, so a session allowed to install system packages could run them. | — |
 | Rust: workspace | `cargo clippy --workspace …`, `cargo test --workspace`, `cargo deny check`, `cargo vet --locked` | — | not run (not UI checks; `cargo-deny` and `cargo-vet` are not installed here). The pure-Rust crates do build here, as the wasm and server builds above show. | — |
@@ -828,7 +833,8 @@ EXTENSION_ROWS
 What this means for the build agents:
 
 - The web vault and the capture harness can be fully checked here, end to end and with screenshots, once the pinned Chromium is fetched.
-- The desktop UI's checks all pass here, but only in a copy without `@snds/dsa`. To run them in place as CI does, the session needs `codeload.github.com/snds/dsa` allowed.
+- The desktop UI's and the extension's checks all pass here, but only in a copy without `@snds/dsa`. To run them in place as CI does, the session needs `codeload.github.com/snds/dsa` allowed.
+- Every check that ran was green on main `0a3f7f0`. The only steps not run are the Tauri shell build, the WebKit engine check, and the Rust workspace's clippy, tests, deny and vet.
 - The current capture has no state for the new screens and no 390 × 844 or 1440 × 900 viewport. Its fixture is "Sam Rivera" with invented `.example` brands (the harness README forbids real sites), so build screenshots will match the Figma structure, not its strings.
 
 ## Risks and open questions
