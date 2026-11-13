@@ -8,7 +8,9 @@ related_projects: [29-unicron, 28-lockdown]
 
 # Lockdown — 2026-11 redesign: Figma screens, the code today, the build plan
 
-_By Claude Fable 5.2 · Claude Code (cloud VM), 2026-11-13. Discovery only: no source changed, nothing committed, Figma read-only. Decisions: [design-direction-2026-11.md](../design-direction-2026-11.md). Figma file `ibZp32eAXdv9lPID6AMSF7`, page `30:1995` (Lockdown). Repo `/home/user/lockdown` (`snds/lockdown`, main `0a3f7f0`)._
+_By Claude Fable 5.2 · Claude Code (cloud VM), 2026-11-13. Discovery only: no source changed, nothing committed, Figma read-only. Decisions: [design-direction-2026-11.md](../design-direction-2026-11.md). Figma: [Lockdown page](https://www.figma.com/design/ibZp32eAXdv9lPID6AMSF7?node-id=30-1995) (file `ibZp32eAXdv9lPID6AMSF7`, page `30:1995`). Repo `/home/user/lockdown` (`snds/lockdown`, main `0a3f7f0`)._
+
+_How to read the ids: `D###` is a row in the repo's decision log, [docs/plan/decisions.md](https://github.com/snds/lockdown/blob/main/docs/plan/decisions.md). The flagged and audit decisions also have an anchor on [Lockdown's status page](https://claude.ai/artifact/662Gqj3VZUFpjSnvsfgEqp) as `#d<number>` (for example [D101](https://claude.ai/artifact/662Gqj3VZUFpjSnvsfgEqp#d101), [D375](https://claude.ai/artifact/662Gqj3VZUFpjSnvsfgEqp#d375)); ones Sean decided directly, such as D93 and D122, are in the log only. `R#` is a finding in [docs/design/2026-10-29-review.md](https://github.com/snds/lockdown/blob/main/docs/design/2026-10-29-review.md). A Figma node id opens as `…?node-id=<id with ":" written as "-">`._
 
 ## Summary
 
@@ -786,7 +788,48 @@ The capture takes widths, not heights (`BASE_HEIGHT` is 800 and the page grows t
 
 ### Results in this container (2026-11-13, Linux x86-64, Node 22.23, pnpm 10.28, Rust 1.97)
 
-RESULTS_PLACEHOLDER
+Two things in this container differ from CI, and both were worked around without touching the repo:
+
+- **`@snds/dsa` cannot be installed.** `pnpm install --frozen-lockfile` in `apps/desktop` and `extension` stops with `ERR_PNPM_FETCH_403 GET https://codeload.github.com/snds/dsa/tar.gz/cc4cb05…`. So for those two packages the checks ran in a scratch copy of the repo (`/tmp/claude-0/-home-user/da7340b1-c120-5868-b00d-b7a26c289ebf/scratchpad/ld-copy`) with `@snds/dsa` removed from `package.json` and `pnpm install --no-frozen-lockfile`. The ratchet ran from a `git clone` of `snds/dsa` at the pinned commit (git access to it works), built with `tsc`, as `node <dsa>/dist/cli.js ratchet --config …`.
+- **The Playwright browser is the wrong build.** The container has Chromium build 1243 in `/opt/pw-browsers`; Playwright 1.56.1 wants build 1194, and every browser test fails at launch with "Executable doesn't exist". `PLAYWRIGHT_BROWSERS_PATH=<a scratch folder> pnpm exec playwright install chromium` downloads the right one (104 MB) and then the suites run.
+
+Also done to the container, outside the repo: `rustup target add wasm32-wasip1` and `wasm32-unknown-unknown`. The repo's working tree is clean (`git status --short` is empty); installs left only ignored `node_modules` folders and one ignored `dist`.
+
+| Check | Command | Where | Result | Time |
+|---|---|---|---|---|
+| Web: install | `pnpm install --frozen-lockfile` | repo, `apps/web` | pass | 1–3 s (store warm) |
+| Web: typecheck | `pnpm typecheck` | repo | pass | 11 s |
+| Web: lint | `pnpm lint` | repo | pass | under 1 s |
+| Web: unit tests | `pnpm test` | repo, before the wasm build | pass: 45 tests, 5 skipped (`src/worker/core.test.ts` skips without the wasm file) | 11 s |
+| Web: unit tests | `pnpm test` | copy, after the wasm build | **pass: 13 files, 50 tests** | 9 s |
+| Web: wasm core | `pnpm build:wasm` (after `rustup target add wasm32-wasip1`) | copy | pass | 303 s (cold cargo) |
+| Web: build | `pnpm build` | repo, without the wasm | fails by design: "apps/web/wasm/lockdown_web.wasm is missing: run `pnpm build:wasm` first" | 1 s |
+| Web: build | `pnpm build` | copy, with the wasm | pass | 3 s |
+| Web: e2e binaries | `cargo build -p lockdown-server -p lockdown-cli` and the three fixture tools from the CI job | copy | pass | 149 s |
+| Web: end to end | `PLAYWRIGHT_BROWSERS_PATH=… LOCKDOWN_E2E_PORT=8811 pnpm e2e` | copy | **pass: 13 of 13** | 327 s |
+| Web: end to end | `pnpm e2e` with the container's own browser | copy | fails at browser launch (wrong Chromium build), then hangs; stopped by hand | — |
+| Capture: install, typecheck, lint, build | `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint`, `pnpm build` | repo, `design/capture` | pass | 2 s, 12 s, under 1 s, 2 s |
+| Capture: engine check | `PLAYWRIGHT_BROWSERS_PATH=… pnpm engine:check --engines chromium --out <dir>` | copy | pass: 617 icons over 8 screens, 0 not one glyph | 14 s |
+| Capture: screenshots | `PLAYWRIGHT_BROWSERS_PATH=… pnpm capture --out <dir> --only desktop-vault-filled --only desktop-item-login-full --widths 390,1280 --themes light,dark` | copy | pass: 12 images, plus `axe.json` and `manifest.json` | 26 s |
+| Desktop: install | `pnpm install --frozen-lockfile` | repo, `apps/desktop` | **fail: 403 on `@snds/dsa`** | 2 s |
+| Desktop: typecheck | `pnpm typecheck` | copy, without `@snds/dsa` | pass | 15 s |
+| Desktop: lint | `pnpm lint` | copy | pass | 1 s |
+| Desktop: component tests | `pnpm test` | copy | **pass: 51 files, 285 tests** | 142 s |
+| Desktop: build | `pnpm build` | copy | pass | 3 s |
+| Desktop: ratchet | `node <dsa>/dist/cli.js ratchet --config ../../dsa.config.json` (what `pnpm ds:ratchet` runs) | copy | pass: `classNameOverrides` 4 of 4, the other three 0 | 17 s |
+| Extension: install | `pnpm install --frozen-lockfile` | repo, `extension` | **fail: 403 on `@snds/dsa`** | 1 s |
+| Extension: ratchet | `node <dsa>/dist/cli.js ratchet --config dsa.config.json` | copy | pass: all four counts 0 | 6 s |
+EXTENSION_ROWS
+| Rust: format | `cargo fmt --all --check` | copy | pass | 2 s |
+| Desktop: Tauri shell | `cargo clippy` / `cargo test -p lockdown-desktop --features shell,…`, `pnpm tauri dev` | — | **not run:** `webkit2gtk-4.1` and `gtk+-3.0` are not installed (`pkg-config` finds neither). `apt-get` lists `libwebkit2gtk-4.1-dev`, so a session allowed to install system packages could run them. | — |
+| Rust: workspace | `cargo clippy --workspace …`, `cargo test --workspace`, `cargo deny check`, `cargo vet --locked` | — | not run (not UI checks; `cargo-deny` and `cargo-vet` are not installed here). The pure-Rust crates do build here, as the wasm and server builds above show. | — |
+| WebKit engine check | `pnpm engine:check --engines webkit` | — | not run; CI installs WebKit on its own runners. | — |
+
+What this means for the build agents:
+
+- The web vault and the capture harness can be fully checked here, end to end and with screenshots, once the pinned Chromium is fetched.
+- The desktop UI's checks all pass here, but only in a copy without `@snds/dsa`. To run them in place as CI does, the session needs `codeload.github.com/snds/dsa` allowed.
+- The current capture has no state for the new screens and no 390 × 844 or 1440 × 900 viewport. Its fixture is "Sam Rivera" with invented `.example` brands (the harness README forbids real sites), so build screenshots will match the Figma structure, not its strings.
 
 ## Risks and open questions
 

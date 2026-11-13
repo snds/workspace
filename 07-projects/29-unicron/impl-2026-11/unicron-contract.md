@@ -368,9 +368,10 @@ row width. Uses `rubberBand()` and the spring tokens. Stops under reduced motion
 - **Done means:** `pnpm tokens:build && pnpm typecheck && pnpm lint && pnpm lint:tokens && pnpm build && pnpm test`
   green in your worktree, your components screenshotted from the playground in at least
   `vale / stone` and `warpcore / graphite` and compared by eye with the Figma PNGs, and a hand-off
-  file `handoff/<your-name>.md` at the worktree root: what you built, exports to add to `index.ts`,
-  rows for `docs/03-components.md`, requests to other owners, open questions, and anything you
-  could not finish, stated plainly.
+  file at `/tmp/claude-0/-home-user/da7340b1-c120-5868-b00d-b7a26c289ebf/scratchpad/handoff/unicron/<your-name>.md`
+  (never inside the repo): what you built, exports to add to `index.ts`, rows for
+  `docs/03-components.md`, requests to other owners, open questions, and anything you could not
+  finish, stated plainly.
 
 ## 8. Ownership
 
