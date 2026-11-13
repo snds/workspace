@@ -11,4 +11,5 @@ Summary:
 - **Asked:** a new visual direction for Unicron, then app identities, Figma variables, components, mobile chrome, gestures, and a full screen refactor of all four apps.
 - **Decided (Sean):** Industrial Spec look; real data in UI; one color system tinted by each app's primary; Carbon icons at 20/16; Apple's floating tab bar UX without Liquid Glass; icon-only mobile tabs with search left and create right; every floating control 48 tall; letter placeholder for app marks; a Warpcore chat workspace with a collapsible context panel.
 - **Built:** Figma variables (theme with 8 modes, space, size), 23 type roles, 27 components, 51 icons, 138 graphite screens on per-app pages. Record: `07-projects/29-unicron/design-direction-2026-11.md`.
-- **Next:** stone (light) screens; validation testing against the test plan.
+- **Also built:** stone (light) copies of all 138 screens; a `surface/scrim` role for full-screen scrims.
+- **Next:** validation testing against the test plan.

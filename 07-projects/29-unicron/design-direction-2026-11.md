@@ -72,10 +72,11 @@ List Row (Inline / Message; Meta style Label / Plain), Button, Nav Item, Top Tab
 
 Per app page: phone row (15–16 screens), desktop row (12), state board (swipe, scrolled, quick create, loading). Warpcore adds the chat workspace (7 desktop, 4 phone). 138 frames. Every app covers its sections, details, create and edit forms, settings, search, an empty state, an error and sheets. Desktop: sidebar for Vale, Lockdown and Synapse; top tabs for Warpcore.
 
+**Stone (light), 2026-11-12:** every frame is copied with ` / stone` added to its name and the frame set to `<app> / stone`. The copies sit below the graphite rows (+4300 on Vale, Lockdown and Synapse; +6800 on Warpcore), with a label above. Nothing is hard-coded, so both themes come from the same variables.
+
 ## 10. Open
 
-- Stone (light) versions of the screens: in progress 2026-11-12.
 - No index frame per page; frame names are ordered instead.
-- Scrims behind sheets are heavy (0.78); quick-create menus use 0.55.
+- Full-screen scrims use the new `surface/scrim` role (near-black in every mode) at 50% behind phone sheets and 60% behind desktop dialogs; quick-create menus use 0.55. Tune after a look in both themes.
 - Desktop list rows now let the status column hug its text, so titles and progress bars sit wider than in older screens.
 - Validation testing against the test plan has not been run on the new screens.
