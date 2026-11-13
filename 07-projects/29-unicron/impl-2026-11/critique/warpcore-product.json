@@ -1,0 +1,251 @@
+{
+ "lens": "product",
+ "summary": "Framework 06 frame: the readers are build agents who implement each brief literally, and Sean, a principal design-systems designer. The bar is a brief that two builders would build the same way, that drops nothing, and that follows cross-app-decisions.md. Context profile: personal-solo (warpcore/AGENTS.md).\n\nCoverage:\n- I built my own inventory from apps/web/src first: 3 places, 5 routes, the shell banners, the chat list and its 3 dialogs, the conversation and composer states, the panel, the canvas, comments, tasks, the Library and all 5 Settings sections.\n- I then read all 26 briefs, sections 1 to 7, the contracts, rules.md, the discovery spec and the D-numbers in 32-warpcore/README.md.\n- I looked at 5 Figma frames at native size: M08, D01, D09, D12, CW01.\n- Detector: none. These are judgment findings, backed by reads and greps of the code and API (store limits, owner checks, the work-partition rule, the triage link).\n\nVerdict: the brief is thorough on real data and on keeping today's features. It names the right fields almost everywhere, and the inventory matches mine. But it was written before cross-app-decisions.md and never revised against it. Its \"Read with\" line (line 12) does not list that file. About half the must-fixes are places where it contradicts a settled cross-app answer:\n- the safe answer in agent prompts\n- the sign-in and first-run frame\n- needs-you on desktop\n- Cmd+K\n- About instead of Updates\n- the theme chip words\n- toast placement\n- the settings width\n- auto-selecting the first doc\n\nThe rest are product holes:\n- On a phone, the chat's context panel can't be reached whenever a higher-priority strip shows.\n- On the phone review screen, the drawn X is left unmapped, so it could end up meaning Reject (final, no question asked).\n- The brief says the task API returns every task. It returns 200, and chats and docs are capped at 100.\n- The Work chip has no visible \"on\" state, and Work can't be changed after the chat starts.\n\nShould-fixes cover:\n- weakened security and privacy signals: the monitor banner, and the \"left your desktop\" line\n- error paths: orphan chats when New task fails, and Undo after a source is already deleted\n- under-specified details: the running-task header, artifact counts, the beside-pane address for a page, long lists\n\n13 must-fix, 19 should-fix, 4 notes. Next pass: revise the brief against cross-app-decisions.md section by section, then re-check the phone reachability table in 3.3.",
+ "findings": [
+  {
+   "severity": "must-fix",
+   "where": "U-13 Task question (lines 788, 803) and N-03 (line 33)",
+   "problem": "The brief makes Allow once the solid button and keeps keys by position (Y = first option, N = second). Cross-app says Deny, the safe answer, is solid and takes focus, Allow once and Always are text buttons, and keys go by meaning. A builder who follows the cross-app order (Deny first) and the brief's key rule makes Y deny. One who follows the brief makes the risky answer the most prominent one.",
+   "evidence": "cross-app-decisions.md §2 lines 36-39: \"The safe answer (Deny) is the solid button and takes focus; Allow once and Always are text buttons... Keys go by meaning, not position.\" unicron-contract.md 5.1b #44: \"one option marked safe that is solid and takes focus\". Brief line 788: \"Solid **Allow once**. Text buttons **Deny** and **Always**\"; line 803: \"Y presses the first option and N the second\". Code: tasks/task-question.tsx:17-24 orders by position today.",
+   "fix": "Rewrite N-03 and U-13: mark Deny as the `safe` option (solid, focused on arrival); Allow once and Always as needs-you-text; an open question keeps Reply solid. Keys by meaning: Y = Allow once, N = Deny, 3 = Always, whatever the visual order. Update the U-13 copy and the slice-3 test (\"Y and N answer only the first question\") to assert meaning, not position."
+  },
+  {
+   "severity": "must-fix",
+   "where": "U-15 Review on a phone (lines 866, 885-890) with Figma M08",
+   "problem": "The drawn phone Review has a neutral X on the left and a primary checkmark on the right, both icon-only. The brief names Reject (secondary) and Push to main / Open pull request, but never says which Float Button is which. It also never says whether the X means Reject or Leave. Reject ends the task for good and asks nothing (Q-15). A builder who maps Reject to the X puts a final action behind an icon that reads as \"close\". The approve button also stays icon-only, against cross-app.",
+   "evidence": "Screenshot mobile-08-tasks-review-diff.png: bottom row is X and checkmark only. app-warpcore.md 'Could not be determined': \"what the close button means on the phone review screen (reject or leave)\". Brief 4.0 line 228 (neutral left, primary right). cross-app §10: \"On a phone, a button that approves, allows or spends shows its word (FloatButton extended)\". Brief line 1553 (Q-15): Reject \"ends a task for good\".",
+   "fix": "Specify the phone Review bottom row exactly. Leave is the TopBar back button. Left: `FloatButton extended` neutral \"Reject\" (word visible, never an X). Right: `FloatButton extended` primary with the applyAs word (\"Push to main\" or \"Open pull request\"). Apply the same extended rule to Start on the phone plan screen (U-12 line 756)."
+  },
+  {
+   "severity": "must-fix",
+   "where": "U-04 strip priority (line 385), U-09 Phone (line 649), U-02 top row (line 284)",
+   "problem": "On a phone the only way into a chat's context sheet (Tasks, Artifacts, Envs, Files) is the drawn chat-context strip. That strip comes last in a single-strip priority list, after offline, spend near the cap, new activity, a finished task and any running task. While any task is running, or the phone is offline (D10's normal case), the context sheet can't be reached. The things it holds then have no way in on a phone: route and cost facts, the project Change action, the Files tab, and New canvas or New note in this chat.",
+   "evidence": "Brief line 385: \"Order: sign-in expired, a task waits on you, offline, spend paused, spend near the cap, new activity, finished task, running task, chat context (drawn).\" Line 284: on the Chat tab the top row holds only Chats and Settings. U-07 phone head is the drawn overline only (CW M1). cross-app §8 line 101: \"A place that belongs to a section opens from that section's page-head sheet.\"",
+   "fix": "Give the context sheet a second entry that is always there on a phone. Make the chat's page head (overline and title) the button that opens a sheet listing Chats and Context, per cross-app §8. Or keep a context Float Button in the top row on the Chat tab. Then state in 3.3 how many steps \"Context panel on a phone\" takes."
+  },
+  {
+   "severity": "must-fix",
+   "where": "U-04 Sign-in expired (line 374), U-26 (lines 1275-1283), Q-11 (line 1549)",
+   "problem": "An expired sign-in is drawn as needs-you: a yellow strip on the phone and a yellow NeedsYou block on desktop. Signed out at start, and the first run with no models, are an EmptyState inside the normal shell. Cross-app settled all three differently. A fully closed app gets the focus frame. One broken connection gets a critical Banner with SIGN IN. Warpcore gets one first-run step, 'Connect a model.' with Connect and 'Not now'.",
+   "evidence": "cross-app-decisions.md §4 lines 55-61: focus frame (AppFrameFocus, 432 px) when the whole app is closed; \"One connection is broken... channel 4, a critical Banner with SIGN IN\"; \"Warpcore gets one step, 'Connect a model.', primary Connect, text 'Not now'.\" unicron-contract 5.1b #1 lists 'Warpcore U-26' for AppFrameFocus. Brief line 1275: \"The code has no onboarding flow, so none is added.\"",
+   "fix": "Rewrite U-26: signed-out and failed-to-load use AppFrameFocus, with the lockup at the top and one primary (Sign in or Reload). Add the one-step first run in the focus frame: \"Connect a model.\" with Connect (opens /settings/models) and the text button \"Not now\". Rewrite the U-04 sign-in row as channel 4, a critical Banner with Sign in, or the focus frame when every call returns 401. Drop Q-11 as settled."
+  },
+  {
+   "severity": "must-fix",
+   "where": "U-04 'A task waits on you' (line 375), U-09 Rail (line 645)",
+   "problem": "On desktop, a task that waits on the person shows only as the Tasks tab count. In a chat it becomes a yellow needs-you strip above the composer chips. Cross-app picked one NeedsYou block at the top of the content column on every desktop screen, with the yellow strip for phones only. It also says a second waiting thing becomes an ordinary row under a 'Waiting on you' header.",
+   "evidence": "cross-app-decisions.md §1 row 3 (line 23): \"NeedsYou: one block at the top of the content column on every screen on desktop; the yellow status strip on a phone.\" §2 line 33-34: second waiting item as a row under 'Waiting on you', block shows `// +1`. Brief line 375 desktop column: \"The Tasks tab count. In a chat with the panel closed: the same strip above the composer\"; line 645 repeats the desktop strip.",
+   "fix": "On desktop, render one NeedsYou block at the top of the content column on Chat, Docs, Search, Spend and Settings for the oldest waiting task. Its solid action is Answer, Review or Open, and it carries `// +1` when more wait. Remove the desktop yellow strip above the composer. In the Tasks tab of the context panel, show other waiting tasks as rows under a 'Waiting on you' SectionHeader."
+  },
+  {
+   "severity": "must-fix",
+   "where": "U-01 keys (lines 171, 189, 272), U-19 entry (line 1030)",
+   "problem": "Cmd or Ctrl+K is made a shortcut for Search. Cross-app reserves Cmd/Ctrl+K for a command menu in all four apps ('Warpcore adds a small command menu'), whose last row is 'Search everything for …'. The brief also has no `?` keys list, no Cmd+, for Settings and no Cmd+\\ for the chat list, all of which cross-app requires.",
+   "evidence": "cross-app-decisions.md §6 lines 87-90: \"Cmd/Ctrl+K means 'do or go by name' in all four... Warpcore adds a small command menu.\" \"`?` opens the keys list in all four... Cmd+, opens Settings. Cmd+\\ toggles the sidebar.\" Grep of the brief for 'keys list', 'command menu', 'Cmd or Ctrl + ,': no matches.",
+   "fix": "Keep `/` for Search. Add a U-27 command menu on Cmd/Ctrl+K: go to Chat, Docs, Tasks, Search, Spend, Settings and its sections; New chat, New doc, New task; open a recent chat by name; last row \"Search everything for …\". Add the `?` keys list (Vale X7's form), Cmd+, to /settings, and Cmd+\\ to show or hide the chat list. Add them to 5.2 and the slice-1 tests."
+  },
+  {
+   "severity": "must-fix",
+   "where": "U-21 sections (lines 1112, 1118), U-25, U-04 New version banner (line 383)",
+   "problem": "Settings keeps a section named 'Updates' and shows a dismissable info Banner on every section root for each new web build. Cross-app renames the section 'About' with 'This app' and 'Server' groups. It allows only a mark on the way into Settings, with no banner unless this web copy is too old to talk to its server. Some update words also differ from the shared update kit.",
+   "evidence": "cross-app-decisions.md §3 lines 43-50: \"One form: a mark on the way into Settings... and the update rows in About. No toast, no strip, no status-line button for an update. One exception: a web copy too old to talk to its server shows the info Banner\"; \"Warpcore renames 'Updates' to 'About'\"; words \"Check for updates automatically\". Brief line 1264: \"Check every 6 hours\"; line 383 Banner on every new build; line 1118 the mark only inside the section list.",
+   "fix": "Rename section 05 to About (groups This app, Server). Put the update mark (count `01`) on the Settings Float Button and the About nav item. Remove the new-version Banner, and add the 'too old to talk to its server' Banner as the only exception. Use the kit's words: \"Check for updates automatically\" in place of \"Check every 6 hours\". Update 5.3 and Q-01."
+  },
+  {
+   "severity": "must-fix",
+   "where": "U-24 Appearance (lines 1233-1236)",
+   "problem": "The theme chips read Light, Dark, System, and the brief says 'The chips keep the ordinary words.' Cross-app fixed the row as chips System, Stone, Graphite in all four apps, with light and dark only in a tooltip.",
+   "evidence": "cross-app-decisions.md §5 lines 75-76: \"Theme in all four apps: one Field Row 'Theme' with chips **System, Stone, Graphite**; light and dark appear only in a tooltip.\"",
+   "fix": "Chips System, Stone, Graphite in that order, with tooltips \"Light\" and \"Dark\" on Stone and Graphite. Keep the stored values light, dark and system in `warpcore.theme`, so nothing on the device changes. Update 5.3 and the U-21 phone status (\"System\")."
+  },
+  {
+   "severity": "must-fix",
+   "where": "N-17 (line 47), U-03 (line 338), U-21 (lines 1118, 1136)",
+   "problem": "The settings section list has three widths in one brief: 270 px on desktop (N-17, U-21), 220 px at medium (U-03, U-21), and neither is cross-app's 204. Two builders will build different widths. The SettingsFrame part in Unicron is built at 204 anyway.",
+   "evidence": "cross-app-decisions.md §5 line 64: \"section list 204 px on desktop; one content column up to 720 px\"; §14 line 155: \"Settings section list 204.\" unicron-contract 5.1b #13 SettingsFrame \"section list 204\".",
+   "fix": "Use SettingsFrame as is: a 204 px list and content up to 720, with no app width knob. Delete 'settings section list 270' from N-17 and the 220 px medium variant. At medium, state only where SettingsFrame switches to the pushing list."
+  },
+  {
+   "severity": "must-fix",
+   "where": "U-04 Toasts (lines 391-400), U-20 (line 1092), U-22 (lines 1172, 1174)",
+   "problem": "Toasts are placed bottom centre on desktop. Cross-app puts them bottom left of the content. Several toast words also break the shared rules: 'OpenRouter connected.' and 'Added to your message. It isn't sent yet.' end with full stops, and 'Caps saved' and 'Disconnected Groq' confirm a settings save that cross-app says is silent on success.",
+   "evidence": "cross-app-decisions.md §1 line 22: toast \"bottom left of the content on desktop, three at most\"; §12 line 144: \"Toasts: no full stop\"; §5 line 70: \"Save: silent on success\"; unicron-contract 5.1b #19 Toaster \"bottom left of the content on desktop\".",
+   "fix": "Use the Toaster's own offset (bottom left of the content). Drop the 'Caps saved' and 'Disconnected <name>' toasts: the row's new value is the confirmation. Reword 'OpenRouter connected' with no full stop. Reword the add-to-message toast to one phrase with no full stop, such as \"Added to your message, not sent\"."
+  },
+  {
+   "severity": "must-fix",
+   "where": "U-15 'Many' (line 855); counts in U-06 (line 445), U-15 (lines 842, 845), U-16 (line 912), U-19",
+   "problem": "The brief says 'The API returns every task; there are no pages.' That is false. The task list stops at 200, chats at 100, docs at 100 and search at 30. The chip counts, the 'Tasks // 03 running' overline, 'Chats // 014', 'Docs // 041' and the spoken 'N results' all read as totals, so they become silently wrong once a person passes those numbers. The discovery spec already flagged the 200 limit.",
+   "evidence": "apps/api/src/tasks/store.ts:132 `.limit(200)`; apps/api/src/sessions/store.ts:53 `SESSION_PAGE = 100`, :55 `SEARCH_PAGE = 30`; apps/api/src/docs/store.ts:8 `LIBRARY_PAGE = 100`. app-warpcore.md last section: \"GET /api/tasks returns the 200 most recently updated tasks... Chip counts... are only true below that.\"",
+   "fix": "Correct line 855. Say each list shows the newest 200 tasks, or 100 chats or docs. When a list returns exactly its limit, show the count with a plus sign (for example `200+`) and add a foot line, \"Showing the newest 200. Search finds older ones.\" Task search over the client list has the same limit, so say so in U-19. Add a server count to the wishes in 6.3."
+  },
+  {
+   "severity": "must-fix",
+   "where": "U-16 Desktop (line 915) with U-17 (line 959)",
+   "problem": "Arriving at Docs on desktop selects the first doc and opens it in the reader, typable at once. Cross-app allows auto-selecting the first row only where the list puts what needs you first. The Docs list has no needs-you ordering. Here it also opens a live sync connection and loads the editor (the app's largest chunk) on every visit, and a keystroke goes straight into a shared canvas.",
+   "evidence": "cross-app-decisions.md §9 line 113-114: \"Nothing chosen in a detail column: the section as overline, 'Nothing open.', 'Pick a … to see it here.' Auto-selecting the first row is allowed only where the list puts what needs you first.\" canvas/canvas-editor.tsx opens a HocuspocusProvider per open doc. Figma desktop-09 shows a selected row, but cross-app overrides it (apps-contract §4a).",
+   "fix": "On arrival, the reader column shows the cross-app empty detail: overline `Docs`, \"Nothing open.\", \"Pick a doc to see it here.\" Select a doc only on the person's click, or by address /docs/<id>. Note the drawn-frame difference in the hand-off."
+  },
+  {
+   "severity": "must-fix",
+   "where": "U-08 chips row (lines 553, 556)",
+   "problem": "Work is a FilterChip used as a toggle. Yet the brief says 'No chip shows the inverted active look except the chosen one in the new-chat group'. Taken literally, Work switched on looks the same as off. Work decides where the chat's data may go (local models only, enforced by the server), and it can't be changed after the first message. So a person may start a chat without being able to see whether it is Work. Two builders will build this differently.",
+   "evidence": "Brief lines 553 and 556. apps/api/src/sessions/replies.ts:159 refuses non-local models for `partition === \"work\"`; contracts index.ts:66 \"A session's partition is set here and never changes.\"",
+   "fix": "State the on look: Work pressed uses the Filter Chip active look (inverted ink) with `aria-pressed=\"true\"`, plus the `work` icon. The exception sentence then covers the model group and the Work toggle only. Once the chat exists, the overline's `Work` replaces the chip, as written."
+  },
+  {
+   "severity": "should-fix",
+   "where": "4.0 Destructive confirmation (lines 225, 234), U-12 Cancelled (line 766), U-22 Disconnect and Remove (lines 1164, 1172), Q-15 (line 1553)",
+   "problem": "Cross-app §10 says 'Undo if the code can; ask if it cannot', with focus starting on Cancel. The brief makes Cancel task, Reject and Disconnect one press with no question and no undo. Disconnect drops a key that can never be read back. The brief claims 'New task from this one brings it back', but that form has no plan field, so an edited plan is lost. 4.0 also moves focus to the title on a layer with no field, where ConfirmDialog starts on Cancel. Provider Remove says 'Keep it' instead of Cancel.",
+   "evidence": "cross-app-decisions.md §10 lines 120-121. contracts tasks.ts:66 `plan: PlanSteps.optional()` exists on CreateTaskRequest, but U-11's field table (lines 703-711) has no plan. Brief line 234: \"Opening a layer moves focus to its first field, or to its title when it has none.\"",
+   "fix": "Reconcile Q-15 with §10. Reject, Disconnect and Cancel task ask through ConfirmDialog, with focus on Cancel and a yes that repeats the verb. List Stop as the one named exception (a runaway task must stop in one press) and send it to the cross-app file. Or have New task from this one carry the edited plan, sending `plan`, and say so. In 4.0, say confirmations focus Cancel. Use Cancel, not 'Keep it'."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-04 Banners (lines 368, 389), Monitor row (line 382)",
+   "problem": "The monitor banner shrinks: section roots only, hidden on short screens and while the keyboard is open, never on pushed screens. The brief calls this 'as today', but today's monitor banner has no short-screen hide and sits above every place. Its code cites w6-03: a banner appears in every open surface session. On a phone in landscape, an urgent flagged issue (not a paused task) now never shows.",
+   "evidence": "monitor/monitor-banner.tsx:141 (\"w6-03: the plan's 'a banner appears in every open surface session'\"), :165 (no `frame-tight:hidden`, unlike shell/new-version.tsx:126); shell/shell.tsx:179 renders it above every place.",
+   "fix": "Keep the monitor banner on every screen, pushed screens included, at every size. On short screens use `Banner size=\"compact\"`. Hide it only while the keyboard is open. Correct the 'as today' sentence. Keep the U-05 Tasks page-head entry as the way back after dismissing."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-09 Environments tab (line 628), Keeps and changes (line 653)",
+   "problem": "Today, when the last reply was not answered on the desktop, the panel opens with the line 'The last reply left your desktop, and came from {model}.' It is the privacy signal the panel shows first. The brief keeps only a 'Route: Cloud' value in the third tab of a panel that starts as a rail, and says it keeps 'every fact of today's details list'. That notice was not in the details list, so it disappears without a mention.",
+   "evidence": "chat/conversation-panel.tsx:51 `The last reply left your desktop, and came from {modelName(lastReply.model)}.`; ConversationPanel comment: \"Anything that needs attention comes first\". Grep of the brief for 'left your desktop': no match.",
+   "fix": "Keep the signal where the eye is. Add `// cloud` to the agent meta of a reply whose model is not local (U-07 meta row), and put the Route row first in Envs. Or show a one-line caption in the Tasks tab head, \"The last reply left your desktop (model).\" Add it to U-09's Keeps list."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-04 Offline (lines 376, 1327), 6.2 D10 (line 1566) against U-08 (line 578)",
+   "problem": "The offline strip says 'Reading only. Drafts are kept.' But U-08 keeps Send while offline, which queues the message ('Sends when you're back online.'), and canvas edits keep working and sync later. The person is told they can only read, then the app lets them send. 6.2 says D10 (phone offline is read-only) stands, but the code already goes beyond D10 and the brief keeps that.",
+   "evidence": "chat/conversation-state.tsx:565-568 sets waitingToSend instead of refusing; canvas/canvas-editor.tsx 'Reconnecting. Keep this open, and your edits will sync when it's back.'; README D10.",
+   "fix": "Strip line: \"Messages send when you're back.\" or \"Offline. Drafts are kept.\" In 6.2, list D10 against today's queued send as a question for Sean, rather than 'Stands'."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-04 Removed source toast (line 397), U-23 Remove (line 1207), U-21 rules (line 1138)",
+   "problem": "A removed source is deleted for good when the person leaves the Tasks section. But its Undo toast lives app-wide and stays for up to 6 s after they leave. Undo is then offered after the key is already gone. Today this can't happen, because the undo row lives inside the Settings sheet and goes when the sheet closes.",
+   "evidence": "settings/source-settings.tsx:244-250 commits pending removals on unmount; RemovedRow lives inside the sheet. The brief moves Undo to a Sonner toast (Q-04) and Settings to a page.",
+   "fix": "Pick one rule. Either the toast closes, taking Undo with it, when the person leaves the section, and the delete commits then. Or the delete waits for the toast whatever the navigation, with the timer owned above the section. Write the chosen one in U-23 and the slice-5 test."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-11 Flow (lines 699, 725), U-16 New doc Chat field (line 933)",
+   "problem": "With Chat set to 'New chat', the app first creates a chat, then the task. If the task call fails, the brief keeps the form text, but the new empty chat already exists. Pressing Plan again makes a second chat. New doc's 'New chat' never says what the chat is named.",
+   "evidence": "Brief line 699 steps 3-4 (POST /api/sessions, then POST /api/sessions/<id>/tasks); line 725 \"Everything typed stays\". U-16 line 933 only says \"As in U-11\".",
+   "fix": "Once a chat is made, switch the form's Chat field to that chat, so a retry reuses it. Name the chat after the task's first line, or the doc's title (\"Untitled canvas\" when empty). Add a test: a refused task after a new chat leaves exactly one chat."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-15 Detail by state (lines 864-871)",
+   "problem": "For running and ended tasks, the brief points to 'the drawn running screen'. That screen's overline is all invented data (`SEA-48 // Workspace // Codex`), and the brief doesn't say what replaces it. U-12 does this only for planned tasks. The repo and branch, and the workspace-context chip, are shown for every state today. In the brief they appear only on the plan screen, so after Start the Tasks section can't show them. Where Patch goes on a done or rejected task is also unstated, though Q-15 relies on it.",
+   "evidence": "tasks/task-detail.tsx renders ContextChip, elapsed and repoName for every task (in TaskDetail's meta row) and the Patch button in Changes. Brief U-12 line 747 defines `Planned // repo // branch` only for planned.",
+   "fix": "Give every state a head overline from real fields: `<State> // snds/lockdown // main // Coding`. Add a 'Runs with' block (Alias, Cap, Context with Show) to running and ended detail. Put Patch in the 'Changes' head for done, stopped and failed tasks that have a diff."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-09 Artifacts and Files (lines 598, 619-620, 641)",
+   "problem": "Pages are counted from 'the loaded messages' only. The Artifacts count, a rail count, grows as the person scrolls back, and old pages are missing. 'Tasks of this chat that have a diff' and 'Changed by tasks' can't be known without fetching every task's diff, because TaskView has files only while a proposal waits. The brief never says when those fetches happen.",
+   "evidence": "contracts tasks.ts TaskWaiting proposal carries `files`; ended tasks have none until GET /api/tasks/<id>/diff. Messages load 100 at a time (conversation-state loadEarlier).",
+   "fix": "Define it. A task 'has a diff' when its trace has a proposal or its resolution is set. Fetch diffs lazily when the tab opens, with the file count shown as `…` until loaded. For Pages, label the count as from loaded messages, or leave Pages out of the rail count. Add a test that a tab's count equals its rows."
+  },
+  {
+   "severity": "should-fix",
+   "where": "3.1 Beside pane address (line 160), U-10 States (line 687)",
+   "problem": "The beside pane keeps its state in `?beside=<kind>:<id>`. But a page (an HTML block in a reply) has no ID; it is not a stored artifact. Two builders will invent different keys, and a reload may reopen the wrong block.",
+   "evidence": "artifacts/html-block.tsx reads the block from the message's syntax tree; app-warpcore.md 'Chat workspace: what is real today': no artifact table or ID.",
+   "fix": "Specify `?beside=page:<message id>.<block index>` (the index of the fenced html block in that message), and say what happens when the message is not loaded: load it, or show 'This isn't here any more.'"
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-08 Model chips (line 551), U-11 Chat select and Alias (lines 706, 709)",
+   "problem": "Long lists are not handled. The new-chat model row is a single-choice chip group of Auto plus every alias, beside the Work chip, in one row at 390 px. It has no rule for more aliases than fit. The New task Chat field is a plain Select over up to 100 chats, with no search.",
+   "evidence": "cross-app-decisions.md §5 line 71-73: up to four short choices as chips; \"five or more = a CHANGE action opening a menu (a sheet on a phone)\". sessions/store.ts:53 SESSION_PAGE 100.",
+   "fix": "Chips only while the aliases plus Auto number four or fewer; otherwise one model chip that opens the U-08 picker, as it does in a chat. Make the Chat field a searchable picker (Command list in a popover, sheet on a phone) with recent chats first."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-15 Review (lines 883-887), U-09 Files (line 641), U-07 Copy (line 518), U-13 countdown, U-22 Connect (line 1161), U-21 statuses (line 1508)",
+   "problem": "Several small words and rules differ from cross-app:\n- 'Accept' is the fallback button word; cross-app says Approve.\n- File states are 'Changed'; cross-app says MODIFIED.\n- A blocked Accept is a warning Banner, not a visible reason line tied by aria-describedby, with the control kept focusable.\n- Copy shows 'Copied' for 1.5 s, not 2 s.\n- The countdown has no under-a-minute form.\n- Connect relabels to 'Checking the key', although a working button keeps its label.\n- Counts like '3 connected' are not two digits.",
+   "evidence": "cross-app-decisions.md §12 line 141 (Approve / Reject), §11 line 135 (ADDED, MODIFIED, DELETED, RENAMED), §14 line 160-161 (disabled reason line), §1 line 28 (2 s), §13 lines 148-149 (two digits; `NN S` under a minute), §9 line 116 (Button loading keeps its label).",
+   "fix": "In copy section 5.3:\n- Use Approve as the fallback word.\n- Use Modified for the file state.\n- Show the applyBlocked text as a visible line under the buttons with `aria-describedby` on the primary, kept in the tab order.\n- Show Copied for 2 s.\n- Show the countdown as `00:45` down to `45 S`.\n- Connect keeps its label with Button `loading`.\n- Write counts as `03 connected` and `02 sources`."
+  },
+  {
+   "severity": "should-fix",
+   "where": "4.0 Layers (line 224), U-16 New doc (line 927), U-20 Caps (line 1085), U-05 (line 414)",
+   "problem": "Dialog sizes contradict the brief's own rule and cross-app's named sizes. New doc has three fields but is 480 px, which the brief reserves for up to two. The Caps form is 480, where cross-app sizes forms at 640. The Monitor list is 640, where the review size is 560.",
+   "evidence": "cross-app-decisions.md §14 lines 154-155: \"Dialog sizes by name: question 480, review 560, form 640, compose 720, viewer 960, full.\" Brief line 224: \"480 px wide for a confirmation or up to two fields, 640 px for a form.\"",
+   "fix": "Name the size, not the pixels: confirmations `question`, Monitor `review`, New doc, Caps, provider detail, Add endpoint and Add source `form`, New task `form`. Drop the 480/640 rule from 4.0 and point to cross-app §14."
+  },
+  {
+   "severity": "should-fix",
+   "where": "3.1 rule 2 (line 181), U-02 gestures (line 302), U-02 top row (line 284)",
+   "problem": "Three phone chrome behaviors differ from cross-app §8:\n- A second tap on the Chat tab goes to the Chats list instead of the tab's root (here, the open chat) with scroll to top and refetch.\n- The non-gesture path for pull-to-refresh is 'tap the active tab again' instead of a plain 'Check again' action.\n- The Chats list, which belongs to the Chat section, opens from a top-row button instead of the section's page-head sheet.",
+   "evidence": "cross-app-decisions.md §8 lines 101-106: section places open from the page-head sheet; \"A second tap on the active tab goes back to the tab's root, scrolls to the top and fetches again (built into TabBar)\"; \"Every pull-to-refresh also has a plain 'Check again' action.\"",
+   "fix": "Chat tab reselect: scroll the open chat to the newest message and refetch. Put Chats, and Context (see the context-sheet finding), in the chat page-head sheet. Add a 'Check again' text action at the foot or head of the Chats, Docs and Tasks lists."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-21 Phone (lines 1123-1134)",
+   "problem": "The phone Settings is a list of section rows. Cross-app says the phone shows the drawn Settings rows first, then the full section list. The drawn rows (Daily cap with Change, provider status rows) were the one-tap path to the most-used settings. The section head also lacks the one-line description cross-app asks for.",
+   "evidence": "cross-app-decisions.md §5 line 64-66: \"a section head of a title and one line\"; \"Phone: the drawn Settings rows first, the full section list under them\". Figma mobile-15-settings / desktop-12-settings rows: Daily cap Change, provider rows with Manage.",
+   "fix": "Phone Settings: first the Spend row, then the real versions of the drawn rows (Daily cap with Change, each connected provider with Manage), then the section list. Give each section a heading plus one line, for example Models: \"Accounts that answer when your desktop can't.\""
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-06 Phone bottom row (line 465) against U-19 Phone (line 1051)",
+   "problem": "On the phone Chats screen, the search button 'opens Search on its Chats filter'. But phone Search is drawn without filter chips. The filter would be applied and invisible, with no way to see or clear it. The Docs list also relies on Search's Docs filter, which a phone doesn't have.",
+   "evidence": "Brief line 465 and line 1051 (\"Phone. As drawn, without filter chips.\"); Figma mobile-13-search shows no chips.",
+   "fix": "Either show the filter chips on phone Search too (scrolling chip row under the field), or open plain Search from the Chats screen and drop 'on its Chats filter'. Say which in both briefs."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-22 Under the lists (line 1154)",
+   "problem": "'How providers work' links to `docs/help/providers.md`. The web app doesn't serve that file: it lives only in the private repo. The link has no reachable target, least of all for someone other than Sean. The repo rules say never to add a control that does nothing.",
+   "evidence": "apps/web/public holds only icons, manifest and sw.js; no help route in apps/web/src; README D2: repo `snds/warpcore` is private; apps-contract §1.4 \"Never add a control that does nothing.\"",
+   "fix": "Either serve help pages from the app (for example `/help/providers`, built from docs/help at build time, a small read of data that exists) and link there, or leave the link out until slice 8 adds help pages. Name the choice."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-11 States (line 726) and every other layer with fields",
+   "problem": "What happens when a form with typed text is closed is defined only for New task (the draft is kept). Rename, Project, New doc, Caps, provider detail, Add endpoint and Add source say nothing. Two of these hold secrets: provider keys and source keys.",
+   "evidence": "cross-app-decisions.md §10 lines 122-123: \"Closing a form with typed text: 'Discard changes?' with DISCARD and KEEP EDITING. Keeping the draft for the session... is allowed.\" Brief U-22 line 1180: a key 'is never kept on the device'.",
+   "fix": "Add one 4.0 rule. Short layers (Rename, Project, Caps) close without asking. New doc keeps its draft like New task. Forms with a secret ask 'Discard changes?' and never keep the key typed into them."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-08 chips row (lines 547-556), 6.1",
+   "problem": "DR §7 is Sean's recorded decision: 'Environment is picked from chips above the composer.' The brief turns that chip row into a model picker plus Work and repo chips, which replaces his decision visibly. Section 6.1 does not raise it as a question, though apps-contract 1.6 asks for that.",
+   "evidence": "design-direction-2026-11.md §7 line 64; apps-contract.md §1.6: \"Recorded product decisions stand... unless the design visibly replaces them; then record the change... as a proposal with the question for Sean.\"",
+   "fix": "Add a Q-20: \"The environment chips become model, Work and repo chips until the server has environments. Yes, or keep the row for environments only and leave the model picker where it is.\""
+  },
+  {
+   "severity": "note",
+   "where": "6.2 D11 (line 1567)",
+   "problem": "The brief says D11 'Stands' and that the Work chip 'takes cloud aliases off the picker, as the code does'. But D11 and dec-08 say work sessions ALWAYS go to Claude, and D13 repeats it. The code does the opposite: work chats are local only, refused otherwise, and labelled 'Stays on your desktop'. The brief doesn't change behavior, but it presents a decision-versus-code conflict about where work data goes as settled.",
+   "evidence": "32-warpcore/README.md D11: \"work sessions always Claude\"; checklist.md dec-08: \"Work sessions always go to Claude.\" apps/api/src/sessions/replies.ts:158-159 refuses non-local models for work, citing dec-08.",
+   "fix": "Move it to 6.1 as a question for Sean: is a Work chat local only (today's code and copy), or always Claude (D11)? Keep today's behavior until he answers."
+  },
+  {
+   "severity": "note",
+   "where": "U-10 HTML blocks (line 682), Q-06",
+   "problem": "U-10 says opening the card shows Page first and 'Nothing runs until the person opens the card, which keeps today's rule.' Today's rule is stricter: code shows first, and the page runs only when the person switches to Page. A person who opens the card to read the code now runs the model's HTML first. The sandbox still isolates it, and Q-06 discloses the change, but the 'keeps today's rule' line is inaccurate.",
+   "evidence": "artifacts/html-block.tsx:28-29: \"The code shows first, because a reply can still be arriving, and so nothing runs until someone asks for it.\"",
+   "fix": "Reword step 2 to \"Opening the card runs the page (Q-06)\", or open on Code and make Page one more press. Leave the decision to Sean's answer on Q-06."
+  },
+  {
+   "severity": "note",
+   "where": "U-14 monitor hold (line 817), Q-07",
+   "problem": "Triage becomes the solid action on every device. Its link is a `claude://` deep link to Claude Desktop. On a phone or a machine without the Claude app, the main action may do nothing. The brief has no state for that, and it matters for people other than Sean.",
+   "evidence": "apps/monitor/src/triage.ts:45-46 builds `claude://claude.ai/new?q=` and `claude://code/new?q=` links.",
+   "fix": "Add one line to U-14 and U-05. After Triage, if the page is still in view after a moment, show \"Opens in Claude Desktop.\" with a Copy prompt action. Or keep Go on primary on compact widths. Mention this in Q-07."
+  },
+  {
+   "severity": "note",
+   "where": "Header 'Read with' (line 12); whole brief",
+   "problem": "The brief was written before cross-app-decisions.md (brief 19:49, decisions 21:21 on 2026-11-13) and never revised against it. Most must-fixes above trace to that. Two smaller real-data points: task rows use 'Index by position', which changes as the list re-sorts, while rules.md asks that numbers be real identifiers. And some Q items (Q-04, Q-11) are now settled by cross-app.",
+   "evidence": "apps-contract.md §4a: cross-app-decisions.md \"overrides a brief that says otherwise\"; rules.md 1.3: \"Numbers are real identifiers: task 014\". Brief line 844.",
+   "fix": "Add cross-app-decisions.md to 'Read with'. Do a pass section by section (§1 to §14). Close Q-04 and Q-11 as settled. Either drop the position index or label it as a position, and keep the wish for a short task ID."
+  }
+ ]
+}

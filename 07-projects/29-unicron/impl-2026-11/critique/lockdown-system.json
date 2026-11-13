@@ -1,0 +1,244 @@
+{
+ "lens": "system",
+ "summary": "I reviewed the Lockdown undrawn-area brief (/home/user/workspace/07-projects/29-unicron/impl-2026-11/app-lockdown-undrawn.md) through the design-system and rules lens. The readers are the build agents, who will implement it as written, and Sean, a principal design-systems designer.\n\n**Standard.** I followed framework 06 (target user, coverage, refute-first). I checked the brief against: design-direction-2026-11.md, cross-app-decisions.md, rules.md, apps-contract.md, unicron-contract.md sections 5, 5.1a, 5.1b and 6, and app-lockdown.md.\n\n**What I read and looked at.**\n- All 2,835 lines of the brief: sections 1 to 7 and all 54 briefs.\n- 20 of the 37 Figma PNGs: Mobile 01, 02, 04, 07, 08, 10, 12, 13, 14, 15, 16; States 01 to 04; Desktop 01, 06, 07, 08, 09, 11, 12.\n- I did not open Desktop 02 to 05 and 10, Mobile 03, 05, 09 and 11, or the stone copies.\n- I checked claims against the code where it mattered: trash_days in types.ts, files-panel.tsx, web-client.ts, the pairing and add-device words, frame.ts:48, and the CrownJewel exports in /home/user/unicron.\n- No automated detector ran. This is judgment backed by grep and screenshots. The desktop PNGs may have been shown scaled down, so the screenshot findings rest on layout and labels, not fine finish.\n\n**What the brief does well.**\n- The inventory is complete: 143 areas, nothing dropped.\n- Secrets, codes and approvals use only the security parts, and those parts exist (CrownJewelGate, CrownJewelSurface and CrownJewelMark are exported).\n- The real-data rule is applied with care, and wishes are listed separately.\n- The phone chrome on list screens matches the drawn frames: search left, three icon tabs, create right, the strip slot, the scrolled state, sheets.\n- Swipes follow the safety rules.\n\n**Main weakness: drift from cross-app-decisions.md.** The brief differs from the shared answers in many places:\n- Search entry, breadcrumb, Escape and matched words.\n- The Quick access GO TO group and the `?`, ⌘, and ⌘\\ keys.\n- Count format (`061`, `000`, `1.2k`).\n- Update notices in the status line and strip.\n- Failed-action, nothing-chosen and working-button states.\n- The Settings frame, the Theme row and the choice controls.\n- The medium-width back button and the 844 × 390 short-screen layout.\n- Duplicate merge.\n- Button words (\"Make\", articles, toast full stops, \"Recently deleted\", KEEP EDITING, \"Not now\").\n\n**Rule breaks and contradictions inside the brief.**\n- Two yellow needs-you shapes: S5 against X3; I8 on the phone against X3.\n- Two primaries on one layer: I7's link step on the phone; E3's popover on desktop.\n- S1 says Sharing has no primary, while S2 and S5 each name one.\n- 3.3 says Settings and Sharing have no bottom row, yet T8, T5, S2 and S5 have primaries on the phone.\n- C2 says 640 px and full screen, while 3.5 says a TV sign-in is a 560 px review and a sheet on the phone.\n- The row overflow menu: V1 says none, 4.0 says there is one; on touch, some actions are reachable only by press-and-hold.\n- A trash Banner with two actions, which no listed part supports.\n\n**Would it pass the rules.md section 12 self-check?** Not yet. It fails on:\n- one primary per layer (I7 phone, E3);\n- at most one needs-you (S5, I8 phone);\n- two bars at most at the phone bottom (toasts sit above the strip);\n- signal discipline (the H4 step edge reuses the selected-row edge; the H1 hero turns green only at 00);\n- the 4 px grid (the 150 px extension frames).\n\n**Phone design.** Lists, item detail, forms and Settings are really designed for the phone. Sharing tabs S2, S4 and S5 have no phone section, and phone Settings sections do not say where their primary goes.\n\n**Medium width.** Covered in 3.4, except that the way back conflicts with cross-app.\n\n**States.** Mostly present through the 4.0 defaults. But 4.0's own error default (a critical toast for a failed action) breaks cross-app §9, so every brief that relies on it inherits the error.\n\n**Next pass.** Fix in this order: the 15 must-fix items (cross-app alignment first, since one rewrite of 4.0, 5.1 and 5.3 fixes many), then the should-fix items, then the notes.",
+ "findings": [
+  {
+   "severity": "must-fix",
+   "where": "3.1, 3.2 (Search row), 3.8, X4 Search, 5.2 (Search, Codes search), 6.3 W15",
+   "problem": "Search differs from the cross-app answer on five points. (1) On desktop the only way in is the field in All items; there is no Search nav item. (2) The breadcrumb is `ITEMS // SEARCH`. (3) The empty overline is `RESULTS // 00`. (4) One Escape goes straight back to where the person was. (5) Matched words are filed as a core-data wish (W15) and not highlighted.",
+   "evidence": "Brief lines 323, 442 (\"its way in is the drawn field in All items, not a Nav Item\"), 690, 694, 1456, 2607, 2806. cross-app §6: \"Desktop way in (sidebar apps): a 'Search' Nav Item above the first group with `/` in its count slot\"; \"Esc clears, then leaves. The breadcrumb starts with SEARCH. Empty overline: `SEARCH // 00`. Matched words use the shared `Highlight`.\" apps-contract §4a: cross-app overrides a brief. unicron-contract 5.1b #45 builds Highlight. Highlight needs no core data: X4 says the rows are already loaded and filtered by searchRows(). Desktop/11 and Mobile/14 draw `ITEMS // SEARCH` and `RESULTS // 00`, and the brief never says which source wins.",
+   "fix": "Add a \"Search\" NavItem above `ITEMS // NN TYPES` with `/` in its count slot. It is current while Search is open, which also replaces 3.2's \"None\" row and satisfies rules 5.6. Use the breadcrumb `SEARCH`, and the overline `SEARCH // 00` on Search and on the Codes search. Escape clears the field first; a second Escape leaves. Wrap matched text in `Highlight`. Delete W15. Record in 6.2 that this changes labels Sean drew on Desktop/11 and Mobile/14."
+  },
+  {
+   "severity": "must-fix",
+   "where": "X4 Quick access, X6 keyboard map, 6.3 W12",
+   "problem": "Quick access lists items only. It has no GO TO group and no closing \"Search everything for …\" row. The key map lacks `?`, ⌘, and ⌘\\. W12 says \"go to a place\" needs core data, but places are app state.",
+   "evidence": "Brief lines 702-718, 783-793, 2803. cross-app §6: \"Cmd/Ctrl+K means 'do or go by name' in all four; its last row is 'Search everything for …'. Lockdown keeps Quick access on Cmd+K and adds a GO TO group\" and \"`?` opens the keys list in all four … Cmd+, opens Settings. Cmd+\\ toggles the sidebar.\" X1's Keeps line names the app's own `Nav` object (area, view, scope, device): places need no core call.",
+   "fix": "Add a GO TO group under the item results: views, vaults, Codes, Health, Sharing tabs, Settings sections, and Lock as a command. End the list with \"Search everything for '{query}'\", which opens Search with the query. Add `?` (keys list, Vale X7's form), ⌘, / Ctrl+, (Settings) and ⌘\\ / Ctrl+\\ (sidebar) to X6. Delete W12."
+  },
+  {
+   "severity": "must-fix",
+   "where": "4.0 Data, X1 States, X6 Zero and many, 5.2 (All items), H1 sidebar count",
+   "problem": "Counts use the old format. Nav counts are always three digits (`061`), the empty overline is `ITEMS // 000` with All items at `000`, and counts over 999 show as `1.2k`. Unicron builds count formatting into the shared mark API, so a builder following the brief and the component will disagree.",
+   "evidence": "Brief lines 499, 558, 781, 2598. cross-app §13: \"Counts: two digits (07), three from 100, a comma from 1,000. A mark on an icon caps at 99+.\" unicron-contract 5.1b #7 (the mark on NavItem, TabBarItem, RailItem): \"counts follow decisions §13\". The drawn Desktop/01 sidebar and the Mobile/06 sheet show `004` and `017`, so this changes the drawn look.",
+   "fix": "State counts per §13: `04`, `17`, `248`, `1,204`; icon marks cap at `99+`. Use the empty overline `ITEMS // 00`. Delete the `1.2k` rule. Add a line to 6.2 telling Sean that the drawn three-digit counts become two digits."
+  },
+  {
+   "severity": "must-fix",
+   "where": "X2 table rows 2, 4 and 6; X2 Parts; X2 toast table; 1.1 L-06; T4 States",
+   "problem": "Four places break the shared message channels. (1) A downloaded update is a status-line button (`RESTART TO UPDATE // 1.9`) and a phone strip with RESTART, and an asked-for update check raises a toast. (2) Rows 2 to 4 also raise a critical toast. (3) L-06 asks for a needs-you tone on the status line. (4) \"Sign in again\" has three different words: SIGN IN AGAIN, FIX and LOG IN AGAIN.",
+   "evidence": "Brief lines 41, 584, 588, 594, 608, 2060. cross-app §3: \"No toast, no strip, no status-line button for an update\"; the update's home is a mark on the way into Settings plus rows in About. cross-app §1: toasts are channel 2, \"Finished\"; \"Status lines are never yellow\". unicron-contract 5.1b #4 StatusItem: \"tone neutral / live / warning / critical (never needs-you)\". cross-app §4: \"One connection is broken and the rest still works: channel 4, a critical Banner with SIGN IN.\"",
+   "fix": "Delete row 6 and the update-check toast. Put an update mark on the Settings NavItem, the RailItem and the phone's top-right button, with the rows in T10 About. Drop the critical toast from rows 2 to 4. Remove `needs-you` from L-06. Use `SIGN IN` as the one action word in X2 row 2 (status line and strip) and in the T4 Banner, which is the channel-4 home."
+  },
+  {
+   "severity": "must-fix",
+   "where": "4.0 States, E2 States, T0 How a setting behaves, I1 States, 5.2 Detail row, F1/F2/F4 Working, V1 and H1 Could not load",
+   "problem": "Four states differ from cross-app §9. (a) A failed action raises a critical toast (4.0), or a Banner above the footer (E2) or at the top of a Settings section (T0). (b) An empty detail pane says \"Pick an item.\" (c) Working buttons change their label (`UNLOCKING…`, `SETTING UP YOUR VAULT…`, `LOCKING YOUR VAULT…`, `SAVING…`). This also contradicts the brief's own 4.0 rule. (d) A list or report that fails to refresh is replaced by EmptyState critical, even when a good copy was already loaded.",
+   "evidence": "Brief lines 505 (\"keeps its label\"), 506, 974, 1353, 1925, 2262, 2294, 2367, 2608. cross-app §9: \"A failed read with a last good list: keep it, critical Banner with 'Try again' above it\"; \"A failed action: a critical line beside the control, in the server's words\"; \"Nothing chosen in a detail column: the section as overline, 'Nothing open.', 'Pick a … to see it here.'\"; \"A working button keeps its label (Button `loading`).\" cross-app §5: \"on failure the control returns to its old value with one critical line beside it.\" Because these sit in 4.0, every brief that relies on the defaults inherits them.",
+   "fix": "Rewrite 4.0 States: a failed action shows one critical line beside its control (the form's primary, or the settings row, whose value reverts); no toast and no Banner. Empty detail: overline `ITEMS`, title \"Nothing open.\", body \"Pick an item to see it here.\" Working buttons keep `UNLOCK`, `CREATE MY VAULT`, `LOCK MY VAULT` and `SAVE NEW PASSWORD` with Button `loading`. In V1, H1, H3, S1 to S5 and T2: if a refresh fails over a loaded list, keep the list with a critical Banner and `TRY AGAIN`. Show EmptyState critical only when nothing ever loaded."
+  },
+  {
+   "severity": "must-fix",
+   "where": "T0 The Settings frame, T1 (REVEAL), T6 Appearance, 6.3 W13",
+   "problem": "Settings differs from the shared frame in four ways. (1) Content sits in two 432 px columns, with no section head of a title and one line. (2) There are 14 sections but no \"Find a setting\". (3) Every choice hides behind CHANGE and a menu, including two-way choices. (4) There is no Theme row: T6 says none is drawn, and W13 files it as a wish.",
+   "evidence": "Brief lines 1900, 1912-1914, 1922, 1953, 2114, 2804. cross-app §5: \"One SettingsFrame in Unicron: section list 204 px on desktop; one content column up to 720 px; … a section head of a title and one line\"; \"'Find a setting' from ten sections up\"; \"up to four short choices = single-choice chips in the row; choices that each need a sentence = RadioRows; five or more = a CHANGE action opening a menu\"; \"Theme in all four apps: one Field Row 'Theme' with chips System, Stone, Graphite … Lockdown adds the row (a stored choice on the device).\" unicron-contract 5.1b #13 SettingsFrame.",
+   "fix": "Build T0 on SettingsFrame. Use one content column up to 720 px; This Mac stacks Security, Passkeys, Devices and Account in order. Give each section a head (title and one line). Put \"Find a setting\" above the section list. DENSITY becomes chips Comfortable / Compact. REVEAL becomes two RadioRows shown in the section. AUTO-LOCK (7 choices) and CLIPBOARD (6 choices) keep CHANGE menus. Add a Field Row \"Theme\" with chips System, Stone, Graphite (light and dark named only in a tooltip) to Appearance, desktop and web. Delete W13."
+  },
+  {
+   "severity": "must-fix",
+   "where": "3.4 Medium width; X6 Folds and short screens; section 7 slice 3",
+   "problem": "At medium width the way back is \"the breadcrumb's first part\", but the shared answer is a back button. The landscape (short-screen) layout and its 844 × 390 screenshot are missing.",
+   "evidence": "Brief line 378; line 795 says only that useViewport rules are kept; slice 3 tests 390, 800 and 1440. cross-app §14: \"At medium width the way back is a back button in the status line's leading slot; crumbs stay links\" and \"Warpcore's short-screen chrome (a vertical tab bar, the bottom row as a trailing column) and its fold split are the shell's behavior for all four apps. Each app adds an 844 × 390 screenshot.\" unicron-contract 5.1b #4 (StatusItem back slot) and #11 (short-screen chrome).",
+   "fix": "3.4: every pushed screen at medium width puts a back button in the status line's leading slot; crumbs stay links. X6: describe the short-screen layout (vertical TabBar; bottom row as a trailing column; the L-04 detail bottom row as a trailing column too). Add 844 × 390 shots of Items, an item, the editor and Locked to slice 3."
+  },
+  {
+   "severity": "must-fix",
+   "where": "X3 Needs-you vs I8 (Phone), S1 (needs-you slot), S5 (Your contact, requested)",
+   "problem": "The brief allows two yellow shapes and places the phone needs-you in two different ways. (1) I8 makes an item conflict a NeedsYou block in the content on the phone, while X3 puts every phone needs-you in the strip. (2) S5 draws a needs-you block with a solid STOP IT inside the grant's detail, while X3 row 4 shows its own block for the same request on every screen. S1 also moves the slot between the page head and the tabs. (3) X3's suffix for more waiting items is `// 1 MORE`.",
+   "evidence": "Brief lines 656 vs 1231; 639 and 1680 vs 1830; 648. cross-app §1: \"NeedsYou: one block at the top of the content column on every screen on desktop; the yellow status strip on a phone. Never two yellow shapes for one thing.\" cross-app §2: \"The block shows `// +1` after its title when more wait.\" rules.md 2.5.7.1: at most one needs-you per screen. unicron-contract 5.1b #40 builds the `// +1` suffix.",
+   "fix": "Make X3 the only owner of yellow. On the phone every needs-you is the strip, the conflict included; its action opens the item's resolve sheet. On the grant's own screen, X3's block gets the solid `STOP IT`; S5's row shows plain text and secondary buttons. The Sharing page's block sits at the top of the content column like every other screen. Use `// +1` after the title."
+  },
+  {
+   "severity": "must-fix",
+   "where": "S1 Sharing home vs S2 and S5; 3.3 Phone chrome; T5, T8; I7, S3, S5 forms on the phone",
+   "problem": "Where a screen's primary goes is contradictory, and the phone half is not designed. (1) S1 says there is no primary in the Sharing content, but S2 and S5 each name a content primary. (2) 3.3 says pushed screens with a primary get the detail bottom row, then says Settings and Sharing have no bottom row; T8 TURN ON BACKUPS, T5 MOVE MY VAULT, S2 and S5 are such screens. (3) Phone forms whose yes grants access (SHARE, ASK THEM, ADD with the gate) default to a checkmark icon. (4) S2, S4 and S5 have no phone paragraph at all.",
+   "evidence": "Brief lines 1681 vs 1721, 1832, 1835; 367 vs 369; 2085, 2177; 1188, 1761, 1839. cross-app §10: \"On a phone, a button that approves, allows or spends shows its word (`FloatButton extended`)\". unicron-contract 5.1b #3. apps-contract §5: one primary per screen.",
+   "fix": "S1: allow one content primary per tab detail (COMPARE FINGERPRINTS, ACCEPT, OPEN THEIR VAULTS), and say so. 3.3: Settings and Sharing drop the tab bar; any pushed screen with a primary uses the L-04 detail bottom row with the primary at the end. Phone forms whose yes shares or grants use `FloatButton extended` with the word (SHARE, ASK THEM, ADD). Add phone paragraphs to S2, S4 and S5: list first, a row pushes its detail, and where the primary sits."
+  },
+  {
+   "severity": "must-fix",
+   "where": "I7 Share an item, the link shown once (also S4 'then the link shown once')",
+   "problem": "Two primaries on one layer. COPY THE LINK is the primary in the content, and on the phone the top bar's primary becomes DONE. The brief never says what kind of button DONE is on desktop.",
+   "evidence": "Brief lines 1196 and 1202. rules.md 2.5.1 and 2.5.2 (exactly one primary per layer); apps-contract §5.",
+   "fix": "COPY THE LINK is the one primary. DONE is secondary in the desktop footer. On the phone, DONE replaces the leading close control as a text or neutral button, and the top-right primary Float Button is removed for this step."
+  },
+  {
+   "severity": "must-fix",
+   "where": "V3 Possible duplicates",
+   "problem": "The merge uses per-row text actions (`KEEP THIS, MERGE THE REST`, `TRASH`) followed by a Question. The shared decision is a different form.",
+   "evidence": "Brief lines 918-919 and 2636. cross-app §10: \"Merging duplicates always asks: 'Keep which?' radio and one MERGE button. Title 'Duplicates'.\"",
+   "fix": "The group's detail pane lists its items (title, vault, \"changed …\", OPEN). One MERGE button opens a dialog titled \"Duplicates\" with a \"Keep which?\" RadioGroup and one MERGE action. When `mergeable` is false, MERGE is disabled with its reason, and TRASH stays as a row text action."
+  },
+  {
+   "severity": "must-fix",
+   "where": "C2 Sign in a TV or console (vs 3.5)",
+   "problem": "C2 opens a 640 px dialog, full screen on a phone. 3.5 names a TV sign-in as a Review: a 560 px dialog, and an ApprovalSheet sheet on the phone. Under C2's version, the phone yes would follow the form rule and become a checkmark icon.",
+   "evidence": "Brief line 1479 vs line 393 (\"A review that ends in yes or no (a request, add a device, a TV sign-in) | Sheet with ApprovalSheet (L-22) | Dialog, 560 px | Dialog, 560 px\"). cross-app §14: review 560, form 640. cross-app §10: an approving phone button shows its word.",
+   "fix": "Make the scan step a form (640 px dialog, full screen on the phone). Once a code is read, swap to the Review (560 px dialog / ApprovalSheet sheet), as A1 and T2 do. The phone yes is the worded `SIGN IN ON {HOST}` inside ApprovalSheet, never a checkmark."
+  },
+  {
+   "severity": "must-fix",
+   "where": "V1 The row, 4.0 Gestures, C1 menus, I2 (url row), I3 Websites, I9 Large type entry",
+   "problem": "Row actions without a gesture are not designed. (1) V1 draws no overflow button on rows (only right-click, the Menu key, or ⋯ in the detail), while 4.0 says rows have an overflow menu. (2) On touch, the Codes tile or row menu and Show large type are reachable only by press-and-hold. (3) Field Rows get \"the row's menu\", which has no visible trigger and no Unicron part. (4) L-08 says a website row has COPY and OPEN, while I2 and I3 say OPEN plus Copy in the row's menu.",
+   "evidence": "Brief lines 510 vs 824; 1435; 1247; 1001 and 1061 vs 43. cross-app §10: \"Row actions without a gesture: an overflow button on the row on hover and focus, always on touch; the Menu key or Shift+F10; right-click.\" apps-contract §4: \"every action has a non-gesture path\". unicron-contract 5.1b #21 gives ListRow an overflow button; FieldRow (5.1, 5.1b #22) has none.",
+   "fix": "V1 and C1: ListRow overflow button on hover and focus, always shown on touch; swipes stay as shortcuts. Give secret and website Field Rows a trailing overflow (Copy, Show large type, Open), and add \"FieldRow overflow\" to section 1. Choose one website-row answer (COPY + OPEN, as L-08 says) and use it in L-08, I2 and I3."
+  },
+  {
+   "severity": "must-fix",
+   "where": "I8 Item states, In the trash",
+   "problem": "The trash Banner has two actions, RESTORE (secondary) and DELETE NOW (critical text). Banner takes one action in the contract, and the brief does not ask Unicron for more. On the phone, Restore also appears as the bottom-row primary, so the screen shows two Restore controls.",
+   "evidence": "Brief lines 1222 and 960 (bottom row `undo`: Restore). unicron-contract 5.1 Banner \"(tone, icon, title, body, action, optional dismiss)\". L-12 (compact) has \"one text action\". 5.1b #27 adds only `size=\"compact\"`. No multi-action Banner appears in section 1.",
+   "fix": "The Banner keeps RESTORE as its one action (on the phone, drop it from the Banner because the bottom row already restores). DELETE NOW moves to the ⋯ menu as critical text, last. If two actions are wanted, add a Banner `secondaryAction` need to section 1."
+  },
+  {
+   "severity": "must-fix",
+   "where": "5.1 Words, 5.3 every row, X5, I7, I8, V3, S3 to S5, T2 to T9, C1, C2, F1 to F4, W2, toast tables",
+   "problem": "Button and toast words break the shared word rules. The brief's own 5.1 rule cites the banned forms as its examples (\"`ADD A CODE`, `MAKE THE LINK`\").\n- **\"Make\":** MAKE VAULT, MAKE FOLDER, MAKE THE LINK, MAKE THE KIT, MAKE A NEW KIT.\n- **Articles:** ADD A CODE, SIGN IN A TV, PRINT A CARD, COPY THE LINK, ADD A DEVICE, ADD A KEY, START A HOUSEHOLD, ADD AN EMERGENCY CONTACT, CHOOSE A FILE, CHECK THE FILE, OPEN THE FILE, CREATE A NEW VAULT, SCAN THE QR CODE, OPEN THE LINK, ADD THE KEY, TYPE AN ADDRESS, ADD A SERVICE, ADD A FIELD, CHOOSE A PICTURE, CHECK THE KIT.\n- **Toasts ending in a full stop:** \"Saved.\", \"Moved to the trash.\", \"Archived.\", \"Merged. 2 copies are in the trash.\", \"Version 4 is back, saved as version 8.\", \"The request ran out.\"\n- **Holding place:** the view is \"Deleted\" and the words say \"the trash\", not \"Recently deleted\".\n- **\"Discard changes?\"** has DISCARD and CANCEL, with no KEEP EDITING.\n- **First-run skip** is SKIP FOR NOW.",
+   "evidence": "Brief lines 748, 1195, 1797-1798, 2017, 2362, 2563, 2633, 2297, and the toast rows at 600-607, 923, 1165, 660. cross-app §12: \"No 'Make'. No articles in button words.\"; \"'Recently deleted' for the 30-day holding place\"; \"Toasts: no full stop\". cross-app §10: \"'Discard changes?' with DISCARD and KEEP EDITING\". cross-app §4: \"Skip is 'Not now'\".",
+   "fix": "Rewrite 5.1's rule and 5.3:\n- NEW VAULT, NEW FOLDER, CREATE LINK, NEW KIT, ADD CODE, SIGN IN TV, PRINT CARD, COPY LINK, ADD DEVICE, ADD KEY, NEW HOUSEHOLD, ADD CONTACT, CHOOSE FILE, CHECK FILE, OPEN FILE, SCAN QR CODE, OPEN LINK, TYPE ADDRESS, ADD SERVICE, ADD FIELD, CHOOSE PICTURE, CHECK KIT.\n- Toasts lose the final full stop.\n- Rename the Deleted view and its words to \"Recently deleted\" (`RECENTLY DELETED // 00`, \"Move to Recently deleted\").\n- The \"Discard changes?\" question gets DISCARD and KEEP EDITING.\n- F2 step 4's secondary is NOT NOW."
+  },
+  {
+   "severity": "should-fix",
+   "where": "X2 Phone (toasts)",
+   "problem": "On the phone, toasts sit above the status strip, which sits above the bottom row. That stacks three bars at the bottom of the phone.",
+   "evidence": "Brief line 614. rules.md 5.4: \"Do not stack bottom bars. Three bars at the phone bottom (about 150 px) was a defect; two is the limit.\" The same stack happens on detail screens with the L-04 bottom row.",
+   "fix": "While the strip is showing, a toast takes the strip's slot for its lifetime and the strip comes back after it. Or show phone toasts under the top row. Never a third bottom bar. Tell Toaster (L-14 / 5.1b #19) the rule."
+  },
+  {
+   "severity": "should-fix",
+   "where": "E3 Generator options (desktop popover)",
+   "problem": "The 360 px popover has its own primary DONE. A popover has no scrim, so the editor dialog's SAVE LOGIN primary stays visible beside it: two solid primaries on screen.",
+   "evidence": "Brief lines 1374 and 1382. rules.md 2.5.2 counts only the layer above a scrim; 2.6 gives menu scrims only to quick create.",
+   "fix": "On desktop, make DONE secondary, or drop it: changes apply as made, and Escape or a click outside closes the popover. The phone sheet keeps its primary."
+  },
+  {
+   "severity": "should-fix",
+   "where": "H1 hero (vs 6.2 Q13 and 1.4)",
+   "problem": "The hero number turns green (`primary-display`) only at 00, so the identity green comes to mean \"all clear\". The brief rejects exactly that for verified and strong, and the design direction flags green reading as success.",
+   "evidence": "Brief line 1519 vs lines 89 and 2769-2771. design-direction §2 Watch: \"Lockdown green can read as 'success'.\" rules.md 12.6: the accent appears only on live activity and the primary action. Desktop/07 draws 92 in green, so this re-reads the drawn hero.",
+   "fix": "Show the hero in `text-body` at every value and let \"All clear.\" carry the state. If the drawn green hero should stay, add it to Q13 for Sean."
+  },
+  {
+   "severity": "should-fix",
+   "where": "H4 Something happened? detail pane",
+   "problem": "\"The first open step carries the 2 px primary left edge\" reuses the selected-row mark to mean \"next step\". The selected row in the list pane beside it carries the same edge.",
+   "evidence": "Brief line 1654. rules.md 2.5.3 and 8.4: selected = `primary/soft` + 2 px primary edge. unicron-contract 6.5 and `edge-l`.",
+   "fix": "Mark the next step with words, such as an overline `NEXT` or the folio `STEP 03 // 06`, or with a Badge. Keep `edge-l` for selection only."
+  },
+  {
+   "severity": "should-fix",
+   "where": "X6 Long content (detail title), I1 row 2",
+   "problem": "The rule \"over 24 characters it drops to `type-title`, as the frames do for 'Everyday card'\" does not match the frame it cites. \"Everyday card\" is 13 characters and still drops on Mobile/04, while \"Steam\" on Mobile/02 is display-compact. I1 just says \"display-compact or type-title, as drawn\", so two builders will pick different switches.",
+   "evidence": "Brief lines 774 and 944. Screenshots Mobile/02 (Steam, large) and Mobile/04 (Everyday card, smaller, above the card art).",
+   "fix": "Write the rule the frames follow. For example: kinds drawn with card art (Card) use `type-title`; other kinds use `type-display-compact`, and fall back to `type-title` when the title will not fit on one line. Put the same rule in X6 and I1."
+  },
+  {
+   "severity": "should-fix",
+   "where": "I8 (In the trash), V1 (Deleted caption), 5.2 (Deleted empty), 6.2 Q10",
+   "problem": "\"30 days\" is written as fact, but each vault sets its own trash period (the V2 menu offers 7 days to a year). In All vaults, the Deleted list mixes vaults with different periods, so \"Trashed items stay here for 30 days\" is false for some rows.",
+   "evidence": "Brief lines 853, 1222, 2604, 2755. Code: `trash_days` per vault (apps/desktop/src/core/types.ts:502); fixtures use 30 and 7 (features/organization/organization.test.tsx:28,34); detail-pane.tsx:360 reads it per vault. apps-contract 1.4: never hard-code sample values.",
+   "fix": "Bind I8 to the item's vault (`trash_days`). In a single-vault Deleted view, use that vault's number. In All vaults, say \"Each vault keeps deleted items for its own time\". Remove the bare \"30\" from 5.2 and Q10."
+  },
+  {
+   "severity": "should-fix",
+   "where": "1.3 Card art; I2 Payment card; I9 Wi-Fi guest card",
+   "problem": "Card art and the guest card are built in Lockdown's own layer from surface-raised, a hairline and a 4 px top edge. Unicron round 2 builds `Tile` for exactly this, naming Lockdown's card art.",
+   "evidence": "Brief line 77. unicron-contract 5.1b #33: \"Tile (a raised panel with a primary top edge; Lockdown's card art uses it)\". apps-contract §2: \"No local look-alike of a Unicron component.\"",
+   "fix": "Build both on `Tile`. Only the card's inner layout (number groups, expiry, QR) stays app-level."
+  },
+  {
+   "severity": "should-fix",
+   "where": "X5 Questions vs T5 step 3, T8 Turn off backups, T10 Developer reset; I3, S2, T2 'small dialog'",
+   "problem": "Several Questions hold content ConfirmDialog does not have: Field Rows with DigitGroups for a server key, a Checkbox, and a Text Field that arms the button. T10's Question is 560 px, which is a review width. Four dialogs are called \"small\" with no named size.",
+   "evidence": "L-02 (line 37): ConfirmDialog is \"overline, title, one line of body, Cancel, and one action\". Brief lines 2084, 2190, 2230, 1069, 1714, 1727, 1993. cross-app §14: \"Dialog sizes by name: question 480, review 560, form 640…\".",
+   "fix": "T5's key check is a Review: 560 px, facts, then the yes. For T8 and T10, use a ConfirmDialog with a children slot at 480 px, and add that slot to section 1. Name each \"small dialog\": passkey details 560, Show code 480, phrase check 480, Add a device 560 (it becomes A1's review)."
+  },
+  {
+   "severity": "should-fix",
+   "where": "X1 Gestures, V1, C1, H1 (phone lists)",
+   "problem": "Pull-to-refresh is not designed anywhere, and neither is its plain \"Check again\" action.",
+   "evidence": "A grep of the brief finds no pull-to-refresh. design-direction §6: \"pull down to refresh\". app-lockdown.md \"What must change in the shell\": \"pull to refresh = sync\". cross-app §8: \"Every pull-to-refresh also has a plain 'Check again' action.\"",
+   "fix": "On phone Items, Codes, Health and the Sharing lists, pulling runs `client.sync()` (or `security()` on Health) and shows `SYNCING` in the strip. Add a `CHECK AGAIN` text action in the page head's actions slot as the non-gesture path. Snap with no motion under reduced motion."
+  },
+  {
+   "severity": "should-fix",
+   "where": "S1 Offline, S4 States (offline), S4 'KEPT IN YOUR VAULT'",
+   "problem": "Controls are disabled with no reason tied to them. A page Banner names the cause, but each control does not.",
+   "evidence": "Brief lines 1693, 1801, 1803. cross-app §14: \"Disabled controls show their reason as a visible line tied with aria-describedby, and stay in the tab order.\" unicron-contract 5.1b #37.",
+   "fix": "Give each disabled control a `disabledReason` (\"Needs the server. You're offline.\"). The Banner can stay. Turn \"KEPT IN YOUR VAULT\" into a caption after the action, not a disabled button."
+  },
+  {
+   "severity": "should-fix",
+   "where": "5.1 One spelling; X1 chips and sheet; V1 swipes and menu; 6.2 Q14",
+   "problem": "One screen would ship two spellings: the chip `FAVOURITES` and the menu \"Add to favourites\" beside the swipe `FAVORITE`, and \"licence\" in names.",
+   "evidence": "Brief lines 549, 836, 843, 2590, 2776. The code uses \"favourite\" (features/organization/row-menu.tsx:53-55); States/01 draws FAVORITE. Q14 itself says Sean's preference file is US English.",
+   "fix": "Use US spelling (Favorites, license) in every brief row now, and schedule the code rename in slice 4. Keep Q14 as a confirmation, not an open fork."
+  },
+  {
+   "severity": "should-fix",
+   "where": "H1 Protections",
+   "problem": "Over-designed: eight Field Rows, most saying their state twice (BACKUPS \"Off\" + `OFF`; RECOVERY KIT \"Made, not tested\" + `NOT TESTED`; BREACH CHECK value + `ON`). The drawn frame has two \"Good news\" rows.",
+   "evidence": "Brief lines 1536-1547. Desktop/07 (GOOD NEWS 02). warpcore/AGENTS.md UX: \"Say it in the fewest words that work.\"",
+   "fix": "One carrier per state. The value is the state word, or a Badge sits next to a factual value (date, count), never both. Drop Badges from rows whose value already names the state."
+  },
+  {
+   "severity": "note",
+   "where": "1.1 L-09, L-16; X1 table",
+   "problem": "Prop names drift from the merged parts: the brief uses `depth` and `countTone=\"needs-you\"`, while round 2 ships `level` and the shared `mark` with a tone.",
+   "evidence": "Brief lines 44, 541-542. unicron-contract 5.1b #7 (one `mark` API, tone neutral / needs-you) and #8 (`level`).",
+   "fix": "Use the 5.1b names in X1 and V2, so builders do not wait on props that will never exist."
+  },
+  {
+   "severity": "note",
+   "where": "X2 row 5 (Opening the vault, or syncing)",
+   "problem": "The same state has two tones: the desktop status line is live, the phone strip is neutral (as drawn). Opening a vault is ordinary loading.",
+   "evidence": "Brief line 587. States/04 draws a neutral accessory (\"UNLOCKING // PERSONAL + FAMILY\"). rules.md 2.5.4 (the live color only on live or agent activity) and 1.6.",
+   "fix": "Neutral on both surfaces."
+  },
+  {
+   "severity": "note",
+   "where": "1.1 L-07 FilterChipGroup scroll",
+   "problem": "The fade at the chip row's cut edge is a second gradient. The rules allow only the scroll-edge fade under the phone chrome.",
+   "evidence": "Brief line 42. rules.md 1.1: \"The one allowed gradient is the scroll-edge fade under mobile chrome.\"",
+   "fix": "Ask Sean, or cut the row cleanly with the last chip partly visible."
+  },
+  {
+   "severity": "note",
+   "where": "B3 Save prompt and passkey sheet",
+   "problem": "Heights of 150 px are off the 4 px grid. They come from code that the brief keeps line for line.",
+   "evidence": "Brief lines 2529 and 2535. extension/src/pages/frame.ts:48. rules.md 5.3: component heights step in 4 px.",
+   "fix": "Record it as an accepted miss with its reason (the clickjacking-tested frame sizes), or move to 152 with the extension tests updated."
+  },
+  {
+   "severity": "note",
+   "where": "I5 Files, States",
+   "problem": "The state \"Too large on the web path\" cannot appear. The web vault refuses attachments, and the brief hides Files there.",
+   "evidence": "Brief line 1145. apps/web/src/core/web-client.ts:19 lists attachments among the refusals. files-panel.tsx:28-33: MAX_FILE_BYTES is the page-picker path.",
+   "fix": "Drop the state, or say it applies only when the desktop app falls back to the page's own picker."
+  },
+  {
+   "severity": "note",
+   "where": "3.3 Scrolled",
+   "problem": "The scrolled behavior is set for list screens only. Pushed screens (item detail, Settings sections, Sharing) do not say whether the large title collapses into the top bar.",
+   "evidence": "Brief line 370. rules.md 6.5. unicron-contract 5.2 (TopBar with a small centred title).",
+   "fix": "State it: on pushed screens the large title collapses into the TopBar's small centred title, and the detail bottom row stays."
+  },
+  {
+   "severity": "note",
+   "where": "B1 Popup frame",
+   "problem": "\"The App Lockup at its small size\": AppLockup has no size prop in the contract, and section 1 does not ask for one.",
+   "evidence": "Brief line 2450. unicron-contract 5.1 AppLockup (`name`, `initial`, `showName`, `mark`).",
+   "fix": "Add a need for AppLockup `size=\"sm\"` to section 1, or use the mark alone in the popup."
+  }
+ ]
+}

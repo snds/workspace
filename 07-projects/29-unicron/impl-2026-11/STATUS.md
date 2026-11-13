@@ -26,11 +26,16 @@ If the session is lost, a new agent picks up from here._
 1. **Discovery: done.** Seven agents. All files above are committed.
 2. **A usage limit stopped nine agents at about 21:00 UTC.** Sean turned on usage credits and the
    session moved to Claude Opus 5.5. Everything finished before the stop was kept.
-3. **Unicron round 1:** tokens and the 8 themes, type and styles, Carbon icons and the codemod, and
-   the core controls are built in four worktrees. Now: merge, three reviewers, fixes.
-4. **Unicron round 2:** queued behind round 1 in the same run (`scratchpad/tools/unicron-track.js`):
-   eight build areas, merge, six reviewers, fixes, docs and the changeset, a clean-copy verify, then
-   a pre-release (`1.0.0-pre.1`) for the apps. Its scope is contract sections 5.1, 5.1a and 5.1b.
+3. **Unicron round 1: done** (local `5a7b148`, not pushed). Tokens and the 8 themes, type and
+   styles, Carbon icons and the codemod, core controls. Merged, three reviewers, 17 findings, all
+   fixed. 486 unit tests, 31 codemod tests and 71 browser checks pass. All 164 sampled colors match
+   Figma in the 8 modes. 249 contrast misses from Figma's own values are kept as named exceptions
+   for Sean. Pre-release `1.0.0-pre.1` packed.
+4. **Unicron round 2: building** in eight worktrees, as three parallel runs
+   (`scratchpad/tools/u2-build-a.js` shell chrome → frame and chat; `-b.js` primitives, overlays,
+   data-a; `-c.js` foundation, security, data-b). Then `u2-post.js`: merge, six reviewers, fixes,
+   docs and the changeset, a clean-copy verify, and pre-release `1.0.0-pre.2` for the apps. Scope:
+   contract sections 5.1, 5.1a and 5.1b.
 5. **App groundwork:** Warpcore done (`66b54f0`, local). Vale, Synapse and Lockdown resumed.
 6. **Undrawn areas:** four first-draft briefs written. The cross-app critic's 27 findings are
    settled in [cross-app-decisions.md](cross-app-decisions.md). Five remaining critics, then four
