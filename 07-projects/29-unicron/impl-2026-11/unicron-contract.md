@@ -370,6 +370,37 @@ key capture, sketch and scan tools, HTML mail frame; Lockdown's print pages, cam
 setting; Warpcore's editor skin and diagram theme; Synapse's graph stage, editor skin, merge
 chooser, severity marks, scope menu and tray.
 
+### 5.1c Round 2 late additions: the revised briefs' new asks
+
+The four revised briefs (section 1.2 "New asks" in each `app-<name>-undrawn.md`) asked for 31
+things beyond 5.1b; merged, they are 20 parts. They are built **after the round-2 merge**, in two
+lanes: **c-shell** (worktree `/home/user/wt/unicron-shell`) and **c-parts** (worktree
+`/home/user/wt/unicron-overlays`), then merged before the round-2 reviewers. Where a row amends a
+5.1a or 5.1b row, this row wins.
+
+| # | Part and what it adds | Source | Lane |
+|---|---|---|---|
+| C1 | `FloatButton` takes the same `mark` as 5.1b #7 (a count or a square, tone neutral or needs-you, joined to the accessible name). Uses: the update mark on the Settings button (decisions §3), an open-comments count, a square while a filter is on | Vale NA3, Warpcore NA1, Lockdown LA2, Synapse SNA1 | c-shell |
+| C2 | The mark slot of 5.1b #7 also takes a `Kbd`: the "Search" Nav Item shows the search key (`/`) there (decisions §6) | Vale NA2, Lockdown LA1 | c-shell |
+| C3 | `NavItem checked` uses real roles inside a `nav`: a checkable row is `role="checkbox"` (calendars); a one-of-many row is `role="radio"` in a labelled group (accounts). `menuitemcheckbox` only inside a menu. **Amends 5.1a** | Vale NA1 | c-shell |
+| C4 | `NavSection tree`: opt-in tree keys, `role="tree"` with `treeitem` children, ↑ ↓ move, → opens or goes to the first child, ← closes or goes to the parent, Enter opens, Home and End | Synapse SNA6 | c-shell |
+| C5 | `Accessory`: the text area is one button (a tap or a swipe up opens the strip's place); `action` is a sibling button, never inside it | Vale NA5, Warpcore NA6, Lockdown LA7, Synapse SNA7 | c-shell |
+| C6 | `Toaster` on a phone takes the status-strip slot just above the bottom row, so the bottom never holds three bars. A live strip with an action (undo send) is never covered: the toast waits until it ends. A live strip without an action gives way for the toast's time, then comes back. A needs-you strip never gives way: the toast sits under the top row instead. The frame tells the Toaster which case applies | Vale NA6, Warpcore NA7, Lockdown LA4, Synapse SNA8 | c-shell |
+| C7 | `StatusItem` and `Accessory`: countdown and progress text are `aria-hidden`; an `announce` string goes to one visually hidden polite live region owned by the frame, so a screen reader does not read every tick | Synapse SNA9 | c-shell |
+| C8 | List + detail shrink order as frame behavior: when the content is narrower than list minimum + gap + detail minimum (320 + 24 + 480 = 824 px, as knobs), the sidebar shows as its rail first; narrower still, the detail is pushed as at medium width | Synapse SNA4 | c-shell |
+| C9 | Pull to refresh on the phone content scroller (`onRefresh` on the frame's main scroller): a pull past 64 px runs it; the status strip shows the app's live status while it runs; under reduced motion the list does not stretch. Every app still offers a plain "Check again" action (decisions §8) | Lockdown LA6 | c-shell |
+| C10 | Dialog sizes cap at the viewport minus 48 px; below a size's own width the dialog uses `full` | Synapse SNA5 | c-parts |
+| C11 | `ConfirmDialog` takes children in its body at 480: `RadioRow`s, a short list of consequence lines (an icon and one sentence each), a `Checkbox`, or a Text Field that arms the yes (`confirmDisabled` with a `disabledReason`). Focus still starts on Cancel | Vale NA4, Lockdown LA3 | c-parts |
+| C12 | `Banner size="compact"`: the text wraps when it must and is never cut | Vale NA7 | c-parts |
+| C13 | `FilterChip` as a trigger: `kind="trigger"` with a trailing `chevron--down` and `aria-haspopup`, or `kind="button"` (a plain action); neither has an active look | Warpcore NA2 | c-parts |
+| C14 | `ArtifactCard state="writing"`: the meta in the live tone after a `StatusOrb` while a reply is still writing the block | Warpcore NA3 | c-parts |
+| C15 | `AgentPrompt`: each option names its key (`key: "y" \| "n" \| "3"`), so keys follow meaning, not position; and `layout="inline"`: at compact width the options show in place, with no Answer button and no sheet. **Clarifies 5.1b #44** | Warpcore NA4 | c-parts |
+| C16 | `Table`: a selected row (`primary-soft` and the 2 px edge, `aria-selected`) and a header row that stays in view inside the table's own scroll | Synapse SNA2 | c-parts |
+| C17 | `TruncatedText`: the full text opens at the pointer's spot and stays put, wraps between a minimum and a maximum width (knobs), and aligns to the start of the line; on keyboard focus it opens from the element. **Amends 5.1a and 5.1b #20** | Synapse SNA3 | c-parts |
+| C18 | A trailing overflow button (⋯) after the text actions of `FieldRow` (5.1b #22), `SecretField` (#49) and `CodeDisplay` `row`, `tile` and `field` (#50): always shown; an `AdaptiveMenu` (a menu on desktop, a sheet on a phone). Items come from the app. The security parts' reveal, copy and clipboard rules apply to every item that reveals or copies | Lockdown LA5 | c-parts |
+| C19 | `NeedsYou size="compact"`: one line (the title and one solid action), 48 px, for the top of an open dialog or sheet. While a compact one shows, the full block behind the scrim is hidden, so one yellow shape shows | Lockdown LA8 | c-parts |
+| C20 | **Not a new type role.** Warpcore NA5 asked for "response strong" (17/28, strong weight). `Prose variant="response"` draws `strong`, `b` and `h4` at the response role's size and leading in the strong weight, inside Prose; no 24th role. Whether to name it as a role is a question for Sean | Warpcore NA5 | c-parts |
+
 ### 5.2 Shells (the shell agent owns the detail)
 
 Apps must not lay out system components with `className` (their DSA ratchets count it), so the
@@ -495,3 +526,7 @@ integrator reconciles the file and the lockfile at merge.
 9. Figma loose ends decided: Tab Bar active icon is `text-body`; Toggle Row's rule defaults to the
    top; Filter Chip keeps square corners; Rail Item "Alert" is named `live`; Field Row's action is
    `text-body` in every size except Display, which keeps `secondary-live` as drawn.
+10. **"Response strong" is not a 24th type role** (5.1c C20). Prose's response variant draws bold
+    text at the response size in the strong weight. Alternative: add it to Figma and the role set.
+11. **The phone toast takes the status-strip slot** and yields to a needs-you strip by moving under
+    the top row (5.1c C6). Alternative: toasts always under the top row on a phone.
