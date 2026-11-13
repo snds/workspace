@@ -1,0 +1,12 @@
+{
+ "kind": "feature",
+ "key": "evid",
+ "label": "REVIEW",
+ "name": "Element Review evidence",
+ "desc": "Each element's own photo or a drawing from the app's code, with the proposal drawn exactly beside it.",
+ "start": "2026-11-02",
+ "end": "2026-11-05",
+ "order": 4,
+ "link": "https://github.com/snds/dsa/pull/44",
+ "linkText": "#44"
+}

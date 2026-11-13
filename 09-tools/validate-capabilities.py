@@ -9,6 +9,8 @@ in frontmatter (carried into `03-skills/skills.registry.json` by build-registry.
 This gate checks, with no third-party deps:
   - each capability entry is well-formed (kind/detect/install/fallback/powers);
   - `fallback` is degrade|block|route; a `route` names a real `fallback_skill`;
+  - `status`, when present, is adopted|pilot (a pilot's claims, evidence and deadline are
+    checked by `capability-trial.py validate`);
   - every `powers` target is a real skill;
   - every skill `requires:` id resolves to a capability;
   - reciprocity: skill requires C  <=>  C.powers lists skill;
@@ -30,6 +32,7 @@ SKILLS_REG = ROOT / "03-skills" / "skills.registry.json"
 
 VALID_KINDS = {"mcp", "cli", "env"}
 VALID_FALLBACKS = {"degrade", "block", "route"}
+VALID_STATUS = {"adopted", "pilot"}  # optional; absent means adopted. A pilot is on trial: capability-trial.py
 REQUIRED_FIELDS = {"kind", "provides", "detect", "install", "fallback", "powers"}
 
 JSON_BLOCK = re.compile(r"```json\s*\n(.*?)\n```", re.DOTALL)
@@ -57,6 +60,8 @@ def check_contract(caps, skills, prose):
             errors.append(f"capability '{cid}': kind '{c['kind']}' not in {sorted(VALID_KINDS)}")
         if c["fallback"] not in VALID_FALLBACKS:
             errors.append(f"capability '{cid}': fallback '{c['fallback']}' not in {sorted(VALID_FALLBACKS)}")
+        if "status" in c and c["status"] not in VALID_STATUS:
+            errors.append(f"capability '{cid}': status '{c['status']}' not in {sorted(VALID_STATUS)}")
         if c["fallback"] == "route":
             fs = c.get("fallback_skill")
             if not fs:

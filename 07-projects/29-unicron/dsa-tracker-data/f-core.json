@@ -1,0 +1,12 @@
+{
+ "kind": "feature",
+ "key": "core",
+ "label": "P0\u20134",
+ "name": "Core library",
+ "desc": "The scan, patterns and ratchet, the add-on packages, and release tarballs.",
+ "start": "2026-10-15",
+ "end": "2026-10-30",
+ "order": 1,
+ "link": "https://github.com/snds/dsa/pull/5",
+ "linkText": "Phase 2 PR"
+}

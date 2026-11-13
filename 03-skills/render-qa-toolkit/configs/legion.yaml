@@ -100,9 +100,9 @@ motion_stress:
   resize_to_first: true
 
 reference_match:
+  # Reports distances and diff images, never a verdict (see SKILL.md → Honest limits).
+  # A match verdict comes from `vqa prove` in visual-prove-engine.
   reference_path: null   # user supplies northstar still path
-  ssim_threshold: 0.88   # animated/procedural scenes — slightly looser
-  rgb_mad_threshold: 22.0
   pixel_diff_threshold: 32
   min_region_area: 500
   dilation_iterations: 4

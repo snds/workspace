@@ -1,0 +1,8 @@
+{
+ "group": "dash",
+ "title": "Re-scan from the page with real progress, through a scan relay",
+ "status": "done",
+ "order": 3,
+ "link": "https://github.com/snds/dsa/pull/26",
+ "linkText": "#26"
+}

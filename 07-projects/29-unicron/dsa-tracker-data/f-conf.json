@@ -1,0 +1,12 @@
+{
+ "kind": "feature",
+ "key": "conf",
+ "label": "99%",
+ "name": "99% confidence",
+ "desc": "Measure correctness with human labels until the ready cut clears 99% precision.",
+ "start": "2026-11-05",
+ "end": "2026-11-30",
+ "order": 7,
+ "link": "https://github.com/snds/dsa/pull/46",
+ "linkText": "dsa bench"
+}

@@ -20,6 +20,7 @@ on:
       - "02-shared-references/skill-routing-cases.jsonl"
       - "02-shared-references/schemas/**"
       - "03-skills/visual-prove-engine/**"
+      - "03-skills/visual-qa-toolkit/**"
       - "03-skills/play-prove/**"
       - ".github/workflows/validator-fixtures.yml"
       - ".claude/hooks/dispatcher.py"
@@ -77,6 +78,7 @@ on:
       - "02-shared-references/skill-routing-cases.jsonl"
       - "02-shared-references/schemas/**"
       - "03-skills/visual-prove-engine/**"
+      - "03-skills/visual-qa-toolkit/**"
       - "03-skills/play-prove/**"
       - ".github/workflows/validator-fixtures.yml"
       - ".claude/hooks/dispatcher.py"
@@ -183,3 +185,18 @@ jobs:
         run: |
           git fetch -q --depth=1 origin "${{ github.event.pull_request.base.sha }}"
           python3 09-tools/intent-gate.py diff --base "${{ github.event.pull_request.base.sha }}"
+
+  # The UI toolkit's visual_diff answers to the same contract, on the same scene: every
+  # planted defect listed, every noise frame quiet, for every shipped config.
+  visual-diff-calibration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Install measurement substrate
+        run: python3 -m pip install numpy Pillow opencv-python-headless scikit-image PyYAML
+      - name: visual_diff calibration (planted defects, zero miss / zero false-fire)
+        working-directory: 03-skills/visual-qa-toolkit
+        run: python3 -m scripts.calibrate_visual_diff

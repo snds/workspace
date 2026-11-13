@@ -1,0 +1,10 @@
+{
+ "group": "photos",
+ "title": "Merge #50",
+ "status": "decide",
+ "order": 9,
+ "detail": "After the real-app check holds up.",
+ "owner": "sean",
+ "link": "https://github.com/snds/dsa/pull/50",
+ "linkText": "#50"
+}

@@ -40,6 +40,13 @@ identically on Claude Code, Cursor, or any MCP client. Detection is surface-agno
 *your own available tools* (including tool-search/deferred ones) for the name pattern; for CLIs, a
 `command -v` probe.
 
+**Look up one entry, not the file.** `python3 09-tools/capability-trial.py cap <id>` prints one
+capability and its trial. This file is long; do not ingest it to resolve one id.
+
+**Status.** An entry may carry `"status": "pilot"` or `"adopted"`; absent means adopted. A pilot is
+on trial, and using it comes with one duty: record what it did. See
+[Capability trials](#capability-trials) below.
+
 The fenced `json` block below is canonical and machine-read by `09-tools/validate-capabilities.py`.
 The prose under each heading is the human mirror — keep them in sync (the validator checks that
 every id in the JSON is documented and that `powers` + `route` targets are real skills).
@@ -459,6 +466,607 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
       "fallback": "degrade",
       "fallback_note": "Without the server, run the same commands as a CLI: `python3 09-tools/externals.py exec rea -- <command>` (output is identical; see `externals.py verify rea`). Without Node.js, REA is unavailable: say so.",
       "powers": []
+    },
+    "blender-headless": {
+      "kind": "cli",
+      "status": "adopted",
+      "provides": "Blender without its window: the `bpy` Python module or `blender -b`. Cycles path tracing (volumes included), baking, and glTF/USD export from a script.",
+      "detect": { "method": "shell", "probe": "python3 -c \"import bpy\" || command -v blender" },
+      "install": {
+        "any": "In its own Python 3.13 environment: `pip install bpy==5.2.4` (the LTS). Or install Blender and call `blender -b <file> --python <script>`.",
+        "linux": "Same pip wheel (x86_64, glibc 2.28+). No GPU needed: set the Cycles device to CPU."
+      },
+      "fallback": "degrade",
+      "fallback_note": "No offline render. Say the plate was not rendered; use `vork` for surfaces without volumes. Output paths must be absolute or the save fails.",
+      "powers": ["bake-orchestration", "vfx-volumetrics"]
+    },
+    "openimageio": {
+      "kind": "cli",
+      "status": "adopted",
+      "provides": "OpenImageIO command-line tools (`oiiotool`, `idiff`, `maketx`): read, write, convert, resize and compare images, including EXR and HDR.",
+      "detect": { "method": "shell", "probe": "command -v oiiotool || python3 -c \"import OpenImageIO\"" },
+      "install": {
+        "any": "`pip install OpenImageIO` (the wheel ships oiiotool, idiff and maketx).",
+        "macos": "`brew install openimageio` for the full tool set."
+      },
+      "fallback": "degrade",
+      "fallback_note": "Pillow reads PNG and JPEG only. EXR and HDR stay unread: say so. `idiff` needs an explicit threshold such as `-fail 0.004`; its default fails on rounding.",
+      "powers": ["render-qa-toolkit"]
+    },
+    "colorvideovdp": {
+      "kind": "cli",
+      "status": "adopted",
+      "provides": "ColorVideoVDP (`cvvdp`): a full-reference measure of visible difference between two clips or images, including flicker, in JOD units.",
+      "detect": { "method": "shell", "probe": "command -v cvvdp" },
+      "install": {
+        "any": "`pip install cvvdp`, with PyTorch installed first and ffmpeg on the PATH. Slow without a GPU: run it on a Mac (MPS) or the RTX 5090 PC."
+      },
+      "fallback": "degrade",
+      "fallback_note": "No perceptual score for motion. Fall back to frame-by-frame `vqa compare` and say the clip was not scored as video.",
+      "powers": ["render-qa-toolkit"]
+    },
+    "f3d": {
+      "kind": "cli",
+      "status": "adopted",
+      "provides": "F3D: turn a model file (glTF, GLB, STEP, STL, 3MF, OBJ, USD) into a PNG with one command, so an agent can look at an asset without a game or a CAD app.",
+      "detect": { "method": "shell", "probe": "command -v f3d || python3 -c \"import f3d\"" },
+      "install": {
+        "macos": "`brew install f3d`",
+        "windows": "`winget install --id=f3d-app.f3d -e` (call `f3d-console.exe` from a script).",
+        "linux": "`pip install f3d` and `apt-get install -y libegl1`; with no GPU use the EGL backend (`--rendering-backend=egl`, or `Engine.create_egl()` in Python)."
+      },
+      "fallback": "degrade",
+      "fallback_note": "No picture of the model. Validate structure with `gltf-validator` and say the asset was not looked at.",
+      "powers": ["3d-asset-pipeline"]
+    },
+    "trimesh": {
+      "kind": "cli",
+      "status": "adopted",
+      "provides": "trimesh (Python): load a mesh and measure it: watertight or not, volume, bounds, face count; fix winding, normals and small holes.",
+      "detect": { "method": "shell", "probe": "python3 -c \"import trimesh\"" },
+      "install": {
+        "any": "`pip install \"trimesh[easy]\"`; add `manifold3d` for booleans."
+      },
+      "fallback": "degrade",
+      "fallback_note": "No mesh measurement. Say watertightness and volume were not checked.",
+      "powers": ["3d-asset-pipeline"]
+    },
+    "build123d": {
+      "kind": "cli",
+      "status": "adopted",
+      "provides": "build123d (Python): parametric solid modelling on the OpenCascade kernel. A script becomes STEP, STL, 3MF or glTF, with no window.",
+      "detect": { "method": "shell", "probe": "python3 -c \"import build123d\"" },
+      "install": {
+        "any": "`pip install build123d` (Python 3.11 to 3.14)."
+      },
+      "fallback": "degrade",
+      "fallback_note": "No exact solids. `chisel-mcp` covers boxes and booleans only; say the part was not modelled parametrically.",
+      "powers": []
+    },
+    "kicad-cli": {
+      "kind": "cli",
+      "status": "adopted",
+      "provides": "KiCad's command line: run ERC and DRC, export fabrication files, and export a circuit board as STEP or GLB for an enclosure.",
+      "detect": { "method": "shell", "probe": "command -v kicad-cli" },
+      "install": {
+        "macos": "Install KiCad 10; the binary is `/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`.",
+        "linux": "The official `kicad/kicad` Docker image, or the AppImage.",
+        "windows": "Install KiCad 10."
+      },
+      "fallback": "degrade",
+      "fallback_note": "No board checks or exports. Ask for a STEP export of the board made by hand.",
+      "powers": []
+    },
+    "modal": {
+      "kind": "cli",
+      "status": "adopted",
+      "provides": "Modal: rent a cloud GPU by the second from a command line. Its official example renders Blender frames across many machines.",
+      "detect": { "method": "shell", "probe": "command -v modal" },
+      "install": {
+        "any": "`pip install modal`, then `modal setup` (needs an account with a card on file). Headless: set MODAL_TOKEN_ID and MODAL_TOKEN_SECRET."
+      },
+      "fallback": "degrade",
+      "fallback_note": "It spends money: ask before every run. Without it, render on the CPU at low samples, or on the Windows PC's RTX 5090.",
+      "powers": ["bake-orchestration"]
+    },
+    "ifcopenshell": {
+      "kind": "cli",
+      "status": "adopted",
+      "provides": "IfcOpenShell (Python, plus IfcConvert): read, create and edit IFC building models, and convert them to GLB or OBJ for rendering.",
+      "detect": { "method": "shell", "probe": "python3 -c \"import ifcopenshell\"" },
+      "install": {
+        "any": "`pip install ifcopenshell`. IfcConvert is a separate prebuilt download per OS."
+      },
+      "fallback": "degrade",
+      "fallback_note": "No building-model access. Ask for a GLB or OBJ export made by hand.",
+      "powers": []
+    },
+    "hf-mcp": {
+      "kind": "mcp",
+      "status": "adopted",
+      "provides": "Hugging Face's official MCP server: search the Hub and call MCP-enabled Spaces, including hosted image and 3D generators on shared GPUs.",
+      "detect": { "method": "mcp-tool-present", "match": "mcp__*hub_repo_search*" },
+      "install": {
+        "claude-code": "`claude mcp add hf-mcp-server --scope local -t http https://huggingface.co/mcp?login` (cloud sessions: pass a token header instead of the browser login).",
+        "cursor": "In mcp.json: `\"huggingface\": { \"url\": \"https://huggingface.co/mcp?login\" }`."
+      },
+      "fallback": "degrade",
+      "fallback_note": "No hosted generators. Free GPU quota is small (about one 3D asset a day): do not plan a pipeline on it.",
+      "powers": []
+    },
+    "vork": {
+      "kind": "cli",
+      "status": "adopted",
+      "provides": "vork (Voyager): a headless ray-traced renderer driven by scene JSON. Offline reference plates for surfaces, rings, bent light and lens staging.",
+      "detect": { "method": "shell", "probe": "command -v vork || npx --no-install @voyager-so/vork --version" },
+      "install": {
+        "any": "`npx -y @voyager-so/vork@0.4.0` (a 430 MB binary). Needs Apple Silicon on macOS 26, or NVIDIA ray tracing.",
+        "linux": "With no GPU: `apt-get install -y mesa-vulkan-drivers`, then `VORK_GPU=cpu`."
+      },
+      "fallback": "degrade",
+      "fallback_note": "No reference plate. Say the capture was not compared with an offline render. Its fog is uniform only: volumes go to `blender-headless`.",
+      "powers": []
+    },
+    "chrome-devtools-mcp": {
+      "kind": "mcp",
+      "status": "adopted",
+      "provides": "Chrome DevTools MCP: main-thread performance traces, heap snapshots, console and network for a page in a real Chrome. It does not see GPU passes.",
+      "detect": { "method": "mcp-tool-present", "match": "mcp__*performance_start_trace*" },
+      "install": {
+        "claude-code": "`claude mcp add chrome-devtools --scope local -- npx -y chrome-devtools-mcp@latest --isolated --no-usage-statistics --no-performance-crux`",
+        "cursor": "In mcp.json: `\"chrome-devtools\": { \"command\": \"npx\", \"args\": [\"-y\", \"chrome-devtools-mcp@latest\", \"--isolated\", \"--no-usage-statistics\", \"--no-performance-crux\"] }`."
+      },
+      "fallback": "degrade",
+      "fallback_note": "Capture with `agent-browser` or `playwright`; no trace and no heap snapshot. It adds 63 tools: keep it off until a frame budget fails.",
+      "powers": ["gpu-capture-tooling"]
+    },
+    "blender-lab-mcp": {
+      "kind": "mcp",
+      "status": "pilot",
+      "provides": "The official Blender Lab MCP server: run Python in a live Blender, inspect .blend files in the background, search the bundled API docs.",
+      "detect": { "method": "mcp-tool-present", "match": "mcp__*search_api_docs*" },
+      "_detect_note": "Match glob written from documentation, not from an installed server. Correct it on first install.",
+      "install": {
+        "generic": "Add-on zip from blender.org/lab/mcp-server into Blender 5.1+; `git clone https://projects.blender.org/lab/blender_mcp.git`; register `uv --directory <clone>/mcp run blender-mcp` under the name `blender-lab`. PyPI `blender-mcp` is the community server, not this one."
+      },
+      "fallback": "degrade",
+      "fallback_note": "Use `blender-mcp` (community) for a live session, or `blender-headless` for renders. It runs whatever Python the model writes.",
+      "powers": ["vfx-volumetrics"]
+    },
+    "fxhoudinimcp": {
+      "kind": "mcp",
+      "status": "pilot",
+      "provides": "A community MCP server for SideFX Houdini: build node networks, set up pyro and particle simulations, inspect USD stages, render.",
+      "detect": { "method": "mcp-tool-present", "match": "mcp__*houdini*" },
+      "_detect_note": "Match glob written from documentation, not from an installed server. Correct it on first install.",
+      "install": {
+        "any": "`pip install fxhoudinimcp`, then `python -m fxhoudinimcp install` (needs Houdini 20.5 or later; Apprentice is free and watermarked)."
+      },
+      "fallback": "degrade",
+      "fallback_note": "Volumes come from `blender-headless` or the procedural path instead.",
+      "powers": ["vfx-volumetrics"]
+    },
+    "janction-render": {
+      "kind": "mcp",
+      "status": "pilot",
+      "provides": "JANCTION Render: a hosted service that renders Blender scenes on cloud GPUs and returns frames or an MP4.",
+      "detect": { "method": "mcp-tool-present", "match": "mcp__*render_estimate*" },
+      "_detect_note": "Match glob written from documentation, not from an installed server. Correct it on first install.",
+      "install": {
+        "claude-code": "`claude mcp add --transport http --scope local janction-render https://render.janction.jp/mcp`",
+        "any": "`uvx janction-render try`"
+      },
+      "fallback": "degrade",
+      "fallback_note": "It spends money and uploads the scene: ask first. Without it, render locally with `blender-headless`.",
+      "powers": ["bake-orchestration"]
+    },
+    "mitsuba-3": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "Mitsuba 3 (Python): a research renderer that can compute light by wavelength and render scattering volumes; scenes are Python dicts.",
+      "detect": { "method": "shell", "probe": "python3 -c \"import mitsuba\"" },
+      "install": {
+        "any": "`pip install mitsuba`. Scalar variants run on any CPU; Metal variants on Apple Silicon; CUDA variants on the RTX 5090 PC."
+      },
+      "fallback": "degrade",
+      "fallback_note": "No spectral reference. Use `blender-headless` (Cycles) and say the plate is RGB, not spectral.",
+      "powers": []
+    },
+    "webgpu-inspector": {
+      "kind": "mcp",
+      "status": "pilot",
+      "provides": "WebGPU Inspector's Claude Code plugin: capture a WebGPU frame, rank passes by GPU time, read generated shaders. WebGPU pages only.",
+      "detect": { "method": "mcp-tool-present", "match": "mcp__*webgpu*inspector*" },
+      "_detect_note": "Match glob written from documentation, not from an installed server. Correct it on first install.",
+      "install": {
+        "claude-code": "`claude plugin marketplace add brendan-duncan/webgpu_inspector` then `claude plugin install webgpu-inspector@webgpu-inspector-plugins`"
+      },
+      "fallback": "degrade",
+      "fallback_note": "No GPU pass timing for WebGPU. It has nothing to inspect on a WebGL page.",
+      "powers": ["gpu-capture-tooling"]
+    },
+    "apple-gpu-tools": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "Apple's `gpucapture` and `gpudebug`: record a Metal GPU trace and walk it from a terminal (call tree, pipeline state, textures).",
+      "detect": { "method": "shell", "probe": "command -v gpucapture" },
+      "install": {
+        "macos": "Ships with macOS 27 and Xcode 27; nothing to install. The target process must start with MTL_CAPTURE_ENABLED=1."
+      },
+      "fallback": "degrade",
+      "fallback_note": "No Metal frame debugging from a script. Not available before macOS 27, or on Windows or Linux.",
+      "powers": ["gpu-capture-tooling"]
+    },
+    "pyvista": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "PyVista: `pyvista validate` reports degenerate or inverted geometry, and `pyvista plot --off-screen` writes a picture. Geometry only: no PBR materials.",
+      "detect": { "method": "shell", "probe": "python3 -c \"import pyvista\"" },
+      "install": {
+        "any": "`pip install pyvista`",
+        "linux": "Also `apt-get install -y libegl1 libgl1 libopengl0 libxrender1` for headless use."
+      },
+      "fallback": "degrade",
+      "fallback_note": "Use `f3d` for a picture and `trimesh` for mesh checks.",
+      "powers": ["3d-asset-pipeline"]
+    },
+    "vismatch": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "vismatch: match keypoints between two images and return the homography, to check that a capture and its reference share a camera.",
+      "detect": { "method": "shell", "probe": "command -v vismatch-match" },
+      "install": {
+        "any": "`pip install vismatch` (needs PyTorch; light models run on a CPU)."
+      },
+      "fallback": "degrade",
+      "fallback_note": "No camera check. `vqa compare` registers small shifts only: say the pose match was not verified.",
+      "powers": ["render-qa-toolkit"]
+    },
+    "vmaf-cambi": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "libvmaf's `vmaf` tool. Only CAMBI matters here: a no-reference detector of banding in gradients.",
+      "detect": { "method": "shell", "probe": "command -v vmaf" },
+      "install": {
+        "macos": "`brew install libvmaf`",
+        "linux": "`brew install libvmaf`, or build from source.",
+        "windows": "Build from source."
+      },
+      "fallback": "degrade",
+      "fallback_note": "No banding score. Use `vqa perceive` ledger flags and say banding was not measured by CAMBI.",
+      "powers": ["render-qa-toolkit"]
+    },
+    "splat-transform": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "PlayCanvas SplatTransform: convert, filter and compress Gaussian splat files (PLY, SOG, SPZ, KSPLAT).",
+      "detect": { "method": "shell", "probe": "command -v splat-transform || npx --no-install @playcanvas/splat-transform --version" },
+      "install": {
+        "any": "`npm install -g @playcanvas/splat-transform` (Node 22 or later)."
+      },
+      "fallback": "degrade",
+      "fallback_note": "Ship the splat as authored and say it was not optimized.",
+      "powers": ["3d-asset-pipeline"]
+    },
+    "brush-splats": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "Brush: train Gaussian splats from photos on any GPU vendor, from a command line.",
+      "detect": { "method": "shell", "probe": "command -v brush" },
+      "install": {
+        "any": "Prebuilt binary from the Brush releases page (macOS Apple Silicon, Windows, Linux). Needs a GPU."
+      },
+      "fallback": "degrade",
+      "fallback_note": "No splat training here. It cannot run in a session with no GPU.",
+      "powers": []
+    },
+    "gaia-sky": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "Gaia Sky: an open 3D map of the galaxy with a Python and REST API, for reference views of the star field from any vantage point.",
+      "detect": { "method": "shell", "probe": "command -v gaiasky" },
+      "install": {
+        "macos": "`brew tap gaiasky/homebrew https://codeberg.org/gaiasky/homebrew` then `brew install gaiasky`",
+        "linux": "`flatpak install flathub space.gaiasky.GaiaSky`",
+        "windows": "The 64-bit installer."
+      },
+      "fallback": "degrade",
+      "fallback_note": "No star-field reference views. Reference only: its Gaia data is non-commercial, so nothing from it ships.",
+      "powers": []
+    },
+    "yt": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "yt (Python): analyse and volume-render astrophysical simulation data on a CPU, and export 3D grids for a volume texture.",
+      "detect": { "method": "shell", "probe": "python3 -c \"import yt\"" },
+      "install": {
+        "any": "`pip install yt`"
+      },
+      "fallback": "degrade",
+      "fallback_note": "No simulation-data volumes. Use procedural noise and say the volume is not from data.",
+      "powers": ["vfx-volumetrics"]
+    },
+    "fal": {
+      "kind": "mcp",
+      "status": "pilot",
+      "provides": "fal: a hosted catalogue of image, video and 3D generators, paid per run, behind one MCP server and one API.",
+      "detect": { "method": "mcp-tool-present", "match": "mcp__*fal*__*" },
+      "_detect_note": "Match glob written from documentation, not from an installed server. Correct it on first install.",
+      "install": {
+        "claude-code": "`claude mcp add --transport http --scope local fal https://mcp.fal.ai/mcp-relay` (browser sign-in). Headless: the `genmedia` CLI with FAL_KEY."
+      },
+      "fallback": "degrade",
+      "fallback_note": "It spends money per run: ask first. Without it there is no hosted 3D generation.",
+      "powers": []
+    },
+    "gradio-client": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "gradio_client (Python): call a Hugging Face Space as a function, for example the official TRELLIS.2 image-to-3D Space.",
+      "detect": { "method": "shell", "probe": "python3 -c \"import gradio_client\"" },
+      "install": {
+        "any": "`pip install --upgrade gradio_client`; pass an HF token so the call uses your own GPU quota."
+      },
+      "fallback": "degrade",
+      "fallback_note": "No scripted calls to Spaces. Use the Space's web page by hand.",
+      "powers": []
+    },
+    "hf-cli": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "The `hf` command line: Hub access, GPU quota checks (`hf spaces zero-gpu quota`), and paid jobs.",
+      "detect": { "method": "shell", "probe": "command -v hf" },
+      "install": {
+        "macos": "`brew install hf`",
+        "any": "`pip install -U \"huggingface_hub\"`"
+      },
+      "fallback": "degrade",
+      "fallback_note": "No quota check or job launcher. It adds nothing for 3D by itself.",
+      "powers": []
+    },
+    "meshy": {
+      "kind": "mcp",
+      "status": "pilot",
+      "provides": "Meshy: hosted text-to-3D and image-to-3D with remesh, UV, rig and animate, through an MCP server and a CLI.",
+      "detect": { "method": "mcp-tool-present", "match": "mcp__*meshy*" },
+      "_detect_note": "Match glob written from documentation, not from an installed server. Correct it on first install.",
+      "install": {
+        "claude-code": "`claude mcp add -s local meshy --env MESHY_API_KEY=<your key> -- npx -y @meshy-ai/meshy-mcp-server`",
+        "any": "`npm i -g meshy-cli` then `meshy auth login`."
+      },
+      "fallback": "degrade",
+      "fallback_note": "Needs the $20 a month plan and sends prompts and images to the vendor: ask first. Treat output as blockouts; hard-surface quality is unproven.",
+      "powers": []
+    },
+    "tripo-cli": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "Tripo's command line: hosted text-to-3D and image-to-3D with texture, rig and convert steps, paid from prepaid credits.",
+      "detect": { "method": "shell", "probe": "command -v tripo" },
+      "install": {
+        "any": "`npm install -g tripo-cli` then `tripo login`. Set TRIPO_ANALYTICS_ENABLED=0 to turn telemetry off."
+      },
+      "fallback": "degrade",
+      "fallback_note": "It spends credits per model: ask first. Without it there is no Tripo generation.",
+      "powers": []
+    },
+    "agentcad": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "agentcad: a CAD command line for agents (run, inspect, measure, render, diff, export) with an MCP server and a skill.",
+      "detect": { "method": "shell", "probe": "command -v agentcad" },
+      "install": {
+        "any": "`pip install agentcad` (Python 3.10 to 3.12 only)."
+      },
+      "fallback": "degrade",
+      "fallback_note": "Write build123d directly and look at the result with `f3d`.",
+      "powers": []
+    },
+    "build123d-mcp": {
+      "kind": "mcp",
+      "status": "pilot",
+      "provides": "An MCP server that runs build123d code in a persistent session and returns previews, measurements and exports.",
+      "detect": { "method": "mcp-tool-present", "match": "mcp__*build123d*" },
+      "_detect_note": "Match glob written from documentation, not from an installed server. Correct it on first install.",
+      "install": {
+        "generic": "Register `uv tool run --python 3.12 build123d-mcp@latest` as a stdio server."
+      },
+      "fallback": "degrade",
+      "fallback_note": "Run `build123d` scripts directly.",
+      "powers": []
+    },
+    "estampo": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "estampo: plate, slice and validate a 3D print from a config file, with the slicer running in Docker.",
+      "detect": { "method": "shell", "probe": "command -v estampo" },
+      "install": {
+        "any": "`pip install estampo` (needs Docker)."
+      },
+      "fallback": "degrade",
+      "fallback_note": "Slice by hand, or call a slicer command line (`slicer-clis`).",
+      "powers": []
+    },
+    "freecad-mcp": {
+      "kind": "mcp",
+      "status": "pilot",
+      "provides": "A community MCP server for a running FreeCAD: create and edit objects, run Python, take screenshots.",
+      "detect": { "method": "mcp-tool-present", "match": "mcp__*freecad*" },
+      "_detect_note": "Match glob written from documentation, not from an installed server. Correct it on first install.",
+      "install": {
+        "generic": "Clone github.com/neka-nat/freecad-mcp, copy `addon/FreeCADMCP` into FreeCAD's addon folder, start its RPC server, then register `uvx freecad-mcp`."
+      },
+      "fallback": "degrade",
+      "fallback_note": "Needs the FreeCAD window open. Without it, model with `build123d`.",
+      "powers": []
+    },
+    "kicad-mcp-pro": {
+      "kind": "mcp",
+      "status": "pilot",
+      "provides": "An MCP server for KiCad review: ERC and DRC, manufacturing checks, BOM analysis, exports. Starts read-only.",
+      "detect": { "method": "mcp-tool-present", "match": "mcp__*kicad*" },
+      "_detect_note": "Match glob written from documentation, not from an installed server. Correct it on first install.",
+      "install": {
+        "any": "`uv tool install kicad-mcp-pro`, then `kicad-mcp-pro setup --agent claude-code` and `kicad-mcp-pro doctor`."
+      },
+      "fallback": "degrade",
+      "fallback_note": "Run `kicad-cli` directly. The match glob also fits `mcp-server-kicad`.",
+      "powers": []
+    },
+    "manifold": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "Manifold (`manifold3d`): boolean operations on triangle meshes that always return a watertight solid.",
+      "detect": { "method": "shell", "probe": "python3 -c \"import manifold3d\"" },
+      "install": {
+        "any": "`pip install manifold3d` (Python) or `npm i manifold-3d` (WASM)."
+      },
+      "fallback": "degrade",
+      "fallback_note": "`chisel-mcp` handles box booleans. Say exact mesh booleans were not available.",
+      "powers": ["web-3d-extensions"]
+    },
+    "mcp-3d-printer-server": {
+      "kind": "mcp",
+      "status": "pilot",
+      "provides": "An MCP server that talks to a 3D printer on the local network (Bambu, OctoPrint, Klipper, PrusaLink and others).",
+      "detect": { "method": "mcp-tool-present", "match": "mcp__*3d*print*" },
+      "_detect_note": "Match glob written from documentation, not from an installed server. Correct it on first install.",
+      "install": {
+        "claude-code": "`claude mcp add 3dprint --scope local -e PRINTER_TYPE=<type> -e PRINTER_HOST=<address> -- npx -y mcp-3d-printer-server`"
+      },
+      "fallback": "degrade",
+      "fallback_note": "It can start a real print: ask before any job. It only works from a machine on the printer's network.",
+      "powers": []
+    },
+    "mcp-server-kicad": {
+      "kind": "mcp",
+      "status": "pilot",
+      "provides": "An MCP server with tools across KiCad schematic capture, board layout, checks and exports. Most tools parse files without KiCad running.",
+      "detect": { "method": "mcp-tool-present", "match": "mcp__*kicad*" },
+      "_detect_note": "Match glob written from documentation, not from an installed server. Correct it on first install.",
+      "install": {
+        "claude-code": "`claude plugin marketplace add ProductOfAmerica/mcp-server-kicad` then `claude plugin install kicad`",
+        "any": "`pip install mcp-server-kicad`"
+      },
+      "fallback": "degrade",
+      "fallback_note": "Run `kicad-cli` directly. The match glob also fits `kicad-mcp-pro`.",
+      "powers": []
+    },
+    "slicer-clis": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "A slicer run from the command line (PrusaSlicer, OrcaSlicer or Bambu Studio): the final check that a model actually prints.",
+      "detect": { "method": "shell", "probe": "command -v prusa-slicer || command -v orca-slicer || command -v bambu-studio" },
+      "install": {
+        "macos": "`brew install --cask orcaslicer`",
+        "windows": "`winget install --id=SoftFever.OrcaSlicer -e`",
+        "linux": "The AppImage or Flatpak. Download only from the official site."
+      },
+      "fallback": "degrade",
+      "fallback_note": "Say the model was checked for watertightness (`trimesh`) and was not sliced.",
+      "powers": []
+    },
+    "solidcraft": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "SolidCraft: a parametric CAD app with a headless command line and an MCP server (sketches, constraints, features, measure, export).",
+      "detect": { "method": "shell", "probe": "command -v solidcraft-cli" },
+      "install": {
+        "macos": "The DMG from the SolidCraft releases page.",
+        "windows": "The MSI.",
+        "linux": "The .deb or AppImage.",
+        "claude-code": "`claude mcp add solidcraft --scope local -- solidcraft-cli mcp`"
+      },
+      "fallback": "degrade",
+      "fallback_note": "Model with `build123d`.",
+      "powers": []
+    },
+    "text-to-cad": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "text-to-cad: a plugin and a `cad` command where the agent writes parts as build123d scripts and views them in a local viewer.",
+      "detect": { "method": "shell", "probe": "command -v cad" },
+      "install": {
+        "claude-code": "`claude plugin marketplace add earthtojake/text-to-cad#latest` then `claude plugin install text-to-cad@earthtojake`",
+        "generic": "`npx skills add earthtojake/text-to-cad#latest`"
+      },
+      "fallback": "degrade",
+      "fallback_note": "Write `build123d` directly. Its telemetry is on by default: pass `--no-telemetry`.",
+      "powers": []
+    },
+    "tscircuit": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "tscircuit (`tsci`): circuit boards written as TypeScript and React elements, with checks and a 3D preview.",
+      "detect": { "method": "shell", "probe": "command -v tsci" },
+      "install": {
+        "any": "`npm install -g tscircuit`"
+      },
+      "fallback": "degrade",
+      "fallback_note": "Design the board in KiCad and check it with `kicad-cli`.",
+      "powers": []
+    },
+    "ifc-lite": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "ifc-lite: parse, query, validate, edit and create IFC building models from a command line or an MCP server, with no browser.",
+      "detect": { "method": "shell", "probe": "command -v ifc-lite" },
+      "install": {
+        "any": "`npm install -g @ifc-lite/cli`; the MCP server is `npx -y @ifc-lite/mcp <model.ifc> --read-only`."
+      },
+      "fallback": "degrade",
+      "fallback_note": "Use `ifcopenshell`.",
+      "powers": []
+    },
+    "rhinoai": {
+      "kind": "mcp",
+      "status": "pilot",
+      "provides": "McNeel's own MCP plugin for Rhino and Grasshopper: see the document, create geometry, run commands.",
+      "detect": { "method": "mcp-tool-present", "match": "mcp__*rhino*" },
+      "_detect_note": "Match glob written from documentation, not from an installed server. Correct it on first install.",
+      "install": {
+        "generic": "In Rhino: `yak install Rhino-MCP-Platform`, then run `MCPConnect` and pick the agent. Needs a licensed Rhino 8 or later (Apple Silicon or Windows)."
+      },
+      "fallback": "degrade",
+      "fallback_note": "Needs Rhino open and licensed. Without it, exchange files by hand.",
+      "powers": []
+    },
+    "sweet-home-3d-mcp": {
+      "kind": "mcp",
+      "status": "pilot",
+      "provides": "A plugin that puts an MCP server inside Sweet Home 3D, a free interior design app: walls, rooms, furniture, and a ray-traced photo.",
+      "detect": { "method": "mcp-tool-present", "match": "mcp__*sweet*home*" },
+      "_detect_note": "Match glob written from documentation, not from an installed server. Correct it on first install.",
+      "install": {
+        "generic": "Install the `sh3d-mcp-plugin` .sh3p file from its releases page into Sweet Home 3D 7 (standalone build), restart, then connect to `http://127.0.0.1:9877/mcp`."
+      },
+      "fallback": "degrade",
+      "fallback_note": "Needs the app open. Without it there is no scripted interior layout.",
+      "powers": []
+    },
+    "gda": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "gda (godot-agent): Godot automation as one-shot commands with JSON output, no editor plugin or daemon.",
+      "detect": { "method": "shell", "probe": "command -v gda" },
+      "install": {
+        "any": "`uv tool install gda` (Python 3.13 or later, Godot 4.6 or later)."
+      },
+      "fallback": "degrade",
+      "fallback_note": "Use `godot-mcp` with the editor open.",
+      "powers": ["web-3d-extensions"]
+    },
+    "godot-movie-maker-mode": {
+      "kind": "cli",
+      "status": "pilot",
+      "provides": "Godot's `--write-movie` flag: record frame-exact video from a project, however long each frame takes to render.",
+      "detect": { "method": "shell", "probe": "command -v godot" },
+      "install": {
+        "any": "Part of Godot 4; nothing extra to install. It needs a GPU and a display."
+      },
+      "fallback": "degrade",
+      "fallback_note": "No frame-exact capture from Godot. Screen-record and say frame pacing is not exact.",
+      "powers": []
     }
   }
 }
@@ -598,9 +1206,192 @@ inside the app bundle, so a missing `codex` on PATH is not a missing install.
   `.agents/skills/` and carries the method. Its tools load on demand (deferred), so the per-session cost
   is the server's tool names, not its 207 schemas.
 
+## Capability trials
+
+Added 2026-11-10 with the 3D tool survey ([[agentic-3d-tool-landscape]]). The rule, from Sean: a
+skill, API or agent tool earns its place in 3D work only by a **measurable** improvement in
+realistic rendering, in real-time frames and in pre-rendered video, **against a project's northstar
+reference**. It follows [[measured-visual-verdicts]] and the change evaluator
+([[change-evaluation-for-self-improving-workspaces]]): a result counts only when a script measured
+it, and a change that did not help becomes an ask to Sean, never an automatic removal.
+
+Three files carry it:
+
+- This registry holds `status`.
+- `02-shared-references/capability-trials.json` holds each trial: the guess it was adopted on, its
+  role, the delivery modes it serves, and its documented claims written as probes a script can run.
+  It also covers picks that are not capabilities (web APIs, code libraries, skill packs).
+- `06-context/capability-trials.jsonl` is the evidence ledger. Only `capability-trial.py` writes it.
+
+Each trial also has a row in the change ledger whose test is `capability-trial.py gate <id>`. The
+trial's window lives in the `bar` block of the register: 30 days for a pilot, 60 for an adopted pick.
+The change row is first checked at half that window. A gate that is still unproven then is recorded
+as `probation` (the gate ran and could not decide), and the second check, on the deadline, becomes
+an ask to Sean. A gate that failed is an ask at once.
+
+| When | Run |
+|---|---|
+| Before using a tool | `python3 09-tools/capability-trial.py cap <id>` |
+| After installing or first using it | `python3 09-tools/capability-trial.py probe <id> --write` runs its documented claims as checks |
+| After it changed a render | `python3 09-tools/capability-trial.py impact --id <id> --project <dir> --northstar <row> --mode realtime\|prerendered --reference <same-pose image or frames> --baseline <two or more captures without it> --candidate <captures with it> --write` |
+| For a measuring tool | Add a `calibration` block to its trial (the metric command and the pattern that reads its number), then `python3 09-tools/capability-trial.py calibrate --id <id> --reference <clean> --benign <two or more> --planted <defects> --write`. `vqa calibrate --output <dir> --keep-images` writes a ready set. |
+| For a source of reference plates | `python3 09-tools/capability-trial.py reference --id <id> --project <dir> --northstar <row> --mode … --plate <file> --capture <file> --write` |
+| To see what needs a decision | `python3 09-tools/capability-trial.py report` |
+
+What the gate needs before it exits 0, by role:
+
+- **producer** (changes pixels): a measured gain on every mode it claims to serve, larger than twice
+  the spread of two or more baseline captures and larger than 5 percent of the distance left to a
+  perfect match. Each mode needs its own captures: one capture cannot prove both. A gain that made
+  another metric worse does not count. A trial marked `motion` needs a clip of two or more frames.
+- **instrument** (measures or shows): a calibration, with the metric command registered in its trial,
+  in which every planted defect scored clear of every benign variant by the benign variants' own
+  spread. Two or more benign variants set the noise floor. A missed defect stays missed until a later
+  calibration catches that same file; leaving it out of the next run, or editing the metric command,
+  clears nothing. A profiler or debugger with no number of its own can hold instead by a measured
+  gain made with it, recorded with `impact` like a producer's.
+- **reference** (supplies what a northstar row is judged against): a plate measured against a real
+  capture for a named northstar row, for each mode it serves.
+- **fabrication** (CAD, 3D printing, electronics): outside the rendering bar. The gate never exits 0
+  for these; Sean decides whether they stay. (The building-model tools are producers: their guess is
+  an architecture render.)
+
+A measurement must stand on a real northstar row. The row must be in the project's `NORTHSTAR.md`,
+the file must be committed, the row's contract must be Literal (a Spirit row has no same-pose image),
+and an anti-reference row is refused. The row's second cell must name the reference: the file's
+name, or a folder written with a trailing slash (`plates/`) that holds it. Add the plate to the row
+and commit before you measure.
+
+The baseline is "without the tool" every time, so it is compared with the last record for the same
+measurement. A baseline that moved only resets the footing, and a baseline that got worse never
+becomes the footing: capturing a worse baseline cannot turn a recorded loss into a gain. If the scene
+itself got worse, fix that first or measure against another row.
+
+Every role also needs its documented claims to hold: each probed claim passes on some device. A probe
+whose tool is not installed is `skipped`, which proves nothing and is not recorded.
+
+A failed check is a question first. Most of these probes were written from documentation and have
+never run on a machine with the tool, so a check that fails the first time may be the thing that is
+wrong. A check that has only ever failed leaves the trial unproven and `report` asks for a diagnosis:
+re-run the command by hand, read the error, then fix the check in the register or leave the failure
+standing. A check that passed before and now passes on no device fails the trial. A recorded failure
+is cleared by a pass, never by an edit: deleting the claim, making it manual, or changing its probe
+leaves the failure standing until the claim passes again.
+
+All cloud sessions record as one device (`cloud`), so the latest cloud run decides for the cloud. A
+check that needs a key for a paid service is held unless `--allow-paid` is given, and the trial's
+other checks do not inherit that key. Ask Sean before you pass the flag.
+
+A result counts only for the probe that produced it: edit a probe or what it expects, and that claim
+is unproven again until the new probe runs.
+
+Probes run on your machines, so the register is linted as a safety boundary: no shell, no wrapper
+command, no installer, `npx` only with `--no-install` first, `curl` only with read-only flags and
+output inside the probe's temp folder, no secret in a header. The lint cannot see inside inline
+code beyond obvious install commands; a new or edited probe is a reviewed diff.
+
+**When a trial ends.** The gate proposes; Sean decides. On his decision to remove a tool: move its
+id from `trials` to `retired` in `capability-trials.json` (`{date, decision, why}`; decisions are
+`removed`, `kept-by-sean` and `merged`), delete its entry here, drop it from each skill's `requires`,
+run `python3 09-tools/nightly.py --phases rebuild`, and close its change row with
+`change-ledger.py verdict`. Its ledger rows stay as history. On his decision to keep a pilot that
+passed: set `status` to `adopted` here and in the trial, and open a new change row for it.
+
+Thresholds are declared before the measurement and live in the `bar` block of
+`capability-trials.json` (primary metric `flip_mean` from `vqa compare`, noise factor 2, minimum
+effect 5 percent). They were set by declaration on 2026-11-10, not derived from a reference;
+changing them is a reviewed diff, and `validate` refuses a bar loose enough to pass anything.
+
+**Known limit: images only.** The bar measures pictures. It does not measure frame time, so a tool
+whose guess is about the frame budget can hold only through a picture gain made with the time it
+freed; until then it is unproven and Sean decides at its deadline.
+
+**Known limit: local changes.** `flip_mean` is a whole-image mean, so a change that covers a small area is diluted.
+On the prove engine's calibration scene it scored three of eight planted defects below the noise-only
+variant (measured 2026-11-10; numbers in [[decision-capability-trials]]). The gate never credits a gain
+inside the baseline noise, but it can miss a real local gain. Compare a crop of the region the
+northstar row names, the same crop for every arm.
+
+**What a script cannot settle.** A row in the evidence ledger is checked against its own numbers, so
+a verdict typed over them is refused, but the ledger is a text file: the last defence is the diff
+review of `06-context/capability-trials.jsonl`.
+
+Capabilities added with the survey:
+
+| Id | Status | Kind | What it is |
+|---|---|---|---|
+| `blender-headless` | adopted | cli | Blender without its window |
+| `openimageio` | adopted | cli | OpenImageIO command-line tools (`oiiotool`, `idiff`, `maketx`) |
+| `colorvideovdp` | adopted | cli | ColorVideoVDP (`cvvdp`) |
+| `f3d` | adopted | cli | F3D |
+| `trimesh` | adopted | cli | trimesh (Python) |
+| `build123d` | adopted | cli | build123d (Python) |
+| `kicad-cli` | adopted | cli | KiCad's command line |
+| `modal` | adopted | cli | Modal |
+| `ifcopenshell` | adopted | cli | IfcOpenShell (Python, plus IfcConvert) |
+| `hf-mcp` | adopted | mcp | Hugging Face's official MCP server |
+| `vork` | adopted | cli | vork (Voyager) |
+| `chrome-devtools-mcp` | adopted | mcp | Chrome DevTools MCP |
+| `blender-lab-mcp` | pilot | mcp | The official Blender Lab MCP server |
+| `fxhoudinimcp` | pilot | mcp | A community MCP server for SideFX Houdini |
+| `janction-render` | pilot | mcp | JANCTION Render |
+| `mitsuba-3` | pilot | cli | Mitsuba 3 (Python) |
+| `webgpu-inspector` | pilot | mcp | WebGPU Inspector's Claude Code plugin |
+| `apple-gpu-tools` | pilot | cli | Apple's `gpucapture` and `gpudebug` |
+| `pyvista` | pilot | cli | PyVista |
+| `vismatch` | pilot | cli | vismatch |
+| `vmaf-cambi` | pilot | cli | libvmaf's `vmaf` tool |
+| `splat-transform` | pilot | cli | PlayCanvas SplatTransform |
+| `brush-splats` | pilot | cli | Brush |
+| `gaia-sky` | pilot | cli | Gaia Sky |
+| `yt` | pilot | cli | yt (Python) |
+| `fal` | pilot | mcp | fal |
+| `gradio-client` | pilot | cli | gradio_client (Python) |
+| `hf-cli` | pilot | cli | The `hf` command line |
+| `meshy` | pilot | mcp | Meshy |
+| `tripo-cli` | pilot | cli | Tripo's command line |
+| `agentcad` | pilot | cli | agentcad |
+| `build123d-mcp` | pilot | mcp | An MCP server that runs build123d code in a persistent session and returns previews, measurements and exports. |
+| `estampo` | pilot | cli | estampo |
+| `freecad-mcp` | pilot | mcp | A community MCP server for a running FreeCAD |
+| `kicad-mcp-pro` | pilot | mcp | An MCP server for KiCad review |
+| `manifold` | pilot | cli | Manifold (`manifold3d`) |
+| `mcp-3d-printer-server` | pilot | mcp | An MCP server that talks to a 3D printer on the local network (Bambu, OctoPrint, Klipper, PrusaLink and others). |
+| `mcp-server-kicad` | pilot | mcp | An MCP server with tools across KiCad schematic capture, board layout, checks and exports |
+| `slicer-clis` | pilot | cli | A slicer run from the command line (PrusaSlicer, OrcaSlicer or Bambu Studio) |
+| `solidcraft` | pilot | cli | SolidCraft |
+| `text-to-cad` | pilot | cli | text-to-cad |
+| `tscircuit` | pilot | cli | tscircuit (`tsci`) |
+| `ifc-lite` | pilot | cli | ifc-lite |
+| `rhinoai` | pilot | mcp | McNeel's own MCP plugin for Rhino and Grasshopper |
+| `sweet-home-3d-mcp` | pilot | mcp | A plugin that puts an MCP server inside Sweet Home 3D, a free interior design app |
+| `gda` | pilot | cli | gda (godot-agent) |
+| `godot-movie-maker-mode` | pilot | cli | Godot's `--write-movie` flag |
+
+MCP match globs for these pilots were written from documentation, not from an installed server
+(each carries a `_detect_note`). Correct the glob the first time the server is installed.
+
+Picks that are **not** capabilities and live only in the trial register: the keyless web APIs
+(`poly-haven-api`, `ambientcg-api`, `physically-based-api`, `nasa-svs-api`,
+`nasa-image-library-api`, `nasa-epic-api`, `helioviewer-api`), the `at-hyg` star catalogue, the
+key-only `marble` API, the 3MF add-on for Blender (`3mf-import-export-for-blender`, used through
+`blender-headless`), code libraries that belong in a product repository
+(`takram-three-atmosphere`, `tsl-textures`, `spark-splats`, `mediabunny`), skill packs and model
+docs, and the three.js upgrade. `agent-browser-webgpu` is a preset of `agent-browser`, and
+`unity-cli` is the successor of the server behind `unity-mcp`.
+
 ## Adding a capability
 
 1. Add an entry to the JSON block above (id, kind, provides, detect, install, fallback, powers).
 2. Add `requires: [<id>]` to each skill that needs it (its name must appear in `powers`).
 3. Document it under "Per-capability notes".
 4. Run `python3 09-tools/build-registry.py && python3 09-tools/validate-capabilities.py`.
+5. A capability that is new to 3D work starts as `"status": "pilot"`. Add its trial to
+   `capability-trials.json` (guess, role, serves, claims) and a change-ledger row
+   (`python3 09-tools/change-ledger.py add --id trial-<id> --ref 02-shared-references/capability-trials.json --class other --guess "<the trial's guess>" --test '{"type":"check","tool":"09-tools/capability-trial.py","args":["gate","<id>"],"inconclusive":[2]}' --window-days 15`;
+   15 days for a pilot and 30 for an adopted pick, which is half the trial's window).
+   `python3 09-tools/capability-trial.py validate` fails without both.
+
+What the **harness itself** needs in a cloud container (OpenSSH, full history, a newer git) is not a
+capability: no skill requires it. Those needs, and who may fix each, are rows in
+[00-bootstrap/cloud/needs.json](../00-bootstrap/cloud/needs.json).

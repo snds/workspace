@@ -98,6 +98,7 @@ Run installers in a plain terminal, never from an agent session.
 
 - [[00-bootstrap/OBSIDIAN-SETUP|OBSIDIAN-SETUP]] — vault + graph conventions
 - [[00-bootstrap/SURFACES|SURFACES]] — how each tool sees the brain
+- [cloud/README.md](cloud/README.md) — what a cloud container needs for the full harness, and who may fix it
 - [[00-bootstrap/setup/README|setup README]] — optional install scripts
 - Templates: [[00-bootstrap/templates/skill|skill]] · [[00-bootstrap/templates/project-readme|project-readme]] · [[00-bootstrap/templates/daily-note|daily-note]]
 - [[00-bootstrap/adapters/_ADAPTER-TEMPLATE|_ADAPTER-TEMPLATE]]

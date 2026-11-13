@@ -223,7 +223,8 @@ def main():
     )
     parser.add_argument(
         "--reference", default=None,
-        help="Reference image path for visual_diff (overrides config)"
+        help="Reference image path for visual_diff (overrides config). "
+             "Lists diff regions; a quiet result is not a match verdict."
     )
     args = parser.parse_args()
 
