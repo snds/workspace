@@ -12,4 +12,5 @@ Summary:
 - **Decided (Sean):** Industrial Spec look; real data in UI; one color system tinted by each app's primary; Carbon icons at 20/16; Apple's floating tab bar UX without Liquid Glass; icon-only mobile tabs with search left and create right; every floating control 48 tall; letter placeholder for app marks; a Warpcore chat workspace with a collapsible context panel.
 - **Built:** Figma variables (theme with 8 modes, space, size), 23 type roles, 27 components, 51 icons, 138 graphite screens on per-app pages. Record: `07-projects/29-unicron/design-direction-2026-11.md`.
 - **Also built:** stone (light) copies of all 138 screens; a `surface/scrim` role for full-screen scrims.
-- **Next:** validation testing against the test plan.
+- **Tested:** run 01 of the visual validation plan on all 276 screens. Results and 14 ranked fixes are in the plan's "Run 01" tab. Opaque scrims fixed during the run.
+- **Next:** the List Row 4 px fix and the soft selected-row style, then run 02.

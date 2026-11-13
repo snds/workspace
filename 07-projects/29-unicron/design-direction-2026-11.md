@@ -77,6 +77,7 @@ Per app page: phone row (15–16 screens), desktop row (12), state board (swipe,
 ## 10. Open
 
 - No index frame per page; frame names are ordered instead.
-- Full-screen scrims use the new `surface/scrim` role (near-black in every mode) at 50% behind phone sheets and 60% behind desktop dialogs; quick-create menus use 0.55. Tune after a look in both themes.
+- Full-screen scrims use the `surface/scrim` role (near-black in every mode) at 50% behind phone sheets, 60% behind desktop dialogs and 32% behind menus. They were fully opaque until the 2026-11-12 test run. Stone at 50% reads muddy, so try about 32% or a per-theme alpha.
+- **Test run 01 (2026-11-12):** all 276 screens checked against the [test plan](https://claude.ai/artifact/1LNjMfx6tPYb2RPMEmDLUk#d0538f53-d4d9). Aesthetic passed (rubric 4.0). Density, structure and signal failed. Baselines on the 4 px grid: 50.4%, because List Rows are 1 px off the grid. Selected rows use the solid primary fill. Spacing on scale: 99.8%. Type roles: 100%. The 14 ranked fixes are in the run tab. The first two are component changes.
 - Desktop list rows now let the status column hug its text, so titles and progress bars sit wider than in older screens.
 - Validation testing against the test plan has not been run on the new screens.
