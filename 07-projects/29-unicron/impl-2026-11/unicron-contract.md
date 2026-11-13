@@ -367,6 +367,12 @@ row width. Uses `rubberBand()` and the spring tokens. Stops under reduced motion
   `// Promoted from: Seeded in snds/unicron (2026-11 design direction, Figma <node id>; no app PR, no DSA record)`.
 - **Tests:** a `*.test.tsx` beside each component (roles, names, ARIA state, keyboard, pinned key
   classes). Update pinned classes when you restyle an existing component.
+- **Strict CSP:** Lockdown's web vault runs with `style-src 'self'`, `font-src 'self'` and no inline
+  script. So no component may inject a `<style>` tag at run time, write a `style` attribute into
+  static markup or an HTML string, or load a font or image from a `data:` URL. Setting a style
+  through React's `style` prop or the CSSOM is fine. Fonts ship as files.
+- **WebKit:** the Mac apps run in WKWebView. Use nothing Chromium-only for masks, scroll-driven
+  effects or SVG; test the scroll-edge fade and segmented bars for WebKit syntax.
 - **Accessibility:** real semantics first (button, link, tab, radio, switch), names for icon-only
   controls, keyboard paths for every gesture.
 - **Real data** in playground specimens: use the text Figma shows; no lorem, no fake codes.
