@@ -544,6 +544,27 @@ def gate_notices(root: Optional[Path] = None, budget: float = GATE_NOTICE_BUDGET
     return [str(box["v"])] if box.get("v") else []
 
 
+MCP_DRIFT = ROOT / "00-bootstrap" / "doctor" / "mcp-drift.py"
+
+
+def mcp_drift_notices(script: Optional[Path] = None, budget: float = GATE_NOTICE_BUDGET_S) -> list[str]:
+    """One line when a declared MCP server is missing on this device (mcp-drift.py --notice).
+
+    Report only and fail-open: a missing script, a slow run or any error gives no line. Servers
+    nobody declared stay off the card; they are in the script's full report.
+    """
+    path = script if script is not None else MCP_DRIFT
+    if not path.is_file():
+        return []
+    try:
+        res = subprocess.run([sys.executable, str(path), "--notice"], capture_output=True, text=True,
+                             timeout=budget, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return []
+    line = res.stdout.strip().splitlines()[0] if res.returncode == 0 and res.stdout.strip() else ""
+    return [line] if line else []
+
+
 BATON_LIMIT = 12 * 1024
 BATON_SKIP = {".claude", ".git", "node_modules", "history", "_archive", ".smart-env"}
 
@@ -651,6 +672,7 @@ def _notices() -> list[str]:
     if git["unpushed"]:
         out.append(f"{git['unpushed']} unpushed commit(s) — other machines are stale until push.")
     out += gate_notices()
+    out += mcp_drift_notices()
     if SIDE_CHAT.is_file():
         try:
             head = SIDE_CHAT.read_text(encoding="utf-8", errors="replace")[:400]
@@ -879,6 +901,11 @@ def _pinned(mods: list, consts: dict, doctor: Path, label: str):
             # The H11 gate line reads machine-local gate state; its own cases run below.
             keep["gate_notices"] = mod.gate_notices
             mod.gate_notices = lambda *a, **k: []
+        if hasattr(mod, "mcp_drift_notices"):
+            # The MCP line reads this machine's own tool configs; the oracle predates it. Pinned
+            # off here; mcp-drift.py --self-test covers the line itself.
+            keep["mcp_drift_notices"] = mod.mcp_drift_notices
+            mod.mcp_drift_notices = lambda *a, **k: []
         if hasattr(mod, "big_batons"):
             # The baton-size line (D98) reads the live batons, which other sessions grow; the oracle
             # predates it. Pinned off here; its own cases (planted batons) run below.

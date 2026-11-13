@@ -47,9 +47,12 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
 ```json
 {
   "spec_version": "1.0",
+  "mcp_ignore": [],
   "capabilities": {
     "figma-mcp": {
       "kind": "mcp",
+      "config_names": ["*figma*"],
+      "expect": {"personal-mbp": ["claude-code", "codex"]},
       "provides": "Figma Dev Mode access — read the current selection, variables/tokens, screenshots, and code-connect mappings.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*figma*" },
       "_detect_note": "Match anywhere in the tool name, not just the server segment: Claude Code mounts this server under a UUID (mcp__<uuid>__use_figma), so the old mcp__*figma*__* pattern reported the capability ABSENT while it was live (2026-09-15).",
@@ -68,6 +71,8 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "blender-mcp": {
       "kind": "mcp",
+      "config_names": ["*blender*"],
+      "expect": {},
       "provides": "Drive Blender headlessly — author/sim geometry, bake density to VDB/3D-texture, render viewport/thumbnails — for hero 3D/VFX assets that procedural generation can't art-direct.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*Blender*__*" },
       "install": {
@@ -80,6 +85,8 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "linear-mcp": {
       "kind": "mcp",
+      "config_names": ["linear*"],
+      "expect": {"personal-mbp": ["claude-code", "cursor", "codex"]},
       "provides": "Read and write a Linear workspace — list/create issues, move statuses, apply labels, and comment. The transport for the Open Agent Engine queue, ledger, and receipts.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*linear*__*" },
       "install": {
@@ -309,6 +316,8 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "designparser-mcp": {
       "kind": "mcp",
+      "config_names": ["*designparser*", "*design-parser*"],
+      "expect": {"personal-mbp": ["cursor", "codex"]},
       "provides": "DesignParser — 77 evidence-backed design rules as read-only MCP tools (suggest_rules_for_context, evaluate_design, get_rule, search, list).",
       "detect": { "method": "mcp-tool-present", "match": "*suggest_rules_for_context*" },
       "install": {
@@ -322,6 +331,8 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "vgpu-mcp": {
       "kind": "mcp",
+      "config_names": ["*vgpu*"],
+      "expect": {"personal-mbp": ["cursor", "codex"]},
       "provides": "vgpu.sh hosted MCP — search/read WebGPU library docs and verified examples (tools docs + examples). Read-only; no auth.",
       "detect": { "method": "mcp-tool-present", "match": "*vgpu*" },
       "install": {
@@ -357,6 +368,8 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "threejs-devtools-mcp": {
       "kind": "mcp",
+      "config_names": ["*threejs-devtools*"],
+      "expect": {},
       "provides": "Live Three.js / R3F scene inspect and edit via a browser WebSocket bridge (scene tree, materials, shaders, perf).",
       "detect": { "method": "mcp-tool-present", "match": "*threejs-devtools*" },
       "install": {
@@ -370,6 +383,8 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "chisel-mcp": {
       "kind": "mcp",
+      "config_names": ["*chisel*"],
+      "expect": {},
       "provides": "Headless CSG modeling MCP — primitives, booleans, software multi-view PNG, export glTF/OBJ. No GPU.",
       "detect": { "method": "mcp-tool-present", "match": "*chisel*" },
       "install": {
@@ -383,6 +398,8 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "maige-3d-mcp": {
       "kind": "mcp",
+      "config_names": ["*maige*"],
+      "expect": {},
       "provides": "Live multi-engine canvas MCP (Three / A-Frame / Babylon / R3F + WebXR chat). npm `maige-3d-mcp`; repo m-ai-geXR/mcp-webgpu. Demo/compare surface, not a ship renderer.",
       "detect": { "method": "mcp-tool-present", "match": "*maige*" },
       "install": {
@@ -396,6 +413,8 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "godot-mcp": {
       "kind": "mcp",
+      "config_names": ["*godot*"],
+      "expect": {},
       "provides": "Godot 4.5+ editor bridge (satelliteoflove/godot-mcp) — scenes, nodes, playtest over a local WebSocket addon.",
       "detect": { "method": "mcp-tool-present", "match": "*godot*" },
       "install": {
@@ -409,6 +428,8 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "unity-mcp": {
       "kind": "mcp",
+      "config_names": ["*unity*"],
+      "expect": {},
       "provides": "Unity Editor bridge. Prefer Coplay MCP for Unity (MIT, often http://localhost:8080/mcp). Official Unity 6 AI MCP needs Cloud + subscription + ~/.unity/relay.",
       "detect": { "method": "mcp-tool-present", "match": "*unity*mcp*" },
       "install": {
@@ -422,6 +443,8 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "unreal-agentbridge": {
       "kind": "mcp",
+      "config_names": ["*agentbridge*"],
+      "expect": {},
       "provides": "Unreal Engine 5.6 AgentBridge — editor/runtime via gRPC + MCP (Tempo plugin). Only when an UE project is the working set.",
       "detect": { "method": "mcp-tool-present", "match": "*agentbridge*" },
       "install": {
@@ -435,6 +458,8 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "workspace-mcp": {
       "kind": "mcp",
+      "config_names": ["workspace-mcp"],
+      "expect": {"personal-mbp": ["claude-chat-desktop", "codex"]},
       "provides": "The workspace's own MCP server (H21, 09-tools/workspace_mcp.py): the session card, routing, load sets and the resolver's answers, vault-only reads, and guarded, attributed vault writes and session fragments for MCP-only hosts. Replaces the generic filesystem server (workspace-fs).",
       "detect": { "method": "mcp-tool-present", "match": "mcp__workspace-mcp__*" },
       "install": {
@@ -449,6 +474,8 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "rea-mcp": {
       "kind": "mcp",
+      "config_names": ["rea"],
+      "expect": {},
       "provides": "REA (rea-agents, an external): reverse-engineering MCP server and CLI — shipped binaries, Electron/JavaScript apps, Android, firmware, WASM and browser evidence, with optional Ghidra/IDA/Hopper providers.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__rea__*" },
       "install": {
@@ -597,6 +624,26 @@ inside the app bundle, so a missing `codex` on PATH is not a missing install.
   it; its own upstream skill (`reverse-engineer-anything`) is linked into `.claude/skills/` and
   `.agents/skills/` and carries the method. Its tools load on demand (deferred), so the per-session cost
   is the server's tool names, not its 207 schemas.
+
+## MCP drift fields
+
+Read by `00-bootstrap/doctor/mcp-drift.py`, a report-only check of which MCP servers each device
+has. It reads server names from each tool's config file and nothing else. It installs nothing.
+
+- **`config_names`** (every `mcp` capability) — the names this server may be registered under in a
+  tool's config file, as patterns (`*` matches anything; case is ignored). `linear*` covers
+  `linear-personal` and `linear-c8`.
+- **`expect`** (every `mcp` capability) — which devices should have it, and in which tools:
+  `{"personal-mbp": ["claude-code", "cursor"]}`. Device ids come from `devices.json`. Tool ids are
+  the `surfaces.json` rows that carry `mcp_config`. Empty means nothing is expected anywhere, so
+  the report can never call it missing. Sean declares these; an agent does not guess them.
+  The `personal-mbp` entries were seeded on 2026-11-12 from what that Mac had that day, on Sean's
+  word. They are a baseline for noticing a loss, not a statement of what it ought to have.
+- **`mcp_ignore`** (top level of the block) — name patterns for servers that are fine to leave
+  undeclared. The report stops listing them.
+
+A name in a config file proves a server is registered. It does not prove it connects or which
+account is behind it. `mcp-tool-present` at the moment of use is still the only live check.
 
 ## Adding a capability
 

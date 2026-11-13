@@ -2210,8 +2210,8 @@ class TestPinLib(unittest.TestCase):
         # 2026-10-13 the GitHub route (gh_route.py and its two byte-stable wrappers, dist/gh and dist/git-credential-ws);
         # 2026-10-28 the review refresh the post-tool hook starts (review-refresh.py and review-recipes.json);
         # 2026-10-29 Sean's gate override (gate_override.py and the check-secrets.py its apply scans with).
-        self.assertEqual(len(pin_lib.PINNED_PATHS), 29)
-        self.assertEqual(len(set(pin_lib.PINNED_PATHS)), 29)
+        self.assertEqual(len(pin_lib.PINNED_PATHS), 30)
+        self.assertEqual(len(set(pin_lib.PINNED_PATHS)), 30)
         for rel in ("09-tools/review-refresh.py", "02-shared-references/review-recipes.json"):
             self.assertIn(rel, pin_lib.PINNED_PATHS)
         for rel in ("09-tools/gh_route.py", "00-bootstrap/dist/gh", "00-bootstrap/dist/git-credential-ws"):
