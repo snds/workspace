@@ -36,12 +36,25 @@ If the session is lost, a new agent picks up from here._
    data-a; `-c.js` foundation, security, data-b). Then `u2-post.js`: merge, six reviewers, fixes,
    docs and the changeset, a clean-copy verify, and pre-release `1.0.0-pre.2` for the apps. Scope:
    contract sections 5.1, 5.1a and 5.1b.
-5. **App groundwork:** Warpcore done (`66b54f0`, local). Vale, Synapse and Lockdown resumed.
-6. **Undrawn areas:** four first-draft briefs written. The cross-app critic's 27 findings are
-   settled in [cross-app-decisions.md](cross-app-decisions.md). Five remaining critics, then four
-   revisions, are running.
-7. **Next:** the four app rebuilds in slices (drawn and undrawn screens), with screenshots sent to
-   Sean as each undrawn screen is built; then review, pull requests, batons and the session record.
+   **Late additions:** the revised briefs asked for 31 more things; merged into 20 parts as
+   [contract 5.1c](unicron-contract.md#51c-round-2-late-additions-the-revised-briefs-new-asks),
+   built in two lanes after the round-2 merge and before its reviewers.
+   Pull request: [snds/unicron#96](https://github.com/snds/unicron/pull/96), opened early so CI
+   (including the DSA ratchet) checks each push; it says "Do not merge yet".
+5. **App groundwork: done** for all four (local commits; Lockdown's last pass finishing). Each
+   repo has a one-command screenshot harness of its real screens.
+6. **Undrawn areas: done.** Four briefs, each critiqued from the system and product side and
+   revised against [cross-app-decisions.md](cross-app-decisions.md). Every finding has a line in
+   each brief's section 8.
+7. **App rebuild plans: running** (plan, then a plan critic; no code changes) for Warpcore, Vale and
+   Synapse; Lockdown after its groundwork. The build resumes the same runs with pre-release 2:
+   `app-rebuild.js` run ids `wf_415e6e2f-683` (warpcore), `wf_2180e12d-7c4` (vale),
+   `wf_42b14146-b7b` (synapse).
+8. **Next:** pre-release 2, then the four app rebuilds (foundation, parallel lanes, merge, three
+   reviewers, fixes, a re-check), with screenshots sent to Sean as screens are built; then pull
+   requests, batons and the session record.
+9. **Disk:** the session's disk had 1.8 GB left at 23:05 UTC. Synapse's Rust build cache (9.9 GB)
+   and round 1's review copies were deleted; Synapse's agents skip `cargo` unless Rust changes.
 
 ## Known limits of this session
 
