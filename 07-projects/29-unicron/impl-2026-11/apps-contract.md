@@ -21,10 +21,15 @@ is not his is listed as a question for him in section 8._
    components, the new desktop shell and the phone floating chrome.
 2. **Drawn screens are built as drawn.** The Figma frames for the app are the target for layout,
    content hierarchy and flow. The app spec has a subsection and a screenshot for each.
-3. **Nothing that exists today becomes unreachable or stops working.** The designs cover part of
-   each product. A feature the design does not draw keeps its behavior, takes the nearest drawn
-   pattern for its look, and keeps a way in: a further Nav Item on desktop, the settings or "more"
-   surface on phone. Where the spec proposes a home for an undrawn place, use it and list it for Sean.
+3. **Undrawn areas are redesigned too** (Sean, 2026-11-13: "It would be a good idea to redesign
+   areas of each app that were not part of the original Figma redesign"). The designs cover part
+   of each product. Every screen and flow the Figma page does not draw gets a real redesign in the
+   same direction, not a re-skin: its place in the navigation, its flow, phone and desktop
+   layouts, both themes, and its empty, loading and error states. The design for each is written
+   first as a brief in `app-<name>-undrawn.md` (this folder) and built from that brief.
+   **Nothing that exists today becomes unreachable or stops working:** a redesign may move,
+   merge or re-order a feature, but may not drop one. These designs are made in code; Figma has
+   no frames for them (section 8).
 4. **No fake data in product UI.** Where the design shows something the code has no data for, build
    the "smallest honest version" the spec names: leave the element out, or show what is true. Never
    hard-code the design's sample values. Never add a control that does nothing.
@@ -83,7 +88,8 @@ carry meaning alone: keep the icon, the word, the `+` and `−`.
 ## 6. How to work
 
 - Read, in order: this file; [unicron-contract.md](unicron-contract.md) sections 1 to 6;
-  [rules.md](rules.md); your app's `app-<name>.md` in full; the groundwork hand-off
+  [rules.md](rules.md); your app's `app-<name>.md` in full; your app's `app-<name>-undrawn.md`
+  (the briefs for everything Figma does not draw); the groundwork hand-off
   (`scratchpad/handoff/apps/<name>-groundwork.md`) for the exact install, check and screenshot
   commands; the repo's `AGENTS.md`; the project baton's Live handoff.
 - Work in the repo on branch `claude/keen-ritchie-q2hgb2` (or the worktree you are given). Commit
@@ -106,8 +112,8 @@ committed dependency lines are set by the orchestrator at the end.
 
 ## 8. For Sean: choices made here
 
-1. Undrawn features stay, restyled, with a way in (section 1.3). The alternative is to cut the
-   product down to the drawn screens.
+1. Undrawn areas are redesigned from written briefs (`app-<name>-undrawn.md`), in code only. Figma
+   has no frames for them. Each brief is a proposal for Sean to review beside the built screens.
 2. Drawn features with no backend are left out or shown in their smallest honest form (1.4, 1.5).
 3. The three width classes and what each shell does at medium width (section 3).
 4. "Mobile" is the responsive web UI at phone width; no new native or packaged phone target.

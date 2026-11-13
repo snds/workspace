@@ -29,7 +29,10 @@ If the session is lost, a new agent picks up from here._
    A fourth agent restyles the core controls (Button, Float Button, Switch, Checkbox, Badge).
 3. **App groundwork: running.** One agent per app: checks, a screenshot harness, baseline shots,
    and the bump to `@unicron/ui` 0.24.0 / tokens 0.16.0 where the app is behind.
-4. **Next:** Unicron round 2 (all components and the shells), then the app rebuilds in slices,
+4. **Undrawn areas: design running.** Sean asked (2026-11-13) that areas outside the Figma
+   redesign be redesigned too. One design agent per app writes `app-<name>-undrawn.md`, checked by
+   two critics.
+5. **Next:** Unicron round 2 (all components and the shells), then the app rebuilds in slices,
    then review, pull requests, batons and the session record.
 
 ## Known limits of this session
