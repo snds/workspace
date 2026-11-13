@@ -98,6 +98,14 @@ carry meaning alone: keep the icon, the word, the `+` and `−`.
   tests that named changed controls are updated in the same slice, screenshots exist at
   390 × 844 and 1440 × 900 in graphite and stone for every screen the slice touched, and you have
   looked at each beside its Figma PNG and fixed what differs for no reason.
+- **Screenshots for Sean** (he asked on 2026-11-13 to see the undrawn areas as they are built, and
+  will give no feedback until all work is done). For every screen you build, save PNGs at twice
+  the pixel density (`deviceScaleFactor: 2`) to
+  `/tmp/claude-0/-home-user/da7340b1-c120-5868-b00d-b7a26c289ebf/scratchpad/shots/built/<app>/<drawn|undrawn>/`,
+  named `<area>--<screen>__<phone|desktop>__<graphite|stone>.png` (phone 390 × 844, desktop
+  1440 × 900). `undrawn` is for areas with a brief in `app-<name>-undrawn.md`. Save them as soon
+  as the screen is right, not at the end of the slice; the orchestrator sends them on. A screen
+  shown with realistic fixture data is fine; a broken or half-built screen is not sent.
 - Self-check each built screen against rules.md section 12: reading text on the 4 px grid,
   spacing on the scale, one primary action, no hot spots, no glass, no decorative gradient.
 - Keep accessible names stable where the design allows.
