@@ -10,6 +10,8 @@ Image.MAX_IMAGE_PIXELS = None
 HEAD = json.load(open(f"{SCR}/vqa/headings.json"))
 # needs-you blocks that meet the three guardrails count as intended emphasis (test plan, 2026-11-12)
 NY = json.load(open(f"{SCR}/vqa/needsyou.json"))
+# a screen's single primary action (top layer above any scrim) is intended emphasis too (test plan, 2026-11-12)
+PRI = json.load(open(f"{SCR}/vqa/primary.json"))
 def Y(rgb):
     c = (rgb / 255.0) ** 2.4
     y = c[..., 0] * 0.2126729 + c[..., 1] * 0.7151522 + c[..., 2] * 0.0721750
@@ -38,7 +40,7 @@ for f in frames():
     for x, y, bw, bh in HEAD.get(key, []):
         m = win // 2; mask[max(0, y-m):y+bh+m, max(0, x-m):x+bw+m] = True
     nymask = np.zeros(w.shape, bool)
-    for x, y, bw, bh in NY.get(key, []):
+    for x, y, bw, bh in NY.get(key, []) + PRI.get(key, []):
         m = win // 2; nymask[max(0, y-m):y+bh+m, max(0, x-m):x+bw+m] = True
     real, withny = [], 0
     for i, s in enumerate(ndimage.find_objects(lab), 1):
