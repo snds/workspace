@@ -646,6 +646,8 @@ python3 09-tools/evaluate-surface-trajectories.py --self-test
 The reusable test harness: **quality · connections · tokens** in one report card.
 Stdlib-only, read-only, deterministic — no clock dependence, no LLM judgment in the
 pass/fail path.
+Token budgets are gated on the bytes/4 estimate on every machine; where `tiktoken` is
+installed the exact count is printed beside it and never gated.
 
 - **quality** runs the documented enforcement chain as subprocesses (`--check` modes,
   so the tree is never mutated) and aggregates exit codes. Reimplements nothing.
