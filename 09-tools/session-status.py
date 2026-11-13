@@ -573,7 +573,7 @@ def big_batons(projects_dir: Path | None = None) -> list[tuple[str, int]]:
 
 
 def change_ledger_notice() -> Optional[str]:
-    """Due or regressed changes from the change ledger (Synapse plan 16). Reads the log only;
+    """Due or regressed changes, and recent mints with no row (Synapse plan 16). Reads the log and one git log;
     fail-open, so a broken ledger never blocks the card."""
     try:
         import importlib.util
@@ -889,6 +889,11 @@ def _pinned(mods: list, consts: dict, doctor: Path, label: str):
             # oracle predates it. Pinned off here; its own cases (planted stamps) run below.
             keep["routing_stamp_stale"] = mod.routing_stamp_stale
             mod.routing_stamp_stale = lambda *a, **k: None
+        if hasattr(mod, "change_ledger_notice"):
+            # The ledger line reads the live ledger and, for mints with no row, recent git history;
+            # the oracle predates it. Pinned off here; change-ledger.py --self-test carries its cases.
+            keep["change_ledger_notice"] = mod.change_ledger_notice
+            mod.change_ledger_notice = lambda *a, **k: None
         saved.append((mod, keep))
         for k, v in consts.items():
             setattr(mod, k, v)

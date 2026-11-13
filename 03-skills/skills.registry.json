@@ -8776,7 +8776,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:6ca745ccdfc5a3a6f0234192c696bf7e45bfe4cb8e69e514d4d83f536782533d"
+      "hash": "sha256:f7ff115b535f3f59a226a5581b37ad98dca2c9e2878d7041fc9aa20ad63340b4"
     },
     "session-end": {
       "path": "03-skills/session-end/SKILL.md",
