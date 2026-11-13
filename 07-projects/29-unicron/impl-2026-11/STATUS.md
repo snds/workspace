@@ -21,19 +21,22 @@ If the session is lost, a new agent picks up from here._
 | The two contracts every build agent follows | [unicron-contract.md](unicron-contract.md), [apps-contract.md](apps-contract.md) |
 | Branch in every repo | `claude/keen-ritchie-q2hgb2` (Unicron agents use `wt/<area>` worktree branches, local only) |
 
-## State (2026-11-13, evening UTC)
+## State (2026-11-13, late evening UTC)
 
 1. **Discovery: done.** Seven agents. All files above are committed.
-2. **Unicron round 1 (foundation): running.** Three worktrees: tokens and the 8 themes; type,
-   styles and the playground shell; Carbon icons and the codemod. Then merge, three reviewers, fixes.
-   A fourth agent restyles the core controls (Button, Float Button, Switch, Checkbox, Badge).
-3. **App groundwork: running.** One agent per app: checks, a screenshot harness, baseline shots,
-   and the bump to `@unicron/ui` 0.24.0 / tokens 0.16.0 where the app is behind.
-4. **Undrawn areas: design running.** Sean asked (2026-11-13) that areas outside the Figma
-   redesign be redesigned too. One design agent per app writes `app-<name>-undrawn.md`, checked by
-   two critics.
-5. **Next:** Unicron round 2 (all components and the shells), then the app rebuilds in slices,
-   then review, pull requests, batons and the session record.
+2. **A usage limit stopped nine agents at about 21:00 UTC.** Sean turned on usage credits and the
+   session moved to Claude Opus 5.5. Everything finished before the stop was kept.
+3. **Unicron round 1:** tokens and the 8 themes, type and styles, Carbon icons and the codemod, and
+   the core controls are built in four worktrees. Now: merge, three reviewers, fixes.
+4. **Unicron round 2:** queued behind round 1 in the same run (`scratchpad/tools/unicron-track.js`):
+   eight build areas, merge, six reviewers, fixes, docs and the changeset, a clean-copy verify, then
+   a pre-release (`1.0.0-pre.1`) for the apps. Its scope is contract sections 5.1, 5.1a and 5.1b.
+5. **App groundwork:** Warpcore done (`66b54f0`, local). Vale, Synapse and Lockdown resumed.
+6. **Undrawn areas:** four first-draft briefs written. The cross-app critic's 27 findings are
+   settled in [cross-app-decisions.md](cross-app-decisions.md). Five remaining critics, then four
+   revisions, are running.
+7. **Next:** the four app rebuilds in slices (drawn and undrawn screens), with screenshots sent to
+   Sean as each undrawn screen is built; then review, pull requests, batons and the session record.
 
 ## Known limits of this session
 
