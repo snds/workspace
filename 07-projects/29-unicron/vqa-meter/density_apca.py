@@ -8,6 +8,8 @@ from manifest import frames
 from pixels_colors import P
 Image.MAX_IMAGE_PIXELS = None
 HEAD = json.load(open(f"{SCR}/vqa/headings.json"))
+# needs-you blocks that meet the three guardrails count as intended emphasis (test plan, 2026-11-12)
+NY = json.load(open(f"{SCR}/vqa/needsyou.json"))
 def Y(rgb):
     c = (rgb / 255.0) ** 2.4
     y = c[..., 0] * 0.2126729 + c[..., 1] * 0.7151522 + c[..., 2] * 0.0721750
@@ -35,14 +37,20 @@ for f in frames():
     mask = np.zeros(w.shape, bool)
     for x, y, bw, bh in HEAD.get(key, []):
         m = win // 2; mask[max(0, y-m):y+bh+m, max(0, x-m):x+bw+m] = True
-    real = []
+    nymask = np.zeros(w.shape, bool)
+    for x, y, bw, bh in NY.get(key, []):
+        m = win // 2; nymask[max(0, y-m):y+bh+m, max(0, x-m):x+bw+m] = True
+    real, withny = [], 0
     for i, s in enumerate(ndimage.find_objects(lab), 1):
         region = lab[s] == i
-        if (mask[s][region]).mean() < 0.5 and region.sum() >= win * win: real.append([s[1].start, s[0].start, s[1].stop - s[1].start, s[0].stop - s[0].start, round(float(loc[s][region].max()), 3)])
-    res.append({**{k: f[k] for k in ("app","theme","group","name")}, "hotAll": int(n), "hot": len(real), "spots": real})
+        if (mask[s][region]).mean() < 0.5 and region.sum() >= win * win:
+            withny += 1
+            if (nymask[s][region]).mean() >= 0.5: continue
+            real.append([s[1].start, s[0].start, s[1].stop - s[1].start, s[0].stop - s[0].start, round(float(loc[s][region].max()), 3)])
+    res.append({**{k: f[k] for k in ("app","theme","group","name")}, "hotAll": int(n), "hotWithNeedsYou": withny, "hot": len(real), "spots": real})
 json.dump(res, open(f"{SCR}/vqa/density.json", "w"))
 for t in ("graphite", "stone"):
     s = [r for r in res if r["theme"] == t]
-    print(t, "screens with any hot spot:", sum(r["hotAll"] > 0 for r in s), " excluding headings:", sum(r["hot"] > 0 for r in s))
+    print(t, "any:", sum(r["hotAll"] > 0 for r in s), " excl. headings:", sum(r["hotWithNeedsYou"] > 0 for r in s), " excl. headings + needs-you:", sum(r["hot"] > 0 for r in s))
 for r in res:
     if r["hot"]: print(" ", r["app"], r["theme"], r["group"], r["name"], r["spots"])
