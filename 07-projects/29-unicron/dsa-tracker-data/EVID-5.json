@@ -1,0 +1,8 @@
+{
+ "group": "evid",
+ "title": "Draw every proposal exactly, with its own content",
+ "status": "done",
+ "order": 5,
+ "link": "https://github.com/snds/dsa/pull/43",
+ "linkText": "#43"
+}

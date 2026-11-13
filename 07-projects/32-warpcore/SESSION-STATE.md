@@ -1,6 +1,6 @@
 # SESSION-STATE — Warpcore
 
-_Last updated: 2026-11-06 — W4 started: engine contract in; sandbox design next_
+_Last updated: 2026-11-08 — W4–W7 lanes landed; remote context live; one-click updates under way_
 
 ---
 
@@ -9,13 +9,14 @@ _Last updated: 2026-11-06 — W4 started: engine contract in; sandbox design nex
 ### 🤝 Live handoff (the baton)
 
 - **TL;DR (for future agent)**: Warpcore is Synapse's web surface (chat, live docs, artifacts, agent tasks) across Mac, Windows, iPhone, and iPad, routed through a LiteLLM gateway on Unraid and built on Unicron. Planned 2026-11-03; the W0 skeleton was built and deployed on Unraid behind Cloudflare Access the same day, at https://warpcore.snds-server.com.
-- **Current focus**: W2 ([SEA-44](https://linear.app/snds/issue/SEA-44)): canvas and live docs, inside the conversation panel (D7 in the UI review).
+- **Current focus**: autonomous lanes, coordinated by one session and tracked in the tracker's database. Now: one-click updates (D12, Warpcore side), Unicron 0.23 gaps upstream, and Synapse fixes (Windows sy-access tests, remote context saying why it's off, settings writers that can wipe the file).
 - **Working set**: [README.md](README.md), [checklist.md](checklist.md), tracker (https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ; live status in its database, items keyed by ID), engineering and design plan (https://claude.ai/artifact/EUazbYMSiEq6GbQdEanowR), the project plan (https://claude.ai/artifact/VGE9EkpEN8a6i3mAzBnqWg), Linear project [Warpcore](https://linear.app/snds/project/warpcore-f3aa2a96b03a).
-- **Last action**: user-configured download sources, built and deployed at `78e7814`: a gate per VM, sources and keys in the API, and Settings > Download sources. By Claude Opus 5.5 · Claude Code · Enterprise PC.
-- **Next action**: w4-05 and w4-08. Then, from today's reviews: the OSV malware check on the npm route, and omnigraph Phase 0 (one status list per type). **Never run browser tests on this PC**: CI only, and wait for it before deploying.
-- **Open decisions**: None blocking. Whether to add `moe-120b` is now only about answer quality.- **Blocked on**: Yjs 14 stable, for w2-05, w3-01, w3-02, w3-04, w5-03 and the doc half of w7-02.
+- **Last action**: 2026-11-08. Deployed `b50a971` (Unicron 0.23 agent components, remote context). Remote context (w6-01) went live: the API asks Synapse on voyager (100.64.64.91:7414, Tailscale) with `SY_REMOTE_URL`/`SY_REMOTE_TOKEN` from the server's `deploy/.env`. Answered the update proposal as D12. Merged by Sean: Unicron #76–#81 and #84, Synapse #87 and #102, workspace #96. By Claude Opus 5.5 · Claude Code · Enterprise PC.
+- **Next action**: deploy each green batch from the three lanes. Sean, to go live: merge snds/synapse#103; the game watcher and HA details plus a fallback alias (inf-09, inf-10); M4 keys and connections (mon-3, mon-4); the GitHub write token (w4-06); the artifacts hostname (w5-01); real-device checks; the v1 bar (w4-07); gameplay measurement (inf-11, inf-12). **Never run browser tests on this PC**: CI only, and wait for it before deploying.
+- **Open decisions**: None blocking. Approved by Sean 2026-11-12, not built: the chat compactor, task outcome rule and status block ([D13](README.md#decisions), [proposal](notes/compactor-proposal_2026-11-12.md)); check it against the engine code first. Whether to add `moe-120b` is now only about answer quality.
+- **Blocked on**: Yjs 14 stable, for w2-05, w3-01, w3-02, w3-04, w5-03 and the doc half of w7-02.
 - **Known gaps**: Sean confirmed all devices reach the site through the tunnel (2026-11-03). Gates in the engineering plan but not in w0-06 aren't built yet: ESLint, the APCA contrast gate, and end-to-end flows. The DSA ratchet fails when correct-use violations grow, not on a new snowflake or falling adoption as the plan words it. ResizablePanes has only emulated touch behind it; a drag on Sean's real iPad and a real screen reader are still unchecked. `/api/sessions` hasn't had an authenticated request on the server, since nothing in the app calls it yet. `routing` is free text until the gateway's states are known. There are no database backups until w7-01, so settle that before real conversations matter.
-- **In-flight / do-not-touch**: nothing.
+- **In-flight / do-not-touch**: lanes at work: Hardening (one-click updates, Warpcore), Warpcore tasks UX (Unicron gap PRs), Engine hardening (Synapse PRs). The coordinator deploys; lanes don't.
 - **Agent thread**: Claude Opus 5.5 / Claude Code cloud (2026-11-03): hardware advice, infrastructure plan, Warpcore plan, Linear issues, scaffold. Claude Opus 5.5 / Claude Code on Enterprise PC (2026-11-03): Unraid deploy.
 
 ### Environment
@@ -24,6 +25,7 @@ _Last updated: 2026-11-06 — W4 started: engine contract in; sandbox design nex
 - **Project root**: `07-projects/32-warpcore/` (vault baton); code lives in the `snds/warpcore` repo (checkout under the platform's Projects folder)
 - **Server**: `root@10.42.1.162`; code at `/mnt/user/appdata/warpcore/src`, secrets in its `deploy/.env` (mode 600, never committed), read-only deploy key in `/mnt/user/appdata/warpcore/ssh/`. Update with `git pull` there, then `docker compose -f deploy/compose.yaml up -d --build`.
 - **Sandboxes**: `warpcore-sandbox-1` holds the per-task VMs, with `/dev/kvm` and nothing published, on the `warpcore_sandboxes` network with only the API. Self-test: `docker compose -f deploy/compose.yaml run --rm --no-deps -T sandbox node dist/selftest.js`. The gateway joins that network from its own stack, so bring Warpcore's stack up first. A real task by hand: `apps/api/src/engines/engine-check.ts`, whether tasks ask when they should: `question-check.ts`, and 15 real tasks in Unicron with checks of their own: `task-check.ts` (`CHECK_PROVE=1` proves the checks without a model); wait for the gateway first, since LiteLLM takes about a minute to start.
+- **Remote context**: Synapse on voyager serves `POST /v1/context` on its Tailscale address, only to the server (100.66.221.101), with the token in its data folder's `remote-context.token` and the server's `SY_REMOTE_TOKEN`. Off when the Mac is off; tasks then run without context. Synapse's `docs/remote-context.md` has the setup.
 - **Download sources**: a VM whose task has sources gets a gate at 10.0.2.102:3128, outside the VM, with a certificate made for that VM. Only listed hosts and paths, reads only (and git fetch), with keys added there. Keys are sealed in Postgres with `SOURCES_KEY` (server `deploy/.env`, never printed); changing it loses them. Without sources, there's no gate.
 - **Local model path**: gateway → `ollama-repair` (`apps/ollama-repair`, delete once ollama/ollama#16686 is fixed) → `desktop-proxy` → Ollama on the desktop's Tailscale address. On the desktop, the firewall has an Allow for `ollama.exe` on the Tailscale adapter, and the two Block rules are disabled.
 - **Network**: the app isn't published on the LAN. The tunnel route is `http://172.17.0.1:8090`, which relies on `cloudflared` staying on Docker's default bridge network. The gateway publishes no port; `warpcore_default` connects it to the API as `gateway:4000`.

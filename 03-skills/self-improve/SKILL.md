@@ -49,6 +49,21 @@ machine. Never employer repos. Never a parallel brain.
 epistemic hygiene. Nightly remains opt-in fold/rebuild. This skill is the
 **per-session** path so those jobs are not the only time the vault moves.
 
+## Name the cause first
+
+One owner per gap, before picking a class. The owner decides the fix:
+
+| Cause | Fix |
+|---|---|
+| **Knowledge missing** — nothing in the vault says it | Mint (classes below) |
+| **Route did not fire** — it exists, the sentence didn't reach it | A trigger, hint or `related` edge. Never a new skill |
+| **Check missing** — it was loaded, nothing refused the miss | Detector ([[close-out]]) |
+| **Baton wrong** — the handoff said something stale | Fix the baton. No mint |
+| **Model or surface fault** — a skipped read, a dead tool, a harness limit | No mint. Report it; don't compensate with skills |
+
+Then `python3 09-tools/change-ledger.py find <words>`. A regressed or dead row for the same fix
+means it was tried: don't repeat it. A rename or a narrower scope is not a new fix.
+
 ## Improve classes (smallest first)
 
 Write the decision rule before minting: *If I add X, the next cold agent on

@@ -1,0 +1,8 @@
+{
+ "group": "live",
+ "title": "Require a passing check before merging to main",
+ "status": "decide",
+ "order": 5,
+ "detail": "Today a merge can go in while CI is still running.",
+ "owner": "sean"
+}

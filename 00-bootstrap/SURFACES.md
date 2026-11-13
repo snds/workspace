@@ -50,6 +50,13 @@ Do **not** open only `~/Projects` as the root if you need brain rules — attach
 
 Multi-root `.code-workspace` for VS Code; Obsidian opens the vault; Claude Desktop uses the workspace MCP server (`workspace-doctor.sh --install-mcp=claude-chat-desktop`, human-run); iOS is paste-only.
 
+### Cloud containers (any vendor, any model)
+
+A vendor's container starts with a shallow clone, no OpenSSH and an old git, so some checks fail for
+no fault of the tree. The session-start card says so on its first line, and
+`python3 00-bootstrap/cloud/cloud_ready.py --apply` fixes what Sean pre-approved. Guide, approval
+tiers and the vendor setup command: [cloud/README.md](cloud/README.md).
+
 ---
 
 ## Per-family beacons (H6)

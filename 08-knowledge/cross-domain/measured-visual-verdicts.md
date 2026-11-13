@@ -1,10 +1,10 @@
 ---
 tags: [cross-domain, visual, machine-vision, qa, verification, knowledge-vault]
 created: 2026-08-26
-updated: 2026-08-26
+updated: 2026-11-11
 status: validated
 confidence: high
-sources: [visual-prove-engine build + calibration 2026-08-26, LCARS S-SYS47-01 re-prove, agentic-error-correction-foundations]
+sources: [visual-prove-engine build + calibration 2026-08-26, LCARS S-SYS47-01 re-prove, agentic-error-correction-foundations, visual-qa-toolkit visual_diff calibration 2026-11-11]
 related_skills: [visual-prove-engine, visual-reference-replication, visual-qa-toolkit, lead-visual-qa, native-visual-eval]
 related_projects: [20-lcars-generative-interface, 19-workspace-brain]
 domain_agnostic: true
@@ -65,6 +65,13 @@ correction primitive; same-model narrative self-critique is not).
    freeze state) reports `unverified` even when all cues pass, because an unpinned
    capture can pass by accident (wrong DPR smooths a defect) or fail by accident
    (font fallback shifts a scanline).
+
+7. **A calibration only speaks for the defects it plants.** (2026-11-11, `visual_diff` in
+   [[visual-qa-toolkit]].) A first rule passed the scene with zero misses and zero false
+   fires. On a real browser page it then missed a page-wide text color change that the
+   old, noisier rule had caught. The scene has no text, so nothing in it could object.
+   Try a candidate detector on one real capture before trusting it, and plant one case
+   for each test the rule makes, so no test can be removed unnoticed.
 
 ## Anti-patterns this entry exists to stop
 

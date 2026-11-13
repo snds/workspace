@@ -157,6 +157,10 @@ _Why each rule here was set: [user-preferences-why.md](user-preferences-why.md#a
   fenced block (`bash` for a terminal, `text` for a message I paste into an agent), never several
   commands in one block and never a command only inline in prose. Put the "what it should show"
   note after the block.
+- **Anything you need me to run comes as a UI control or one copy-paste command** (set 2026-11-07).
+  It's a button in the product, or a terminal command for the local copy of the repo under test,
+  never a description of steps or a multi-step procedure across a web page. If a product can't start
+  the action from its own page, it shows the command with a Copy button.
 - **Full absolute paths in every command, starting with the `cd`** (set 2026-10-12). Each block
   is one line that first goes to the folder the command belongs in, then runs it:
   `cd /Users/<me>/Projects/<folder> && <command with absolute paths>`. Never `~/...`, a relative

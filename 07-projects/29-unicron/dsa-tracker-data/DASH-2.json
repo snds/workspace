@@ -1,0 +1,8 @@
+{
+ "group": "dash",
+ "title": "Run where the product is deployed: live source, hosting modes",
+ "status": "done",
+ "order": 2,
+ "link": "https://github.com/snds/dsa/pull/22",
+ "linkText": "#22"
+}

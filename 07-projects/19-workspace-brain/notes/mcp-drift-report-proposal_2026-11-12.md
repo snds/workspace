@@ -221,5 +221,9 @@ of a tool's config, the card and the doctor say so. It does not flag today's gap
 Code lacking `workspace-mcp`, because those were never there to lose. The Work MacBook Pro and the
 Windows PC have no entries yet.
 
+**Merged with main 2026-11-12.** Main had added 15 MCP entries for the 3D tool trials. They
+carry neither new field, so `config_names` and `expect` became optional: the validator checks their
+shape when present, and an entry without them can never match or be called missing.
+
 **Left for Sean.** Fill in `expect` for the servers that matter, and decide whether `computer-use`
 and `node_repl` go on the ignore list. Until then the report can only say what is present.

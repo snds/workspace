@@ -1,0 +1,8 @@
+{
+ "group": "acc",
+ "title": "Load each app's own config",
+ "status": "done",
+ "order": 6,
+ "link": "https://github.com/snds/dsa/pull/44",
+ "linkText": "#44"
+}

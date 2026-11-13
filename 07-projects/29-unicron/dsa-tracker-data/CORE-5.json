@@ -1,0 +1,8 @@
+{
+ "group": "core",
+ "title": "Phase 3: add-ons for review, dashboard, figma and agents",
+ "status": "done",
+ "order": 5,
+ "link": "https://github.com/snds/dsa/pull/6",
+ "linkText": "#6"
+}

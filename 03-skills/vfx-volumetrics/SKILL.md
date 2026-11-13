@@ -15,7 +15,7 @@ hub: threejs-vfx-atmosphere
 domain: game
 prerequisites: [threejs-vfx-atmosphere, img-vfx]
 surfaces: ["*"]
-requires: [blender-mcp]
+requires: [blender-mcp, blender-headless, blender-lab-mcp, fxhoudinimcp, yt]
 spec_version: "2.1"
 ---
 
@@ -52,6 +52,17 @@ Volumetrics are expensive — the techniques that make them ship:
 Read the **depth buffer** so volumes occlude/are-occluded correctly; composite in **HDR** before tonemapping
 ([[img-photoreal-rendering]]); add embedded light sources (stars inside a nebula lighting the dust). God rays
 = volumetric scattering from a bright source, or a cheaper radial screen-space pass.
+
+## External tools on trial
+
+Preflight each id in [[capability-registry]]; `python3 09-tools/capability-trial.py cap <id>` prints one entry, so do not read the whole registry. A `pilot` is on trial. When you use one, record what it did (`capability-trial.py probe <id> --write`). When it changes a render, measure the change against the project's northstar row (`capability-trial.py impact …`). Use that is not measured proves nothing.
+
+| Capability | Status | Reach for it when |
+|---|---|---|
+| `blender-headless` | adopted | You need a ground-truth render of a volume (nebula, cloud, atmosphere) to judge the real-time raymarch against. |
+| `blender-lab-mcp` | pilot | You want the official Blender server beside the community one: background file inspection and API doc search. |
+| `fxhoudinimcp` | pilot | The volume should come from a Houdini simulation and Houdini is installed. |
+| `yt` | pilot | The density should come from real astrophysical simulation data, exported as a 3D grid. |
 
 ## Related
 - foundation → [[img-vfx]]
