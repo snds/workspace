@@ -13,4 +13,5 @@ Summary:
 - **Built:** Figma variables (theme with 8 modes, space, size), 23 type roles, 27 components, 51 icons, 138 graphite screens on per-app pages. Record: `07-projects/29-unicron/design-direction-2026-11.md`.
 - **Also built:** stone (light) copies of all 138 screens; a `surface/scrim` role for full-screen scrims.
 - **Tested:** run 01 of the visual validation plan on all 276 screens. Results and 14 ranked fixes are in the plan's "Run 01" tab. Opaque scrims fixed during the run.
-- **Next:** the List Row 4 px fix and the soft selected-row style, then run 02.
+- **Run 02:** List Row now on the 4 px grid, and selected rows are soft. Baselines are still off because of type-role metrics, so Sean decides between options A, B and C.
+- **Next:** Sean's baseline decision, then fixes 3 to 14 from run 01.
