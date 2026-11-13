@@ -645,6 +645,41 @@ def check_named_detectors(root: Path = ROOT) -> dict:
     return {"check": "named-detectors", "scanned": len(named), "failures": fails}
 
 
+# A command a skill tells the agent to run is a route like any other: if the script moved or the
+# flag was renamed, the skill sends a cold agent into an error. Read as text, never run. Only
+# 09-tools and 00-bootstrap paths are judged; a project-relative example is not ours to check.
+_SKILL_CMD_RE = re.compile(r"python3 ((?:09-tools|00-bootstrap)/[\w./-]+\.py)([^`\n]*)")
+_SKILL_FLAG_RE = re.compile(r"(?<![\w-])--[a-z][a-z0-9-]*")
+_SKILL_CMD_END_RE = re.compile(r"\s(?:\||&&|;|→|#)\s|\)")
+
+
+def check_skill_commands(root: Path = ROOT) -> dict:
+    """Every `python3 09-tools/<x>.py --flag` a skill or the contract writes names a script that
+    exists and a flag that script's source still spells (after WeightCode's test_skill_docs)."""
+    docs = sorted((root / "03-skills").glob("*/SKILL.md")) + [root / "AGENTS.md", root / "CLAUDE.md"]
+    sources: dict[str, str | None] = {}
+    fails: set[str] = set()
+    scanned = 0
+    for doc in docs:
+        if not doc.exists():
+            continue
+        rel = doc.relative_to(root).as_posix()
+        for m in _SKILL_CMD_RE.finditer(doc.read_text(encoding="utf-8")):
+            scanned += 1
+            tool = m.group(1)
+            if tool not in sources:
+                f = root / tool
+                sources[tool] = f.read_text(encoding="utf-8") if f.is_file() else None
+            src = sources[tool]
+            if src is None:
+                fails.add(f"{rel} runs {tool}, which does not exist")
+                continue
+            for flag in _SKILL_FLAG_RE.findall(_SKILL_CMD_END_RE.split(m.group(2))[0]):
+                if flag not in src:
+                    fails.add(f"{rel} runs {tool} {flag}, a flag that script does not have")
+    return {"check": "skill-commands", "scanned": scanned, "failures": sorted(fails)}
+
+
 # 3d single-source rule (wave 0): each resolver helper has exactly one home. A second
 # module-level definition is a fork; the harness finds it by AST, so fake modules held as
 # source text and methods on test doubles do not count.
@@ -961,7 +996,9 @@ def check_change_ledger(root: Path = ROOT) -> dict:
         return {"check": "change-ledger", "scanned": 0,
                 "failures": [f"change-ledger.py could not run ({exc.__class__.__name__}: {exc})"]}
     return {"check": "change-ledger", "scanned": res["rows"], "failures": res["failures"],
-            "note": f"{res['open']} open, {res['due']} due"}
+            "note": f"{res['open']} open, {res['due']} due"
+                    + (f" · {res['unledgered']} recent mint(s) with no row (change-ledger.py mints)"
+                       if res.get("unledgered") else "")}
 
 
 def run_connections() -> dict:
@@ -979,6 +1016,7 @@ def run_connections() -> dict:
         check_index_link_resolution(),
         check_trigger_collisions(reg),
         check_named_detectors(),
+        check_skill_commands(),
         check_single_sources(),
         check_entry_points(),
         check_component_parity(),
@@ -1424,6 +1462,25 @@ def self_test() -> int:
                                         encoding="utf-8")
         expect("named-detectors catches a gate the contract names but nothing provides",
                check_named_detectors(fake)["failures"])
+
+    with tempfile.TemporaryDirectory() as td:
+        fake = Path(td)
+        (fake / "09-tools").mkdir()
+        (fake / "09-tools" / "real.py").write_text('ap.add_argument("--json")\n', encoding="utf-8")
+        sk = fake / "03-skills" / "demo"
+        sk.mkdir(parents=True)
+        (sk / "SKILL.md").write_text(
+            "Run `python3 09-tools/real.py --json` then `python3 scripts/local.py --anything`.\n"
+            "Pipe: `python3 09-tools/real.py --json | other --not-ours`\n", encoding="utf-8")
+        ok_cmds = check_skill_commands(fake)
+        expect("skill-commands passes a live script and flag, and ignores other tools' flags",
+               ok_cmds["scanned"] == 2 and not ok_cmds["failures"])
+        (sk / "SKILL.md").write_text(
+            "`python3 09-tools/real.py --renamed <slug>` and `python3 09-tools/gone.py`\n", encoding="utf-8")
+        bad_cmds = check_skill_commands(fake)["failures"]
+        expect("skill-commands catches a flag the script no longer has",
+               any("--renamed" in f for f in bad_cmds))
+        expect("skill-commands catches a script that is gone", any("gone.py" in f for f in bad_cmds))
 
     with tempfile.TemporaryDirectory() as td:
         fake = Path(td)

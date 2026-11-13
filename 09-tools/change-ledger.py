@@ -68,7 +68,17 @@ Usage:
   python3 09-tools/change-ledger.py check [--due | --id <slug>] [--write] [--json]
   python3 09-tools/change-ledger.py verdict --id <slug> --verdict <v> --evidence "<line>"   (Sean's)
   python3 09-tools/change-ledger.py validate [--json]
+  python3 09-tools/change-ledger.py find <word> [<word> …] [--failed] [--json]   (before a mint)
+  python3 09-tools/change-ledger.py mints [--days N] [--json]   (recent mints with no row)
   python3 09-tools/change-ledger.py --self-test
+
+find   every change whose id, ref, class, guess, note, test or fires holds all the words, with its
+       latest verdict. Run it before a mint: a regressed or dead row for the same fix means the
+       fix was tried and didn't work. A rename or a narrower scope is not a new fix.
+mints  mint-shaped files (a skill's SKILL.md, a 09-tools script, a knowledge entry) git saw added
+       in the last 30 days, and since the ledger itself was, that no change row names by path, by adding commit or in `fires`. A
+       list, never a failure: not every new file is a self-improve mint. The session card and the
+       harness note show the count, so an empty ledger can't pass for a quiet one.
 
 Exit: 0 ok · 1 a row refused, a validate failure, or a regressed verdict from check · 2 usage.
 Stdlib only. Vault only: rows hold vault paths, SHAs and skill names, never employer substance.
@@ -112,6 +122,8 @@ CHANGE_KEYS = ({"kind", "id", "ts", "ref", "class", "guess", "test", "window_day
                 "device"}, {"note", "fires", "window_sessions", "baseline"})
 VERDICT_KEYS = ({"kind", "id", "ts", "verdict", "evidence", "by", "surface", "family", "device"}, set())
 DEFAULT_WINDOW = 14
+MINT_WINDOW_DAYS = 30
+MINT_PATH = re.compile(r"^(03-skills/[^/]+/SKILL\.md|09-tools/[A-Za-z0-9_-]+\.py|08-knowledge/(?:[^/_][^/]*/)*[^/_][^/]*\.md)$")
 CHECK_TIMEOUT_S = 120
 
 
@@ -592,6 +604,91 @@ def cmd_due(args, root: Path) -> int:
     return 0
 
 
+def find(rows: list[dict], words: list[str]) -> list[dict]:
+    """Changes whose own text holds every word (case-blind), in log order."""
+    want = [w.lower() for w in words if w.strip()]
+    hits = []
+    for s in state(rows).values():
+        c = s["change"]
+        hay = " ".join([c["id"], str(c.get("ref", "")), str(c.get("class", "")), str(c.get("guess", "")),
+                        str(c.get("note", "")), json.dumps(c.get("test", {}), ensure_ascii=False),
+                        " ".join(c.get("fires", []))]).lower()
+        if want and all(w in hay for w in want):
+            hits.append(s)
+    return hits
+
+
+def cmd_find(args, root: Path) -> int:
+    hits = find(load(root), args.words)
+    if args.failed:
+        hits = [s for s in hits if s["closed"] in ("regressed", "dead")]
+    out = []
+    for s in hits:
+        c = s["change"]
+        last = s["verdicts"][-1] if s["verdicts"] else None
+        out.append({"id": c["id"], "class": c["class"], "ref": c["ref"], "guess": c["guess"],
+                    "verdict": last["verdict"] if last else "open",
+                    "evidence": last["evidence"] if last else "",
+                    "failed_before": s["closed"] in ("regressed", "dead")})
+    if args.json:
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+        return 0
+    for o in out:
+        flag = "  ← tried before and it didn't work" if o["failed_before"] else ""
+        print(f"{o['verdict']:<10} {o['id']} ({o['class']}, {o['ref']}){flag}\n           guess: {o['guess']}"
+              + (f"\n           saw:   {o['evidence']}" if o["evidence"] else ""))
+    if not out:
+        print("no matching change")
+    return 0
+
+
+def recent_adds(root: Path, days: int = MINT_WINDOW_DAYS) -> list[dict]:
+    """Mint-shaped files git saw added in the last `days`, after the ledger's own first commit,
+    and that still exist. [] without git or before the ledger is tracked."""
+    def git(*args: str) -> str:
+        return subprocess.run(["git", *args], capture_output=True, text=True, cwd=str(root),
+                              timeout=20, check=True).stdout
+    try:
+        # Nothing added before the ledger existed could have had a row, so the log starts there.
+        born = git("log", "--diff-filter=A", "--format=%H", "--", LOG_REL).split()
+        if not born:
+            return []
+        log = git("log", f"{born[-1]}..HEAD", f"--since={int(days)} days ago", "--diff-filter=A",
+                  "--name-only", "--format=#%H %cs", "--", "03-skills", "09-tools", "08-knowledge")
+    except (OSError, subprocess.SubprocessError):
+        return []
+    out, sha, day, seen = [], "", "", set()
+    for line in log.splitlines():
+        if line.startswith("#"):
+            sha, _, day = line[1:].partition(" ")
+        elif line and MINT_PATH.match(line) and line not in seen and (root / line).is_file():
+            seen.add(line)
+            out.append({"path": line, "sha": sha, "date": day})
+    return out
+
+
+def unledgered(rows: list[dict], adds: list[dict]) -> list[dict]:
+    """The adds no change row names: by path, by the adding commit, or in `fires`."""
+    changes = [r for r in rows if r.get("kind") == "change"]
+    refs = {str(c.get("ref", "")) for c in changes}
+    fired = {p for c in changes for p in c.get("fires", [])}
+    shas = [r for r in refs if SHA.match(r)]
+    return [a for a in adds if a["path"] not in refs and a["path"] not in fired
+            and not any(a["sha"].startswith(r) for r in shas)]
+
+
+def cmd_mints(args, root: Path) -> int:
+    miss = unledgered(load(root), recent_adds(root, args.days))
+    if args.json:
+        print(json.dumps(miss, indent=2))
+        return 0
+    for m in miss:
+        print(f"{m['date']} {m['sha'][:8]} {m['path']}")
+    print(f"{len(miss)} file(s) added in the last {args.days} days with no change row"
+          + (" — if self-improve minted one, record its guess: change-ledger.py add …" if miss else ""))
+    return 0
+
+
 def check(root: Path = ROOT) -> dict:
     """For workspace-harness: row validity, plus open counts for the note."""
     rows = load(root)
@@ -600,7 +697,8 @@ def check(root: Path = ROOT) -> dict:
     errs += validate_rows(rows, root)
     st = state(rows)
     return {"rows": len(rows), "failures": errs,
-            "open": sum(1 for s in st.values() if not s["closed"]), "due": len(due(rows))}
+            "open": sum(1 for s in st.values() if not s["closed"]), "due": len(due(rows)),
+            "unledgered": len(unledgered(rows, recent_adds(root)))}
 
 
 def _is_json(line: str) -> bool:
@@ -611,18 +709,21 @@ def _is_json(line: str) -> bool:
 
 
 def summary(root: Path = ROOT) -> Optional[str]:
-    """One session-card notice, or None. Reads the log only; runs no tests."""
+    """One session-card notice, or None. Reads the log and one `git log`; runs no tests."""
     rows = load(root)
-    if not rows:
-        return None
+    miss = len(unledgered(rows, recent_adds(root)))
     routes = read_route_log()
     st = state(rows, routes)
     d = len(due(rows, routes=routes))
     reg = sum(1 for s in st.values() if s["closed"] == "regressed")
     bits = ([f"{d} change(s) due for a verdict"] if d else []) + ([f"{reg} regressed"] if reg else [])
+    cmds = ["python3 09-tools/change-ledger.py check --due"] if bits else []
+    if miss:
+        bits.append(f"{miss} recent mint(s) with no row")
+        cmds.append("python3 09-tools/change-ledger.py mints")
     if not bits:
         return None
-    return "Change ledger: " + " · ".join(bits) + " — python3 09-tools/change-ledger.py check --due"
+    return "Change ledger: " + " · ".join(bits) + " — " + " · ".join(cmds)
 
 
 def cmd_validate(args, root: Path) -> int:
@@ -632,7 +733,8 @@ def cmd_validate(args, root: Path) -> int:
     else:
         for f in res["failures"]:
             print(f"FAIL {f}")
-        print(f"{res['rows']} row(s), {res['open']} open, {res['due']} due")
+        print(f"{res['rows']} row(s), {res['open']} open, {res['due']} due, "
+              f"{res['unledgered']} recent mint(s) with no row")
     return 1 if res["failures"] else 0
 
 
@@ -750,6 +852,31 @@ def self_test() -> int:
         expect("two sessions counted once each: due", is_due(two, t0 + timedelta(days=15)) and two["fires"]["sessions"] == 2)
         expect("enough sessions: own test decides", evaluate(two, root)[0] == "holds")
 
+        # find: the lookup self-improve runs before a mint
+        fst = rows + [{"kind": "verdict", "id": "c2", "ts": _ts(t0 + timedelta(days=15)),
+                       "verdict": "regressed", "evidence": "exit 3", "by": "check", "surface": "x",
+                       "family": "x", "device": "x"}]
+        expect("find matches on the guess, case-blind", len(find(fst, ["FOUND-COLOR"])) == 5)
+        expect("find needs every word", [s["change"]["id"] for s in find(fst, ["trigger", "bad.py"])] == ["c2"])
+        expect("find carries the closing verdict", find(fst, ["bad.py"])[0]["closed"] == "regressed")
+        expect("find with no words matches nothing", not find(fst, []) and not find(fst, [" "]))
+
+        # mints: added files no row names
+        adds = [{"path": "03-skills/x/SKILL.md", "sha": "abc1234def", "date": "2026-01-01"},
+                {"path": "09-tools/ok.py", "sha": "9999999aaa", "date": "2026-01-01"}]
+        expect("no rows: every add is unledgered", len(unledgered([], adds)) == 2)
+        expect("a row's sha prefix covers its commit's adds",
+               [a["path"] for a in unledgered([route], adds)] == ["09-tools/ok.py"])
+        expect("a path ref covers the file",
+               not unledgered([route, {**chk_ok, "ref": "09-tools/ok.py"}], adds))
+        expect("a fires path covers the file",
+               [a["path"] for a in unledgered([{**fx, "ref": "0000000"}], adds)] == ["09-tools/ok.py"])
+        expect("mint paths: skills, tools, knowledge; not fixtures or indexes",
+               all(MINT_PATH.match(p) for p in ("03-skills/a/SKILL.md", "09-tools/a-b.py", "08-knowledge/r/x.md"))
+               and not any(MINT_PATH.match(p) for p in ("09-tools/fixtures/a/b.py", "08-knowledge/_INDEX.md",
+                                                        "03-skills/a/notes.md")))
+        expect("no git: no adds, and the summary stays quiet", recent_adds(root) == [] and summary(root) is None)
+
     if fails:
         print("change-ledger self-test FAILED:\n  " + "\n  ".join(fails))
         return 1
@@ -789,11 +916,18 @@ def main(argv: Optional[list[str]] = None) -> int:
     v.add_argument("--evidence", required=True)
     val = sub.add_parser("validate")
     val.add_argument("--json", action="store_true")
+    f = sub.add_parser("find")
+    f.add_argument("words", nargs="+")
+    f.add_argument("--failed", action="store_true", help="only changes that regressed or came back dead")
+    f.add_argument("--json", action="store_true")
+    m = sub.add_parser("mints")
+    m.add_argument("--days", type=int, default=MINT_WINDOW_DAYS)
+    m.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     if args.self_test:
         return self_test()
     cmds = {"add": cmd_add, "list": cmd_list, "due": cmd_due, "check": cmd_check,
-            "verdict": cmd_verdict, "validate": cmd_validate}
+            "verdict": cmd_verdict, "validate": cmd_validate, "find": cmd_find, "mints": cmd_mints}
     if args.cmd not in cmds:
         ap.print_help()
         return 2
