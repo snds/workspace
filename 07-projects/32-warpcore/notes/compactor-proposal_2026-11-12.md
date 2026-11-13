@@ -1,7 +1,7 @@
 ---
 title: Warpcore — chat compactor and task outcomes, a proposal for Warpcore's session
 date: 2026-11-12
-status: proposed, for Sean and Warpcore's own session to agree, change or decline before any code
+status: approved by Sean 2026-11-12 ("go with your suggestions for Q1–Q4"), recorded as Warpcore D13; not built; still to be checked against the code by Warpcore's own session
 related:
   - "[[07-projects/26-synapse/notes/spacebot-spacedrive-review_2026-11-12|the review this came from]]"
   - "[[07-projects/26-synapse/notes/checkpoints-proposal_2026-11-12|Synapse's matching proposal]]"
@@ -124,6 +124,8 @@ If that proposal is approved, the guest image is its first user, and the checkpo
 record. That would also give the baton's "Autocompact is thrashing" failure something to recover from.
 
 ## Questions
+
+_Answered by Sean on 2026-11-12: "go with your suggestions for Q1–Q4". Each suggestion below is now the answer ([D13](../README.md#decisions))._
 
 | # | Question | My suggestion |
 |---|---|---|
