@@ -1,0 +1,81 @@
+---
+title: Unicron design direction — Industrial Spec, app identities, floating mobile chrome
+type: design-decisions
+status: Active
+date: 2026-11-12
+related_projects: [29-unicron, 24-vale, 26-synapse, 28-lockdown, 32-warpcore]
+---
+
+# Unicron design direction — 2026-11-12
+
+_By Claude Opus 5.5 · Claude Code (cloud). Decisions are Sean's unless marked as a proposal. The work lives in Figma; this note is the durable record of what was decided and why._
+
+**Figma:** [Unicron explorations](https://www.figma.com/design/ibZp32eAXdv9lPID6AMSF7) (in Sean's Centric drafts by his choice; personal work, no employer data). Pages: `Unicron / Components`, `Vale`, `Warpcore`, `Lockdown`, `Synapse`, `Archive — explorations`.
+**Docs:** [Visual Style & Delight v0.1](https://claude.ai/artifact/9PKJPehNiKf4SDJkmHGi7K) · [UX Patterns v0.1](https://claude.ai/artifact/BJFBB78dW6dfzb4eyk1UQt) · [Visual Validation Test Plan v0.1](https://claude.ai/artifact/1LNjMfx6tPYb2RPMEmDLUk) · [Brand Inspiration v0.1](https://claude.ai/artifact/YKMYCaUxBmjnSHLAmiH6EC).
+
+## 1. Aesthetic
+
+- **Industrial Spec**, grown from Soft Swiss. Swiss/Bauhaus grid, Geist and Geist Mono, large type, mono caps labels with `//` separators, real IDs, square corners (2 px control radius), hairline rules. Overlaps Sean's personal "SNDS Rebrand" on purpose.
+- **No glass, no gradients as decoration.** Delight comes from structure and type.
+- **Real data rule:** every label, code, number and mark in UI uses relevant, real data. Fake data only in print or abstract composition.
+- shadcn / Base UI is the anatomy guide only, not the look.
+
+## 2. Color
+
+- **One system for every app.** Each app declares a primary (identity) and a secondary (live activity, agents). Graphite (dark) and Stone (light) neutrals are generated once and tinted by the primary's hue.
+- **Hues (OKLCH):** Warpcore blue-violet 277 + plasma cyan 215; Vale Japanese indigo 228 + fog/steel teal 165; Lockdown signal green 152 + steel blue 245 (proposal, unconfirmed); Synapse magenta 352 + synaptic teal 195.
+- **Text roles are solved against APCA 0.0.98G:** body Lc 90, secondary 75, labels and colored text 60, large display 45, text on fills 75.
+- **Global roles:** `needs-you` yellow (`#EDE54A`) is the same in every app. `critical/*` (fill, on-fill, text, soft) added 2026-11-12 for errors; it did not exist before.
+- **Figma variables:** `Unicron / Theme` has 8 modes (`<app> / graphite|stone`). Frames set the mode; components never do (explicit modes on components leak into instances).
+- **Watch:** Lockdown green can read as "success". Synapse magenta and critical red sit close in hue.
+
+## 3. Type
+
+23 roles in `Unicron Type/`, one role set shared by every theme: display 72/68, display/compact 48, title 32/36, lead 24/32, subtitle 18/28, body 16/24 (+strong), response 17/28, ui 15/20 (+emphasis), label 14/20, caption 13/20, overline mono 11/16 caps, folio, meta, code/inline, code/display 36/40, number/hero 168/148, number/metric 44, number/index 28, number/count 24, brand/wordmark, icon/glyph. Every line height sits on the 4 px baseline.
+
+## 4. Icons
+
+- **IBM Carbon** (Apache-2.0). Stay with Carbon.
+- **Sizes:** 20 px by default (1.25 px line), 16 px only in compact controls (buttons, top tabs, chips, inline meta). Carbon ships almost everything at 32 px only, so both sizes are scaled from 32.
+- Considered and parked: Lucide or Tabler with square caps (rounded corners stay, so they never read as Carbon); a variable icon font (no mature open-source non-Material option; Signals has 62 icons).
+- In Figma as `Icon/<name>` components (51), glyph fill bound to `text/body`.
+
+## 5. Mobile chrome (Apple's floating pattern, Unicron's look)
+
+Use Apple's **UX**, not Liquid Glass. Sean: "Use the UX not the visual style."
+
+- **Bottom row:** search (left), icon-only tab bar (fills the middle), the app's main create action (right, primary fill, in thumb reach). No tab labels on mobile.
+- **Top row:** app lockup left (mark + wordmark; mark is a letter placeholder until real icons exist), profile or settings right. Icon concepts were drawn and parked; Sean chose the letter placeholder.
+- **Sizes:** `size/control` = 48 for every floating control, the tab bar and the status strip. Tab bar height, min and max are bound to it. `size/touch-min` = 44 is the floor. Labels-on tabs need 56; mobile hides labels, so 48 holds.
+- **Status strip (accessory):** live status above the tab bar (undo send, running task, sign-in request, review waiting).
+- **Scrolled:** the large title collapses to a small centered title, the wordmark hides, the tab bar shrinks to the active tab, the status strip moves into the bottom row.
+- **Scroll edge:** content fades into the ground color under the chrome (a masked fill, bound to the theme), no blur.
+
+## 6. Gestures
+
+- **Row swipes:** left reveals actions, full swipe runs the outermost (primary-filled) one. Vale: flag, snooze, **archive** / right: read. Warpcore: stop, **pause** / right: review. Lockdown: more, code, **copy password** / right: favorite. Synapse: ignore, **hand to agent** / right: open.
+- **Chrome:** slide along the tab bar to scrub sections; scroll minimizes the bar; long-press or swipe up on the create button opens quick-create; swipe up on search for app-wide search; swipe up on the status strip opens its sheet; swipe the top switcher sideways to change account, vault or workspace; pull down to refresh.
+- **Safety rules:** approvals never happen on a swipe (sign-ins, merges open a review first); needs-you strips cannot be swiped away; full swipes only run reversible actions; leading swipes start clear of the system back-edge.
+
+## 7. Warpcore chat workspace (Sean's ask, 2026-11-12)
+
+- A **context panel** beside the conversation with tabs: background tasks, artifacts, environments (repo, machines, connections), files.
+- It **collapses to a rail** (icons + counts) or **hides fully** for a chat-only focus view.
+- **Artifacts open beside the chat.** Environment is picked from chips above the composer. A finished background task shows as a status strip above the composer.
+- Phone: the same parts as sheets from the status strip; artifacts full screen.
+
+## 8. Components added in Figma
+
+List Row (Inline / Message; Meta style Label / Plain), Button, Nav Item, Top Tab, Filter Chip, Field Row, Metric, Needs You, Dock Tab, Tab Bar, Float Button (M 44 / L 48), Accessory, Swipe Action, App Lockup, Text Field, Toggle, Toggle Row, Section Header, Empty State, Banner, Composer, Chat Message, Calendar Event, Initial Tile, Sheet Header, Artifact Card, Rail Item. Icon slots (`Show icon`, `Icon` swap) on Nav Item, Button, Top Tab.
+
+## 9. Screens built (graphite)
+
+Per app page: phone row (15–16 screens), desktop row (12), state board (swipe, scrolled, quick create, loading). Warpcore adds the chat workspace (7 desktop, 4 phone). 138 frames. Every app covers its sections, details, create and edit forms, settings, search, an empty state, an error and sheets. Desktop: sidebar for Vale, Lockdown and Synapse; top tabs for Warpcore.
+
+## 10. Open
+
+- Stone (light) versions of the screens: in progress 2026-11-12.
+- No index frame per page; frame names are ordered instead.
+- Scrims behind sheets are heavy (0.78); quick-create menus use 0.55.
+- Desktop list rows now let the status column hug its text, so titles and progress bars sit wider than in older screens.
+- Validation testing against the test plan has not been run on the new screens.
