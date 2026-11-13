@@ -121,9 +121,18 @@ carry meaning alone: keep the icon, the word, the `+` and `−`.
 
 ## 7. Unicron while it is unreleased
 
-Unicron 1.0 is not released until Sean merges its pull request. Until then the apps install the
-pre-release tarballs the orchestrator names in the task (a pinned URL or a local file). The
-committed dependency lines are set by the orchestrator at the end.
+Unicron 1.0 is not released until Sean merges its pull request and the release workflow tags it.
+Until then each app **vendors the pre-release tarballs** the orchestrator names
+(`unicron-tokens-1.0.0-pre.N.tgz`, `unicron-ui-1.0.0-pre.N.tgz`):
+
+- Copy both files into the repo at `vendor/unicron/` (in the UI package's folder when the repo has
+  several packages that install separately, otherwise at the root), and point the dependency lines
+  and the tokens override at them with `file:` paths. CI can then install the app branch.
+- Record it the way the repo records dependency changes, with a line that says: "Swap to the
+  `@unicron/ui@1.0.0` and `@unicron/tokens@1.0.0` release URLs when Unicron 1.0 is released, and
+  delete `vendor/unicron/`."
+- Supply-chain checks (Lockdown) must still pass; if one refuses a `file:` dependency, say so in the
+  hand-off and do not weaken the check.
 
 ## 8. For Sean: choices made here
 
