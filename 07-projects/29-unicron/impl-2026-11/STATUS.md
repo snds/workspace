@@ -46,10 +46,11 @@ If the session is lost, a new agent picks up from here._
 6. **Undrawn areas: done.** Four briefs, each critiqued from the system and product side and
    revised against [cross-app-decisions.md](cross-app-decisions.md). Every finding has a line in
    each brief's section 8.
-7. **App rebuild plans: running** (plan, then a plan critic; no code changes) for Warpcore, Vale and
-   Synapse; Lockdown after its groundwork. The build resumes the same runs with pre-release 2:
-   `app-rebuild.js` run ids `wf_415e6e2f-683` (warpcore), `wf_2180e12d-7c4` (vale),
-   `wf_42b14146-b7b` (synapse).
+7. **App rebuild plans: running** for all four (plan, then a plan critic; no code changes). The
+   build resumes the same runs with pre-release 2; run ids and exact args are in
+   `scratchpad/tools/app-runs.json` (warpcore `wf_415e6e2f-683`, vale `wf_2180e12d-7c4`, synapse
+   `wf_42b14146-b7b`, lockdown `wf_0327cb42-941`). Lockdown's run carries a note that its browser
+   extension is in scope (its brief, question 13: "Designed").
 8. **Next:** pre-release 2, then the four app rebuilds (foundation, parallel lanes, merge, three
    reviewers, fixes, a re-check), with screenshots sent to Sean as screens are built; then pull
    requests, batons and the session record.
