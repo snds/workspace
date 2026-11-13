@@ -14,4 +14,5 @@ Summary:
 - **Also built:** stone (light) copies of all 138 screens; a `surface/scrim` role for full-screen scrims.
 - **Tested:** run 01 of the visual validation plan on all 276 screens. Results and 14 ranked fixes are in the plan's "Run 01" tab. Opaque scrims fixed during the run.
 - **Run 02:** List Row now on the 4 px grid, and selected rows are soft. Baselines are still off because of type-role metrics, so Sean decides between options A, B and C.
-- **Next:** Sean's baseline decision, then fixes 3 to 14 from run 01.
+- **Run 03:** all fixes made, with option A taken. Signal and aesthetic pass; structure at 88% against a 98% bar.
+- **Next:** the off-grid text tail (Nav Item, desktop Field Row, Chat Message), 3 focal-tie screens, and Sean's call on the proposed plan changes.
