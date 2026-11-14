@@ -120,14 +120,28 @@ named above, and applies with `git apply --index <patch>` on that commit. A thir
 9. **Disk:** the session's disk had 1.8 GB left at 23:05 UTC. Synapse's Rust build cache (9.9 GB)
    and round 1's review copies were deleted; Synapse's agents skip `cargo` unless Rust changes.
 
+## Releases and auto-update (asked by Sean, 2026-11-14 17:50 UTC)
+
+Sean asked that each updated release reaches the releases repo, so apps that update themselves get it.
+Publishing runs in each app's CI **on a push to `main` only**, so nothing publishes until each pull request is merged. This session cannot merge or write to `snds/releases`. At hand-back, check each feed after its merge:
+
+| App | Feed | Published by | Needs |
+|---|---|---|---|
+| Vale | `vale-main` on snds/releases | `release-main` job in `ci.yml` (snds/app-updates kit) | `RELEASES_TOKEN` and the two Tauri signing secrets; a dry run without them |
+| Warpcore | `warpcore-main` on snds/releases (`latest.json`) | `images` job in `ci.yml` | `RELEASES_TOKEN` |
+| Lockdown | `main-build` on snds/lockdown itself | `main-channel` job in `release.yml` | the repo's own token |
+| Synapse | none by design: it updates from the Mac's own rebuild (D198) | no job | nothing |
+| Unicron | GitHub release files (the apps' install URLs) | `release.yml` on `main` | merged; check 1.0.0 exists |
+
 ## Waiting on Sean (does not block the build)
 
 1. **Lockdown: a new SQLite advisory.** `cargo-deny` on
    [lockdown#62](https://github.com/snds/lockdown/pull/62#issuecomment-6870715997) fails for
    RUSTSEC-2026-0459: `libsqlite3-sys 0.38.2` bundles a SQLite older than 3.54.0. The fix is
    `rusqlite 0.41`, a change to the vault's storage engine that `cargo-vet` must also accept. It
-   came from outside this work (`main` would fail the same way today), so it was reported, not
-   changed. That one check stays red until the upgrade lands.
+   came from outside this work (`main` would fail the same way today). **Sean said to fix it
+   (17:36 UTC): done in `33c89ed`** (rusqlite 0.41.1, bundled SQLite 3.54.1; the two existing
+   exemptions moved to the new versions). Watch CI on that commit.
 2. The design questions: 8 in [cross-app-decisions.md](cross-app-decisions.md#questions-for-sean),
    the lists in each `app-<name>-undrawn.md` section 6, and the merged Unicron list that the docs
    step writes (`unicron-questions-for-sean.md`).
