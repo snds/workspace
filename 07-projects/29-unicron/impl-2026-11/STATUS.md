@@ -148,6 +148,8 @@ Questions for Sean from the update-flow audit:
 6. Quiet reload: may an open web page reload by itself when the tab has been hidden for a minute or idle for five and nothing is unsaved (Lockdown: only when locked), or should a page only ever offer Reload?
 7. Is RELEASES_TOKEN set on snds/lockdown? It could not be read from here; lockdown-main is not published yet.
 
+**20:10 UTC: Sean asked to be told when Warpcore can be updated through its web app, to try the new UI on his phone.** The path already works on `main`: a merge publishes images and `latest.json` on `warpcore-main`, and Settings → Updates on his server offers **Update to {version}** (owners only). The branch has no by-hand changes, so no paste command is needed. Tell him when the Warpcore rebuild run finishes with CI green on [warpcore#2](https://github.com/snds/warpcore/pull/2); he merges, then updates from Settings.
+
 ## Waiting on Sean (does not block the build)
 
 1. **Lockdown: a new SQLite advisory.** `cargo-deny` on
