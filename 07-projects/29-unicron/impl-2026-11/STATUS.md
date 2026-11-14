@@ -25,6 +25,8 @@ If the session is lost, a new agent picks up from here._
 
 **Resumed at 14:25 UTC on 2026-11-14:** Sean reset the usage limits and said to resume. All four runs were resumed from their journals with the args in `orchestration/tools/app-runs.json` (Warpcore F2, Lockdown found-1 and Synapse F2 carry a note to finish the cut-off work in the working tree). The script now stops a run when a step fails, instead of going on. The account of the stop below is kept for the record.
 
+**15:25 UTC: [unicron#96](https://github.com/snds/unicron/pull/96) was merged** (by Sean). The release workflow now versions and publishes 1.0.0. The apps keep the vendored pre-release 2 until the 1.0.0 release files exist; then each swaps to the release URLs and deletes `vendor/unicron/` (apps-contract section 7). Any further Unicron change needs a fresh branch from `main` and a new pull request.
+
 ### The stop (11:50 to 14:20 UTC)
 
 **The four app rebuilds stopped at about 11:50 UTC on 2026-11-14.** Every agent failed with "You've
