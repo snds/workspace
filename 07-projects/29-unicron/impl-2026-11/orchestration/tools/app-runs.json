@@ -1,0 +1,34 @@
+{
+ "warpcore": {
+  "run": "wf_415e6e2f-683",
+  "args": {
+   "app": "warpcore",
+   "pre": "2",
+   "portsFrom": 1
+  }
+ },
+ "vale": {
+  "run": "wf_2180e12d-7c4",
+  "args": {
+   "app": "vale",
+   "pre": "2",
+   "portsFrom": 1
+  }
+ },
+ "synapse": {
+  "run": "wf_42b14146-b7b",
+  "args": {
+   "app": "synapse",
+   "pre": "2"
+  }
+ },
+ "lockdown": {
+  "run": "wf_0327cb42-941",
+  "args": {
+   "app": "lockdown",
+   "pre": "2",
+   "extra": "The browser extension is in scope. The undrawn brief settles it (section 3, question 13: Designed; briefs B1 to B3), and Sean asked for every app to be redesigned. The groundwork left the extension on @unicron/ui 0.12 / tokens 0.6 because moving it changes what people see; that change is the point of this work. Plan it: the popup moves to the vendored 1.0 pre-release like the rest of Lockdown and is rebuilt per B1; the in-page frames (fill menu, save prompt, passkey sheet) take their roles from the plain-CSS token sheet (Unicron contract 5.1b #54, @unicron/tokens/plain.css) per B2 and B3, keeping every in-page security rule (opaque frames, the 400 ms arming, untrusted events ignored, prefers-color-scheme switching, the extension CSP). The extension's own DSA baseline is 0 and must stay 0; its reproducible-zip check must still pass. The extension screens are undrawn screens: save their screenshots under the undrawn folder."
+  }
+ },
+ "_note": "Resume each run with exactly these args (plus nothing else) so the plan, plan check and any finished first step replay from cache."
+}

@@ -1,0 +1,657 @@
+{
+ "app": "synapse",
+ "planOnly": true,
+ "plan": {
+  "foundation": [
+   {
+    "id": "F1",
+    "title": "Unicron 1.0 pre-release: vendored packages, the synapse theme, Carbon icons, Geist, roles",
+    "drawn": [],
+    "undrawn": [],
+    "paths": [
+     "app/vendor/unicron/** (new)",
+     "app/package.json",
+     "app/package-lock.json",
+     "app/index.html",
+     "app/src/index.css",
+     "app/src/app-extension.css",
+     "app/src/main.tsx",
+     "app/src/components/Shell.tsx (useAppTheme only)",
+     "app/src/components/TitleBar.tsx (syncWindowTheme only)",
+     "app/src/components/CommandPalette.tsx (theme commands only)",
+     "app/src/components/settings/YouSections.tsx (Appearance theme row only)",
+     "every app/src/**/*.ts and *.tsx the icon codemod or the role audit touches, including the IconName data in lib/settings.ts, lib/remedy.ts and lib/updates.ts",
+     "app/src/lib/updates.test.ts only if it pins a word 1.0 changed",
+     "app/README.md",
+     "docs/plan/17-redesign-2026-11.md (section 6 only)",
+     "/tmp/claude-0/-home-user/da7340b1-c120-5868-b00d-b7a26c289ebf/scratchpad/tools/sy-allowlist.py (new, outside the repo)"
+    ],
+    "scope": "Re-skin only: no layout or flow change; all 55 of today's states (53 screens, 2 interruptions) keep working. 0) Entry: list the named tarball's exports (node over node_modules/@unicron/ui/dist/index.d.ts) into the hand-off and tick each part later slices need (contract 5.1, 5.1a, 5.1b #1 to #57, 5.1c C1 to C20). F3 to F6 cannot be built without 5.1b #4 StatusItem, #6 PageHead, #9 AppFrameSidebar, #10 list + detail, #21 ListRow and 5.1c C8 (undrawn \u00a77). If any is missing, finish F1 and F2, then stop and tell the orchestrator which parts are missing; never build look-alikes the lanes would inherit. Only pre.1 exists today and it has none of them, so use pre.2 or the newest pre.N the orchestrator names. /home/user/unicron/docs/07-migrating-to-1.0.md does not exist yet: use contract 1.4, 2 and 4 and the codemod's MAPPING.md until it does. 1) Vendor (apps-contract 7): copy both tarballs into app/vendor/unicron/ (app/ is the repo's only npm package; there is no root package.json). Point both dependencies and the tokens override at file:vendor/unicron/<file>.tgz (the same spec in both places, or npm refuses the override). Refresh the lock with npx -y npm@11 install only. Record it in app/README.md and plan 17 section 6 with the line: Swap to the @unicron/ui@1.0.0 and @unicron/tokens@1.0.0 release URLs when Unicron 1.0 is released, and delete vendor/unicron/. Check git check-ignore finds nothing for vendor/. 2) Theme: data-theme=synapse on <html> in index.html, kept there by Shell; the dark class means graphite, its absence stone. Keep the stored appearance.theme values (light, dark, system), shown as Stone, Graphite and System. Appearance's theme row becomes one FieldRow Theme with single-choice chips System, Stone, Graphite and the tooltips Follows this computer, Light, Dark (decisions 5). The palette's theme command offers the three by those names. Toaster theme and syncWindowTheme keep working. 3) Icons: npx unicron-codemod icons src --dry, then for real, over .ts and .tsx. Fix every tsc error by hand from node_modules/@unicron/ui/codemod/material-to-carbon.json, including Material names held as data (ProjectsView LINK_ICON and STATE_ICON, ITEM_MARK, KIND, TIER, ASK_KIND, REMEDY in lib/remedy.ts, SETTINGS_SECTIONS, PLACES, PlaceView), the removed fill, weight, grade and opticalSize props, and nav items that filled their icon. Use the Carbon names the frames give each place: dashboard, skill-level, book, flow, checkmark--outline, user--avatar, bot, warning--alt, settings, search, add. Where the map gives null, pick an honest Carbon match; registerIcons only for a glyph Carbon lacks; list each. The Material Symbols font leaves the bundle. 4) Fonts: Geist and Geist Mono come with @unicron/ui/styles; remove Inter and Material wording from index.css and app-extension.css. 5) Roles (apps-contract 2): audit the 26 text-primary, 2 bg-primary and 5 border-primary uses: strongest ink becomes text-foreground, identity-coloured text text-primary-text, a selection primary-soft or the component's own selected state. In app-extension.css re-point --brand-* to primary-soft and primary-text, --danger-* to critical-soft and critical-text, the five --persona-* marks to the nearest swatch-* roles when tokens 1.0 has them (#55). Keep warning, caution, info, positive and neutral on their hue ramps (plan 17 Q19) and confirm each --g-hue-* they read resolves. No colour, spacing or radius literal. 6) Fix what the restyled components break at run time, only as far as today's screens need (dialog and sheet headers, button sizes, Badge mono caps, the 2 px radius, Spinner). Accessibility failures under stone and graphite are fixed through roles, never by loosening the gate. If a restyled dialog changes a word INTERRUPTIONS waits for, fix the markup, not the walk. A lib test that pins a word or export 1.0 changed (updates.test.ts reads the update kit) is updated to 1.0's words in the same commit; none is loosened. 7) Write sy-allowlist.py in the scratchpad tools (run with python3 -I, not in the repo): it repeats lib.rs's methods_the_window_calls (every api(name) or api<T>(name) in .ts and .tsx under app/src, skipping folders named mock and generated) and exits 1 naming any method missing from ALLOWED in app/src-tauri/src/lib.rs. It lets every slice check the allowlist without cargo.",
+    "verify": "Install: cd /home/user/synapse/app && npx -y npm@11 install (lock only), then corepack enable && COREPACK_ENABLE_DOWNLOAD_PROMPT=0 npm ci --no-audit --no-fund. GATE (notes) with slice F1 in /home/user/synapse: build, test, a11y, ratchet, ledger and allowlist all 0; grep -c 'NOT CHECKED' $L/a11y.log is 0 (53 screens and 2 interruptions in stone and graphite). No cargo. Extra: cd /home/user/synapse/app && grep -rli 'material symbols' dist finds nothing; no font asset of about 5 MB in dist/assets; package.json shows file:vendor/unicron/ three times; npx tsc --noEmit is clean. Shots: npm run shots -- --out $S/shots/after/synapse-F1 gives 220 of 220 (desktop 1440x900 and phone 390x844, light = stone and dark = graphite). python3 -I $S/tools/pxdiff.py $S/shots/before/synapse $S/shots/after/synapse-F1: every picture changes, so look at the pairs by eye for empty icon boxes, cut or overlapping text and unreadable contrast, at least home, health-issues, library-a-file-open, graph, projects, settings-general and command-palette in both themes and both sizes. No pictures for Sean (nothing redesigned). Hand-off: the export list with ticks and gaps, every null icon and its pick, WebKit fonts and icons not checked (scripts/webkit-shot.swift needs a Mac)."
+   },
+   {
+    "id": "F2",
+    "title": "Places, addresses, moves, shared data, screen and sample tooling, scan tests, decision rows",
+    "drawn": [],
+    "undrawn": [],
+    "paths": [
+     "app/src/router.tsx",
+     "app/src/places/<place>/route.ts and index.ts (new) for overview, checks, skills, knowledge, graph, harnesses, personas, agents, projects, history, settings, search, workspaces, welcome",
+     "app/src/places/personas/** (PersonasSection and PersonaDialog moved out of YouSections)",
+     "app/src/places/agents/** (today's agent apps section, with app in /agents)",
+     "app/src/places/search/** (first working page)",
+     "app/src/places/knowledge/FileEditor.tsx (moved from LibraryView, unchanged)",
+     "app/src/components/LibraryView.tsx (FileEditor out)",
+     "app/src/components/settings/RuleEditor.tsx (import path only)",
+     "app/src/components/settings/YouSections.tsx (persona parts and initials out)",
+     "app/src/components/SettingsView.tsx (personas and apps sections out)",
+     "app/src/components/Rail.tsx (Personas and Agents items, Place gains personas, agents, search, welcome)",
+     "app/src/shared/search-params.ts, initials.ts, nav-counts.ts, needs-you.ts, live.ts, activity.ts and their tests (new)",
+     "app/src/lib/settings.ts (sections out, forward ids, details)",
+     "app/src/lib/controls.test.ts and app/src/lib/grammar.test.ts (scan all of src)",
+     "app/src/mock/data.ts (applies the patch files, then frozen)",
+     "app/src/mock/cases.ts, lane-a.ts, lane-b.ts, lane-c.ts (new)",
+     "app/scripts/screens.mjs (aggregator)",
+     "app/scripts/screens/*.mjs (new: the 14 places and shell.mjs)",
+     "app/scripts/headless.mjs (sample cases in the walk)",
+     "app/scripts/shots.mjs",
+     "app/package.json (test script)",
+     "docs/plan/decisions.md",
+     "docs/plan/17-redesign-2026-11.md",
+     "docs/plan/03-app-experience.md",
+     "app/README.md"
+    ],
+    "scope": "Mechanical groundwork so lanes never share a file. Today's screens still look as in F1, plus two rail items. Commit the code first and the docs second. 1) Places: one folder per place with route.ts (paths and validateSearch for every parameter of undrawn 3.2, plus peek and focus from shared/search-params.ts) and index.ts (today's view). The peek parser accepts any <kind>:<id> with a lowercase kind, so lanes can add kinds. router.tsx only wires these files and holds no parameter of its own. 2) Addresses keep every parameter they take today: / ; /health with issue, severity, tab, fix, run, remedy and from (tab gains checks; issues or none lands on Checks; scores lands as today until F5; remedy=decision and from still land); /skills?skill=; /skill?path=; /library?file=&item= plus view (list, folders); /graph?node=&view=&flat=&height=; /harnesses?harness=&run=&tab= with tab harnesses, runs, checkers, gates, review (today's checks lands on checkers) plus proposal; /projects?project=&resume=&item=; /history?override= plus kind; /settings?section=&tab= plus details; /import?id=&finding=&filter= plus new=1 (opens today's New import); /merge plus path; /create; /$place. New: /search?q=&kind=, /personas?persona=, /agents?app=, /welcome (redirects to / until C8). Redirects carry their parameters: /apps?app=, /settings?section=apps&app= and section=agents go to /agents?app=; section=personas goes to /personas. lib/settings.ts: personas and apps leave SETTINGS_SECTIONS (id, label, group, keywords keep their shape); settingsSection() also accepts the final ids other slices link to before lane C renames: workspace lands on today's workspaces, agent-tools on costs, and details=upkeep on today's Upkeep section (C2 makes /settings?section=workspace&details=upkeep the Upkeep details page). SettingsView drops the two sections. Rail gains Personas and Agents so both stay one press away. 3) Moves, no behaviour change: the persona section and dialog to places/personas in today's Page; initials to shared; the agent apps section to places/agents; FileEditor to places/knowledge/FileEditor.tsx with RuleEditor importing it there, so lane C never imports a lane B view. Search: a first working page (SearchField with q in the address, lib/palette.ts ranking over skills, files, projects and settings sections, grouped by kind under SectionHeaders, each row opening its item); B5 rebuilds it. 4) Shared data, frozen after this slice: navCounts (Y-01 counts and rail marks), needsYou (Y-04 priority: calls, proposals, setup changes, held runs; // +n; suppress for a kind's own place), live (agent fix n OF m, import scan pass, tool run, workspace read), activity (overrides, agent_fix_jobs, tool_jobs and history merged by time, for History and Overview). Each is a pure function in a .ts file with no React and no @unicron/ui import (Node strips types from .ts only), plus a thin hook. Shared code imports only frozen lib files and engine queries; a helper it needs from lib/harnesses.ts or lib/setup.ts moves into shared and the lib re-exports it. 5) Screens: SCREENS splits into app/scripts/screens/<place>.mjs, one per place plus shell.mjs, empty where a place has none yet, same names in the same order; screens.mjs keeps INTERRUPTIONS and THEMES and joins all 15 in a fixed order, so no later slice edits it to add a file. New entries: Personas, Agents, Search: palette (/search?q=palette). Optional entry fields: sean { area, screen, drawn: [viewports drawn in Figma], only: [phone or desktop] } and sample: <case>. 6) Sample cases (browser build only): mock/cases.ts (the foundation's), lane-a.ts, lane-b.ts and lane-c.ts each export patch(method, params, answer, case), which may replace an answer, delay it forever (loading) or throw (a failed read); sampleApi applies them in that order (identity for now). window.syDev offers sample(case), which sets the case and resets the query cache without a reload, so answered interruptions stay answered, and calls(), the api methods asked since the last sample(). The walker calls sample() before an entry with sample and clears it after. data.ts is frozen after this slice. 7) shots.mjs: --viewport medium (768x1024) and short (844x390, touch); the default run stays desktop and phone. --size WxH, --reduced-motion (emulated media). --sean: every entry with sean metadata at scale 2, phone 390x844 and desktop 1440x900 unless only narrows it, in both themes, to $S/shots/built/synapse/<drawn|undrawn>/<area>--<screen>__<phone|desktop>__<graphite|stone>.png (light is stone, dark graphite; a viewport listed in drawn goes to drawn/). With --sean, --only matches sean.area exactly. --out overrides the folder. 8) Tests: the test script quotes its globs so Node expands them ('src/lib/*.test.ts' 'src/shared/**/*.test.ts' 'src/places/**/*.test.ts'). grammar.test.ts and controls.test.ts scan every .tsx under src and each asserts it scanned at least one file under places/, so a later move cannot empty them. New tests: each place's parameter validation, the old health tabs, remedy and from, checks to checkers, every old settings id and redirect, the forward ids, the peek parser, and the four shared functions. 9) Docs: decision rows from D216, each starting Proposed 2026-11-13, for Sean's review, with its anchor and the row it replaces: the 13 rows of undrawn 6.1; plan 17's R4 (the look; replaces D89 and D90 where they name Inter and Material Symbols); R5 as plan 17 words it (a status colour Unicron owns comes from Unicron; the app keeps warning, caution, info, positive and neutral until Q19 is answered); and one row for control heights under 1.0 (the 2026-10-17 one-height rule becomes: a control takes the size the design draws, M 40 by default, S 32 for the ghost and small actions the briefs name, L 48 for floating controls, never two heights in one row). Plan 17: section 4 follows apps-contract 3 and the briefs' picks; R8 says the phone layout is now built and tested in a browser at 390x844 (apps-contract 3, Sean 2026-11-13) and the window minimum stays 960 (undrawn question 9 stays open); Q3 as Y-03's rule; section 7 points at these slices and gains undrawn 3.2 as the navigation. 03-app-experience.md gets one line linking plan 17. The name ledger passes.",
+    "verify": "GATE (notes) with slice F2 in /home/user/synapse: all 0, no NOT CHECKED; a11y walks 56 screens and 2 interruptions. npm test: the old 126 pass plus the new ones, 0 failing; the two scan tests' new assertions pass. Full npm run shots -- --out $S/shots/after/synapse-F2 (desktop and phone, light and dark), then pxdiff against $S/shots/after/synapse-F1: only the rail's two items and the three new entries differ; look at Personas, Agents and Search: palette in all four combinations. The 53 kept routes still land (a11y); redirects and forward ids pass in unit tests and in npm run shots -- --only 'Settings: Personas' --out $L/redirect. Tool options run: --viewport medium --only Home, --viewport short --only Home, --size 960x600 --only Home, --reduced-motion --only Graph, each with --out under $L. Sample cases: a scratch entry with sample: loading shows its Skeletons and is then removed; after window.syDev.sample(), calls() on Home lists overview. Naming check into a scratch folder: npm run shots -- --sean --only Personas --out $L/sean-test, then list the file names. python3 scripts/check-schemas.py passes. No cargo."
+   },
+   {
+    "id": "F3",
+    "title": "Desktop and medium shell: sidebar, rail, workspace menu, status line, needs-you block, notices, keys, the preferences question",
+    "drawn": [],
+    "undrawn": [
+     "Y-01",
+     "Y-04"
+    ],
+    "paths": [
+     "app/src/shell/** (new: Shell, Sidebar, rail state, WorkspaceMenu, StatusLine, NeedsYouSlot, Keys, KeysList host, nav model with PLACES and useGoTo, actions, focus frame for /welcome and the service-down state, prefs-question)",
+     "app/src/components/Shell.tsx, TopBar.tsx, Rail.tsx, Page.tsx, TitleBar.tsx (reduced to the kept exports in the hot list)",
+     "app/src/components/settings/PrefsBackup.tsx (PrefsSourcePrompt out)",
+     "app/src/shared/PlaceHead.tsx (new)",
+     "app/src/places/search/KeysList.tsx (first version)",
+     "app/src/places/skills/create.ts (new: canCreateSkill false, the New skill opener)",
+     "app/src/places/welcome/blocked.tsx and first-run.ts (first versions)",
+     "app/src/app-extension.css (the under-1100 px sheet rule and the title-bar inset only)",
+     "app/src/lib/controls.test.ts (the height rule from F2's decision row)",
+     "app/scripts/screens.mjs (INTERRUPTIONS: the preferences question only)",
+     "app/scripts/screens/shell.mjs"
+    ],
+    "scope": "Y-01 and Y-04. At medium and expanded widths today's TopBar, Rail and PageHeader give way to Unicron's AppFrame parts, switched by useViewport (no shell media query in app code). Below 600 px the rail layout shows until F4. Sidebar (AppFrameSidebar, 204): AppLockup (name and initial from brand/brand.json); the Switcher slot (overline WORKSPACE // 01 OF 03 from the workspaces list, or WORKSPACE with one; title the workspace's name; a chevron FloatButton M opening the workspace menu); the New skill primary Button only when places/skills/create.ts says creating is real (false now); NavItem Search with Kbd / in its mark slot; NavSection Workspace (Overview, Skills, Knowledge, Harnesses, Checks, Personas, counts from navCounts, none on Overview); NavSection Work (Projects roadmap with count, History recently-viewed); NavSection Agents // {n} FOUND, one bot item per detected app linking /agents?app=, no Live or Off, one Agents item when none is found; foot Settings with the square update mark when updateBadge is true (decisions 3) and a ghost icon Button side-panel--close Collapse sidebar with its key in the tooltip. No counts while reading, after a failed read or in an empty workspace. Collapsed rail (56): the mark, Search, the items in order with hairlines between groups, one Agents item, the foot; marks as Y-01 (Checks neutral, Harnesses and Projects needs-you); state in layout.rail_collapsed. Workspace menu (DropdownMenu; a Popover from the page head while the sidebar is a rail): WORKSPACES // n, one folder row per workspace with its file count, the open one current; a hairline; Imports (count not yet written, /import); Manage workspaces (/settings?section=workspace); last Add a workspace\u2026 with Import a folder (/import?new=1) and New workspace (/create). Where switching is not served, other workspaces are disabled with the reason as the row description (#37); a switch shows OPENING // {name}; a failure keeps the menu open with a critical line. macOS with the app's own title bar: the lockup starts after the window buttons (leadingInset 88), the rail's mark sits under them (y 44), the drag regions work as today. Medium: rail by default; expanding lays the sidebar over the content as a drawer with the menu scrim; Esc or a press outside closes it. Status line: breadcrumb in mono caps with //, every crumb but the last a link; in the browser on sample data a Badge SAMPLE (tooltip Sample data: the engine doesn't provide this yet); right side by priority: the live item from live (FIXING // 12 OF 55 with segmented Progress and STOP via agent_fix_stop; SCANNING // PASS n OF m; RUNNING // {tool}; CHECKING // {workspace}), then the page's fact CHECKED // hh:mm, which on Overview and Checks is a Check again button (overview refetch, toast Checked {seen} files, {parsed} changed). Counters aria-hidden, announce to one polite region (5.1c C7). The leading slot holds back for pushed screens. Needs-you block (Y-04): NeedsYou at the top of the content column on every screen by needsYou's priority and // +n, suppressed on its kind's own place; PlaceHead renders it under the head, list + detail at the top of the detail column (F5), Overview places it itself. Actions: Answer (today's Ask first sheet until F4; the arrival toast also stays until F4, so its INTERRUPTIONS entry still works), Review, See all, Decide; setup changes' Review goes to /settings?section=workspace&details=upkeep. The rail's Waiting for you entry goes. Toaster bottom left of the content, three at most, one action. Y-04's other rows: loading and failed-read patterns (built as shared states in F6), the preferences question: a form Dialog (a sheet on a phone through AdaptiveDialog) that cannot be dismissed: PREFERENCES // {workspace}, title, one line, the scrolling list, three RadioRows (Keep this app's, the default; Combine; Use the workspace's), primary Use these, the caption, toast Using {choice} for {workspace}; in the same commit its INTERRUPTIONS entry waits for that dialog and answers by keeping Keep this app's and pressing Use these. Keys outside text fields: Cmd+K the palette, / Search, ? the KeysList (a form Dialog Keys of FieldRows with Kbd in the label), Cmd+, Settings, Cmd+Backslash collapse, Cmd+Shift+C copy a link. useShellActions exports collapse, openKeys, copyLink and checkAgain for B5's command menu; CommandPalette is mounted with today's props. PlaceHead: Unicron PageHead (lg or md, overline, title, count, meta, actions) plus the needs-you slot. Page.tsx keeps Page, PageHeader, PaneBar and SampleTag with today's props and renders PlaceHead inside, so no view file changes; Back becomes breadcrumb links; DetailSheet works until F5. Shell.tsx, Rail.tsx and TitleBar.tsx keep the exports the hot list names. /welcome and the service-down state draw in AppFrameFocus with no sidebar (C8 fills them; blocked.tsx shows today's words as EmptyState tone critical with Try again; shouldShowFirstRun returns false). Active state: nothing current on /import, /merge, /create, /welcome or /$place; Search current on /search; Graph keeps Knowledge; Fixes and Tools keep Checks. controls.test.ts takes the height rule of F2's decision row and still scans all of src. The disabled Lock line of today's profile menu is not rebuilt (Y-01, question 7): say so in the hand-off. Unit tests: breadcrumbs, the active item for every address above, the status line's priority, the needs-you priority and its suppression.",
+    "verify": "GATE (notes) with slice F3 in /home/user/synapse: all 0, no NOT CHECKED. a11y adds the shell states in screens/shell.mjs with open scripts: workspace menu open, Add a workspace submenu, sidebar collapsed, keys list, medium drawer, needs-you block, and the preferences question in its new form (interruption answered by the new walk). Keyboard walk (headless script): Tab reaches Search, every NavItem, Settings and collapse in order; aria-current=page only on the current item; group labels present; a rail mark's count is in its name. Full npm run shots -- --out $S/shots/after/synapse-F3 (desktop and phone, both themes) and pxdiff against synapse-F2: every page head changes, nothing else breaks. Widths: --size 1440x900, 1320x860, 1024x768, 960x600 --only Home, and --viewport medium for Home, 'Health: issues', Library and 'Settings: general', all under $L. Sean: npm run shots -- --sean --only Shell: shell--sidebar (desktop, to drawn/), shell--rail, shell--workspace-menu, shell--add-workspace, shell--needs-you, shell--keys (desktop); prefs--question (phone and desktop); graphite and stone. The sidebar, rail, menus and keys list are desktop-only; their phone forms come in F4 (say so in the hand-off). Compare the sidebar with desktop-01-overview.png, desktop-01-overview-stone.png and desktop-11-search.png in $S/shots/synapse/ (frames 1024 tall, pictures 900: compare layout). /import is one press from the workspace menu. Self-check each built part against rules.md 12. Hand-off: the macOS inset needs the built app on a Mac."
+   },
+   {
+    "id": "F4",
+    "title": "Phone and short-screen chrome, the Now sheet, quick create, the switch sheet, Ask first",
+    "drawn": [
+     "Mobile / 14 Workspaces \u2014 Switch sheet 42:2168 (stone 53:14280)",
+     "States / 02 Scrolled \u2014 dock minimized 51:11134 (stone 53:14991)",
+     "States / 03 Quick create 51:11352 (stone 53:15009)"
+    ],
+    "undrawn": [
+     "Y-02",
+     "Y-26"
+    ],
+    "paths": [
+     "app/src/shell/phone/** (new: top row, bottom row, TabBar, strip, Now sheet, quick create, switch sheets, scroll edge, pushed-screen TopBar and detail bottom row)",
+     "app/src/shell/ask-first/** (from app/src/components/Approvals.tsx)",
+     "app/src/components/Approvals.tsx (reduced to a re-export)",
+     "app/src/main.tsx",
+     "app/src/lib/approvals.ts and approvals.test.ts",
+     "app/src/shared/PlaceHead.tsx (the switcher)",
+     "app/src/shared/phone-actions.ts (new: usePhoneActions)",
+     "app/scripts/screens.mjs (INTERRUPTIONS: Ask first only)",
+     "app/scripts/screens/shell.mjs",
+     "app/scripts/a11y.mjs (phone pass, touch-target check)"
+    ],
+    "scope": "Y-02 and Y-26, plus Y-04's two phone rows (listed under F3): SAMPLE ends the page head's overline on a phone, and toasts take the strip slot (5.1c C6). Compact width (under 600, useViewport). AppFrameTopRow: AppLockup left; right a FloatButton L user--avatar named Settings that pushes /settings and carries the square update mark (5.1c C1). AppFrameBottomRow: search FloatButton L to /search, current there with no tab active; TabBar Overview dashboard, Skills skill-level, Knowledge book, Harnesses flow; onReselect goes to the tab's root, scrolls to the top and refetches; Checks, Projects and History keep Overview active; create FloatButton L primary: a tap runs the section's own create (Skills: New skill when create.ts says so), else quick create; a long press or swipe up always opens quick create. Strip (AppFrameAccessory) on every screen, pushed ones too, by Y-02's priority from needsYou and live, with // +n; its text area is one button opening the Now sheet and the action a sibling button (5.1c C5); a needs-you strip cannot be swiped away. Scrolled (useScrollMinimize, States 02): small centred title, wordmark hidden, tab bar shrunk to the active tab, the strip joins the bottom row keeping its tone (yellow stays yellow), a hairline under the top row; with nothing waiting or running, scrolled Overview and Checks show CHECKS // {n} FAILING in the neutral tone. AppFrameScrollEdge fades with no blur. Pushed screens: TopBar (back, small centred title, two actions at most) and the bottom-row detail variant (#2); pages declare actions once through usePhoneActions({start, end}); a FloatButton that approves, allows or spends is extended with its word. Quick create (States 03): menu over the menu scrim; the create button becomes a primary close; CREATE // LONG PRESS; only rows that work: New skill (when real), Import a folder (/import?new=1), New workspace (/create). Switch sheet (M14): on tab roots PlaceHead's whole head is one button with a 16 px chevron after the overline, named Workspace {name}, switch; the collapsed small title is the same button; a sideways swipe steps through workspaces where switching is served; at medium width the head opens a popover. Sheet: WORKSPACES // n Switch workspace, NavItems per workspace (current active, count = files), Imports, Manage workspaces, Add a workspace\u2026 opening a second sheet with Import a folder and New workspace. Now sheet: NOW What needs you; Waiting on you rows with Answer, Review or Decide; Running rows with segmented Progress and Stop (agent_fix_stop); empty EmptyState NOW // 00, Nothing needs you., Nothing is running either. Short screens (844x390): the shell's vertical TabBar and the bottom row as a trailing column; Synapse adds nothing. Ask first (Y-26): a review Dialog (a Sheet on a phone) from the block's or strip's Answer: ASK FIRST // nn WAITING, Waiting for your answer, one line; the first call as AgentPrompt (service // MM:SS, NN S under a minute; the tool in mono on {service}; As {identity}, the identity your rules chose.; a CodeBlock WHAT THE AGENT WROTE // NOT CHECKED of at most 400 characters or No arguments.); Deny is the safe option, solid and focused, keys by meaning; Allow once a text button; other calls under Waiting on you; toasts Denied: \u2026 and Allowed once: \u2026; states out of time, nothing waiting, failed answer; no arrival toast and no rail entry; announce on arrival and at 60, 30 and 10 s. In the same commit INTERRUPTIONS: Ask first is ready when the block's Answer shows, opens with that press, is answered with Deny, then the layer closes. Never loosen COVERED or the walk. a11y walks every screen at 390x844 too, with today's gate rules; a 44 px touch-target check gates the chrome and every entry with sean metadata, and is advisory for the rest (the advisory list goes to the hand-off for the lane that rebuilds each screen). Tests: approvals.test.ts gains MM:SS and NN S and the 60, 30, 10 points; a unit test for the strip's priority.",
+    "verify": "GATE (notes) with slice F4 in /home/user/synapse: all 0, no NOT CHECKED; a11y walks 1280x800 and 390x844 in both themes; both interruptions are checked and answered. Shell states in screens/shell.mjs with open scripts: Phone: scrolled (scroll the main scroller), Phone: quick create (a long press by pointer events), Phone: switch sheet, Phone: add a workspace, Phone: Now sheet, Phone: second tap on the active tab. Kept names 'Ask first: an agent's call waiting' and 'The workspace's preferences question' show the new layers. Working shots under $L: --viewport phone and --viewport short for Home, 'Domains & skills', Library, Harnesses and 'Health: issues'. Sean: npm run shots -- --sean --only Phone: drawn shell--switch-sheet, shell--scrolled, shell--quick-create (phone); undrawn shell--add-workspace-sheet, shell--now-sheet (phone); ask-first--dialog (phone and desktop); graphite and stone. These shell parts are phone-only; their desktop forms are F3's. Compare with mobile-14-workspaces-switch-sheet.png and -stone.png, states-02-scrolled-dock-minimized.png, states-03-quick-create.png, and mobile-01-overview.png for the chrome, in $S/shots/synapse/. Headless: the Ask first layer opens with document.activeElement on Deny; syDev.calls() shows no approvals answer before a press. Self-check against rules.md 12."
+   },
+   {
+    "id": "F5",
+    "title": "List and detail, peeks and focus, proven on Checks",
+    "drawn": [
+     "Mobile / 03 Checks \u2014 Failing 42:392 (stone 53:14088)",
+     "Mobile / 04 Check \u2014 Detail 42:657 (stone 53:14107)",
+     "Desktop / 03 Checks \u2014 Failing + detail 43:1292 (stone 53:14499)"
+    ],
+    "undrawn": [
+     "Y-03",
+     "Y-07"
+    ],
+    "paths": [
+     "app/src/shared/list-detail/** (ListDetail, ViewsRow, useAddressSelection, NothingChosen, DetailActions) (new)",
+     "app/src/shared/peek/** (registry by glob over places/*/peek.tsx, Peek, openPeek) (new)",
+     "app/src/shared/severity.tsx (SeverityMark) (new)",
+     "app/src/shared/agent-fix.ts (useCostLimits and runningJob, moved out of Remedies) (new)",
+     "app/src/shared/format.tsx (changedOn and FileLink, moved out of Inspector) (new)",
+     "app/src/components/InPlace.tsx, DetailSheet.tsx, Hovercard.tsx, Term.tsx, Status.tsx",
+     "app/src/components/Remedies.tsx (the two moved exports only)",
+     "app/src/lib/arrive.ts, app/src/lib/remedy.ts and remedy.test.ts",
+     "app/src/lib/glossary.ts (checker, gate, upkeep, baton, memory tier)",
+     "app/src/lib/controls.test.ts (the pane-bar rule becomes the views-row rule)",
+     "app/src/places/checks/** (head, views, chip row, groups, rows, detail, upkeep and migration lists, peek.tsx)",
+     "app/src/places/*/peek.tsx (new, each declaring its kinds with today's sheet content: checks check, fix and fixrun; harnesses proposal and run; knowledge file; skills skill; graph node; workspaces finding; projects doc)",
+     "app/src/components/HealthView.tsx, HealthRow.tsx, Inspector.tsx (IssueDetails, changedOn and FileLink out)",
+     "app/src/places/workspaces/Scorecards.tsx (Health's Scores tab moved)",
+     "app/src/components/ImportView.tsx (the Scorecards section only)",
+     "import lines only: app/src/components/settings/CostsSection.tsx, QuitGuard.tsx, HomeView.tsx, ProjectsView.tsx, SkillsView.tsx, GraphView.tsx",
+     "app/scripts/screens/checks.mjs, workspaces.mjs"
+    ],
+    "scope": "Y-03 and the core of Y-07 (F6 continues Y-07). The pattern every lane uses, on Unicron's list and detail frame part (#10, 5.1c C8). ListDetail: list 432, rule, detail 648 at expanded; the detail gives way first (to 480), then the list (to 320), then the sidebar shows as its rail, then the detail is pushed; at medium and compact list and detail are pushed screens with back in the status line (medium) or the TopBar (phone). Selection in the hash address (D107) through useAddressSelection. ViewsRow: Tabs line variant bound to tab or view, under the page head and above the chips. NothingChosen: the section as overline, Nothing open., Pick a {thing} to see it here.; the first row is chosen by itself only where the list puts what needs you first. DetailActions: one declaration renders the inline action row (primary first, 24 below the content) at medium and expanded and registers usePhoneActions on a phone. Peek: non-modal sheet over the right 648 px, no scrim; back when opened from another peek; the kind as overline; the title; Open in {section} (launch); overflow with Copy link; close; Esc closes; it lives in the address as peek=<kind>:<id> and closing clears it. The registry discovers each places/<place>/peek.tsx by glob and each file declares its own kinds, so lanes add kinds (ask, session, rule, loadset, find) without touching shared; this slice creates the kinds listed in paths with today's sheet content (fixrun is today's agent-fix Details). InPlace becomes this (useOpenInPlace stays as an alias); after this slice no frozen shared file (InPlace, DetailSheet, shared/**) imports a lane-owned component. Focus: a maximize/minimize toggle (aria-pressed) hides the list (focus=1). Arrival: scroll, select and ring (no ring under reduced motion); a gone item shows That item isn't here any more. with Back to list. Copy link in every overflow menu; Cmd+Shift+C presses it. Cut text: TruncatedText (lines, middle cut, 5.1c C17) through the app's one catch-all. Term stays; glossary gains the five Terms the briefs name. SeverityMark: critical misuse--outline in critical-text, high warning--alt, medium warning--diamond, low information--square, info information; the word in the tooltip and read aloud. Checks: PageHead lg CHECKS // {n} FAILING, title Checks with the count; views Checks, Fixes n, Tools n (Fixes and Tools show today's content in the new frame until F7 and A2); chip row FAILING n (default), UPKEEP n, MIGRATION n (only while overview.migrated is false), with upkeep and migration as read-only lists as Y-07 words them; groups by remedy with header actions: Ready to review (REVIEW), {app name} can fix (DRAFT n: draft_fixes at once, toast with Review; the name from brand.json), An agent can fix (FIX n or DRAFT n by isBulk, opening today's cost check until A1), Needs your decision (none). Row: SeverityMark of the worst issue, groupTitle, {n} ISSUES // {check}, a run Badge during a run, a desktop trailing action that never opens the row. Detail: PageHead md {check} // {category} // {severity}; FieldRows FILE (OPEN as a file peek) or FILES (20 at a time, Show 20 more), FIX KIND, WHY NO AGENT; Suggested fix; Issues; the action row by remedy; Copy as prompt shows Copied for 2 s with its caption. ?issue= selects its check and rings the issue; remedy=decision lands on the Needs your decision group; from is ignored (crumbs replace back). Phone: pushed (back, no tab bar, the strip), Check again in the head's actions, views under the head, the detail pushed with a neutral overflow FloatButton and the primary extended (FIX, DRAFT, REVIEW, COPY PROMPT). The decisions sheet folds into its group. Health's Scores tab moves to /import as a Scorecards section; /health?tab=scores redirects there. Group titles in lib/remedy.ts follow Y-07; remedy.test.ts is updated in the same commit if it pins one. Tests: the severity-to-mark map, peek parsing and address selection, isBulk to FIX or DRAFT, the shrink order's widths.",
+    "verify": "GATE (notes) with slice F5 in /home/user/synapse: all 0, no NOT CHECKED. Kept names show the new screens: 'Health: issues', 'Health: an issue's sheet', and 'Health: create and import' (lands on Scorecards). New entries in screens/checks.mjs: Checks: upkeep; Checks: migration; Checks: a peek over Overview (/?peek=check:\u2026); Checks: focus; Checks: an issue link. A peek never moves the content under it: pxdiff of the list area with and without the peek is 0 apart from noise. Shrink order: working shots of 'Health: issues' at --size 1320x860, --size 960x600 and --viewport medium under $L. Sean: npm run shots -- --sean --only Checks: drawn checks--list, checks--detail (phone and desktop); undrawn checks--upkeep, checks--migration, checks--peek (desktop; pushed on a phone, so phone too), checks--focus (desktop); graphite and stone. Compare with mobile-03-checks-failing.png, mobile-04-check-detail.png and desktop-03-checks-failing-detail.png. Measure the critical mark against the selected row's primary edge (\u0394EOK and APCA, both themes) and put the numbers in the hand-off. A grep shows nothing under app/src/shared or in InPlace.tsx and DetailSheet.tsx imports from places/ or a lane-owned component except the peek glob. Self-check every screen against rules.md 12."
+   },
+   {
+    "id": "F6",
+    "title": "Row actions, swipes and list states, proven on Checks",
+    "drawn": [
+     "States / 01 Swipe actions 51:10908 (stone 53:14969)",
+     "States / 04 Loading 51:11592 (stone 53:15033)"
+    ],
+    "undrawn": [],
+    "paths": [
+     "app/src/shared/row-actions/** (new: one declaration gives the SwipeRow actions, the overflow button, Shift+F10 and right-click)",
+     "app/src/shared/list-states/** (new: Skeleton rows, EmptyState NAME // 00, failed read over the last good list or EmptyState critical)",
+     "app/src/places/checks/** (severity filter, states, swipes, loading)",
+     "app/src/mock/cases.ts (Checks cases)",
+     "app/scripts/screens/checks.mjs"
+    ],
+    "scope": "Continues Y-07 (listed under F5) and builds the shared row and list states every lane uses. Row actions: one declaration per row gives the right-swipe leading action, the left-swipe trailing actions with the outermost primary, an overflow button shown on hover and focus and always on touch, Shift+F10 and the Menu key, and right-click. Flags: reversible (only then does a full swipe run the outermost action) and confirm (never run from a swipe; it only opens its review). Leading swipes start 24 px clear of the edge; reduced motion snaps. List states: Skeleton rows with a 20 px gap under the real head (never the agent motion), EmptyState with {NAME} // 00, a failed read with a last good list as a critical Banner with Try again above it, else EmptyState tone critical with Try again. Checks: the Severity menu as the chip row's trailing ghost filter button (five severities with counts, one at a time), and while one is on a removable Chip (its remove button Clear severity filter); a severity with no match: Nothing at this level. with Clear filter. Swipes (States 01): right Open; left the remedy's outermost action: Agent opens the cost check and stops (not reversible), Draft drafts (a proposal, reversible), Review opens; decision rows have none; Ignore is left out. Loading (States 04): the real head, Skeleton rows, CHECKING // {workspace} in the status line or strip; no invented progress. States: nothing failing (EmptyState CHECKS // 00 with Check again), one check with 500 files (one row, the detail pages its files), a failed read (both forms). Sample cases for each in mock/cases.ts.",
+    "verify": "GATE (notes) with slice F6 in /home/user/synapse: all 0, no NOT CHECKED. New entries with sample cases: Checks: loading; Checks: nothing failing; Checks: a failed read; Checks: a failed read with nothing to show; Checks: 500 files; Checks: severity filter; Checks: no match at this level; Checks: phone swipe (an open script with pointer events reveals left and right); Checks: row overflow (desktop, Shift+F10). Headless: a full Agent swipe opens the cost check and syDev.calls() has no agent_fix; a full Draft swipe calls draft_fixes once. Unit tests for the row-action flags (a full swipe never runs a non-reversible or confirm action). Sean: npm run shots -- --sean --only Checks: drawn checks--swipe (phone), checks--loading (phone); undrawn checks--loading (desktop), checks--row-overflow (desktop), checks--severity, checks--nothing-failing, checks--failed-read (phone and desktop); graphite and stone. Compare with states-01-swipe-actions.png and -stone.png and states-04-loading.png. Self-check against rules.md 12."
+   },
+   {
+    "id": "F7",
+    "title": "The one review pattern: harness change review and Checks \u203a Fixes",
+    "drawn": [
+     "Mobile / 02 Harness change \u2014 Review 42:232 (stone 53:14069)",
+     "Desktop / 02 Harness change \u2014 Review 43:1066 (stone 53:14441)"
+    ],
+    "undrawn": [
+     "Y-09"
+    ],
+    "paths": [
+     "app/src/shared/review/** (ReviewLayout, FileDiffs, RejectConfirm) (new)",
+     "app/src/components/Inspector.tsx (ProposalDetails out)",
+     "app/src/places/checks/fixes/** and the fix kind in app/src/places/checks/peek.tsx",
+     "app/src/places/harnesses/review/** and the proposal kind in app/src/places/harnesses/peek.tsx",
+     "app/src/components/HarnessesView.tsx (ProposalLink only)",
+     "app/src/mock/cases.ts (review cases)",
+     "app/scripts/screens/checks.mjs, harnesses.mjs"
+    ],
+    "scope": "ReviewLayout, shared and frozen after this slice, used by Fixes, harness changes, fact changes (B2), project proposals (A4), merge (C5), connect (C6), the installer preview (C2) and externals (C4). Parts: PageHead md {id} // {n} FILES // DRAFTED {ago}, plus // CLAUDE CODE when an agent_fix_jobs entry filed it; the title as a sentence. FieldRows WHAT IT DOES and WHAT TO WEIGH; for a harness change the drawn Adds, Runs on and Why; empty rows left out. A DiffBlock per file (#43): path, +n \u2212n, a state Badge (ADDED, MODIFIED, DELETED, RENAMED), the neutral added wash, critical-soft removed lines, + and \u2212 always shown; the first file open, the rest folded; a file list first past five files; 80 lines, then Show n more lines; copy. Actions through DetailActions: primary Approve (checkmark), secondary Reject asking first (ConfirmDialog Reject this fix? It won't be offered again., focus on Cancel). After: toast Approved with Undo; an applied change shows a secondary Undo; toast Rejected. States: the file changed since the draft (critical Banner, Nothing was written), a blocked run (compact warning Banner, Approve kept). Request changes is left out (gap 8). Props set the verbs and calls for the other uses (Change in n files, Bring in n files, Connect, Apply, Trust this version). Harness change review (drawn): /harnesses?tab=review&proposal= (choice d for Sean; not a views-row tab); status line HARNESSES // {id} // REVIEW, right PROPOSED {ago}; list PROPOSED // nn Review, rows with title, {source} // {n} FILES, REVIEW, the first chosen; buttons read Approve, the id stays in the overline. Phone: pushed, stacked FieldRows and the file list, a file row pushes its diff; bottom row neutral extended REJECT (asks in a sheet) and primary extended APPROVE. Fixes view (Y-09): CHECKS // FIXES, right nn WAITING; chips WAITING, APPLIED, CLOSED; rows with title, {n} FILES // {ago} (+ CLAUDE CODE), REVIEW, APPLIED, UNDONE, REJECTED or REPLACED; the first waiting row chosen; the detail adds STATE and DRAFTED; an applied fix gets one secondary Undo; a replaced one an info Banner naming its replacement; nothing waiting EmptyState FIXES // 00. Fill the fix and proposal peek kinds. No swipe decides; right swipe opens (row actions from F6). Words: Approve and Reject everywhere a change is written. Tests: proposal state to status word and action row; +n \u2212n from the diff lines.",
+    "verify": "GATE (notes) with slice F7 in /home/user/synapse: all 0, no NOT CHECKED. Kept names show the new screens: 'Health: waiting fixes', 'Health: a waiting fix's sheet'. New entries: Harnesses: a harness change to review; Harnesses: a long diff; Harnesses: changed since the draft (sample case); Fixes: reject asks first (open script); Fixes: applied; Fixes: nothing waiting. Headless: syDev.calls() has no apply before Approve is pressed. Sean: npm run shots -- --sean --only Review and --only Fixes: drawn harness-review--detail (phone and desktop); undrawn harness-review--file-diff (phone; inline on desktop), harness-review--changed-since-draft, fixes--list, fixes--detail, fixes--reject-confirm, fixes--applied (phone and desktop); graphite and stone. Compare with mobile-02-harness-change-review.png, desktop-02-harness-change-review.png and -stone.png. Check by eye that + and \u2212 show and added lines are the neutral wash in both themes (decisions 11). Self-check against rules.md 12."
+   }
+  ],
+  "lanes": [
+   {
+    "name": "A: Checks runs and tools, Projects, Harnesses, Overview (places checks, projects, harnesses, overview; worktree /home/user/wt/synapse-a, branch wt/synapse-a)",
+    "slices": [
+     {
+      "id": "A1",
+      "title": "Fix with an agent",
+      "drawn": [],
+      "undrawn": [
+       "Y-08"
+      ],
+      "paths": [
+       "app/src/places/checks/fix/** and the fixrun kind in app/src/places/checks/peek.tsx",
+       "app/src/components/Remedies.tsx",
+       "app/src/components/Progress.tsx (delete once nothing imports it)",
+       "app/src/components/QuitGuard.tsx (content; the shell mounts it unchanged)",
+       "app/src/components/HomeView.tsx (only to keep it building against Remedies)",
+       "app/src/mock/lane-a.ts",
+       "app/scripts/screens/checks.mjs"
+      ],
+      "scope": "Riskiest first: this is where money is spent. The cost check (Y-08) is a form Dialog (a full-height sheet on a phone) with two modes by isBulk. Draft: CLAUDE CODE // n FILES, Draft n fixes, What needs fixing (six names, then and n more), What changes, the caption Each fix waits for your review. Fix: CLAUDE CODE // n ISSUES, Fix n issues, the one sentence. Both: Not included lines, FieldRows LIKELY TOKENS, LIKELY COST (a range), LIMITS with CHANGE to /settings?section=agent-tools (lands on today's costs until C4 through F2's forward id), a compact warning Banner when the run may reach its limit, Cancel (focused) and primary Draft n or Fix n. Estimate loading: Skeleton cost rows, primary disabled; estimate failed: a critical line, primary stays disabled. Every entry opens it: the group's FIX or DRAFT, a row's Draft, an issue's Draft, Fix with Claude Code, and the Agent swipe (opens and stops). Nothing starts before the primary. Running: the shell's live item does the line (no shell edit); the group header shows the numbers in place of its action; rows show FIXING. Outcomes (drafted, fixed and committed, stopped, interrupted, failed, commit_failed): the lasting header line with its buttons (D192) and the toasts; commit_failed raises a critical Banner at the top of Checks with Commit again (commit) until the commit works. Details is a form Dialog with a CodeBlock (refill the fixrun peek kind with it, which History opens). QuitGuard: ConfirmDialog Claude Code is still fixing, Cancel focused, Stop after these files, primary Keep fixing and close. Where no agent can run, entries are disabled with their reason (#37). Swap the local Progress for Unicron's and CopyBlock for CodeBlock in these files. Keep HomeView building (same lane) until A7 rebuilds it. Tests: remedy.test.ts and cost.test.ts pass. New: outcome to header line and buttons; isBulk to mode.",
+      "verify": "GATE (notes) with slice A1 in /home/user/wt/synapse-a: all 0, no NOT CHECKED. New screens with lane-a.ts sample cases: Checks: the cost check (fix), (draft), (estimate loading), (estimate failed); Checks: a run in progress; Checks: drafted; Checks: not committed; Checks: a run's details; Checks: closing during a run. Headless: pressing each entry calls agent_fix_estimate and syDev.calls() has no agent_fix until the primary; a full Agent swipe opens the cost check and stops. Sean: npm run shots -- --sean --only Fix (default built folder): undrawn fix--cost-check, fix--estimate-failed, fix--running, fix--outcome-drafted, fix--outcome-not-committed, fix--details, fix--quit-guard (phone and desktop, graphite and stone). Self-check against rules.md 12."
+     },
+     {
+      "id": "A2",
+      "title": "Check tools",
+      "drawn": [],
+      "undrawn": [
+       "Y-10"
+      ],
+      "paths": [
+       "app/src/places/checks/tools/**",
+       "app/src/components/HealthView.tsx (the Tools tab code)",
+       "app/src/mock/lane-a.ts",
+       "app/scripts/screens/checks.mjs"
+      ],
+      "scope": "Tools view of Checks (Y-10), as list and detail. Status line CHECKS // TOOLS, right nn TOOLS. Rows: label, does, last-run status (PASSED, FAILED, live RUNNING, NOT RUN), trailing Run; nothing chosen until a press. Detail: TOOL // {tool} // {run}; FieldRows DOES, WRITES, NETWORK, TIME LIMIT, LAST RUN; Issues it raised (rows open check peeks); Output and Errors as CodeBlocks. Run asks first for tools that write (ConfirmDialog with confirmText's words from lib/tools.ts, read only); read-only runs do not. Running shows RUNNING // {label} live. Timeout (Stopped at its time limit) and didn't-start lines. Phone: list, pushed detail, primary extended RUN. /health?tab=tools&run= keeps landing (History opens tool runs by it). Tests: tools.test.ts passes; a test that only writing tools ask first.",
+      "verify": "GATE (notes) with slice A2 in /home/user/wt/synapse-a: all 0, no NOT CHECKED. Kept: 'Health: tools', 'Health: a tool run's sheet'. New with sample cases: Tools: run asks first; Tools: running; Tools: timed out; Tools: no tools. Headless: a read-only Run calls tool_run at once; a writing one only after the confirm. Sean: npm run shots -- --sean --only Tools: undrawn tools--list, tools--detail, tools--run-confirm, tools--running (phone and desktop, graphite and stone). Self-check against rules.md 12."
+     },
+     {
+      "id": "A3",
+      "title": "Projects: the list, a project, and Resume",
+      "drawn": [],
+      "undrawn": [
+       "Y-17",
+       "Y-21"
+      ],
+      "paths": [
+       "app/src/places/projects/** (List, Project, LastTime, Now, WorkspaceEntry, Resume, and the sections split out)",
+       "app/src/components/ProjectsView.tsx (split, then reduced to re-exports or deleted)",
+       "app/src/components/Inspector.tsx (BatonFields, which is all that is left)",
+       "app/src/components/DocSheet.tsx, Rich.tsx",
+       "app/src/lib/refs.ts and refs.test.ts",
+       "the doc kind in app/src/places/projects/peek.tsx",
+       "app/scripts/screens/projects.mjs"
+      ],
+      "scope": "Commit 1, no behaviour change: split ProjectsView.tsx (1,571 lines) by section into places/projects/; pictures unchanged apart from noise. Then Y-17: list column PageHead lg PROJECTS // nn Projects; SearchField Find a project; the Workspace entry set apart by a hairline; persona groups only when there are several, each with its swatch from the persona tokens (not settings/Controls' PersonaDot); rows with the title, a detail line (lead of next_action, else current_focus, two lines) and ago(modified), with a STALE warning Badge past 14 days. Nothing chosen until a press. The project: PageHead md PROJECT // {persona} // BATON CHANGED {date} with the path cut in the middle; action row Resume (play) primary and Open baton secondary (/library?file=), overflow Copy link and Open the status page; the status-page Banner for item=; Last time; Now FieldRows, each with a link action and each a landing place; then folding SectionHeaders Work, Active work, Timeline, Connections, In the shared context (today's content, restyled minimally, until A4). The Workspace entry's detail per Y-17 (held runs open the run peek, checkers open /harnesses?tab=checkers, harness changes the review). Phone: the list pushed from Overview's ALL; the project pushed with Last time, Now and Work in full, four NavItems pushing the other sections, primary extended RESUME. Swipes (F6 row actions): right Open; left Copy link and Resume, a full swipe opens Resume and stops. Resume (Y-21): a form Dialog (pushed on a phone) with Anything to add, the mono 10-row prompt with a corner copy (Copied, no toast), ticket chips, RadioGroup Where it goes, Select In the folder with its line, Cancel and primary Resume; edits kept for the session with the caption saying so; disabled with a reason when there is no folder; toasts and a failure line; resume=1 still opens it. Tests: resume.test.ts and refs.test.ts pass; new: the STALE threshold and each baton field's link id.",
+      "verify": "GATE (notes) with slice A3 in /home/user/wt/synapse-a after commit 1 and again at the end: all 0, no NOT CHECKED. After commit 1: npm run shots -- --only Projects --out $S/shots/after/synapse-A3-split and pxdiff against synapse-F7 show noise only. Kept: 'Projects', 'Projects: a link to a status-page item'. New: Projects: a project; Projects: the Workspace entry; Projects: Resume; Projects: phone project. Each Now field's link lands on its row (an address with item=, pictured). Headless: syDev.calls() has no resume_launch before the primary. Sean: npm run shots -- --sean --only Projects: undrawn projects--list, projects--project, projects--workspace, projects--resume (phone and desktop, graphite and stone). Self-check against rules.md 12."
+     },
+     {
+      "id": "A4",
+      "title": "Project work and asks, sessions, timeline and connections",
+      "drawn": [],
+      "undrawn": [
+       "Y-18",
+       "Y-19",
+       "Y-20"
+      ],
+      "paths": [
+       "app/src/places/projects/{work,asks,sessions,timeline,connections,notes}/**",
+       "app/src/places/projects/work.ts and work.test.ts (ordering moved out of the view)",
+       "the ask and session kinds in app/src/places/projects/peek.tsx",
+       "app/src/mock/lane-a.ts",
+       "app/scripts/screens/projects.mjs"
+      ],
+      "scope": "Work (Y-18): FROM {checklist} and Read from GitHub when the tracker is GitHub; view-out-of-date compact Banners whose Update is a proposal reviewed in ReviewLayout; goal sub-headers with done tests; rows in working order with state icons (circle-dash, in-progress, time, checkmark--filled; a dropped item struck through), asks with help, held runs with task--approved and Decide (the run peek); New item (form Dialog, then the review, then Item added with Undo); Waiting on someone outside, folded; a problems Banner. The ask: a peek (kind ask) on desktop, pushed on a phone: FieldRows FROM, FOR, HOLDS UP, ABOUT (a file reference opens the doc peek at its heading), RadioRows with RECOMMENDED plus In your words, the decision caption with Copy row, Propose answer and Drop it; the proposal is a review form Dialog; Approve, then Answer recorded with Undo. Copies on GitHub with a ConfirmDialog before posting. Discard changes? on close. Sessions and active work (Y-19): WORK LIST FieldRow; session rows with StatusOrb (live only while active, its state also as a word); the session peek (kind session) with Put first or Take it off first; places and collision Banners with Nothing would collide.; Lately LogRows folded. Timeline (Y-20): tier chips (Record off by default), month sub-headers, moment rows that unfold with Open in Knowledge and the commit hash, five rows plus ALL. Connections with OPEN and Read tickets; ticked tickets feed Resume. Shared-context notes. Phone: each section a pushed screen. Tests: work ordering and asks above the item they block; every existing test passes.",
+      "verify": "GATE (notes) with slice A4 in /home/user/wt/synapse-a: all 0, no NOT CHECKED. Unit tests on the answer, drop and add flows; headless: syDev.calls() has no apply before Approve for each. New screens: Projects: work and asks; Projects: an ask; Projects: answer review; Projects: new item; Projects: sessions; Projects: a session; Projects: timeline; Projects: connections and tickets; plus the phone versions. Sean: npm run shots -- --sean --only Projects: undrawn projects--work, projects--ask, projects--answer-review, projects--new-item, projects--sessions, projects--timeline, projects--connections (phone and desktop, graphite and stone). Self-check against rules.md 12."
+     },
+     {
+      "id": "A5",
+      "title": "Harnesses: list, detail and runs",
+      "drawn": [
+       "Mobile / 10 Harnesses \u2014 List 42:1607 (stone 53:14221)",
+       "Mobile / 11 Harness \u2014 Detail 42:1840 (stone 53:14243)",
+       "Desktop / 07 Harnesses \u2014 List + detail 43:2782 (stone 53:14715)"
+      ],
+      "undrawn": [
+       "Y-16"
+      ],
+      "paths": [
+       "app/src/places/harnesses/** (list, detail, runs, the review list from F7, the run kind in peek.tsx)",
+       "app/src/components/HarnessesView.tsx",
+       "app/src/lib/harnesses.ts, harness-summary.ts and harness-summary.test.ts",
+       "app/src/mock/harnesses.ts",
+       "app/scripts/screens/harnesses.mjs"
+      ],
+      "scope": "Y-16's Harnesses and Runs views (A6 builds Checkers, Gates and calibration). The drawn list and detail with real data: PageHead HARNESSES // {n} // {p} PROPOSED with title and count; views Harnesses, Runs, Checkers, Gates (Checkers and Gates show today's content until A6). Proposed by agents first, its first row chosen, its rows opening F7's review; then Active. Rows: title with a V{n} Badge, id // source (+ NOT REVIEWED in critical-text), {n}% SUPPLIED as a Term, never a warning colour. The built-in-checks critical Banner with Open About. Detail: HARNESS // {domain} // V{n}; FieldRows DEFINED IN (OPEN), REVIEWED, SUPPLIED (and the guidance still missing), DECIDED BY YOU; Criteria rows read-only (MUST, MUST NOT, SHOULD; how each is decided as Terms); the drawn rule toggles are not built (harness_decide cannot switch a rule). Runs: list and detail, nothing chosen; rows the task, harness // when // n ATTEMPTS // mode, PASSED, FAILED or DECIDE; detail with Your decision ToggleGroups Pass and Fail (harness_decide, a toast, changeable while the run is open, no primary), the blocked compact Banner with Review change, Criteria results, Proposals filed in this run. Refill the run peek kind (the needs-you block and Projects open it). Phone: drawn M10 and M11 with the shell's strip, the views row, pushed details, full-width Pass and Fail. Swipes: right Open, left Copy link. States: none, failed read, loading (F6 list states).",
+      "verify": "GATE (notes) with slice A5 in /home/user/wt/synapse-a: all 0, no NOT CHECKED. harness-summary.test.ts passes; new unit test: one decision recorded per press. Kept names, now the new screens: 'Harnesses', 'Harnesses: a harness's sheet', 'Harnesses: recent runs', 'Harnesses: a run waiting for a person'. Working shots: --viewport short --only Harnesses under $L. Sean: npm run shots -- --sean --only Harnesses: drawn harnesses--list (phone), harnesses--list-detail (desktop), harness--detail (phone); undrawn harnesses--runs, harnesses--run-decide, harnesses--checks-fail-own-test (phone and desktop); graphite and stone. Compare with mobile-10-harnesses-list.png, mobile-11-harness-detail.png and desktop-07-harnesses-list-detail.png; the toggles' absence is intended and goes in the hand-off. Self-check against rules.md 12."
+     },
+     {
+      "id": "A6",
+      "title": "Harnesses: checkers, gates and calibration",
+      "drawn": [],
+      "undrawn": [],
+      "paths": [
+       "app/src/places/harnesses/{checkers,gates}/**",
+       "app/src/components/HarnessesView.tsx (what remains)",
+       "app/scripts/screens/harnesses.mjs"
+      ],
+      "scope": "Continues Y-16 (listed under A5). Checkers view (checker is a Term): Waiting for your trust; Trusted (BY ITS MERGE or BY YOU); Built into the app as a Table (#31: Check, Rule, Reads, Planted cases, OK or its problems); Couldn't be read with its caption; Calibration with today's caption, a FieldRow A ROUND IS DUE with chips Weekly, Monthly, Quarterly, Off (calibration.cadence, saved at once), rows per tool with LAST ROUND // n ROUNDS, a detail line, and DUE, UP TO DATE or ROUNDS OFF; only counts show. A checker's detail is a ReviewLayout use: CHECKER // {tool} // {hash7}; FieldRows IMPLEMENTS, TRUSTED, WHY; What you'd be trusting rows open file peeks; primary Trust this version asks first (ConfirmDialog, Cancel focused, Trust); secondary Stop trusting with no confirmation; text Check its intent again (harness_intent). Gates view: the caption, rows per agent app (Stop hook, MCP, Rules only, None) with CAN BLOCK or CAN'T BLOCK; the detail is gateSentence and the note. tab=checks lands on checkers. Phone: pushed details; Tables become ListRows.",
+      "verify": "GATE (notes) with slice A6 in /home/user/wt/synapse-a: all 0, no NOT CHECKED. New unit tests: trusting asks first and withdrawing does not; the cadence saves. Kept: 'Harnesses: checks' (now Checkers) and 'Harnesses: gates'. New: Harnesses: a checker to trust; Harnesses: calibration; Harnesses: trust asks first. Headless: syDev.calls() has no harness_trust_tool before Trust. Sean: npm run shots -- --sean --only Harnesses: undrawn harnesses--checkers, harnesses--checker-trust, harnesses--gates, harnesses--calibration (phone and desktop, graphite and stone). Self-check against rules.md 12."
+     },
+     {
+      "id": "A7",
+      "title": "Overview",
+      "drawn": [
+       "Mobile / 01 Overview 42:45 (stone 53:14046)",
+       "Desktop / 01 Overview 43:735 (stone 53:14336)",
+       "Mobile / 15 Workspace \u2014 Empty 42:2384 (stone 53:14307)",
+       "Desktop / 10 Workspace \u2014 Empty 43:3647 (stone 53:14857)"
+      ],
+      "undrawn": [
+       "Y-06"
+      ],
+      "paths": [
+       "app/src/places/overview/** (page, hero, metrics, sections, next-steps.ts and next-steps.test.ts)",
+       "app/src/components/HomeView.tsx",
+       "app/src/mock/lane-a.ts",
+       "app/scripts/screens/overview.mjs"
+      ],
+      "scope": "The drawn Overview with honest values (app spec gaps 1, 2, 13). The hero is the real count of the person's open issues in number-hero on primary-display, with the lead and caption in words from real counts; no /100, no 212 of 218, no 44-segment bar until the engine reports totals. Phone overline {workspace} // WORKSPACE HEALTH through the shell's switcher. Metrics are links (#38) with only real sub-lines: Knowledge {typed} TYPED // {unknown} UNKNOWN, Harnesses {n} PROPOSED, Personas {n} ACCOUNTS (to /personas), Skills none. The NeedsYou block in its drawn place under the metrics, Review and See all; Waiting on you when more than one thing waits. Failing checks: three rows opening check peeks, ALL to Checks; with nothing failing the line Nothing failing. with ALL kept. Next steps: nextSteps() moves to next-steps.ts with tests on today's ranking; three rows, ALL. Right column 318: Activity // today from shared activity as LogRows (#38), ALL to History, Nothing yet today.; Last session; Projects (five LogRows, ALL). Below a 600 px main column the right column drops underneath. Phone order per Y-06 with a ghost S Check again at the end of the hero's caption; pull to refresh does the same. Empty workspace (M15, D10): the drawn EmptyState with secondary Import a folder (/import?new=1) and no counts anywhere (the drawing slip is not copied). Loading: each part's header and Skeletons; a failed read uses F6's states. Home's per-fix actions now live in Checks; Overview no longer imports Remedies. Swipes: Open only.",
+      "verify": "GATE (notes) with slice A7 in /home/user/wt/synapse-a: all 0, no NOT CHECKED. next-steps tests pass. Kept: 'Home', now Overview. New with lane-a.ts sample cases: Overview: empty workspace; Overview: loading; Overview: nothing failing; Overview: several waiting; Overview: a failed read; Overview: phone scrolled. Working shots: --viewport short --only Home under $L. Rendered text (headless innerText of every Overview entry, both sizes) contains none of /100, 212 of 218, K-14, +3 this week, +12 today, Review H-09. Sean: npm run shots -- --sean --only Overview: drawn overview--overview, overview--empty (phone and desktop); undrawn overview--waiting-on-you, overview--lower-sections, overview--failed-read (phone and desktop); graphite and stone. Compare with mobile-01-overview.png and -stone.png, desktop-01-overview.png and -stone.png, mobile-15-workspace-empty.png, desktop-10-workspace-empty.png. List every intended difference (hero value, no bar, no deltas) in the hand-off. Self-check against rules.md 12, the hero as an allowed hot spot."
+     }
+    ]
+   },
+   {
+    "name": "B: Knowledge, Skills, Graph, Search, History (places knowledge, graph, skills, search, history; worktree /home/user/wt/synapse-b, branch wt/synapse-b)",
+    "slices": [
+     {
+      "id": "B1",
+      "title": "Knowledge: the list, the note and editing",
+      "drawn": [
+       "Mobile / 08 Knowledge \u2014 List 42:1198 (stone 53:14185)",
+       "Mobile / 09 Knowledge \u2014 Note 42:1463 (stone 53:14206)",
+       "Desktop / 06 Knowledge \u2014 List + note 43:2334 (stone 53:14666)"
+      ],
+      "undrawn": [
+       "Y-13"
+      ],
+      "paths": [
+       "app/src/places/knowledge/** (list, note, editor skin, save state, FileEditor.tsx, merge.ts and merge.test.ts, the file kind in peek.tsx)",
+       "app/src/components/LibraryView.tsx, Editor.tsx",
+       "app/src/lib/doc.ts and doc.test.ts",
+       "app/src/mock/lane-b.ts",
+       "app/scripts/screens/knowledge.mjs"
+      ],
+      "scope": "Riskiest first: losing a person's text. Views row: List, Folders, Graph (Folders shows today's tree in the new frame until B2; Graph goes to /graph with Knowledge active). List view (drawn): Needs a fix (issues by file, the first row chosen), then Recent from graph's GraphNode.modified for typed files (honest: +12 today and imported from Obsidian are left out). Rows: the path, edited {changedOn} // n broken links, the check name. The note (drawn): PageHead lg KNOWLEDGE // {folder} // {node_type}, the display-compact title, Badge READ-ONLY, maximize, overflow (Copy link, Show in graph, Copy path); the text is the editor; Links here and Links out (the flyout row comes in B2). Editor skin (Y-13, app-level): body in type-response on the reading measure, headings in title and subtitle, frontmatter in mono on surface-raised, links in primary-text, [[ completion in a Popover, Cmd-click. Save state as the status line's page fact: SAVED // hh:mm, UNSAVED, SAVING, WAITING // ANOTHER APP IS WRITING, NOT SAVED (critical Banner, Try again), CHANGED ON DISK (compact warning Banner, Review merge), DELETED ON DISK (critical Banner, Copy text). The merge: a viewer Dialog (pushed on a phone), place by place, DiffBlocks MINE and ON DISK, a RadioGroup, sticky footer (Discard mine asks; Cancel; Save merge). Link to a line (item=) and the line for a missing anchor. Phone: the note pushed read-only (back, overflow); bottom row neutral information (Outline and details sheet: Outline now, the rest in B2) and primary edit; editing turns the top row into close, the title and a checkmark Done, the save state a meta line, no bottom row. FileEditor's props and Editor's EditorHandle stay as they are: lane C's RuleEditor uses them. Swipes: right Open, left Copy link. The merge logic moves to merge.ts with a planted-conflict test that keeps both sides; a unit test maps every save state to its word.",
+      "verify": "GATE (notes) with slice B1 in /home/user/wt/synapse-b: all 0, no NOT CHECKED. CI's editor round trip still passes (it tests CodeMirror, not the app; the app's guard is merge.test.ts): cd /home/user/wt/synapse-b/spikes/editor-roundtrip && npm ci --no-audit --no-fund && node roundtrip.mjs fixtures exits 0. Kept: 'Library', 'Library: a file open', 'Library: a link to a heading'. New with lane-b.ts sample cases: Knowledge: the merge; Knowledge: not saved; Knowledge: deleted on disk; Knowledge: editing on a phone. Working shots: --viewport short --only Library under $L. Sean: npm run shots -- --sean --only Knowledge: drawn knowledge--list (phone), knowledge--list-note (desktop), knowledge--note (phone); undrawn knowledge--editing, knowledge--merge, knowledge--save-failed, knowledge--deleted (phone and desktop); graphite and stone. Compare with mobile-08-knowledge-list.png, mobile-09-knowledge-note.png and desktop-06-knowledge-list-note.png. Self-check against rules.md 12."
+     },
+     {
+      "id": "B2",
+      "title": "Knowledge: folders, the note panel, focus, and changing a fact everywhere",
+      "drawn": [],
+      "undrawn": [
+       "Y-12",
+       "Y-14"
+      ],
+      "paths": [
+       "app/src/places/knowledge/{folders,flyouts,focus,fact}/**",
+       "app/src/components/LibraryView.tsx (what remains), ImpactReview.tsx",
+       "app/scripts/screens/knowledge.mjs"
+      ],
+      "scope": "Folders view (Y-12): SearchField Filter files (with text the tree becomes a flat list of matches with full paths); a NavSection tree (5.1c C4: role tree, \u2191 \u2193 \u2192 \u2190, Enter, Home, End): folder and folder--open with counts, files with document, the issue count as the mark, untyped files with a square mark and untyped in the name; the open file's folders start open. The note's flyout row of ghost small buttons OUTLINE nn, PROPERTIES, FACTS nn, CHECKS nn (a button with nothing behind it is left out), each a Popover with PopoverHeader (#18) that closes on a press outside: Outline; Properties (the frontmatter as stacked FieldRows from the schema, saving on Enter or blur, Edit as text, the no-schema and read-only lines); Facts (Where it's used, Change it everywhere); Checks (check peeks; waiting fixes open their review). Focus: reading column 720 and side panel 312 with the outline always shown and the heading in view marked by the 2 px edge; NavItems Properties, Facts, Checks open their flyouts to the left; then Links. Phone: the information sheet holds Outline, Properties, Facts and Checks. Change a fact everywhere (Y-14): a ReviewLayout use in a viewer Dialog (pushed on a phone): FACT // {id} // HOME {path}; New value with helper Now: \u2026; Updates with it; Mentions to check by hand (peeks); History, left alone (folded); DiffBlocks folded past the first; footer Cancel, Preview, then primary Change in n files; toast with Undo; Enter runs Preview, never the change; Skeletons while finding; disabled while the value is unchanged; a failure line.",
+      "verify": "GATE (notes) with slice B2 in /home/user/wt/synapse-b: all 0, no NOT CHECKED. Unit tests: tree key moves, the primary disabled until previewed. Headless: a keyboard walk of the tree (\u2191 \u2193 \u2192 \u2190 move focus as specified); syDev.calls() has no apply before Change in n files. New: Knowledge: folders; Knowledge: folders filtered; Knowledge: outline flyout; Knowledge: properties; Knowledge: facts; Knowledge: focus; Knowledge: change a fact; Knowledge: phone details sheet. Sean: npm run shots -- --sean --only Knowledge: undrawn knowledge--folders, knowledge--flyout-outline, knowledge--properties, knowledge--focus (desktop; pushed on a phone), knowledge--details-sheet (phone), knowledge--change-fact (phone and desktop); graphite and stone. Self-check against rules.md 12."
+     },
+     {
+      "id": "B3",
+      "title": "Skills",
+      "drawn": [
+       "Mobile / 05 Skills \u2014 List 42:693 (stone 53:14125)",
+       "Mobile / 06 Skill \u2014 Detail 42:961 (stone 53:14151)",
+       "Mobile / 07 Skill \u2014 New 42:1159 (stone 53:14168)",
+       "Desktop / 04 Skills \u2014 List + detail 43:1679 (stone 53:14556)",
+       "Desktop / 05 Skill \u2014 New 43:2186 (stone 53:14614)"
+      ],
+      "undrawn": [
+       "Y-11"
+      ],
+      "paths": [
+       "app/src/places/skills/** (list, detail, document focus, edit form, load set, create.ts, the skill and loadset kinds in peek.tsx)",
+       "app/src/components/SkillsView.tsx, SkillPage.tsx",
+       "app/src/lib/skills.ts and skills.test.ts",
+       "app/scripts/screens/skills.mjs"
+      ],
+      "scope": "First read crates/sy-write and the save method (read only) to settle gap 6: can save create a new SKILL.md through the writer? If yes, build New skill as drawn: D05 a form 640 Dialog, M07 a full screen with close, title and checkmark; fields Name, Tier chips Foundation, Hub, Spoke, Cross-cutting, Hub, Triggers with its helper; the title mirrors the name; primary Create skill; a taken trigger shows the Text Field's error in the engine's words after the attempt; set canCreateSkill in create.ts (the API the shell reads stays the same), so the sidebar button, the phone create and quick create appear by themselves. If no, there is no New skill anywhere; the drawn form layout serves Edit {name}; the gap goes in the hand-off. List: chips ALL, FOUNDATIONS, HUBS, SPOKES, CROSS-CUTTING, FAILING with real counts, scrolling; under ALL grouped by domain with folding headers (#26): foundations, each hub followed by its spokes, then cross-cutting (the order function gets a unit test); rows name, tier // hub // n TRIGGERS, the worst severity word; use counts and +3 this week left out. Detail: SKILL // {tier} // {domain}, maximize and overflow (Edit, Open file, Copy link); the description lead; FieldRows HUB, TRIGGERS (the None sentence with ADD), NEEDS FIRST, GOVERNED BY, RELATED, DEFERS TO, SURFACES, skill names as links; Loads with \u201c{first trigger}\u201d only with a trigger (indexed rows from simulate with {n} TOKENS and the total caption); Used by; Checks (peeks); Read document opens focus (720 read-only document, 312 contract); /skill?path= lands in focus. Edit and ADD open Properties as a form Dialog Edit {name} (fields save on Enter or blur through the writer; Done; Edit as text). The load set peek (kind loadset: TextField request, Loads, Suggests, Checks after) serves Search's last row and the command menu. Phone: drawn list and detail; edit pushes the form; the information button opens the contract sheet; Read document pushes. Swipes: right Open, left Copy link. States: no skills, no match, a skill that is gone, routing loading.",
+      "verify": "GATE (notes) with slice B3 in /home/user/wt/synapse-b: all 0, no NOT CHECKED. skills.test.ts passes, plus the order test, a token-figures test against simulate, and a unit test of the save call's shape for one frontmatter key. Kept: 'Domains & skills', 'Domains & skills: a skill's sheet', 'A skill's page' (now focus). New: Skills: edit; Skills: load set; Skills: a skill with no triggers; Skills: a skill that is gone; Skills: new skill (only if built); phone versions. Working shots: --viewport short --only 'Domains & skills' under $L. Sean: npm run shots -- --sean --only Skills: drawn skills--list (phone), skills--list-detail (desktop), skills--detail (phone), and skills--new (phone and desktop) only if gap 6 is closed; undrawn skills--edit, skills--load-set, skills--document, skills--gone (phone and desktop); graphite and stone. Compare with mobile-05-skills-list.png, mobile-06-skill-detail.png, mobile-07-skill-new.png, desktop-04-skills-list-detail.png, desktop-05-skill-new.png and -stone.png. Self-check against rules.md 12."
+     },
+     {
+      "id": "B4",
+      "title": "Graph",
+      "drawn": [],
+      "undrawn": [
+       "Y-15"
+      ],
+      "paths": [
+       "app/src/places/graph/** (toolbar, stage theme, legend, filters, find, the node and find kinds in peek.tsx, list table)",
+       "app/src/components/GraphView.tsx, Graph3D.tsx",
+       "app/src/lib/graph.ts and graph.test.ts",
+       "app/src/mock/lane-b.ts",
+       "app/scripts/screens/graph.mjs"
+      ],
+      "scope": "Graph as a view of Knowledge: Knowledge stays active, /graph keeps its parameters, no list column. Status line KNOWLEDGE // GRAPH, right files, links and unresolved. PageHead and the views row across the content. A 48 px toolbar: a ToggleGroup of icon buttons Graph (chart--network) and List (list); Flatten (F); Select Height (By tier, By last change); SearchField Find a file; a ghost S Filters button reading Filters nn while filters are on. Stage on surface-ground with no frame; bottom right Kbd hints and a FloatButton M legend (current while open, starts closed). Colours read from the theme's CSS variables at run time (swatch-01 to 12 by node type and edge kind, #55), so a theme switch repaints; the selected node and its links take primary-fill, the rest dim; the live colour unused; sphere shells 1 px line-rule, no fill, transparency or blur; hovering one names it. Legend: Popover with PopoverHeader and Show all; toggle rows per type and edge kind; size dots; ToggleRow Show the spheres. Filters: Popover with type Checkboxes, region Select, Changed, ToggleRow With issues, Clear filters. Find: matches in a peek with no scrim (kind find); a row lights its node; \u2191 from the first row returns to the field. Node details peek (kind node): FieldRows TYPE, REGION, HUB, ISSUES, CHANGED; edges per kind, each moving the selection. List view: a Table (#31) with the header in view and the selected row marked (5.1c C16), paged with Show more, keyboard-only capable; if the Table lacks those, write the gap. Phone: the List first as ListRows; a 3D chip shows the stage full-bleed; legend, filters and details are sheets. States: reading (Spinner Reading the graph, not the agent motion), no typed files, no WebGL (a lane-b sample case read by the stage in the browser build), reduced motion (flat and still), filters hiding everything.",
+      "verify": "GATE (notes) with slice B4 in /home/user/wt/synapse-b: all 0, no NOT CHECKED. graph.test.ts passes plus a stable type-to-swatch test. Kept: 'Graph', 'Graph: a node's sheet' (now the node peek), 'Graph: the list'. New: Graph: legend; Graph: filters; Graph: find; Graph: no WebGL; Graph: nothing to draw; Graph: phone list; Graph: phone 3D. npm run shots -- --reduced-motion --only Graph --out $L/rm shows the flat map; both grounds confirm the stage repaints with the theme. Sean: npm run shots -- --sean --only Graph: undrawn graph--stage, graph--legend, graph--filters, graph--find, graph--node, graph--list (phone and desktop; the phone stage is the 3D chip view), graph--no-webgl (phone and desktop); graphite and stone. Self-check against rules.md 12."
+     },
+     {
+      "id": "B5",
+      "title": "Search, the command menu and the keys list",
+      "drawn": [
+       "Desktop / 11 Search 43:3753 (stone 53:14885)"
+      ],
+      "undrawn": [
+       "Y-05"
+      ],
+      "paths": [
+       "app/src/places/search/** (page, rank.ts and rank.test.ts, KeysList.tsx)",
+       "app/src/components/CommandPalette.tsx (props unchanged: the shell mounts it)",
+       "app/scripts/screens/search.mjs"
+      ],
+      "scope": "Search page as drawn, with real data: status line SEARCH, right nn RESULTS (a status region); SearchField focused on arrival, labelled Search skills, knowledge, checks, harnesses, projects, q in the address; FilterChipGroup single ALL nn plus one chip per kind with results (Knowledge, Skills, Checks, Harnesses, Projects, Settings) with counts, scrolling on a phone, kind in the address; groups under SectionHeaders with counts, ordered by each group's best match; lib/palette.ts's score and top read only, new kinds (checks from overview issues, harnesses) in rank.ts; matches use Highlight (#45); rows per Y-05's kind table (Settings rows read SETTINGS_SECTIONS' id, label, group and keywords); the last row with a query: What does \u201c{q}\u201d load? opens B3's load set peek. Before typing: the field, chips without counts, Opened lately (remember()). No results: EmptyState SEARCH // 00. Sources loading: Skeleton rows. Keys: arrows move, Enter opens, Esc clears and a second Esc leaves. Phone: the field under the top row as the focal point, the search button current, no tab active. Command menu (Cmd+K): Command in a form Dialog; before typing Continue (Cmd+Enter opens Resume), Needs you, Opened lately, Commands; while typing one ranking, then Search everything for \u201c{q}\u201d. Commands per Y-05, with the shell's through useShellActions (Collapse sidebar, Keys, Copy a link to this, Check again): Run checks now, What will a request load?, Theme System/Stone/Graphite, Work as {persona}, Import a folder, New workspace, Check for updates, Restart to update or Reload app, and the browser-only extremes. KeysList completed per Y-05 (note, Resume and graph keys) with its props unchanged; a phone with no keyboard has none. lib/settings.ts and lib/palette.ts are read only.",
+      "verify": "GATE (notes) with slice B5 in /home/user/wt/synapse-b: all 0, no NOT CHECKED. palette.test.ts and keys.test.ts pass; new unit test: each chip's count equals its group's count. Kept: 'Command palette' (now the command menu). New: Search: before typing; Search: palette (q=palette); Search: a kind chip; Search: no results; Search: phone; Keys. Sean: npm run shots -- --sean --only Search: drawn search--results (desktop); undrawn search--results (phone), search--before-typing, search--empty (phone and desktop), command-menu--open, keys--list (desktop only: no command menu or keys list on a phone); graphite and stone. Compare with desktop-11-search.png. Self-check against rules.md 12."
+     },
+     {
+      "id": "B6",
+      "title": "History",
+      "drawn": [],
+      "undrawn": [
+       "Y-22"
+      ],
+      "paths": [
+       "app/src/places/history/** (list, override detail, check-run detail)",
+       "app/src/components/HistoryView.tsx",
+       "app/src/lib/overrides.ts and overrides.test.ts",
+       "app/src/mock/overrides.ts",
+       "app/scripts/screens/history.mjs"
+      ],
+      "scope": "History as list and detail from the shared activity function (read only). Status line HISTORY, right the newest row's time. PageHead. Chips ALL, OVERRIDES nn, RUNS nn, CHECKS nn with kind in the address. Day sub-headers, newest first. Rows per Y-22: overrides show SIGNED with checkmark--filled, or NOT VERIFIED in critical-text with warning--alt and its tooltip, read before the title; agent fix runs; tool runs; check runs (the trend that left Checks in F5 returns here). Override detail: OVERRIDE // {id} // {at}, Let past {gate}; FieldRows WHY IN YOUR WORDS (masked caption), HOW YOU CONFIRMED IT, WHERE, COMMIT (OPEN), SIGNATURE; What went in. A tool run opens /health?tab=tools&run=. An agent fix run opens its proposal (openPeek fix) or the fixrun peek; nothing from lane A is imported. A check run's detail has five FieldRows and Open Checks. useWhen comes from the frozen region-prefs. Phone: pushed, chips scrolling. Swipes: right Open, left Copy link. States: empty, no overrides, nothing chosen, loading.",
+      "verify": "GATE (notes) with slice B6 in /home/user/wt/synapse-b: all 0, no NOT CHECKED. overrides.test.ts and the shared activity test pass. Kept: 'History', 'History: an override's sheet'; ?override= lands. New: History: runs; History: a check run; History: an agent fix run (opens its peek); History: empty; History: phone. Sean: npm run shots -- --sean --only History: undrawn history--list, history--override, history--check-run, history--empty (phone and desktop, graphite and stone). Self-check against rules.md 12."
+     }
+    ]
+   },
+   {
+    "name": "C: Workspaces, Settings, people and agents, first run (places workspaces, settings, personas, agents, welcome; worktree /home/user/wt/synapse-c, branch wt/synapse-c)",
+    "slices": [
+     {
+      "id": "C1",
+      "title": "Imports: import a folder, the five steps, findings, fix-back and scorecards",
+      "drawn": [],
+      "undrawn": [
+       "Y-23"
+      ],
+      "paths": [
+       "app/src/places/workspaces/imports/** (step 0, list, steps, scan cost, review, fix-back, write and score)",
+       "the finding kind in app/src/places/workspaces/peek.tsx",
+       "app/src/places/workspaces/Scorecards.tsx",
+       "app/src/places/workspaces/route.ts",
+       "app/src/components/ImportView.tsx",
+       "app/src/mock/imports.ts, lane-c.ts",
+       "app/scripts/screens/workspaces.mjs"
+      ],
+      "scope": "Riskiest in the lane, so first: a scan spends money and fix-back writes a branch. Step 0 Import a folder is a form Dialog (pushed on a phone) opened by /import?new=1 from the shell's menus, quick create and Overview's empty state: the path field with its helper; RadioGroup Where it goes (As a new workspace; Into {workspace}, which goes to /merge?path=); Continue; a path that can't be read shows the field error; Discard changes? on close. The Imports place: no nav item active, breadcrumb WORKSPACES // IMPORTS // {name}, list and detail. PageHead IMPORTS // nn, secondary Import a folder. Rows with READING, READY, live SCANNING, SCANNED, WRITTEN, FAILED; Scorecards rows (F5's section) open the scorecard. Detail: head, Steps (#32) with DONE, NOW, LATER or FAILED, five folding step sections with the current one open and the primary belonging to it: 01 Snapshot and inventory; 02 Pre-pass; 03 Deep scan (before: PASSES, FILES, LIKELY TOKENS, Scan opening the scan cost check, a form Dialog with the two dollar caps, Cancel focused, Start scan, and Skip scan; during: pass rows and the shell's SCANNING item; after: FieldRows); 04 Review (chips ALL, WAITING, ACCEPTED, EDITED, REJECTED driven by today's filter values waiting, accept, edit, reject; domain sub-headers; rows with severity marks; the finding peek, pushed on a phone, with Accept, Edit, Reject and Undecide; Fixes for the original opens a ConfirmDialog with a RadioGroup Mine or An employer's and Make branch or Send nothing, then the result rows); 05 Write and score (the field, Write workspace, the scorecard Table #31, Open it disabled with its reason). Phone: pushed screens with the folio STEP 03 // 05. Finding swipes: right Open, left Reject and Accept; a full swipe opens the finding and stops. lib/imports.ts is read only; new helpers go in places/workspaces/.",
+      "verify": "GATE (notes) with slice C1 in /home/user/wt/synapse-c: all 0, no NOT CHECKED. imports.test.ts passes. New unit tests: a scan never starts without the cost check; fix-back never runs without its confirmation. Headless: syDev.calls() has no import_scan before Start scan and no import_fixback before Make branch. Kept: 'Import: ready to scan', 'Import: the review', 'Import: a finding's sheet', 'Health: create and import' (lands on Scorecards). New: Imports: import a folder; Imports: the scan's cost; Imports: fix-back; Imports: a scorecard; Imports: no imports; Imports: phone step. Sean: npm run shots -- --sean --only Imports: undrawn imports--list, imports--step-0, imports--scan-cost, imports--review, imports--finding, imports--fixback, imports--scorecard (phone and desktop, graphite and stone). Self-check against rules.md 12."
+     },
+     {
+      "id": "C2",
+      "title": "Settings frame, Workspace, Upkeep details and Rules",
+      "drawn": [
+       "Mobile / 16 Settings 42:2440 (stone 53:14322)",
+       "Desktop / 12 Settings 43:4083 (stone 53:14928)"
+      ],
+      "undrawn": [
+       "Y-29",
+       "Y-30"
+      ],
+      "paths": [
+       "app/src/places/settings/** (frame, phone list, Workspace, Upkeep details, installer preview, Rules, route.ts, the rule kind in peek.tsx)",
+       "app/src/components/SettingsView.tsx, SetupSection.tsx",
+       "app/src/components/settings/{Controls,Later,WorkspaceSections,RuleEditor}.tsx",
+       "app/src/lib/settings.ts, setup.ts and setup.test.ts",
+       "app/src/mock/lane-c.ts",
+       "app/scripts/screens/settings.mjs"
+      ],
+      "scope": "SettingsFrame (#13): twelve sections in four overline groups plus the Plugins placeholder (thirteenth, last in Connections, one EmptyState): Workspace (Workspace, Rules and instructions); You (Profile, Region and language, Appearance, Notifications); Connections (Accounts and repos, Identities and access, Integrations, Agent tools and costs, Plugins); a group named {profile.device} (Device and security, About). Sections not rebuilt yet host today's content in the frame until C3, C4 and C7. Find a setting filters by label, keywords and group, with a no-match line. The About item carries the update mark. Status line SETTINGS // {section}, right the app name and version. Ids become final: workspace (workspaces, upkeep and setup land there), agent-tools (costs lands there), general to profile, security to device; details=upkeep now opens the Upkeep details page. Keep SETTINGS_SECTIONS' id, label, group and keywords fields (lane B's Search reads them). Row rules: FieldRow and ToggleRow; the scope meta button and scope menu (D149); the choice rule (up to four short choices as chips, choices with a sentence as RadioRows, five or more as CHANGE and a menu or sheet); folding disclosures; silent saves; a failure puts the old value back with one critical line; disabled with a visible reason (#37) replaces Later. Phone (the top-right button): the You group with Persona in focus RadioRows (persona.focus, saved at once) and NavItems Personas (count) and Agents (count found); the drawn rows in honest form (Sources: FOLDER, GIT); then Find a setting and the section list, each section pushed with stacked rows. Medium: the section list is its own screen, sections pushed. Workspace (drawn, honest): Upkeep caption; Keep this device set up; UPKEEP RUNS chips (disabled with a reason); Fix what's safe; STATUS with CHECK NOW and DETAILS; Sources FOLDER (COPY), GIT, PERSONA, FILES, IMPORTS (OPEN); On this device with Open, an overflow (Persona\u2026, Import into this workspace, Copy path, Forget, which asks) and header ADD. The drawn Run checks, Agents may propose and Failing checks rows are left out (6.2 q20c). Upkeep details page: Asked by agents, Pinned rules, Drift, Run an installer, Running on their own, Recent runs; no needs-you block there. The installer preview is a ReviewLayout use in a viewer Dialog with Apply, ToggleRow Let it run when an agent asks, and the always-waits warning. Rules and instructions: a filter, sections per reader, EDIT opens the rule peek (kind rule) with places/knowledge/FileEditor.tsx (lane B's, props frozen) and Open in Knowledge.",
+      "verify": "GATE (notes) with slice C2 in /home/user/wt/synapse-c: all 0, no NOT CHECKED. prefs.test.ts and setup.test.ts pass; the foundation's controls and grammar tests pass over the new files. New unit tests: every old section id and the forward ids land (settingsSection()); a failed save reverts. All 16 kept 'Settings: \u2026' names still reach their section. New: Settings: phone; Settings: Workspace; Settings: Upkeep details; Settings: an installer's preview; Settings: Rules and instructions; Settings: a rule open; Settings: scope menu; Settings: medium list (working shot at --viewport medium under $L). Headless: syDev.calls() has no setup_apply before Apply. Sean: npm run shots -- --sean --only Settings: drawn settings--workspace (phone M16, desktop D12); undrawn settings--section-list (phone), settings--upkeep-details, settings--installer-preview, settings--rules, settings--rule-editor, settings--scope-menu (phone and desktop); graphite and stone. Compare with mobile-16-settings.png and desktop-12-settings.png, listing the rows left out on purpose. Self-check against rules.md 12."
+     },
+     {
+      "id": "C3",
+      "title": "Settings: Accounts and repos, Identities and access",
+      "drawn": [],
+      "undrawn": [
+       "Y-32"
+      ],
+      "paths": [
+       "app/src/places/settings/connections/{accounts,identities}/**",
+       "app/src/components/settings/{ConnectionSections,AccessSection}.tsx, app/src/components/AccessDetails.tsx",
+       "app/src/lib/{access-screens,identities}.ts and their tests",
+       "app/src/mock/{access,identities}.ts, lane-c.ts",
+       "app/scripts/screens/settings.mjs"
+      ],
+      "scope": "The first half of Y-32 (C4 continues it). Accounts and repos: secondary Add account in the section head opens a form Dialog (provider chips, server, username, Works for, organizations, Sign in with {provider}); an expired sign-in raises a critical Banner with Sign in (decisions 4); unassigned accounts a compact warning Banner; provider sections; account rows with CONNECTED, SIGNED OUT ON THIS DEVICE or SIGN-IN EXPIRED, Sign in, and an overflow (Persona\u2026, where the token is kept in words only, Sign out, Remove, which asks); Connect another provider; the folding diagnostics with Ask for a connection. Identities and access, views Identities, Rules, Activity in tab: the ASK FIRST row with CHECK AGAIN; identity rows with Connect or Reconnect, Remove (asks), disabled reasons, the access-process warning; the sign-in with a display FieldRow CODE and COPY, Open page, and the waiting line with a Spinner; Rules: problems, the Table, Walls with locked, Devices, Try a request; Activity: chips, the identity menu, a Table. On a phone Tables become ListRows. No token is ever shown.",
+      "verify": "GATE (notes) with slice C3 in /home/user/wt/synapse-c: all 0, no NOT CHECKED. access.test.ts and identities.test.ts pass. Kept: the three 'Settings: Identities & access' names, 'Settings: Accounts & repos'. New with lane-c.ts cases: Settings: add account; Settings: an expired sign-in; Settings: a sign-in code; Settings: remove an identity asks. Sean: npm run shots -- --sean --only Settings: undrawn settings--accounts, settings--add-account, settings--identities, settings--sign-in-code, settings--access-rules, settings--activity (phone and desktop, graphite and stone). Self-check against rules.md 12."
+     },
+     {
+      "id": "C4",
+      "title": "Settings: Integrations, Agent tools and costs",
+      "drawn": [],
+      "undrawn": [],
+      "paths": [
+       "app/src/places/settings/connections/{integrations,agent-tools}/**",
+       "app/src/components/settings/{IntegrationsSection,CostsSection}.tsx",
+       "app/src/lib/integrations.ts and integrations.test.ts",
+       "app/scripts/screens/settings.mjs"
+      ],
+      "scope": "Continues Y-32 (listed under C3). Integrations: per-persona sections with MCP or CLI Badges and status words, unfolding; Externals with overflow actions and ADD, ending in a ReviewLayout review Dialog with Apply. Agent tools and costs (agent-tools): the keep-tools ToggleRow (D197, the only approval); configs with placed entries; Disconnect all, destructive, asking first; EACH FILE and EACH RUN fields with the error for zero or less (A limit is an amount over $0.); the folding cost explanation from lib/cost.ts (read only). Build it from the queries without importing AgentAppsView; useCostLimits comes from shared/agent-fix. On a phone Tables become ListRows. No token is ever shown.",
+      "verify": "GATE (notes) with slice C4 in /home/user/wt/synapse-c: all 0, no NOT CHECKED. integrations.test.ts and cost.test.ts pass; new unit test: limit validation. Kept: 'Settings: Integrations', 'Settings: Agent costs' (now Agent tools and costs). New: Settings: an external's review; Settings: disconnect all asks. Headless: syDev.calls() has no externals_apply before Apply and no agent_tools_remove before the confirm. Sean: npm run shots -- --sean --only Settings: undrawn settings--integrations, settings--external-review, settings--agent-tools (phone and desktop, graphite and stone). Self-check against rules.md 12."
+     },
+     {
+      "id": "C5",
+      "title": "Import into this workspace, and New workspace",
+      "drawn": [],
+      "undrawn": [
+       "Y-24",
+       "Y-25"
+      ],
+      "paths": [
+       "app/src/places/workspaces/{merge,create}/**",
+       "app/src/places/workspaces/route.ts",
+       "app/src/components/MergeView.tsx, CreateView.tsx",
+       "app/src/lib/merge.ts, create.ts, merge.test.ts, create.test.ts",
+       "app/src/mock/merge.ts",
+       "app/scripts/screens/workspaces.mjs"
+      ],
+      "scope": "Merge (Y-24), from Step 0's Into {workspace} (/merge?path=) and /merge: one 720 column, no nav item active, breadcrumb WORKSPACES // IMPORT INTO {workspace}; PageHead and the one line; six folding sections with counts and their open defaults; rows source \u2192 destination, type and reason, and a per-item Select named What happens to {file}; sticky footer Cancel and Bring in n files; toast with Undo, then the result and a link to Knowledge; states planning, plan failed (EmptyState critical, Try again), nothing to bring in, apply failed, Discard changes?. Phone: pushed, the choice in a sheet of radios, a full-width primary. New workspace (Y-25): list and detail, no nav item active, breadcrumb WORKSPACES // NEW WORKSPACE; Steps (#32) as the list column and the step as the detail; footer Back and Continue, Create workspace on the last step; seven steps with today's fields and labels; Review shows create_plan files (CodeBlocks), the gate results, Where it goes, the git ToggleRow (on); Create workspace disabled with the failing gate as its reason; after, the scorecard and Open it (disabled with its reason) with a copy of the path. Phone: one pushed screen per step with STEP 02 // 07 and a primary extended CONTINUE. Typed values kept until Synapse closes, with the caption saying so; a missing field shows its error and takes focus.",
+      "verify": "GATE (notes) with slice C5 in /home/user/wt/synapse-c: all 0, no NOT CHECKED. merge.test.ts and create.test.ts pass; new route test: Step 0 reaches both flows. Headless: syDev.calls() has no merge_apply before Bring in and no create_write before Create workspace. Kept: 'Import into this workspace', 'Create: the first step'. New: Merge: a choice (phone sheet); Merge: plan failed; Create: the review step; Create: a missing field; Create: phone step. Sean: npm run shots -- --sean --only Merge and --only Create: undrawn merge--plan, merge--choice, create--step, create--review (phone and desktop, graphite and stone). Self-check against rules.md 12."
+     },
+     {
+      "id": "C6",
+      "title": "Personas and Agents",
+      "drawn": [
+       "Mobile / 12 Personas 42:1888 (stone 53:14258)",
+       "Desktop / 08 Personas 43:3137 (stone 53:14767)",
+       "Mobile / 13 Agents \u2014 Disconnected 42:2021 (stone 53:14268)",
+       "Desktop / 09 Agents \u2014 Disconnected 43:3393 (stone 53:14812)"
+      ],
+      "undrawn": [
+       "Y-27",
+       "Y-28"
+      ],
+      "paths": [
+       "app/src/places/personas/**",
+       "app/src/places/agents/** (list, detail, connect review, hosted detail)",
+       "app/src/components/AgentAppsView.tsx",
+       "app/src/lib/hosted.ts and hosted.test.ts",
+       "app/scripts/screens/personas.mjs, agents.mjs"
+      ],
+      "scope": "Personas, drawn, with real fields: rows with a letter tile, the label, {n} ACCOUNTS // {how agents publish}, ACTIVE on the focused persona; PageHead meta FOCUS // {label}, New persona in the head's actions; persona writes disabled with a visible reason in the app and in memory on the browser sample. Detail: PERSONA // {kind}, the title, Badge ACTIVE; a Banner only for a real access finding about this persona's identity; FieldRows COMMITS AS, AGENTS PUBLISH, ACCOUNTS with SHOW, COLOUR (swatch); action row Work as {label} here (persona.focus, toast), Stop focusing, Edit, overflow Remove and Copy link. New and Edit: a form Dialog per Y-27 with a colour menu of NavItems with swatch and Remove asking first. Link a device is left out. Phone: the drawn list; the detail pushed with edit top right and a primary extended WORK AS. Agents, honest per gap 10: PageHead AGENTS // nn FOUND, overflow Check local model ports; sections Found here, Not found here, Hosted; CONNECTED, FOUND or NOT FOUND; OK, DUE or PROBLEM; detail What it reads, How it's found, Synapse's entries here; Connect is a ReviewLayout use (a viewer Dialog with DiffBlocks from surface_plan, Connect calling surface_install); Disconnect asks first; a hosted detail is the checklist (It's off and Still on, or Checked today); the TOOLS IN EVERY APP link row goes to /settings?section=agent-tools; the keep-tools switch and Disconnect all leave this page (C4 has them). No Live or Off and no Reconnect banner: the drawn disconnected frame needs Stage 5's bridge (listed for Sean). Export the connect review for C8's first run (same lane).",
+      "verify": "GATE (notes) with slice C6 in /home/user/wt/synapse-c: all 0, no NOT CHECKED. hosted.test.ts passes. Kept: 'Settings: Personas & access' (lands on /personas), 'Settings: Agent apps' and 'Settings: an agent app's sheet' (land on /agents). New: Personas: a persona; Personas: edit; Personas: phone detail; Agents: connect review; Agents: a hosted surface; Agents: none found; Agents: phone. Headless: syDev.calls() has no surface_install before Connect. Sean: npm run shots -- --sean --only Personas and --only Agents: drawn personas--list (phone), personas--list-detail (desktop), agents--list (phone), agents--list-detail (desktop); undrawn personas--detail (phone), personas--edit, agents--connect, agents--hosted (phone and desktop); graphite and stone. Compare with mobile-12-personas.png, desktop-08-personas.png, mobile-13-agents-disconnected.png and -stone.png, desktop-09-agents-disconnected.png; list each intended difference (no Live, no banner, no Link a device) in the hand-off. Self-check against rules.md 12."
+     },
+     {
+      "id": "C7",
+      "title": "Settings: You and this device",
+      "drawn": [],
+      "undrawn": [
+       "Y-31",
+       "Y-33"
+      ],
+      "paths": [
+       "app/src/places/settings/{you,device}/**",
+       "app/src/components/settings/{YouSections,RegionSection,AboutSection,PrefsBackup}.tsx (PrefsBackup without the prompt F3 moved)",
+       "app/scripts/screens/settings.mjs"
+      ],
+      "scope": "Profile: a head block with InitialTile L, the name, and On {device}, signed in to the computer as {user}; About you NAME and EMAIL; Persona in focus ON THIS DEVICE by the choice rule, YOUR PERSONAS with MANAGE (/personas); Sync and backup: sync disabled with its reason, the backup ToggleRow, BACKUP with BACK UP NOW and RESTORE WHAT'S MISSING, and the workspace's choice. Region and language: the Preview block first on surface-raised (staying in view on a phone), I'M IN with CHANGE, Language, Formats (chips and menus), Where you are, Other regions, the folding For agents and files. region-prefs.ts and lib/region.ts are read only (lanes A and B import useWhen). Appearance: F1's Theme chips plus Reduce motion. Notifications: four ToggleRows and the folding Quiet hours. Device and security: NAME, THIS APP, Start when you sign in, Lock disabled with its reason. About: UpdateStatusRow, AutoCheckSwitch and the release link in the update kit's words (decisions 3). Every row carries its scope. On a phone each section is pushed with stacked rows.",
+      "verify": "GATE (notes) with slice C7 in /home/user/wt/synapse-c: all 0, no NOT CHECKED. region.test.ts, prefs.test.ts and updates.test.ts pass. Kept: 'Settings: general' (Profile), 'Settings: Region & language', 'Settings: Appearance', 'Settings: Notifications', 'Settings: Device & security', 'Settings: About'. New: Settings: About with an update (a lane-c.ts case), which also pictures the square update mark on the Settings item, the rail and the phone's top-right button. Sean: npm run shots -- --sean --only Settings: undrawn settings--profile, settings--region, settings--appearance, settings--notifications, settings--device, settings--about, settings--about-update (phone and desktop, graphite and stone). Self-check against rules.md 12."
+     },
+     {
+      "id": "C8",
+      "title": "First run, blocked states, the place that isn't there, and the tray's words",
+      "drawn": [],
+      "undrawn": [
+       "Y-34",
+       "Y-35"
+      ],
+      "paths": [
+       "app/src/places/welcome/** (route.ts, first-run.ts, FirstRun, blocked.tsx)",
+       "app/src/components/PlaceView.tsx",
+       "crates/sy-service/src/{main,status,notices,icon}.rs (words only)",
+       "app/scripts/screens/welcome.mjs"
+      ],
+      "scope": "First run at /welcome (route.ts stops redirecting) in the shell's AppFrameFocus (#1): 432 px, the lockup at the top of the column, one primary, no folio while there is one step. Connect your agents. shows once per device after the first good read, when apps are found and none has Synapse's entries; remembered with the device-scoped preference onboarding.agents. It lists the apps found, a ToggleRow Keep them connected that starts off (turning it on is D197's approval), primary Connect {n} apps (C6's connect review for all of them in a viewer Dialog) and Not now. shouldShowFirstRun() in first-run.ts drives the shell's existing hook (no shell edit). Blocked states: service not running in the focus frame, tone critical; workspace can't be read in the content with the sidebar; No place at this address (PlaceView: NOT FOUND, Open Overview, no nav item active). Each title is the heading and takes focus; Try again is the only button. Tray (Rust, words only, Y-34): menu order and words; the first line drops its Workspace: label; today's disabled Lock line stays until Sean answers; the six notification titles; each link checked against the new addresses (they still land through F2's redirects). No new method; the tray colours are kept.",
+      "verify": "GATE (notes) with slice C8 in /home/user/wt/synapse-c: all 0, no NOT CHECKED. Rust for this slice only: df -h /home/user must show at least 10 GB free, else skip the cargo test, leave it to CI and say so in the hand-off; cd /home/user/wt/synapse-c && cargo fmt --all --check; echo fmt=$?; then export CARGO_TARGET_DIR=$S/cargo-synapse-c8 CARGO_INCREMENTAL=0; cargo test -p sy-service > $L/cargo.log 2>&1; echo cargo=$?; then rm -rf $S/cargo-synapse-c8. The status and notices tests name the words. New unit test: first run shows once and never again after Not now; Keep them connected starts off. Kept: 'An address with no place'. New with lane-c.ts cases: Welcome: connect your agents; Blocked: service not running; Blocked: workspace can't be read. Headless: focus starts on each blocked state's title; syDev.calls() has no surface_install or agent_tools_keep before the primary. Sean: npm run shots -- --sean --only Welcome and --only Blocked: undrawn welcome--connect-agents, blocked--service, blocked--workspace, blocked--not-found (phone and desktop, graphite and stone). Self-check against rules.md 12."
+     }
+    ]
+   }
+  ],
+  "hot": [
+   "app/src/router.tsx: foundation (F2). Frozen in lanes; a lane edits only app/src/places/<its place>/route.ts. F2 defines every address and parameter of undrawn 3.2 plus peek, focus, /import?new=1, /merge?path=, /settings?details=upkeep and the forward settings ids workspace and agent-tools. No lane adds a top-level path.",
+   "app/src/shell/**, app/src/main.tsx and app/src/components/{Shell,TopBar,Rail,Page,TitleBar,Approvals}.tsx: foundation (F3, F4). Frozen in lanes. Kept exports lanes import: Shell.tsx Theme, useShell, Shell; Rail.tsx Place, PLACES, isPlace, placeLabel, usePlace, placeOf, useGoTo (re-exported from shell/nav); TitleBar.tsx IS_MAC, useTitleBar, dragRegion, NO_DRAG, TitleBarDragStrip, syncWindowTheme; Page.tsx Page, PageHeader, PaneBar, SampleTag with today's props; shell/actions useShellActions (collapse, openKeys, copyLink, checkAgain). A needed shell change goes in the hand-off; the integrator applies it between merges.",
+   "app/src/shared/** (search-params, initials, navCounts, needsYou, live, activity, PlaceHead, phone-actions, list-detail, peek registry, severity, agent-fix, format, row-actions, list-states, review): foundation (F2 to F7). Frozen in lanes. It imports nothing from a lane-owned path except the peek registry's glob over places/*/peek.tsx.",
+   "app/src/places/<place>/peek.tsx: owned by the place's lane; each file declares its kinds. Kinds and owners: check, fix, fixrun (A, checks); proposal, run (A, harnesses); doc, ask, session (A, projects); file (B, knowledge); skill, loadset (B, skills); node, find (B, graph); finding (C, workspaces); rule (C, settings). Callers use openPeek(kind, id) only.",
+   "Lane files the shell or another lane calls, with frozen APIs: places/skills/create.ts canCreateSkill and the New skill opener (B3; the shell's sidebar, phone create and quick create read it); places/search/KeysList.tsx props (B5; the shell mounts it); components/CommandPalette.tsx props (B5; the shell mounts it); places/welcome/{blocked.tsx, first-run.ts} (C8; the shell reads them); components/QuitGuard.tsx (A1 edits its content; the shell mounts it); places/knowledge/FileEditor.tsx props and Editor's EditorHandle (B1; C2's RuleEditor uses them); lib/settings.ts SETTINGS_SECTIONS fields id, label, group, keywords (C2 owns; B5's Search and the command menu read them).",
+   "app/scripts/screens.mjs (aggregator, INTERRUPTIONS, THEMES), shots.mjs, a11y.mjs, headless.mjs: foundation (F2, F3, F4). INTERRUPTIONS changes only in F3 (the preferences question) and F4 (Ask first). F2 creates all 15 app/scripts/screens/<place>.mjs files; owners: shell.mjs foundation; A checks, projects, harnesses, overview; B knowledge, graph, skills, search, history; C workspaces, settings, personas, agents, welcome.",
+   "app/src/mock: data.ts frozen after F2; cases.ts, settings.ts, approvals.ts, updates.ts, worst.ts are foundation's, frozen after F7. lane-a.ts, harnesses.ts: lane A; lane-b.ts, overrides.ts: lane B; lane-c.ts, access.ts, identities.ts, imports.ts, merge.ts: lane C.",
+   "Frozen libs and tests (foundation): app/src/lib/{engine, links, keys, remedy (F5 last), resume, rich, palette, prefs, connections, access, cost, tools, imports, approvals (F4 last), glossary (F5 adds five Terms), format, arrive, updates, region}.ts, app/src/components/settings/store.ts and region-prefs.ts (A5 and B6 import useWhen), and the scan tests lib/controls.test.ts and lib/grammar.test.ts (F2 widens them to all of src, F3 the height rule, F5 the views-row rule). A lane adds a module in its place folder instead.",
+   "app/src/components/{DetailSheet,InPlace,Status,Diff,CopyBlock,Hovercard,Term}.tsx: foundation (F5 to F7 rework them). After F5 none of them imports a lane-owned component. Lanes stop importing them and never delete them; the integrator deletes each once nothing imports it.",
+   "app/src/components/Inspector.tsx, Remedies.tsx, Rich.tsx: lane A. After F5 nothing outside lane A imports them (FileLink and changedOn live in shared/format; useCostLimits and runningJob in shared/agent-fix).",
+   "app/src/components/settings/{Controls,Later}.tsx: lane C (C2). After F3 only lane C files import them; A3's persona swatches use tokens, not PersonaDot.",
+   "app/.dsa/baseline.json: integrator only, lowered after the lanes merge. No slice raises it; a className or style on a Unicron component counts against it.",
+   "app/package.json, app/package-lock.json, app/vendor/unicron/, app/index.html, app/src/index.css, app/src/app-extension.css: foundation (F1; F2 the test script; F3 removes the under-1100 px rule and the title-bar inset). Lanes add no dependency and no extension token; such a need goes in the hand-off.",
+   "docs/plan/decisions.md, docs/plan/17-redesign-2026-11.md, docs/plan/03-app-experience.md, app/README.md, brand/name-ledger.json: foundation (F1, F2). Lanes write new decision proposals in their hand-off; the integrator adds the rows.",
+   "app/src-tauri/**: nobody. ALLOWED and its fixed count do not change (every slice runs sy-allowlist.py); the window minimum stays 960.",
+   "crates/sy-service/src/**: lane C (C8) only, words in Rust, with CARGO_TARGET_DIR in the scratchpad, deleted after."
+  ],
+  "notes": "State at planning time (2026-11-13). (1) Only pre.1 tarballs are in /tmp/claude-0/-home-user/da7340b1-c120-5868-b00d-b7a26c289ebf/scratchpad/prerelease/; pre.1 has round 1 only (tokens with the four themes, styles, Carbon icons, the codemod, restyled controls) and none of the shell, data, chat or overlay parts. The /home/user/unicron checkout itself is still 0.24.0; round 2 lives in its worktrees. F1 uses the pre.N the orchestrator names, lists its exports first, and the foundation stops after F2 if 5.1b #4, #6, #9, #10, #21 or 5.1c C8 are missing. Any later slice whose part is missing writes the gap, builds nothing look-alike, and leaves that piece for the next pre-release. (2) /home/user/unicron/docs/07-migrating-to-1.0.md does not exist yet; use contract 1.4, 2 and 4 and the codemod's MAPPING.md. (3) Repo /home/user/synapse on claude/keen-ritchie-q2hgb2 at 3c637f0 (groundwork: shots tool, a11y walk, Unicron 0.24, plan 17 draft); baseline pictures in the scratchpad's shots/before/synapse/; disk had 13 GB free at planning time.\n\nRenumbered from the draft (old \u2192 new): F5 split into F5 (list and detail, peeks, Checks core) and F6 (row actions, list states, Checks states, swipes, loading); draft F6 is F7. Draft A1 split into A1 (fix with an agent) and A2 (check tools); draft A2 to A6 are A3 to A7. Draft C2 (Imports, the lane's riskiest) is C1; draft C1 is C2; draft C3 split into C3 (accounts, identities) and C4 (integrations, agent tools and costs); draft C4 to C7 are C5 to C8. Lane B is unchanged. Lane C is the longest (8 slices): start it first if lanes start at different times.\n\nGATE for every slice (the groundwork's commands; every number 0; build before a11y; gate on exit codes, never through a pipe; cargo only in C8 because the disk was low and target/ was removed):\nS=/tmp/claude-0/-home-user/da7340b1-c120-5868-b00d-b7a26c289ebf/scratchpad; L=$S/logs/synapse-<slice>; mkdir -p $L; cd <checkout>/app; npm run build > $L/build.log 2>&1; echo build=$?; npm test > $L/test.log 2>&1; echo test=$?; npm run a11y > $L/a11y.log 2>&1; echo a11y=$?; npm run ds:ratchet > $L/ratchet.log 2>&1; echo ratchet=$?; cd <checkout>; python3 scripts/name-ledger.py > $L/ledger.log 2>&1; echo ledger=$?; python3 -I $S/tools/sy-allowlist.py <checkout> > $L/allowlist.log 2>&1; echo allowlist=$?; grep -c 'NOT CHECKED' $L/a11y.log (must print 0).\n<checkout> is /home/user/synapse for F1 to F7, /home/user/wt/synapse-a, -b or -c for the lanes. Install in a fresh checkout or worktree: cd <checkout>/app && corepack enable && COREPACK_ENABLE_DOWNLOAD_PROMPT=0 npm ci --no-audit --no-fund. Lock changes only with npx -y npm@11 install, and only in F1. Run shots and a11y one after the other, never together; three lanes run on one machine, so if a11y fails on a wait under load, rerun it alone before changing code. If a11y prints NOT CHECKED, fix the screen or its entry; never delete an entry.\n\nScreenshots. Working pictures: npm run shots -- --out $S/shots/after/synapse-<slice> (desktop 1440x900 and phone 390x844, light = stone and dark = graphite), compared with python3 -I $S/tools/pxdiff.py. After F2, npm run shots -- --sean --only <area> writes Sean's pictures at 2x to $S/shots/built/synapse/<drawn|undrawn>/<area>--<screen>__<phone|desktop>__<graphite|stone>.png; every screen a slice builds gets all four combinations unless the brief makes it phone-only or desktop-only (each slice says which and why). Save them as soon as a screen is right; never send a half-built one. Medium (768x1024), short (844x390), other sizes and reduced motion are working pictures under $L. Figma PNGs to compare against are in $S/shots/synapse/ (desktop frames are 1440x1024 and the pictures 1440x900, so compare layout; only seven stone PNGs exist). Keep every existing SCREENS name when its screen changes; add a new entry with sean metadata for a new state, and a sample case when the state needs other data. Self-check each built screen against rules.md section 12 (reading text on the 4 px grid, spacing on the scale, one primary per layer, no hot spots beyond the allowed ones, no glass, blur or decorative gradient). The Unicron playground shows a part: cd /home/user/unicron && pnpm --filter playground dev, then ?theme=synapse&ground=graphite&view=<name>.\n\nLanes and merging. F1 to F7 run serially in /home/user/synapse. The orchestrator then cuts three worktrees from the F7 tip (/home/user/wt/synapse-a, -b, -c on wt/synapse-a, -b, -c); each runs npm ci in its own app/ and uses its own log and shot folders. Lanes never rebase onto each other. Cross-lane use is only through the foundation's APIs, peek kinds and the addresses F2 defines; no slice depends on a later slice of another lane. The integrator merges A, B and C, running the full gate (with sy-allowlist.py) and npm run shots on the merged tip after each merge; then deletes the legacy files nothing imports (DetailSheet, Page, InPlace, Status, Diff, CopyBlock, Hovercard if replaced, Rail, TopBar, Approvals, ProjectsView re-exports), lowers .dsa/baseline.json to the new counts, applies the shell requests from hand-offs, adds the hand-offs' decision proposals as rows, runs npm run shots -- --sean for everything, lets CI run cargo (fmt, clippy, cargo test -p sy-app) on the pull request, and updates the baton (07-projects/26-synapse/SESSION-STATE.md).\n\nRules every slice keeps. Unicron parts and tokens only. No className or style on a Unicron component; layout wrappers are plain elements. No hard-coded colour, spacing, radius or font. No local look-alike. Real data only: never Figma's sample values (94, 212 of 218, K-14, +3 this week); show the smallest honest version from the app spec's gaps 1 to 15 and undrawn 6.3. Keep the SAMPLE badge. No service method off ALLOWED; a screen the service cannot serve calls sampleOnly(). A control the service cannot act on is disabled with a visible reason tied by aria-describedby (#37). Words follow decisions 12 and undrawn 5: Approve and Reject; Try again; New {thing} and Add {thing}; no articles in button words; counts through counted(); mono caps meta with //; toasts with no full stop; Copied in place for copy controls, no toast. The app's name comes from brand/brand.json and is never typed; run the name ledger. Needs-you: one yellow shape at a time; Deny is the safe answer; nothing approves, allows, accepts or spends from a swipe, a link or a notification; full swipes only for reversible actions; every gesture has an overflow and keyboard path (F6's row actions). Colour never carries meaning alone. Keep accessible names stable where the design allows. Tests that name a changed control are updated in the same slice, never weakened; the scan tests must keep covering moved code.\n\nChoices made in this plan for Sean (each hand-off names the ones its slice acted on). (a) The Tauri window minimum stays 960; phone and medium layouts are built and tested in a browser only (apps-contract 3; undrawn question 9 proposes lowering it). (b) The theme preference keeps its stored values light, dark and system, shown as Stone, Graphite and System. (c) Persona colours re-point to swatch roles in F1 (when tokens 1.0 has them), so Projects' groups and the persona menu agree. (d) The harness change review lives at /harnesses?tab=review&proposal=, an address state, not a views-row tab. (e) New skill (M07, D05) is built only if save can create a SKILL.md (B3 reads crates/sy-write). (f) Not built, no backend: Agents Live/Off and Reconnect, harness rule toggles, the Settings rows Run checks, Agents may propose fixes and Failing checks push, the health score and totals, Link a device, Request changes; the profile menu's disabled Lock line is not rebuilt (Y-01, question 7). (g) Import a folder's first step lives at /import?new=1, because /import is the Imports place. (h) Control sizes follow Unicron 1.0's drawn sizes under a proposed row that amends Sean's 2026-10-17 one-height rule. (i) The 44 px touch-target gate applies to rebuilt screens and the chrome; the rest is advisory until its lane rebuilds it. (j) WebKit (the Mac app) is not checked in this container; scripts/webkit-shot.swift needs a Mac, first of all after F1. Open questions stand as written in undrawn 6.2 (1 to 20), cross-app decisions (1 to 8) and plan 17 Q1 to Q21. Hand-offs go to $S/handoff/apps/synapse-<slice>.md. Commit per slice in the repo's style (a plain sentence subject) with the session's attribution lines; never push."
+ },
+ "missing": [
+  "Coverage result: all 32 drawn frames (16 phone, 12 desktop, 4 states; stone pairs 53:14046 to 53:15033) and all 35 briefs Y-01 to Y-35 are covered, but not exactly once. Fixed below; every frame and every brief id now sits in exactly one slice.",
+  "Drawn frames listed twice: draft F3 listed 43:735, 43:1292, 43:3393, 43:3647, 43:3753 and 43:4083 (owned by A6, F5, C5, A6, B5, C1), and draft F4 listed 42:45 and 42:392 (owned by A6, F5). Fixed: F3 lists no frame (it compares its sidebar against D01 and D11), F4 keeps only 42:2168, 51:11134 and 51:11352.",
+  "Brief ids listed twice: Y-04 (F3 and F4) and Y-16 (A4 and A5). Fixed: Y-04 is F3's (the preferences question moved into F3; F4 builds only Y-04's two phone rows and says so); Y-16 is A5's, and A6 continues it (scope says so). The same rule covers the two new splits: Y-07 is F5's (F6 continues it), Y-32 is C3's (C4 continues it).",
+  "Old addresses the draft did not carry: /health's remedy=decision and from (the decisions sheet and f-issue-back), tab=issues, /import's filter (waiting, accept, edit, reject), /settings' app and tab, /apps?app=, and the app parameter on the redirects. Added to F2, with unit tests.",
+  "Cross-lane link targets that only lane C makes real: /settings?section=agent-tools (A1's CHANGE), section=workspace (F3's Manage workspaces) and Upkeep details (F3's needs-you Review for setup changes). Added to F2 as forward ids that land on today's sections until C2 and C4; /merge?path= added for Imports' first step.",
+  "Tests that would be weakened by moving code: grammar.test.ts (f-grammar) and controls.test.ts scan only src/components, so everything moved into places/, shared/ and shell/ would leave their cover silently. F2 widens both to all of src and makes each assert it scanned places/. controls.test.ts was wrongly in lane C's C1; it is foundation's now. Its one-height rule (Sean 2026-10-17, size sm forbidden) contradicts Unicron 1.0's drawn S/M/L sizes: F2 writes a proposed decision row, F3 changes the test to it, F5 replaces the PaneBar rule with the views-row rule.",
+  "Five new Terms (checker, gate, upkeep, baton, memory tier) need lib/glossary.ts, which the draft froze. F5 adds them.",
+  "Peek kinds the briefs need but the frozen registry lacked: ask and session (A4), rule (C2), loadset (B3), find results (B4), fixrun (B6 opening an agent fix run's Details without importing lane A). Fixed: the registry discovers each place's peek.tsx by glob, the peek parameter accepts any kind, F5 creates fixrun with today's Details.",
+  "No way to show per-screen sample states (loading, failed read, empty workspace, nothing failing, a running fix and its outcomes, no WebGL, service down) and no way to count service calls for the many 'nothing is called before the primary' checks; draft F5's verify even argued with itself about it. Added to F2: sample cases in mock patch files, window.syDev.sample() and calls() in the sample build only, and entry-level `sample` support in the walker without a reload (a reload would bring back the interruptions).",
+  "The window allowlist (ALLOWED in app/src-tauri/src/lib.rs) is checked only by a Rust test, and no slice may run cargo. F1 writes a cargo-free check in the scratchpad tools; every gate runs it.",
+  "No entry criterion for the shell: undrawn \u00a77 says the shell and list+detail cannot finish without 5.1b #4, #6, #9, #10, #21 (and 5.1c C8), while only pre.1 (no shell parts) exists. F1 now stops the foundation after F2 if the named pre-release lacks them.",
+  "/welcome and the service-down state must draw in AppFrameFocus with no sidebar; the draft left that to C7, which may not edit the shell. F3 now provides it.",
+  "The command menu (B5) needs shell actions (collapse sidebar, keys list, copy link, check again) and the shell mounts CommandPalette: F3 exports useShellActions and both props are frozen.",
+  "F4's phone a11y pass with a 44 px gate on every screen would fail every screen no lane has rebuilt yet. The 44 px check now gates the chrome and entries with sean metadata only; the rest is listed for the lane that rebuilds each.",
+  "Shared row actions and list states were missing: every lane would have re-made swipe safety, overflow, Shift+F10, right-click, skeletons, empty and failed-read states. F6 builds them once on Checks.",
+  "Path omissions: F1 listed only .tsx, but the codemod must change Material names held as data in lib/settings.ts, lib/remedy.ts and lib/updates.ts; F2 omitted SettingsView.tsx and the FileEditor move; F5 omitted Remedies.tsx and the import lines in SkillsView, GraphView, HomeView, ProjectsView and QuitGuard.",
+  "F1's 'no lib test should need changing' is unsafe: updates.test.ts reads the update kit's real words. Allowed now: update in the same commit, never loosen.",
+  "F2's R5 row misread plan 17 (R5 says a status colour Unicron owns comes from Unicron); plan 17's R8 ('nothing is built for a phone') is superseded by apps-contract 3 and must say so. Fixed in F2.",
+  "Screenshot gaps: F2's three new pages had none; F3 had no full run to catch breakage elsewhere; short-screen (844x390) pictures that cross-app \u00a714 and undrawn \u00a77 ask for were missing on Knowledge and Skills tab roots; Overview's desktop lower sections had no desktop picture. Added.",
+  "A6's check 'grep the built bundle for 94' always matches minified code. Replaced by a check of the rendered page text.",
+  "Size: draft F5 (about 12 screens), A1 (about 10) and C3 (about 10) were over eight. Split into F5/F6, A1/A2 and C3/C4. F2 is the heaviest mechanical slice; it commits code and docs separately.",
+  "Transient gap, accepted: Checks' trend line leaves in F5 (Y-07) and returns as check runs in History in B6; nothing ships between, since the integrator merges all lanes before anything is pushed.",
+  "Not rebuilt by the briefs' own choice, listed for Sean: the profile menu's disabled Lock line (Y-01, question 7), the drawn harness toggles, Agents Live/Off and Reconnect, Link a device, Request changes, the health score and totals, the three drawn Settings rows with no setting behind them.",
+  "Today's places, dialogs and settings all map to a slice: 16 settings sections (C2, C3, C4, C6, C7, plus F2's moves), every SCREENS name kept (53 screens and 2 interruptions), and every dialog (ApprovalsSheet F4, PrefsSourcePrompt F3, ConfirmAgentFix and QuitGuard A1, ResumeDialog A3, Answer/Drop/AddWork/ProposalReview A4, MergeDialog B1, ImpactReview B2, OverrideSheet B6, ConfirmScan/FixBack/FindingSheet C1, ScopeMenu C2, AddAccount/RemoveDialog C3, externals AddForm C4, PersonaDialog F2 then C6, Connect C6, CommandPalette B5, WorkspaceSwitcher F3/F4, DecisionsSheet F5)."
+ ],
+ "conflicts": [
+  "components/settings/RuleEditor.tsx (lane C) imports FileEditor from components/LibraryView.tsx (lane B), not only Editor.tsx as the draft's hot list said. B1 rewrites LibraryView, so the merge would break C. Fix: F2 moves FileEditor unchanged to app/src/places/knowledge/FileEditor.tsx; lane B owns it with frozen props; RuleEditor imports it from there.",
+  "components/settings/region-prefs.ts (in draft C6's paths) is imported by HarnessesView (lane A) and HistoryView (lane B), and it wraps lib/region.ts (also in C6's paths). Fix: both are frozen; C7 reads them only.",
+  "lib/controls.test.ts was owned by lane C (C1) but scans every lane's .tsx. Fix: foundation owns it (F2, F3, F5) and grammar.test.ts; frozen in lanes.",
+  "SkillsView and GraphView (lane B) import FileLink and changedOn from Inspector.tsx (lane A), which A3 reduces to BatonFields. Fix: F5 moves them to shared/format.tsx and re-points every importer, including HomeView and ProjectsView.",
+  "InPlace.tsx (frozen foundation) imports IssueDetails and ProposalDetails from Inspector and useRemedyContext from Remedies (lane A). Fix: after F5 no frozen shared file imports a lane-owned component; peek content comes through places/*/peek.tsx.",
+  "QuitGuard (lane A) and CostsSection (lane C) import runningJob and useCostLimits from Remedies (lane A); F5 moves both to shared/agent-fix.ts and re-points both importers (the draft re-pointed only CostsSection).",
+  "GraphView imports useShell and YouSections imports type Theme from Shell.tsx; CommandPalette, PlaceView and Page import from Rail.tsx; nine files import TitleBarDragStrip and friends from TitleBar.tsx. The draft said 'retired or reduced to re-exports' without naming what must stay. Fix: the hot list names every kept export.",
+  "Shared hooks frozen in F2 (needs-you, nav counts) would read held runs and setup changes through lane-owned libs (lib/harnesses.ts, lib/setup.ts). Fix: shared imports only frozen libs; F2 moves any helper it needs into shared.",
+  "The peek registry was frozen with a fixed kind list while lanes A, B and C each need new kinds. Fix: glob discovery and a kind-agnostic parser (F2, F5).",
+  "'Only F4 changes INTERRUPTIONS' no longer holds with the preferences question in F3. Fix: F3 changes its entry, F4 the Ask first entry, nobody else.",
+  "Order: lane C put Settings first although the draft itself called Imports 'riskiest in the lane'. Fix: Imports is C1. No slice in any lane now depends on a later slice of another lane: cross-lane use is only through foundation APIs, peek kinds and addresses F2 defines (agent-tools, workspace, details=upkeep, fixrun).",
+  "Overview cannot move out of lane A for balance: HomeView imports Remedies and Rich (lane A). It stays A7; A1 keeps HomeView building inside its own lane.",
+  "B6 opened 'A1's Details' directly, which would import lane A. Fix: the fixrun peek kind, created in F5 with today's Details and refilled by A1."
+ ]
+}
