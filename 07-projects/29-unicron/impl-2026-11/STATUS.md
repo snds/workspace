@@ -152,6 +152,8 @@ Questions for Sean from the update-flow audit:
 
 **21:25 UTC: Warpcore F6 (phone chrome) was not committed**: it put the first download at 356.8 KB, over the 354.5 KB budget, and the agent could not edit the budget file. Sean chose to raise it: `613c97a` sets 367.5 KB with a `Perf-budget-raised:` line. F6's work is still uncommitted in `/home/user/warpcore` under F7, so F7's commit will carry both. Sean merged warpcore#2 (20:13), updated his server by hand, and opened [warpcore#3](https://github.com/snds/warpcore/pull/3) items: the Updates row redesign (`50fcbd0`, `c7454ef`) and a phone chat scrolling fix (agent running in `/home/user/wt/warpcore-chat-scroll`).
 
+**23:35 UTC: Warpcore's run was stopped and its foundation committed by hand.** F6 and F7 were built but not committed (a second budget, total JS, was 1.4 KB over). The run then went on to lane setup, which refused a dirty tree, and 15 lane steps came back BLOCKED. Sean chose to raise total JS to 2319.5 KB. `a6967b7` commits F6 and F7 together with that raise. Before the lanes restart, one agent in `/home/user/wt/warpcore-chat-scroll` lands the phone chat-scroll fix on top of it and fixes the offline-to-Spend bug that `notices.e2e.ts:211` catches. `app-rebuild.js` now stops a run on an uncommitted step, a failed lane setup, or a blocked lane step, and takes `setupNote` and `acceptUncommitted` args. To restart Warpcore: resume `wf_415e6e2f-683` with its args plus `acceptUncommitted: ["F6","F7"]` and a `setupNote` saying the foundation is committed at the branch tip.
+
 ## Waiting on Sean (does not block the build)
 
 1. **Lockdown: a new SQLite advisory.** `cargo-deny` on
