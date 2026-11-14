@@ -131,7 +131,7 @@ Publishing runs in each app's CI **on a push to `main` only**, so nothing publis
 | Warpcore | `warpcore-main` on snds/releases (`latest.json`) | `images` job in `ci.yml` | `RELEASES_TOKEN` |
 | Lockdown | `main-build` on snds/lockdown itself | `main-channel` job in `release.yml` | the repo's own token |
 | Synapse | none by design: it updates from the Mac's own rebuild (D198) | no job | nothing |
-| Unicron | GitHub release files (the apps' install URLs) | `release.yml` on `main` | merged; check 1.0.0 exists |
+| Unicron | GitHub release files (the apps' install URLs) | `release.yml` on `main` | **not released yet (17:55 UTC):** merging #96 only refreshed the version pull request, [unicron#92](https://github.com/snds/unicron/pull/92) "Version Packages". Sean merges #92, then the tag, release files and npm publish run. Merge #97 first if it should be in 1.0.0 |
 
 ## Waiting on Sean (does not block the build)
 
