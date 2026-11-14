@@ -21,7 +21,7 @@ If the session is lost, a new agent picks up from here._
 | The two contracts every build agent follows | [unicron-contract.md](unicron-contract.md), [apps-contract.md](apps-contract.md) |
 | Branch in every repo | `claude/keen-ritchie-q2hgb2` (Unicron agents use `wt/<area>` worktree branches, local only) |
 
-## State (2026-11-14, 03:00 UTC)
+## State (2026-11-14, 06:25 UTC)
 
 0. **If this session is lost, start here.** Everything is pushed on `claude/keen-ritchie-q2hgb2`
    in all six repos, and the build scripts, app plans and hand-offs are backed up in
@@ -42,11 +42,16 @@ If the session is lost, a new agent picks up from here._
    fixed. 486 unit tests, 31 codemod tests and 71 browser checks pass. All 164 sampled colors match
    Figma in the 8 modes. 249 contrast misses from Figma's own values are kept as named exceptions
    for Sean. Pre-release `1.0.0-pre.1` packed.
-4. **Unicron round 2: merged; late additions merged; review next** (`u2-post.js`, run
-   `wf_782c53dd-9a4`). All nine areas merged (`c67878a` to `c5d1dd6`) and wired (`758cd97`). The 20
-   late parts of 5.1c were built in two lanes and merged (`05549f6`, `4782ed6`). Now: finish the
-   late-additions integration (its uncommitted work survived the second restart), then six
-   reviewers, fixes, docs and changeset, a clean-copy consumer test under strict CSP, pre-release 2.
+4. **Unicron round 2: merged, reviewed, fixes under way** (`u2-post.js`, run `wf_782c53dd-9a4`).
+   All nine areas and the 20 late parts of 5.1c are merged and pushed (`2e1b8cb`, CI green
+   including the DSA ratchet). Six independent reviewers finished at 05:44 UTC on 2026-11-14:
+   **24 must-fix, 43 should-fix, 18 notes.** The worst: Composer's Stop and Cancel buttons could
+   send the draft; stone scrims at half the drawn strength; no focus ring on Chip's buttons and on
+   toasts; the Toaster injects a style tag (breaks Lockdown's strict CSP); four shell behaviours
+   (the detail row's fill slot, the scroll-minimize trade, no way back at medium width in the
+   top-bar shell, the side panel as a sheet); rows 1 px off the 4 px grid when they hold a Badge or
+   Kbd. Now: the must-fix pass, then should-fix, docs and changeset, a clean-copy consumer test
+   under strict CSP, pre-release 2.
    **Late additions:** the revised briefs asked for 31 more things; merged into 20 parts as
    [contract 5.1c](unicron-contract.md#51c-round-2-late-additions-the-revised-briefs-new-asks),
    built in two lanes after the round-2 merge and before its reviewers.
