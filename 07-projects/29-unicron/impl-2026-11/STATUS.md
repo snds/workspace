@@ -135,6 +135,8 @@ Publishing runs in each app's CI **on a push to `main` only**, so nothing publis
 
 **18:10 UTC: Sean asked for one release and update flow in every app, built by a separate set of agents.** Run `wf_5431d7d8-278` (`orchestration/tools/unified-updates.js`, no args): one audit writes `scratchpad/handoff/updates/contract.md`, then one builder and one reviewer per app work in `/home/user/wt/<app>-updates` on local branch `wt/updates`. Nothing is pushed by them. The orchestrator cherry-picks each app's commits onto `claude/keen-ritchie-q2hgb2` between rebuild steps, pushes, and watches CI. It follows the agreed plan in `07-projects/19-workspace-brain/notes/unified-updates-proposal_2026-11-07.md`.
 
+**19:05 UTC: the monthly spend limit on the Fable model stopped every agent again.** Sean switched the session to Opus 5.5 at about 19:10 UTC and said to use only Opus from now on. The cut-off work of each app is saved in `orchestration/wip/` (`warpcore-F5`, `vale-f8-writing`, `synapse-F5`, `lockdown-found-3-places`), and all four rebuilds were resumed on Opus at 19:15 UTC with a note on the cut-off step (`orchestration/tools/app-runs.json`). Lockdown's note also carries the two red CI items (the spread prop and the three web-vault browser tests). The update-flow run was resumed so only its two missing reviewers (Synapse, Lockdown) run. Workflow agents take the session's model, so no script names a model.
+
 ## Waiting on Sean (does not block the build)
 
 1. **Lockdown: a new SQLite advisory.** `cargo-deny` on
