@@ -144,6 +144,7 @@ for (const [fi, s] of plan.foundation.slice(0, UPTO).entries()) {
     'WHERE: ' + A.repo + ', branch claude/keen-ritchie-q2hgb2, the main checkout. The Unicron 1.0 pre-release tarballs: ' + TGZ + '.',
     'EARLIER SLICES in this run: read ' + HAND + '/' + KEY + '-*.md hand-offs that exist.',
     '',
+    ...(args.resumeNote && args.resumeNote[s.id] ? ['RESUMING: ' + args.resumeNote[s.id], ''] : []),
     'YOUR SLICE (' + s.id + '): ' + s.title,
     'Drawn frames: ' + (s.drawn.join('; ') || 'none'),
     'Undrawn briefs: ' + (s.undrawn.join('; ') || 'none'),
@@ -153,6 +154,7 @@ for (const [fi, s] of plan.foundation.slice(0, UPTO).entries()) {
     '',
     'Done means: the repo\'s checks green (the groundwork hand-off lists them), the slice committed, screenshots saved for every screen the slice finished, and a hand-off ' + HAND + '/' + KEY + '-' + s.id + '.md: what was built screen by screen, what was left out and why, Unicron gaps, questions for Sean, what is not verified. Final message under 200 words.',
   ].join('\n'), { label: KEY + ':' + s.id, phase: 'Foundation' }))
+  if (foundation[foundation.length - 1] == null) return { app: KEY, stopped: 'foundation slice ' + s.id + ' failed or was skipped; nothing after it ran', foundation }
 }
 
 if (UPTO < plan.foundation.length) return { app: KEY, partial: true, ranFoundation: plan.foundation.slice(0, UPTO).map(s => s.id), foundation }
@@ -189,9 +191,12 @@ const laneResults = await parallel(plan.lanes.map(l => async () => {
       '',
       'Done means: the repo\'s checks green in your worktree, the slice committed, screenshots saved for every screen the slice finished, and a hand-off ' + HAND + '/' + KEY + '-' + s.id + '.md (built screen by screen, left out and why, Unicron gaps, questions for Sean, not verified). Final message under 200 words.',
     ].join('\n'), { label: KEY + ':' + l.name + ':' + s.id, phase: 'Lanes' }))
+    if (out[out.length - 1] == null) return { lane: l.name, out, failedAt: s.id }
   }
   return { lane: l.name, out }
 }))
+
+if (lanesSetup == null || laneResults.some(r => r == null || r.failedAt)) return { app: KEY, stopped: 'a lane stopped before its last slice; no merge ran', foundation, lanes: laneResults }
 
 phase('Merge')
 const merged = await agent([

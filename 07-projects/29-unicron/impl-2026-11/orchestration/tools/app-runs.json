@@ -4,7 +4,10 @@
   "args": {
    "app": "warpcore",
    "pre": "2",
-   "portsFrom": 1
+   "portsFrom": 1,
+   "resumeNote": {
+    "F2": "An earlier run of this slice was cut off part-way by an account limit. Its uncommitted work is still in the working tree of the main checkout. Do NOT discard it and do not start again: read git status and git diff first, judge each change on its merits, then finish the slice, run every check, and commit. Also read the orchestrator note at the end of the F1 hand-off (the default folder for Sean's pictures)."
+   }
   }
  },
  "vale": {
@@ -19,7 +22,10 @@
   "run": "wf_42b14146-b7b",
   "args": {
    "app": "synapse",
-   "pre": "2"
+   "pre": "2",
+   "resumeNote": {
+    "F2": "An earlier run of this slice had just written app/src/shared/initials.ts and search-params.ts (uncommitted) when an account limit cut it off. Review them and carry on. Also read the orchestrator notes at the end of the groundwork hand-off (no cargo; the name ledger)."
+   }
   }
  },
  "lockdown": {
@@ -27,7 +33,10 @@
   "args": {
    "app": "lockdown",
    "pre": "2",
-   "extra": "The browser extension is in scope. The undrawn brief settles it (section 3, question 13: Designed; briefs B1 to B3), and Sean asked for every app to be redesigned. The groundwork left the extension on @unicron/ui 0.12 / tokens 0.6 because moving it changes what people see; that change is the point of this work. Plan it: the popup moves to the vendored 1.0 pre-release like the rest of Lockdown and is rebuilt per B1; the in-page frames (fill menu, save prompt, passkey sheet) take their roles from the plain-CSS token sheet (Unicron contract 5.1b #54, @unicron/tokens/plain.css) per B2 and B3, keeping every in-page security rule (opaque frames, the 400 ms arming, untrusted events ignored, prefers-color-scheme switching, the extension CSP). The extension's own DSA baseline is 0 and must stay 0; its reproducible-zip check must still pass. The extension screens are undrawn screens: save their screenshots under the undrawn folder."
+   "extra": "The browser extension is in scope. The undrawn brief settles it (section 3, question 13: Designed; briefs B1 to B3), and Sean asked for every app to be redesigned. The groundwork left the extension on @unicron/ui 0.12 / tokens 0.6 because moving it changes what people see; that change is the point of this work. Plan it: the popup moves to the vendored 1.0 pre-release like the rest of Lockdown and is rebuilt per B1; the in-page frames (fill menu, save prompt, passkey sheet) take their roles from the plain-CSS token sheet (Unicron contract 5.1b #54, @unicron/tokens/plain.css) per B2 and B3, keeping every in-page security rule (opaque frames, the 400 ms arming, untrusted events ignored, prefers-color-scheme switching, the extension CSP). The extension's own DSA baseline is 0 and must stay 0; its reproducible-zip check must still pass. The extension screens are undrawn screens: save their screenshots under the undrawn folder.",
+   "resumeNote": {
+    "found-1-unicron": "An earlier run of this slice was cut off part-way by an account limit. Its uncommitted work is still in the working tree of the main checkout. Do NOT discard it and do not start again: read git status and git diff first, judge each change on its merits, then finish the slice, run every check, and commit. Also read the orchestrator notes at the end of the groundwork hand-off (CI's newer Rust, and the cargo-deny advisory that is not yours to fix)."
+   }
   }
  },
  "_note": "Resume each run with exactly these args (plus nothing else) so the plan, plan check and any finished first step replay from cache."
