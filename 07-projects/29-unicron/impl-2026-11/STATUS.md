@@ -31,11 +31,13 @@ If the session is lost, a new agent picks up from here._
    fixed. 486 unit tests, 31 codemod tests and 71 browser checks pass. All 164 sampled colors match
    Figma in the 8 modes. 249 contrast misses from Figma's own values are kept as named exceptions
    for Sean. Pre-release `1.0.0-pre.1` packed.
-4. **Unicron round 2: building** in eight worktrees, as three parallel runs
-   (`scratchpad/tools/u2-build-a.js` shell chrome → frame and chat; `-b.js` primitives, overlays,
-   data-a; `-c.js` foundation, security, data-b). Then `u2-post.js`: merge, six reviewers, fixes,
-   docs and the changeset, a clean-copy verify, and pre-release `1.0.0-pre.2` for the apps. Scope:
-   contract sections 5.1, 5.1a and 5.1b.
+4. **Unicron round 2: built; merge run going** (`scratchpad/tools/u2-post.js`, run `wf_35bc3a30-1cd`).
+   All nine areas are done in their worktrees with their own gates green: foundation (swatches,
+   plain-CSS sheet, edges, icons), primitives, overlays, security (incl. QR code with
+   `qrcode-generator` 2.0.4 pinned), data-a, data-b, chat, shell chrome and shell frame (four
+   width classes, phone chrome with scroll-minimize, sidebar and top-bar shells, SettingsFrame,
+   ContextPanel). The merge run: merge, the 5.1c late additions in two lanes, six reviewers,
+   fixes, docs and changeset, a clean-copy consumer test under strict CSP, pre-release 2.
    **Late additions:** the revised briefs asked for 31 more things; merged into 20 parts as
    [contract 5.1c](unicron-contract.md#51c-round-2-late-additions-the-revised-briefs-new-asks),
    built in two lanes after the round-2 merge and before its reviewers.
