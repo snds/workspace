@@ -137,6 +137,17 @@ Publishing runs in each app's CI **on a push to `main` only**, so nothing publis
 
 **19:05 UTC: the monthly spend limit on the Fable model stopped every agent again.** Sean switched the session to Opus 5.5 at about 19:10 UTC and said to use only Opus from now on. The cut-off work of each app is saved in `orchestration/wip/` (`warpcore-F5`, `vale-f8-writing`, `synapse-F5`, `lockdown-found-3-places`), and all four rebuilds were resumed on Opus at 19:15 UTC with a note on the cut-off step (`orchestration/tools/app-runs.json`). Lockdown's note also carries the two red CI items (the spread prop and the three web-vault browser tests). The update-flow run was resumed so only its two missing reviewers (Synapse, Lockdown) run. Workflow agents take the session's model, so no script names a model.
 
+**19:25 UTC: the shared release and update flow is built and reviewed for all four apps** (run `wf_5431d7d8-278`; contract and per-app notes in [orchestration/handoff/updates/](orchestration/handoff/updates/)). Every app pins the update kit at `snds/app-updates` commit `2a2a63f`; open web pages learn of a new build and reload only at a safe moment. Warpcore (`4935bf3`) and Lockdown (`9131998`) carry the commits and are pushed. Vale and Synapse have staged work from the rebuild in their checkouts, so their update commits (local branch `wt/updates` in `/home/user/wt/<app>-updates`) are cherry-picked after their current step commits.
+
+Questions for Sean from the update-flow audit:
+1. Lockdown's feed: (a) recommended: manifest on lockdown-main in snds/releases, the by-hand download page stays on snds/lockdown, main-build kept as the bridge; (b) move everything including the page and accept that the shared RELEASES_TOKEN can change what people download by hand; or (c) leave Lockdown on its own repo as a written exception and only mirror?
+2. Vale's gateway feed: may it move from gateway-main on snds/Vale (ADR-0077 chose that so it needs no stored secret) to vale-gateway-main on snds/releases, with the old one kept as the bridge?
+3. Synapse on Windows: start a Windows-only sy-main now (needs Synapse's key, RELEASES_TOKEN and paid Windows minutes), or wait with the Mac as D198 says?
+4. Will you tag snds/app-updates commit 2a2a63f as v0.2.0? The kit's README tells apps to pin that tag and it does not exist; until then every app pins the commit.
+5. The web 'new version ready' check is the same small module in Warpcore, Vale and Lockdown's web vault. Should it live once in Unicron beside UpdateStatusRow, or stay a copy in each app?
+6. Quiet reload: may an open web page reload by itself when the tab has been hidden for a minute or idle for five and nothing is unsaved (Lockdown: only when locked), or should a page only ever offer Reload?
+7. Is RELEASES_TOKEN set on snds/lockdown? It could not be read from here; lockdown-main is not published yet.
+
 ## Waiting on Sean (does not block the build)
 
 1. **Lockdown: a new SQLite advisory.** `cargo-deny` on
