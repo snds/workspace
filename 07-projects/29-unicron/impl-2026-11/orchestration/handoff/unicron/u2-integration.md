@@ -167,3 +167,139 @@ components that are those controls.
    (no data in the demo).
 5. Still from round 1: versions 0.24.0 / 0.16.0, no `packages/ui/LICENSE`, `--frozen-lockfile` install
    not run, WebKit / Firefox / real devices / forced colours not checked.
+
+---
+
+## 5.1c merge (the late round-2 additions, C1 to C20)
+
+_By Claude Fable 5.2 · Claude Code (cloud) · 2026-11-14. Integrator. Checkout `/home/user/unicron`,
+branch `claude/keen-ritchie-q2hgb2`, tip `2e1b8cb`, working tree clean. This run resumed an earlier
+run of the same step that a container restart cut off. **This step pushed nothing.**_
+
+### A. State in one screen
+
+Every result is from the final tree, run in this order, 03:29 to 03:38 UTC. The tree of the tip
+`2e1b8cb` is the tree of `89aeb1c` (section C says why there are two).
+
+| Command | Result |
+|---|---|
+| `pnpm tokens:build` | exit 0 (global 158, semantic 111, component 178, 23 type roles, 4 themes) |
+| `pnpm typecheck` | exit 0 |
+| `pnpm lint` | exit 0, **2 warnings**, both old: `run-trace.tsx:97`, `agent-prompt.tsx:343` (`set-state-in-effect`) |
+| `pnpm lint:tokens` | exit 0: 289 tier-2/3 tokens (10 component files), 4 themes × 28 slots, 23 type roles, 224 files no colour literals, 121 no motion literals |
+| `pnpm build` | exit 0 |
+| `pnpm test` | exit 0. Tokens: round-trip, foundation, Figma parity, contrast **2844 gated measures pass in 8 modes, 330 named exceptions, 424 report-only** (unchanged). UI: icon map current (323 names, 8 unmapped, 312 curated), codemod 34 / 34, vitest **101 files / 1306 tests** |
+| `pnpm -r pack --dry-run` | exit 0 (tokens 0.16.0, ui 0.24.0, root, playground; no tarball written) |
+| Browser tests: `cd apps/playground && PW_PORT=4873 PW_EXECUTABLE_PATH=/opt/pw-browsers/chromium npx playwright test` | **205 / 205** (was 199 on `wt/shell`; 6 new, section D) |
+| Phone overflow (script `scratchpad/u2/scripts/overflow.mjs`, 101 views × vale-stone and warpcore-graphite, 390 × 844, touch) | no sideways overflow, no page errors. Before my fix: `needs-you` 421 / 390 in both |
+| `pnpm ds:ratchet` | not run here. **CI ran it and passed** on `89aeb1c`, the same tree (run 43552387993: verify, motion and design-detect all green) |
+
+Test counts add up: 1165 (round 2) + 40 (c-shell) + 96 (c-parts) = 1301 after the merges, + 5 here.
+
+Port: 4873 was free (connect refused). I started `vite preview --port 4873 --strictPort` myself (pid
+2123, working directory `/home/user/unicron/apps/playground`). Before each browser run and each shots
+run the page it served had the md5 of this checkout's `dist/index.html`. I stopped it; 4873 is free.
+I killed nothing I did not start.
+
+### B. Merge notes
+
+The earlier run made both merges and I did not redo them: `05549f6` `wt/shell` (C1 to C9), then
+`4782ed6` `wt/overlays` (C10 to C20), one `--no-ff` commit each, **no conflicts**. `index.ts` needed
+no line: both lanes only added names to modules that are already `export *`. Both tips are ancestors
+of HEAD.
+
+### C. Commits, and who made them
+
+| Commit | Who | What |
+|---|---|---|
+| `1ea6e81` | another session, 03:01, while this step ran | Two view names CI's ratchet read as look-alikes (`swatches.tsx`, `run-trace.tsx`). Not mine. All my final checks and pictures include it |
+| `89aeb1c` | another session, 03:34:58 | "Checkpoint": it committed this step's whole working tree (13 files) and **pushed it**. Every change in section D is in this commit |
+| `2e1b8cb` | this step | An **empty** closing commit that says what the checkpoint holds. Not pushed; the branch is 1 ahead of origin |
+
+I did not rewrite the checkpoint, because it was already on origin. My commit ends with the
+`Claude Fable 5.2` line this session's attribution rule gives, not the `Claude Opus 5.5` line the
+task text named. The two merge commits from the earlier run carry `Opus 5.5`.
+
+### D. What I wired and fixed
+
+The earlier run left 8 files uncommitted. I read each change and **kept all of them**:
+
+| Change | Why it is right |
+|---|---|
+| `shell-vale`: a Search Nav Item with `/` above the first group; the update mark on the way into Settings (sidebar item, and the phone's top-right button); on a phone Archive raises a toast with Undo in a `Toaster` inside the frame | decisions §6 and §3; C1, C2, C6. `ValeInbox` takes an optional `toasterId`, so the `app-frame` view's boxes are unchanged |
+| `shell-lockdown`: the Search item; the trailing ⋯ on the password and the code, "Show large type" first, then the parts' own `SecretFieldMenuItem` / `CodeDisplayMenuItem` | C18, Lockdown D242. The password reveals by holding, so its Show row draws nothing (the lane's rule) |
+| `shell-synapse`: the Search item. `shell-warpcore`: the top-bar Search button names `/` (tooltip and `aria-keyshortcuts`) | decisions §6, C2 |
+| `views/toaster.tsx`: two real frames with their own Toaster, instead of `--frame-toast-*` set by hand | c-shell's request to overlays |
+| `field-row.tsx`: `last:*:-scroll-me-3` / `-2` on the last action | A click on Copy or ⋯ in a desktop detail slid the column 12 or 8 px sideways: the action reaches past the row's end, and focus scrolled it into view |
+| 3 browser tests (Vale toast and Undo; Vale's key and mark; Lockdown's two menus and no slide) | they hold the wiring above |
+
+What I added:
+
+| Change | Why |
+|---|---|
+| **`app-frame.tsx`: the last content column keeps 16 of the page gutter past the content line** (`last:-me-4 last:pe-4`; a narrow detail adds the same 16 to its width) | The column's own clip ended on the content line, so the ⋯ (C18) and Copy were cut on the right: the end of the hover fill and the right side of the focus ring. The content is as wide as before: the four demos are pixel-identical at rest before and after (16 pictures). 3 unit tests, 2 browser tests (1440 and 1100) |
+| **`needs-you.tsx`: the compact title is `relative`** | A title cut to one line that ends `// +1` let its screen-reader words escape the cut, and the page scrolled 31 px sideways on a phone (the lane's own phone picture had about 270 px of its top cut off by this). 1 unit test, 1 browser test |
+| `packages/ui/package.json`: `"./app-frame-pull": null` | c-shell's request: one way in, through `app-frame` |
+| `shell-frame.spec.ts`: the C8 check "the detail keeps 480" now measures the box less its end padding | Same strength as before; the column's box is 16 wider now |
+
+### E. Screenshots
+
+`/tmp/claude-0/-home-user/da7340b1-c120-5868-b00d-b7a26c289ebf/scratchpad/shots/unicron-built/u2-merged/`
+— **455 pictures**, every one re-taken from the final build:
+
+- every view (112) at 1440 × 900 in `warpcore-graphite` and `vale-stone` (224);
+- 101 phone views at 390 × 844 in the same two (202);
+- the four shell demos in their own theme, graphite and stone, both sizes (16; 4 share a name with the above);
+- 17 state pictures, `states__*`: Vale's archive toast, Lockdown's two menus, its pushed detail and
+  its ⋯ sheet on a phone, Warpcore's Search tooltip; focus on the two ⋯ and on Copy, hover on Copy;
+  the first chip's cut ring in Warpcore (open issue 1).
+
+What I looked at:
+
+| Pictures | Seen |
+|---|---|
+| The four demos, desktop and phone, own theme | Right. Search item, mark, menus and toast as wired. Nothing else moved |
+| **Every picture the two lanes took (94) against the merged one, pixel by pixel** | Identical, except: `shell-vale` (the Search item and the mark, 4), `toaster` (rebuilt, 4), `needs-you` at 390 (the overflow fix, 2), and two that depend on time (`agent-prompt`'s countdown second, `secret-field`'s async read) |
+| `toaster`, `nav-item`, `float-button`, `accessory`, `app-frame-toasts`, `-shrink`, `-pull`, `field-row`, `needs-you`, full size | Right |
+| 24 other views the lanes' parts reach (frame views, dialogs, sheets, chat, security), desktop, and 12 on a phone | Contact-sheet scale only. Nothing broken |
+
+Scripts and logs (scratch): `scratchpad/u2c/` — `logs/final3/` (each command's log), `states.mjs`,
+`probe-ring*.mjs`, `probe-room.mjs` (99 last columns across every view at 1440, 1100 and 820: the content ends on
+the content line and the box stays inside the frame), `scripts/shots3.sh`.
+
+### F. What a reviewer should distrust
+
+- **I changed files the lanes own:** `app-frame.tsx` (shell-frame), `needs-you.tsx` (c-parts),
+  `field-row.tsx` (data-b), `tests/shell-frame.spec.ts` (styles), and their unit tests.
+- **The column room rests on `:last-child`.** `SettingsFrame` wraps its list and detail in a
+  `display: contents` box, so its detail always takes the room; a column placed after a
+  `SettingsFrame` would sit 16 closer. A classic scrollbar on the last column would now sit 16 into the
+  gutter (not seen: the scrollbars here are overlays).
+- **The demos differ from Figma by what the decisions add:** the Search item moves the sidebar
+  groups down in Vale, Lockdown and Synapse; Vale shows an update mark. Lockdown's desktop now
+  has the Search item and the list's own search field (decisions §6 and Figma each ask for one).
+- Chromium only. A negative `scroll-margin` on focus and the room were not checked in WebKit.
+- The closing commit is empty; the work is in a commit named "Checkpoint".
+
+### G. Open issues
+
+1. **A focus ring at a column's start edge is still cut.** The first chip in Warpcore's list loses
+   the left side of its ring (`states__shell-warpcore-focus-first-chip…png`). It is a round-2 defect
+   of the frame, not of 5.1c. The fix needs the list's three fixed widths and `SettingsFrame`'s
+   override, so I left it for shell-frame. The same holds for a pushed detail at medium width and for
+   `ContextPanel` / `AppFrameSidePanel` as the last column.
+2. **Requests not wired:** a motion contract entry for the pull (and the tab bar minimize): each
+   needs a card in the Motion view and a trigger that is not a click. The owners' asks stand:
+   `TooltipContent` `anchor`, the `key` and `link--off` icons, `RadioRow` `inset`, `Table`
+   `maxHeight`, the AgentPrompt spec and its timed announcements, a `SwipeRow` under `onRefresh` on a
+   device.
+3. **Not in the demos**, because those screens hold no such part (the views show them): `onRefresh`,
+   a compact NeedsYou in a layer's `notice`, `AgentPrompt layout="inline"`, a trigger FilterChip, a
+   selectable Table.
+4. **Docs not touched:** the `docs/03-components.md` rows, conventions and changeset notes in
+   sections 4 and 5 of both lane hand-offs. No changeset.
+5. **Seen and left:** a SecretField row is about 11 px taller while its value loads, so the rows
+   under it move when the read ends. In a 294-wide dialog on a phone the compact NeedsYou title cuts
+   its countdown (`01:40 …`). Security's copy countdown keeps its own live region inside a frame (C7
+   covers StatusItem and Accessory only).
+6. The lanes' questions for Sean stand: 5 in `u2c-shell.md` §11, 8 in `u2c-parts.md` §11.
