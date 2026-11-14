@@ -155,6 +155,9 @@ for (const [fi, s] of plan.foundation.slice(0, UPTO).entries()) {
     'Done means: the repo\'s checks green (the groundwork hand-off lists them), the slice committed, screenshots saved for every screen the slice finished, and a hand-off ' + HAND + '/' + KEY + '-' + s.id + '.md: what was built screen by screen, what was left out and why, Unicron gaps, questions for Sean, what is not verified. Final message under 200 words.',
   ].join('\n'), { label: KEY + ':' + s.id, phase: 'Foundation' }))
   if (foundation[foundation.length - 1] == null) return { app: KEY, stopped: 'foundation slice ' + s.id + ' failed or was skipped; nothing after it ran', foundation }
+  // A slice that built but did not commit leaves the next slices and the lanes without its work.
+  const lastF = foundation[foundation.length - 1]
+  if (typeof lastF === 'string' && /\bnot committed\b|\bdid not commit\b|^\s*\**\s*BLOCKED/i.test(lastF) && !((args.acceptUncommitted || []).includes(s.id))) return { app: KEY, stopped: 'foundation slice ' + s.id + ' was not committed; nothing after it ran', foundation }
 }
 
 if (UPTO < plan.foundation.length) return { app: KEY, partial: true, ranFoundation: plan.foundation.slice(0, UPTO).map(s => s.id), foundation }
@@ -165,7 +168,9 @@ const lanesSetup = await agent([
   '2. For each lane name in ' + JSON.stringify(plan.lanes.map(l => l.name)) + ': make a safe folder name (lower case, dashes), then git -C ' + A.repo + ' worktree add /home/user/wt/' + KEY + '-<name> -b wt/' + KEY + '-<name> claude/keen-ritchie-q2hgb2 (one at a time). If one exists from an earlier attempt, remove it and its branch first.',
   '3. Install dependencies in each worktree exactly as ' + HAND + '/' + KEY + '-groundwork.md says (and the foundation hand-offs in ' + HAND + '/' + KEY + '-*.md if they changed it), one worktree at a time, and confirm git status is clean afterwards.',
   '4. Return a JSON object mapping each lane name to its worktree path and branch, as your whole final message.',
+  ...(args.setupNote ? ['', 'NOTE: ' + args.setupNote] : []),
 ].join('\n'), { label: KEY + ':lanes-setup', phase: 'Lanes' })
+if (lanesSetup == null || /precondition_failed|"error"/.test(String(lanesSetup))) return { app: KEY, stopped: 'lane setup failed; no lane ran', lanesSetup, foundation }
 
 phase('Lanes')
 const laneResults = await parallel(plan.lanes.map(l => async () => {
@@ -191,7 +196,7 @@ const laneResults = await parallel(plan.lanes.map(l => async () => {
       '',
       'Done means: the repo\'s checks green in your worktree, the slice committed, screenshots saved for every screen the slice finished, and a hand-off ' + HAND + '/' + KEY + '-' + s.id + '.md (built screen by screen, left out and why, Unicron gaps, questions for Sean, not verified). Final message under 200 words.',
     ].join('\n'), { label: KEY + ':' + l.name + ':' + s.id, phase: 'Lanes' }))
-    if (out[out.length - 1] == null) return { lane: l.name, out, failedAt: s.id }
+    if (out[out.length - 1] == null || /^\s*\**\s*BLOCKED|\bis blocked\b|\bnot committed\b/i.test(String(out[out.length - 1]).slice(0, 300))) return { lane: l.name, out, failedAt: s.id }
   }
   return { lane: l.name, out }
 }))
