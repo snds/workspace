@@ -133,6 +133,8 @@ Publishing runs in each app's CI **on a push to `main` only**, so nothing publis
 | Synapse | none by design: it updates from the Mac's own rebuild (D198) | no job | nothing |
 | Unicron | GitHub release files (the apps' install URLs) | `release.yml` on `main` | **not released yet (17:55 UTC):** merging #96 only refreshed the version pull request, [unicron#92](https://github.com/snds/unicron/pull/92) "Version Packages". Sean merges #92, then the tag, release files and npm publish run. Merge #97 first if it should be in 1.0.0 |
 
+**18:10 UTC: Sean asked for one release and update flow in every app, built by a separate set of agents.** Run `wf_5431d7d8-278` (`orchestration/tools/unified-updates.js`, no args): one audit writes `scratchpad/handoff/updates/contract.md`, then one builder and one reviewer per app work in `/home/user/wt/<app>-updates` on local branch `wt/updates`. Nothing is pushed by them. The orchestrator cherry-picks each app's commits onto `claude/keen-ritchie-q2hgb2` between rebuild steps, pushes, and watches CI. It follows the agreed plan in `07-projects/19-workspace-brain/notes/unified-updates-proposal_2026-11-07.md`.
+
 ## Waiting on Sean (does not block the build)
 
 1. **Lockdown: a new SQLite advisory.** `cargo-deny` on
