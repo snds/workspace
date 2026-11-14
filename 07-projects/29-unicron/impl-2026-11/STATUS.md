@@ -21,23 +21,32 @@ If the session is lost, a new agent picks up from here._
 | The two contracts every build agent follows | [unicron-contract.md](unicron-contract.md), [apps-contract.md](apps-contract.md) |
 | Branch in every repo | `claude/keen-ritchie-q2hgb2` (Unicron agents use `wt/<area>` worktree branches, local only) |
 
-## State (2026-11-13, late evening UTC)
+## State (2026-11-14, 03:00 UTC)
 
+0. **If this session is lost, start here.** Everything is pushed on `claude/keen-ritchie-q2hgb2`
+   in all six repos, and the build scripts, app plans and hand-offs are backed up in
+   [orchestration/](orchestration/README.md). Pull requests (all say "Do not merge yet"):
+   [unicron#96](https://github.com/snds/unicron/pull/96),
+   [warpcore#2](https://github.com/snds/warpcore/pull/2),
+   [Vale#79](https://github.com/snds/Vale/pull/79),
+   [lockdown#62](https://github.com/snds/lockdown/pull/62),
+   [synapse#112](https://github.com/snds/synapse/pull/112).
+   The container restarted twice on 2026-11-14 (about 01:00 and 02:45 UTC); each time the Unicron
+   merge run was resumed from its journal (`u2-post.js`, run `wf_782c53dd-9a4`) with a note that
+   told the cut-off step to keep the uncommitted work it found.
 1. **Discovery: done.** Seven agents. All files above are committed.
-2. **A usage limit stopped nine agents at about 21:00 UTC.** Sean turned on usage credits and the
-   session moved to Claude Opus 5.5. Everything finished before the stop was kept.
+2. **A usage limit stopped nine agents at about 21:00 UTC on 2026-11-13.** Sean turned on usage
+   credits. Everything finished before the stop was kept.
 3. **Unicron round 1: done** (local `5a7b148`, not pushed). Tokens and the 8 themes, type and
    styles, Carbon icons and the codemod, core controls. Merged, three reviewers, 17 findings, all
    fixed. 486 unit tests, 31 codemod tests and 71 browser checks pass. All 164 sampled colors match
    Figma in the 8 modes. 249 contrast misses from Figma's own values are kept as named exceptions
    for Sean. Pre-release `1.0.0-pre.1` packed.
-4. **Unicron round 2: built; merge run going** (`scratchpad/tools/u2-post.js`, run `wf_35bc3a30-1cd`).
-   All nine areas are done in their worktrees with their own gates green: foundation (swatches,
-   plain-CSS sheet, edges, icons), primitives, overlays, security (incl. QR code with
-   `qrcode-generator` 2.0.4 pinned), data-a, data-b, chat, shell chrome and shell frame (four
-   width classes, phone chrome with scroll-minimize, sidebar and top-bar shells, SettingsFrame,
-   ContextPanel). The merge run: merge, the 5.1c late additions in two lanes, six reviewers,
-   fixes, docs and changeset, a clean-copy consumer test under strict CSP, pre-release 2.
+4. **Unicron round 2: merged; late additions merged; review next** (`u2-post.js`, run
+   `wf_782c53dd-9a4`). All nine areas merged (`c67878a` to `c5d1dd6`) and wired (`758cd97`). The 20
+   late parts of 5.1c were built in two lanes and merged (`05549f6`, `4782ed6`). Now: finish the
+   late-additions integration (its uncommitted work survived the second restart), then six
+   reviewers, fixes, docs and changeset, a clean-copy consumer test under strict CSP, pre-release 2.
    **Late additions:** the revised briefs asked for 31 more things; merged into 20 parts as
    [contract 5.1c](unicron-contract.md#51c-round-2-late-additions-the-revised-briefs-new-asks),
    built in two lanes after the round-2 merge and before its reviewers.
