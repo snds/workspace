@@ -150,6 +150,8 @@ Questions for Sean from the update-flow audit:
 
 **20:10 UTC: Sean asked to be told when Warpcore can be updated through its web app, to try the new UI on his phone.** The path already works on `main`: a merge publishes images and `latest.json` on `warpcore-main`, and Settings → Updates on his server offers **Update to {version}** (owners only). The branch has no by-hand changes, so no paste command is needed. Tell him when the Warpcore rebuild run finishes with CI green on [warpcore#2](https://github.com/snds/warpcore/pull/2); he merges, then updates from Settings.
 
+**21:25 UTC: Warpcore F6 (phone chrome) was not committed**: it put the first download at 356.8 KB, over the 354.5 KB budget, and the agent could not edit the budget file. Sean chose to raise it: `613c97a` sets 367.5 KB with a `Perf-budget-raised:` line. F6's work is still uncommitted in `/home/user/warpcore` under F7, so F7's commit will carry both. Sean merged warpcore#2 (20:13), updated his server by hand, and opened [warpcore#3](https://github.com/snds/warpcore/pull/3) items: the Updates row redesign (`50fcbd0`, `c7454ef`) and a phone chat scrolling fix (agent running in `/home/user/wt/warpcore-chat-scroll`).
+
 ## Waiting on Sean (does not block the build)
 
 1. **Lockdown: a new SQLite advisory.** `cargo-deny` on
