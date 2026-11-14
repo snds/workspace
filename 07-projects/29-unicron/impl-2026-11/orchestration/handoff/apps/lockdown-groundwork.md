@@ -210,3 +210,12 @@ Where the Figma frames are today:
 6. **Reusing `ld-copy/target`.** The spec offers `ld-copy/` as "everything built". Its Rust artifacts do not serve another checkout: building `/home/user/lockdown` into it rebuilt everything and added about 8 GB, and the volume filled once (my own throwaway install then failed with `ENOSPC`, and a shots run lost its browser). I deleted its `incremental/` cache (3 GB) to recover. It now holds both checkouts' builds, so no more growth is expected unless Rust changes.
 7. **Times.** Desktop component tests took 54–68 s here, not 142 s. The web wasm build took 63 s, not 303 s (warm target).
 8. **`desktop-bare`** is a CI job the spec's command list leaves out (`LOCKDOWN_DEVTOOLS=off`, then `packaging/devtools/check.sh absent dist`). It passes, before and after.
+
+## Orchestrator note (2026-11-14): CI on the pull request (lockdown#62)
+
+- CI installs the newest stable Rust; this container has 1.97. A lint the newer compiler added broke
+  `bins/server/src/local.rs` (fixed in `b901b4b`). A Rust error in CI that does not reproduce here
+  is probably the same kind: read the job log, do not assume it is a flake.
+- `cargo-deny` is red for RUSTSEC-2026-0459 (`libsqlite3-sys 0.38.2`, bundled SQLite before 3.54).
+  That is a known, reported item waiting on Sean (upgrade `rusqlite` to 0.41). Do not bump it, do
+  not add an ignore to `deny.toml`, and do not treat that one red check as yours to fix.

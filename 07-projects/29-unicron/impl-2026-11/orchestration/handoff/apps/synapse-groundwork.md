@@ -213,3 +213,11 @@ deleted. This rebuild changes the interface only, so **do not run `cargo` steps*
 `app/src-tauri/`. CI runs them on the pull request. If a slice must touch Rust, set
 `CARGO_TARGET_DIR` to a folder in the scratchpad and `CARGO_INCREMENTAL=0`, and delete the folder
 when the slice is done. A cold build adds about 8 GB.
+
+## Orchestrator note (2026-11-14): the name ledger
+
+CI runs `python scripts/name-ledger.py` and fails when a new or changed file names the product and
+is not in `brand/name-ledger.json` (it failed on plan 17). After adding or renaming any doc or
+source file that says "Synapse", run `python3 scripts/name-ledger.py`; if it reports `untracked`,
+run `python3 scripts/name-ledger.py --write`, read the diff, and commit `brand/name-ledger.json`
+with the slice. Add this to every slice's checks.
