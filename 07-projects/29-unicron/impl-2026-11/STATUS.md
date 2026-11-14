@@ -41,16 +41,25 @@ If the session is lost, a new agent picks up from here._
    built in two lanes after the round-2 merge and before its reviewers.
    Pull request: [snds/unicron#96](https://github.com/snds/unicron/pull/96), opened early so CI
    (including the DSA ratchet) checks each push; it says "Do not merge yet".
-5. **App groundwork: done** for all four (local commits; Lockdown's last pass finishing). Each
-   repo has a one-command screenshot harness of its real screens.
+5. **App groundwork: done** for all four (local commits). Each repo has a one-command screenshot
+   harness of its real screens and a "before" set in `scratchpad/shots/before/<app>/`.
 6. **Undrawn areas: done.** Four briefs, each critiqued from the system and product side and
    revised against [cross-app-decisions.md](cross-app-decisions.md). Every finding has a line in
    each brief's section 8.
-7. **App rebuild plans: running** for all four (plan, then a plan critic; no code changes). The
-   build resumes the same runs with pre-release 2; run ids and exact args are in
-   `scratchpad/tools/app-runs.json` (warpcore `wf_415e6e2f-683`, vale `wf_2180e12d-7c4`, synapse
-   `wf_42b14146-b7b`, lockdown `wf_0327cb42-941`). Lockdown's run carries a note that its browser
-   extension is in scope (its brief, question 13: "Designed").
+7. **App rebuild plans: done** for all four (a planner, then a plan checker that corrected the
+   draft). Plans are saved in `scratchpad/plans-<app>.json`; run ids and exact args in
+   `scratchpad/tools/app-runs.json`.
+
+   | App | Foundation steps | Lanes | Lane slices | Checker fixes |
+   |---|---|---|---|---|
+   | Warpcore | 7 | tasks and spend; chat workspace; docs and settings | 16 | 12 gaps, 11 overlaps |
+   | Vale | 9 | mail and search; calendar and contacts; notes and settings | 23 | 16 gaps, 15 overlaps |
+   | Lockdown | 6 | vault; screens; edges (requests, devices, extension, codes, sharing) | 24 | 19 gaps, 14 overlaps |
+   | Synapse | 7 | checks and projects; knowledge and graph; workspaces and settings | 21 | 24 gaps, 13 overlaps |
+
+   Warpcore's and Vale's first steps (test and screenshot tooling, no Unicron change) are running
+   now; every other step waits for pre-release 2. Lockdown's plan includes its browser extension
+   (its brief, question 13: "Designed").
 8. **Next:** pre-release 2, then the four app rebuilds (foundation, parallel lanes, merge, three
    reviewers, fixes, a re-check), with screenshots sent to Sean as screens are built; then pull
    requests, batons and the session record.
