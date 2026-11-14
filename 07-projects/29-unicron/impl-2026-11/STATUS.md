@@ -21,19 +21,55 @@ If the session is lost, a new agent picks up from here._
 | The two contracts every build agent follows | [unicron-contract.md](unicron-contract.md), [apps-contract.md](apps-contract.md) |
 | Branch in every repo | `claude/keen-ritchie-q2hgb2` (Unicron agents use `wt/<area>` worktree branches, local only) |
 
-## State (2026-11-14, 10:40 UTC)
+## State (2026-11-14, 14:25 UTC): STOPPED on the account's spend limit
 
-0. **If this session is lost, start here.** Everything is pushed on `claude/keen-ritchie-q2hgb2`
-   in all six repos, and the build scripts, app plans and hand-offs are backed up in
-   [orchestration/](orchestration/README.md). Pull requests (all say "Do not merge yet"):
-   [unicron#96](https://github.com/snds/unicron/pull/96),
-   [warpcore#2](https://github.com/snds/warpcore/pull/2),
-   [Vale#79](https://github.com/snds/Vale/pull/79),
-   [lockdown#62](https://github.com/snds/lockdown/pull/62),
-   [synapse#112](https://github.com/snds/synapse/pull/112).
-   The container restarted twice on 2026-11-14 (about 01:00 and 02:45 UTC); each time the Unicron
-   merge run was resumed from its journal (`u2-post.js`, run `wf_782c53dd-9a4`) with a note that
-   told the cut-off step to keep the uncommitted work it found.
+**The four app rebuilds stopped at about 11:50 UTC on 2026-11-14.** Every agent failed with "You've
+hit your monthly spend limit · your Fable limit resets Nov 20, 11pm (UTC). Switch to another model
+to continue." The session had cost about $1,582 by then. Nothing was lost, and nothing is running.
+**Continuing needs Sean's decision** (wait for the reset, raise the limit, or run the rest on
+another model); the orchestrator did not switch models by itself, because that is his money.
+
+### Where each piece stands
+
+| Piece | State | Where |
+|---|---|---|
+| Unicron 1.0 | **Built, CI green, ready for review** | [unicron#96](https://github.com/snds/unicron/pull/96) at `ce4c4dc` |
+| Pre-release 2 | Packed from `ce4c4dc` | vendored in Vale (`vendor/unicron/`) and Synapse (`app/vendor/unicron/`); re-pack with `orchestration/tools/pack-prerelease.sh 2` |
+| Vale | Foundation 2 of 9 done and pushed (`40504e7`): on Unicron 1.0, new look, old layouts | [Vale#79](https://github.com/snds/Vale/pull/79) |
+| Synapse | Foundation 1 of 7 done and pushed (`317757f`): on Unicron 1.0, new look, old layouts | [synapse#112](https://github.com/snds/synapse/pull/112) |
+| Warpcore | Foundation 1 of 7 pushed (`d73562e`). Step F2 (move to Unicron 1.0) was **cut off part-way**: 52 files, not committed | [warpcore#2](https://github.com/snds/warpcore/pull/2); the partial work is [orchestration/wip/warpcore-F2.patch](orchestration/wip/warpcore-F2.patch) |
+| Lockdown | Groundwork pushed (`b901b4b`). Step found-1 (all four packages to Unicron 1.0) was **cut off part-way**: 133 files, not committed | [lockdown#62](https://github.com/snds/lockdown/pull/62); the partial work is [orchestration/wip/lockdown-found-1-unicron.patch](orchestration/wip/lockdown-found-1-unicron.patch) |
+| No app screen is redesigned yet | The stopped steps were all re-skins; the redesigned screens (drawn and undrawn) come in the later foundation steps and the lanes | plans in [orchestration/plans/](orchestration/plans/) |
+
+The partial work also still sits in the working trees of `/home/user/warpcore` and
+`/home/user/lockdown` in the cloud container, if that container still exists. The patches are the
+durable copy: each was made with `git add -A && git diff --cached --binary` on the base commit
+named above, and applies with `git apply --index <patch>` on that commit. A third small patch,
+`synapse-F2.patch`, holds two new files the next Synapse step had just written.
+
+### How to resume
+
+1. Decide the model and budget. To run the agents on another model, add `model: '<name>'` to the
+   `agent()` options in `orchestration/tools/app-rebuild.js`, or switch the session's model.
+2. Copy `orchestration/tools/` and `orchestration/handoff/` back to a scratch folder and replace
+   the old scratchpad prefix (see [orchestration/README.md](orchestration/README.md)). Put the two
+   pre-release tarballs in `<scratch>/prerelease/`.
+3. In a fresh session the workflow journals are gone, so the runs cannot replay from cache. Start
+   each app with `app-rebuild.js` and its args from `tools/app-runs.json`, and give the planner the
+   saved plan in `orchestration/plans/plans-<app>.json` to reuse (do not re-plan). Skip the slices
+   already pushed: Warpcore F1; Vale f0 and f1; Synapse F1.
+4. For Warpcore F2 and Lockdown found-1, apply the patch first and tell the slice's agent to
+   review and finish the uncommitted work it finds, not to start again.
+5. In the same session (journals still on disk), resume each run with its id and exact args:
+   warpcore `wf_415e6e2f-683`, vale `wf_2180e12d-7c4`, synapse `wf_42b14146-b7b`, lockdown
+   `wf_0327cb42-941`.
+
+### Before the stop
+
+0. Everything is pushed on `claude/keen-ritchie-q2hgb2` in all six repos, and the build scripts,
+   app plans and hand-offs are backed up in [orchestration/](orchestration/README.md). The
+   container restarted three times on 2026-11-14 (about 01:00, 02:45 and 14:17 UTC); the working
+   trees survived each time.
 1. **Discovery: done.** Seven agents. All files above are committed.
 2. **A usage limit stopped nine agents at about 21:00 UTC on 2026-11-13.** Sean turned on usage
    credits. Everything finished before the stop was kept.
