@@ -21,7 +21,7 @@ If the session is lost, a new agent picks up from here._
 | The two contracts every build agent follows | [unicron-contract.md](unicron-contract.md), [apps-contract.md](apps-contract.md) |
 | Branch in every repo | `claude/keen-ritchie-q2hgb2` (Unicron agents use `wt/<area>` worktree branches, local only) |
 
-## State (2026-11-14, 08:30 UTC)
+## State (2026-11-14, 10:40 UTC)
 
 0. **If this session is lost, start here.** Everything is pushed on `claude/keen-ritchie-q2hgb2`
    in all six repos, and the build scripts, app plans and hand-offs are backed up in
@@ -42,41 +42,39 @@ If the session is lost, a new agent picks up from here._
    fixed. 486 unit tests, 31 codemod tests and 71 browser checks pass. All 164 sampled colors match
    Figma in the 8 modes. 249 contrast misses from Figma's own values are kept as named exceptions
    for Sean. Pre-release `1.0.0-pre.1` packed.
-4. **Unicron round 2: merged, reviewed, both fix passes done; docs next** (`u2-post.js`, run
-   `wf_782c53dd-9a4`). Six independent reviewers found 24 must-fix, 43 should-fix and 18 notes.
-   The must-fix pass (all 24 real, all fixed) ended at `f8a9512`; the should-fix pass ended at
-   `a9b39f4` (pushed 08:27 UTC on 2026-11-14): 543 browser checks, 237 of them a new gate that
-   measures the 4 px grid, the type roles and the signal rules on every view. CI found one
-   machine-dependent check (tab x positions that carry glyph widths; fixed in `f043bc7`, cause on
-   the runner not pinned down). Now: docs and changeset, a clean-copy consumer test under strict
-   CSP, pre-release 2.
-   **Late additions:** the revised briefs asked for 31 more things; merged into 20 parts as
-   [contract 5.1c](unicron-contract.md#51c-round-2-late-additions-the-revised-briefs-new-asks),
-   built in two lanes after the round-2 merge and before its reviewers.
-   Pull request: [snds/unicron#96](https://github.com/snds/unicron/pull/96), opened early so CI
-   (including the DSA ratchet) checks each push; it says "Do not merge yet".
+4. **Unicron 1.0: built** (`ce4c4dc`, pushed; CI green; [unicron#96](https://github.com/snds/unicron/pull/96)
+   is ready for Sean's review, and merging it starts the release). Round 1, round 2 (nine areas),
+   the 20 late parts of [5.1c](unicron-contract.md#51c-round-2-late-additions-the-revised-briefs-new-asks),
+   six independent reviewers (24 must-fix and 43 should-fix, all fixed), docs and the migration
+   guide, the changeset, and a clean-copy consumer test under a strict CSP (no must-fix). 1,475
+   unit tests and 557 browser checks. Not checked anywhere: WebKit, Firefox, real devices.
+   **Pre-release 2** is in `scratchpad/prerelease/` and `/home/user/unicron/prerelease/`
+   (`unicron-ui-1.0.0-pre.2.tgz` sha256 `46679046…`, `unicron-tokens-1.0.0-pre.2.tgz` sha256
+   `7f6591f5…`), packed from `ce4c4dc` by `scratchpad/tools/pack-prerelease.sh 2`.
+   The questions for Sean are merged in [unicron-questions-for-sean.md](unicron-questions-for-sean.md) (115).
 5. **App groundwork: done** for all four (local commits). Each repo has a one-command screenshot
    harness of its real screens and a "before" set in `scratchpad/shots/before/<app>/`.
 6. **Undrawn areas: done.** Four briefs, each critiqued from the system and product side and
    revised against [cross-app-decisions.md](cross-app-decisions.md). Every finding has a line in
    each brief's section 8.
-7. **App rebuild plans: done** for all four (a planner, then a plan checker that corrected the
-   draft). Plans are saved in `scratchpad/plans-<app>.json`; run ids and exact args in
-   `scratchpad/tools/app-runs.json`.
+7. **App rebuilds: running since 10:30 UTC on 2026-11-14**, one `app-rebuild.js` run per app,
+   resumed from its plan (run ids and exact args in `scratchpad/tools/app-runs.json`, backed up in
+   [orchestration/tools/](orchestration/README.md)): foundation steps one after another in the main
+   checkout, then three lanes in worktrees, a merge, three reviewers, fixes and a re-check.
 
-   | App | Foundation steps | Lanes | Lane slices | Checker fixes |
-   |---|---|---|---|---|
-   | Warpcore | 7 | tasks and spend; chat workspace; docs and settings | 16 | 12 gaps, 11 overlaps |
-   | Vale | 9 | mail and search; calendar and contacts; notes and settings | 23 | 16 gaps, 15 overlaps |
-   | Lockdown | 6 | vault; screens; edges (requests, devices, extension, codes, sharing) | 24 | 19 gaps, 14 overlaps |
-   | Synapse | 7 | checks and projects; knowledge and graph; workspaces and settings | 21 | 24 gaps, 13 overlaps |
+   | App | Run | Foundation steps | Lanes | Lane slices | Started at |
+   |---|---|---|---|---|---|
+   | Warpcore | `wf_415e6e2f-683` | 7 (F1 done) | tasks and spend; chat workspace; docs and settings | 16 | F2 |
+   | Vale | `wf_2180e12d-7c4` | 9 (f0 done) | mail and search; calendar and contacts; notes and settings | 23 | f1-theme |
+   | Lockdown | `wf_0327cb42-941` | 6 | vault; screens; edges (requests, devices, extension, codes, sharing) | 24 | found-1-unicron |
+   | Synapse | `wf_42b14146-b7b` | 7 | checks and projects; knowledge and graph; workspaces and settings | 21 | F1 |
 
-   Warpcore's and Vale's first steps (test and screenshot tooling, no Unicron change) are running
-   now; every other step waits for pre-release 2. Lockdown's plan includes its browser extension
-   (its brief, question 13: "Designed").
-8. **Next:** pre-release 2, then the four app rebuilds (foundation, parallel lanes, merge, three
-   reviewers, fixes, a re-check), with screenshots sent to Sean as screens are built; then pull
-   requests, batons and the session record.
+   Plans are in `scratchpad/plans-<app>.json` (backed up in orchestration/plans/). Screenshots for
+   Sean land in `scratchpad/shots/built/<app>/<drawn|undrawn>/`; `tools/watch-shots.sh` tells the
+   orchestrator when new ones exist, and sent files are listed in `shots/sent/list.txt`.
+8. **Next:** watch the four runs (a restart kills them: resume each with its run id and exact
+   args); push each app's branch as steps finish; send Sean screenshots; then the cross-app
+   review, pull request descriptions, batons and the session record.
 9. **Disk:** the session's disk had 1.8 GB left at 23:05 UTC. Synapse's Rust build cache (9.9 GB)
    and round 1's review copies were deleted; Synapse's agents skip `cargo` unless Rust changes.
 
