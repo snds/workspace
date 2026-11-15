@@ -1,0 +1,251 @@
+{
+ "lens": "product",
+ "summary": "I reviewed /home/user/workspace/07-projects/29-unicron/impl-2026-11/app-lockdown-undrawn.md, all 2,835 lines. I checked it against the cross-app decisions, the rules, the two contracts, the app spec, six Figma PNGs and the code in /home/user/lockdown, which I did not edit. QA frame: the context profile is personal-solo. The readers are build agents and Sean. No automated detector ran; every finding comes from reading files and searching the code.\n\n**What is good.** I built my own list from the code: 108 desktop .tsx files plus the hooks, the web vault and the extension. Every screen, dialog, menu and flow on that list appears in the brief's inventory (section 2). The data in the briefs is real: I checked about 40 field names against core/types.ts and the feature clients, and almost all exist. The security parts stay security parts.\n\n**Main weakness.** The brief was written at 20:30, before cross-app-decisions.md (21:21) and before contract 5.1b. Most must-fix items are places where it now differs from those two files. The areas are messages, Settings, search and keys, words, numbers, row overflow menus, duplicates, and the back button at medium width.\n\n**Features stranded.** Three features that work today would become unreachable:\n- Vault, folder and tag menus at 600 to 1023 px wide and on a phone.\n- Find duplicates in the web vault.\n- The Server field when joining from another device.\n\n**Count.** 16 must-fix, 14 should-fix, 4 notes.",
+ "findings": [
+  {
+   "severity": "must-fix",
+   "where": "X2 table row 6, the toast row \"An update check someone asked for\", 3.7 answer 1 (\"the restart row in the status line\"), L-06",
+   "problem": "An update shows in the status line, the phone strip and a toast. Cross-app §3 allows only a mark on the way into Settings plus the update rows in About.",
+   "evidence": "Brief line 588: `RESTART TO UPDATE // 1.9` is a status-line button and an Accessory with RESTART. Line 608 is a toast. cross-app-decisions.md §3 says \"No toast, no strip, no status-line button for an update.\" The restart row is in the sidebar footer today (App.tsx line 251, restart-row.tsx), so moving it is a change that has to be recorded.",
+   "fix": "Delete X2 row 6 and the update-check toast. Put RESTART TO UPDATE only in About (T10). Add a mark to the Settings Nav Item, the Settings rail item and the phone's top-right button while an update is ready. In 6.1, record that the restart row moves out of the sidebar footer."
+  },
+  {
+   "severity": "must-fix",
+   "where": "X2 rows 2, 3, 4 and 7; the \"Rows 2 to 4 also raise one critical toast\" line; toast rows for daily reminders and passkey upgrades",
+   "problem": "Broken things the person can fix are put in the status line or strip, and also raise a toast. News that can wait is sent as a toast. Cross-app §1 says the status line is for live things only. Broken-and-fixable gets one critical Banner on the section it affects. News that can wait gets one dismissable info Banner.",
+   "evidence": "Lines 584–589 put NOT SYNCING // SIGN IN AGAIN, SERVER LOG MISMATCH, NOT SYNCED // TRY AGAIN and LAST BACKUP FAILED in the status line and strip. Line 594 adds toasts. Lines 606–607 keep the daily expiry, away and passkey-upgrade toasts. Cross-app §1 channels 1, 4 and 5. §4: \"One connection is broken… a critical Banner with SIGN IN.\" Vale's reminders are the only exception it names.",
+   "fix": "Keep only rows 1 (idle countdown) and 5 (opening or syncing) in the status line and strip. Turn rows 2, 3, 4 and 7 into one critical Banner at the top of Items, or Settings → Backups for row 7, with SIGN IN / TRY AGAIN. Do not add a toast. Turn the expiry, away and passkey-upgrade notices into one dismissable info Banner on the section root, and record the change to D153, D237 and D312 in 6.1."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Words across the brief: 5.1 rule row 1, X5 name prompts, I7, S4, S5, T3, T7, F2, F3, W2, X2/T4/F1/X5 sign-in and wrong-password lines, V1/I8/5.2 trash words, toast copy",
+   "problem": "Button words, toast copy and set phrases break cross-app §12 and §4. Two builders will write different strings. 5.1 even states its own word rule using the banned forms.",
+   "evidence": "Line 2563: \"`ADD A CODE`, `MAKE THE LINK`\". Line 748: `MAKE VAULT`, `MAKE FOLDER`. Lines 1195–1196: `MAKE THE LINK`, `COPY THE LINK`. Also `ADD AN EMERGENCY CONTACT`, `MAKE THE KIT`, `CHOOSE A FILE`, `CREATE A NEW VAULT`, `SCAN THE QR CODE`, `ADD THE KEY`. Cross-app §12: \"No 'Make'. No articles in button words\"; toasts have no full stop; \"Recently deleted\" names the 30-day place. The brief uses \"Deleted\", \"Move to the trash\" and toasts like \"Saved.\" and \"Moved to the trash.\". First run's last step uses `SKIP FOR NOW` (line 2297); §4 says skip is \"Not now\". Sign-in is `LOG IN AGAIN` (line 2060) and `SIGN IN AGAIN` (line 584); §4 says SIGN IN. Wrong password is worded two ways (lines 744, 2263); §4 gives \"That isn't the {secret}.\" The window-route gate says `YES` (line 742); §10 says the yes repeats the verb. Discard has no button words; §10 says DISCARD / KEEP EDITING.",
+   "fix": "Rewrite 5.1 to cross-app §12. Add one replacement table, for example:\n- Make vault → Create vault\n- Make the link → Create link\n- Copy the link → Copy link\n- Add an emergency contact → Add emergency contact\n- Make the kit → New kit\n- Deleted view and trash → Recently deleted\n- First-run skip → Not now\n- LOG IN AGAIN → SIGN IN\n- Wrong password → \"That isn't the master password.\"\n- Window route: the action's verb in place of YES\n- Discard question: DISCARD and KEEP EDITING\n\nTake the full stop off every toast."
+  },
+  {
+   "severity": "must-fix",
+   "where": "4.0 Data (counts), X6 \"Zero and many\", 5.2 empty overlines, I1 \"Nothing chosen\", X3 rule 1, X4/C1 search overlines and breadcrumb",
+   "problem": "Numbers, empty overlines, search breadcrumbs and the 'more waiting' mark differ from cross-app §2, §6, §9 and §13. The brief also contradicts itself (`ITEMS // 000` vs `ITEMS // 00 TYPES`).",
+   "evidence": "Line 499: Nav Item counts \"three digits (`061`)\". Line 781: \"over 999 shows as `1.2k`\". Cross-app §13: two digits, three from 100, a comma from 1,000, and a mark on an icon caps at 99+.\n- Line 2598: `ITEMS // 000`. Line 558: `ITEMS // 00 TYPES`. Cross-app §9: `NAME // 00`.\n- Lines 694 and 1456: `ITEMS // SEARCH`, `RESULTS // 00`. §6: the breadcrumb starts with SEARCH; the empty overline is `SEARCH // 00`.\n- Line 974: \"Pick an item.\" §9: \"Nothing open.\" then \"Pick a … to see it here.\"\n- Line 648: the overline ends `// 1 MORE`. §2: `// +1` after the title.\n\nThe drawn frames show `004`, `Results // 00` and `Items // Search`, so the frames and cross-app disagree on drawn screens.",
+   "fix": "Follow cross-app on every undrawn state: `07`, `1,204`, `99+`, `NAME // 00`, \"Nothing open.\", `// +1` after the title, `SEARCH // 00`. For the three drawn values (nav `004`, `Results // 00`, `Items // Search`), state which source wins and list it as a question for Sean, so builders don't split."
+  },
+  {
+   "severity": "must-fix",
+   "where": "T0 The Settings frame; T1 and T6 choice rows",
+   "problem": "Settings is built differently from the shared `SettingsFrame` (cross-app §5, contract 5.1b #13): two 432 px columns, no Find a setting, a failed save shown as a Banner, and every choice sent through CHANGE into a menu.",
+   "evidence": "Line 1912: content is \"two columns of 432 px with a 24 px gap\" (888 px). §5: \"one content column up to 720 px\"; a section head is a title and one line; \"Find a setting\" from ten sections up. The brief has 14 sections and no search. Line 1925: a failed save shows a Banner at the top of the section. §5: \"one critical line beside it\". Line 1922: every choice is a CHANGE menu. §5: up to four short choices are chips (Density, Theme); choices that each need a sentence are RadioRows (Reveal); five or more open a menu (Auto-lock, Clipboard).",
+   "fix": "Build T0 on `SettingsFrame`: one column up to 720 px, a section head of a title and one line, and Find a setting at the top of the section list. A failed save puts the control back with one critical line beside it. Density becomes chips, Reveal becomes two RadioRows in place, and Auto-lock and Clipboard keep CHANGE with a menu. The drawn This Mac page becomes one column, and that departure goes into question 7."
+  },
+  {
+   "severity": "must-fix",
+   "where": "T6 Appearance; 6.3 wish W13",
+   "problem": "The brief draws no Theme setting and lists light/dark as a core data wish. Cross-app §5 says every app has a Theme row, and Lockdown adds it as a choice stored on the device.",
+   "evidence": "Line 2114: \"Light and dark follow the system; there is no setting for them today, so none is drawn.\" Line 2804: W13 \"A light or dark setting\". cross-app-decisions.md §5: \"Theme in all four apps: one Field Row 'Theme' with chips System, Stone, Graphite… Lockdown adds the row (a stored choice on the device).\" The `Settings` type (core/types.ts lines 316–347) has no theme field, so the choice has to be stored on the device. On the web it must be applied without inline script (CSP; app spec, Theme and light/dark today).",
+   "fix": "Add a Field Row \"Theme\" with chips System · Stone · Graphite to Appearance, on desktop and web. Say where the choice is stored (on the device, not settings.cbor). Say how the web vault applies it without inline script, extending apps/web/src/theme.ts. Remove W13."
+  },
+  {
+   "severity": "must-fix",
+   "where": "3.1 Search row, 3.8 second row, X4 Search, X6 key map, 6.3 W15",
+   "problem": "The way into Search on desktop, the Escape behaviour and match marking differ from cross-app §6. The brief also contradicts itself on Escape.",
+   "evidence": "Line 442 and line 682: no Search Nav Item on desktop. §6: a \"Search\" Nav Item above the first group, with `/` in its count slot.\n- Line 690: Escape \"returns to where the person was\". Line 793: Escape \"clear Search\". §6: \"Esc clears, then leaves.\"\n- Line 698: \"No recent searches (the code keeps none).\" §6 asks for recent items where the app stores them, and `ItemSummary.last_used` exists (core/types.ts line 95, used by sort \"Recently used\").\n- Line 2806: W15 lists matched letters as missing core data. Search runs on loaded rows in the client (`searchRows`, list-model.ts line 103), and 5.1b #45 lists Lockdown X4 as a source of `Highlight`.",
+   "fix": "Add a Search Nav Item above ITEMS with `/` in its count slot. Make Escape clear first, then leave, and write it the same way in X4 and X6. Before typing, show recently used items from `last_used` (titles only for crown jewels, D113). Mark matched words with `Highlight`. Delete W15."
+  },
+  {
+   "severity": "must-fix",
+   "where": "X4 Quick access; X6 Keyboard map; 6.3 W12",
+   "problem": "The command menu and keys leave out what cross-app §6 requires, and W12 wrongly calls the navigation part a core data gap.",
+   "evidence": "Lines 702–718: Quick access holds items only. Cross-app §6: \"Lockdown keeps Quick access on Cmd+K and adds a GO TO group\"; its last row is \"Search everything for …\". Line 2803: W12 calls \"go to a place\" missing core data, but going to a place is UI navigation (`setNav`, App.tsx). Lines 783–793: the key map has no `?` (keys list), Cmd+, (Settings) or Cmd+\\ (sidebar), all required by §6. Lock is a UI call that exists today (`client.lock()`, App.tsx line 146).",
+   "fix": "Add a GO TO group to Quick access: Items, Codes, Health, Sharing, Settings and each Settings section, plus Lock. Make the last row \"Search everything for '…'\". Add `?` (keys list, Vale X7's form), Cmd/Ctrl+, and Cmd/Ctrl+\\ to X6. Remove W12, or narrow it to core-only commands."
+  },
+  {
+   "severity": "must-fix",
+   "where": "V1 \"The row\" (no menu button) and the swipe table; C1 tile and row menu; question 12",
+   "problem": "List rows and code tiles have no visible overflow button. On a phone the row menu is reachable only by a swipe or a long press. On desktop only by right-click or the Menu key. Cross-app §10 and contract 6.4 both require a visible overflow on the row.",
+   "evidence": "Line 824: \"No kind icon, no copy button and no menu button are drawn on the row… the row's menu opens with a right click, the Menu key, or the `⋯` in the detail.\" Line 1435: the code tile menu on a phone is \"Press and hold\". cross-app-decisions.md §10: \"an overflow button on the row on hover and focus, always on touch; the Menu key or Shift+F10; right-click.\" unicron-contract.md 6.4: \"Every action is also reachable without a gesture: a keyboard path and an overflow menu on the row.\" Today every row has a visible menu button (row-menu.tsx line 51).",
+   "fix": "Give every item row, search result and code tile the SwipeRow overflow button: always shown on touch, shown on hover and focus on desktop. It opens the same menu as MORE. Keep right-click and Shift+F10 as extra ways in. Narrow question 12 to the copy button only."
+  },
+  {
+   "severity": "must-fix",
+   "where": "I2 `url` row, I3 Websites, I9 Large type entry",
+   "problem": "The brief puts Copy on a website, and Show large type on every hidden field except Wi-Fi and code items, in \"the row's menu\", opened by right-click or press-and-hold. No Unicron part has a Field Row menu, and on a phone the only way in is a hidden gesture. This waters down D242 without listing it in 6.1.",
+   "evidence": "Line 1001: \"`OPEN` (and Copy in the row's menu)\". Line 1061: \"Copy is in the row's menu.\" Line 1247: large type \"in the row's menu (right click, or press and hold on a phone)\". Contract 5.1b #22 (FieldRow) lists `action`, two text actions, a Badge, Kbd and meta, but no menu. L-08 asks for COPY and OPEN as two text actions, which contradicts I2 and I3. D242 (docs/plan/decisions.md): \"Every secret field shows in large type… one action on any hidden field\". Today it is a visible control (detail-pane.tsx lines 173–186).",
+   "fix": "Use L-08's two text actions on websites (`OPEN`, `COPY`). For hidden fields, put Show large type behind a visible trigger: a third action through FieldRow `action` as a menu trigger, or a ⋯ beside REVEAL / COPY. Either way it must be reachable by tap and by keyboard. If the visible entry is dropped, record the change to D242 in 6.1."
+  },
+  {
+   "severity": "must-fix",
+   "where": "V2 Vaults, folders and tags (phone sheet, desktop ⋯), X1 Medium, 3.4",
+   "problem": "Vault, folder and tag management works today at 768 to 1023 px. In this design it can't be reached at medium width or on a phone. The ⋯ menus exist only on desktop sidebar rows (\"on hover and focus\"). The phone sheet and the medium popover list the same rows with no menu.",
+   "evidence": "Line 884: \"Each vault, folder and tag row has a trailing `⋯` shown on hover and focus\" (desktop). Lines 871–882 (phone sheet) and line 377 (medium: \"The rail has no views and no vaults… the switcher opens as a popover\") have no menu. Today the sidebar with these menus shows from `md` = 768 px (organization-nav.tsx line 148 `hidden md:flex`, menus lines 160–257). Lost there: New folder, Rename vault, Keep trashed items for…, rename, move and remove folder, rename tag, take a tag off every item. apps-contract §1.3: \"Nothing that exists today becomes unreachable.\"",
+   "fix": "Give each vault, folder and tag row in the Switch vault sheet and the medium popover a ⋯ button, always visible on touch, that opens the same menus as Menu-layout sheets. Add a test in slice 4 that each menu action is reachable at 390, 800 and 1440 px."
+  },
+  {
+   "severity": "must-fix",
+   "where": "V3 Possible duplicates (Entry), H1 Web vault row, W1 Health row",
+   "problem": "In the web vault, Find duplicates can no longer be reached. Today it works there.",
+   "evidence": "Line 913: V3's only ways in are Health → DUPLICATES under Protections, and the import's last step. Line 1564: the web vault's Protections show only DEVICES and QUANTUM-SAFE SIGNATURES, and the web has no import. The web vault supports the call: apps/web/src/core/web-client.ts lines 159–160 (`duplicates`, `mergeDuplicates`). It shows the button today, because the web compiles vault-view.tsx (line 133, \"Find duplicates\").",
+   "fix": "Keep the DUPLICATES row in the web vault's Protections. Better, give Duplicates its own row on Health that shows wherever the call works. Add to slice 9: \"the web vault reaches Duplicates.\""
+  },
+  {
+   "severity": "must-fix",
+   "where": "V3 Detail pane",
+   "problem": "Merging duplicates uses a different pattern from the one cross-app §10 fixes for all four apps.",
+   "evidence": "Lines 918–919: per-row text actions `KEEP THIS, MERGE THE REST` and `TRASH`, each opening its own Question. cross-app-decisions.md §10: \"Merging duplicates always asks: 'Keep which?' radio and one MERGE button. Title 'Duplicates'.\"",
+   "fix": "In the group's detail, show a \"Keep which?\" RadioGroup of the group's items (title, vault, changed date) and one MERGE button, titled \"Duplicates\". It opens the Question with today's words, and asks first for a crown jewel (D152). Groups that are not mergeable keep TRASH on each extra copy."
+  },
+  {
+   "severity": "must-fix",
+   "where": "S5 grant detail (`requested`), X3 row 4, S1 needs-you slot, I8 Phone",
+   "problem": "One emergency request can draw two yellow blocks on the same screen. The phone conflict notice, and the block's place on Sharing, also differ from the one-needs-you rules.",
+   "evidence": "Line 1830: the grant detail shows \"The needs-you block… Solid `STOP IT`\". X3 row 4 (line 639) shows the same request \"every screen\", and S1 (line 1680) puts it between the page head and the tabs. On Sharing → Emergency → that grant, both draw. cross-app §1: \"Never two yellow shapes for one thing\"; apps-contract §5: at most one needs-you per screen. X3's desktop rule (line 654) says the top of the detail pane, and S1 says above the tabs. I8 (line 1231) puts the conflict's NeedsYou in phone content; cross-app §1 says the phone uses the yellow strip.",
+   "fix": "Keep one block. On the grant detail, make STOP IT a destructive secondary button, and let X3 row 4's block be the only yellow, with REVIEW taking the person to this grant. Choose one desktop place for Sharing: under the page head, matching X3. On a phone, show the item conflict in the strip slot, or as a plain Banner with the two actions, not a content NeedsYou."
+  },
+  {
+   "severity": "must-fix",
+   "where": "3.4 Medium width (\"The breadcrumb's first part is the way back\")",
+   "problem": "At medium width the way back differs from cross-app §14.",
+   "evidence": "Line 378: \"The breadcrumb's first part is the way back.\" cross-app-decisions.md §14: \"At medium width the way back is a back button in the status line's leading slot; crumbs stay links.\" 5.1b #4 gives `StatusItem` a back slot.",
+   "fix": "Use the status line's back slot at medium width. Keep the crumbs as links."
+  },
+  {
+   "severity": "must-fix",
+   "where": "4.0 States → Error; V1 States \"Could not load\"; H1 \"The report could not load\"",
+   "problem": "A failed action shows a critical toast. A failed reload throws away a list the app already has. Both conflict with cross-app §9.",
+   "evidence": "Line 506: \"A critical toast for an action that failed.\" §9: \"A failed action: a critical line beside the control, in the server's words.\" Lines 850 and 1561 only give `EmptyState tone=\"critical\"`. §9: \"A failed read with a last good list: keep it, critical Banner with 'Try again' above it.\" Today a failed reload keeps the rows: App.tsx lines 114–124 set `rowsError` without clearing `rows`, and vault-view.tsx shows the error line above the groups (lines 157–161, 182).",
+   "fix": "In 4.0, change failed actions to a critical line beside the control. In V1 and H1, add the case \"a last good list\": keep the rows and put a critical Banner with TRY AGAIN above them. Keep the critical EmptyState only for when nothing has loaded."
+  },
+  {
+   "severity": "must-fix",
+   "where": "F3 I already use Lockdown → \"Another device\" fields",
+   "problem": "Joining from another device drops the Server field the code shows when no server is known. Without it, a typed code can't finish joining on a fresh install that found no server.",
+   "evidence": "Line 2332 lists only \"Code from the other device\" and SCAN THE QR CODE. The other two ways list \"The server list of T5\". apps/desktop/src/features/depth/join-device.tsx lines 167–173 show a Server field when `server === undefined`, with \"Not needed when you paste the QR code's text.\" The brief says \"Changes the look only\" (line 2343).",
+   "fix": "Add the T5 server list, or a Server Text Field, to the Another-device way when no server is known. Keep today's hint. Add a capture state `desktop-first-run-join-no-server`."
+  },
+  {
+   "severity": "should-fix",
+   "where": "X1 Health count, X2 row 8 status `HEALTH // 3 TO FIX`, V1 desktop `// WEAK` words, X3 rows 4 and 6, X1 Sharing count",
+   "problem": "These parts appear on every screen and need the security report and the sharing overview loaded at unlock. The brief doesn't say which call to use or how often. A builder could start the network breach check at every unlock.",
+   "evidence": "security-view.tsx lines 74–107: `securityReport()` is the cached read, and `securityCheck()` runs the breach and alert checks, auto-run only when the Security screen opens and the data is stale. H1 line 1568 \"Keeps… the automatic re-check after a day\" without saying where. The sharing overview is loaded today only when Sharing opens.",
+   "fix": "Say that nav counts, the status line and row words read `securityReport()` only, and that `securityCheck()` runs only on Health open or CHECK NOW, as today. Give a polling interval for `sharing.overview()` and the reminders while unlocked. Say these reads are skipped when there is no account, or while offline."
+  },
+  {
+   "severity": "should-fix",
+   "where": "I1 phone bottom row, L-20(b)",
+   "problem": "The phone's eye button is written as hold-to-reveal. That ignores the Reveal setting (D97), which exists for people who can't hold a pointer still.",
+   "evidence": "Line 956: \"`view`: hold to reveal that field\". Line 60: \"the eye holds to reveal\". D97: tap-to-toggle with a 30 s auto-hide is the setting's other choice. settings-view.tsx lines 193–205: \"for anyone who cannot hold a pointer still\". D106: a crown jewel's reveal is a 20 s tap.",
+   "fix": "Say the eye follows `settings.reveal`: hold, or tap with a 30 s hide. On a crown jewel it is a gated 20 s tap, as SecretField does. Its accessible name says which (\"Hold to show password\" or \"Show password\")."
+  },
+  {
+   "severity": "should-fix",
+   "where": "I1 phone bottom row (\"None, and it has a website\") and question 15",
+   "problem": "For a passkey-only login, the brief replaces the drawn fingerprint button with `launch`. The app spec says leave the button out until its meaning is decided, and the brief itself says the frame wins on drawn screens. Two builders would differ.",
+   "evidence": "Line 958: \"`launch`: opens the site. This stands in for the fingerprint button on Mobile / 03\". app-lockdown.md, \"What the design shows that the code has no data for\": \"Leave it out until its meaning is decided.\" Brief line 13: \"Where this file and a Figma frame disagree on a drawn screen, the frame wins.\"",
+   "fix": "Pick one instruction. Either no bottom-row primary on a passkey-only item, following the app spec, with launch only on undrawn kinds; or record that the brief overrides the app spec here and keep it in question 15."
+  },
+  {
+   "severity": "should-fix",
+   "where": "X3 States \"Arrived under a dialog\"; question 3",
+   "problem": "A passkey or pairing request that arrives while a dialog is open waits behind the scrim. The browser only waits two minutes, so a person in the middle of editing never sees it and the sign-in fails without telling them. Question 3 doesn't name this cost.",
+   "evidence": "Line 660: \"it waits behind the scrim and is there when the dialog closes.\" passkey-approval-dialog.tsx comment lines 14–19: no answer for two minutes tells the site no (D208). Pairing also expires in two minutes (pairing-dialog.tsx line 18). Today's dialog opens above whatever is on screen.",
+   "fix": "Let a time-limited request show above an open form or dialog. One way: a compact needs-you line inside the dialog's footer, with REVIEW opening the ApprovalSheet as a second allowed layer, as the gate already is. Add this cost to question 3."
+  },
+  {
+   "severity": "should-fix",
+   "where": "3.5 Stacking rule vs I3 passkey DETAILS, I6 History, E4 Your templates",
+   "problem": "Several briefs open a Question dialog on top of another dialog. That breaks the brief's own stacking rule, which allows only the gate as a second layer.",
+   "evidence": "Line 398: \"At most one sheet or dialog over a screen, plus one menu or picker over that. The gate… is the only layer allowed to.\" Lines 1069–1070: the DETAILS dialog → DELETE PASSKEY → a Question → the gate. Line 1165: the History dialog → RESTORE → a Question. Line 1407: the templates dialog → Delete → a Question.",
+   "fix": "Either allow \"a Question over a dialog\" in 3.5, with the focus return written down, or make these confirmations happen inside the dialog: the body swaps to the question, with Cancel returning to the list."
+  },
+  {
+   "severity": "should-fix",
+   "where": "4.0 Emphasis (\"The content may hold at most one more\")",
+   "problem": "The brief takes the second solid primary drawn on Desktop / 08 and allows it on many undrawn desktop screens. apps-contract §5 allows one primary per screen, and this departure isn't listed as a question.",
+   "evidence": "Line 483 allows a content primary beside the sidebar's NEW ITEM. Briefs that use it: H2 (`OPEN {SITE}`), S2 (`COMPARE FINGERPRINTS`), S5 (`ACCEPT`, `OPEN THEIR VAULTS`), T8 (`TURN ON BACKUPS`). apps-contract.md §5: \"One primary button per screen (per layer…)\". rules.md 2.5 item 2.",
+   "fix": "Add it to 6.2 as a question. Alternatively, make the content's main action the primary and turn the sidebar's NEW ITEM secondary on those screens, or make those content actions secondary."
+  },
+  {
+   "severity": "should-fix",
+   "where": "3.5 Form on phone; I7 SHARE, S3 ADD, S5 ASK THEM",
+   "problem": "On a phone, forms that give someone access use a checkmark-only Float Button. Cross-app §10 says a button that approves, allows or spends shows its word.",
+   "evidence": "Line 390: forms on a phone use \"one primary Float Button (`checkmark`)\". Lines 1188, 1761 and 1839 grant access through the gate. cross-app-decisions.md §10: \"On a phone, a button that approves, allows or spends shows its word (`FloatButton extended`)\". 5.1b #3.",
+   "fix": "Use `FloatButton extended` with the word (SHARE, ADD, ASK) on the phone's top-bar primary for any form that grants access."
+  },
+  {
+   "severity": "should-fix",
+   "where": "X1 gestures, X6 short screens, section 7 shots",
+   "problem": "There is no pull-to-refresh with its plain \"Check again\" action, and no short-screen (844 × 390) layout or screenshot.",
+   "evidence": "The decision record (§6) lists pull down to refresh. The app spec says pull to refresh means sync. Cross-app §8: \"Every pull-to-refresh also has a plain 'Check again' action.\" §14: short-screen chrome is the shell's behaviour, and \"Each app adds an 844 × 390 screenshot.\" grep of the brief: no \"Check again\", no pull-to-refresh, no 844.",
+   "fix": "Add pull-to-refresh on the Items, Codes and Health lists (it runs `client.sync()`, or `syncThenList` on the web) and a plain CHECK AGAIN action on each. Add the 844 × 390 capture state to slice 3."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Section 1 (L-06, L-25, 1.3 card art); whole section",
+   "problem": "Section 1 is the brief's own ask list from before the merge. It differs from what contract 5.1b settled, so builders may wire to part APIs that won't exist.",
+   "evidence": "L-06 (line 41) asks for a `needs-you` tone in `AppFrameStatusLine`. 5.1b #4: `StatusItem` tone neutral / live / warning / critical \"(never needs-you)\". Line 77 builds the card art in Lockdown's layer from raw roles. 5.1b #33 adds `Tile`, \"Lockdown's card art uses it\". The brief references L-ids throughout; the contract numbers the parts #1–58.",
+   "fix": "Replace section 1 with a map from each L-id to its 5.1b part number and name. Drop the needs-you status tone. Build the card art on `Tile`."
+  },
+  {
+   "severity": "should-fix",
+   "where": "H1 Needs attention and Expiring rows (\"Opens the item\"); X1 current-row table",
+   "problem": "The brief doesn't say where an item opens from Health's lists, or how the person gets back. On desktop H1 is a Page, not list plus detail.",
+   "evidence": "Lines 1532–1533: \"Opens the item\". H1 is a two-column Page (lines 1527–1549), while findings open list plus detail (H2). Today `onOpenItem` switches to the vault area (App.tsx lines 290–293), which would mark All items as current and lose Health.",
+   "fix": "Choose one. Either the item opens in a Health detail pane (list plus detail, breadcrumb `TOOLS // HEALTH // {item}`, Health stays current), or it switches to Items with a back path to Health. Write down the current row and the breadcrumb."
+  },
+  {
+   "severity": "should-fix",
+   "where": "S1 Offline, S4 Offline, A1 Working, and other disabled controls",
+   "problem": "Several controls are disabled without the visible reason line cross-app §14 requires.",
+   "evidence": "Line 1693: \"actions that need the server are disabled\". Line 1803: \"the three ways in are disabled\". cross-app-decisions.md §14: \"Disabled controls show their reason as a visible line tied with `aria-describedby`, and stay in the tab order.\" 5.1b #37.",
+   "fix": "Give each disabled control in these briefs a `disabledReason` (\"Needs the server. You're offline.\") and keep it focusable."
+  },
+  {
+   "severity": "should-fix",
+   "where": "X2 row 3, T4 LOCKED, EVEN FROM US rows",
+   "problem": "Jargon sits at the first level of a product meant for people other than Sean, and internal sequence numbers stay out of Details, against the brief's own R14 reasoning.",
+   "evidence": "Line 585: the status line `SERVER LOG MISMATCH // SEE STATUS`. Line 2049: `VAULT HISTORY` \"Signed by your devices // head 412\", `PUBLIC LOG` \"1,204 entries\", `LOG MIRRORS`. T4 line 2066 says ids and hashes go into Details (R14). The workspace rule is plain language.",
+   "fix": "Use plain words in the Banner, for example \"Your server may be showing you a different history. Sharing is paused.\" (D328's sentence), with SEE STATUS. Move head, sequence and entry counts into Details. Keep the proof rows as a plain claim with a VERIFIED badge."
+  },
+  {
+   "severity": "should-fix",
+   "where": "I7 link shown once, B1 status line, V1 Deleted caption, I8 trash Banner, 5.2 Deleted",
+   "problem": "Times that come from settings or from each vault are written as fixed numbers.",
+   "evidence": "Line 1196: \"The clipboard clears in 30 seconds.\" The code uses the setting's value (link-once.tsx line 52: `${copied} seconds` from `clears_in_secs`). Line 2468: \"Lockdown clears it in 30 seconds.\" Lines 853 and 1222 hard-code 30 days, but `trash_days` is per vault: 7, 14, 30, 60, 90 days or a year (D150; VaultView.trash_days). In the all-vaults Deleted view, vaults can differ.",
+   "fix": "Use `clears_in_secs` and the item's own vault's `trash_days`. In the all-vaults Deleted caption, say \"Each vault keeps trashed items for its own time\", or show the days on each row from its vault."
+  },
+  {
+   "severity": "should-fix",
+   "where": "X2 Phone; L-14",
+   "problem": "On a phone, a toast above the status strip above the bottom row makes three stacked bars, which the rules count as a defect.",
+   "evidence": "Line 614: \"Toasts sit above the strip.\" Line 49 (L-14): above the status strip and the bottom row. rules.md 5.4: \"Three bars at the phone bottom (about 150 px) was a defect; two is the limit.\"",
+   "fix": "Say where a phone toast goes when the strip is showing: in the strip slot for its few seconds (needs-you never yields), or under the top row."
+  },
+  {
+   "severity": "note",
+   "where": "X4 Search scope chips; question 8",
+   "problem": "Search from a kind view (Cards, Passkeys, Favourites) gets no chip for that view. Only scopes and Archived/Deleted get one. Question 8 mentions folders only.",
+   "evidence": "Line 692 lists chips for a vault, folder or tag, and for Archived or Deleted. Today the search box filters inside whatever view is open (vault-view.tsx line 141, `buildList(scoped, view, query…)`).",
+   "fix": "Add the view as a second chip (`CARDS`) when Search opens from a kind view, or mention kind views in question 8."
+  },
+  {
+   "severity": "note",
+   "where": "H1 hero colour",
+   "problem": "The hero turns identity green only at `00 TO FIX`, which uses green to mean \"all clear\". That is the decision record's watch item, and it goes against the brief's own reason for dropping green 'verified' (1.4, question 13).",
+   "evidence": "Line 1519: \"In `primary-display` when it is 00; in `text-body` otherwise.\" design-direction-2026-11.md §2: \"Lockdown green can read as 'success'.\"",
+   "fix": "Keep the hero in one colour at every value (the drawn frame uses primary-display at 92). Let the words carry the meaning."
+  },
+  {
+   "severity": "note",
+   "where": "X3 rule 3, 6.1 last row",
+   "problem": "Wrong decision cited. D132 is about dismissing and snoozing findings, not about taking access away.",
+   "evidence": "docs/plan/decisions.md D132: \"Dismiss and snooze are a reserved field on the item… no gate even on a crown jewel\". The take-access-away rule is D196 and D221.",
+   "fix": "Cite D196 and D221 for removals and ending sessions, and D132 only for dismiss and snooze."
+  },
+  {
+   "severity": "note",
+   "where": "F3 Another device hint",
+   "problem": "The hint's example code comes from a test fixture, not from the app's copy.",
+   "evidence": "Line 2332: \"like 7KQ2M-9XH4P.\" The string appears only in apps/desktop/src/features/depth/depth.test.tsx line 27. join-device.tsx has no such hint.",
+   "fix": "Describe the format without a fake value (\"Ten letters and digits, as the other device shows them.\"), or keep today's words."
+  }
+ ]
+}

@@ -1,0 +1,3038 @@
+diff --git a/apps/web/e2e/docs.e2e.ts b/apps/web/e2e/docs.e2e.ts
+index 1e5dc40..cb11d5c 100644
+--- a/apps/web/e2e/docs.e2e.ts
++++ b/apps/web/e2e/docs.e2e.ts
+@@ -195,16 +195,11 @@ test.describe("on a laptop", () => {
+     expect(made).toEqual([{ chat: FIRST, body: { title: "Untitled canvas", kind: "canvas" } }]);
+   });
+ 
+-  test("searches, marks what matched, and filters by kind", async ({ page }) => {
++  // Finding a doc by its words is Search's job now: those tests are in search.e2e.ts.
++  test("filters by kind, and has no search field of its own", async ({ page }) => {
+     const asked = await open(page);
+     await expect(rows(page)).toHaveCount(2);
+-    const box = page.getByRole("searchbox", { name: "Search docs" });
+-    await box.fill("tides");
+-    await expect(docs(page).locator("mark")).toHaveText(["tides", "tides"]);
+-    await box.fill("reminder");
+-    await expect(rows(page)).toHaveCount(1);
+-    await page.getByRole("button", { name: "Clear search" }).click();
+-    await expect(rows(page)).toHaveCount(2);
++    await expect(page.getByRole("searchbox")).toHaveCount(0);
+ 
+     await docs(page).getByRole("radio", { name: "Notes" }).or(docs(page).getByRole("button", { name: "Notes" })).click();
+     await expect(rows(page)).toHaveCount(1);
+@@ -212,17 +207,6 @@ test.describe("on a laptop", () => {
+     expect(asked).toContain("?kind=note");
+   });
+ 
+-  test("says when nothing matches, doesn't search on punctuation alone, and explains when it's empty", async ({ page }) => {
+-    const asked = await open(page);
+-    await expect(rows(page)).toHaveCount(2);
+-    const before = asked.length;
+-    const box = page.getByRole("searchbox", { name: "Search docs" });
+-    await box.fill("???");
+-    await expect(docs(page)).toContainText("Nothing matches that.");
+-    await page.waitForTimeout(400);
+-    expect(asked.length).toBe(before);
+-  });
+-
+   test("explains itself when there's nothing in it yet", async ({ page }) => {
+     await open(page, "/docs", []);
+     await expect(docs(page)).toContainText("Canvases are shared with models. Notes are yours.");
+diff --git a/apps/web/e2e/list-data.e2e.ts b/apps/web/e2e/list-data.e2e.ts
+index bd104aa..3f38c5e 100644
+--- a/apps/web/e2e/list-data.e2e.ts
++++ b/apps/web/e2e/list-data.e2e.ts
+@@ -308,31 +308,7 @@ test("starts with everything read, then marks what's new until it's opened", asy
+   await expect(row(page, "Talkative")).not.toContainText("Unread");
+ });
+ 
+-test("searches titles and message text, marks the match, and opens the result", async ({ page }) => {
+-  const state = await open(page, [make(1, "Ocean notes"), make(2, "Recipes")]);
+-  const box = page.getByRole("searchbox", { name: "Search conversations" });
+-  await box.fill("rec");
+-  await expect.poll(() => titles(page)).toEqual(["Recipes"]);
+-  expect(state.searches).toEqual(["rec"]);
+-
+-  await box.fill("tides");
+-  await expect(list(page).locator("mark")).toHaveText("tides");
+-
+-  await row(page, "Ocean notes").getByRole("link", { name: /Ocean notes/ }).click();
+-  await expect(page.getByRole("heading", { name: "Ocean notes" })).toBeVisible();
+-  await page.getByRole("button", { name: "Clear search" }).click();
+-  await expect.poll(() => titles(page)).toEqual(["Ocean notes", "Recipes"]);
+-});
+-
+-test("says when a search finds nothing, and doesn't search on punctuation alone", async ({ page }) => {
+-  const state = await open(page, [make(1, "Ocean notes")]);
+-  const box = page.getByRole("searchbox", { name: "Search conversations" });
+-  await box.fill("???");
+-  await page.waitForTimeout(400);
+-  expect(state.searches).toEqual([]);
+-  await box.fill("zzz");
+-  await expect(list(page)).toContainText("Nothing matches that.");
+-});
++// Finding a chat by its words is Search's job now: those tests are in search.e2e.ts.
+ 
+ test("a new work conversation is created as work, with cloud aliases off the menu", async ({ page }) => {
+   const state = await open(page, [make(1, "Earlier")]);
+@@ -429,13 +405,6 @@ test.describe("accessibility", () => {
+       await page.getByRole("button", { name: "Cancel" }).click();
+     }
+   });
+-
+-  test("a search with a marked match", async ({ page }) => {
+-    await open(page, [make(1, "Ocean notes")]);
+-    await page.getByRole("searchbox", { name: "Search conversations" }).fill("tides");
+-    await expect(list(page).locator("mark")).toBeVisible();
+-    await check(page);
+-  });
+ });
+ 
+ /**
+diff --git a/apps/web/e2e/routes.e2e.ts b/apps/web/e2e/routes.e2e.ts
+index 88497e0..a2565de 100644
+--- a/apps/web/e2e/routes.e2e.ts
++++ b/apps/web/e2e/routes.e2e.ts
+@@ -86,6 +86,7 @@ async function serve(page: Page, world: World = {}) {
+       return json({ status: { version: "0.1.0", enabled: true, off: null, autoCheck: true, state: "available", step: null, offered: "0.2.0", byHand: false, error: null, checkedAt: NOW, link: null, install: null, canReload: false, blockers: [], history: [] } });
+     }
+     if (path === "/sessions") return json({ sessions: url.searchParams.get("archived") ? [] : SESSIONS });
++    if (path === "/sessions/search") return json({ results: [] });
+     if (path === "/docs") return json({ items: [{ ...CANVAS, sessionTitle: "An older chat", snippet: null }] });
+     if (path === "/tasks") {
+       const sessionId = url.searchParams.get("sessionId");
+@@ -110,6 +111,7 @@ const bar = (page: Page) => page.locator('[data-slot="app-frame-top-bar"]');
+ const sections = (page: Page) => page.getByRole("navigation", { name: "Sections" });
+ const tab = (page: Page, name: string) => sections(page).getByRole("link", { name: new RegExp(`^${name}`) });
+ const settingsButton = (page: Page) => bar(page).getByRole("button", { name: /^Settings/ });
++const searchButton = (page: Page) => bar(page).getByRole("button", { name: "Search", exact: true });
+ const spendStatus = (page: Page) => bar(page).locator('[data-slot="status-item"]');
+ const chatList = (page: Page) => page.getByRole("navigation", { name: "Conversations" });
+ const docsList = (page: Page) => page.getByRole("region", { name: "Docs" });
+@@ -117,12 +119,14 @@ const tasksList = (page: Page) => page.getByRole("region", { name: "Tasks" });
+ const openTask = (page: Page) => page.getByRole("region", { name: "Task", exact: true });
+ 
+ type Section = "Chat" | "Docs" | "Tasks" | null;
+-/** Where the frame says the person is. It's true: one tab under a section, none on Spend and Settings, which mark their own way in. */
+-async function expectPlace(page: Page, section: Section, also: "settings" | "spend" | null = null) {
++/** Where the frame says the person is. It's true: one tab under a section, none on Search, Spend and Settings, which mark their own way in. */
++async function expectPlace(page: Page, section: Section, also: "settings" | "spend" | "search" | null = null) {
+   await expect(sections(page).locator('[aria-current="page"]')).toHaveCount(section ? 1 : 0);
+   if (section) await expect(tab(page, section)).toHaveAttribute("aria-current", "page");
+   if (also === "settings") await expect(settingsButton(page)).toHaveAttribute("aria-current", "page");
+   else await expect(settingsButton(page)).not.toHaveAttribute("aria-current");
++  if (also === "search") await expect(searchButton(page)).toHaveAttribute("aria-current", "page");
++  else await expect(searchButton(page)).not.toHaveAttribute("aria-current");
+   if (also === "spend") await expect(spendStatus(page)).toHaveAttribute("aria-current", "page");
+   else await expect(spendStatus(page)).not.toHaveAttribute("aria-current");
+ }
+@@ -136,7 +140,7 @@ for (const size of [DESKTOP, MEDIUM]) {
+     test.use({ viewport: { width: size.width, height: size.height } });
+ 
+     /** Every address: where it lands, what proves it's there, and which section is marked. */
+-    const PLACES: { address: string; lands: string | RegExp; section: Section; also?: "settings" | "spend"; /** It opens the chat's panel, which is a sheet at medium width. */ panel?: true; /** It opens this form over the place. */ layer?: string; there: (page: Page) => Promise<unknown> }[] = [
++    const PLACES: { address: string; lands: string | RegExp; section: Section; also?: "settings" | "spend" | "search"; /** It opens the chat's panel, which is a sheet at medium width. */ panel?: true; /** It opens this form over the place. */ layer?: string; there: (page: Page) => Promise<unknown> }[] = [
+       { address: "/", lands: `/c/${NEWEST}`, section: "Chat", there: (page) => expect(page.getByText("Inside The newest chat")).toBeVisible() },
+       { address: "/new", lands: "/new", section: "Chat", there: (page) => expect(page.getByText("What's next?")).toBeVisible() },
+       { address: `/c/${OLDER}`, lands: `/c/${OLDER}`, section: "Chat", there: (page) => expect(page.getByText("Inside An older chat")).toBeVisible() },
+@@ -161,9 +165,9 @@ for (const size of [DESKTOP, MEDIUM]) {
+           await expect(openTask(page).getByRole("region", { name: "Steps" })).toHaveCount(0);
+         },
+       },
+-      // The search page isn't built yet: its address lands on today's two searches.
+-      { address: "/search?q=plan&in=docs", lands: "/docs", section: "Docs", there: (page) => expect(page.getByRole("searchbox", { name: "Search docs" })).toBeVisible() },
+-      { address: "/search?q=plan", lands: medium ? "/chats" : `/c/${NEWEST}`, section: "Chat", there: (page) => expect(page.getByRole("searchbox", { name: "Search conversations" })).toBeVisible() },
++      // Search is a place under no section: its own button is the one marked.
++      { address: "/search?q=plan&in=docs", lands: "/search?q=plan&in=docs", section: null, also: "search", there: (page) => expect(page.getByRole("searchbox", { name: "Search tasks, docs, chats" })).toHaveValue("plan") },
++      { address: "/search", lands: "/search", section: null, also: "search", there: (page) => expect(page.getByRole("searchbox", { name: "Search tasks, docs, chats" })).toBeFocused() },
+       { address: "/spend", lands: "/spend", section: null, also: "spend", there: (page) => expect(page.getByRole("region", { name: "Spend", exact: true }).first().getByLabel("Daily cap")).toHaveValue("10") },
+       { address: "/settings", lands: "/settings", section: null, also: "settings", there: (page) => expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible() },
+       { address: "/settings/models", lands: "/settings/models", section: null, also: "settings", there: (page) => focused(page.getByRole("heading", { name: "Model providers" })) },
+diff --git a/apps/web/e2e/search.e2e.ts b/apps/web/e2e/search.e2e.ts
+new file mode 100644
+index 0000000..292432c
+--- /dev/null
++++ b/apps/web/e2e/search.e2e.ts
+@@ -0,0 +1,345 @@
++import { expect, test, type Page } from "@playwright/test";
++import { expectNoBlockingViolations } from "./support/axe";
++import { chat, doc, id, serve, task, WORLD } from "./support/found";
++
++/**
++ * Search: one page for tasks, docs and chats, at `/search?q=&in=`. It took the place of the chat
++ * list's search and the Docs search, and their tests moved here (the first five). Against a small
++ * stand-in for the API. Runs in CI, never on Windows.
++ */
++const field = (page: Page) => page.getByRole("searchbox", { name: "Search tasks, docs, chats" });
++const search = (page: Page) => page.getByRole("region", { name: "Search", exact: true });
++const section = (page: Page, name: string) => search(page).getByRole("region", { name });
++const rows = (page: Page, name: string) => section(page, name).getByRole("listitem");
++const titles = (page: Page, name: string) => rows(page, name).locator('[data-slot="list-row-main"]').allInnerTexts();
++const chip = (page: Page, name: string | RegExp) => page.getByRole("radiogroup", { name: "Show" }).getByRole("radio", { name });
++const said = (page: Page) => search(page).getByRole("status");
++const sections = (page: Page) => page.getByRole("navigation", { name: "Sections" });
++const OCEAN = WORLD.chats[0]!;
++
++test.use({ viewport: { width: 1440, height: 900 } });
++
++test("finds chats by title and by message text, marks the match, and opens the result", async ({ page }) => {
++  const state = await serve(page);
++  await page.goto("/search");
++  await field(page).fill("rec");
++  await expect.poll(() => titles(page, "Chats")).toEqual(["Recipes"]);
++  // One search for the word, not one for each letter.
++  expect(state.asked.filter((ask) => ask.startsWith("chats"))).toEqual(["chats rec"]);
++
++  await field(page).fill("how tides");
++  await expect(section(page, "Chats").locator("mark")).toHaveText(["how", "tides"]);
++  await rows(page, "Chats").getByRole("link", { name: "Ocean notes" }).click();
++  await expect(page).toHaveURL(`/c/${OCEAN.id}`);
++  await expect(page.getByRole("heading", { name: "Ocean notes" })).toBeVisible();
++
++  // Back is the same results.
++  await page.goBack();
++  await expect(page).toHaveURL("/search?q=how+tides");
++  await expect(field(page)).toHaveValue("how tides");
++  await expect.poll(() => titles(page, "Chats")).toEqual(["Ocean notes"]);
++});
++
++test("says when nothing matches", async ({ page }) => {
++  await serve(page);
++  await page.goto("/search?q=zzz");
++  await expect(search(page).getByText("Search // 00")).toBeVisible();
++  await expect(search(page).getByText("Nothing matches.")).toBeVisible();
++  await expect(search(page).getByText("Try fewer or different words.")).toBeVisible();
++  await expect(said(page)).toHaveText("No results");
++  for (const name of ["All", "Tasks", "Docs", "Chats"]) await expect(chip(page, new RegExp(`^${name}`))).toHaveText(new RegExp(`${name}\\s*00`));
++  // Nothing to press: the only way on is other words.
++  await expect(search(page).getByRole("button", { name: "Try again" })).toHaveCount(0);
++});
++
++test("doesn't search on punctuation alone", async ({ page }) => {
++  const state = await serve(page);
++  await page.goto("/search");
++  await field(page).fill("???");
++  await page.waitForTimeout(500);
++  expect(state.asked).toEqual([]);
++  await expect(search(page).getByText("Nothing matches.")).toHaveCount(0);
++  await expect(search(page).getByRole("heading", { level: 2 })).toHaveCount(0);
++});
++
++test("finds docs by their titles and by what's written in them, and marks what matched", async ({ page }) => {
++  const state = await serve(page);
++  await page.goto("/search?q=tides");
++  await expect.poll(() => titles(page, "Canvases")).toEqual(["The plan"]);
++  await expect(section(page, "Canvases").locator("mark")).toHaveText("tides");
++  await expect(rows(page, "Canvases")).toContainText("Ocean notes // edited");
++  await expect.poll(() => titles(page, "Notes")).toEqual(["Tides, a reminder"]);
++  expect(state.asked).toEqual(expect.arrayContaining(["docs canvas tides", "docs note tides"]));
++
++  await rows(page, "Canvases").getByRole("link", { name: "The plan" }).click();
++  await expect(page).toHaveURL(`/docs/${WORLD.docs[0]!.id}?chat=${OCEAN.id}`);
++  await page.goBack();
++  await expect(field(page)).toHaveValue("tides");
++});
++
++test("the Docs chip shows canvases and notes only, and notes are a section of their own", async ({ page }) => {
++  await serve(page);
++  await page.goto("/search?q=tides");
++  await expect(chip(page, /^Docs/)).toHaveText(/Docs\s*02/);
++  await chip(page, /^Docs/).click();
++  await expect(page).toHaveURL("/search?q=tides&in=docs");
++  await expect(search(page).getByRole("heading", { level: 2 })).toHaveText([/Canvases\s*01/, /Notes\s*01/]);
++  await expect.poll(() => titles(page, "Notes")).toEqual(["Tides, a reminder"]);
++
++  // A note found by what's written in it.
++  await field(page).fill("flour");
++  await expect.poll(() => titles(page, "Notes")).toEqual(["Shopping"]);
++  await expect(section(page, "Notes").locator("mark")).toHaveText("flour");
++  await expect(section(page, "Canvases")).toHaveCount(0);
++});
++
++test("finds tasks by title and instructions, on this device, and says how many of everything", async ({ page }) => {
++  const state = await serve(page);
++  await page.goto("/search?q=tides");
++  await expect.poll(() => titles(page, "Tasks")).toEqual(["Chart the harbour"]);
++  await expect(rows(page, "Tasks")).toContainText("Ocean notes // Coding");
++  await expect(search(page).getByRole("heading", { level: 2 })).toHaveText([/Tasks\s*01/, /Canvases\s*01/, /Notes\s*01/, /Chats\s*02/]);
++  await expect(chip(page, /^All/)).toHaveText(/All\s*05/);
++  await expect(chip(page, /^Chats/)).toHaveText(/Chats\s*02/);
++  await expect(said(page)).toHaveText("5 results");
++
++  // The list of tasks is read once and searched here: other words ask the server for chats and docs only.
++  await field(page).fill("recipes");
++  await expect.poll(() => titles(page, "Tasks")).toEqual(["Sort the recipes"]);
++  expect(state.asked.filter((ask) => ask === "tasks")).toHaveLength(1);
++
++  await chip(page, /^Tasks/).click();
++  await expect(page).toHaveURL("/search?q=recipes&in=tasks");
++  await expect(section(page, "Chats")).toHaveCount(0);
++  await expect(said(page)).toHaveText("1 result");
++  await rows(page, "Tasks").getByRole("link", { name: "Sort the recipes" }).click();
++  await expect(page).toHaveURL(`/tasks/${WORLD.tasks[1]!.id}`);
++});
++
++test("an archived chat is found too, and says it's archived; a chat's row keeps its menu", async ({ page }) => {
++  await serve(page);
++  await page.goto("/search?q=tide&in=chats");
++  await expect.poll(() => titles(page, "Chats")).toEqual(["Ocean notes", "Tides, last year"]);
++  await expect(rows(page, "Chats").nth(1)).toContainText("// archived");
++  await expect(rows(page, "Chats").nth(0)).not.toContainText("archived");
++
++  await rows(page, "Chats").nth(0).hover();
++  await rows(page, "Chats").nth(0).getByRole("button", { name: /^Conversation actions/ }).click();
++  await page.getByRole("menuitem", { name: "Rename", exact: true }).click();
++  const dialog = page.getByRole("dialog");
++  await dialog.getByRole("textbox").fill("Tide notes");
++  await dialog.getByRole("button", { name: "Save" }).click();
++  // The results are asked for again, so the row has its new name.
++  await expect.poll(() => titles(page, "Chats")).toEqual(["Tide notes", "Tides, last year"]);
++
++  // Archive happens at once, and can be undone from where it happened.
++  await rows(page, "Chats").nth(0).hover();
++  await rows(page, "Chats").nth(0).getByRole("button", { name: /^Conversation actions/ }).click();
++  await page.getByRole("menuitem", { name: "Archive", exact: true }).click();
++  await expect(rows(page, "Chats").nth(0)).toContainText("// archived");
++  await search(page).getByRole("button", { name: "Undo" }).click();
++  await expect(rows(page, "Chats").nth(0)).not.toContainText("archived");
++});
++
++test("one failed search leaves the other sections, and can be tried again", async ({ page }) => {
++  const state = await serve(page);
++  state.failing.add("chats");
++  await page.goto("/search?q=tides");
++  await expect(section(page, "Chats").getByRole("alert")).toContainText("Chats couldn't be searched.");
++  await expect.poll(() => titles(page, "Tasks")).toEqual(["Chart the harbour"]);
++  await expect.poll(() => titles(page, "Canvases")).toEqual(["The plan"]);
++  await expect.poll(() => titles(page, "Notes")).toEqual(["Tides, a reminder"]);
++  // What isn't known isn't counted, and isn't called nothing.
++  await expect(chip(page, /^Tasks/)).toHaveText(/Tasks\s*01/);
++  await expect(chip(page, /^Chats/)).toHaveText("Chats");
++  await expect(chip(page, /^All/)).toHaveText("All");
++  await expect(search(page).getByText("Nothing matches.")).toHaveCount(0);
++
++  state.failing.delete("chats");
++  await section(page, "Chats").getByRole("button", { name: "Try again" }).click();
++  await expect.poll(() => titles(page, "Chats")).toEqual(["Ocean notes", "Tides, last year"]);
++  await expect(chip(page, /^All/)).toHaveText(/All\s*05/);
++
++  // A failed read of the tasks is asked for again by Try again, too.
++  state.failing.add("tasks");
++  await page.reload();
++  await expect(section(page, "Tasks").getByRole("alert")).toContainText("Tasks couldn't be searched.");
++  await expect.poll(() => titles(page, "Chats")).toEqual(["Ocean notes", "Tides, last year"]);
++  state.failing.delete("tasks");
++  await section(page, "Tasks").getByRole("button", { name: "Try again" }).click();
++  await expect.poll(() => titles(page, "Tasks")).toEqual(["Chart the harbour"]);
++});
++
++test("a section at its limit says so, and the tasks say how far back they go", async ({ page }) => {
++  const of = chat(1, "Harbour");
++  const many = {
++    chats: Array.from({ length: 30 }, (_, n) => chat(n + 1, `Harbour log ${n + 1}`)),
++    docs: Array.from({ length: 31 }, (_, n) => doc(n + 1, of, `Harbour sketch ${n + 1}`, "canvas")),
++    tasks: Array.from({ length: 200 }, (_, n) => task(n + 1, of, n < 3 ? `Dredge the harbour ${n + 1}` : `Other work ${n + 1}`)),
++  };
++  await serve(page, many);
++  await page.goto("/search?q=harbour");
++  // The server sends 30 chats at most, so a full section may have more. 31 canvases is one more than fits.
++  await expect(search(page).getByRole("heading", { level: 2 })).toHaveText([/Tasks\s*03/, /Canvases\s*30\+/, /Chats\s*30\+/]);
++  await expect(rows(page, "Canvases")).toHaveCount(30);
++  await expect(section(page, "Canvases")).toContainText("Showing the first 30. Add words to narrow it.");
++  await expect(section(page, "Chats")).toContainText("Showing the first 30. Add words to narrow it.");
++  await expect(section(page, "Tasks")).not.toContainText("Showing the first 30.");
++  await expect(section(page, "Tasks")).toContainText("Searches the newest 200 tasks.");
++  await expect(chip(page, /^All/)).toHaveText(/All\s*63\+/);
++  await expect(chip(page, /^Docs/)).toHaveText(/Docs\s*30\+/);
++  await expect(said(page)).toHaveText("63+ results");
++});
++
++test("starts with the field, the chips and nothing else; the words and the chip live in the address", async ({ page }) => {
++  const state = await serve(page);
++  await page.goto("/search");
++  await expect(field(page)).toBeFocused();
++  await expect(chip(page, "All")).toBeChecked();
++  for (const name of ["All", "Tasks", "Docs", "Chats"]) await expect(chip(page, name)).toHaveText(name);
++  await expect(search(page).getByRole("heading", { level: 2 })).toHaveCount(0);
++  await expect(search(page).getByRole("listitem")).toHaveCount(0);
++  expect(state.asked).toEqual([]);
++
++  await page.keyboard.type("tides");
++  await expect(page).toHaveURL("/search?q=tides");
++  await chip(page, /^Chats/).click();
++  await expect(page).toHaveURL("/search?q=tides&in=chats");
++  await page.reload();
++  await expect(field(page)).toHaveValue("tides");
++  await expect(chip(page, /^Chats/)).toBeChecked();
++  await expect.poll(() => titles(page, "Chats")).toEqual(["Ocean notes", "Tides, last year"]);
++  await expect(section(page, "Tasks")).toHaveCount(0);
++});
++
++test("Arrow Down moves from the field into the results, and Enter opens one", async ({ page }) => {
++  await serve(page);
++  await page.goto("/search?q=tides");
++  await expect.poll(() => titles(page, "Chats")).toHaveLength(2);
++  await expect(field(page)).toBeFocused();
++  await page.keyboard.press("ArrowDown");
++  await expect(rows(page, "Tasks").getByRole("link", { name: "Chart the harbour" })).toBeFocused();
++  await page.keyboard.press("ArrowDown");
++  await expect(rows(page, "Canvases").getByRole("link", { name: "The plan" })).toBeFocused();
++  await page.keyboard.press("ArrowUp");
++  await page.keyboard.press("ArrowUp");
++  await expect(field(page)).toBeFocused();
++  await page.keyboard.press("ArrowDown");
++  await page.keyboard.press("ArrowDown");
++  await page.keyboard.press("Enter");
++  await expect(page).toHaveURL(`/docs/${WORLD.docs[0]!.id}?chat=${OCEAN.id}`);
++});
++
++test("Escape clears, then leaves", async ({ page }) => {
++  await serve(page);
++  await page.goto("/tasks");
++  await expect(page.getByRole("heading", { name: "Tasks", exact: true })).toBeVisible();
++  await page.getByRole("button", { name: "Search", exact: true }).click();
++  await expect(page).toHaveURL("/search");
++  await field(page).fill("tides");
++  await expect.poll(() => titles(page, "Chats")).toHaveLength(2);
++
++  await page.keyboard.press("Escape");
++  await expect(field(page)).toHaveValue("");
++  await expect(field(page)).toBeFocused();
++  await expect(page).toHaveURL("/search");
++  await expect(search(page).getByRole("listitem")).toHaveCount(0);
++
++  await page.keyboard.press("Escape");
++  await expect(page).toHaveURL("/tasks");
++
++  // From a result, too: the first press empties the field and goes back to it.
++  await page.goto("/search?q=tides");
++  await expect.poll(() => titles(page, "Chats")).toHaveLength(2);
++  await page.keyboard.press("ArrowDown");
++  await page.keyboard.press("Escape");
++  await expect(field(page)).toHaveValue("");
++  await expect(field(page)).toBeFocused();
++  // Arrived at from a link, there is nothing of this app behind it: leaving goes to Chat, not out of the app.
++  await page.keyboard.press("Escape");
++  await expect(page).toHaveURL(`/c/${OCEAN.id}`);
++});
++
++test("the top bar's Search button is the way in, and is the one marked there: no tab is", async ({ page }) => {
++  await serve(page);
++  await page.goto("/docs");
++  const button = page.getByRole("button", { name: "Search", exact: true });
++  await expect(button).not.toHaveAttribute("aria-current", "page");
++  await button.click();
++  await expect(page).toHaveURL("/search");
++  await expect(field(page)).toBeFocused();
++  await expect(button).toHaveAttribute("aria-current", "page");
++  await expect(sections(page).locator('[aria-current="page"]')).toHaveCount(0);
++  // Between the create button and Settings.
++  const bar = page.locator('[data-slot="app-frame-top-bar"]');
++  const order = await bar.getByRole("button").evaluateAll((all) => all.filter((b) => (b as HTMLElement).offsetParent !== null).map((b) => b.getAttribute("aria-label") ?? b.textContent?.trim()));
++  expect(order.slice(-3)).toEqual(["New chat", "Search", "Settings"]);
++});
++
++test("the chat list and Docs have no search field of their own any more", async ({ page }) => {
++  await serve(page);
++  await page.goto(`/c/${OCEAN.id}`);
++  await expect(page.getByRole("navigation", { name: "Conversations" })).toBeVisible();
++  await expect(page.getByRole("searchbox")).toHaveCount(0);
++  await page.goto("/docs");
++  await expect(page.getByRole("region", { name: "Docs" }).getByRole("listitem")).toHaveCount(3);
++  await expect(page.getByRole("searchbox")).toHaveCount(0);
++});
++
++test.describe("on a phone", () => {
++  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
++
++  test("Search opens from the bottom row, with the field under the top row and the chips in one scrolling line", async ({ page }) => {
++    await serve(page);
++    await page.goto("/tasks");
++    const button = page.getByRole("button", { name: "Search", exact: true });
++    await button.click();
++    await expect(page).toHaveURL("/search");
++    await expect(button).toHaveAttribute("aria-current", "page");
++    await expect(sections(page).locator('[aria-current="page"]')).toHaveCount(0);
++    await field(page).fill("tides");
++    await expect.poll(() => titles(page, "Chats")).toHaveLength(2);
++    // One line of chips, under the field.
++    const tops = await page.getByRole("radiogroup", { name: "Show" }).getByRole("radio").evaluateAll((chips) => chips.map((c) => Math.round(c.getBoundingClientRect().top)));
++    expect(new Set(tops).size).toBe(1);
++    expect(tops[0]!).toBeGreaterThan((await field(page).boundingBox())!.y);
++    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
++    await rows(page, "Tasks").getByRole("link", { name: "Chart the harbour" }).click();
++    await expect(page).toHaveURL(`/tasks/${id(2, 1)}`);
++  });
++});
++
++test.describe("accessibility", () => {
++  for (const ground of ["light", "dark"] as const) {
++    for (const [name, width, height] of [
++      ["a laptop", 1440, 900],
++      ["a phone", 390, 844],
++    ] as const) {
++      test(`the results, a failed section, nothing found and nothing typed, on ${name}, ${ground}`, async ({ page }) => {
++        await page.setViewportSize({ width, height });
++        await page.emulateMedia({ colorScheme: ground });
++        const state = await serve(page);
++        await page.goto("/search");
++        await expect(field(page)).toBeFocused();
++        await expectNoBlockingViolations(page);
++
++        await field(page).fill("tides");
++        await expect.poll(() => titles(page, "Chats")).toHaveLength(2);
++        await expect(search(page).locator("mark").first()).toBeVisible();
++        await expectNoBlockingViolations(page);
++
++        state.failing.add("chats");
++        await field(page).fill("tide");
++        await expect(section(page, "Chats").getByRole("alert")).toBeVisible();
++        await expectNoBlockingViolations(page);
++
++        await field(page).fill("zzz");
++        await expect(search(page).getByText("Nothing matches.")).toHaveCount(0);
++        state.failing.delete("chats");
++        await field(page).fill("zzzz");
++        await expect(search(page).getByText("Nothing matches.")).toBeVisible();
++        await expectNoBlockingViolations(page);
++      });
++    }
++  }
++});
+diff --git a/apps/web/e2e/shell-keys.e2e.ts b/apps/web/e2e/shell-keys.e2e.ts
+new file mode 100644
+index 0000000..e6b1769
+--- /dev/null
++++ b/apps/web/e2e/shell-keys.e2e.ts
+@@ -0,0 +1,215 @@
++import { expect, test, type Page } from "@playwright/test";
++import { expectNoBlockingViolations } from "./support/axe";
++import { serve, WORLD } from "./support/found";
++
++/**
++ * The keys that work from anywhere, and the two layers they open: `/` goes to Search, Cmd or Ctrl + K
++ * opens the command menu, and `?` opens the list of keys. Runs in CI, never on Windows.
++ */
++const field = (page: Page) => page.getByRole("searchbox", { name: "Search tasks, docs, chats" });
++const menu = (page: Page) => page.getByRole("dialog", { name: "Commands" });
++const typing = (page: Page) => menu(page).getByPlaceholder("Type a command or search");
++const options = (page: Page) => menu(page).getByRole("option").allInnerTexts();
++const option = (page: Page, name: string | RegExp) => menu(page).getByRole("option", { name, exact: true });
++const keys = (page: Page) => page.getByRole("dialog", { name: "Keyboard shortcuts" });
++const message = (page: Page) => page.getByRole("textbox", { name: "Message" });
++const [OCEAN, RECIPES] = WORLD.chats;
++
++async function open(page: Page, path = "/tasks") {
++  const state = await serve(page);
++  await page.goto(path);
++  if (path === "/tasks") await expect(page.getByRole("heading", { name: "Tasks", exact: true })).toBeVisible();
++  return state;
++}
++
++test.use({ viewport: { width: 1440, height: 900 } });
++
++test("/ goes to Search and puts the caret in its field, from anywhere outside a field", async ({ page }) => {
++  await open(page);
++  await page.keyboard.press("/");
++  await expect(page).toHaveURL("/search");
++  await expect(field(page)).toBeFocused();
++  // The key went to the app, not into the field.
++  await expect(field(page)).toHaveValue("");
++
++  // Already there, with focus somewhere else: back to the field.
++  await page.keyboard.type("tides");
++  await page.getByRole("radio", { name: /^Chats/ }).focus();
++  await page.keyboard.press("/");
++  await expect(field(page)).toBeFocused();
++  await expect(field(page)).toHaveValue("tides");
++
++  // One step back is where it was pressed.
++  await page.goBack();
++  await expect(page).toHaveURL("/tasks");
++});
++
++test("/ and ? are letters in a field, and Cmd or Ctrl + K still opens the menu from one", async ({ page }) => {
++  await open(page, `/c/${OCEAN!.id}`);
++  await message(page).click();
++  await page.keyboard.type("what? 1/2");
++  await expect(message(page)).toHaveValue("what? 1/2");
++  await expect(page).toHaveURL(`/c/${OCEAN!.id}`);
++  await expect(keys(page)).toHaveCount(0);
++
++  await page.keyboard.press("ControlOrMeta+k");
++  await expect(typing(page)).toBeFocused();
++  // The same keys close it, and what was typed is still in the message.
++  await page.keyboard.press("ControlOrMeta+k");
++  await expect(menu(page)).toHaveCount(0);
++  await expect(message(page)).toHaveValue("what? 1/2");
++});
++
++test("Cmd or Ctrl + K opens the command menu, and its last row searches", async ({ page }) => {
++  await open(page);
++  await page.keyboard.press("ControlOrMeta+k");
++  await expect(typing(page)).toBeFocused();
++  // Every group, in order, and the last row is always the search.
++  await expect(menu(page).locator("[cmdk-group-heading]")).toHaveText(["Go to", "New", "Chats", "Theme", "Help", "Search"]);
++  expect((await options(page)).map((text) => text.split("\n")[0])).toEqual([
++    "Chat",
++    "Docs",
++    "Tasks",
++    "Search",
++    "Spend",
++    "Settings",
++    "Models",
++    "Tasks settings",
++    "Appearance",
++    "About",
++    "New chat",
++    "New doc",
++    "New task",
++    // Pinned first, then the newest.
++    "Recipes",
++    "Ocean notes",
++    "System",
++    "Stone",
++    "Graphite",
++    "Keyboard shortcuts",
++    "Search everything for …",
++  ]);
++
++  await page.keyboard.type("tides at night");
++  await expect(option(page, /^Search everything for/)).toHaveAttribute("aria-selected", "true");
++  // Nothing is named that, so the search is the one row left, and Enter takes it.
++  expect(await options(page)).toEqual(['Search everything for "tides at night"']);
++  await page.keyboard.press("Enter");
++  await expect(menu(page)).toHaveCount(0);
++  await expect(page).toHaveURL("/search?q=tides+at+night");
++  await expect(field(page)).toHaveValue("tides at night");
++  // The menu was a layer, so Back is where it was opened.
++  await page.goBack();
++  await expect(page).toHaveURL("/tasks");
++});
++
++test("the command menu goes to a place, starts something, opens a chat and changes the theme", async ({ page }) => {
++  await open(page);
++  const run = async (words: string, row: string | RegExp) => {
++    await page.keyboard.press("ControlOrMeta+k");
++    await typing(page).fill(words);
++    await option(page, row).click();
++    await expect(menu(page)).toHaveCount(0);
++  };
++
++  await run("spend", "Spend");
++  await expect(page).toHaveURL("/spend");
++  await run("app", "Appearance");
++  await expect(page).toHaveURL("/settings/appearance");
++  await run("mod", "Models");
++  await expect(page).toHaveURL("/settings/models");
++
++  await run("new ta", "New task");
++  await expect(page.getByRole("dialog", { name: "New task" })).toBeVisible();
++  await page.keyboard.press("Escape");
++  await run("doc", "New doc");
++  await expect(page.getByRole("dialog", { name: "New doc" })).toBeVisible();
++  await page.keyboard.press("Escape");
++
++  await run("rec", "Recipes");
++  await expect(page).toHaveURL(`/c/${RECIPES!.id}`);
++  await expect(page.getByRole("heading", { name: "Recipes" })).toBeVisible();
++
++  // The theme rows write the stored choice: light, dark or system.
++  await run("graph", /^Graphite/);
++  await expect(page.locator("html")).toHaveClass(/dark/);
++  expect(await page.evaluate(() => localStorage.getItem("warpcore.theme"))).toBe("dark");
++  await run("stone", /^Stone/);
++  await expect(page.locator("html")).not.toHaveClass(/dark/);
++  expect(await page.evaluate(() => localStorage.getItem("warpcore.theme"))).toBe("light");
++  await page.keyboard.press("ControlOrMeta+k");
++  await expect(option(page, /^Stone/)).toContainText("Current");
++  await option(page, /^System/).click();
++  expect(await page.evaluate(() => localStorage.getItem("warpcore.theme"))).toBe("system");
++
++  await run("new chat", "New chat");
++  await expect(page).toHaveURL("/new");
++});
++
++test("? opens the keys list, and so does the command menu", async ({ page }) => {
++  await open(page);
++  await page.keyboard.press("?");
++  await expect(keys(page)).toBeVisible();
++  await expect(keys(page)).toContainText("Keys");
++  await expect(keys(page).getByRole("heading", { level: 3 })).toHaveText(["Everywhere", "Chat", "Tasks", "Docs"]);
++  // A key in its cap, and what it does, as one named row.
++  const row = keys(page).getByRole("group", { name: /K$/ });
++  await expect(row.locator("kbd[data-slot=kbd]")).toHaveText(["Ctrl", "K"]);
++  await expect(row).toContainText("Commands and search");
++  // Two columns: Chat stands beside Everywhere, not under it.
++  const everywhere = (await keys(page).getByRole("region", { name: "Everywhere" }).boundingBox())!;
++  const chat = (await keys(page).getByRole("region", { name: "Chat" }).boundingBox())!;
++  expect(chat.x).toBeGreaterThan(everywhere.x + everywhere.width - 1);
++  expect(Math.abs(chat.y - everywhere.y)).toBeLessThan(2);
++  // It has no keys of its own to answer: ? again does nothing, and Escape closes it.
++  await page.keyboard.press("Escape");
++  await expect(keys(page)).toHaveCount(0);
++  await expect(page).toHaveURL("/tasks");
++
++  await page.keyboard.press("ControlOrMeta+k");
++  await expect(typing(page)).toBeFocused();
++  await page.keyboard.type("keyb");
++  await expect(option(page, /^Keyboard shortcuts/)).toHaveAttribute("aria-selected", "true");
++  await page.keyboard.press("Enter");
++  await expect(menu(page)).toHaveCount(0);
++  await expect(keys(page)).toBeVisible();
++});
++
++test("a phone has neither layer", async ({ page }) => {
++  await page.setViewportSize({ width: 390, height: 844 });
++  await open(page);
++  await page.keyboard.press("ControlOrMeta+k");
++  await page.keyboard.press("?");
++  await page.waitForTimeout(300);
++  await expect(page.getByRole("dialog")).toHaveCount(0);
++  // Search still has its key.
++  await page.keyboard.press("/");
++  await expect(page).toHaveURL("/search");
++});
++
++test.describe("accessibility", () => {
++  for (const ground of ["light", "dark"] as const) {
++    for (const [name, width, height] of [
++      ["a laptop", 1440, 900],
++      ["an iPad in portrait", 820, 1180],
++    ] as const) {
++      test(`the command menu and the keys list, on ${name}, ${ground}`, async ({ page }) => {
++        await page.setViewportSize({ width, height });
++        await page.emulateMedia({ colorScheme: ground });
++        await open(page);
++        await page.keyboard.press("ControlOrMeta+k");
++        await expect(typing(page)).toBeFocused();
++        await expectNoBlockingViolations(page);
++        await page.keyboard.type("tides");
++        await expect(option(page, /^Search everything for/)).toBeVisible();
++        await expectNoBlockingViolations(page);
++        await page.keyboard.press("Escape");
++        await expect(menu(page)).toHaveCount(0);
++
++        await page.keyboard.press("?");
++        await expect(keys(page)).toBeVisible();
++        await expectNoBlockingViolations(page);
++      });
++    }
++  }
++});
+diff --git a/apps/web/e2e/shots/scenes/search.ts b/apps/web/e2e/shots/scenes/search.ts
+index fa692cf..4a3192b 100644
+--- a/apps/web/e2e/shots/scenes/search.ts
++++ b/apps/web/e2e/shots/scenes/search.ts
+@@ -1,34 +1,103 @@
+-import { expect } from "@playwright/test";
+-import { conversation, conversationList, type Scene } from "../support/scene";
+-import { SESSION } from "../world";
++import { expect, type Page } from "@playwright/test";
++import type { Scene } from "../support/scene";
++import { TASK } from "../world";
++
++/**
++ * Search: one page for tasks, docs and chats (it took the place of the chat list's search and the Docs
++ * search, whose scenes were `conversation-search` and `library-search`). And the two layers the keyboard
++ * opens from anywhere, the command menu and the list of keys, which have no phone form.
++ */
++const field = (page: Page) => page.getByRole("searchbox", { name: "Search tasks, docs, chats" });
++const section = (page: Page, name: string) => page.getByRole("region", { name: "Search" }).getByRole("region", { name });
+ 
+-/** Search: today, two searches, one in the chats list and one in Docs. Both become the Search page. */
+ export const scenes: Scene[] = [
+   {
+-    name: "conversation-search",
++    name: "search--results",
+     area: "search",
+-    screen: "chats",
++    screen: "results",
+     kind: "drawn",
++    frames: ["37:1784", "38:3535", "53:7288", "53:7736"],
++    sizes: ["desktop", "phone", "medium"],
++    draw: async (page) => {
++      await page.goto("/search?q=opaque");
++      await expect(field(page)).toHaveValue("opaque");
++      await expect(section(page, "Tasks").getByRole("listitem")).toHaveCount(1);
++      await expect(section(page, "Canvases").getByRole("listitem")).toHaveCount(1);
++      await expect(section(page, "Notes").locator("mark").first()).toBeVisible();
++      await expect(section(page, "Chats").getByRole("listitem")).toHaveCount(2);
++    },
++  },
++  {
++    name: "search--nothing-typed",
++    area: "search",
++    screen: "nothing-typed",
++    kind: "undrawn",
++    brief: "U-19",
+     frames: ["37:1784", "38:3535"],
+-    draw: async (page, at) => {
+-      await conversation(page, SESSION.opaque);
+-      await conversationList(page, at.narrow);
+-      await page.getByRole("searchbox", { name: "Search conversations" }).fill("opaque");
+-      await expect(page.getByRole("navigation", { name: "Conversations" }).locator("mark").first()).toBeVisible();
++    sizes: ["desktop", "phone", "medium"],
++    draw: async (page) => {
++      await page.goto("/search");
++      await expect(field(page)).toBeFocused();
++      await expect(page.getByRole("radio", { name: "All" })).toBeChecked();
+     },
+   },
+   {
+-    name: "library-search",
++    name: "search--nothing-found",
+     area: "search",
+-    screen: "docs",
+-    kind: "drawn",
++    screen: "nothing-found",
++    kind: "undrawn",
++    brief: "U-19",
++    frames: ["37:1784", "38:3535"],
++    sizes: ["desktop", "phone", "medium"],
++    draw: async (page) => {
++      await page.goto("/search?q=zeppelin");
++      await expect(page.getByText("Nothing matches.")).toBeVisible();
++    },
++  },
++  {
++    // The search of chats fails. Tasks, canvases and notes still show what they found.
++    name: "search--section-failed",
++    area: "search",
++    screen: "section-failed",
++    kind: "undrawn",
++    brief: "U-19",
+     frames: ["37:1784", "38:3535"],
++    sizes: ["desktop", "phone", "medium"],
++    world: { chatSearchFails: true },
++    draw: async (page) => {
++      await page.goto("/search?q=opaque");
++      await expect(section(page, "Chats").getByRole("button", { name: "Try again" })).toBeVisible();
++      await expect(section(page, "Tasks").getByRole("listitem")).toHaveCount(1);
++    },
++  },
++  {
++    name: "shell--command-menu",
++    area: "shell",
++    screen: "command-menu",
++    kind: "undrawn",
++    brief: "U-27",
++    frames: [],
++    sizes: ["desktop", "medium"],
++    draw: async (page) => {
++      await page.goto(`/tasks/${TASK.opaque}`);
++      await expect(page.getByRole("region", { name: "Task" }).getByRole("heading").first()).toBeVisible();
++      await page.keyboard.press("ControlOrMeta+k");
++      await expect(page.getByRole("dialog", { name: "Commands" }).getByRole("option", { name: /^Search everything for/ })).toBeAttached();
++    },
++  },
++  {
++    name: "shell--keys-list",
++    area: "shell",
++    screen: "keys-list",
++    kind: "undrawn",
++    brief: "U-27",
++    frames: [],
++    sizes: ["desktop", "medium"],
+     draw: async (page) => {
+-      const docs = page.getByRole("region", { name: "Docs" });
+-      await page.goto("/docs");
+-      await page.getByRole("searchbox", { name: "Search docs" }).fill("opaque");
+-      await expect(docs.getByRole("listitem")).toHaveCount(2);
+-      await expect(docs.locator("mark").first()).toBeVisible();
++      await page.goto(`/tasks/${TASK.opaque}`);
++      await expect(page.getByRole("region", { name: "Task" }).getByRole("heading").first()).toBeVisible();
++      await page.keyboard.press("?");
++      await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" }).getByRole("heading", { name: "Everywhere" })).toBeVisible();
+     },
+   },
+ ];
+diff --git a/apps/web/e2e/shots/world/chat.ts b/apps/web/e2e/shots/world/chat.ts
+index 8ddd7e4..a7f31eb 100644
+--- a/apps/web/e2e/shots/world/chat.ts
++++ b/apps/web/e2e/shots/world/chat.ts
+@@ -1,5 +1,5 @@
+ import { AliasesResponse, Message, SearchResult, Session } from "@warpcore/contracts";
+-import { ago, DAY, HOUR, id, MINUTE, type Area } from "./kit";
++import { ago, answer, DAY, HOUR, id, MINUTE, type Area } from "./kit";
+ 
+ /**
+  * Chat's part of the stand-in: the conversations, their messages, the aliases, and searching them. The sample
+@@ -166,7 +166,8 @@ const MESSAGES: Record<string, Message[]> = {
+   ],
+ };
+ 
+-export type ChatWorld = { aliases: AliasesResponse; sessions: Session[]; messages: Record<string, Message[]> };
++/** `chatSearchFails`: the search of chats answers with an error, for the picture of one failed section of Search. */
++export type ChatWorld = { aliases: AliasesResponse; sessions: Session[]; messages: Record<string, Message[]>; chatSearchFails?: boolean };
+ 
+ export const holds = (text: string | null, q: string) => Boolean(text?.toLowerCase().includes(q.toLowerCase()));
+ 
+@@ -185,7 +186,8 @@ export const chat: Area<ChatWorld> = {
+   handlers: {
+     "GET /aliases": ({ world }) => world.aliases,
+     "GET /sessions": ({ world, query }) => ({ sessions: query.get("archived") === "true" ? [] : world.sessions }),
+-    "GET /sessions/search": ({ world, query }) => ({ results: searchSessions(world, query.get("q") ?? "") }),
++    "GET /sessions/search": ({ world, query }) =>
++      world.chatSearchFails ? answer(500, { error: { code: "internal", message: "The server couldn't do that." } }) : { results: searchSessions(world, query.get("q") ?? "") },
+     "GET /sessions/:id": ({ world, params }) => {
+       const match = world.sessions.find((s) => s.id === params.id);
+       return match && { session: match };
+diff --git a/apps/web/e2e/support/found.ts b/apps/web/e2e/support/found.ts
+new file mode 100644
+index 0000000..b065bbd
+--- /dev/null
++++ b/apps/web/e2e/support/found.ts
+@@ -0,0 +1,150 @@
++import type { Page } from "@playwright/test";
++
++/**
++ * A small stand-in for the API, for the tests of Search and of the keys that work from anywhere
++ * (search.e2e.ts, shell-keys.e2e.ts): a few chats, docs and tasks, and the three calls a search
++ * makes. It writes down what was asked, and can be told to fail one of them.
++ */
++export const id = (kind: number, n: number) => `${String(kind).repeat(8)}-${String(kind).repeat(4)}-4${String(kind).repeat(3)}-8${String(kind).repeat(3)}-${String(n).padStart(12, "0")}`;
++const NOW = new Date(Date.UTC(2026, 5, 15, 12, 0, 0));
++const hoursAgo = (hours: number) => new Date(NOW.getTime() - hours * 3_600_000).toISOString();
++
++export type Chat = Record<string, unknown> & { id: string; title: string; said: string };
++export const chat = (n: number, title: string, said = "", fields: Record<string, unknown> = {}): Chat => ({
++  id: id(1, n),
++  title,
++  said,
++  projectTag: null,
++  partition: "personal",
++  lastSeq: 2,
++  createdAt: hoursAgo(100),
++  updatedAt: hoursAgo(n),
++  pinnedAt: null,
++  archivedAt: null,
++  replyState: null,
++  ...fields,
++});
++
++export type Doc = { id: string; sessionId: string; title: string; kind: "canvas" | "note"; written: string; createdAt: string; updatedAt: string };
++export const doc = (n: number, of: Chat, title: string, kind: "canvas" | "note", written = ""): Doc => ({ id: id(4, n), sessionId: of.id, title, kind, written, createdAt: hoursAgo(50), updatedAt: hoursAgo(n) });
++
++export type Task = Record<string, unknown> & { id: string; title: string; instructions: string };
++export const task = (n: number, of: Chat, title: string, instructions = title, fields: Record<string, unknown> = {}): Task => ({
++  id: id(2, n),
++  sessionId: of.id,
++  sessionTitle: of.title,
++  title,
++  instructions,
++  plan: [],
++  state: "done",
++  stopping: false,
++  progress: null,
++  stepsDone: 0,
++  alias: "coding",
++  spendCapUsd: 2,
++  spentUsd: null,
++  repo: { remote: "https://github.com/snds/hello.git", baseRef: "main" },
++  projectTag: null,
++  waiting: null,
++  outcome: null,
++  resolution: null,
++  resultUrl: null,
++  context: null,
++  elapsedMs: null,
++  createdAt: hoursAgo(60),
++  updatedAt: hoursAgo(n),
++  ...fields,
++});
++
++const OCEAN = chat(1, "Ocean notes", "how do tides work?");
++const RECIPES = chat(2, "Recipes", "a pinch of salt", { pinnedAt: hoursAgo(30) });
++const OLD = chat(3, "Tides, last year", "", { archivedAt: hoursAgo(20) });
++
++/** What the tests search, unless one brings its own. "tides" is in a chat's message, a canvas's text, a note's title and a task's instructions. */
++export const WORLD: { chats: Chat[]; docs: Doc[]; tasks: Task[] } = {
++  chats: [OCEAN, RECIPES, OLD],
++  docs: [doc(1, OCEAN, "The plan", "canvas", "Watch the tides before the weekend."), doc(2, RECIPES, "Tides, a reminder", "note"), doc(3, RECIPES, "Shopping", "note", "salt and flour")],
++  tasks: [task(1, OCEAN, "Chart the harbour", "Chart the harbour\n- read the tides table"), task(2, RECIPES, "Sort the recipes")],
++};
++export type World = { chats: Chat[]; docs: Doc[]; tasks: Task[] };
++
++const holds = (text: string, q: string) =>
++  q
++    .toLowerCase()
++    .split(/[^\p{L}\p{N}]+/u)
++    .filter(Boolean)
++    .every((word) => text.toLowerCase().includes(word));
++
++const sent = ({ said: _said, ...row }: Chat) => row;
++
++/**
++ * Answers the app from `world`, at a fixed midday. `asked` is every search the app made, in order:
++ * "chats tides", "docs canvas tides", "docs note tides", "tasks". Put a kind in `failing` and its
++ * search answers with an error until it's taken out again.
++ */
++export async function serve(page: Page, world: World = WORLD) {
++  const state = { asked: [] as string[], failing: new Set<"chats" | "canvas" | "note" | "tasks">(), chats: world.chats.map((c) => ({ ...c })) };
++  const broken = { status: 500, json: { error: { code: "internal", message: "The server couldn't do that." } } };
++  await page.routeWebSocket("**/api/docs/sync", (ws) => void ws.close().catch(() => {}));
++  await page.route("**/api/me", (r) => r.fulfill({ json: { identity: { email: "viewer@example.com", sub: "u1" } } }));
++  await page.route("**/api/aliases", (r) => r.fulfill({ json: { aliases: [{ alias: "general", description: "Everyday", model: "ollama_chat/a", fallback: "anthropic/b" }] } }));
++  await page.route("**/api/spend", (r) => r.fulfill({ json: { spend: { todayUsd: 0, capUsd: 10, warning: false } } }));
++  await page.route("**/api/updates", (r) => r.fulfill({ status: 404, json: { error: { code: "not_found", message: "No such route." } } }));
++  await page.route("**/api/monitor/attention", (r) => r.fulfill({ json: { paused: [], flagged: [] } }));
++  await page.route(/\/api\/sessions(\?.*)?$/, (r) => {
++    const archived = new URL(r.request().url()).searchParams.get("archived") === "true";
++    return r.fulfill({ json: { sessions: state.chats.filter((c) => Boolean(c.archivedAt) === archived).map(sent) } });
++  });
++  await page.route("**/api/sessions/search*", (r) => {
++    const q = new URL(r.request().url()).searchParams.get("q") ?? "";
++    state.asked.push(`chats ${q}`);
++    if (state.failing.has("chats")) return r.fulfill(broken);
++    const results = state.chats.filter((c) => holds(c.title, q) || holds(c.said, q)).map((c) => ({ session: sent(c), snippet: holds(c.title, q) ? null : c.said }));
++    return r.fulfill({ json: { results } });
++  });
++  await page.route(/\/api\/sessions\/[0-9a-f-]{36}$/, (r) => {
++    const row = state.chats.find((c) => r.request().url().endsWith(c.id));
++    if (!row) return r.fulfill({ status: 404, json: { error: { code: "not_found", message: "No such session." } } });
++    if (r.request().method() === "PATCH") {
++      const change = r.request().postDataJSON() as Record<string, unknown>;
++      if (typeof change.title === "string") row.title = change.title;
++      if ("archived" in change) row.archivedAt = change.archived ? NOW.toISOString() : null;
++      if ("pinned" in change) row.pinnedAt = change.pinned ? NOW.toISOString() : null;
++    }
++    return r.fulfill({ json: { session: sent(row) } });
++  });
++  await page.route(/\/api\/sessions\/[0-9a-f-]{36}\/messages/, (r) => r.fulfill({ json: { messages: [] } }));
++  await page.route(/\/replies\/active$/, (r) => r.fulfill({ json: { reply: null } }));
++  await page.route(/\/api\/sessions\/[0-9a-f-]{36}\/docs$/, (r) => {
++    const of = r.request().url().split("/sessions/")[1]!.slice(0, 36);
++    return r.fulfill({ json: { docs: world.docs.filter((d) => d.sessionId === of).map(({ written: _w, ...d }) => d) } });
++  });
++  await page.route(/\/api\/docs(\?.*)?$/, (r) => {
++    const url = new URL(r.request().url());
++    const q = url.searchParams.get("q");
++    const kind = url.searchParams.get("kind");
++    if (q) {
++      state.asked.push(`docs ${kind} ${q}`);
++      if (state.failing.has(kind as "canvas" | "note")) return r.fulfill(broken);
++    }
++    const items = world.docs
++      .filter((d) => !kind || d.kind === kind)
++      .filter((d) => !q || holds(d.title, q) || holds(d.written, q))
++      .map(({ written, ...d }) => ({ ...d, sessionTitle: world.chats.find((c) => c.id === d.sessionId)?.title ?? null, snippet: q && !holds(d.title, q) ? written : null }));
++    return r.fulfill({ json: { items } });
++  });
++  await page.route(/\/api\/tasks(\?.*)?$/, (r) => {
++    const url = new URL(r.request().url());
++    // The shell asks which tasks wait on the person. A search asks for them all.
++    if (url.searchParams.get("state")) return r.fulfill({ json: { tasks: [], available: true } });
++    state.asked.push("tasks");
++    if (state.failing.has("tasks")) return r.fulfill(broken);
++    return r.fulfill({ json: { tasks: world.tasks, available: true } });
++  });
++  await page.route(/\/api\/tasks\/[0-9a-f-]{36}$/, (r) => {
++    const found = world.tasks.find((t) => r.request().url().endsWith(t.id));
++    return found ? r.fulfill({ json: { task: found, trace: [] } }) : r.fulfill({ status: 404, json: { error: { code: "not_found", message: "No such task." } } });
++  });
++  await page.clock.setFixedTime(NOW);
++  return state;
++}
+diff --git a/apps/web/src/app-extension.css b/apps/web/src/app-extension.css
+index 1a92078..161489a 100644
+--- a/apps/web/src/app-extension.css
++++ b/apps/web/src/app-extension.css
+@@ -20,6 +20,8 @@
+   --c-composer-max-height-short: 5rem;
+   /* Unicron's knob. The alias picker's model names need more than its default (20rem). */
+   --c-popover-width: 24rem;
++  /* Search's one column, as Desktop 10 draws it (774): the room a list has beside a task. */
++  --c-search-column: 48.375rem;
+   /* Commented text in a canvas: the selection tint, as a selected row takes. */
+   --c-thread-mark: var(--primary-soft);
+ 
+diff --git a/apps/web/src/chat/chat-row.test.tsx b/apps/web/src/chat/chat-row.test.tsx
+index ad1419c..45e615c 100644
+--- a/apps/web/src/chat/chat-row.test.tsx
++++ b/apps/web/src/chat/chat-row.test.tsx
+@@ -83,6 +83,16 @@ describe("a chat row", () => {
+     expect(row().querySelector("[data-slot=list-row-detail]")).toHaveTextContent("an opaque token");
+   });
+ 
++  it("says an archived chat is archived only where it's asked to", () => {
++    const archived = session({ archivedAt: new Date().toISOString() });
++    const { rerender } = render(<ChatRow session={archived} href="/c/x" />);
++    expect(row()).not.toHaveTextContent("archived");
++    rerender(<ChatRow session={archived} href="/c/x" sayArchived />);
++    expect(row().querySelector("[data-slot=list-row-meta]")).toHaveTextContent(/\/\/ archived$/);
++    rerender(<ChatRow session={session()} href="/c/x" sayArchived />);
++    expect(row()).not.toHaveTextContent("archived");
++  });
++
+   it("has no menu outside a list, and today's menu inside one", () => {
+     const { unmount } = render(<ChatRow session={session()} href="/c/x" />);
+     expect(screen.queryByRole("button", { name: /Conversation actions/ })).toBeNull();
+diff --git a/apps/web/src/chat/chat-row.tsx b/apps/web/src/chat/chat-row.tsx
+index 5ece6a0..f956758 100644
+--- a/apps/web/src/chat/chat-row.tsx
++++ b/apps/web/src/chat/chat-row.tsx
+@@ -27,9 +27,24 @@ const UNREAD: NavMarkResolved = { kind: "square", tone: "neutral", words: "Unrea
+ /**
+  * One chat, in any list of chats: its title, then `3h // Lockdown // Work`, and one status word
+  * when it has one. Needs you comes before Running, which comes before Failed. A chat with a reply
+- * the person hasn't seen carries a square after its title. The row is a link to the chat.
++ * the person hasn't seen carries a square after its title. The row is a link to the chat. In
++ * Search, which finds archived chats too, an archived one ends its line with `// archived`.
+  */
+-export function ChatRow({ session, selected = false, href, snippet }: { session: Session; selected?: boolean; href: string; /** What a search matched, in place of nothing. */ snippet?: ReactNode }) {
++export function ChatRow({
++  session,
++  selected = false,
++  href,
++  snippet,
++  sayArchived = false,
++}: {
++  session: Session;
++  selected?: boolean;
++  href: string;
++  /** What a search matched, in place of nothing. */
++  snippet?: ReactNode;
++  /** Among chats that aren't all archived (Search), an archived one says so at the end of its meta line. */
++  sayArchived?: boolean;
++}) {
+   const { unread, live } = useConversation();
+   // What the tasks say now, once known, since an answer here clears it before the list is next fetched.
+   const waiting = useNeedsYou().sessions;
+@@ -54,7 +69,7 @@ export function ChatRow({ session, selected = false, href, snippet }: { session:
+           // One line. With no status word beside it, a mouse's overflow button comes up over the row's end, so the title makes room for it then.
+           <span className={`line-clamp-1 wrap-anywhere ${act && !status ? "pointer-fine:group-focus-within/chat-row:me-8 pointer-fine:group-hover/chat-row:me-8 pointer-fine:group-has-aria-expanded/chat-row:me-8" : ""}`}>{session.title ?? UNTITLED}</span>
+         }
+-        meta={meta(ago(session.updatedAt), session.projectTag, session.partition === "work" && "Work")}
++        meta={meta(ago(session.updatedAt), session.projectTag, session.partition === "work" && "Work", sayArchived && session.archivedAt && "archived")}
+         status={status}
+         tone={!needsYou && running ? "live" : "neutral"}
+         detail={snippet}
+diff --git a/apps/web/src/chat/conversation-list.tsx b/apps/web/src/chat/conversation-list.tsx
+index 5eba17a..8647170 100644
+--- a/apps/web/src/chat/conversation-list.tsx
++++ b/apps/web/src/chat/conversation-list.tsx
+@@ -1,6 +1,6 @@
+ import { useEffect, useMemo, useRef, useState } from "react";
+-import { Button, Highlight, Icon, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@unicron/ui";
+-import { searchWords, type SearchResult, type Session, type UpdateSessionRequest } from "@warpcore/contracts";
++import { Button, Icon } from "@unicron/ui";
++import type { Session, UpdateSessionRequest } from "@warpcore/contracts";
+ import { api, ApiFailure } from "./api";
+ import { useConversation } from "./conversation-state";
+ import { DeleteDialog, ProjectDialog, RenameDialog } from "./list-dialogs";
+@@ -12,59 +12,19 @@ import { UndoBar } from "../shell/undo";
+ import { UNTITLED } from "./title";
+ import { refocusSoon } from "../shell/focus";
+ 
+-/** Long enough that typing a word asks once, short enough to feel like it's keeping up. */
+-const SEARCH_DELAY_MS = 200;
+-
+ const wordsFor = (err: unknown) => (err instanceof ApiFailure ? err.message : "That didn't go through. Check your connection and try again.");
+ 
+ type Dialog = { kind: "rename" | "project" | "delete"; session: Session } | null;
+ 
+-/** `version` asks again after a change, so a renamed or deleted result doesn't linger. */
+-function useSearch(query: string, version: number) {
+-  const [results, setResults] = useState<SearchResult[] | null>(null);
+-  const [failed, setFailed] = useState(false);
+-  const searchable = searchWords(query).length > 0;
+-
+-  useEffect(() => {
+-    if (!searchable) {
+-      setResults(null);
+-      setFailed(false);
+-      return;
+-    }
+-    let current = true;
+-    const timer = setTimeout(() => {
+-      api.search(query.trim()).then(
+-        (found) => {
+-          if (!current) return;
+-          setResults(found);
+-          setFailed(false);
+-        },
+-        () => {
+-          if (current) setFailed(true);
+-        },
+-      );
+-    }, SEARCH_DELAY_MS);
+-    return () => {
+-      current = false;
+-      clearTimeout(timer);
+-    };
+-  }, [query, searchable, version]);
+-
+-  return { results, failed, searching: searchable };
+-}
+-
+ /** Every conversation, with New at the top. Shown beside the content, or in a sheet where there's no room. */
+ export function ConversationList({ viewer, onChosen, onCollapse }: { viewer: string | null | undefined; onChosen?: () => void; onCollapse?: () => void }) {
+   const { sessions, session, open, startNew, changeSession, deleteSession } = useConversation();
+   const [view, setViewState] = useState<ListView>(readView);
+   const [archived, setArchived] = useState<Session[]>([]);
+-  const [query, setQuery] = useState("");
+   const [dialog, setDialog] = useState<Dialog>(null);
+   const [problem, setProblem] = useState<string | null>(null);
+-  const [changes, setChanges] = useState(0);
+   /** The last reversible thing done here, offered back until Undo has had its time. */
+   const [undoable, setUndoable] = useState<{ what: string; back: () => Promise<void> } | null>(null);
+-  const { results, failed, searching } = useSearch(query, changes);
+   // Where focus goes when the row it was on goes away.
+   const start = useRef<HTMLDivElement>(null);
+   const refocus = () => refocusSoon(() => start.current?.querySelector("button"));
+@@ -91,7 +51,6 @@ export function ConversationList({ viewer, onChosen, onCollapse }: { viewer: str
+ 
+   const change = async (id: string, patch: UpdateSessionRequest) => {
+     await changeSession(id, patch);
+-    setChanges((n) => n + 1);
+     if (view.archived) await loadArchived();
+   };
+ 
+@@ -125,7 +84,7 @@ export function ConversationList({ viewer, onChosen, onCollapse }: { viewer: str
+ 
+   // A row is a link to its chat. The list does the rest for it: its menu's actions, and closing a sheet once one is chosen.
+   const host: ChatRowHost = { onAction, onChosen: () => onChosen?.() };
+-  const row = (s: Session, snippet?: React.ReactNode) => <ChatRow key={s.id} session={s} selected={s.id === session?.id} href={sessionPath(s.id)} snippet={snippet} />;
++  const row = (s: Session) => <ChatRow key={s.id} session={s} selected={s.id === session?.id} href={sessionPath(s.id)} />;
+ 
+   return (
+     <div className="flex min-h-0 flex-1 flex-col gap-2 p-2">
+@@ -139,35 +98,19 @@ export function ConversationList({ viewer, onChosen, onCollapse }: { viewer: str
+         </div>
+       )}
+ 
+-      <div ref={start} className="shrink-0 *:w-full">
+-        <Button
+-          variant="outline"
+-          onClick={() => {
+-            startNew();
+-            onChosen?.();
+-          }}
+-        >
+-          <Icon name="add" data-icon="inline-start" />
+-          New conversation
+-        </Button>
+-      </div>
+-
+-      <div className="flex shrink-0 items-center gap-1">
+-        <div className="min-w-0 flex-1">
+-          <InputGroup>
+-            <InputGroupAddon>
+-              <Icon name="search" />
+-            </InputGroupAddon>
+-            {/* Not `type="search"`, whose own clear button would sit beside this one, in only some browsers. */}
+-            <InputGroupInput role="searchbox" enterKeyHint="search" aria-label="Search conversations" placeholder="Search" maxLength={200} value={query} onChange={(e) => setQuery(e.target.value)} />
+-            {query && (
+-              <InputGroupAddon align="inline-end">
+-                <InputGroupButton size="icon-xs" aria-label="Clear search" onClick={() => setQuery("")}>
+-                  <Icon name="close" />
+-                </InputGroupButton>
+-              </InputGroupAddon>
+-            )}
+-          </InputGroup>
++      {/* Finding a chat by its words is Search's job now (the top bar, or `/`). What's left here is how the list is sorted and filtered. */}
++      <div ref={start} className="flex shrink-0 items-center gap-1">
++        <div className="min-w-0 flex-1 *:w-full">
++          <Button
++            variant="outline"
++            onClick={() => {
++              startNew();
++              onChosen?.();
++            }}
++          >
++            <Icon name="add" data-icon="inline-start" />
++            New conversation
++          </Button>
+         </div>
+         <ListViewMenu view={view} projects={projects} hasWork={hasWork} onChange={setView} />
+       </div>
+@@ -191,7 +134,7 @@ export function ConversationList({ viewer, onChosen, onCollapse }: { viewer: str
+         </p>
+       )}
+ 
+-      {isFiltered(view) && !searching && (
++      {isFiltered(view) && (
+         <div className="flex shrink-0 items-center justify-between gap-2 pl-2 text-xs text-muted-foreground">
+           <span className="min-w-0 truncate">{[view.archived && "Archived", view.partition !== "all" && (view.partition === "work" ? "Work" : "Personal"), view.project].filter(Boolean).join(" · ")}</span>
+           <Button variant="ghost" size="sm" onClick={() => setView({ ...view, partition: DEFAULT_VIEW.partition, project: DEFAULT_VIEW.project, archived: DEFAULT_VIEW.archived })}>
+@@ -202,19 +145,7 @@ export function ConversationList({ viewer, onChosen, onCollapse }: { viewer: str
+ 
+       <ChatRowHostProvider value={host}>
+         <nav aria-label="Conversations" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+-          {searching ? (
+-            failed ? (
+-              <p role="alert" className="px-2 py-4 text-center text-sm text-destructive">
+-                Search didn't go through. Check your connection and try again.
+-              </p>
+-            ) : results === null ? (
+-              <p className="px-2 py-4 text-center text-sm text-muted-foreground">Searching.</p>
+-            ) : results.length === 0 ? (
+-              <p className="px-2 py-4 text-center text-sm text-muted-foreground">Nothing matches that.</p>
+-            ) : (
+-              <div role="list">{results.map((r) => row(r.session, r.snippet ? <Highlight text={r.snippet} query={searchWords(query)} /> : undefined))}</div>
+-            )
+-          ) : sections.length === 0 ? (
++          {sections.length === 0 ? (
+             <p className="px-2 py-4 text-center text-sm text-muted-foreground">
+               {isFiltered(view) ? "Nothing here with these filters." : "Your conversations will appear here."}
+             </p>
+@@ -244,7 +175,6 @@ export function ConversationList({ viewer, onChosen, onCollapse }: { viewer: str
+           onDelete={async (id) => {
+             await deleteSession(id);
+             refocus();
+-            setChanges((n) => n + 1);
+             if (view.archived) await loadArchived();
+           }}
+         />
+diff --git a/apps/web/src/docs/docs-list.tsx b/apps/web/src/docs/docs-list.tsx
+index a236b21..2c8d551 100644
+--- a/apps/web/src/docs/docs-list.tsx
++++ b/apps/web/src/docs/docs-list.tsx
+@@ -1,13 +1,11 @@
+ import { useEffect, useState } from "react";
+-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Highlight, Icon, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, SectionHeader, ToggleGroup, ToggleGroupItem, useAppFrame } from "@unicron/ui";
+-import { searchWords, type DocKind, type LibraryItem } from "@warpcore/contracts";
++import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Icon, SectionHeader, ToggleGroup, ToggleGroupItem, useAppFrame } from "@unicron/ui";
++import type { DocKind, LibraryItem } from "@warpcore/contracts";
+ import { api } from "../chat/api";
+ import { docPath } from "../chat/route";
+ import { useOpenCreate } from "../shell/create";
+ import { DocRow } from "./doc-row";
+ 
+-/** Long enough that typing a word asks once, short enough to feel like it's keeping up. */
+-const SEARCH_DELAY_MS = 200;
+ type Kind = "all" | DocKind;
+ 
+ const KINDS: { kind: DocKind; heading: string }[] = [
+@@ -17,10 +15,9 @@ const KINDS: { kind: DocKind; heading: string }[] = [
+ 
+ /**
+  * Everything conversations have made, for finding it again. Opening an item goes to its own address,
+- * `/docs/<id>?chat=<conversation>`.
++ * `/docs/<id>?chat=<conversation>`. Finding a doc by its words is Search's job (its Docs chip).
+  */
+ export function DocsList() {
+-  const [query, setQuery] = useState("");
+   const [kind, setKind] = useState<Kind>("all");
+   const [items, setItems] = useState<LibraryItem[] | null>(null);
+   const [failed, setFailed] = useState(false);
+@@ -28,38 +25,25 @@ export function DocsList() {
+   const { layout } = useAppFrame();
+   const phone = layout === "phone" || layout === "rail";
+ 
+-  const searching = query.trim().length > 0;
+   /** No docs at all: the empty state, with New doc as its one action. */
+-  const nothingYet = !failed && items?.length === 0 && !searching && kind === "all";
+-  const searchable = searchWords(query).length > 0;
++  const nothingYet = !failed && items?.length === 0 && kind === "all";
+ 
+   useEffect(() => {
+-    if (searching && !searchable) {
+-      setItems([]);
+-      setFailed(false);
+-      return;
+-    }
+     let current = true;
+-    const timer = setTimeout(
++    api.library({ kind: kind === "all" ? undefined : kind }).then(
++      (found) => {
++        if (!current) return;
++        setItems(found);
++        setFailed(false);
++      },
+       () => {
+-        api.library({ q: searching ? query.trim() : undefined, kind: kind === "all" ? undefined : kind }).then(
+-          (found) => {
+-            if (!current) return;
+-            setItems(found);
+-            setFailed(false);
+-          },
+-          () => {
+-            if (current) setFailed(true);
+-          },
+-        );
++        if (current) setFailed(true);
+       },
+-      searching ? SEARCH_DELAY_MS : 0,
+     );
+     return () => {
+       current = false;
+-      clearTimeout(timer);
+     };
+-  }, [kind, query, searchable, searching]);
++  }, [kind]);
+ 
+   return (
+     <section aria-label="Docs" className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-surface-slot">
+@@ -76,21 +60,6 @@ export function DocsList() {
+         </div>
+ 
+         <div className="flex shrink-0 flex-wrap items-center gap-2">
+-          <div className="min-w-48 flex-1">
+-            <InputGroup>
+-              <InputGroupAddon>
+-                <Icon name="search" />
+-              </InputGroupAddon>
+-              <InputGroupInput role="searchbox" enterKeyHint="search" aria-label="Search docs" placeholder="Search titles and what's written" maxLength={200} value={query} onChange={(e) => setQuery(e.target.value)} />
+-              {query && (
+-                <InputGroupAddon align="inline-end">
+-                  <InputGroupButton size="icon-xs" aria-label="Clear search" onClick={() => setQuery("")}>
+-                    <Icon name="close" />
+-                  </InputGroupButton>
+-                </InputGroupAddon>
+-              )}
+-            </InputGroup>
+-          </div>
+           <ToggleGroup
+             aria-label="Show"
+             value={[kind]}
+@@ -121,13 +90,13 @@ export function DocsList() {
+                   <SectionHeader title={heading} count={mine.length} level={3} />
+                   <div role="list" aria-label={heading}>
+                     {mine.map((item) => (
+-                      <DocRow key={item.id} doc={item} href={docPath(item.id, item.sessionId)} snippet={item.snippet ? <Highlight text={item.snippet} query={searchWords(query)} /> : undefined} />
++                      <DocRow key={item.id} doc={item} href={docPath(item.id, item.sessionId)} />
+                     ))}
+                   </div>
+                 </section>
+               );
+             })
+-          ) : searching || kind !== "all" ? (
++          ) : kind !== "all" ? (
+             <p className="py-4 text-center text-sm text-muted-foreground">Nothing matches that.</p>
+           ) : (
+             <Empty className="flex-1">
+diff --git a/apps/web/src/search/chat-actions.tsx b/apps/web/src/search/chat-actions.tsx
+new file mode 100644
+index 0000000..fc8bd67
+--- /dev/null
++++ b/apps/web/src/search/chat-actions.tsx
+@@ -0,0 +1,94 @@
++import { useMemo, useState, type ReactNode } from "react";
++import type { Session, UpdateSessionRequest } from "@warpcore/contracts";
++import { ApiFailure } from "../chat/api";
++import type { ChatRowHost, RowAction } from "../chat/chat-row";
++import { useConversation } from "../chat/conversation-state";
++import { DeleteDialog, ProjectDialog, RenameDialog } from "../chat/list-dialogs";
++import { projectsIn } from "../chat/list-view";
++import { UNTITLED } from "../chat/title";
++import { UndoBar } from "../shell/undo";
++
++const wordsFor = (err: unknown) => (err instanceof ApiFailure ? err.message : "That didn't go through. Check your connection and try again.");
++
++type Asking = { kind: "rename" | "project" | "delete"; session: Session } | null;
++
++/**
++ * What a chat's row needs around it to keep its menu in Search, as it has in the chat list: Rename,
++ * Project and Delete ask in a dialog; Pin, Unpin, Archive and Unarchive happen at once, with Undo
++ * for the two that take something away. `onChanged` runs after each, so the results are asked for
++ * again. `notices` goes above the results, and `dialogs` anywhere.
++ */
++export function useChatActions(onChanged: () => void): { host: ChatRowHost; notices: ReactNode; dialogs: ReactNode } {
++  const { sessions, changeSession, deleteSession } = useConversation();
++  const [asking, setAsking] = useState<Asking>(null);
++  const [problem, setProblem] = useState<string | null>(null);
++  /** The last reversible thing done here, offered back until Undo has had its time. */
++  const [undoable, setUndoable] = useState<{ what: string; back: () => Promise<void> } | null>(null);
++  const projects = useMemo(() => projectsIn(sessions), [sessions]);
++
++  const change = async (id: string, patch: UpdateSessionRequest) => {
++    await changeSession(id, patch);
++    onChanged();
++  };
++
++  const onAction = (target: Session, action: RowAction) => {
++    if (action === "rename" || action === "project" || action === "delete") {
++      setAsking({ kind: action, session: target });
++      return;
++    }
++    setProblem(null);
++    const patch = action === "pin" ? { pinned: !target.pinnedAt } : { archived: !target.archivedAt };
++    const name = target.title ?? UNTITLED;
++    const undo =
++      patch.archived === true
++        ? { what: `Archived ${name}`, back: () => change(target.id, { archived: false }) }
++        : patch.pinned === false
++          ? { what: `Unpinned ${name}`, back: () => change(target.id, { pinned: true }) }
++          : null;
++    change(target.id, patch).then(
++      () => setUndoable(undo),
++      (err: unknown) => setProblem(wordsFor(err)),
++    );
++  };
++
++  const notices = (
++    <>
++      {undoable && (
++        <UndoBar
++          what={undoable.what}
++          onDone={() => setUndoable(null)}
++          onUndo={() => {
++            const { back } = undoable;
++            setUndoable(null);
++            back().catch((err: unknown) => setProblem(wordsFor(err)));
++          }}
++        />
++      )}
++      {problem && (
++        <p role="alert" className="type-caption text-critical-text">
++          {problem}
++        </p>
++      )}
++    </>
++  );
++
++  const close = () => setAsking(null);
++  const dialogs = (
++    <>
++      {asking?.kind === "rename" && <RenameDialog session={asking.session} onClose={close} onChange={change} />}
++      {asking?.kind === "project" && <ProjectDialog session={asking.session} projects={projects} onClose={close} onChange={change} />}
++      {asking?.kind === "delete" && (
++        <DeleteDialog
++          session={asking.session}
++          onClose={close}
++          onDelete={async (id) => {
++            await deleteSession(id);
++            onChanged();
++          }}
++        />
++      )}
++    </>
++  );
++
++  return { host: { onAction }, notices, dialogs };
++}
+diff --git a/apps/web/src/search/search-page.test.tsx b/apps/web/src/search/search-page.test.tsx
+new file mode 100644
+index 0000000..c9a8ef7
+--- /dev/null
++++ b/apps/web/src/search/search-page.test.tsx
+@@ -0,0 +1,185 @@
++import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import type { LibraryItem, SearchResult, Session, TaskView } from "@warpcore/contracts";
++import { api } from "../chat/api";
++import { routeFor, type Route } from "../chat/route";
++import { useRoute } from "../shell/navigation";
++import { SearchPage } from "./search-page";
++import { SEARCH_DELAY_MS } from "./use-search";
++
++vi.mock("../chat/conversation-state", () => ({ useConversation: () => ({ sessions: [], unread: new Set(), live: null, changeSession: vi.fn(), deleteSession: vi.fn() }) }));
++vi.mock("../tasks/tasks-state", () => ({ useNeedsYou: () => ({ sessions: null, count: 0, refresh: () => {} }) }));
++
++const NOW = new Date().toISOString();
++const chat = (n: number, title: string, over: Partial<Session> = {}): Session => ({ id: `11111111-1111-4111-8111-00000000000${n}`, title, projectTag: null, partition: "personal", lastSeq: 0, createdAt: NOW, updatedAt: NOW, pinnedAt: null, archivedAt: null, replyState: null, needsYou: false, ...over });
++const found = (session: Session, snippet: string | null = null): SearchResult => ({ session, snippet });
++const item = (n: number, title: string, kind: "canvas" | "note", snippet: string | null = null): LibraryItem => ({ id: `44444444-4444-4444-8444-00000000000${n}`, sessionId: chat(1, "Ocean notes").id, title, kind, createdAt: NOW, updatedAt: NOW, sessionTitle: "Ocean notes", snippet });
++const task = (n: number, title: string, instructions = title) =>
++  ({ id: `22222222-2222-4222-8222-00000000000${n}`, sessionId: chat(1, "x").id, sessionTitle: "Ocean notes", title, instructions, state: "done", stopping: false, progress: null, alias: "coding", gaming: null, elapsedMs: null, updatedAt: NOW }) as unknown as TaskView;
++
++/** The server, as Search asks it. Each test changes only what it's about. */
++function serve({ chats = [found(chat(1, "Ocean notes"), "how do tides work?")], canvases = [item(1, "The plan", "canvas", "Watch the tides.")], notes = [] as LibraryItem[], tasks = [task(1, "Chart the harbour", "read the tides table"), task(2, "Sort the recipes")] } = {}) {
++  return {
++    search: vi.spyOn(api, "search").mockResolvedValue(chats),
++    library: vi.spyOn(api, "library").mockImplementation(({ kind }) => Promise.resolve(kind === "note" ? notes : canvases)),
++    tasks: vi.spyOn(api, "tasks").mockResolvedValue({ tasks, available: true }),
++  };
++}
++
++/** The page under the address, as the shell mounts it. */
++function Page() {
++  const route = useRoute();
++  return route.kind === "search" ? <SearchPage route={route as Extract<Route, { kind: "search" }>} /> : <p>Left Search for {window.location.pathname}</p>;
++}
++const show = (address = "/search") => {
++  window.history.replaceState(null, "", address);
++  return render(<Page />);
++};
++const field = () => screen.getByRole("searchbox", { name: "Search tasks, docs, chats" });
++const section = (name: string) => screen.queryByRole("region", { name });
++const titles = (name: string) => within(section(name)!).getAllByRole("link").map((link) => link.textContent);
++const chipText = (name: RegExp) => screen.getByRole("radio", { name }).textContent;
++
++beforeEach(() => window.history.replaceState(null, "", "/search"));
++afterEach(() => {
++  cleanup();
++  vi.useRealTimers();
++  vi.restoreAllMocks();
++});
++
++describe("Search", () => {
++  it("starts with its field focused and the four chips, and asks for nothing", () => {
++    const asked = serve();
++    show();
++    expect(field()).toHaveFocus();
++    expect(screen.getAllByRole("radio").map((chip) => chip.textContent)).toEqual(["All", "Tasks", "Docs", "Chats"]);
++    expect(screen.getByRole("radio", { name: "All" })).toBeChecked();
++    expect(screen.queryAllByRole("heading", { level: 2 })).toEqual([]);
++    expect(asked.search).not.toHaveBeenCalled();
++    expect(asked.tasks).not.toHaveBeenCalled();
++  });
++
++  it("searches the words in the address at once, in four sections with their counts", async () => {
++    const asked = serve();
++    show("/search?q=tides");
++    expect(field()).toHaveValue("tides");
++    await waitFor(() => expect(titles("Chats")).toEqual(["Ocean notes"]));
++    expect(titles("Tasks")).toEqual(["Chart the harbour"]);
++    expect(titles("Canvases")).toEqual(["The plan"]);
++    expect(section("Notes")).toBeNull();
++    expect(asked.search).toHaveBeenCalledWith("tides");
++    expect(asked.library).toHaveBeenCalledWith({ q: "tides", kind: "canvas" });
++    expect(asked.library).toHaveBeenCalledWith({ q: "tides", kind: "note" });
++    expect(chipText(/^All/)).toBe("All 03");
++    expect(chipText(/^Docs/)).toBe("Docs 01");
++    expect(screen.getByRole("status")).toHaveTextContent("3 results");
++    // What matched in a message or a doc's text is marked.
++    expect([...document.querySelectorAll("mark")].map((mark) => mark.textContent)).toEqual(["tides", "tides"]);
++  });
++
++  it("asks 200 ms after the last key, writes the words into the address, and never asks for punctuation alone", async () => {
++    vi.useFakeTimers();
++    const asked = serve();
++    show();
++    fireEvent.change(field(), { target: { value: "ti" } });
++    fireEvent.change(field(), { target: { value: "tides" } });
++    expect(window.location.search).toBe("?q=tides");
++    await act(() => vi.advanceTimersByTimeAsync(SEARCH_DELAY_MS - 1));
++    expect(asked.search).not.toHaveBeenCalled();
++    await act(() => vi.advanceTimersByTimeAsync(1));
++    expect(asked.search).toHaveBeenCalledTimes(1);
++    expect(asked.search).toHaveBeenCalledWith("tides");
++
++    fireEvent.change(field(), { target: { value: "???" } });
++    await act(() => vi.advanceTimersByTimeAsync(SEARCH_DELAY_MS * 2));
++    expect(asked.search).toHaveBeenCalledTimes(1);
++    expect(screen.queryAllByRole("heading", { level: 2 })).toEqual([]);
++    expect(screen.queryByText("Nothing matches.")).toBeNull();
++  });
++
++  it("says when nothing matches, with no action", async () => {
++    serve({ chats: [], canvases: [], tasks: [] });
++    show("/search?q=zzz");
++    expect(await screen.findByText("Nothing matches.")).toBeInTheDocument();
++    expect(screen.getByText("Search // 00")).toBeInTheDocument();
++    expect(screen.getByText("Try fewer or different words.")).toBeInTheDocument();
++    expect(screen.getByRole("status")).toHaveTextContent("No results");
++    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
++  });
++
++  it("keeps the other sections when one search fails, and tries that one again", async () => {
++    const asked = serve();
++    asked.search.mockRejectedValueOnce(new Error("offline"));
++    show("/search?q=tides");
++    const failed = await screen.findByRole("alert");
++    expect(failed).toHaveTextContent("Chats couldn't be searched. Check your connection and try again.");
++    expect(titles("Tasks")).toEqual(["Chart the harbour"]);
++    expect(titles("Canvases")).toEqual(["The plan"]);
++    // What isn't known isn't counted, and nothing says "Nothing matches."
++    expect(chipText(/^All/)).toBe("All");
++    expect(chipText(/^Tasks/)).toBe("Tasks 01");
++    expect(screen.queryByText("Nothing matches.")).toBeNull();
++
++    fireEvent.click(within(section("Chats")!).getByRole("button", { name: "Try again" }));
++    await waitFor(() => expect(titles("Chats")).toEqual(["Ocean notes"]));
++    expect(screen.queryByRole("alert")).toBeNull();
++    expect(chipText(/^All/)).toBe("All 03");
++  });
++
++  it("shows one kind under its chip, keeps the choice in the address, and says an archived chat is archived", async () => {
++    serve({ chats: [found(chat(1, "Ocean notes")), found(chat(2, "Old tide tables", { archivedAt: NOW }))] });
++    show("/search?q=tide");
++    await waitFor(() => expect(titles("Chats")).toHaveLength(2));
++    fireEvent.click(screen.getByRole("radio", { name: /^Chats/ }));
++    expect(window.location.search).toBe("?q=tide&in=chats");
++    expect(section("Tasks")).toBeNull();
++    expect(section("Canvases")).toBeNull();
++    const rows = within(section("Chats")!).getAllByRole("listitem");
++    expect(rows[0]).not.toHaveTextContent("archived");
++    expect(rows[1]).toHaveTextContent("// archived");
++    expect(screen.getByRole("status")).toHaveTextContent("2 results");
++  });
++
++  it("shows 30 of a section that has more, and says so", async () => {
++    serve({ chats: Array.from({ length: 30 }, (_, n) => found(chat(1, `Harbour ${n}`, { id: `11111111-1111-4111-8111-0000000001${String(n).padStart(2, "0")}` }))), canvases: [], tasks: [] });
++    show("/search?q=harbour");
++    await waitFor(() => expect(titles("Chats")).toHaveLength(30));
++    expect(within(section("Chats")!).getByRole("heading")).toHaveTextContent(/Chats\s*30\+/);
++    expect(section("Chats")).toHaveTextContent("Showing the first 30. Add words to narrow it.");
++    expect(chipText(/^All/)).toBe("All 30+");
++    expect(screen.getByRole("status")).toHaveTextContent("30+ results");
++  });
++
++  it("moves from the field into the results with Arrow Down, and back with Arrow Up", async () => {
++    serve();
++    show("/search?q=tides");
++    await waitFor(() => expect(titles("Chats")).toEqual(["Ocean notes"]));
++    fireEvent.keyDown(field(), { key: "ArrowDown" });
++    expect(screen.getByRole("link", { name: "Chart the harbour" })).toHaveFocus();
++    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
++    expect(screen.getByRole("link", { name: "The plan" })).toHaveFocus();
++    fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" });
++    fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" });
++    expect(field()).toHaveFocus();
++  });
++
++  it("Escape empties the field, and with nothing in it leaves Search", async () => {
++    serve();
++    window.history.replaceState(null, "", "/tasks");
++    render(<Page />);
++    act(() => {
++      window.history.pushState({ pushed: 1 }, "", "/search?q=tides");
++      window.dispatchEvent(new PopStateEvent("popstate"));
++    });
++    await waitFor(() => expect(titles("Chats")).toEqual(["Ocean notes"]));
++    fireEvent.keyDown(screen.getByRole("link", { name: "Ocean notes" }), { key: "Escape" });
++    expect(field()).toHaveValue("");
++    expect(field()).toHaveFocus();
++    expect(window.location.pathname + window.location.search).toBe("/search");
++    expect(routeFor(window.location.pathname).kind).toBe("search");
++
++    const back = vi.spyOn(window.history, "back").mockImplementation(() => {});
++    fireEvent.keyDown(field(), { key: "Escape" });
++    expect(back).toHaveBeenCalledTimes(1);
++  });
++});
+diff --git a/apps/web/src/search/search-page.tsx b/apps/web/src/search/search-page.tsx
+new file mode 100644
+index 0000000..5e3667f
+--- /dev/null
++++ b/apps/web/src/search/search-page.tsx
+@@ -0,0 +1,189 @@
++import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
++import { AppFrameColumn, Banner, Button, EmptyState, FilterChip, FilterChipGroup, Highlight, SearchField, SectionHeader, Skeleton, useAppFrame } from "@unicron/ui";
++import { searchWords } from "@warpcore/contracts";
++import { ChatRow, ChatRowHostProvider } from "../chat/chat-row";
++import { docPath, pathFor, sessionPath, taskPath, type Route } from "../chat/route";
++import { DocRow } from "../docs/doc-row";
++import { count } from "../shell/format";
++import { goBack, navigate } from "../shell/navigation";
++import { ShellNotices } from "../shell/notices";
++import { TaskRow } from "../tasks/task-row";
++import { useChatActions } from "./chat-actions";
++import { useSearch, type Found } from "./use-search";
++import { scopeOf, SECTION_LIMIT, TASK_CAP, type Scope } from "./words";
++
++/** The field's id, so `/` can put the caret in it from anywhere (shell/shell.tsx names the same one). */
++export const SEARCH_FIELD_ID = "search-words";
++
++const CHIPS: { scope: Scope; label: string }[] = [
++  { scope: "all", label: "All" },
++  { scope: "tasks", label: "Tasks" },
++  { scope: "docs", label: "Docs" },
++  { scope: "chats", label: "Chats" },
++];
++
++/** How many a search found, once it has: a section at its limit says `30+`, and so does a sum that holds one. */
++type Tally = { n: number; more: boolean };
++const tallyOf = (...found: Found<unknown>[]): Tally | null =>
++  found.every((one) => one.state === "done") ? found.reduce<Tally>((sum, one) => (one.state === "done" ? { n: sum.n + one.items.length, more: sum.more || one.more } : sum), { n: 0, more: false }) : null;
++const shown = (tally: Tally | null) => (tally ? `${count(tally.n)}${tally.more ? "+" : ""}` : undefined);
++
++/**
++ * One kind of result, under its header and count. While it's being asked for, rows' outlines. When
++ * its search failed, that alone, with a way to try again; the other sections are not held up by it.
++ * With nothing found it leaves no trace.
++ */
++function ResultSection<T>({ title, found, onRetry, foot, children }: { title: string; found: Found<T>; onRetry: () => void; foot?: ReactNode; children: (item: T) => ReactNode }) {
++  if (found.state === "idle" || (found.state === "done" && found.items.length === 0)) return null;
++  return (
++    <section aria-label={title} aria-busy={found.state === "searching" || undefined} className="flex flex-col">
++      <SectionHeader title={title} level={2} count={found.state === "done" ? shown({ n: found.items.length, more: found.more }) : undefined} />
++      {found.state === "searching" ? (
++        <div className="flex flex-col gap-5 py-5">
++          <Skeleton variant="row" />
++          <Skeleton variant="row" />
++        </div>
++      ) : found.state === "failed" ? (
++        <div className="py-4">
++          <Banner
++            tone="critical"
++            size="compact"
++            body={`${title} couldn't be searched. Check your connection and try again.`}
++            action={
++              <Button variant="secondary" size="sm" onClick={onRetry}>
++                Try again
++              </Button>
++            }
++          />
++        </div>
++      ) : (
++        <>
++          <div role="list" aria-label={title}>
++            {found.items.map(children)}
++          </div>
++          {found.more && <p className="type-meta text-muted-foreground pt-3">Showing the first {SECTION_LIMIT}. Add words to narrow it.</p>}
++          {foot}
++        </>
++      )}
++    </section>
++  );
++}
++
++/**
++ * Search, for everything: tasks, canvases, notes and chats, by their words. One field, a chip for
++ * each kind with how many it found, and the results in sections. The words and the chip are in the
++ * address (`/search?q=opaque&in=docs`), so a result's way back is the same results.
++ *
++ * Keys: Arrow Down goes from the field into the results and along them, Arrow Up comes back.
++ * Escape empties the field, and with nothing in it leaves Search.
++ */
++export function SearchPage({ route }: { route: Extract<Route, { kind: "search" }> }) {
++  const { phone } = useAppFrame();
++  const scope = scopeOf(route.in);
++  const [text, setText] = useState(route.q);
++  const search = useSearch(text);
++  const { host, notices, dialogs } = useChatActions(search.refreshChats);
++  const results = useRef<HTMLDivElement>(null);
++  const field = useRef<HTMLInputElement>(null);
++
++  // Words that arrive by the address (Back, the command menu's last row) are the field's words.
++  useEffect(() => setText((now) => (now === route.q ? now : route.q)), [route.q]);
++
++  const write = (q: string, to: Scope) => navigate(pathFor({ kind: "search", q, in: to === "all" ? null : to }), { replace: true });
++  const type = (q: string) => {
++    setText(q);
++    write(q, scope);
++  };
++
++  const { tasks, canvases, notes, chats } = search;
++  const tallies: Record<Scope, Tally | null> = {
++    all: tallyOf(tasks, canvases, notes, chats),
++    tasks: tallyOf(tasks),
++    docs: tallyOf(canvases, notes),
++    chats: tallyOf(chats),
++  };
++  const here = tallies[scope];
++  const words = searchWords(search.query ?? "");
++  const marked = (snippet: string | null) => (snippet ? <Highlight text={snippet} query={words} /> : undefined);
++  const said = !here ? "" : here.n === 0 ? "No results" : `${here.n}${here.more ? "+" : ""} ${here.n === 1 && !here.more ? "result" : "results"}`;
++
++  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
++    // A menu or a dialog opened from a row is drawn elsewhere on the page, and has its own keys.
++    if (event.defaultPrevented || !(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
++    if (event.key === "Escape") {
++      event.preventDefault();
++      if (text) {
++        type("");
++        field.current?.focus();
++      } else goBack("/");
++      return;
++    }
++    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
++    const links = [...(results.current?.querySelectorAll<HTMLElement>('[role="list"] a[href]') ?? [])];
++    const at = links.indexOf(document.activeElement as HTMLElement);
++    const inField = document.activeElement === field.current;
++    if (!inField && at === -1) return;
++    const next = event.key === "ArrowDown" ? (inField ? links[0] : links[at + 1]) : at === 0 ? field.current : links[at - 1];
++    if (!next) return;
++    event.preventDefault();
++    next.focus();
++  };
++
++  return (
++    <AppFrameColumn aria-label="Search">
++      <div onKeyDown={onKeyDown} className={`flex w-full max-w-(--c-search-column) flex-col gap-4 pb-6 ${phone ? "px-4" : ""}`}>
++        <ShellNotices />
++        <h1 className="sr-only">Search</h1>
++        <SearchField id={SEARCH_FIELD_ID} ref={field} label="Search tasks, docs, chats" autoFocus enterKeyHint="search" maxLength={200} value={text} onValueChange={type} />
++        <FilterChipGroup label="Show" scroll={phone} value={scope} onValueChange={(next) => write(text, scopeOf(next))}>
++          {CHIPS.map((chip) => (
++            <FilterChip key={chip.scope} value={chip.scope} count={shown(tallies[chip.scope])}>
++              {chip.label}
++            </FilterChip>
++          ))}
++        </FilterChipGroup>
++        <p role="status" aria-live="polite" className="sr-only">
++          {said}
++        </p>
++        {notices}
++
++        <div ref={results} className="flex flex-col gap-2 pt-4">
++          {here?.n === 0 ? (
++            <EmptyState overline="Search // 00" title="Nothing matches." body="Try fewer or different words." />
++          ) : (
++            <>
++              {(scope === "all" || scope === "tasks") && (
++                <ResultSection
++                  title="Tasks"
++                  found={tasks}
++                  onRetry={search.retry.tasks}
++                  foot={search.tasksCapped ? <p className="type-meta text-muted-foreground pt-3">Searches the newest {TASK_CAP} tasks.</p> : undefined}
++                >
++                  {(task) => <TaskRow key={task.id} task={task} href={taskPath(task.id)} />}
++                </ResultSection>
++              )}
++              {(scope === "all" || scope === "docs") && (
++                <>
++                  <ResultSection title="Canvases" found={canvases} onRetry={search.retry.canvases}>
++                    {(doc) => <DocRow key={doc.id} doc={doc} href={docPath(doc.id, doc.sessionId)} snippet={marked(doc.snippet)} />}
++                  </ResultSection>
++                  <ResultSection title="Notes" found={notes} onRetry={search.retry.notes}>
++                    {(doc) => <DocRow key={doc.id} doc={doc} href={docPath(doc.id, doc.sessionId)} snippet={marked(doc.snippet)} />}
++                  </ResultSection>
++                </>
++              )}
++              {(scope === "all" || scope === "chats") && (
++                <ChatRowHostProvider value={host}>
++                  <ResultSection title="Chats" found={chats} onRetry={search.retry.chats}>
++                    {(result) => <ChatRow key={result.session.id} session={result.session} href={sessionPath(result.session.id)} snippet={marked(result.snippet)} sayArchived />}
++                  </ResultSection>
++                </ChatRowHostProvider>
++              )}
++            </>
++          )}
++        </div>
++      </div>
++      {dialogs}
++    </AppFrameColumn>
++  );
++}
+diff --git a/apps/web/src/search/use-search.ts b/apps/web/src/search/use-search.ts
+new file mode 100644
+index 0000000..6c2f2ac
+--- /dev/null
++++ b/apps/web/src/search/use-search.ts
+@@ -0,0 +1,117 @@
++import { useCallback, useEffect, useRef, useState } from "react";
++import type { LibraryItem, SearchResult, TaskView } from "@warpcore/contracts";
++import { api } from "../chat/api";
++import { queryOf, SECTION_LIMIT, TASK_CAP, tasksMatching } from "./words";
++
++/** Long enough that typing a word asks once, short enough to feel like it's keeping up. */
++export const SEARCH_DELAY_MS = 200;
++
++/**
++ * One section's search. `more` says the section holds its limit and there may be more behind it.
++ * Each section asks by itself, so one that fails leaves the others standing.
++ */
++export type Found<T> = { state: "idle" } | { state: "searching" } | { state: "failed" } | { state: "done"; items: T[]; more: boolean };
++
++const IDLE = { state: "idle" } as const;
++
++/** The words once the person has stopped typing for a moment. The first words, from the address, at once. */
++function useSettled(text: string): string {
++  const [settled, setSettled] = useState(text);
++  useEffect(() => {
++    if (text === settled) return;
++    const timer = setTimeout(() => setSettled(text), SEARCH_DELAY_MS);
++    return () => clearTimeout(timer);
++  }, [settled, text]);
++  return settled;
++}
++
++/**
++ * Asks once for each query, and again on `retry`. `exact` says the answer is everything there is, so
++ * a section is over its limit only when there is one more than fits. Without it the server stopped
++ * at the limit by itself, and a full section may have more.
++ */
++function useFound<T>(query: string | null, ask: (query: string) => Promise<T[]>, exact: boolean, version: number): [Found<T>, () => void] {
++  const [found, setFound] = useState<Found<T>>(IDLE);
++  const [tries, setTries] = useState(0);
++  const latest = useRef(ask);
++  latest.current = ask;
++
++  useEffect(() => {
++    if (query === null) {
++      setFound(IDLE);
++      return;
++    }
++    let current = true;
++    setFound({ state: "searching" });
++    latest.current(query).then(
++      (items) => {
++        if (current) setFound({ state: "done", items: items.slice(0, SECTION_LIMIT), more: exact ? items.length > SECTION_LIMIT : items.length >= SECTION_LIMIT });
++      },
++      () => {
++        if (current) setFound({ state: "failed" });
++      },
++    );
++    return () => {
++      current = false;
++    };
++  }, [exact, query, tries, version]);
++
++  return [found, useCallback(() => setTries((n) => n + 1), [])];
++}
++
++export type Search = {
++  /** What is being searched for, or null while there is nothing to search: no words, or punctuation alone. */
++  query: string | null;
++  tasks: Found<TaskView>;
++  /** The task list came back at the server's limit, so older tasks were not searched. */
++  tasksCapped: boolean;
++  canvases: Found<LibraryItem>;
++  notes: Found<LibraryItem>;
++  chats: Found<SearchResult>;
++  retry: { tasks: () => void; canvases: () => void; notes: () => void; chats: () => void };
++  /** Asks for the chats again, after one was renamed, archived or deleted from its row. */
++  refreshChats: () => void;
++};
++
++/**
++ * Everything that matches the words: tasks, canvases, notes and chats, each asked for by itself.
++ * It waits for a pause in typing. The server searches chats and docs. It has no search of tasks,
++ * so the list of them is read once and searched here, by title and instructions.
++ */
++export function useSearch(text: string): Search {
++  const settled = useSettled(text);
++  // Emptied or down to punctuation: nothing to search, at once. New words: once the typing pauses.
++  const query = queryOf(text) === null ? null : queryOf(settled);
++  const [chatsVersion, setChatsVersion] = useState(0);
++  const list = useRef<Promise<TaskView[]> | null>(null);
++  const [tasksCapped, setTasksCapped] = useState(false);
++
++  const askTasks = useCallback((words: string) => {
++    list.current ??= api.tasks().then((answer) => {
++      setTasksCapped(answer.tasks.length >= TASK_CAP);
++      return answer.tasks;
++    });
++    const asked = list.current;
++    // A list that couldn't be read is asked for again by the next search, or by Try again.
++    asked.catch(() => {
++      if (list.current === asked) list.current = null;
++    });
++    return asked.then((tasks) => tasksMatching(tasks, words));
++  }, []);
++
++  const [tasks, retryTasks] = useFound(query, askTasks, true, 0);
++  const [canvases, retryCanvases] = useFound(query, (q) => api.library({ q, kind: "canvas" }), true, 0);
++  const [notes, retryNotes] = useFound(query, (q) => api.library({ q, kind: "note" }), true, 0);
++  const [chats, retryChats] = useFound(query, api.search, false, chatsVersion);
++
++  return {
++    query,
++    tasks,
++    tasksCapped,
++    canvases,
++    notes,
++    chats,
++    retry: { tasks: retryTasks, canvases: retryCanvases, notes: retryNotes, chats: retryChats },
++    refreshChats: useCallback(() => setChatsVersion((n) => n + 1), []),
++  };
++}
+diff --git a/apps/web/src/search/words.test.ts b/apps/web/src/search/words.test.ts
+new file mode 100644
+index 0000000..58337f2
+--- /dev/null
++++ b/apps/web/src/search/words.test.ts
+@@ -0,0 +1,42 @@
++import { describe, expect, it } from "vitest";
++import type { TaskView } from "@warpcore/contracts";
++import { holdsWords, queryOf, scopeOf, tasksMatching } from "./words";
++
++const task = (title: string, instructions = title) => ({ title, instructions }) as TaskView;
++
++describe("what Search asks for", () => {
++  it("is the words, trimmed, and nothing for no words or punctuation alone", () => {
++    expect(queryOf("  opaque login ")).toBe("opaque login");
++    expect(queryOf("")).toBeNull();
++    expect(queryOf("   ")).toBeNull();
++    expect(queryOf("???")).toBeNull();
++    expect(queryOf("shell.tsx")).toBe("shell.tsx");
++  });
++
++  it("looks everywhere unless the address names a kind it knows", () => {
++    expect(scopeOf(null)).toBe("all");
++    expect(scopeOf("docs")).toBe("docs");
++    expect(scopeOf("notes")).toBe("all");
++  });
++});
++
++describe("matching on this device", () => {
++  it("wants every word, each as the start of a word, whatever its case", () => {
++    expect(holdsWords("Migrate vault login to OPAQUE", ["opaque"])).toBe(true);
++    expect(holdsWords("Migrate vault login to OPAQUE", ["opa", "vault"])).toBe(true);
++    expect(holdsWords("Migrate vault login to OPAQUE", ["paque"])).toBe(false);
++    expect(holdsWords("Migrate vault login to OPAQUE", ["opaque", "sdk"])).toBe(false);
++    expect(holdsWords("anything", [])).toBe(false);
++  });
++
++  it("splits at punctuation, as the server does, so tsx finds shell.tsx", () => {
++    expect(holdsWords("Fix shell.tsx", ["tsx"])).toBe(true);
++  });
++
++  it("finds a task by its title or its instructions, and keeps the order given", () => {
++    const tasks = [task("Chart the harbour", "Chart the harbour\n- read the tides table"), task("Sort the recipes"), task("Tides at night")];
++    expect(tasksMatching(tasks, "tides").map((t) => t.title)).toEqual(["Chart the harbour", "Tides at night"]);
++    expect(tasksMatching(tasks, "the reci").map((t) => t.title)).toEqual(["Sort the recipes"]);
++    expect(tasksMatching(tasks, "???")).toEqual([]);
++  });
++});
+diff --git a/apps/web/src/search/words.ts b/apps/web/src/search/words.ts
+new file mode 100644
+index 0000000..dc1e7f1
+--- /dev/null
++++ b/apps/web/src/search/words.ts
+@@ -0,0 +1,32 @@
++import { searchWords, type TaskView } from "@warpcore/contracts";
++
++/** Where Search looks: everything, or one kind. The Docs chip holds canvases and notes. */
++export const SCOPES = ["all", "tasks", "docs", "chats"] as const;
++export type Scope = (typeof SCOPES)[number];
++export const scopeOf = (value: string | null): Scope => SCOPES.find((scope) => scope === value) ?? "all";
++
++/** A section shows this many results at most. The server sends no more chats than this for one search. */
++export const SECTION_LIMIT = 30;
++/** The server lists the newest 200 tasks, so that is all a search of them covers. */
++export const TASK_CAP = 200;
++
++/** What to ask for, or null when there is nothing to search: no words, or punctuation alone. */
++export const queryOf = (text: string): string | null => (searchWords(text).length > 0 ? text.trim() : null);
++
++const wordsIn = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
++
++/**
++ * Whether a text holds every word of a search, each as the start of one of its words. The server
++ * searches chats and docs this way, so tasks, which are searched on this device, match the same.
++ */
++export function holdsWords(text: string, words: readonly string[]): boolean {
++  if (words.length === 0) return false;
++  const have = wordsIn(text);
++  return words.every((word) => have.some((one) => one.startsWith(word)));
++}
++
++/** The tasks whose title or instructions hold the words, in the order given (newest first). */
++export const tasksMatching = (tasks: readonly TaskView[], query: string): TaskView[] => {
++  const words = searchWords(query);
++  return tasks.filter((task) => holdsWords(`${task.title} ${task.instructions}`, words));
++};
+diff --git a/apps/web/src/shell/command-menu.test.tsx b/apps/web/src/shell/command-menu.test.tsx
+new file mode 100644
+index 0000000..7e1f3ac
+--- /dev/null
++++ b/apps/web/src/shell/command-menu.test.tsx
+@@ -0,0 +1,146 @@
++import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import type { Session } from "@warpcore/contracts";
++import { CommandMenu } from "./command-menu";
++
++const state = vi.hoisted(() => ({ sessions: [] as Session[], openCreate: vi.fn() }));
++vi.mock("../chat/conversation-state", () => ({ useConversation: () => ({ sessions: state.sessions }) }));
++vi.mock("./create", async (original) => ({ ...(await original<typeof import("./create")>()), useOpenCreate: () => state.openCreate }));
++
++// cmdk scrolls the chosen row into view, which jsdom can't.
++Element.prototype.scrollIntoView = () => {};
++
++const HOUR = 3_600_000;
++const chat = (n: number, title: string | null, over: Partial<Session> = {}): Session => ({
++  id: `11111111-1111-4111-8111-0000000000${String(n).padStart(2, "0")}`,
++  title,
++  projectTag: null,
++  partition: "personal",
++  lastSeq: 0,
++  createdAt: new Date(Date.now() - 100 * HOUR).toISOString(),
++  updatedAt: new Date(Date.now() - n * HOUR).toISOString(),
++  pinnedAt: null,
++  archivedAt: null,
++  replyState: null,
++  needsYou: false,
++  ...over,
++});
++
++const props = () => ({ open: true, onOpenChange: vi.fn(), theme: "system" as const, onTheme: vi.fn(), onKeys: vi.fn() });
++const menu = () => screen.getByRole("dialog", { name: "Commands" });
++const typing = () => within(menu()).getByPlaceholderText("Type a command or search");
++const rows = () => within(menu()).getAllByRole("option").map((row) => row.textContent);
++const groups = () => [...menu().querySelectorAll("[cmdk-group-heading]")].map((heading) => heading.textContent);
++const pick = (name: string | RegExp) => fireEvent.click(within(menu()).getByRole("option", { name }));
++
++beforeEach(() => {
++  window.history.replaceState(null, "", "/tasks");
++  state.sessions = [chat(1, "Ocean notes"), chat(2, "Recipes", { pinnedAt: new Date().toISOString() }), chat(3, null)];
++  state.openCreate.mockReset();
++});
++afterEach(cleanup);
++
++describe("the command menu", () => {
++  it("lists where to go, what to start, the chats, the themes and help, and ends with the search", () => {
++    render(<CommandMenu {...props()} />);
++    expect(typing()).toBeInTheDocument();
++    expect(groups()).toEqual(["Go to", "New", "Chats", "Theme", "Help", "Search"]);
++    expect(rows()).toEqual([
++      "Chat",
++      "Docs",
++      "Tasks",
++      "Search/",
++      "Spend",
++      "SettingsCtrl ,",
++      "Models",
++      "Tasks settings",
++      "Appearance",
++      "About",
++      "New chat",
++      "New doc",
++      "New task",
++      // Pinned first, then the newest.
++      "Recipes",
++      "Ocean notes",
++      "Untitled conversation",
++      "SystemCurrent",
++      "Stone",
++      "Graphite",
++      "Keyboard shortcuts?",
++      "Search everything for …",
++    ]);
++  });
++
++  it("shows the pinned chats and the five newest until words are typed, then looks through every loaded chat", () => {
++    state.sessions = [...Array.from({ length: 8 }, (_, n) => chat(n + 1, `Log ${n + 1}`)), chat(20, "Harbour plan", { pinnedAt: new Date().toISOString() }), chat(21, "Harbour survey")];
++    render(<CommandMenu {...props()} />);
++    const chats = () => within(within(menu()).getByRole("group", { name: "Chats" })).getAllByRole("option").map((row) => row.textContent);
++    expect(chats()).toEqual(["Harbour plan", "Log 1", "Log 2", "Log 3", "Log 4", "Log 5"]);
++    fireEvent.change(typing(), { target: { value: "harb" } });
++    expect(chats()).toEqual(["Harbour plan", "Harbour survey"]);
++  });
++
++  it("narrows as words are typed, and always keeps the search as its last row", () => {
++    render(<CommandMenu {...props()} />);
++    fireEvent.change(typing(), { target: { value: "set" } });
++    expect(rows()).toEqual(["SettingsCtrl ,", "Models", "Tasks settings", "Appearance", "About", 'Search everything for "set"']);
++    fireEvent.change(typing(), { target: { value: "theme" } });
++    expect(rows()).toEqual(["Appearance", "SystemCurrent", "Stone", "Graphite", 'Search everything for "theme"']);
++    fireEvent.change(typing(), { target: { value: "tides at night" } });
++    expect(rows()).toEqual(['Search everything for "tides at night"']);
++  });
++
++  it("its last row opens Search with the words, and closes the menu", () => {
++    const given = props();
++    render(<CommandMenu {...given} />);
++    fireEvent.change(typing(), { target: { value: " tides at night " } });
++    pick(/^Search everything for/);
++    expect(window.location.pathname + window.location.search).toBe("/search?q=tides+at+night");
++    expect(given.onOpenChange).toHaveBeenCalledWith(false);
++  });
++
++  it("with nothing typed, its last row opens Search", () => {
++    render(<CommandMenu {...props()} />);
++    pick("Search everything for …");
++    expect(window.location.pathname + window.location.search).toBe("/search");
++  });
++
++  it.each([
++    ["Docs", "/docs"],
++    ["Spend", "/spend"],
++    ["Models", "/settings/models"],
++    ["Tasks settings", "/settings/tasks"],
++    ["About", "/settings/about"],
++    ["Recipes", "/c/11111111-1111-4111-8111-000000000002"],
++  ])("%s goes to %s", (row, path) => {
++    render(<CommandMenu {...props()} />);
++    pick(row);
++    expect(window.location.pathname).toBe(path);
++  });
++
++  it("starts a doc and a task through the create forms", () => {
++    render(<CommandMenu {...props()} />);
++    pick("New task");
++    expect(state.openCreate).toHaveBeenLastCalledWith("task");
++    cleanup();
++    render(<CommandMenu {...props()} />);
++    pick("New doc");
++    expect(state.openCreate).toHaveBeenLastCalledWith("doc");
++  });
++
++  it("sets the theme as the stored choice, and marks the one in use", () => {
++    const given = { ...props(), theme: "dark" as const };
++    render(<CommandMenu {...given} />);
++    expect(within(menu()).getByRole("option", { name: /^Graphite/ })).toHaveAttribute("aria-current", "true");
++    pick("Stone");
++    expect(given.onTheme).toHaveBeenCalledWith("light");
++    expect(given.onOpenChange).toHaveBeenCalledWith(false);
++  });
++
++  it("opens the list of keys", () => {
++    const given = props();
++    render(<CommandMenu {...given} />);
++    pick(/^Keyboard shortcuts/);
++    expect(given.onKeys).toHaveBeenCalledTimes(1);
++  });
++});
+diff --git a/apps/web/src/shell/command-menu.tsx b/apps/web/src/shell/command-menu.tsx
+new file mode 100644
+index 0000000..8537897
+--- /dev/null
++++ b/apps/web/src/shell/command-menu.tsx
+@@ -0,0 +1,157 @@
++import { useMemo, useState } from "react";
++import { Command, CommandDialog, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut, Icon, type IconName } from "@unicron/ui";
++import { searchWords, type Session } from "@warpcore/contracts";
++import { useConversation } from "../chat/conversation-state";
++import { DOCS_PATH, pathFor, sessionPath, settingsPath, SETTINGS_PATH_ROOT, SPEND_PATH, TASKS_PATH } from "../chat/route";
++import { UNTITLED } from "../chat/title";
++import { holdsWords } from "../search/words";
++import type { Theme } from "../theme";
++import { CREATE_LABEL, useOpenCreate, type CreateKind } from "./create";
++import { modKey } from "./keys";
++import { navigate } from "./navigation";
++
++/** With nothing typed, the pinned chats and this many of the newest. Typing looks through every loaded chat. */
++const RECENT_CHATS = 5;
++
++const GO_TO: { label: string; icon: IconName; path: string; also?: string; keys?: string }[] = [
++  { label: "Chat", icon: "chat", path: "/" },
++  { label: "Docs", icon: "document", path: DOCS_PATH, also: "canvases notes" },
++  { label: "Tasks", icon: "task", path: TASKS_PATH },
++  { label: "Search", icon: "search", path: pathFor({ kind: "search", q: "", in: null }), also: "find", keys: "/" },
++  { label: "Spend", icon: "currency", path: SPEND_PATH, also: "cost caps money" },
++  { label: "Settings", icon: "settings", path: SETTINGS_PATH_ROOT, keys: "mod ," },
++  { label: "Models", icon: "machine-learning-model", path: settingsPath("models"), also: "settings providers" },
++  { label: "Tasks settings", icon: "settings--adjust", path: settingsPath("tasks"), also: "download sources" },
++  { label: "Appearance", icon: "color-palette", path: settingsPath("appearance"), also: "settings theme" },
++  { label: "About", icon: "information", path: settingsPath("about"), also: "settings updates version" },
++];
++
++const NEW: CreateKind[] = ["chat", "doc", "task"];
++
++/** The stored choice stays light, dark or system. The words are the grounds' names. */
++const THEMES: { theme: Theme; label: string; icon: IconName; also: string }[] = [
++  { theme: "system", label: "System", icon: "screen", also: "theme auto" },
++  { theme: "light", label: "Stone", icon: "sun", also: "theme light" },
++  { theme: "dark", label: "Graphite", icon: "moon", also: "theme dark" },
++];
++
++/**
++ * The command menu: do or go anywhere by name, from Cmd or Ctrl + K. Go to a place, start a chat,
++ * a doc or a task, open a chat, change the theme, read the keys. Typing narrows the rows, and the
++ * last row always hands the words to Search. Picking a row does it and closes the menu.
++ */
++export function CommandMenu({
++  open,
++  onOpenChange,
++  theme,
++  onTheme,
++  onKeys,
++}: {
++  open: boolean;
++  onOpenChange: (open: boolean) => void;
++  theme: Theme;
++  onTheme: (theme: Theme) => void;
++  /** Opens the list of keyboard shortcuts. */
++  onKeys: () => void;
++}) {
++  const { sessions } = useConversation();
++  const openCreate = useOpenCreate();
++  const [typed, setTyped] = useState("");
++  const words = searchWords(typed);
++  const has = (...texts: (string | undefined)[]) => words.length === 0 || holdsWords(texts.filter(Boolean).join(" "), words);
++
++  const close = (next: boolean) => {
++    onOpenChange(next);
++    if (!next) setTyped("");
++  };
++  /** Closes first, so what the row opens (a form, the keys) takes focus from a menu that's gone. */
++  const run = (action: () => void) => () => {
++    close(false);
++    action();
++  };
++
++  const chats = useMemo(() => {
++    const title = (s: Session) => s.title ?? UNTITLED;
++    const pinned = sessions.filter((s) => s.pinnedAt);
++    const rest = sessions.filter((s) => !s.pinnedAt);
++    if (words.length === 0) return [...pinned, ...rest.slice(0, RECENT_CHATS)];
++    return [...pinned, ...rest].filter((s) => holdsWords(title(s), words));
++    // The words are a new array each time; what was typed is what they come from.
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [sessions, typed]);
++
++  const goTo = GO_TO.filter((row) => has(row.label, row.also, "go to"));
++  const make = NEW.filter((kind) => has(CREATE_LABEL[kind], "create"));
++  const themes = THEMES.filter((row) => has(row.label, row.also));
++  const help = has("Keyboard shortcuts", "help keys");
++  const everything = typed.trim();
++
++  return (
++    <CommandDialog open={open} onOpenChange={close} title="Commands" description="Go somewhere, start something, or search." size="form">
++      {/* Narrowed here, not by the list, so the groups keep their order and the last row always shows. */}
++      {/* Without cmdk's Ctrl + J, K, N and P, so Ctrl + K reaches the app and closes the menu it opened. The arrow keys move through the rows. */}
++      <Command label="Commands" shouldFilter={false} vimBindings={false}>
++        <CommandInput placeholder="Type a command or search" value={typed} onValueChange={setTyped} />
++        <CommandList>
++          {goTo.length > 0 && (
++            <CommandGroup heading="Go to">
++              {goTo.map((row) => (
++                <CommandItem key={row.path} value={`go ${row.path}`} onSelect={run(() => navigate(row.path))}>
++                  <Icon name={row.icon} />
++                  {row.label}
++                  {row.keys && <CommandShortcut>{row.keys.replace("mod", modKey())}</CommandShortcut>}
++                </CommandItem>
++              ))}
++            </CommandGroup>
++          )}
++          {make.length > 0 && (
++            <CommandGroup heading="New">
++              {make.map((kind) => (
++                <CommandItem key={kind} value={`new ${kind}`} onSelect={run(() => openCreate(kind))}>
++                  <Icon name="add" />
++                  {CREATE_LABEL[kind]}
++                </CommandItem>
++              ))}
++            </CommandGroup>
++          )}
++          {chats.length > 0 && (
++            <CommandGroup heading="Chats">
++              {chats.map((s) => (
++                <CommandItem key={s.id} value={`chat ${s.id}`} onSelect={run(() => navigate(sessionPath(s.id)))}>
++                  <Icon name={s.pinnedAt ? "pin" : "chat"} />
++                  <span className="min-w-0 flex-1 truncate">{s.title ?? UNTITLED}</span>
++                </CommandItem>
++              ))}
++            </CommandGroup>
++          )}
++          {themes.length > 0 && (
++            <CommandGroup heading="Theme">
++              {themes.map((row) => (
++                <CommandItem key={row.theme} value={`theme ${row.theme}`} aria-current={row.theme === theme ? "true" : undefined} onSelect={run(() => onTheme(row.theme))}>
++                  <Icon name={row.icon} />
++                  {row.label}
++                  {row.theme === theme && <span className="ms-auto type-meta text-muted-foreground">Current</span>}
++                </CommandItem>
++              ))}
++            </CommandGroup>
++          )}
++          {help && (
++            <CommandGroup heading="Help">
++              <CommandItem value="help keys" onSelect={run(onKeys)}>
++                <Icon name="keyboard" />
++                Keyboard shortcuts
++                <CommandShortcut>?</CommandShortcut>
++              </CommandItem>
++            </CommandGroup>
++          )}
++          <CommandGroup heading="Search">
++            <CommandItem value="search everything" onSelect={run(() => navigate(pathFor({ kind: "search", q: everything, in: null })))}>
++              <Icon name="search" />
++              <span className="min-w-0 flex-1 truncate">{everything ? `Search everything for "${everything}"` : "Search everything for …"}</span>
++            </CommandItem>
++          </CommandGroup>
++        </CommandList>
++      </Command>
++    </CommandDialog>
++  );
++}
+diff --git a/apps/web/src/shell/keys-list.test.tsx b/apps/web/src/shell/keys-list.test.tsx
+new file mode 100644
+index 0000000..15bf678
+--- /dev/null
++++ b/apps/web/src/shell/keys-list.test.tsx
+@@ -0,0 +1,60 @@
++import { cleanup, render, screen, within } from "@testing-library/react";
++import { afterEach, describe, expect, it, vi } from "vitest";
++import { KeysList } from "./keys-list";
++
++afterEach(() => {
++  cleanup();
++  vi.unstubAllGlobals();
++});
++
++const list = () => screen.getByRole("dialog", { name: "Keyboard shortcuts" });
++const group = (name: string) => within(list()).getByRole("region", { name });
++/** Each row of a group: its keys, then what they do. */
++const rows = (name: string) => within(group(name)).getAllByRole("group").map((row) => [[...row.querySelectorAll("kbd[data-slot=kbd]")].map((key) => key.textContent).join(" "), row.querySelector("[data-slot=field-row-value]")?.textContent ?? ""]);
++
++describe("the keys list", () => {
++  it("is named Keyboard shortcuts under Keys, with the keys in four groups", () => {
++    vi.stubGlobal("navigator", { platform: "Linux x86_64" });
++    render(<KeysList open onOpenChange={() => {}} />);
++    expect(list()).toHaveTextContent("Keys");
++    expect(within(list()).getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual(["Everywhere", "Chat", "Tasks", "Docs"]);
++    expect(rows("Everywhere")).toEqual([
++      ["/", "Search"],
++      ["Ctrl K", "Commands and search"],
++      ["Ctrl ,", "Settings"],
++      ["Ctrl \\", "Show or hide chats"],
++      ["?", "This list"],
++      ["Esc", "Close the top layer"],
++      ["Menu Shift F10", "A row's menu"],
++    ]);
++    expect(rows("Chat")).toEqual([
++      ["Enter", "Send"],
++      ["Shift Enter", "New line"],
++    ]);
++    expect(rows("Tasks")).toEqual([
++      ["Y", "Allow once"],
++      ["N", "Deny"],
++      ["3", "Always allow"],
++      ["Ctrl Enter", "Plan"],
++    ]);
++    expect(rows("Docs")).toEqual([
++      ["/", "Block menu"],
++      ["Ctrl Enter", "Send a comment"],
++    ]);
++    // The two ways to a row's menu, and where a doc's own key works, are said in words.
++    expect(within(group("Everywhere")).getByRole("group", { name: /Menu\s*or\s*Shift\s*F10/ })).toBeInTheDocument();
++    expect(within(group("Docs")).getByRole("group", { name: /in a doc/ })).toBeInTheDocument();
++  });
++
++  it("shows Cmd on a Mac", () => {
++    vi.stubGlobal("navigator", { platform: "MacIntel" });
++    render(<KeysList open onOpenChange={() => {}} />);
++    expect(rows("Everywhere")[1]).toEqual(["Cmd K", "Commands and search"]);
++    expect(rows("Tasks")[3]).toEqual(["Cmd Enter", "Plan"]);
++  });
++
++  it("has no primary action: only its close button", () => {
++    render(<KeysList open onOpenChange={() => {}} />);
++    expect(within(list()).getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? button.textContent)).toEqual(["Close"]);
++  });
++});
+diff --git a/apps/web/src/shell/keys-list.tsx b/apps/web/src/shell/keys-list.tsx
+new file mode 100644
+index 0000000..73ef22a
+--- /dev/null
++++ b/apps/web/src/shell/keys-list.tsx
+@@ -0,0 +1,89 @@
++import type { ReactNode } from "react";
++import { AdaptiveDialog, FieldRow, FieldRowValue, Kbd, KbdGroup, SectionHeader } from "@unicron/ui";
++import { modKey } from "./keys";
++
++/** A key press: one key, or keys held together ("mod" is Cmd on a Mac, Ctrl elsewhere). */
++type Press = string[];
++type Row = { keys: Press[]; does: string; where?: string };
++
++const GROUPS: { title: string; rows: Row[] }[] = [
++  {
++    title: "Everywhere",
++    rows: [
++      { keys: [["/"]], does: "Search" },
++      { keys: [["mod", "K"]], does: "Commands and search" },
++      { keys: [["mod", ","]], does: "Settings" },
++      { keys: [["mod", "\\"]], does: "Show or hide chats" },
++      { keys: [["?"]], does: "This list" },
++      { keys: [["Esc"]], does: "Close the top layer" },
++      { keys: [["Menu"], ["Shift", "F10"]], does: "A row's menu" },
++    ],
++  },
++  {
++    title: "Chat",
++    rows: [
++      { keys: [["Enter"]], does: "Send" },
++      { keys: [["Shift", "Enter"]], does: "New line" },
++    ],
++  },
++  {
++    title: "Tasks",
++    rows: [
++      { keys: [["Y"]], does: "Allow once" },
++      { keys: [["N"]], does: "Deny" },
++      { keys: [["3"]], does: "Always allow" },
++      { keys: [["mod", "Enter"]], does: "Plan" },
++    ],
++  },
++  {
++    title: "Docs",
++    rows: [
++      { keys: [["/"]], where: "in a doc", does: "Block menu" },
++      { keys: [["mod", "Enter"]], does: "Send a comment" },
++    ],
++  },
++];
++
++/** The keys of one row, each in its own key cap: "Cmd K", or "Menu or Shift F10". */
++function keysOf(row: Row, mod: string): ReactNode {
++  return (
++    <span className="inline-flex flex-wrap items-center gap-1">
++      {row.keys.map((press, at) => (
++        <span key={press.join("+")} className="inline-flex items-center gap-1">
++          {at > 0 && <span>or</span>}
++          <KbdGroup>
++            {press.map((key) => (
++              <Kbd key={key}>{key === "mod" ? mod : key}</Kbd>
++            ))}
++          </KbdGroup>
++        </span>
++      ))}
++      {row.where && <span>{row.where}</span>}
++    </span>
++  );
++}
++
++/**
++ * Every keyboard shortcut the app has, by where it works. Opened by `?` outside a field, and from
++ * the command menu. It shows Ctrl on Windows and Linux, Cmd on a Mac. Two columns where there's room.
++ */
++export function KeysList({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
++  const mod = modKey();
++  return (
++    <AdaptiveDialog open={open} onOpenChange={onOpenChange} size="form" overline="Keys" title="Keyboard shortcuts">
++      <div className="grid grid-cols-2 gap-x-6 gap-y-6">
++        {GROUPS.map((group) => (
++          <section key={group.title} aria-label={group.title} className="flex min-w-0 flex-col">
++            <SectionHeader title={group.title} level={3} />
++            {group.rows.map((row, at) => (
++              <FieldRow key={`${row.does}`} label={keysOf(row, mod)} rule={at === 0 ? "none" : "top"}>
++                {/* A few plain words: they wrap, where a path or an address would be cut in the middle. */}
++                <FieldRowValue truncate="wrap">{row.does}</FieldRowValue>
++              </FieldRow>
++            ))}
++          </section>
++        ))}
++      </div>
++    </AdaptiveDialog>
++  );
++}
+diff --git a/apps/web/src/shell/keys.test.tsx b/apps/web/src/shell/keys.test.tsx
+new file mode 100644
+index 0000000..6c5da46
+--- /dev/null
++++ b/apps/web/src/shell/keys.test.tsx
+@@ -0,0 +1,96 @@
++import { cleanup, fireEvent, render, screen } from "@testing-library/react";
++import { afterEach, describe, expect, it, vi } from "vitest";
++import { modKey, useShellKeys, type ShellKeyActions } from "./keys";
++
++afterEach(() => {
++  cleanup();
++  vi.unstubAllGlobals();
++});
++
++function Keys({ actions }: { actions: ShellKeyActions }) {
++  useShellKeys(actions);
++  return (
++    <>
++      <button>Somewhere</button>
++      <input aria-label="A field" />
++      <div contentEditable suppressContentEditableWarning aria-label="A doc" tabIndex={0} />
++      <div role="dialog" aria-label="A layer">
++        <button>In a layer</button>
++      </div>
++      <div
++        aria-label="An editor"
++        tabIndex={0}
++        onKeyDown={(event) => {
++          // An editor with a use of its own for the key, as a doc has for Cmd + K (it makes a link).
++          if (event.key === "k") event.preventDefault();
++        }}
++      />
++    </>
++  );
++}
++const setup = () => {
++  const actions = { settings: vi.fn(), chatList: vi.fn(), commands: vi.fn(), search: vi.fn(), keysList: vi.fn() };
++  render(<Keys actions={actions} />);
++  return actions;
++};
++
++describe("the keys that work from anywhere", () => {
++  it("Cmd or Ctrl + K opens the command menu, whatever has focus", () => {
++    const actions = setup();
++    fireEvent.keyDown(screen.getByRole("button", { name: "Somewhere" }), { key: "k", ctrlKey: true });
++    fireEvent.keyDown(screen.getByRole("textbox", { name: "A field" }), { key: "k", metaKey: true });
++    fireEvent.keyDown(screen.getByRole("button", { name: "In a layer" }), { key: "K", ctrlKey: true });
++    expect(actions.commands).toHaveBeenCalledTimes(3);
++    // Not with Shift or Alt, which are other shortcuts, and not K alone.
++    fireEvent.keyDown(document.body, { key: "k", ctrlKey: true, shiftKey: true });
++    fireEvent.keyDown(document.body, { key: "k", ctrlKey: true, altKey: true });
++    fireEvent.keyDown(document.body, { key: "k" });
++    expect(actions.commands).toHaveBeenCalledTimes(3);
++  });
++
++  it("leaves alone a key that something on the page has already used", () => {
++    const actions = setup();
++    fireEvent.keyDown(screen.getByLabelText("An editor"), { key: "k", ctrlKey: true });
++    expect(actions.commands).not.toHaveBeenCalled();
++  });
++
++  it("/ goes to Search and ? opens the keys list, and the browser doesn't get the key", () => {
++    const actions = setup();
++    const slash = fireEvent.keyDown(screen.getByRole("button", { name: "Somewhere" }), { key: "/" });
++    fireEvent.keyDown(document.body, { key: "?", shiftKey: true });
++    expect(actions.search).toHaveBeenCalledTimes(1);
++    expect(actions.keysList).toHaveBeenCalledTimes(1);
++    // fireEvent answers false when the key was taken.
++    expect(slash).toBe(false);
++  });
++
++  it("/ and ? are letters in a field or a doc, and a layer keeps its own keys", () => {
++    const actions = setup();
++    for (const where of [screen.getByRole("textbox", { name: "A field" }), screen.getByLabelText("A doc"), screen.getByRole("button", { name: "In a layer" })]) {
++      expect(fireEvent.keyDown(where, { key: "/" })).toBe(true);
++      fireEvent.keyDown(where, { key: "?", shiftKey: true });
++    }
++    expect(actions.search).not.toHaveBeenCalled();
++    expect(actions.keysList).not.toHaveBeenCalled();
++  });
++
++  it("still opens Settings and the chat list", () => {
++    const actions = setup();
++    fireEvent.keyDown(document.body, { key: ",", ctrlKey: true });
++    fireEvent.keyDown(document.body, { key: "\\", metaKey: true });
++    expect(actions.settings).toHaveBeenCalledTimes(1);
++    expect(actions.chatList).toHaveBeenCalledTimes(1);
++  });
++});
++
++describe("the name of the key shortcuts are held with", () => {
++  it.each([
++    ["MacIntel", "Cmd"],
++    ["iPad", "Cmd"],
++    ["Win32", "Ctrl"],
++    ["Linux x86_64", "Ctrl"],
++  ])("on %s it is %s", (platform, key) => {
++    vi.stubGlobal("navigator", { platform });
++    expect(modKey()).toBe(key);
++  });
++});
+diff --git a/apps/web/src/shell/keys.ts b/apps/web/src/shell/keys.ts
+index 3f5d14f..fe8d8ff 100644
+--- a/apps/web/src/shell/keys.ts
++++ b/apps/web/src/shell/keys.ts
+@@ -1,18 +1,57 @@
+ import { useEffect, useRef } from "react";
+ 
++/** What the keys that work from anywhere do. */
++export type ShellKeyActions = {
++  /** Cmd or Ctrl + comma. */
++  settings: () => void;
++  /** Cmd or Ctrl + backslash. */
++  chatList: () => void;
++  /** Cmd or Ctrl + K. */
++  commands?: () => void;
++  /** `/`, outside a field. */
++  search?: () => void;
++  /** `?`, outside a field. */
++  keysList?: () => void;
++};
++
++/** The key the app's own shortcuts are held with, as the keyboard names it: Cmd on a Mac, Ctrl on Windows and Linux. */
++export function modKey(): "Cmd" | "Ctrl" {
++  if (typeof navigator === "undefined") return "Ctrl";
++  const platform = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform ?? "";
++  return /mac|iphone|ipad/i.test(platform) ? "Cmd" : "Ctrl";
++}
++
++/** A place that takes typing, where `/` and `?` are letters. And a layer, which has keys of its own. */
++function takesTyping(target: EventTarget | null): boolean {
++  if (!(target instanceof HTMLElement)) return false;
++  if (target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="searchbox"], [role="combobox"]')) return true;
++  return target.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]') !== null;
++}
++
+ /**
+- * The keys that work from anywhere, whatever has focus: Cmd or Ctrl + comma opens Settings, and
+- * Cmd or Ctrl + backslash shows or hides the chat list.
++ * The keys that work from anywhere. Whatever has focus: Cmd or Ctrl + K opens the command menu,
++ * Cmd or Ctrl + comma opens Settings, and Cmd or Ctrl + backslash shows or hides the chat list.
++ * Outside a field and with no layer open: `/` goes to Search, and `?` opens the list of keys.
++ * A key something on the page has already used (a doc's own Cmd + K, which makes a link) is left alone.
+  */
+-export function useShellKeys(actions: { settings: () => void; chatList: () => void }) {
++export function useShellKeys(actions: ShellKeyActions) {
+   const latest = useRef(actions);
+   latest.current = actions;
+   useEffect(() => {
+     const onKey = (event: KeyboardEvent) => {
+-      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || event.repeat) return;
+-      if (event.key === ",") latest.current.settings();
+-      else if (event.key === "\\") latest.current.chatList();
+-      else return;
++      if (event.defaultPrevented || event.altKey || event.repeat) return;
++      const held = event.metaKey || event.ctrlKey;
++      let run: (() => void) | undefined;
++      if (held && !event.shiftKey) {
++        if (event.key === ",") run = latest.current.settings;
++        else if (event.key === "\\") run = latest.current.chatList;
++        else if (event.key === "k" || event.key === "K") run = latest.current.commands;
++      } else if (!held && !takesTyping(event.target)) {
++        if (event.key === "/") run = latest.current.search;
++        else if (event.key === "?") run = latest.current.keysList;
++      }
++      if (!run) return;
++      run();
+       event.preventDefault();
+     };
+     window.addEventListener("keydown", onKey);
+diff --git a/apps/web/src/shell/shell.test.tsx b/apps/web/src/shell/shell.test.tsx
+index 0f4d3bc..2ca8c37 100644
+--- a/apps/web/src/shell/shell.test.tsx
++++ b/apps/web/src/shell/shell.test.tsx
+@@ -112,7 +112,7 @@ describe("the top bar's sections", () => {
+       go(path);
+       expect(current()).toEqual([tab]);
+     }
+-    for (const path of ["/spend", "/settings", "/settings/models"]) {
++    for (const path of ["/search", "/search?q=opaque&in=docs", "/spend", "/settings", "/settings/models"]) {
+       go(path);
+       expect(current()).toEqual([]);
+     }
+@@ -270,6 +270,26 @@ describe("the create button", () => {
+   });
+ });
+ 
++describe("the Search button", () => {
++  it("sits between the create button and Settings, opens Search, and is the place showing there", async () => {
++    serve();
++    render(<Shell />);
++    await screen.findByRole("textbox", { name: "Message" });
++    const search = within(bar()).getByRole("button", { name: "Search" });
++    const settings = within(bar()).getByRole("button", { name: "Settings" });
++    expect(createButton().compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
++    expect(search.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
++    expect(search).not.toHaveAttribute("aria-current");
++    fireEvent.click(search);
++    expect(window.location.pathname).toBe("/search");
++    expect(within(bar()).getByRole("button", { name: "Search" })).toHaveAttribute("aria-current", "page");
++    expect(current()).toEqual([]);
++    expect(await screen.findByRole("searchbox", { name: "Search tasks, docs, chats" })).toHaveFocus();
++    // On Search the create button makes a chat.
++    expect(createButton()).toHaveAccessibleName("New chat");
++  });
++});
++
+ describe("the Settings button", () => {
+   const settings = () => within(bar()).getByRole("button", { name: /^Settings/ });
+ 
+@@ -360,6 +380,66 @@ describe("keys", () => {
+   });
+ });
+ 
++describe("keys for Search and the two layers", () => {
++  it("/ goes to Search, and from Search puts the caret back in its field", async () => {
++    serve();
++    render(<Shell />);
++    await screen.findByRole("textbox", { name: "Message" });
++    go("/tasks");
++    fireEvent.keyDown(document.body, { key: "/" });
++    expect(window.location.pathname).toBe("/search");
++    const field = await screen.findByRole("searchbox", { name: "Search tasks, docs, chats" });
++    act(() => screen.getByRole("radio", { name: "Chats" }).focus());
++    fireEvent.keyDown(document.activeElement!, { key: "/" });
++    expect(field).toHaveFocus();
++    expect(window.location.pathname).toBe("/search");
++  });
++
++  // First of the tests that open the menu: only its first opening has to wait for it to load.
++  it("keys typed while the command menu is on its way go nowhere, not to the page behind", async () => {
++    serve();
++    render(<Shell />);
++    await screen.findByRole("textbox", { name: "Message" });
++    fireEvent.keyDown(document.body, { key: "k", ctrlKey: true });
++    expect(screen.queryByRole("dialog", { name: "Commands" })).toBeNull();
++    // fireEvent answers false when the key was taken.
++    expect(fireEvent.keyDown(document.body, { key: "y" })).toBe(false);
++    expect(await screen.findByRole("dialog", { name: "Commands" })).toBeInTheDocument();
++    // Once it's there, keys are its own again.
++    expect(fireEvent.keyDown(document.body, { key: "y" })).toBe(true);
++  });
++
++  it("Ctrl or Cmd + K opens the command menu, and the same keys close it", async () => {
++    serve();
++    render(<Shell />);
++    await screen.findByRole("textbox", { name: "Message" });
++    fireEvent.keyDown(document.body, { key: "k", ctrlKey: true });
++    expect(await screen.findByRole("dialog", { name: "Commands" })).toBeInTheDocument();
++    fireEvent.keyDown(document.body, { key: "k", metaKey: true });
++    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Commands" })).toBeNull());
++  });
++
++  it("? opens the keys list", async () => {
++    serve();
++    render(<Shell />);
++    await screen.findByRole("textbox", { name: "Message" });
++    go("/tasks");
++    fireEvent.keyDown(document.body, { key: "?", shiftKey: true });
++    expect(await screen.findByRole("dialog", { name: "Keyboard shortcuts" })).toBeInTheDocument();
++  });
++
++  it("a phone has neither layer", async () => {
++    serve();
++    setViewport(390, 844);
++    render(<Shell />);
++    await screen.findByRole("textbox", { name: "Message" });
++    fireEvent.keyDown(document.body, { key: "k", ctrlKey: true });
++    fireEvent.keyDown(document.body, { key: "?", shiftKey: true });
++    await act(() => new Promise((done) => setTimeout(done, 50)));
++    expect(screen.queryByRole("dialog")).toBeNull();
++  });
++});
++
+ describe("old addresses", () => {
+   it.each([
+     ["/library", "", "/docs", ""],
+@@ -397,4 +477,18 @@ describe("on a phone", () => {
+     expect(window.location.pathname).toBe("/settings");
+     expect(within(sections()).queryAllByRole("button", { current: "page" })).toEqual([]);
+   });
++
++  it("has Search at the start of the bottom row, marked while it's the place showing, with no section marked", async () => {
++    serve();
++    setViewport(390, 844);
++    render(<Shell />);
++    await screen.findByRole("textbox", { name: "Message" });
++    const row = document.querySelector<HTMLElement>('[data-slot="app-frame-bottom-row"]')!;
++    const search = within(row).getByRole("button", { name: "Search" });
++    expect(search.compareDocumentPosition(sections()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
++    fireEvent.click(search);
++    expect(window.location.pathname).toBe("/search");
++    expect(within(row).getByRole("button", { name: "Search" })).toHaveAttribute("aria-current", "page");
++    expect(within(sections()).queryAllByRole("button", { current: "page" })).toEqual([]);
++  });
+ });
+diff --git a/apps/web/src/shell/shell.tsx b/apps/web/src/shell/shell.tsx
+index 072d6a5..cf40ce4 100644
+--- a/apps/web/src/shell/shell.tsx
++++ b/apps/web/src/shell/shell.tsx
+@@ -5,7 +5,7 @@ import { ChatSection } from "../chat/chat-section";
+ import { ConversationProvider, useAppStatus } from "../chat/conversation-state";
+ import { ChatPanelsProvider, useListPanel } from "../chat/panel-state";
+ import { usd } from "../chat/provenance";
+-import { CHATS_PATH, DOCS_PATH, SETTINGS_PATH_ROOT, SPEND_PATH, TASKS_PATH, type Route, type Section } from "../chat/route";
++import { DOCS_PATH, SEARCH_PATH, SETTINGS_PATH_ROOT, SPEND_PATH, TASKS_PATH, type Section } from "../chat/route";
+ import { MonitorBanner } from "../monitor/monitor-banner";
+ import { NeedsYouProvider, useNeedsYou } from "../tasks/tasks-state";
+ import { useTheme } from "../theme";
+@@ -21,6 +21,16 @@ const DocsSection = lazy(() => import("../docs/docs-section").then((m) => ({ def
+ const TasksSection = lazy(() => import("../tasks/tasks-section").then((m) => ({ default: m.TasksSection })));
+ const SpendPage = lazy(() => import("../spend/spend-page").then((m) => ({ default: m.SpendPage })));
+ const SettingsPage = lazy(() => import("../settings/settings-page").then((m) => ({ default: m.SettingsPage })));
++const SearchPage = lazy(() => import("../search/search-page").then((m) => ({ default: m.SearchPage })));
++// The two layers the keyboard opens are not in the first load. They are fetched once the app is idle,
++// so the first press finds them there.
++const loadCommandMenu = () => import("./command-menu");
++const loadKeysList = () => import("./keys-list");
++const CommandMenu = lazy(() => loadCommandMenu().then((m) => ({ default: m.CommandMenu })));
++const KeysList = lazy(() => loadKeysList().then((m) => ({ default: m.KeysList })));
++
++/** The Search field's id (search/search-page.tsx), so `/` can put the caret in it when Search is already open. */
++const SEARCH_FIELD_ID = "search-words";
+ 
+ /**
+  * The three sections, in the order the design draws them. Search, Spend and Settings are places, not sections.
+@@ -87,22 +97,31 @@ function SpendNearCap({ current }: { current: boolean }) {
+ }
+ 
+ /**
+- * The search page is not built yet. Its address already works: it lands where today's two searches
+- * are, the one in Docs or the one in the chat list.
++ * Stands in for the command menu for the moment it takes to arrive, on a slow connection. What's
++ * typed straight after Cmd or Ctrl + K is meant for the menu, so until it's there those keys go
++ * nowhere: a "y" must never answer a task's question on the page behind.
+  */
+-function SearchPlace({ route }: { route: Extract<Route, { kind: "search" }> }) {
+-  const docs = route.in === "docs";
+-  useEffect(() => navigate(docs ? DOCS_PATH : CHATS_PATH, { replace: true }), [docs]);
++function KeysHeld() {
++  useEffect(() => {
++    const hold = (event: KeyboardEvent) => {
++      if (event.metaKey || event.ctrlKey || event.altKey) return;
++      event.stopPropagation();
++      event.preventDefault();
++    };
++    window.addEventListener("keydown", hold, true);
++    return () => window.removeEventListener("keydown", hold, true);
++  }, []);
+   return null;
+ }
+ 
+ /**
+  * The app's frame: the top bar from 600 px (the lockup, the three sections, today's spend, the
+- * create button and Settings), and the section the address names under it.
++ * create button, Search and Settings), and the section the address names under it. Over it, the two
++ * layers the keyboard opens from anywhere: the command menu and the list of keys.
+  *
+  * A phone and a short screen keep a stand-in until the phone chrome is built: `AppFrameTopRow` with
+- * the lockup and Settings, and `AppFrameBottomRow` with the sections as float buttons, which the
+- * frame stands at its trailing edge on a short screen. Spend is reached through Settings there, and
++ * the lockup and Settings, and `AppFrameBottomRow` with Search at its start and the sections as
++ * float buttons, which the frame stands at its trailing edge on a short screen. Spend is reached through Settings there, and
+  * from the top row's own mark once today's spend nears the cap.
+  */
+ function Frame({ viewer }: { viewer: string | null | undefined }) {
+@@ -120,10 +139,46 @@ function Frame({ viewer }: { viewer: string | null | undefined }) {
+   const serverUpdate = useServerUpdateOffer();
+   const create = createKindFor(section);
+   const inSettings = route.kind === "settings";
++  const onSearch = route.kind === "search";
+   // A phone: the bottom row along the foot, or the frame's trailing column on a short screen.
+   const phone = layout === "phone" || layout === "rail";
+ 
+-  useShellKeys({ settings: () => navigate(SETTINGS_PATH_ROOT), chatList: list.toggle });
++  // The command menu and the keys list: each loads when first opened, and neither has a phone form.
++  const [layer, setLayer] = useState<"commands" | "keys" | null>(null);
++  const [used, setUsed] = useState({ commands: false, keys: false });
++  const openLayer = (which: "commands" | "keys") => {
++    if (phone) return;
++    setUsed((now) => (now[which] ? now : { ...now, [which]: true }));
++    setLayer(which);
++  };
++  const closeLayer = (which: "commands" | "keys") => (open: boolean) => {
++    if (!open) setLayer((now) => (now === which ? null : now));
++  };
++  useEffect(() => {
++    const fetchLayers = () => {
++      void loadCommandMenu().catch(() => {});
++      void loadKeysList().catch(() => {});
++    };
++    if (typeof window.requestIdleCallback !== "function") {
++      const timer = setTimeout(fetchLayers, 2_000);
++      return () => clearTimeout(timer);
++    }
++    const idle = window.requestIdleCallback(fetchLayers, { timeout: 5_000 });
++    return () => window.cancelIdleCallback(idle);
++  }, []);
++  // Search from anywhere. Already there, the caret goes back to its field.
++  const openSearch = () => {
++    if (onSearch) document.getElementById(SEARCH_FIELD_ID)?.focus();
++    else navigate(SEARCH_PATH);
++  };
++
++  useShellKeys({
++    settings: () => navigate(SETTINGS_PATH_ROOT),
++    chatList: list.toggle,
++    commands: () => (layer === "commands" ? setLayer(null) : openLayer("commands")),
++    search: openSearch,
++    keysList: () => openLayer("keys"),
++  });
+ 
+   // Chat's root is the chat that's open. Pressing its tab again brings its list back; it doesn't go to another chat.
+   const onTab = (to: Section) => (event: MouseEvent) => {
+@@ -140,6 +195,8 @@ function Frame({ viewer }: { viewer: string | null | undefined }) {
+   const settings = (size: "m" | "l") => (
+     <FloatButton size={size} label="Settings" icon="settings" current={inSettings ? "page" : undefined} mark={update} onClick={() => navigate(SETTINGS_PATH_ROOT)} />
+   );
++  // Search is a place, not a section: its button is the one marked while it's open, and no tab is.
++  const search = (size: "m" | "l") => <FloatButton size={size} label="Search" icon="search" current={onSearch ? "page" : undefined} onClick={openSearch} />;
+   // The same mark on the tab and on a phone's button: the needs-you square, with the count in the name.
+   const waitingMark: NavMarkProp | undefined = waiting ? { square: true, tone: "needs-you", label: needYou(waiting) } : undefined;
+   const tabs = (
+@@ -187,7 +244,12 @@ function Frame({ viewer }: { viewer: string | null | undefined }) {
+         tabs={tabs}
+         status={<SpendStatus spend={spend} current={route.kind === "spend"} />}
+         action={{ label: CREATE_LABEL[create], icon: "add", onClick: () => openCreate(create) }}
+-        actions={settings("m")}
++        actions={
++          <>
++            {search("m")}
++            {settings("m")}
++          </>
++        }
+         back={back}
+       />
+       <AppFrameTopRow
+@@ -214,13 +276,19 @@ function Frame({ viewer }: { viewer: string | null | undefined }) {
+             ) : route.kind === "settings" ? (
+               <SettingsPage section={route.section} theme={theme} onTheme={setTheme} viewer={viewer} />
+             ) : route.kind === "search" ? (
+-              <SearchPlace route={route} />
++              <SearchPage route={route} />
+             ) : null}
+           </Suspense>
+         )}
+       </AppFrameMain>
+ 
+-      <AppFrameBottomRow tabs={places} />
++      {/* The create button will stand at the row's end (the phone chrome). Until it does, its room is kept, so the sections stay in the middle of the screen. */}
++      <AppFrameBottomRow start={search("l")} tabs={places} end={layout === "rail" ? undefined : <div aria-hidden className="size-12 shrink-0" />} />
++
++      <Suspense fallback={<KeysHeld />}>
++        {used.commands && <CommandMenu open={layer === "commands"} onOpenChange={closeLayer("commands")} theme={theme} onTheme={setTheme} onKeys={() => openLayer("keys")} />}
++      </Suspense>
++      <Suspense fallback={null}>{used.keys && <KeysList open={layer === "keys"} onOpenChange={closeLayer("keys")} />}</Suspense>
+     </>
+   );
+ }
