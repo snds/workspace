@@ -319,6 +319,11 @@ if [ "$CHECK" -eq 1 ]; then
   python3 "$CDOC/render_shims.py" --rewrite-audit >/dev/null 2>&1; _rc=$?
   case $_rc in 0) : ;; 1) note "a git config file rewrites an employer URL, so the transport block may not apply — run render_shims.py --rewrite-audit";;
     *) note "rewrite audit unavailable";; esac
+  # MCP servers this device should have, by name, against each tool's config (REPORT: never installs).
+  if [ -f "$CDOC/mcp-drift.py" ]; then
+    _md="$(python3 "$CDOC/mcp-drift.py" --notice --repo "$WS" 2>/dev/null)"
+    [ -n "$_md" ] && note "$_md"
+  fi
   # H18: the global git lanes (REPORT; installed only by --install-git-hooks). The audit reads git config at
   # every scope, globally and per cached checkout: any entry that replaces, clears or disables a lane, or a
   # lane key outside the lane include, is drift. From an agent chain it skips
