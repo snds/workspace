@@ -41,7 +41,7 @@ another model); the orchestrator did not switch models by itself, because that i
 |---|---|---|
 | Unicron 1.0 | **Built, CI green, ready for review** | [unicron#96](https://github.com/snds/unicron/pull/96) at `ce4c4dc` |
 | Pre-release 2 | Packed from `ce4c4dc` | vendored in Vale (`vendor/unicron/`) and Synapse (`app/vendor/unicron/`); re-pack with `orchestration/tools/pack-prerelease.sh 2` |
-| Vale | Foundation 2 of 9 done and pushed (`40504e7`): on Unicron 1.0, new look, old layouts | [Vale#79](https://github.com/snds/Vale/pull/79) |
+| Vale | Rebuild run done (2026-11-15): all lanes merged, reviewed and fixed twice, pushed (`e2e14f5`). Open: Unicron gaps (listed in `vale-fixes.md`), medium-width pictures, 13+ questions for Sean | [Vale#79](https://github.com/snds/Vale/pull/79) |
 | Synapse | Rebuild run done (2026-11-15): lanes, three-lens review and two fix passes pushed (`2651524`). A third pass is finishing the Knowledge note view, New skill, Graph, Imports, Projects content, first run and History. The ink block waits on Q22 | [synapse#112](https://github.com/snds/synapse/pull/112) |
 | Warpcore | Foundation 1 of 7 pushed (`d73562e`). Step F2 (move to Unicron 1.0) was **cut off part-way**: 52 files, not committed | [warpcore#2](https://github.com/snds/warpcore/pull/2); the partial work is [orchestration/wip/warpcore-F2.patch](orchestration/wip/warpcore-F2.patch) |
 | Lockdown | Groundwork pushed (`b901b4b`). Step found-1 (all four packages to Unicron 1.0) was **cut off part-way**: 133 files, not committed | [lockdown#62](https://github.com/snds/lockdown/pull/62); the partial work is [orchestration/wip/lockdown-found-1-unicron.patch](orchestration/wip/lockdown-found-1-unicron.patch) |
