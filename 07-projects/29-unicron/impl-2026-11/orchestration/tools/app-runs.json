@@ -8,7 +8,12 @@
    "resumeNote": {
     "F2": "An earlier run of this slice was cut off part-way by an account limit. Its uncommitted work is still in the working tree of the main checkout. Do NOT discard it and do not start again: read git status and git diff first, judge each change on its merits, then finish the slice, run every check, and commit. Also read the orchestrator note at the end of the F1 hand-off (the default folder for Sean's pictures).",
     "F5": "An earlier run of this slice was cut off part-way by an account limit. Its uncommitted work is still in the working tree of the main checkout. Do NOT discard it and do not start again: read git status and git diff first, judge each change on its merits, then finish the slice, run every check, and commit. From here on the commit trailer names Claude Opus 5.5."
-   }
+   },
+   "acceptUncommitted": [
+    "F6",
+    "F7"
+   ],
+   "setupNote": "The orchestrator has since committed F6 and F7 together (a6967b7, with Sean's total JS budget raise in bd904a7) and added three fixes on top (7456ced phone chat scrolling, d68ca8f lazy screens reload after a dropped connection, 006c543 phone start defers the shell's extra reads). The branch tip is 006c543 and the main checkout is clean. An earlier setup attempt stopped at its precondition and created nothing; there are no lane worktrees yet. Other worktrees under /home/user/wt/warpcore-* (chat-scroll, upd-ux, updates) are finished side work: leave them alone and do not reuse their names."
   }
  },
  "vale": {
