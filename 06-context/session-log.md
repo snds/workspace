@@ -199,6 +199,34 @@ SessionID: windows-harness-honest-2026-11-06
 - **Next:** Developer Mode on this PC would unlock the symlink gates; expect new honest failures behind them. Running one tool's `--self-test` alone on Windows is still outside the sandbox; use the harness or `test-validators.py`.
 
 
+### 2026-11-12 — V-Zero assessed; a grounding pilot for judged visual findings
+
+SessionID: 2026-11-12-voyager-vz7k
+HostSession: f0d60e00-e2bc-4470-8696-ee440c30a645
+--- SESSION BLOCK ---
+Date: 2026-11-12
+Machine: Personal MacBook Pro
+Surface: Claude Code
+Agent: Claude Fable 5.2
+Project(s): 26-synapse (visual QA trial); workspace git reconcile
+Summary:
+  - Sean asked whether [V-Zero](https://github.com/eVI-group-SCU/V-Zero) can be used in the harness. It cannot: it is a GPU training recipe for vision models, not a tool. Its one transferable idea is the contrastive check: a claim should hold on the relevant crop and fail on an irrelevant one.
+  - That idea fits one gap: findings a model judges by eye (step 4 of the context-bound review), which nothing tests for being tied to the region they name.
+  - Ran a pilot on round 3's five evidence folders: 33 localised visual findings, four blind crops each, 131 judgments by eight fresh agents. Controls held (0 of 33 swapped claims confirmed). 26 grounded, 5 not judgeable from one crop, 1 band that continues past its region, 1 wrong region (PL1 `F14`), none invented.
+  - Reconciled local `main` with `origin/main` after they diverged (four conflicts resolved in this worktree; another session finished the pull in the main checkout with an identical result).
+Artifacts:
+  - 07-projects/26-synapse/visual-qa-trial.md — §15, the grounding pilot: method, controls, results, limits, verdict
+Decisions:
+  - No `vqa ground` command and no new `visual-qa.review` check for now: the check is sound, and round 3 did not need it (the test was set before the run).
+  - A black image is no control for an absence claim; use the same region where the element is present.
+Pending added:
+  - `visual-qa.review` does not check that a finding's region contains what the finding describes (PL1 `F14`); a candidate for a later gate version, Sean's call.
+Next:
+  - Re-run the grounding pilot only if a later calibration round shows findings Sean judges to be invented; use two model families and paired crops for the one-in-six a single crop cannot carry.
+  - The Synapse baton was left as it is (11.9 KB, at the 12 KB limit, and its Live handoff belongs to plan 16); §15 of the trial document is the record.
+  - Open Engine: nothing filed; the personal lane is not registered on this machine and the Linear server did not connect.
+--- END BLOCK ---
+
 ### 2026-11-12 — Unicron design direction: Industrial Spec, app identities, floating mobile chrome
 
 SessionID: 2026-11-12-cloud-unicron-design-direction
@@ -656,31 +684,3 @@ SessionID: 2026-10-23-cloud-w6fan1-q
 - **Next:** Sean trusts the engine on the Personal MBP, runs the trial and logs his verdicts first; then a joint-review session on that Mac.
 
 SessionID: 2026-10-23-cloud-w6fan1-p
-
-## 2026-10-23 — Stage H decisions approved · Claude Opus 5.5 / Claude Code / cloud (remote session)
-
-- **Asked:** "12 approved. 118-123 look good. Is there something I need to review re visual qa?"
-- **Done:** merged snds/synapse#12 and snds/workspace#36; D118–D123 recorded as approved (snds/synapse#13). Explained the visual QA trust decision: nothing to review until Sean chooses to trust the vqa tool.
-- **Baton:** 26-synapse Live handoff rewritten; the old Last and Next action moved word for word to `history/2026-10.md`.
-- **Next:** Sean trusts the vqa tool when ready; says whether cuespecs need his review.
-
-SessionID: 2026-10-23-cloud-w6fan1-o
-
-## 2026-10-23 — Review context for harness changes · Claude Opus 5.5 / Claude Code / cloud (remote session)
-
-- **Asked:** "D143 approved, merge and continue".
-- **Done:** merged snds/synapse#11 and snds/workspace#35; D143 recorded as approved. Built plan 12 §3 items 3–4 in snds/synapse#12: harness proposals show what changes, where they relax the gate, and which recent runs they'd change (replayed without saving); `sy harness accept` shows its proposals' context.
-- **Baton:** 26-synapse Live handoff rewritten; the old Last and Next action moved word for word to `history/2026-10.md`.
-- **Next:** Sean reviews #12; trusts the vqa tool when ready.
-
-SessionID: 2026-10-23-cloud-w6fan1-n
-
-## 2026-10-23 — Workspace tools as harness checks · Claude Opus 5.5 / Claude Code / cloud (remote session)
-
-- **Asked:** "D141/D142 approved, merge and continue".
-- **Done:** merged snds/synapse#10 and snds/workspace#34; D141 and D142 recorded as approved. Built item 8's workspace half in snds/synapse#11: a check with no built-in binds to a workspace tool that implements it, once a person trusts it at its hash (`sy harness trust-tool`, or Trust in the Harnesses screen). Added `03-skills/visual-prove-engine/vqa.tool.json` binding the visual prove engine to `vqa.literal-diff` and `vqa.planted-defect`.
-- **Decided / proposed:** D143 (workspace tools decide checks once trusted at their hash).
-- **Baton:** 26-synapse Live handoff rewritten; the old Last and Next action moved word for word to `history/2026-10.md`.
-- **Next:** Sean reviews #11, confirms or changes D143, and trusts the vqa tool when ready.
-
-SessionID: 2026-10-23-cloud-w6fan1-m

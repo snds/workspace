@@ -4,6 +4,34 @@ _Older session blocks, moved out of session-log.md to keep the live log token-ch
 
 ## Session Entries
 
+## 2026-10-23 — Stage H decisions approved · Claude Opus 5.5 / Claude Code / cloud (remote session)
+
+- **Asked:** "12 approved. 118-123 look good. Is there something I need to review re visual qa?"
+- **Done:** merged snds/synapse#12 and snds/workspace#36; D118–D123 recorded as approved (snds/synapse#13). Explained the visual QA trust decision: nothing to review until Sean chooses to trust the vqa tool.
+- **Baton:** 26-synapse Live handoff rewritten; the old Last and Next action moved word for word to `history/2026-10.md`.
+- **Next:** Sean trusts the vqa tool when ready; says whether cuespecs need his review.
+
+SessionID: 2026-10-23-cloud-w6fan1-o
+
+## 2026-10-23 — Review context for harness changes · Claude Opus 5.5 / Claude Code / cloud (remote session)
+
+- **Asked:** "D143 approved, merge and continue".
+- **Done:** merged snds/synapse#11 and snds/workspace#35; D143 recorded as approved. Built plan 12 §3 items 3–4 in snds/synapse#12: harness proposals show what changes, where they relax the gate, and which recent runs they'd change (replayed without saving); `sy harness accept` shows its proposals' context.
+- **Baton:** 26-synapse Live handoff rewritten; the old Last and Next action moved word for word to `history/2026-10.md`.
+- **Next:** Sean reviews #12; trusts the vqa tool when ready.
+
+SessionID: 2026-10-23-cloud-w6fan1-n
+
+## 2026-10-23 — Workspace tools as harness checks · Claude Opus 5.5 / Claude Code / cloud (remote session)
+
+- **Asked:** "D141/D142 approved, merge and continue".
+- **Done:** merged snds/synapse#10 and snds/workspace#34; D141 and D142 recorded as approved. Built item 8's workspace half in snds/synapse#11: a check with no built-in binds to a workspace tool that implements it, once a person trusts it at its hash (`sy harness trust-tool`, or Trust in the Harnesses screen). Added `03-skills/visual-prove-engine/vqa.tool.json` binding the visual prove engine to `vqa.literal-diff` and `vqa.planted-defect`.
+- **Decided / proposed:** D143 (workspace tools decide checks once trusted at their hash).
+- **Baton:** 26-synapse Live handoff rewritten; the old Last and Next action moved word for word to `history/2026-10.md`.
+- **Next:** Sean reviews #11, confirms or changes D143, and trusts the vqa tool when ready.
+
+SessionID: 2026-10-23-cloud-w6fan1-m
+
 ## 2026-10-23 — Stage H, H3: surfaces and the Harnesses screen · Claude Opus 5.5 / Claude Code / cloud (remote session)
 
 - **Asked:** "merge and continue. D139/D140 are approved."
