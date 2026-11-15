@@ -502,6 +502,16 @@ Session-start card; one conditional `CI:` line (H10) shows the latest origin/mai
 Stdlib scan of git-tracked files for well-known secret shapes (PEM, AKIA, GitHub/Slack/Anthropic
 keys). Does not echo values. Skip `_archive`, lockfiles, `node_modules`, `*.example`.
 
+`--class machine-path` enforces the contract's "never hardcode a path": it flags a home-folder
+path with a real account name (`/Users/<name>/`, `/home/<name>/`, the Windows drive form) in the
+shared layers. Placeholder names (`<name>`, `you`, `runner`, `fixture`, …) never count. Out of
+scope, because they record where things ran: `07-projects/`, `05-artifacts/`, `_archive/`, the
+session logs and fragments, and the mirrored agent memory. Output is `path:line` only. Counts
+ratchet against `02-shared-references/machine-path-baseline.json`, which may only shrink:
+`--baseline-check` (harness quality lane and CI) fails on a count above it, `--write-baseline`
+lowers it and refuses growth, `--report` lists every hit. To clear a hit, write the path relative
+to the workspace root or with a placeholder.
+
 ```
 python3 09-tools/check-secrets.py
 ```
@@ -684,6 +694,13 @@ python3 09-tools/workspace-harness.py --json --stamp
 python3 09-tools/workspace-harness.py --self-test
 python3 09-tools/workspace-harness.py --parity         # parity gaps in plain words
 ```
+
+The stamp says what it covered, not only the result: `verdict` (PASS · PASS, PARTLY VERIFIED ·
+FAIL; one lane alone or any skipped gate is never a full PASS), `lanes`, `skipped` (gates that
+did not run to the end), `inputs` (a hash of the index, the stamp itself left out) and `dirty`
+(tracked files that differed from the index when it was written). `--stale` compares `inputs`
+with the tree now and runs no gate: 0 current · 1 stale · 2 missing.
+
 
 ## profile_resolve.py
 

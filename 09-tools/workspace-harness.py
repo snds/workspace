@@ -21,6 +21,7 @@ Usage:
   python3 09-tools/workspace-harness.py --tokens
   python3 09-tools/workspace-harness.py --json
   python3 09-tools/workspace-harness.py --stamp          # write the report stamp
+  python3 09-tools/workspace-harness.py --stale          # is the stamp still about this tree? (runs no gate)
   python3 09-tools/workspace-harness.py --parity         # component parity gaps (W1-11), plain words
   python3 09-tools/workspace-harness.py --self-test      # police the harness itself
 
@@ -184,6 +185,7 @@ QUALITY_CHAIN = [
     ("intent-gate.py", ["--self-test"]),
     ("check-secrets.py", ["--self-test"]),
     ("check-secrets.py", ["--class", "employer-substance", "--report"]),
+    ("check-secrets.py", ["--class", "machine-path", "--baseline-check"]),
     ("nightly.py", ["--self-test"]),
     ("../.claude/hooks/dispatcher.py", ["--self-test"]),
     ("win_compat.py", ["--self-test"]),
@@ -1334,24 +1336,72 @@ def print_report(report: dict) -> None:
         print("  the environment notes under quality may explain some of these; they do not change the result")
 
 
-def write_stamp(report: dict) -> None:
+def tree_identity(root: Path = ROOT) -> tuple[str, int | None]:
+    """What the stamp was measured on: a hash of the index (every tracked path and blob, the stamp
+    itself left out, since a file cannot name its own content) and how many tracked files differ
+    from it on disk. ("unknown", None) outside a git checkout. No clock, no commit SHA: the stamp
+    is committed with the tree it describes, so a SHA would always be one commit stale."""
+    stamp_rel = STAMP.relative_to(ROOT).as_posix()
+    try:
+        listed = subprocess.run(["git", "ls-files", "-s", "-z"], capture_output=True, cwd=str(root),
+                                timeout=30, check=True).stdout
+        changed = subprocess.run(["git", "diff", "--name-only", "-z"], capture_output=True, cwd=str(root),
+                                 timeout=30, check=False).stdout
+    except (OSError, subprocess.SubprocessError):
+        return "unknown", None
+    import hashlib
+    h = hashlib.sha256()
+    for entry in sorted(e for e in listed.split(b"\0") if e and not e.endswith(b"\t" + stamp_rel.encode())):
+        h.update(entry + b"\0")
+    dirty = [f for f in changed.split(b"\0") if f and f.decode("utf-8", "replace") != stamp_rel]
+    return h.hexdigest()[:16], len(dirty)
+
+
+def stamp_lines(report: dict, inputs: str, dirty: int | None) -> list[str]:
+    """The stamp says what it covered: which lanes ran, which gates did not run to the end, and
+    the tree it was measured on (after RSI-Anything's verification records). A stamp that only
+    says "pass" cannot be told from one that passed with half the gates skipped."""
     t = report.get("tokens", {}).get("measured", {})
     q, c = report.get("quality", {}), report.get("connections", {})
-    failed = sum(report[k]["failed"] for k in ("quality", "connections", "tokens") if k in report)
+    lanes = [k for k in ("quality", "connections", "tokens") if k in report]
+    failed = sum(report[k]["failed"] for k in lanes)
+    skipped = sorted({x["tool"] for x in q.get("checks", []) if x.get("status") == "SKIPPED"})
+    partial = bool(skipped) or len(lanes) < 3
+    return [
+        f"result: {'pass' if failed == 0 else 'fail'}",
+        f"verdict: {'FAIL' if failed else ('PASS, PARTLY VERIFIED' if partial else 'PASS')}",
+        f"lanes: {' '.join(lanes) or 'none'}",
+        f"skipped: {', '.join(skipped) or 'none'}",
+        f"inputs: {inputs}",
+        f"dirty: {'unknown' if dirty is None else dirty}",
+        f"quality_failing: {q.get('failed', 'n/a')}",
+        f"connection_defects: {sum(len(x['failures']) for x in c.get('checks', []))}",
+        f"session_floor: {t.get('session_floor', 0)}",
+        f"loadset_p95: {t.get('loadset_p95', 0)}",
+        f"worst_case_legal: {t.get('worst_case_legal', 0)}",
+        f"estimator: {report.get('tokens', {}).get('estimator', 'n/a')}",
+    ]
+
+
+def write_stamp(report: dict) -> None:
     STAMP.parent.mkdir(parents=True, exist_ok=True)
-    STAMP.write_text(
-        "\n".join([
-            f"result: {'pass' if failed == 0 else 'fail'}",
-            f"quality_failing: {q.get('failed', 'n/a')}",
-            f"connection_defects: {sum(len(x['failures']) for x in c.get('checks', []))}",
-            f"session_floor: {t.get('session_floor', 0)}",
-            f"loadset_p95: {t.get('loadset_p95', 0)}",
-            f"worst_case_legal: {t.get('worst_case_legal', 0)}",
-            f"estimator: {report.get('tokens', {}).get('estimator', 'n/a')}",
-        ]) + "\n",
-        encoding="utf-8",
-    )
+    STAMP.write_text("\n".join(stamp_lines(report, *tree_identity())) + "\n", encoding="utf-8")
     print(f"✓ wrote {STAMP.relative_to(ROOT)}")
+
+
+def stamp_stale() -> tuple[int, str]:
+    """(exit, line) for --stale: 0 current · 1 stale or written before stamps named their inputs
+    · 2 no stamp. Reads the stamp and the index; runs no gate."""
+    if not STAMP.is_file():
+        return 2, "harness stamp missing — run workspace-harness.py --stamp"
+    fields = dict(line.split(": ", 1) for line in STAMP.read_text(encoding="utf-8").splitlines() if ": " in line)
+    inputs, dirty = tree_identity()
+    if "inputs" not in fields:
+        return 1, "harness stamp predates input tracking — run workspace-harness.py --stamp"
+    if fields["inputs"] != inputs:
+        return 1, f"harness stamp is stale: measured on {fields['inputs']}, the tree is now {inputs}"
+    note = f"; {dirty} tracked file(s) differ from the index and are not covered" if dirty else ""
+    return 0, f"harness stamp is current ({fields.get('verdict', fields.get('result', '?'))}){note}"
 
 
 # -------------------------------------------------------------------------- self-test
@@ -1526,6 +1576,19 @@ def self_test() -> int:
 
     expect("token estimate is monotonic", est_tokens("a" * 4000) > est_tokens("a" * 400))
     expect("token estimate of empty is zero", est_tokens("") == 0)
+    full = {"quality": {"failed": 0, "checks": [{"tool": "a.py", "status": "ok"}]},
+            "connections": {"failed": 0, "checks": []}, "tokens": {"failed": 0, "measured": {}}}
+    expect("a full green run stamps PASS and names its tree",
+           {"verdict: PASS", "lanes: quality connections tokens", "skipped: none", "inputs: abc", "dirty: 0"}
+           <= set(stamp_lines(full, "abc", 0)))
+    skip = {**full, "quality": {"failed": 0, "checks": [{"tool": "b.py", "status": "SKIPPED"}]}}
+    expect("a skipped gate stamps PARTLY VERIFIED and names the gate",
+           {"verdict: PASS, PARTLY VERIFIED", "skipped: b.py"} <= set(stamp_lines(skip, "abc", 0)))
+    expect("one lane alone is never a full PASS",
+           "verdict: PASS, PARTLY VERIFIED" in stamp_lines({"tokens": full["tokens"]}, "abc", None)
+           and "dirty: unknown" in stamp_lines({"tokens": full["tokens"]}, "abc", None))
+    expect("a failing lane stamps FAIL whatever was skipped",
+           "verdict: FAIL" in stamp_lines({**skip, "tokens": {"failed": 1, "measured": {}}}, "abc", 0))
     expect("the gated estimate is bytes/4 whether or not a tokenizer is installed",
            est_tokens("`09-tools/x.py` → [[y]] | " * 400) == round(len(("`09-tools/x.py` → [[y]] | " * 400).encode("utf-8")) / 4))
     expect("exact floors of nothing are empty, and an exact count is a number or absent",
@@ -1722,6 +1785,8 @@ def main() -> int:
     ap.add_argument("--tokens", action="store_true", help="run the traversal budget only")
     ap.add_argument("--json", action="store_true", help="machine-readable report")
     ap.add_argument("--stamp", action="store_true", help="write the report stamp")
+    ap.add_argument("--stale", action="store_true",
+                    help="is the stamp still about this tree? 0 current · 1 stale · 2 missing; runs no gate")
     ap.add_argument("--verbose", action="store_true", help="show output of failing gates")
     ap.add_argument("--self-test", action="store_true", help="police the harness itself")
     ap.add_argument("--parity", action="store_true",
@@ -1730,6 +1795,10 @@ def main() -> int:
 
     if args.self_test:
         return self_test()
+    if args.stale:
+        code, line = stamp_stale()
+        print(line)
+        return code
     if args.parity:
         res = check_component_parity()
         if args.json:

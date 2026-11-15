@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "class": "machine-path",
+  "total": 17,
+  "paths": {
+    "03-skills/visual-qa-toolkit/SKILL.md": 1,
+    "04-preferences/user-preferences-why.md": 1,
+    "04-preferences/user-preferences.md": 1,
+    "06-context/CRITICAL_FACTS.md": 1,
+    "06-context/memory/decision-externalize-everything-to-workspace.md": 1,
+    "06-context/memory/decision-project-intent-in-repo.md": 2,
+    "06-context/project-registry.md": 1,
+    "08-knowledge/cross-domain/agentic-domain-constitutions.md": 1,
+    "08-knowledge/design/agentic-ds-context-model.md": 1,
+    "08-knowledge/design/centricsymbols-icon-font.md": 1,
+    "08-knowledge/design/design-system-abstraction-model.md": 3,
+    "08-knowledge/design/figma-to-code-parity-plan-2026-08-06.md": 2,
+    "09-tools/review-refresh.py": 1
+  }
+}
