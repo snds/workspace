@@ -1,0 +1,12 @@
+{
+ "kind": "feature",
+ "key": "photos",
+ "label": "#50",
+ "name": "Real photos in review",
+ "desc": "Each review card shows real photos of how the app already uses the proposed component, in the proposed look.",
+ "start": "2026-11-05",
+ "end": "2026-11-11",
+ "order": 6,
+ "link": "https://github.com/snds/dsa/pull/50",
+ "linkText": "#50"
+}

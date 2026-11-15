@@ -1,0 +1,8 @@
+{
+ "group": "model",
+ "title": "Held-out rounds: read where unseen systems keep their facts",
+ "status": "done",
+ "order": 5,
+ "link": "https://github.com/snds/dsa/pull/18",
+ "linkText": "#18"
+}

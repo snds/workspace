@@ -4,20 +4,21 @@ description: >
   Deterministic measurement toolkit for realtime / photoreal render QA — frame-budget
   ingestion from ?perfcapture JSON, pass attribution waterfalls, native 1:1 tile grids,
   luminance/exposure histograms, false-color overlays, temporal shimmer deltas, motion-stress
-  peaks, northstar SSIM match, ffmpeg frame extract, and best-effort Visual Failure-Mode
-  Ledger heuristics. Use when proving the triple done-gate (native stills + motion frames +
-  measured ms), auditing GPU pass costs, flagging banding/clip/shimmer from captures, or
-  comparing a render still to a northstar. Trigger on: perfcapture, frame budget, pass
-  waterfall, native grid tiles, false color exposure, temporal delta, shimmer, flythrough
-  QA, motion stress frames, render SSIM, ledger detect. Do NOT trigger for UI craft audits
-  (use visual-qa-toolkit) or semantic VLM critique alone (use vision / lead-visual-qa).
+  peaks, northstar SSIM/MAD distances (numbers, not a verdict), ffmpeg frame extract, and
+  best-effort Visual Failure-Mode Ledger heuristics. Use when proving the triple done-gate
+  (native stills + motion frames + measured ms), auditing GPU pass costs, flagging
+  banding/clip/shimmer from captures, or measuring how far a render still sits from a
+  northstar. Trigger on: perfcapture, frame budget, pass waterfall, native grid tiles, false
+  color exposure, temporal delta, shimmer, flythrough QA, motion stress frames, render SSIM,
+  ledger detect. Do NOT trigger for UI craft audits (use visual-qa-toolkit) or semantic VLM
+  critique alone (use vision / lead-visual-qa).
 aliases: [render-qa-toolkit]
 triggers: [render qa, perfcapture, frame budget, pass attribution, native grid, false color exposure, temporal delta, shimmer, flythrough qa, motion stress, render ssim, ledger detect, gpu ms]
 tier: cross-cutting
 domain: quality
 hub: realtime-visual-craft
 related: [visual-qa-toolkit, native-visual-eval, failure-mode-premortem, reference-video-review, realtime-render-performance, interactive-capture-eval, realtime-visual-craft, lead-visual-qa, visual-qa-photoreal-rendering]
-requires: [ffmpeg]
+requires: [ffmpeg, openimageio, colorvideovdp, vismatch, vmaf-cambi]
 surfaces: ["*"]
 spec_version: "2.1"
 ---
@@ -35,9 +36,12 @@ findings — the measurement half of framework [#12 Realtime Photoreal Operation
 > - [[failure-mode-premortem]] + [Visual Failure-Mode Ledger](../../08-knowledge/cross-domain/visual-failure-mode-ledger.md) — technique failure modes
 > - [[lead-visual-qa]] / [[visual-qa-photoreal-rendering]] — semantic judgment after measurement
 
-Northstar still-match: SSIM is the no-torch floor. Graphics-native difference maps are NVIDIA
-FLIP ([[perception-critique-stack]]); prefer FLIP (plus MAD under GPU variance) when the
-capability is present. Do not MD5 framebuffer goldens across hardware.
+Northstar comparison: `reference_match` **reports distances and diff images. It never prints a
+verdict.** A match verdict comes from `vqa prove` in [[visual-prove-engine]], which measures named
+regions against a cuespec (see [Honest limits](#honest-limits)). SSIM is the no-torch floor for
+the distance itself. Graphics-native difference maps are NVIDIA FLIP
+([[perception-critique-stack]]); prefer FLIP (plus MAD under GPU variance) when the capability is
+present. Do not MD5 framebuffer goldens across hardware.
 
 **Legion** is the first consumer of `?perfcapture` JSON through this toolkit. Paste console /
 `window.__perfCapture` output into a file the user provides — never invent paths.
@@ -48,7 +52,7 @@ A still-only report is **incomplete**. This toolkit supplies the instruments for
 
 | Gate | What "done" requires | Toolkit checks |
 |---|---|---|
-| **A — Still fidelity** | Native-resolution captures; 1:1 tile grid when the subject exceeds one truthful view; match northstar + ledger tells | `native_grid`, `histogram_hdr`, `false_color_exposure`, `reference_match`, `ledger_detect` |
+| **A — Still fidelity** | Native-resolution captures; 1:1 tile grid when the subject exceeds one truthful view; match northstar + ledger tells | `native_grid`, `histogram_hdr`, `false_color_exposure`, `ledger_detect`; `reference_match` for distances and diff images only. The "match northstar" verdict is `vqa prove` ([[visual-prove-engine]]) |
 | **B — Motion / interaction** | Recorded paths covering move / look / roll / zoom-scale; frame-by-frame review; dense samples at stress points | `video_extract`, `temporal_delta`, `motion_stress` |
 | **C — Frame budget** | Measured worst-frame / pass ms at official poses **and** along flythroughs — from harness JSON, not FPS vibes | `frame_budget`, `pass_attribution` |
 
@@ -65,7 +69,7 @@ Claiming "fixed / matches / ships" without all three gates is a ban under #12.
 | `false_color_exposure` | Write false-color exposure overlay PNG |
 | `temporal_delta` | Sequence mean abs diff; flag shimmer |
 | `motion_stress` | Labeled stress-frames folder; summarize peaks |
-| `reference_match` | SSIM + RGB/Lab mean-abs vs northstar; annotated diff |
+| `reference_match` | SSIM + RGB/Lab mean-abs distances vs northstar; annotated diff, heatmap, side-by-side. Numbers only, no verdict |
 | `video_extract` | ffmpeg wrapper to extract frames (**requires ffmpeg on PATH**) |
 | `ledger_detect` | Best-effort heuristic hints → ledger IDs (A-01, A-04, A-05, Z-01, …) |
 
@@ -181,6 +185,10 @@ run a subset; otherwise sections with `enabled: false` are skipped.
 - `configs/legion.yaml` — Legion pose URL placeholders, flythrough notes, slightly tighter
   shimmer / clip thresholds, denser `video_extract` fps
 
+`reference_match` has no verdict thresholds. `ssim_threshold` and `rgb_mad_threshold` were retired
+on 2026-11-11. A config that still sets one gets a low-severity note in the report, and nothing is
+gated on it.
+
 For a real project gate, author a config the user owns and pass `--config /path/to/it.yaml`.
 
 ## Outputs
@@ -195,11 +203,21 @@ For a real project gate, author a config the user owns and pass `--config /path/
 - `1` — ≥1 high
 - `2` — ≥1 critical (also `qa_frame_budget` alone when over budget)
 
+`reference_match` never moves the exit code on a distance. Exit `0` from it means "measured",
+not "matches". Its one critical is a size mismatch, where nothing could be measured.
+
 ## Honest limits
 
 - Ledger detection is **heuristic** — confirm at native resolution; do not treat as proof.
 - Temporal MAD flags motion energy, not semantic "wrong LOD."
 - SSIM does not understand Spirit vs Literal fidelity contracts — judgment stays with visual QA.
+- **`reference_match` is a distance report, not a gate.** Measured 2026-11-11 on the prove
+  engine's calibration scene (`vqa.py calibrate --keep-images`, each variant against `clean.png`):
+  the old thresholds (SSIM ≥ 0.90, RGB MAD ≤ 18) printed "Match OK" for all eight planted defects,
+  including a blown-out region and a missing element. Four defects scored a higher SSIM than the
+  harmless noise-only variant, so no whole-image threshold can separate them. Never cite its
+  numbers as "matches". The verdict is `vqa prove`, which caught all eight on the same scene
+  ([[measured-visual-verdicts]]).
 - `video_extract` blocks without ffmpeg; other checks run without it.
 
 ## File layout
@@ -227,6 +245,17 @@ render-qa-toolkit/
     ├── default.yaml
     └── legion.yaml
 ```
+
+## External tools on trial
+
+Preflight each id in [[capability-registry]]; `python3 09-tools/capability-trial.py cap <id>` prints one entry, so do not read the whole registry. A `pilot` is on trial. When you use one, record what it did (`capability-trial.py probe <id> --write`). When it changes a render, measure the change against the project's northstar row (`capability-trial.py impact …`). Use that is not measured proves nothing.
+
+| Capability | Status | Reach for it when |
+|---|---|---|
+| `openimageio` | adopted | The input is EXR or HDR (the checks read 8-bit PNG): convert with `oiiotool` first, and say what tone mapping you used. |
+| `colorvideovdp` | adopted | Two clips must be compared as video, flicker included. Nothing in this toolkit scores a clip against a reference clip. |
+| `vismatch` | pilot | You must confirm a capture and its reference share a camera before any same-pose metric means anything. |
+| `vmaf-cambi` | pilot | You suspect banding in a gradient and want CAMBI's number for it. |
 
 ## Related
 - hub → [[realtime-visual-craft]]

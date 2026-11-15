@@ -1,0 +1,1558 @@
+diff --git a/apps/web/src/components/format-bar.tsx b/apps/web/src/components/format-bar.tsx
+new file mode 100644
+index 0000000..b1671f7
+--- /dev/null
++++ b/apps/web/src/components/format-bar.tsx
+@@ -0,0 +1,173 @@
++import { useEditorState, type Editor } from "@tiptap/react"
++import { useRef, useState, type ReactNode, type RefObject } from "react"
++
++import { AdaptivePopover, Button, TextField, Toolbar, ToolbarSeparator, ToolbarToggle } from "@unicron/ui"
++
++import { SAFE_LINK } from "./use-rich-editor"
++
++/**
++ * The format bar (ADR-0089; briefs M6, N2, T3 and 1.4): unicron's Toolbar of
++ * toggles over a Tiptap editor. Bold, Italic, Link, Bulleted list, Numbered
++ * list, Quote, Code; notes opt into Heading and Checklist and add their own
++ * actions at the end. One Tab stop: the arrow keys move along it.
++ *
++ * `mode` says where it stands:
++ * - `field` (default): on the bottom edge of the field's box.
++ * - `docked`: at the foot of a column that scrolls (the note).
++ * - `keyboard`: a phone's bar, held just above the on-screen keyboard
++ *   (`--keyboard-inset`), with 40 px buttons, scrolling sideways.
++ *
++ * A press on the bar never takes focus (or the phone's keyboard) from the text.
++ */
++
++const mod = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+"
++
++export type FormatBarMode = "field" | "docked" | "keyboard"
++
++export function FormatBar({
++  editor,
++  heading = false,
++  checklist = false,
++  actions,
++  mode = "field",
++}: {
++  editor: Editor
++  /** Notes: a Heading toggle, first. */
++  heading?: boolean
++  /** Notes: a Checklist toggle, after the lists. */
++  checklist?: boolean
++  /** More actions at the end, after a hairline: `ToolbarButton`s (link to a note, add image, scan, sketch). */
++  actions?: ReactNode
++  mode?: FormatBarMode
++}) {
++  const state = useEditorState({
++    editor,
++    selector: ({ editor: e }) => ({
++      bold: e.isActive("bold"),
++      italic: e.isActive("italic"),
++      link: e.isActive("link"),
++      bullet: e.isActive("bulletList"),
++      ordered: e.isActive("orderedList"),
++      quote: e.isActive("blockquote"),
++      heading: e.isActive("heading"),
++      task: e.isActive("taskList"),
++      code: e.isActive("code") || e.isActive("codeBlock"),
++    }),
++  })
++  const bar = useRef<HTMLDivElement>(null)
++  const chain = () => editor.chain().focus()
++  // A schema with code blocks (notes) sets the block; mail marks the words.
++  const blockCode = !!editor.schema.nodes.codeBlock
++
++  return (
++    <div ref={bar} data-slot="format-bar" data-mode={mode} className="format-bar" onMouseDown={(e) => e.preventDefault()}>
++      <Toolbar aria-label="Formatting" size={mode === "keyboard" ? "default" : "sm"}>
++        {heading && <ToolbarToggle icon="heading" label="Heading" pressed={state.heading} onPressedChange={() => chain().toggleHeading({ level: 2 }).run()} />}
++        <ToolbarToggle icon="text--bold" label="Bold" shortcut={`${mod}B`} pressed={state.bold} onPressedChange={() => chain().toggleBold().run()} />
++        <ToolbarToggle icon="text--italic" label="Italic" shortcut={`${mod}I`} pressed={state.italic} onPressedChange={() => chain().toggleItalic().run()} />
++        <LinkControl editor={editor} active={state.link} within={bar} />
++        <ToolbarSeparator />
++        <ToolbarToggle icon="list--bulleted" label="Bulleted list" pressed={state.bullet} onPressedChange={() => chain().toggleBulletList().run()} />
++        <ToolbarToggle icon="list--numbered" label="Numbered list" pressed={state.ordered} onPressedChange={() => chain().toggleOrderedList().run()} />
++        {checklist && <ToolbarToggle icon="list--checked" label="Checklist" pressed={state.task} onPressedChange={() => chain().toggleTaskList().run()} />}
++        <ToolbarToggle icon="quotes" label="Quote" pressed={state.quote} onPressedChange={() => chain().toggleBlockquote().run()} />
++        <ToolbarToggle icon="code" label="Code" pressed={state.code} onPressedChange={() => (blockCode ? chain().toggleCodeBlock() : chain().toggleCode()).run()} />
++        {actions && (
++          <>
++            <ToolbarSeparator />
++            {actions}
++          </>
++        )}
++      </Toolbar>
++    </div>
++  )
++}
++
++/** Link: a toggle that opens the link's address in a popover (a sheet on a phone), with APPLY and REMOVE. */
++function LinkControl({ editor, active, within }: { editor: Editor; active: boolean; within: RefObject<HTMLDivElement | null> }) {
++  const [open, setOpen] = useState(false)
++  // Stops passing focus on: the layer opened again, or the hand-back never came.
++  const waiting = useRef<(() => void) | null>(null)
++  const change = (next: boolean) => {
++    waiting.current?.()
++    setOpen(next)
++  }
++  const done = () => {
++    change(false)
++    // The layer hands focus back to its button once it has closed; the writer was in the text, so pass it on.
++    const button = within.current?.querySelector<HTMLElement>("[data-format-link]")
++    if (!button) return
++    const pass = () => (stop(), editor.commands.focus())
++    const timer = setTimeout(() => stop(), 1000)
++    const stop = () => {
++      clearTimeout(timer)
++      button.removeEventListener("focus", pass)
++      waiting.current = null
++    }
++    button.addEventListener("focus", pass)
++    waiting.current = stop
++  }
++  return (
++    <AdaptivePopover open={open} onOpenChange={change} title="Link" align="start" trigger={<ToolbarToggle icon="link" label="Link" pressed={active || open} data-format-link="" />}>
++      {open && <LinkForm editor={editor} active={active} onDone={done} />}
++    </AdaptivePopover>
++  )
++}
++
++// Mounted while the popover is open, so each opening starts on the link under the cursor.
++function LinkForm({ editor, active, onDone }: { editor: Editor; active: boolean; onDone: () => void }) {
++  const [url, setUrl] = useState(() => (editor.getAttributes("link").href as string | undefined) ?? "")
++  const [refused, setRefused] = useState(false)
++  const chain = () => editor.chain().focus()
++
++  const remove = () => {
++    chain().extendMarkRange("link").unsetLink().run()
++    onDone()
++  }
++  const apply = () => {
++    const typed = url.trim()
++    if (!typed) return active ? remove() : onDone()
++    const href = /^[a-z][a-z0-9+.-]*:/i.test(typed) ? typed : typed.includes("@") && !typed.includes("/") ? `mailto:${typed}` : `https://${typed}`
++    // Keep the field open on a refused scheme, so the writer sees why nothing happened.
++    if (!SAFE_LINK.test(href)) return setRefused(true)
++    if (editor.state.selection.empty && !active) {
++      // Nothing selected: the address itself becomes the link's text.
++      chain().insertContent({ type: "text", text: typed, marks: [{ type: "link", attrs: { href } }] }).run()
++    } else {
++      chain().extendMarkRange("link").setLink({ href }).run()
++    }
++    onDone()
++  }
++
++  return (
++    <div
++      className="flex flex-col gap-4"
++      // Not a form: this can stand inside the composer's form. Enter applies; no key here is the form's.
++      onKeyDown={(e) => {
++        if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
++          e.preventDefault()
++          apply()
++        }
++        if (e.key !== "Escape") e.stopPropagation()
++      }}
++    >
++      <TextField
++        label="Link address"
++        value={url}
++        onChange={(e) => (setUrl(e.target.value), setRefused(false))}
++        placeholder="https://… or name@example.com"
++        inputMode="url"
++        autoComplete="off"
++        error={refused ? "Only web and email links." : undefined}
++      />
++      <div className="flex justify-end gap-2">
++        <Button type="button" variant="ghost" disabled={!active} onClick={remove}>
++          Remove
++        </Button>
++        <Button type="button" onClick={apply}>
++          Apply
++        </Button>
++      </div>
++    </div>
++  )
++}
+diff --git a/apps/web/src/components/recipient-field.tsx b/apps/web/src/components/recipient-field.tsx
+new file mode 100644
+index 0000000..c874695
+--- /dev/null
++++ b/apps/web/src/components/recipient-field.tsx
+@@ -0,0 +1,205 @@
++import { useQuery } from "@tanstack/react-query"
++import { useDeferredValue, useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent } from "react"
++
++import { Chip, ChipField, ChipRemove, InitialTile, Popover, PopoverContent, PopoverTrigger, Tooltip, TooltipContent, TooltipTrigger } from "@unicron/ui"
++import { getCoreClient } from "@/core/client"
++import type { Address } from "@/core/types"
++
++import { RECIPIENT_PROBLEM, isAddress, pieces, read, write } from "./recipients"
++
++/**
++ * The recipient field (ADR-0089; briefs M6, C3 and 1.4): people as chips in
++ * the Text Field box, with suggestions from Contacts under it. One part for
++ * the composer's To and Cc and the event form's Guests.
++ *
++ * - Each address is a chip with the person's name (the address in a tooltip)
++ *   and a remove button.
++ * - Typing lists up to six people. Enter, Tab or a comma takes the
++ *   highlighted one; Escape closes the list, not the form.
++ * - Backspace in the empty input removes the last chip. A pasted list splits
++ *   on commas and semicolons.
++ * - Text that is not an address becomes a critical chip. The field says why
++ *   in a line under its box and through `onProblem`, so the form's primary
++ *   can go off and point at that line as its reason.
++ *
++ * The value is the string the old field had ("Ana <ana@x.com>, sam@y.com"),
++ * read with `parseRecipients`. What is being typed is its last part, so a
++ * form sent from the keyboard still carries it. `recipients.ts` holds the
++ * reading of that string, and `hasWrongAddress` for the form's own check.
++ */
++
++const initialsOf = (a: Address) =>
++  (a.name?.trim() || a.email)
++    .split(/\s+/)
++    .filter(Boolean)
++    .map((p) => p[0]!.toUpperCase())
++    .slice(0, 2)
++    .join("")
++
++type InputProps = Omit<ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "className" | "children" | "type" | "size" | "id">
++
++export function RecipientField({
++  id,
++  label,
++  value,
++  onChange,
++  onProblem,
++  placeholder,
++  ...input
++}: InputProps & {
++  id: string
++  /** The field's name, above the box: "To", "Cc", "Invite". */
++  label: string
++  value: string
++  onChange: (value: string) => void
++  /** Told the reason while a chip is not an address, and null once none is. The field shows it under its box (`recipientProblemId`). */
++  onProblem?: (problem: string | null) => void
++}) {
++  const listId = useId()
++  // What is being typed. The value's last part is this text, and the parts before it are the chips.
++  const [text, setText] = useState("")
++  const all = pieces(value)
++  const typing = text.trim() !== "" && all.at(-1) === text.trim()
++  const chips = typing ? all.slice(0, -1) : all
++  // One event can change the chips and the text (a comma, a paste, a blur): each handler writes the
++  // newest of both, so the second does not undo the first.
++  const latest = useRef({ chips, text })
++  useEffect(() => {
++    latest.current = { chips, text }
++  })
++  const emit = (next: { chips?: string[]; text?: string }) => {
++    latest.current = { ...latest.current, ...next }
++    const now = latest.current
++    setText(now.text)
++    onChange([...now.chips, now.text.trim()].filter(Boolean).join(", "))
++  }
++
++  const wrong = chips.some((c) => !isAddress(c))
++  const told = useRef(onProblem)
++  useEffect(() => {
++    told.current = onProblem
++  })
++  useEffect(() => {
++    told.current?.(wrong ? RECIPIENT_PROBLEM : null)
++  }, [wrong])
++
++  const [active, setActive] = useState(0)
++  const [dismissed, setDismissed] = useState<string | null>(null)
++  const token = useDeferredValue(text.trim())
++  const { data: suggestions = [] } = useQuery({
++    queryKey: ["pim", "suggest", token],
++    queryFn: async () => (await getCoreClient()).suggestRecipients(token),
++    enabled: token.length >= 1,
++    placeholderData: (prev) => prev,
++  })
++  // Don't suggest who is already in the field.
++  const have = new Set(chips.map((c) => read(c).email.toLowerCase()))
++  const fresh = token.length >= 1 ? suggestions.filter((s) => !have.has(s.email.toLowerCase())).slice(0, 6) : []
++  const open = fresh.length > 0 && dismissed !== token
++  const index = Math.min(active, fresh.length - 1)
++
++  const pick = (a: Address) => {
++    emit({ chips: [...latest.current.chips, write(a)], text: "" })
++    setActive(0)
++  }
++
++  const keys = (e: KeyboardEvent<HTMLInputElement>) => {
++    // ⌘ or Ctrl + Enter is the form's. The field keeps what is typed as a chip on its way, so a wrong one shows.
++    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) return
++    if (!open) return
++    const highlighted = fresh[index]!
++    // A whole address typed out is taken as typed, unless it is the highlighted person's own.
++    const asTyped = isAddress(text.trim()) && highlighted.email.toLowerCase() !== text.trim().toLowerCase()
++    if (e.key === "ArrowDown") setActive((index + 1) % fresh.length)
++    else if (e.key === "ArrowUp") setActive((index - 1 + fresh.length) % fresh.length)
++    else if ((e.key === "Enter" || e.key === "Tab" || e.key === "," || e.key === ";") && !asTyped && !e.shiftKey) pick(highlighted)
++    else if (e.key === "Escape") {
++      // Close the list, not the form.
++      e.stopPropagation()
++      setDismissed(token)
++    } else return
++    e.preventDefault()
++  }
++
++  return (
++    <div className="relative min-w-0 flex-1" data-slot="recipient-field">
++      <Popover open={open} onOpenChange={(next) => !next && setDismissed(token)}>
++        {/* The list hangs from the field's own box: this takes no press and no focus, it only says where. */}
++        <PopoverTrigger nativeButton={false} disabled tabIndex={-1} render={<div aria-hidden className="pointer-events-none absolute inset-0" />} />
++        <ChipField
++          {...input}
++          id={id}
++          label={label}
++          value={chips}
++          onValueChange={(next) => emit({ chips: next })}
++          inputValue={text}
++          onInputValueChange={(next) => {
++            emit({ text: next })
++            setActive(0)
++            setDismissed(null)
++          }}
++          isInvalid={(v) => !isAddress(v)}
++          invalid={wrong}
++          error={wrong ? RECIPIENT_PROBLEM : undefined}
++          placeholder={chips.length ? undefined : placeholder}
++          renderChip={(v, chip) => <Person value={v} invalid={chip.invalid} onRemove={chip.locked ? undefined : chip.remove} />}
++          role="combobox"
++          aria-expanded={open}
++          aria-controls={open ? listId : undefined}
++          aria-autocomplete="list"
++          aria-activedescendant={open ? `${listId}-${index}` : undefined}
++          autoComplete="off"
++          onKeyDown={keys}
++          onBlur={() => setDismissed(text.trim())}
++        />
++        <PopoverContent
++          align="start"
++          initialFocus={false}
++          finalFocus={false}
++          aria-label="Suggestions"
++          // A press in the list must not take focus from the input: the field keeps what is typed as a chip when it blurs.
++          onMouseDown={(e) => e.preventDefault()}
++        >
++          <ul id={listId} role="listbox" aria-label="Suggestions" className="-m-2 flex flex-col">
++            {fresh.map((s, i) => (
++              <li
++                key={s.email}
++                id={`${listId}-${i}`}
++                role="option"
++                aria-selected={i === index}
++                onPointerMove={() => i !== index && setActive(i)}
++                onClick={() => pick(s)}
++                className="flex h-10 min-w-0 cursor-default items-center gap-2 px-2 aria-selected:bg-primary-soft pointer-coarse:h-12"
++              >
++                <InitialTile size="s" initials={initialsOf(s)} />
++                {s.name && <span className="shrink-0 type-ui text-text-body">{s.name}</span>}
++                <span className="min-w-0 truncate type-meta text-text-label">{s.email}</span>
++              </li>
++            ))}
++          </ul>
++        </PopoverContent>
++      </Popover>
++    </div>
++  )
++}
++
++/** One person in the field: the name (the address in a tooltip), or the address, or the text that is not one. */
++function Person({ value, invalid, onRemove }: { value: string; invalid: boolean; onRemove?: () => void }) {
++  const a = read(value)
++  const shown = a.name ?? a.email
++  return (
++    <Chip variant="outline" tone={invalid ? "critical" : "neutral"}>
++      {a.name ? (
++        <Tooltip>
++          <TooltipTrigger render={<span />}>{a.name}</TooltipTrigger>
++          <TooltipContent>{a.email}</TooltipContent>
++        </Tooltip>
++      ) : (
++        <span>{a.email}</span>
++      )}
++      {/* Said after the name: the address, or that this is not one. Colour is never the only signal. */}
++      <span className="sr-only">{invalid ? ", not an address" : a.name ? `, ${a.email}` : ""}</span>
++      {onRemove && <ChipRemove label={`Remove ${shown}`} onClick={onRemove} />}
++    </Chip>
++  )
++}
+diff --git a/apps/web/src/components/recipients.ts b/apps/web/src/components/recipients.ts
+new file mode 100644
+index 0000000..06283eb
+--- /dev/null
++++ b/apps/web/src/components/recipients.ts
+@@ -0,0 +1,25 @@
++import type { Address } from "@/core/types"
++
++/**
++ * How the recipient field reads its value (ADR-0089): the string the composer
++ * and the event form already held, "Ana <ana@x.com>, sam@y.com".
++ */
++
++/** The reason a form's primary gives while a chip is wrong. */
++export const RECIPIENT_PROBLEM = "Fix or remove the address in red."
++/** The id of the line under a recipient field that says so (the chip field's own help line), for the primary's `aria-describedby`. */
++export const recipientProblemId = (fieldId: string) => `${fieldId}-help`
++
++const SEPARATORS = /[,;\n]/
++export const pieces = (text: string) => text.split(SEPARATORS).map((p) => p.trim()).filter(Boolean)
++
++/** One part of the value: "Ana <ana@x.com>" or a bare address. */
++export const read = (piece: string): Address => {
++  const m = piece.match(/^"?([^"<]*?)"?\s*<([^>]+)>$/)
++  return m ? { name: m[1]!.trim() || null, email: m[2]!.trim() } : { name: null, email: piece }
++}
++export const write = (a: Address) => (a.name ? `${a.name} <${a.email}>` : a.email)
++export const isAddress = (piece: string) => /^[^\s@<>]+@[^\s@<>]+$/.test(read(piece).email)
++
++/** True when any part of the value is not an address: the form must not go out. */
++export const hasWrongAddress = (value: string) => pieces(value).some((p) => !isAddress(p))
+diff --git a/apps/web/src/components/rich-editor.tsx b/apps/web/src/components/rich-editor.tsx
+new file mode 100644
+index 0000000..11d07d6
+--- /dev/null
++++ b/apps/web/src/components/rich-editor.tsx
+@@ -0,0 +1,36 @@
++import { EditorContent, type Editor } from "@tiptap/react"
++import type { ReactNode } from "react"
++
++import { Label, fieldBoxVariants } from "@unicron/ui"
++import { cn } from "@/lib/utils"
++
++/**
++ * The rich-text field (ADR-0089; briefs M6, T3 and 1.4): the mail schema, the
++ * editor hook, and the field itself in the Text Field box with its format bar
++ * on the bottom edge. One part for the message being written, a signature, a
++ * template and the reply a team writes together. Notes have their own editor
++ * and schema and share only the format bar (`format-bar.tsx`). The schema
++ * and the hook are in `use-rich-editor.ts`.
++ */
++
++/**
++ * The field: an overline label, then the Text Field box holding the text and,
++ * on its bottom edge, the format bar. `fill` lets it take the room a form
++ * leaves (the message). The editor carries the accessible name; the label
++ * here is the same words for the eye, and a press on it goes to the text.
++ */
++export function RichEditor({ editor, label, bar, fill = false }: { editor: Editor; label?: string; bar?: ReactNode; fill?: boolean }) {
++  return (
++    <div data-slot="rich-editor" className={cn("flex min-w-0 flex-col gap-1", fill && "min-h-0 flex-1")}>
++      {label && (
++        <Label aria-hidden onClick={() => editor.commands.focus()}>
++          {label}
++        </Label>
++      )}
++      <div className={cn(fieldBoxVariants({ focus: "within" }), "flex min-h-0 min-w-0 flex-col", fill && "flex-1")}>
++        <EditorContent editor={editor} className="flex min-h-0 flex-1 flex-col overflow-y-auto [&>div]:flex-1" />
++        {bar}
++      </div>
++    </div>
++  )
++}
+diff --git a/apps/web/src/features/mail/use-rich-editor.ts b/apps/web/src/components/use-rich-editor.ts
+similarity index 73%
+rename from apps/web/src/features/mail/use-rich-editor.ts
+rename to apps/web/src/components/use-rich-editor.ts
+index 5218fe6..93c30c3 100644
+--- a/apps/web/src/features/mail/use-rich-editor.ts
++++ b/apps/web/src/components/use-rich-editor.ts
+@@ -2,7 +2,11 @@ import { Placeholder } from "@tiptap/extensions"
+ import { Extension, useEditor } from "@tiptap/react"
+ import StarterKit from "@tiptap/starter-kit"
+ 
+-/** Leaves Mod-Enter to the composer form (send) instead of inserting a line break. */
++import { cn } from "@/lib/utils"
++
++/** The rich-text field's schema and editor (ADR-0089). The field itself is `rich-editor.tsx`. */
++
++/** Leaves Mod-Enter to the form (send, save) instead of inserting a line break. */
+ const SendKey = Extension.create({
+   name: "sendKey",
+   priority: 1000,
+@@ -21,6 +25,11 @@ export const MAIL_EXTENSIONS = [
+   }),
+ ]
+ 
++/** The text inside the box: the composer's prose rules, 16 px in from the sides as every field's value is. */
++const TEXT = "composer-body px-4 py-3 outline-none"
++/** A message field shows six lines at least (144 px); a short field (a signature, a template) three. */
++export const richTextClass = (compact: boolean) => cn(TEXT, compact ? "min-h-21" : "min-h-36 flex-1")
++
+ /**
+  * `focusFirst` marks the body as the composer's first focus. The dialog does
+  * the focusing once it is open (see ComposeMail), which Tiptap's own autofocus
+@@ -51,9 +60,7 @@ export function useRichEditor({
+         "aria-label": label,
+         "aria-multiline": "true",
+         ...(focusFirst ? { "data-composer-focus": "" } : {}),
+-        class: compact
+-          ? "composer-body min-h-20 px-3 py-2 text-sm leading-relaxed outline-none"
+-          : "composer-body min-h-48 flex-1 px-4 py-3 text-[15px] leading-relaxed outline-none",
++        class: richTextClass(compact),
+       },
+     },
+   })
+diff --git a/apps/web/src/features/calendar/event-editor.tsx b/apps/web/src/features/calendar/event-editor.tsx
+index e5965d3..fadea6d 100644
+--- a/apps/web/src/features/calendar/event-editor.tsx
++++ b/apps/web/src/features/calendar/event-editor.tsx
+@@ -3,6 +3,8 @@ import { useState } from "react"
+ import { useUi, type EventEditorState } from "@/app/ui-store"
+ import { DatePicker } from "@/components/date-picker"
+ import { FormLayer, FormLayerForm } from "@/components/editor-frame"
++import { RecipientField } from "@/components/recipient-field"
++import { hasWrongAddress } from "@/components/recipients"
+ import { ZonePicker } from "@/components/zone-picker"
+ import { Icon, Button, NativeSelect, NativeSelectOption, Switch, Chip, ChipRemove, toast } from "@unicron/ui"
+ import { useAccounts, useCollections, usePimAction } from "@/core/queries"
+@@ -11,7 +13,6 @@ import { useLeaveGuard } from "@/lib/leave-guard"
+ import { meetingInfo, meetingLink } from "@/lib/meeting-info"
+ 
+ import { formatRecipients, parseRecipients } from "../mail/format"
+-import { RecipientInput } from "../mail/recipient-input"
+ import { addDays, dateInput, deviceTimeZone, fromInputs, timeInput } from "./dates"
+ import { FindATime } from "./find-a-time"
+ import { REMINDER_PRESETS, reminderLabel, travelLabel } from "./reminders"
+@@ -138,6 +139,8 @@ function EventForm({ state, onDone }: { state: EventEditorState; onDone: () => v
+     setError(null)
+     if (!title.trim()) return setError("Give the event a title.")
+     if (!calendarId) return setError("There's no calendar you can write to.")
++    // A guest that is not an address: the field says so; nothing is saved until it is fixed or removed.
++    if (!guestOf && !single && hasWrongAddress(guests)) return
+     const input: EventInput = {
+       calendarId,
+       title: title.trim(),
+@@ -316,11 +319,9 @@ function EventForm({ state, onDone }: { state: EventEditorState; onDone: () => v
+           </div>
+         </div>
+         {!guestOf && !single && (
+-          <div className={row}>
+-            <label htmlFor="event-guests" className={label}>
+-              Guests
+-            </label>
+-            <RecipientInput id="event-guests" className={bare} value={guests} onChange={setGuests} placeholder="Add people by name or email" inputMode="email" />
++          // The shared recipient field (ADR-0089): guests as chips; a chip that is not an address says so under the field.
++          <div className="border-b py-3">
++            <RecipientField id="event-guests" label="Invite" value={guests} onChange={setGuests} placeholder="Add people by name or email" inputMode="email" />
+           </div>
+         )}
+         {!guestOf && !single && parseRecipients(guests).length > 0 && (
+diff --git a/apps/web/src/features/mail/composer.tsx b/apps/web/src/features/mail/composer.tsx
+index 7e95688..57d2841 100644
+--- a/apps/web/src/features/mail/composer.tsx
++++ b/apps/web/src/features/mail/composer.tsx
+@@ -1,8 +1,13 @@
+-import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
++import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
+ 
+ import { useUi, type ComposerDraft } from "@/app/ui-store"
+ import { FormLayer, FormLayerForm } from "@/components/editor-frame"
+-import { Icon, Button, ButtonGroup, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, Field, FieldLabel, Input, NativeSelect, NativeSelectOption, DialogAction, DialogActions, toast, useAppFrame } from "@unicron/ui"
++import { FormatBar } from "@/components/format-bar"
++import { RecipientField } from "@/components/recipient-field"
++import { hasWrongAddress, recipientProblemId } from "@/components/recipients"
++import { RichEditor } from "@/components/rich-editor"
++import { useRichEditor } from "@/components/use-rich-editor"
++import { Icon, Button, ButtonGroup, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, Field, FieldLabel, Input, Label, NativeSelect, NativeSelectOption, DialogAction, DialogActions, TextField, toast, useAppFrame } from "@unicron/ui"
+ import { getCoreClient } from "@/core/client"
+ import { useAccounts, useCore, useLocalTimes, useMailPrefs, useSignatures, useTemplates } from "@/core/queries"
+ import type { Draft, LocalTime, OutgoingAttachment, Template } from "@/core/types"
+@@ -11,11 +16,8 @@ import { useLeaveGuard } from "@/lib/leave-guard"
+ import { FOLLOW_UP_OPTIONS, longTime, nextLocalHour, partOfDay, timeThere, utcLabel } from "@/lib/time"
+ 
+ import { UNDO_SECONDS, formatRecipients, formatSize, parseRecipients } from "./format"
+-import { RecipientInput } from "./recipient-input"
+-import { FormatBar, RichEditor } from "./rich-editor"
+ import { FollowUpAfterMenu, SendLaterMenu, type TheirMorning } from "./send-later"
+ import { signatureBlock, withSignature } from "./signature"
+-import { useRichEditor } from "./use-rich-editor"
+ import { htmlToText, textToHtml } from "./rich-text"
+ 
+ /** Most providers reject messages over 25 MB; base64 adds about a third. */
+@@ -85,19 +87,6 @@ export function ComposeMail() {
+   )
+ }
+ 
+-function Row({ label, children, htmlFor }: { label: string; children: ReactNode; htmlFor?: string }) {
+-  return (
+-    <div className="flex min-h-11 items-center gap-2 border-b">
+-      <label htmlFor={htmlFor} className="w-14 shrink-0 text-sm text-muted-foreground">
+-        {label}
+-      </label>
+-      {children}
+-    </div>
+-  )
+-}
+-
+-const bare = "h-10 flex-1 min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+-
+ function ComposerForm({ initial, onDone }: { initial: ComposerDraft; onDone: () => void }) {
+   const { data: accounts = [] } = useAccounts()
+   const { data: core } = useCore()
+@@ -112,6 +101,10 @@ function ComposerForm({ initial, onDone }: { initial: ComposerDraft; onDone: ()
+   const [to, setTo] = useState(formatRecipients(initial.to))
+   const [cc, setCc] = useState(formatRecipients(initial.cc))
+   const [showCc, setShowCc] = useState((initial.cc?.length ?? 0) > 0)
++  // A chip that is not an address (ADR-0089): its field says so under its box, and Send points at that line as its reason.
++  const [toProblem, setToProblem] = useState<string | null>(null)
++  const [ccProblem, setCcProblem] = useState<string | null>(null)
++  const addressProblem = toProblem ?? (showCc ? ccProblem : null)
+   const [subject, setSubject] = useState(initial.subject ?? "")
+   const [sendAt, setSendAt] = useState<number | null>(initial.sendAt ?? null)
+   const [followUp, setFollowUp] = useState<number | null>(initial.followUpAfter ?? null)
+@@ -226,6 +219,8 @@ function ComposerForm({ initial, onDone }: { initial: ComposerDraft; onDone: ()
+   }
+ 
+   const send = async () => {
++    // Sent from the keyboard with a wrong address still being typed: the field turns it red and Send says why.
++    if (hasWrongAddress(to) || (showCc && hasWrongAddress(cc))) return
+     setError(null)
+     setSending(true)
+     const html = editor.isEmpty ? null : editor.getHTML()
+@@ -276,7 +271,7 @@ function ComposerForm({ initial, onDone }: { initial: ComposerDraft; onDone: ()
+     const html = editor.isEmpty ? "" : editor.getHTML()
+     return htmlToText(shownBlock.current ? html.replace(shownBlock.current, "") : html).trim() !== ""
+   })
+-  const cannotSend = accounts.length === 0 || totalBytes > MAX_ATTACHMENTS
++  const cannotSend = accounts.length === 0 || totalBytes > MAX_ATTACHMENTS || addressProblem !== null
+   const sendLater = (
+     <SendLaterMenu onPick={setSendAt} theirs={theirs} trigger={<Button type="button" variant={phone ? "ghost" : "default"} size="icon" aria-label="Send later" disabled={sending || accounts.length === 0} />}>
+       <Icon name={phone ? "time" : "chevron--down"} />
+@@ -291,7 +286,7 @@ function ComposerForm({ initial, onDone }: { initial: ComposerDraft; onDone: ()
+       primary={{ label: sendAt === null ? "Send" : "Schedule", icon: sendAt === null ? "send--alt" : "time", disabled: cannotSend, loading: sending }}
+       primaryControl={
+         <ButtonGroup>
+-          <Button type="submit" disabled={cannotSend} loading={sending} aria-keyshortcuts="Control+Enter Meta+Enter">
++          <Button type="submit" disabled={cannotSend} focusableWhenDisabled loading={sending} aria-keyshortcuts="Control+Enter Meta+Enter" aria-describedby={addressProblem ? recipientProblemId(toProblem ? "composer-to" : "composer-cc") : undefined}>
+             <Icon name={sendAt === null ? "send--alt" : "time"} data-icon="inline-start" /> {sendAt === null ? "Send" : "Schedule"}
+           </Button>
+           {sendLater}
+@@ -367,7 +362,7 @@ function ComposerForm({ initial, onDone }: { initial: ComposerDraft; onDone: ()
+         </>
+       }
+     >
+-      <div className="flex min-h-0 flex-1 flex-col">
++      <div className="flex min-h-0 flex-1 flex-col gap-4">
+       {sendAt !== null && (
+         <p className="flex items-center gap-2 border-b bg-accent/50 px-2 py-2 text-sm">
+           <Icon name="time" tone="muted" size="sm" />
+@@ -379,29 +374,27 @@ function ComposerForm({ initial, onDone }: { initial: ComposerDraft; onDone: ()
+       )}
+ 
+       {accounts.length > 1 && (
+-        <Row label="From" htmlFor="composer-from">
+-          <NativeSelect id="composer-from" size="sm" value={accountId} onChange={(e) => setAccountId(e.target.value)} className="border-0 shadow-none">
++        <div className="flex flex-col gap-1">
++          <Label htmlFor="composer-from">From</Label>
++          <NativeSelect id="composer-from" value={accountId} onChange={(e) => setAccountId(e.target.value)}>
+             {accounts.map((a) => (
+               <NativeSelectOption key={a.id} value={a.id}>
+                 {a.displayName} · {a.address}
+               </NativeSelectOption>
+             ))}
+           </NativeSelect>
+-        </Row>
++        </div>
+       )}
+-      <Row label="To" htmlFor="composer-to">
+-        <RecipientInput id="composer-to" className={bare} value={to} onChange={setTo} data-composer-focus={initial.to?.length ? undefined : ""} inputMode="email" />
++      {/* The shared recipient field (ADR-0089): people as chips, suggestions from Contacts. */}
++      <div className="flex items-end gap-2">
++        <RecipientField id="composer-to" label="To" value={to} onChange={setTo} onProblem={setToProblem} data-composer-focus={initial.to?.length ? undefined : ""} inputMode="email" />
+         {!showCc && (
+-          <Button type="button" variant="ghost" size="sm" onClick={() => setShowCc(true)}>
++          <Button type="button" variant="ghost" size="lg" onClick={() => setShowCc(true)}>
+             Cc
+           </Button>
+         )}
+-      </Row>
+-      {showCc && (
+-        <Row label="Cc" htmlFor="composer-cc">
+-          <RecipientInput id="composer-cc" className={bare} value={cc} onChange={setCc} inputMode="email" />
+-        </Row>
+-      )}
++      </div>
++      {showCc && <RecipientField id="composer-cc" label="Cc" value={cc} onChange={setCc} onProblem={setCcProblem} inputMode="email" />}
+       {late && (
+         // Outside their working hours: say so, and offer their morning (ADR-0041).
+         <p data-slot="recipient-local-time" className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b bg-muted/40 px-2 py-2 text-sm">
+@@ -417,17 +410,11 @@ function ComposerForm({ initial, onDone }: { initial: ComposerDraft; onDone: ()
+           )}
+         </p>
+       )}
+-      <Row label="Subject" htmlFor="composer-subject">
+-        <input id="composer-subject" className={bare} value={subject} onChange={(e) => setSubject(e.target.value)} />
+-      </Row>
+-
+-
+-      {/* The editor pads its own text: out by that much, it lines up with the fields. */}
+-      <div className="-mx-4 flex min-h-0 flex-1 flex-col">
+-        <RichEditor editor={editor} />
+-      </div>
++      <TextField id="composer-subject" label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
++      {/* The shared rich-text field, with its format bar on the box's bottom edge. */}
++      <RichEditor editor={editor} label="Message" fill bar={<FormatBar editor={editor} />} />
+       {files.length > 0 && (
+-        <ul className="flex flex-wrap gap-2 border-t py-2" aria-label="Attachments">
++        <ul className="flex flex-wrap gap-2" aria-label="Attachments">
+           {files.map((f, i) => (
+             <li key={`${f.filename}-${i}`} className="flex max-w-full items-center gap-1.5 rounded-lg border bg-muted/40 py-1 pr-1 pl-2 text-xs">
+               <Icon name="attachment" tone="muted" size="sm" />
+@@ -440,7 +427,6 @@ function ComposerForm({ initial, onDone }: { initial: ComposerDraft; onDone: ()
+           ))}
+         </ul>
+       )}
+-      <FormatBar editor={editor} />
+       </div>
+       <SaveTemplateDialog
+         open={savingTemplate}
+diff --git a/apps/web/src/features/mail/recipient-input.tsx b/apps/web/src/features/mail/recipient-input.tsx
+deleted file mode 100644
+index 02b4a52..0000000
+--- a/apps/web/src/features/mail/recipient-input.tsx
++++ /dev/null
+@@ -1,91 +0,0 @@
+-import { useQuery } from "@tanstack/react-query"
+-import { useDeferredValue, useId, useState } from "react"
+-
+-import { getCoreClient } from "@/core/client"
+-import type { Address } from "@/core/types"
+-import { cn } from "@/lib/utils"
+-
+-const format = (a: Address) => (a.name ? `${a.name} <${a.email}>` : a.email)
+-
+-/** The address being typed: whatever follows the last separator. */
+-const lastToken = (text: string) => text.split(/[,;]/).at(-1)!.trimStart()
+-
+-/**
+- * A comma-separated recipients field with suggestions from Contacts
+- * (WAI-ARIA combobox: arrows move, Enter or Tab picks, Escape closes).
+- */
+-export function RecipientInput({ id, value, onChange, className, ...rest }: { id: string; value: string; onChange: (v: string) => void; className?: string } & Omit<React.ComponentProps<"input">, "value" | "onChange" | "id">) {
+-  const listId = useId()
+-  const [active, setActive] = useState(0)
+-  const [dismissed, setDismissed] = useState<string | null>(null)
+-  const token = useDeferredValue(lastToken(value))
+-  const { data: suggestions = [] } = useQuery({
+-    queryKey: ["pim", "suggest", token],
+-    queryFn: async () => (await getCoreClient()).suggestRecipients(token),
+-    enabled: token.length >= 1,
+-    placeholderData: (prev) => prev,
+-  })
+-  // Don't suggest what's already in the field.
+-  const fresh = token.length >= 1 ? suggestions.filter((s) => !value.toLowerCase().includes(s.email.toLowerCase())) : []
+-  const open = fresh.length > 0 && dismissed !== token
+-  const index = Math.min(active, fresh.length - 1)
+-
+-  const pick = (a: Address) => {
+-    const head = value.slice(0, value.length - lastToken(value).length)
+-    onChange(`${head}${format(a)}, `)
+-    setActive(0)
+-  }
+-
+-  return (
+-    <div className="relative min-w-0 flex-1">
+-      <input
+-        id={id}
+-        role="combobox"
+-        aria-expanded={open}
+-        aria-controls={listId}
+-        aria-autocomplete="list"
+-        aria-activedescendant={open ? `${listId}-${index}` : undefined}
+-        className={cn("w-full", className)}
+-        value={value}
+-        onChange={(e) => {
+-          onChange(e.target.value)
+-          setActive(0)
+-          setDismissed(null)
+-        }}
+-        onKeyDown={(e) => {
+-          if (!open) return
+-          if (e.key === "ArrowDown") setActive((i) => (i + 1) % fresh.length)
+-          else if (e.key === "ArrowUp") setActive((i) => (i - 1 + fresh.length) % fresh.length)
+-          else if ((e.key === "Enter" && !e.metaKey && !e.ctrlKey) || e.key === "Tab") pick(fresh[index]!)
+-          else if (e.key === "Escape") {
+-            // Close the list, not the composer.
+-            e.stopPropagation()
+-            setDismissed(token)
+-          } else return
+-          e.preventDefault()
+-        }}
+-        onBlur={() => setDismissed(token)}
+-        autoComplete="off"
+-        {...rest}
+-      />
+-      {open && (
+-        <ul id={listId} role="listbox" aria-label="Suggestions" className="absolute inset-x-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-xl border bg-popover p-1 shadow-lg">
+-          {fresh.map((s, i) => (
+-            <li
+-              key={s.email}
+-              id={`${listId}-${i}`}
+-              role="option"
+-              aria-selected={i === index}
+-              // mousedown, not click: picking must not blur the input first.
+-              onMouseDown={(e) => (e.preventDefault(), pick(s))}
+-              className="flex cursor-default flex-col rounded-lg px-2.5 py-1.5 text-sm aria-selected:bg-accent"
+-            >
+-              <span className="truncate font-medium">{s.name ?? s.email}</span>
+-              {s.name && <span className="truncate text-xs text-muted-foreground">{s.email}</span>}
+-            </li>
+-          ))}
+-        </ul>
+-      )}
+-    </div>
+-  )
+-}
+diff --git a/apps/web/src/features/mail/rich-editor.tsx b/apps/web/src/features/mail/rich-editor.tsx
+deleted file mode 100644
+index d13ca15..0000000
+--- a/apps/web/src/features/mail/rich-editor.tsx
++++ /dev/null
+@@ -1,129 +0,0 @@
+-import { EditorContent, useEditorState, type Editor } from "@tiptap/react"
+-import { useState } from "react"
+-
+-import { Icon, type IconName, Button, Toggle, IconButton } from "@unicron/ui"
+-import { cn } from "@/lib/utils"
+-
+-import { SAFE_LINK } from "./use-rich-editor"
+-
+-export function RichEditor({ editor }: { editor: Editor }) {
+-  return <EditorContent editor={editor} className="flex min-h-0 flex-1 flex-col overflow-y-auto [&>div]:flex-1" />
+-}
+-
+-export function Mark({ icon, label, shortcut, pressed, onPressedChange }: { icon: IconName; label: string; shortcut?: string; pressed: boolean; onPressedChange: () => void }) {
+-  return <IconButton icon={icon} label={label} shortcut={shortcut} render={<Toggle size="sm" pressed={pressed} onPressedChange={onPressedChange} />} />
+-}
+-
+-const mod = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+"
+-
+-/** `notes` adds what notes need beyond mail: headings, checklists, and code. */
+-export function FormatBar({ editor, notes = false, onAddImage, onScan, onSketch }: { editor: Editor; notes?: boolean; onAddImage?: () => void; onScan?: () => void; onSketch?: () => void }) {
+-  const state = useEditorState({
+-    editor,
+-    selector: ({ editor: e }) => ({
+-      bold: e.isActive("bold"),
+-      italic: e.isActive("italic"),
+-      link: e.isActive("link"),
+-      bullet: e.isActive("bulletList"),
+-      ordered: e.isActive("orderedList"),
+-      quote: e.isActive("blockquote"),
+-      heading: e.isActive("heading"),
+-      task: e.isActive("taskList"),
+-      code: e.isActive("codeBlock"),
+-    }),
+-  })
+-  const [linking, setLinking] = useState<string | null>(null)
+-  const [refused, setRefused] = useState(false)
+-  const chain = () => editor.chain().focus()
+-
+-  const applyLink = () => {
+-    const url = linking?.trim() ?? ""
+-    const href = /^[a-z][a-z0-9+.-]*:/i.test(url) ? url : url.includes("@") && !url.includes("/") ? `mailto:${url}` : `https://${url}`
+-    // Keep the field open on a refused scheme so the writer sees why nothing happened.
+-    if (url && !SAFE_LINK.test(href)) return setRefused(true)
+-    // Move focus back synchronously, before the field unmounts; otherwise the
+-    // dialog's focus trap catches it and parks it on the popup.
+-    editor.view.focus()
+-    setLinking(null)
+-    setRefused(false)
+-    if (!url) return chain().extendMarkRange("link").unsetLink().run()
+-    if (editor.state.selection.empty && !state.link) {
+-      // Nothing selected: insert the address itself as the link text.
+-      chain().insertContent({ type: "text", text: url, marks: [{ type: "link", attrs: { href } }] }).run()
+-    } else {
+-      chain().extendMarkRange("link").setLink({ href }).run()
+-    }
+-  }
+-
+-  return (
+-    <div className="flex flex-col border-t" role="toolbar" aria-label="Formatting">
+-      {linking !== null && (
+-        // A div, not a form: this sits inside the composer's form.
+-        <div className="flex items-center gap-2 border-b px-3 py-1.5">
+-          <Icon name="link" tone="muted" size="sm" />
+-          <input
+-            aria-label="Link address"
+-            className="h-8 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+-            placeholder="https://… or name@example.com"
+-            value={linking}
+-            autoFocus
+-            inputMode="url"
+-            aria-invalid={refused || undefined}
+-            aria-describedby={refused ? "link-refused" : undefined}
+-            onChange={(e) => (setLinking(e.target.value), setRefused(false))}
+-            onKeyDown={(e) => {
+-              if (e.key === "Enter" && !e.metaKey && !e.ctrlKey) {
+-                e.preventDefault()
+-                applyLink()
+-              } else if (e.key === "Escape") {
+-                // Close the link field, not the whole composer.
+-                e.preventDefault()
+-                e.stopPropagation()
+-                editor.view.focus()
+-                setLinking(null)
+-                setRefused(false)
+-              }
+-            }}
+-          />
+-          {refused && (
+-            <span id="link-refused" className="text-xs text-destructive">
+-              Only web and email links
+-            </span>
+-          )}
+-          <Button type="button" size="sm" variant="secondary" onClick={applyLink}>
+-            {linking.trim() ? "Apply" : "Remove"}
+-          </Button>
+-        </div>
+-      )}
+-      {/* Pressing a format button must not take focus (or the phone keyboard) from the editor. */}
+-      {/* In notes on phones, keep clear of the floating New note button. */}
+-      <div className={cn("flex items-center gap-0.5 overflow-x-auto px-2 py-1", notes && "max-md:pr-24")} onMouseDown={(e) => e.preventDefault()}>
+-        {notes && (
+-          <>
+-            <Mark icon="heading" label="Heading" pressed={state.heading} onPressedChange={() => chain().toggleHeading({ level: 2 }).run()} />
+-            <Mark icon="list--checked" label="Checklist" pressed={state.task} onPressedChange={() => chain().toggleTaskList().run()} />
+-            {/* Starts [[ so the note picker opens: easier than finding brackets on a phone keyboard. */}
+-            <Mark icon="link" label="Link to a note" pressed={false} onPressedChange={() => chain().insertContent("[[").run()} />
+-            {onAddImage && <Mark icon="image" label="Add image" pressed={false} onPressedChange={onAddImage} />}
+-            {onScan && <Mark icon="scan--alt" label="Scan a document" pressed={false} onPressedChange={onScan} />}
+-            {onSketch && <Mark icon="pen" label="Sketch" pressed={false} onPressedChange={onSketch} />}
+-            <span className="mx-1 h-5 w-px shrink-0 bg-border" aria-hidden />
+-          </>
+-        )}
+-        <Mark icon="text--bold" label="Bold" shortcut={`${mod}B`} pressed={state.bold} onPressedChange={() => chain().toggleBold().run()} />
+-        <Mark icon="text--italic" label="Italic" shortcut={`${mod}I`} pressed={state.italic} onPressedChange={() => chain().toggleItalic().run()} />
+-        <Mark
+-          icon="link"
+-          label="Link"
+-          pressed={state.link || linking !== null}
+-          onPressedChange={() => setLinking(linking !== null ? null : ((editor.getAttributes("link").href as string | undefined) ?? ""))}
+-        />
+-        <span className="mx-1 h-5 w-px bg-border" aria-hidden />
+-        <Mark icon="list--bulleted" label="Bulleted list" pressed={state.bullet} onPressedChange={() => chain().toggleBulletList().run()} />
+-        <Mark icon="list--numbered" label="Numbered list" pressed={state.ordered} onPressedChange={() => chain().toggleOrderedList().run()} />
+-        <Mark icon="quotes" label="Quote" pressed={state.quote} onPressedChange={() => chain().toggleBlockquote().run()} />
+-        {notes && <Mark icon="code" label="Code block" pressed={state.code} onPressedChange={() => chain().toggleCodeBlock().run()} />}
+-      </div>
+-    </div>
+-  )
+-}
+diff --git a/apps/web/src/features/mail/signature.ts b/apps/web/src/features/mail/signature.ts
+index 143a526..d579e95 100644
+--- a/apps/web/src/features/mail/signature.ts
++++ b/apps/web/src/features/mail/signature.ts
+@@ -1,6 +1,6 @@
+ import { generateHTML, generateJSON } from "@tiptap/core"
+ 
+-import { MAIL_EXTENSIONS } from "./use-rich-editor"
++import { MAIL_EXTENSIONS } from "@/components/use-rich-editor"
+ 
+ /**
+  * A signature as the composer holds it: the standard `-- ` delimiter line,
+diff --git a/apps/web/src/features/notes/note-detail.tsx b/apps/web/src/features/notes/note-detail.tsx
+index e3b2d02..f2ebfc6 100644
+--- a/apps/web/src/features/notes/note-detail.tsx
++++ b/apps/web/src/features/notes/note-detail.tsx
+@@ -182,11 +182,12 @@ export function NoteDetailPane({ id, fresh, onClosed }: { id: string; fresh: boo
+     // The note takes its card's tint, as an open Keep note does; the pane
+     // around it follows from the list (MasterDetail's detailTint).
+     <div
+-      className="min-h-full transition-colors"
++      // A column as tall as the pane at least, so the note's format bar docks at the pane's foot (ADR-0089).
++      className="flex min-h-full flex-1 flex-col transition-colors"
+       style={color ? ({ background: noteFill(color), "--note-surface": noteFill(color) } as CSSProperties) : undefined}
+       data-note-color={color ?? undefined}
+     >
+-      <article className="mx-auto flex h-full w-full max-w-3xl flex-col" aria-label="Note">
++      <article className="mx-auto flex w-full max-w-3xl flex-1 flex-col" aria-label="Note">
+         <div className="flex shrink-0 items-center gap-1 px-3 pt-2 md:px-6 md:pt-4">
+           <span className="min-w-0 flex-1 truncate px-1 text-xs text-muted-foreground">
+             {/* Locked and shared never go together: a shared note can't be locked. */}
+diff --git a/apps/web/src/features/notes/note-editor.tsx b/apps/web/src/features/notes/note-editor.tsx
+index 75d5820..b953442 100644
+--- a/apps/web/src/features/notes/note-editor.tsx
++++ b/apps/web/src/features/notes/note-editor.tsx
+@@ -6,7 +6,8 @@ import { type Editor, EditorContent, useEditor, useEditorState } from "@tiptap/r
+ import { useEffect, useRef, useState } from "react"
+ import type * as Y from "yjs"
+ 
+-import { Icon, toast } from "@unicron/ui"
++import { Icon, ToolbarButton, toast, useAppFrame } from "@unicron/ui"
++import { FormatBar } from "@/components/format-bar"
+ import { getCoreClient } from "@/core/client"
+ import { queryClient, useMyName, useNotesPrefs } from "@/core/queries"
+ import type { NoteDetail, NotesPrefs } from "@/core/types"
+@@ -15,7 +16,6 @@ import { toBase64 } from "@/lib/base64"
+ import { prepareImage } from "@/lib/image"
+ import { type Sketch, SVG_MIME, toSvg } from "@/lib/sketch"
+ 
+-import { FormatBar } from "../mail/rich-editor"
+ import { SortChecked } from "./checklists"
+ import { noteExtensions } from "./extensions"
+ import { NOTE_FILE } from "./note-src"
+@@ -145,6 +145,7 @@ export function NoteEditor({ note, autoFocus, onSaved, locked = false }: { note:
+   }, [editor])
+   const picker = useRef<HTMLInputElement>(null)
+   const [scanning, setScanning] = useState(false)
++  const phone = useAppFrame().phone
+ 
+   // Live edits from other devices while this note is open.
+   // Which sync is running: a new one (say, encryption turned on) needs the note again.
+@@ -206,35 +207,49 @@ export function NoteEditor({ note, autoFocus, onSaved, locked = false }: { note:
+   })
+ 
+   return (
+-    <div className="flex min-h-0 flex-1 flex-col">
++    // The bar's ground is the note's own (its tint, when it has a color).
++    <div className="flex min-h-0 flex-1 flex-col [--c-format-bar-ground:var(--note-surface,var(--background))]">
+       <EditorContent editor={editor} className="min-h-0 flex-1 overflow-y-auto [&>div]:min-h-full" />
+       {live && <WikiSuggest editor={editor} q={live} choices={choices} active={active} onPick={choose} />}
+-      <div className="sticky bottom-0 bg-(--note-surface,var(--background)) transition-colors">
+-        {readOnly ? (
+-          <p className="flex items-center gap-2 px-4 py-2 text-xs text-muted-foreground md:px-8 [&_svg]:size-4" role="status">
+-            <Icon name="view" />
+-            {guest?.from ? `${guest.from} shared this note for reading` : "Shared with you for reading"}. Their changes show up here.
+-          </p>
+-        ) : (
+-        <FormatBar editor={editor} notes onAddImage={() => picker.current?.click()} onScan={() => setScanning(true)} onSketch={() => useSketchSheet.getState().show(null, null)} />
+-        )}
+-        <SketchSheet onDone={(s, pos) => void saveSketch(editor, note.id, s, pos)} />
+-        <ScanSheet open={scanning} onOpenChange={setScanning} onScanned={(pages) => void addScans(editor, note.id, pages)} />
+-        <input
+-          ref={picker}
+-          type="file"
+-          accept="image/*"
+-          multiple
+-          className="sr-only"
+-          tabIndex={-1}
+-          aria-hidden
+-          onChange={(e) => {
+-            const files = [...(e.target.files ?? [])]
+-            e.target.value = ""
+-            void addImages(editor, note.id, files)
+-          }}
++      {readOnly ? (
++        <p className="sticky bottom-0 flex items-center gap-2 bg-(--note-surface,var(--background)) px-4 py-2 text-xs text-muted-foreground transition-colors md:px-8 [&_svg]:size-4" role="status">
++          <Icon name="view" />
++          {guest?.from ? `${guest.from} shared this note for reading` : "Shared with you for reading"}. Their changes show up here.
++        </p>
++      ) : (
++        // The shared format bar (ADR-0089): docked at the column's foot; on a phone, just above the keyboard.
++        <FormatBar
++          editor={editor}
++          heading
++          checklist
++          mode={phone ? "keyboard" : "docked"}
++          actions={
++            <>
++              {/* Starts [[ so the note picker opens: easier than finding brackets on a phone keyboard. */}
++              <ToolbarButton icon="notebook" label="Link to a note" onClick={() => editor.chain().focus().insertContent("[[").run()} />
++              <ToolbarButton icon="image" label="Add image" onClick={() => picker.current?.click()} />
++              <ToolbarButton icon="scan--alt" label="Scan a document" onClick={() => setScanning(true)} />
++              <ToolbarButton icon="pen" label="Sketch" onClick={() => useSketchSheet.getState().show(null, null)} />
++            </>
++          }
+         />
+-      </div>
++      )}
++      <SketchSheet onDone={(s, pos) => void saveSketch(editor, note.id, s, pos)} />
++      <ScanSheet open={scanning} onOpenChange={setScanning} onScanned={(pages) => void addScans(editor, note.id, pages)} />
++      <input
++        ref={picker}
++        type="file"
++        accept="image/*"
++        multiple
++        className="sr-only"
++        tabIndex={-1}
++        aria-hidden
++        onChange={(e) => {
++          const files = [...(e.target.files ?? [])]
++          e.target.value = ""
++          void addImages(editor, note.id, files)
++        }}
++      />
+     </div>
+   )
+ }
+diff --git a/apps/web/src/features/team/team-panel.tsx b/apps/web/src/features/team/team-panel.tsx
+index 43bff86..153af5d 100644
+--- a/apps/web/src/features/team/team-panel.tsx
++++ b/apps/web/src/features/team/team-panel.tsx
+@@ -1,14 +1,16 @@
+ import Collaboration from "@tiptap/extension-collaboration"
+ import { Placeholder } from "@tiptap/extensions"
+-import { EditorContent, useEditor } from "@tiptap/react"
++import { useEditor } from "@tiptap/react"
+ import { type ReactNode, useState } from "react"
+ import type * as Y from "yjs"
+ 
+ import { Avatar, AvatarFallback, Button, Icon, IconButton, Textarea } from "@unicron/ui"
++import { FormatBar } from "@/components/format-bar"
++import { RichEditor } from "@/components/rich-editor"
++import { MAIL_EXTENSIONS, richTextClass } from "@/components/use-rich-editor"
+ import { useMyName } from "@/core/queries"
+ import { shortTime } from "@/lib/time"
+ 
+-import { MAIL_EXTENSIONS } from "../mail/use-rich-editor"
+ import { PeopleHere } from "../notes/people-here"
+ import { initials } from "../mail/format"
+ import { DRAFT_FIELD, type TeamComment, addComment, removeComment } from "./team-doc"
+@@ -170,17 +172,15 @@ function SharedDraft({ doc, owner, from, readOnly, onUseReply }: { doc: Y.Doc; o
+       immediatelyRender: true,
+       editable: !readOnly,
+       editorProps: {
+-        attributes: { role: "textbox", "aria-label": "Reply together", "aria-multiline": "true", class: "team-draft min-h-24 px-3 py-2 text-sm leading-relaxed outline-none" },
++        attributes: { role: "textbox", "aria-label": "Reply together", "aria-multiline": "true", class: richTextClass(true) },
+       },
+     },
+     [doc, readOnly],
+   )
+   return (
+     <div className="flex flex-col gap-2">
+-      <p className="text-xs font-medium text-muted-foreground">Reply together</p>
+-      <div className="rounded-lg border bg-background focus-within:ring-2 focus-within:ring-ring/50">
+-        <EditorContent editor={editor} />
+-      </div>
++      {/* The shared rich-text field (ADR-0089); someone reading along gets no format bar. */}
++      <RichEditor editor={editor} label="Reply together" bar={readOnly ? undefined : <FormatBar editor={editor} />} />
+       <div className="flex flex-wrap items-center justify-between gap-2">
+         <p className="text-xs text-muted-foreground">{owner ? "Everyone with the link writes here. When it's ready, open it as your reply and send it." : `${from ?? "The person who shared it"} sends it from their account.`}</p>
+         {owner && onUseReply && !readOnly && (
+diff --git a/apps/web/src/features/writing-settings.tsx b/apps/web/src/features/writing-settings.tsx
+index 5109170..b87a499 100644
+--- a/apps/web/src/features/writing-settings.tsx
++++ b/apps/web/src/features/writing-settings.tsx
+@@ -1,12 +1,13 @@
+ import { useState } from "react"
+ 
+ import { Icon, Button, Field, FieldLabel, Input, toast } from "@unicron/ui"
++import { FormatBar } from "@/components/format-bar"
++import { RichEditor } from "@/components/rich-editor"
++import { useRichEditor } from "@/components/use-rich-editor"
+ import { getCoreClient } from "@/core/client"
+ import { useAccounts, useSignatures, useTemplates } from "@/core/queries"
+ import type { Account, Template } from "@/core/types"
+-import { FormatBar, RichEditor } from "@/features/mail/rich-editor"
+ import { htmlToText } from "@/features/mail/rich-text"
+-import { useRichEditor } from "@/features/mail/use-rich-editor"
+ 
+ /**
+  * Signatures (one per account, added to new messages and replies) and
+@@ -81,32 +82,29 @@ function SignatureEditor({ account, html }: { account: Account; html: string })
+   const editor = useRichEditor({ html, placeholder: "No signature", focusFirst: false, label: `Signature for ${account.address}`, compact: true })
+   const [saving, setSaving] = useState(false)
+   return (
+-    <div className="flex flex-col gap-1.5">
+-      <span className="text-xs text-muted-foreground">
+-        {account.displayName} · {account.address}
+-      </span>
+-      <div className="flex flex-col rounded-xl border">
+-        <RichEditor editor={editor} />
+-        <div className="flex items-center justify-between gap-2 border-t pr-2">
+-          <FormatBar editor={editor} />
+-          <Button
+-            size="sm"
+-            disabled={saving}
+-            onClick={async () => {
+-              setSaving(true)
+-              try {
+-                await (await getCoreClient()).setSignature(account.id, editor.isEmpty ? "" : editor.getHTML())
+-                toast.success(editor.isEmpty ? `Removed the signature for ${account.address}` : `Saved the signature for ${account.address}`)
+-              } catch (e) {
+-                toast.error(e instanceof Error ? e.message : String(e))
+-              } finally {
+-                setSaving(false)
+-              }
+-            }}
+-          >
+-            Save
+-          </Button>
+-        </div>
++    <div className="flex flex-col gap-2">
++      {/* The shared rich-text field (ADR-0089), named for the account it signs. */}
++      <RichEditor editor={editor} label={`${account.displayName} // ${account.address}`} bar={<FormatBar editor={editor} />} />
++      <div className="flex justify-end">
++        <Button
++          size="sm"
++          variant="secondary"
++          loading={saving}
++          aria-label={`Save the signature for ${account.address}`}
++          onClick={async () => {
++            setSaving(true)
++            try {
++              await (await getCoreClient()).setSignature(account.id, editor.isEmpty ? "" : editor.getHTML())
++              toast.success(editor.isEmpty ? `Removed the signature for ${account.address}` : `Saved the signature for ${account.address}`)
++            } catch (e) {
++              toast.error(e instanceof Error ? e.message : String(e))
++            } finally {
++              setSaving(false)
++            }
++          }}
++        >
++          Save
++        </Button>
+       </div>
+     </div>
+   )
+@@ -140,10 +138,7 @@ function TemplateEditor({ template, onDone }: { template: Template | null; onDon
+           <Input id="tpl-subject" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Fills an empty subject" />
+         </Field>
+       </div>
+-      <div className="flex flex-col rounded-lg border bg-background">
+-        <RichEditor editor={editor} />
+-        <FormatBar editor={editor} />
+-      </div>
++      <RichEditor editor={editor} label="Text" bar={<FormatBar editor={editor} />} />
+       {error && (
+         <p role="alert" className="text-sm text-destructive">
+           {error}
+diff --git a/apps/web/src/styles/mail.css b/apps/web/src/styles/mail.css
+index 8868334..d7ac2ad 100644
+--- a/apps/web/src/styles/mail.css
++++ b/apps/web/src/styles/mail.css
+@@ -3,6 +3,43 @@
+  * rules). The knobs the composer shares with notes are in shell.css.
+  */
+ 
++/* ── Tier 3 · Knobs ──────────────────────────────────────────────────────── */
++:root,
++.light,
++.dark,
++[data-theme] {
++  /* The format bar (ADR-0089), wherever it stands: in a field's box, at the
++     foot of the note, above a phone's keyboard. */
++  --c-format-bar-padding-x: 0.5rem;
++  --c-format-bar-padding-y: 0.25rem;
++  --c-format-bar-rule: var(--line-rule);
++  --c-format-bar-ground: var(--surface-ground);
++}
++
++@layer components {
++  /* A row that never wraps: on a narrow screen it scrolls sideways, with no bar. */
++  .format-bar {
++    display: flex;
++    min-width: 0;
++    flex-shrink: 0;
++    overflow-x: auto;
++    scrollbar-width: none;
++    padding: var(--c-format-bar-padding-y) var(--c-format-bar-padding-x);
++    border-top: 1px solid var(--c-format-bar-rule);
++  }
++  /* At the foot of a column that scrolls: it stays in view over the text. */
++  .format-bar[data-mode="docked"],
++  .format-bar[data-mode="keyboard"] {
++    position: sticky;
++    bottom: 0;
++    background: var(--c-format-bar-ground);
++  }
++  /* A phone: just above the on-screen keyboard (src/lib/keyboard-inset.ts). */
++  .format-bar[data-mode="keyboard"] {
++    bottom: var(--keyboard-inset, 0px);
++  }
++}
++
+ /* Composer body (Tiptap). Preflight strips list and quote styling, so the
+    editor puts back just what an email needs. */
+ @layer components {
+diff --git a/tools/screenshots/scenes/helpers.mjs b/tools/screenshots/scenes/helpers.mjs
+index 232e661..a130d7f 100644
+--- a/tools/screenshots/scenes/helpers.mjs
++++ b/tools/screenshots/scenes/helpers.mjs
+@@ -147,3 +147,42 @@ export const formLayer = async (app, { open, write, primary, width = 640 }) => {
+   await app.settle()
+   ensure(!(await discardQuestion(page).count()), "saving asked about discarding")
+ }
++
++/**
++ * The format bar (ADR-0089), checked the same way wherever it stands: its buttons in order, one Tab
++ * stop with the arrow keys along it, and Bold going on and off over the selected text. Leaves the
++ * text as it was. Returns the toolbar.
++ */
++export const formatBar = async (app, within, names) => {
++  const { page } = app
++  const bar = within.getByRole("toolbar", { name: "Formatting" })
++  const items = bar.locator('[data-slot="toolbar-button"], [data-slot="toolbar-toggle"]')
++  const have = await items.evaluateAll((list) => list.map((el) => el.getAttribute("aria-label")))
++  ensure(JSON.stringify(have) === JSON.stringify(names), `the format bar reads ${have.join(", ")}, not ${names.join(", ")}`)
++  // One Tab stop; the arrows, Home and End move along it.
++  const stops = () => items.evaluateAll((list) => list.filter((el) => el.tabIndex === 0).length)
++  ensure((await stops()) === 1, `the format bar has ${await stops()} Tab stops, not one`)
++  const focused = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label"))
++  await items.first().focus()
++  await page.keyboard.press("ArrowRight")
++  ensure((await focused()) === names[1], `ArrowRight from ${names[0]} went to ${await focused()}, not ${names[1]}`)
++  await page.keyboard.press("End")
++  ensure((await focused()) === names.at(-1), `End went to ${await focused()}, not ${names.at(-1)}`)
++  await page.keyboard.press("Home")
++  ensure((await focused()) === names[0], `Home went to ${await focused()}, not ${names[0]}`)
++  ensure((await stops()) === 1, "moving along the format bar left more than one Tab stop")
++  // Bold goes on over the selected words and off again, and a press on it leaves focus in the text.
++  const text = within.locator(".ProseMirror").first()
++  await text.click()
++  await page.keyboard.press("Control+A")
++  // The editor hears of a new selection a moment after the browser makes it.
++  await app.settle()
++  const bold = bar.getByRole("button", { name: "Bold", exact: true })
++  ensure((await bold.getAttribute("aria-pressed")) === "false", "Bold is on before it is pressed")
++  await press(app, bold)
++  ensure((await bold.getAttribute("aria-pressed")) === "true" && (await text.locator("strong").count()) > 0, "Bold did not go on")
++  ensure(await text.evaluate((el) => el === document.activeElement), "a press on the format bar took focus from the text")
++  await press(app, bold)
++  ensure((await bold.getAttribute("aria-pressed")) === "false" && !(await text.locator("strong").count()), "Bold did not go off")
++  return bar
++}
+diff --git a/tools/screenshots/scenes/mail.mjs b/tools/screenshots/scenes/mail.mjs
+index 6931bf1..360f7fa 100644
+--- a/tools/screenshots/scenes/mail.mjs
++++ b/tools/screenshots/scenes/mail.mjs
+@@ -1,5 +1,5 @@
+ // Mail: the lanes, a conversation, reading and writing. Search is in search.mjs.
+-import { area, button, closeForm, discardQuestion, ensure, formLayer, goBack, groups, headTitle, leaveLayer, oneCurrent, pick, press, switcher, switcherLayer, toastGone } from "./helpers.mjs"
++import { area, button, closeForm, discardQuestion, ensure, formatBar, formLayer, goBack, groups, headTitle, leaveLayer, oneCurrent, pick, press, switcher, switcherLayer, toastGone } from "./helpers.mjs"
+ import { settings } from "./settings.mjs"
+ 
+ /** Opens a conversation in the Inbox list by its subject. */
+@@ -16,7 +16,7 @@ export const compose = async (app) => {
+ export const send = async (app, subject) => {
+   const message = await compose(app)
+   await message.getByRole("combobox", { name: "To" }).pressSequentially("Marcus")
+-  await press(app, message.getByRole("option", { name: /Marcus Lee/ }))
++  await press(app, app.page.getByRole("option", { name: /Marcus Lee/ }))
+   await message.getByRole("textbox", { name: "Subject" }).fill(subject)
+   await press(app, message.getByRole("button", { name: "Send", exact: true }))
+   await message.waitFor({ state: "detached" })
+@@ -179,7 +179,7 @@ export const scenes = [
+     run: async (app) => {
+       const dialog = await compose(app)
+       await dialog.getByRole("combobox", { name: "To" }).pressSequentially("Marcus")
+-      await press(app, dialog.getByRole("option", { name: /Marcus Lee/ }))
++      await press(app, app.page.getByRole("option", { name: /Marcus Lee/ }))
+       await dialog.getByRole("textbox", { name: "Subject" }).fill("Saturday ferry")
+       await dialog.getByRole("textbox", { name: "Message" }).click()
+       await app.page.keyboard.type("The 08:15 crossing is booked. Shall we meet at the pier at 7:45?")
+@@ -260,6 +260,152 @@ export const scenes = [
+       ensure(await keep.evaluate((el) => el === document.activeElement), "focus is not on Keep editing the second time")
+     },
+   },
++  {
++    // The recipient field (ADR-0089; briefs M6 and 1.4): people as chips in the Text Field box, with up to
++    // six suggestions under it. Enter and a comma take the highlighted person; a pasted list splits;
++    // Backspace takes the last chip off; text that is not an address is a critical chip and Send says why.
++    name: "mail-recipients",
++    sean: { kind: "undrawn", area: "mail", screen: "recipients" },
++    run: async (app) => {
++      const { page } = app
++      const form = await compose(app)
++      const field = form.locator('[data-slot="recipient-field"]').first()
++      const to = form.getByRole("combobox", { name: "To" })
++      const list = page.getByRole("listbox", { name: "Suggestions" })
++      const chips = async () => (await field.locator('[data-slot="chip"]').allInnerTexts()).map((t) => t.replace(/\s+/g, " ").replace(/ ,/g, ",").trim())
++      const expectChips = async (want, when) => {
++        await app.settle()
++        const have = await chips()
++        ensure(JSON.stringify(have) === JSON.stringify(want), `${when}: the field holds ${JSON.stringify(have)}, not ${JSON.stringify(want)}`)
++      }
++      const send = form.getByRole("button", { name: "Send", exact: true })
++      const reason = form.getByText("Fix or remove the address in red.")
++
++      // Typing lists people under the field: six at most, each a tile, a name and an address.
++      await to.pressSequentially("mar")
++      await list.waitFor()
++      await app.settle()
++      ensure((await to.getAttribute("aria-expanded")) === "true" && (await to.getAttribute("aria-controls")) === (await list.getAttribute("id")), "the field does not say its list is open")
++      const options = list.getByRole("option")
++      ensure((await options.count()) >= 1 && (await options.count()) <= 6, `the list shows ${await options.count()} people, not one to six`)
++      ensure((await to.getAttribute("aria-activedescendant")) === (await options.first().getAttribute("id")), "the first person is not the highlighted one")
++      ensure(await options.first().locator('[data-slot="initial-tile"]').count(), "a suggestion has no initial tile")
++      ensure(/Marcus Lee\s*marcus@example\.com/.test(await options.first().innerText()), "a suggestion is not a name and an address")
++      const box = await field.locator('[data-slot="chip-field-box"]').boundingBox()
++      const under = await list.boundingBox()
++      ensure(under.y >= box.y + box.height - 1 && Math.abs(under.x - box.x) < 24, "the list does not hang under the field's box")
++      // Esc closes the list, not the message.
++      await page.keyboard.press("Escape")
++      await app.settle()
++      ensure(!(await list.count()), "Esc did not close the list")
++      ensure(await form.isVisible(), "Esc in the list closed the message")
++      // Typing on opens it again. Enter takes the highlighted person: a chip with the name; the address is said after it.
++      await to.pressSequentially("c")
++      await list.waitFor()
++      await page.keyboard.press("Enter")
++      await expectChips(["Marcus Lee, marcus@example.com"], "after Enter")
++      ensure((await to.inputValue()) === "", "the typed text stayed after Enter")
++      ensure(!(await list.count()), "the list stayed open after a pick")
++      ensure(await field.getByRole("button", { name: "Remove Marcus Lee", exact: true }).count(), "the chip has no remove button named for the person")
++      // A comma takes the highlighted person too.
++      await to.pressSequentially("ana")
++      await list.waitFor()
++      ensure(!(await list.getByRole("option", { name: /marcus@example\.com/ }).count()), "the list offers someone already in the field")
++      await page.keyboard.press(",")
++      await expectChips(["Marcus Lee, marcus@example.com", "Ana Duarte, ana@example.com"], "after a comma")
++      // An address typed out in full is kept as typed.
++      await to.pressSequentially("kit@example.org,")
++      await expectChips(["Marcus Lee, marcus@example.com", "Ana Duarte, ana@example.com", "kit@example.org"], "after an address and a comma")
++      // A pasted list splits on commas and semicolons.
++      await to.evaluate((el) => {
++        const data = new DataTransfer()
++        data.setData("text/plain", "lena@example.org; omar@example.org")
++        el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }))
++      })
++      await expectChips(["Marcus Lee, marcus@example.com", "Ana Duarte, ana@example.com", "kit@example.org", "lena@example.org", "omar@example.org"], "after pasting two")
++      // Backspace in the empty input takes the last chip off; each chip's own button takes that chip off.
++      await to.press("Backspace")
++      await expectChips(["Marcus Lee, marcus@example.com", "Ana Duarte, ana@example.com", "kit@example.org", "lena@example.org"], "after Backspace")
++      await press(app, field.getByRole("button", { name: "Remove kit@example.org", exact: true }))
++      await expectChips(["Marcus Lee, marcus@example.com", "Ana Duarte, ana@example.com", "lena@example.org"], "after a chip's remove button")
++      ensure(!(await reason.count()) && !(await send.isDisabled()), "Send is off although every chip is an address")
++      // Text that is not an address: a critical chip, said in words too, and Send gives the reason.
++      await to.pressSequentially("the ferry people")
++      await to.press("Enter")
++      await expectChips(["Marcus Lee, marcus@example.com", "Ana Duarte, ana@example.com", "lena@example.org", "the ferry people, not an address"], "after text that is not an address")
++      ensure((await field.locator('[data-slot="chip"][data-tone="critical"]').count()) === 1, "the wrong chip is not the one critical chip")
++      ensure(await send.isDisabled(), "Send is on with a wrong address in the field")
++      ensure(await reason.isVisible(), "Send does not say why it is off")
++      if (!app.phone) ensure((await send.getAttribute("aria-describedby")) === (await reason.getAttribute("id")), "the reason is not tied to Send")
++      // Ctrl+Enter does not send it either.
++      await page.keyboard.press("Control+Enter")
++      await app.settle()
++      ensure(await form.isVisible(), "Ctrl+Enter sent a message with a wrong address")
++      // Backspace removes the wrong one, and Send works again.
++      await to.press("Backspace")
++      await app.settle()
++      ensure(!(await reason.count()) && !(await send.isDisabled()), "Send stayed off after the wrong address was removed")
++      // The picture: the wrong chip, its reason, and the list open on what is being typed.
++      await to.pressSequentially("the ferry people")
++      await to.press("Enter")
++      await to.pressSequentially("pr")
++      await list.waitFor()
++      // No tooltip from the pointer's last press in the picture.
++      await page.mouse.move(0, 0)
++      await app.settle()
++    },
++  },
++  {
++    // The format bar in the message field (ADR-0089; briefs M6 and 1.4): unicron's Toolbar of toggles on the
++    // box's bottom edge. One Tab stop; Bold toggles; Link opens its address in a popover (a sheet on a phone).
++    name: "mail-format-bar",
++    run: async (app) => {
++      const { page } = app
++      const form = await compose(app)
++      // By its class, not its role: a phone's link sheet hides the message from roles while it is open.
++      const text = form.locator(".ProseMirror")
++      ensure((await text.getAttribute("aria-label")) === "Message", "the message field is not named Message")
++      await text.click()
++      await page.keyboard.type("The 08:15 crossing is booked.")
++      const bar = await formatBar(app, form, ["Bold", "Italic", "Link", "Bulleted list", "Numbered list", "Quote", "Code"])
++      ensure((await form.locator('[data-slot="format-bar"]').getAttribute("data-mode")) === "field", "the message's format bar is not on its field")
++      // Link: its address in a layer of its own; a scheme that is not the web or mail is refused in words.
++      await text.click()
++      await page.keyboard.press("Control+A")
++      // The editor hears of a new selection a moment after the browser makes it.
++      await app.settle()
++      await press(app, bar.getByRole("button", { name: "Link", exact: true }))
++      const link = page.getByRole("dialog", { name: "Link" })
++      const address = link.getByRole("textbox", { name: "Link address" })
++      ensure(await address.isVisible(), "Link did not open the link's address")
++      ensure(await link.getByRole("button", { name: "Remove", exact: true }).isDisabled(), "Remove is on although the words have no link")
++      await address.fill("ftp://example.org")
++      await press(app, link.getByRole("button", { name: "Apply", exact: true }))
++      ensure(await link.getByText("Only web and email links.").isVisible(), "a refused link does not say why")
++      await address.fill("example.org/ferry")
++      await address.press("Enter")
++      await link.waitFor({ state: "detached" })
++      await app.settle()
++      ensure((await text.locator('a[href="https://example.org/ferry"]').innerText()).trim() === "The 08:15 crossing is booked.", "Apply did not link the selected words")
++      ensure(await form.isVisible(), "applying a link closed the message")
++      ensure(await text.evaluate((el) => el === document.activeElement), "focus did not return to the message after Apply")
++      // On a link, the toggle is on, the layer opens on its address, and Remove takes it off.
++      ensure((await bar.getByRole("button", { name: "Link", exact: true }).getAttribute("aria-pressed")) === "true", "Link is not on while the cursor is in a link")
++      await press(app, bar.getByRole("button", { name: "Link", exact: true }))
++      ensure((await address.inputValue()) === "https://example.org/ferry", "the layer did not open on the link's address")
++      await press(app, link.getByRole("button", { name: "Remove", exact: true }))
++      await link.waitFor({ state: "detached" })
++      ensure(!(await text.locator("a").count()), "Remove did not take the link off")
++      // Focus is back in the message before the layer opens again.
++      await page.waitForFunction(() => document.activeElement?.classList.contains("ProseMirror"))
++      await app.settle()
++      // The picture: the layer open on an address.
++      await press(app, bar.getByRole("button", { name: "Link", exact: true }))
++      await address.fill("example.org/ferry")
++      await app.settle()
++      ensure((await page.locator(".composer-body").first().evaluate((el) => el.textContent)).trim() === "The 08:15 crossing is booked.", "typing a link's address changed the message")
++    },
++  },
+   {
+     // The form layer at its compose size (ADR-0087; brief 3.2): a dialog of 720 with the subject as its
+     // title; the whole screen on a phone, with Send as the top row's float button.
+@@ -271,7 +417,7 @@ export const scenes = [
+       const message = page.getByRole("dialog", { name: "New message" })
+       const write = async (form) => {
+         await form.getByRole("combobox", { name: "To" }).pressSequentially("Marcus")
+-        await press(app, form.getByRole("option", { name: /Marcus Lee/ }))
++        await press(app, page.getByRole("option", { name: /Marcus Lee/ }))
+         await form.getByRole("textbox", { name: "Subject" }).fill("Saturday ferry")
+         await form.getByRole("textbox", { name: "Message" }).click()
+         await page.keyboard.type("The 08:15 crossing is booked. Shall we meet at the pier at 7:45?")
+diff --git a/tools/screenshots/scenes/notes.mjs b/tools/screenshots/scenes/notes.mjs
+index 4ebf0f5..e26ba33 100644
+--- a/tools/screenshots/scenes/notes.mjs
++++ b/tools/screenshots/scenes/notes.mjs
+@@ -1,5 +1,5 @@
+ // Notes: the list, cards and map, a note and its menu, folders, import, sync and the quick note.
+-import { area, button, ensure, formLayer, goBack, groups, headTitle, leaveLayer, oneCurrent, pick, press, sidebar, switcherLayer } from "./helpers.mjs"
++import { area, button, ensure, formatBar, formLayer, goBack, groups, headTitle, leaveLayer, oneCurrent, pick, press, sidebar, switcherLayer } from "./helpers.mjs"
+ 
+ /** Opens a note from the Notes list by its title. */
+ export const note = async (app, name) => {
+@@ -58,6 +58,39 @@ export const scenes = [
+       ensure((await picker.getByRole("gridcell", { name: /^Friday, November 13/ }).getAttribute("aria-selected")) === "true", "the picker did not open on the reminder already set")
+     },
+   },
++  {
++    // The note's format bar (ADR-0089; briefs N2 and 1.4): the shared bar with Heading and Checklist and the
++    // note's own actions at its end. Docked at the column's foot; on a phone it stands above the keyboard
++    // and scrolls sideways.
++    name: "notes-format-bar",
++    sean: { kind: "undrawn", area: "notes", screen: "format-bar" },
++    run: async (app) => {
++      const { page } = app
++      await note(app, /Cabin packing list/)
++      const names = ["Heading", "Bold", "Italic", "Link", "Bulleted list", "Numbered list", "Checklist", "Quote", "Code", "Link to a note", "Add image", "Scan a document", "Sketch"]
++      const bar = await formatBar(app, page, names)
++      const wrap = page.locator('[data-slot="format-bar"]')
++      const mode = await wrap.getAttribute("data-mode")
++      ensure(mode === (app.phone ? "keyboard" : "docked"), `the note's format bar is in the ${mode} mode`)
++      const box = await wrap.boundingBox()
++      const room = await wrap.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }))
++      if (app.phone) {
++        ensure(room.scroll > room.client, "the phone's format bar does not scroll sideways")
++        // Its last button is reached by the keys, and comes into view.
++        await bar.getByRole("button", { name: "Bold", exact: true }).focus()
++        await page.keyboard.press("End")
++        await app.settle()
++        const last = await bar.getByRole("button", { name: "Sketch", exact: true }).boundingBox()
++        ensure(last.x >= 0 && last.x + last.width <= app.viewport.width, "End did not bring the last button into view")
++        await page.keyboard.press("Home")
++      } else ensure(room.scroll <= room.client, "the docked format bar is cut off")
++      ensure(box.y + box.height <= app.viewport.height + 1 && box.y + box.height >= app.viewport.height - 64, `the format bar ends at ${Math.round(box.y + box.height)}: not docked at the foot of the note's column`)
++      // A checklist row says so on the bar.
++      await page.locator(".ProseMirror li").first().click()
++      await app.settle()
++      ensure((await bar.getByRole("button", { name: "Checklist", exact: true }).getAttribute("aria-pressed")) === "true", "Checklist is not on in a checklist row")
++    },
++  },
+   { name: "notes-note-actions", run: (app) => noteAction(app) },
+   { name: "notes-share", run: (app) => noteAction(app, "Share…") },
+   { name: "notes-lock", run: (app) => noteAction(app, "Lock note") },

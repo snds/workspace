@@ -1,5 +1,14 @@
 """
-qa_reference_match.py — SSIM + optional mean-abs RGB (delta-E-style) vs a northstar still.
+qa_reference_match.py — distances between a frame and a reference (northstar) still.
+
+Reports SSIM, RGB and Lab mean-abs difference and a diff-region count, and writes the
+annotated diff, the SSIM heatmap and a side-by-side. It prints numbers, never a verdict.
+
+Why no verdict: on the prove engine's calibration scene (2026-11-11) the old thresholds
+(SSIM >= 0.90, RGB MAD <= 18) printed "Match OK" for all eight planted defects. Four of
+them scored a higher SSIM than the harmless noise-only variant, so no whole-image
+threshold can separate a defect from render noise. A match verdict comes from
+`vqa prove` (03-skills/visual-prove-engine), which measures named regions.
 
 Usage:
     python -m scripts.qa_reference_match --input frame.png --reference northstar.png \\
@@ -30,14 +39,19 @@ from ._common import (
 CHECK_NAME = "reference_match"
 
 DEFAULTS = {
-    "ssim_threshold": 0.90,
-    "rgb_mad_threshold": 18.0,   # mean abs channel delta 0–255
     "pixel_diff_threshold": 30,
     "min_region_area": 400,
     "dilation_iterations": 3,
     "overlay_alpha": 0.5,
     "compute_lab_mad": True,     # CIE76-ish mean abs in Lab (OpenCV Lab)
 }
+
+# Verdict thresholds this check read until 2026-11-11. A config that still sets one gets told.
+RETIRED_KEYS = ("ssim_threshold", "rgb_mad_threshold")
+NO_VERDICT = (
+    "Whole-image distances cannot tell a defect from render noise, so this is not a pass or "
+    "a fail. For a match verdict, run `vqa prove` (visual-prove-engine) with a cuespec."
+)
 
 
 def run(
@@ -93,30 +107,23 @@ def run(
     if lab_mad is not None:
         report.set_metadata("lab_mad", round(lab_mad, 3))
 
-    ssim_t = float(cfg["ssim_threshold"])
-    rgb_t = float(cfg["rgb_mad_threshold"])
-
-    if global_ssim < ssim_t:
-        sev = Severity.HIGH if global_ssim < 0.8 else Severity.MEDIUM
+    measurement = {"ssim": round(float(global_ssim), 4), "rgb_mad": round(rgb_mad, 3)}
+    if lab_mad is not None:
+        measurement["lab_mad"] = round(lab_mad, 3)
+    report.add_finding(Finding(
+        check=CHECK_NAME,
+        severity=Severity.INFO,
+        message=f"Distances only, no verdict — SSIM={global_ssim:.3f}, RGB MAD={rgb_mad:.2f}",
+        details=NO_VERDICT,
+        measurement=measurement,
+    ))
+    retired = [k for k in RETIRED_KEYS if k in (config.get(CHECK_NAME) or {})]
+    if retired:
         report.add_finding(Finding(
             check=CHECK_NAME,
-            severity=sev,
-            message=f"SSIM {global_ssim:.3f} below threshold {ssim_t}",
-            measurement={"ssim": round(float(global_ssim), 4), "threshold": ssim_t},
-        ))
-    if rgb_mad > rgb_t:
-        report.add_finding(Finding(
-            check=CHECK_NAME,
-            severity=Severity.MEDIUM,
-            message=f"RGB mean-abs {rgb_mad:.2f} above threshold {rgb_t}",
-            measurement={"rgb_mad": round(rgb_mad, 3), "threshold": rgb_t, "lab_mad": round(lab_mad, 3) if lab_mad else None},
-        ))
-    if not any(f.severity in (Severity.HIGH, Severity.MEDIUM, Severity.CRITICAL) for f in report.findings):
-        report.add_finding(Finding(
-            check=CHECK_NAME,
-            severity=Severity.INFO,
-            message=f"Match OK — SSIM={global_ssim:.3f}, RGB MAD={rgb_mad:.2f}",
-            measurement={"ssim": round(float(global_ssim), 4), "rgb_mad": round(rgb_mad, 3)},
+            severity=Severity.LOW,
+            message=f"Retired config key set: {', '.join(retired)}",
+            details="This check no longer applies a threshold, so nothing is gated. Remove the key.",
         ))
 
     # Diff regions
@@ -153,7 +160,7 @@ def run(
     report.add_visual(sbs_path.name, "Reference (left) vs input (right)")
 
     report.set_summary(
-        f"SSIM={global_ssim:.3f} · RGB MAD={rgb_mad:.2f}"
+        f"Distances, no verdict: SSIM={global_ssim:.3f} · RGB MAD={rgb_mad:.2f}"
         + (f" · Lab MAD={lab_mad:.2f}" if lab_mad is not None else "")
         + f" · {region_count} diff region(s)"
     )
@@ -161,7 +168,9 @@ def run(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="SSIM + RGB MAD vs a northstar reference.")
+    parser = argparse.ArgumentParser(
+        description="SSIM + RGB/Lab MAD distances vs a northstar reference. Numbers only, no verdict."
+    )
     parser.add_argument("--input", required=True)
     parser.add_argument("--reference", required=False)
     parser.add_argument("--config", required=True)

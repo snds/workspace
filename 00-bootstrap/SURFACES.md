@@ -50,6 +50,13 @@ Do **not** open only `~/Projects` as the root if you need brain rules — attach
 
 Multi-root `.code-workspace` for VS Code; Obsidian opens the vault; Claude Desktop uses the workspace MCP server (`workspace-doctor.sh --install-mcp=claude-chat-desktop`, human-run); iOS is paste-only.
 
+### Cloud containers (any vendor, any model)
+
+A vendor's container starts with a shallow clone, no OpenSSH and an old git, so some checks fail for
+no fault of the tree. The session-start card says so on its first line, and
+`python3 00-bootstrap/cloud/cloud_ready.py --apply` fixes what Sean pre-approved. Guide, approval
+tiers and the vendor setup command: [cloud/README.md](cloud/README.md).
+
 ---
 
 ## Per-family beacons (H6)
@@ -104,7 +111,7 @@ Paths are relative to the file. Brain must stay first so Cursor loads `.cursor/r
 | Cursor ≠ Claude slash skills | Use `.cursor/agents/` + `skill-loadset.py` |
 | Compaction dropping ritual | `preCompact` reassert retired 2026-09-22 (output never reached the model); the H7 `ws route` steer replaces it in wave 1 |
 | Parent `~/Projects` as root | Reopen workspace or move agent to Brain root |
-| MCP not configured on a machine | Install per capability-registry; Open Engine Linear needs Cursor MCP |
+| MCP not configured on a machine | `python3 00-bootstrap/doctor/mcp-drift.py` lists, by name, what each tool on this device has against what the capability registry declares (report only; the session card and `workspace-doctor.sh --check` carry one line when a declared server is missing). Install per capability-registry; Open Engine Linear needs Cursor MCP |
 | Worktrees (Claude desktop) | Prefer CLI for canonical session-end |
 | iOS / web no FS | BEACON / paste `00-bootstrap/adapters/web-session.md`; RULES-ONLY ritual |
 | Claude injector heal pinned (H20) | Wave 1: the doctor refreshes the Claude-only injectors (hook scripts and the user CLAUDE.md) only from the pinned copy and reports a checkout that differs; nothing pinned = report only. Session-start and scheduled runs use the pinned doctor (`bin/ws-doctor`). Residual until each device re-pins (`--install-pin`) and reinstalls its scheduled job (`--install-launchd`): until then the old hook and job start the checkout's doctor, which heals only from the pin. |

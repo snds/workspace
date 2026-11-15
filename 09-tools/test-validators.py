@@ -2210,8 +2210,8 @@ class TestPinLib(unittest.TestCase):
         # 2026-10-13 the GitHub route (gh_route.py and its two byte-stable wrappers, dist/gh and dist/git-credential-ws);
         # 2026-10-28 the review refresh the post-tool hook starts (review-refresh.py and review-recipes.json);
         # 2026-10-29 Sean's gate override (gate_override.py and the check-secrets.py its apply scans with).
-        self.assertEqual(len(pin_lib.PINNED_PATHS), 29)
-        self.assertEqual(len(set(pin_lib.PINNED_PATHS)), 29)
+        self.assertEqual(len(pin_lib.PINNED_PATHS), 30)
+        self.assertEqual(len(set(pin_lib.PINNED_PATHS)), 30)
         for rel in ("09-tools/review-refresh.py", "02-shared-references/review-recipes.json"):
             self.assertIn(rel, pin_lib.PINNED_PATHS)
         for rel in ("09-tools/gh_route.py", "00-bootstrap/dist/gh", "00-bootstrap/dist/git-credential-ws"):
@@ -2701,6 +2701,36 @@ class TestWorkspaceMcp(unittest.TestCase):
                 self.assertIn("09-tools/workspace_mcp.py", rs.render_output(t, o, ROOT_DIR))
 
 
+class TestCloudReady(unittest.TestCase):
+    """00-bootstrap/cloud: what a cloud container needs for the harness, and who may fix it."""
+
+    def _quiet(self, fn, *a, **kw):
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return fn(*a, **kw)
+
+    def test_self_test_fixtures(self):
+        cr = load("00-bootstrap/cloud/cloud_ready.py")
+        self.assertEqual(self._quiet(cr.self_test), 0)
+
+    def test_live_table_never_lets_the_tool_act_without_a_standing_approval(self):
+        cr = load("00-bootstrap/cloud/cloud_ready.py")
+        table = cr.read_needs(ROOT_DIR)
+        for need in table["needs"]:
+            with self.subTest(need=need["id"]):
+                if need["fix"]["kind"] in cr.FIXERS:
+                    self.assertEqual(need["approval"], "standing")
+                    self.assertTrue(need.get("approved"))
+
+    def test_card_line_is_wired(self):
+        # The session-start card is the trigger every agent sees: it must ask the tool.
+        card = load("session-status")
+        self.assertEqual(card.CLOUD_READY, ROOT_DIR / "00-bootstrap" / "cloud" / "cloud_ready.py")
+        self.assertEqual(card.cloud_notices(lambda: "x"), ["x"])
+        self.assertEqual(card.cloud_notices(lambda: None), [])
+
+
 class TestEmployerSubstance(unittest.TestCase):
     """H25: employer-substance class of check-secrets (blocking against the baseline since W1-10)."""
 
@@ -2855,7 +2885,12 @@ class TestEmployerSubstance(unittest.TestCase):
             self.skipTest("profile_resolve not importable (pre-T2 tree)")
         with tempfile.TemporaryDirectory() as td:
             rc = self._quiet(cs.main, ["--class", "employer-substance", "--baseline-check"], home=Path(td))
-        self.assertEqual(rc, 0)
+        # Signed overrides allow nothing on a machine that cannot verify them, so say that is the cause.
+        why = "employer-substance baseline check failed on the live tree"
+        if not load("gate_override")._keygen_bin():
+            why += (" — ssh-keygen is missing here, so no signed override can be verified. Install OpenSSH and "
+                    "re-run before removing anything")
+        self.assertEqual(rc, 0, why)
 
 
 class TestNightly(unittest.TestCase):
@@ -3525,6 +3560,34 @@ def main(argv: list) -> int:
         return 3
     return 0
 
+
+
+class TestCapabilityTrial(unittest.TestCase):
+    """capability-trial.py: a trial's evidence is measured by the tool, never typed; a pilot has
+    documented claims, a role and a deadline; the registry's `status` field is a closed set."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ct = load("capability-trial")
+
+    def test_self_test(self):
+        self.assertEqual(self.ct.self_test(), 0)
+
+    def test_live_register_and_ledger_valid(self):
+        self.assertEqual(self.ct.check(ROOT_DIR)["failures"], [])
+
+    def test_registry_status_is_a_closed_set(self):
+        vc = load("validate-capabilities")
+        cap = {"kind": "cli", "provides": "p", "detect": {}, "install": {}, "fallback": "degrade", "powers": []}
+        errors, _ = vc.check_contract({"x": dict(cap, status="trialing")}, {}, "x")
+        self.assertTrue(any("status" in e for e in errors), errors)
+        self.assertEqual(vc.check_contract({"x": dict(cap, status="pilot")}, {}, "x")[0], [])
+        self.assertEqual(vc.check_contract({"x": cap}, {}, "x")[0], [])  # absent means adopted
+
+    def test_gate_exit_codes_feed_the_change_ledger(self):
+        # change-ledger's `check` test reads only the exit code: 0 holds, anything else is an ask.
+        trial = {"role": "producer", "serves": ["realtime"], "claims": [{"id": "c", "probe": {}}]}
+        self.assertEqual(self.ct.evaluate(trial, [])[1], 2)  # no evidence is never a pass
 
 if __name__ == "__main__":
     _windows_test_guard()

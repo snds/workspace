@@ -1,0 +1,8 @@
+{
+ "group": "core",
+ "title": "Phase 1: extended config, profile loading, config migrate",
+ "status": "done",
+ "order": 3,
+ "link": "https://github.com/snds/dsa/pull/4",
+ "linkText": "#4"
+}

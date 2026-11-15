@@ -1,0 +1,9 @@
+{
+ "group": "photos",
+ "title": "Re-scan is a split button: Retake all or Keep photos",
+ "status": "done",
+ "order": 7,
+ "detail": "The published page also offers the matching command to copy.",
+ "link": "https://github.com/snds/dsa/pull/50",
+ "linkText": "#50"
+}

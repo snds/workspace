@@ -1,0 +1,244 @@
+{
+ "lens": "system",
+ "summary": "I reviewed the Synapse undrawn-area brief (/home/user/workspace/07-projects/29-unicron/impl-2026-11/app-synapse-undrawn.md) through the design-system and rules lens. The bar was what a senior design-systems designer expects, and whether build agents can implement it without making their own choices.\n\nCoverage: I read all of sections 1–7 and all 35 briefs (Y-01 to Y-35). I checked them against cross-app-decisions.md, unicron-contract.md sections 5, 5.1b and 6, rules.md, apps-contract.md and app-synapse.md, and spot-checked claims in /home/user/synapse. I looked at 11 drawn screenshots: desktop 01, 03, 06, 11, 12 and mobile 01, 03, 04, 09, 14, 16 (at 390 px only some of them), plus the states 02 and 03 frames.\n\nRoot cause: the brief was saved at 20:29. cross-app-decisions.md was saved at 21:21 and unicron-contract.md (with 5.1b) at 21:22. The brief never cites either file. That is why about 20 of the findings below are places where it gives a different answer from the shared decisions: where needs-you goes, the search entry, the phone way into Settings, the switcher, the Settings frame, the focus frame, diffs, empty and nothing-selected states, disabled reasons, discard prompts, message channels and button words. Its section 1 still asks for parts that 5.1b has since changed or dropped.\n\nBeyond the cross-app gaps:\n- **Accessibility:** two content lines use text/faint. APCA Lc is −19 in graphite and 40 in stone, where the label floor is 60.\n- **Phone chrome:** the phone note has three Float Buttons, which breaks the brief's own two-button limit and the drawn frame.\n- **Live colour:** the scrolled status strip uses the live colour for something that is not live.\n- **Layout:** page-head view chips cannot fit the 432 px list column the drawn head sits in. List + detail cannot fit between 1024 and about 1148 px, and Overview's fixed columns do not fit the app's default 1320 px window.\n\n**Strengths:** honest data handling with sample-only and disabled states, one review pattern, and Deny focused and solid. Swipe safety is mostly right, and copy is plain.\n\n**Self-check (rules.md section 12):** as written it would fail signal discipline (the live strip), contrast (faint text) and neighbour competition (stacked active chip rows).\n\n**Detectors run:** an APCA 0.0.98G calculation on the Synapse faint and ground tokens, and pixel measurement of the drawn screenshots. The rest is judgment only.\n\n**Next pass:**\n1. Revise against the cross-app decisions and 5.1b first: findings 1 to 15, 21 and 22.\n2. Then fix the layout fit and phone issues: 16 to 20.\n3. Then the should-fix items.",
+ "findings": [
+  {
+   "severity": "must-fix",
+   "where": "Section 1 (Unicron needs, SY-01 to SY-25) and the file header",
+   "problem": "The brief was never revised against the merged parts in unicron-contract.md 5.1b or against cross-app-decisions.md, and it cites neither. Several SY rows now contradict the merged parts. Some needs were dropped in the merge, so the briefs that rely on them cannot be built from the listed parts. A few parts the briefs use are not listed anywhere.",
+   "evidence": "File times: brief 20:29, cross-app-decisions.md 21:21, unicron-contract.md 21:22. Conflicts: SY-01 (L33) gives status items a needs-you tone, but 5.1b #4 says 'never needs-you'. SY-05 (L37) sets a 480 px column against #1's 432. SY-15 (L57) uses NEW/CHANGED/REMOVED against #43's ADDED/MODIFIED/DELETED/RENAMED. SY-21 (L63) lists dialogs 480/640/960 against #15's named sizes. SY-24 (L71) sets the settings list at 240 against #13 and decisions §5 at 204. SY-02(b) (L34) asks for a top actions slot beside the lockup, which #9 does not have. Dropped in the merge: SY-09 Table sort, selected row and sticky header (#31 has none of them, yet Y-15 L1100 says 'A header sorts'). SY-06 TopBar meta line for save state (used by Y-13 L993; not in 5.1b). SY-08 a state word in the NavItem count slot (#7 allows only a count or a square mark). SY-12 `description` (#26 has 'one summary line'). SY-20 the hover card at the pointer (#20 has only `lines` and a middle cut). Not listed anywhere: a Button with a mark or count (Y-07 L689, Y-15 L1072), swatch radios (Y-27 L1657), and a sticky collapsed desktop head for long notes (Y-12 L971).",
+   "fix": "Rewrite section 1 as a map from each SY id to its 5.1b row number. Delete or align every conflicting row to the 5.1b answer. Under a new 'Still needed after round 2' heading, list the dropped or unlisted asks (Table sort/selection/sticky, TopBar meta line, NavItem text count, Button mark, swatch radio, desktop sticky head). For each, either keep it as a round-3 ask or change the brief so it no longer needs it. Add cross-app-decisions.md to the 'Read with' line."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-01 status line, Y-04 'Something waits on you', Y-26 arrival, 6.1 row 11",
+   "problem": "Waiting items go to a needs-you status-line item plus a toast. The NeedsYou block appears only on Overview and Settings › Workspace. On Overview, with a call waiting, the brief draws two yellow shapes for one thing: the status-line item and the block. The toast puts a waiting item in the 'finished' channel.",
+   "evidence": "Brief L442 (status-line priority 1 is needs-you), L577, L1588, L1596–1597 (needs-you item plus toast), and L2221 ('The toast stays'). cross-app-decisions.md §1 L23: 'NeedsYou: one block at the top of the content column on every screen on desktop… Never two yellow shapes for one thing. Status lines are never yellow.' §1 L22: a toast is for finished things. 5.1b #4: StatusItem tone is 'never needs-you'.",
+   "fix": "Remove the needs-you status item and the arrival toast. On every desktop screen, put one NeedsYou block at the top of the content column, chosen by the brief's priority: a call counting down, then proposals, then decisions. Its solid action opens the Ask first layer or the review. The status line keeps only live, neutral and critical items. Update section 7 slice 4's unit test from 'call > run > page fact' to 'run > page fact', and update D199's row in 6.1."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-04 (Settings block becomes an info Banner), Y-06 NeedsYou plus Next steps, Y-16 Harnesses Banner, Y-26 'Next' list",
+   "problem": "When more than one thing waits, the brief uses three different devices: a 'Next steps' list, a 'Next' header, and info Banners. An info Banner is the channel for news that can wait, not for something waiting on the person. Nothing shows the `// +1` suffix.",
+   "evidence": "Brief L577 (block 'gives way to a plain Banner info'), L1132 ('3 decisions wait for you' as Banner compact info), L1608 ('Plain ListRows under \"Next\"'), L651. cross-app-decisions.md §2 L33–34: 'A second waiting thing becomes an ordinary row with secondary buttons under a \"Waiting on you\" section header. The block shows `// +1` after its title.' §1 row 5: an info Banner is 'News that can wait'.",
+   "fix": "Use one form everywhere. The block carries the first item and `// +{n}` after its title. The rest sit as ListRows with secondary buttons under a SectionHeader 'Waiting on you', both in the Ask first layer and on the screen. Replace the Settings › Workspace info Banner and the Harnesses info Banner with a row in that section, or with the block on its own screen."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-02 status strip table, priority 4",
+   "problem": "When scrolled, the strip turns live-toned (teal) for 'CHECKS // 06 FAILING / 2 changes to review'. Failing checks and changes to review are not live or agent activity. The same '2 changes' are priority 2, a needs-you strip, so scrolling would turn a yellow strip teal and hide that it waits on the person.",
+   "evidence": "Brief L490. The drawn states-02-scrolled-dock-minimized.png shows a teal square and 'CHECKS // 06 FAILI…' in the bottom row. rules.md 2.5 rule 4 and apps-contract.md §5: 'The live color only on live or agent activity.' cross-app-decisions.md §2 L35: 'When the phone strip joins the bottom row on scroll, it keeps its yellow.'",
+   "fix": "Delete priority 4. When scrolled, the strip shows whatever priorities 1 to 3 chose, in that tone, as a compact Accessory in the bottom row. Record the drawn frame's teal summary as a drawn deviation for Sean, beside question 4 of the decisions."
+  },
+  {
+   "severity": "must-fix",
+   "where": "3.2, 3.5, Y-02 'You sheet', Y-29 Phone, Y-01 Settings foot, Y-33",
+   "problem": "The brief invents a 'You sheet' behind the phone's top-right button for persona focus, Personas, Agents and Settings. It shows updates as the word 'Update' in a count slot. The shared answer is different on both points.",
+   "evidence": "Brief L312, L315–316, L475–481, L1762, L441. cross-app-decisions.md §8 L102–103: 'A place that belongs to the whole app opens from the top-right button's screen, which is Settings in all four, with such places listed first (Synapse: a first group \"You\").' §3 L45: an update is 'a mark on the way into Settings (nav item, rail item, the phone's top-right button)'. §5 L66: phone Settings shows 'the drawn Settings rows first, the full section list under them'. 5.1b #7: the mark API is a count or a square mark.",
+   "fix": "Make the top-right `user--avatar` button push Settings. Its first group is 'You': persona in focus (RadioRows, as in the You sheet), Personas (count) and Agents (count found). Then come the drawn rows (Checks, Sources, mobile-16), then the full section list. When `updateBadge` is true, put a square mark on the top-right button, the Settings NavItem and the RailItem, instead of the word 'Update'. Drop the You sheet and its slice-6 check."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-01 sidebar row 1, 3.2 Search row, 3.4 question 4, Y-05 'Search on a phone'",
+   "problem": "Desktop search is a FloatButton M beside the lockup. That needs a sidebar actions slot that 5.1b #9 does not have. Phone search pushes a screen with the field in the TopBar and no bottom row. Both differ from the shared answer.",
+   "evidence": "Brief L326, L435, L617 ('No bottom row'). cross-app-decisions.md §6 L80–83: 'Phone search: the field under the top row as the focal point, the bottom row kept, the search button current, no tab active. Desktop way in (sidebar apps): a \"Search\" Nav Item above the first group with `/` in its count slot.' The drawn desktop-11-search.png has no search control in the sidebar.",
+   "fix": "Desktop and medium: add a 'Search' NavItem (`search`) above the Workspace group, with `/` in its count slot and `current` on /search. Remove the lockup-row button and the SY-02(b) slot. Do the same for the rail: a RailItem `search` first. Phone: keep the top row and bottom row. Put the SearchField under the top row as the focal point. The search FloatButton is `current` and no tab is active. Remove the SearchField-in-TopBar ask from SY-06."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-02 workspace switcher, SY-04, Y-01 workspace menu and collapsed rail",
+   "problem": "On the phone, only the overline is the button, and it shows the workspace name. On the Skills, Knowledge and Harnesses roots that would replace the drawn overlines (for example 'SKILLS // 145 // +3 THIS WEEK'), and the brief does not say whether to replace them or prefix them. At medium width the switcher is a rail `folder` item. The menu and sheet end with 'Manage workspaces'.",
+   "evidence": "Brief L473, L36, L445, L447. app-synapse.md L140 (drawn Skills overline). cross-app-decisions.md §7 L94–96: 'the whole page head is the button; the chevron follows the overline; the collapsed small title stays a button. Medium width: the page head opens a popover. Every switcher ends with \"Add an account…\" (or vault, workspace).' Drawn mobile-14 sheet rows: Personal, Work, Studio, Import a folder.",
+   "fix": "Phone: make the whole PageHead the switcher on tab roots, with the chevron after the overline, and keep each section's drawn overline unchanged. The collapsed small title also opens the sheet. Medium: the page head opens a popover. End the desktop menu, the phone sheet and the popover with 'Add a workspace…', which opens a menu with Import a folder and New workspace. Move 'Manage workspaces' above it or into Settings. Name the drawn overline text per tab so two builders write the same thing."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-29 Settings frame, Y-30, Y-31, Y-32, Y-33",
+   "problem": "The Settings frame differs from the shared SettingsFrame on seven points, listed in the evidence.",
+   "evidence": "(1) Section list 240 px (L1743) against 204 (§5 L64). (2) Names with '&': 'Rules & instructions', 'Region & language', 'Accounts & repos', 'Identities & access', 'Device & security' (L1724–1733), against §5 L68 ('and, never &'). (3) Group 'This device' (L1733) against 'the device's real name (\"This Mac\")'. (4) Toast 'Saved' (L1760) against 'silent on success' (§5 L70). (5) The phone list is a SearchField and then the groups (L1762), against 'the drawn Settings rows first' (§5 L66). (6) Short choices in a Select: RUN CHECKS with 3 values (L1780), CLOCK with 2 (L1852), PERSONA (L1786), against §5 L72–74 (up to four short choices = single-choice chips; five or more = a CHANGE action opening a menu). (7) Theme 'Match the system' (L1861, L626) against 'System, Stone, Graphite' (§5 L75).",
+   "fix": "Use SettingsFrame from 5.1b #13 at 204 px. Rename the sections with 'and'. Title the device group with the device's real name from `profile.device`. Remove the 'Saved' toast; on failure, show one critical line and roll the value back. Lay out the phone screen as the You group, then the drawn rows, then the section list. Use chips for up to four short choices, RadioRow for choices that each need a sentence, and CHANGE plus a menu or sheet for five or more. Theme chips read System, Stone, Graphite; use the same words in the command menu."
+  },
+  {
+   "severity": "must-fix",
+   "where": "SY-05, Y-35 First run",
+   "problem": "The focus frame is 480 px with the lockup at the top left. The only real first-run step shows the folio 'STEP 01 // 01'.",
+   "evidence": "Brief L37, L2024, L2028. cross-app-decisions.md §4 L55–59: 'the focus frame (AppFrameFocus, 432 px, the lockup at the top of the column, one primary)… One step shows no folio.' §14 L154: 'Focus frame 432'. 5.1b #1.",
+   "fix": "Use AppFrameFocus at 432 px with the lockup at the top of the column. Show no folio while the flow has one step. Add 'STEP 01 // 03' and the rest only when `workspace_open` makes three steps real."
+  },
+  {
+   "severity": "must-fix",
+   "where": "SY-15, Y-09 'Keys and screen reader', 6.2 question 11",
+   "problem": "The file-state badges and the added-line tint differ from the settled diff rule. Question 11 recommends a Synapse-only neutral wash with 'the primary tint elsewhere', but that question has already been settled for all apps.",
+   "evidence": "Brief L57 (NEW, CHANGED, REMOVED), L846 ('Added lines sit on diff-added'), L2240. cross-app-decisions.md §11 L132–135: 'added lines use a neutral wash in every theme, removed lines use critical-soft… File states: ADDED, MODIFIED, DELETED, RENAMED.' 5.1b #43. The measured overlap: app-synapse.md L490 (#3A1B29 against #3E1F1B).",
+   "fix": "Use DiffBlock from 5.1b #43 as it is: ADDED, MODIFIED, DELETED and RENAMED badges, a neutral added wash, critical-soft for removed lines, and `+`/`−` always shown. Delete question 11 and its row in the slice plan."
+  },
+  {
+   "severity": "must-fix",
+   "where": "4.0 'List + detail', Y-17 desktop layout, Y-12 'No file picked', 5.4 Knowledge row",
+   "problem": "The default rule auto-selects the first row in every list, which is not allowed where the list does not put what needs the person first. The 'nothing picked' copy also differs from the shared wording.",
+   "evidence": "Brief L400 ('With nothing selected the detail column shows the first row's item'), L1182 ('The newest project is selected'), L2119 (KNOWLEDGE / 'Pick a file.' / 'Saving never overwrites…'). cross-app-decisions.md §9 L113–114: 'Nothing chosen in a detail column: the section as overline, \"Nothing open.\", \"Pick a … to see it here.\" Auto-selecting the first row is allowed only where the list puts what needs you first.'",
+   "fix": "Allow auto-select only in Checks (Ready to review first), Knowledge List (Needs a fix first), Harnesses (Proposed first) and Fixes (Waiting first). Everywhere else (Skills, Projects, History, Imports, Tools, Runs, Checkers, Gates, Agents, Personas), show EmptyState with the section as overline, 'Nothing open.' and 'Pick a {project} to see it here.' Update 4.0, Y-17 and 5.4."
+  },
+  {
+   "severity": "must-fix",
+   "where": "5.4 Empty states",
+   "problem": "Empty overlines use `// NONE`, `// EMPTY`, `// ALL CLEAR`, `// NONE WAITING`, `// NONE FOUND` and `SEARCH // 0 RESULTS` instead of the shared count form.",
+   "evidence": "Brief L2112–2133. cross-app-decisions.md §9 L115 ('Empty overline: `NAME // 00`') and §6 L85 ('Empty overline: `SEARCH // 00`').",
+   "fix": "Use `{NAME} // 00` for every empty state (`SEARCH // 00`, `CHECKS // 00`, `FIXES // 00`, `PROJECTS // 00` and so on). Keep word overlines only for states that are not empty: NOT FOUND, NOT RUNNING, CAN'T DRAW, NO POLICY."
+  },
+  {
+   "severity": "must-fix",
+   "where": "SY-11, 4.0 'Disabled with a reason', Y-01 workspace menu, Y-02 quick create, Y-27, Y-31, Y-33 Lock",
+   "problem": "The reason for a disabled control is shown only on hover and focus, in a tooltip (as the code's `Later` wrapper does today). The shared rule asks for a visible line.",
+   "evidence": "Brief L48, L416. /home/user/synapse/app/src/components/settings/Later.tsx L8–19 (tooltip only). cross-app-decisions.md §14 L160–161: 'Disabled controls show their reason as a visible line tied with aria-describedby, and stay in the tab order.' 5.1b #37.",
+   "fix": "Replace 'says why on hover and focus' with 'shows its reason as a visible caption line under the control (`disabledReason`), tied by aria-describedby, and stays focusable'. For menu rows (workspace menu, quick create), put the reason as the NavItem `description`."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-21 Resume, Y-25 New workspace; unstated in Y-18 Add item, Y-23 step 0, Y-27 Add/Edit persona, Y-32 Add account",
+   "problem": "Closing a form that has typed text either discards silently (Resume: 'Esc closes and keeps nothing') or asks with different words (New workspace: 'Leave without creating?' / 'Leave'). The other forms do not say what happens.",
+   "evidence": "Brief L1391, L1574, L2165. cross-app-decisions.md §10 L122–124: 'Closing a form with typed text: \"Discard changes?\" with DISCARD and KEEP EDITING. Keeping the draft for the session is the better answer where it is possible.'",
+   "fix": "Put one line in 4.0 for every form, dialog and pushed form: if the person typed, closing asks 'Discard changes?' with DISCARD and KEEP EDITING, and focus starts on KEEP EDITING (the Cancel rule). Better for Resume ('Anything to add') and New workspace: keep the draft for the session and say so."
+  },
+  {
+   "severity": "must-fix",
+   "where": "4.0, Y-01 keys, Y-05 keys, Y-06 gestures, section 7 verification",
+   "problem": "Three shared behaviours are missing. (1) The short-screen chrome (a vertical TabBar, with the bottom row as a trailing column) and its 844 × 390 screenshot. (2) `?` opening the keys list. (3) A plain 'Check again' beside every pull-to-refresh: on a phone, Overview and Checks can be re-read only by pulling down.",
+   "evidence": "A search of the brief finds no '844', 'short' or '`?`'. Brief L665 ('Pull down re-reads the workspace'), L628, L2296 (screenshots only at 390 × 844 and 1440 × 900), L2301 (1440, 1024, 960). cross-app-decisions.md §14 L156–157, §6 L89, §8 L106.",
+   "fix": "In 4.0, add: short-screen layout from 5.1b #11 (`TabBar orientation=\"vertical\"`, bottom row as a trailing column), and an 844 × 390 graphite and stone screenshot per slice. Add `?` to the Y-01 and Y-05 key lists. On the phone, add a 'Check again' text action to the Overview page head meta and the Checks page head, beside pull-to-refresh."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-06 States ('Nothing yet today.'), Y-16 Runs row ('No task given')",
+   "problem": "Content lines use the faint text role. In Synapse the faint role is far below every text contrast target, so these lines would be all but invisible.",
+   "evidence": "Brief L663, L1143. figma-tokens.md L295/L321: synapse text/faint #655E61 (graphite) and #AAA2A5 (stone). L75: faint is 'the index number in Nav Item and Top Tab'. APCA 0.0.98G, computed here: #655E61 on ground #1C181A gives Lc −19.2; #AAA2A5 on #F4EEF0 gives Lc 39.7. DR §2 / rules 2.3: labels need Lc 60, secondary text 75, body 90.",
+   "fix": "Use `text-secondary` (Lc 75) for both lines. 'No task given' can sit as the title in text-secondary. 'Nothing yet today.' becomes a caption-role line in text-secondary. Never use text/faint for words a person needs to read."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-12 Phone",
+   "problem": "The phone note gets a bottom row with three Float Buttons (neutral `list`, neutral `information`, primary `edit`). That breaks the brief's own limit of two and replaces the drawn note's chrome.",
+   "evidence": "Brief L969 against L402 ('The bottom row holds at most two Float Buttons and no tab bar'). The drawn mobile-09-knowledge-note.png has back at top left, `overflow-menu--horizontal` at top right and no bottom row.",
+   "fix": "Keep the drawn top row. Use the TopBar's second action for `edit`, or a bottom row of exactly two: neutral `information` opening one sheet with Outline, Properties, Facts and Checks as sections, and primary `edit`. Put Outline first in that sheet."
+  },
+  {
+   "severity": "must-fix",
+   "where": "3.3, 4.0 page head, Y-07 PageHead, Y-12 views, Y-16 view chips; phone chip rows",
+   "problem": "Section views (Checks/Fixes/Tools, List/Folders/Graph, Harnesses/Runs/Checkers/Gates) are Filter Chips in the PageHead title line's actions slot. In the drawn frames the page head sits inside the 432 px list column, where a display-compact title plus 3–4 chips cannot fit; the brief does not say whether the head spans the content. On Checks, the view chips stack on the drawn filter chips, giving two single-choice chip rows with the same look but different jobs. On the phone the views are a scrolling chip row, but the shared rule opens a section's places from its page-head sheet.",
+   "evidence": "desktop-06: the 'Knowledge' title spans about x 278–524 (about 246 px) inside the 432 px column. desktop-03: each chip is about 70–90 px with about 16–24 px gaps, so 3–4 chips need about 230–410 px. Brief L338, L688–689, L938, L1126. Two active chips (inverted ink) about 40 px apart count as more than one heavy element within 96 px (rules 12.2, 'Neighbor competition'). cross-app-decisions.md §8 L101: 'A place that belongs to a section opens from that section's page-head sheet.'",
+   "fix": "Desktop: put views on their own row as `Tabs` line variant (Top Tab look, real tab semantics) directly under the page head, above the drawn filter chips, inside the list column. Say whether that row also spans the detail column. Phone: open views from the page head's sheet (§8). Raise with Sean that on tab roots the page head is also the workspace switcher (§7), so the page head cannot open both the view sheet and the switcher; ask which one owns it."
+  },
+  {
+   "severity": "must-fix",
+   "where": "4.0 'The desktop page' and 'List + detail', Y-06 desktop layout, 4.0 'Medium'",
+   "problem": "The fixed widths do not fit the low end of the expanded range or the app's own default window. At medium width, 960 px dialogs overflow the window.",
+   "evidence": "Brief L399–401, L646. At 1024 px (the start of expanded), content = 1024 − 276 − 48 = 700 px, but list min 320 + 24 + detail min 480 = 824, so list + detail fits only from about 1148 px. Overview's 774 + 24 + 318 = 1116 px of columns does not fit the default window: /home/user/synapse/app/src-tauri/tauri.conf.json L15 sets width 1320, so content is 996. Medium is 600–1023, and 'Dialogs stay dialogs' (L401) includes 960 px dialogs (L404).",
+   "fix": "Write the shrink order. From 1024 to about 1148, either collapse the sidebar to its rail (which frees 148 px) or push the detail as at medium. On Overview, let the right column drop under the main column when content is under 1116 px. Cap dialogs at viewport minus 48 px, and use the `full` size below the named width."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-01 workspace menu failure, Y-03, Y-08 'Made but not committed', Y-13 saving table, Y-32 externals review, 5.5 toasts",
+   "problem": "Failures and states that are not finished are routed to toasts or critical status-line items instead of the shared channels.",
+   "evidence": "Brief L447 ('A failure is a critical toast'); L2141 toast 'Couldn't read the workspace: {words}', which contradicts the brief's own Banner at L574; L2143 'Couldn't copy; select the text instead.'; L1016 toast '“{item}” isn't in this file any more.'; L1918 toast 'Not applied: {words}'; L771 `NOT COMMITTED` and L997 `NOT SAVED` as critical status-line items. cross-app-decisions.md §1 L22–24: finished = toast; broken and fixable = one critical Banner at the top of the section it affects. §9 L112: a failed action = a critical line beside the control.",
+   "fix": "A failed switch, apply or copy gets a critical line beside its control, in the service's words. NOT COMMITTED and NOT SAVED get a critical Banner at the top of the section they affect (Checks; the note), with COMMIT AGAIN or TRY AGAIN; on the phone, use Accessory tone critical (5.1b #5). A missing anchor gets an inline line at the top of the note. Toasts stay only for finished actions."
+  },
+  {
+   "severity": "must-fix",
+   "where": "5.5 Buttons, Y-18 Add an item, Y-27 Add/Edit persona, 5.4 Personas action",
+   "problem": "About 30 button labels contain articles, and two create flows use 'Add' where the shared rule says 'New'. The brief also contradicts itself: quick create says 'New persona' while Y-27 says 'Add a persona' and 'Add persona'.",
+   "evidence": "cross-app-decisions.md §12 L139–140: '\"New {thing}\" starts a create flow. \"Add {thing}\" attaches something that exists… No articles in button words.' Brief L2137–2174: Review the fix, Draft the fix, Copy as a prompt, Open the file, Clear the filter, Read the document, Open the project, Open the baton, Propose the answer, Add an item, Copy the row, Copy the prompt, Skip the scan, Start the scan, Make the branch, Write the workspace, Create the workspace, Review the change, Show the list, Collapse the sidebar, Expand the sidebar, Open the page, Copy the text, Review the merge, Save the merge, Back to the list, Show the rest, Copy the path, Show in the graph, Open the policy. Also L494 against L1648, L1659, L2129.",
+   "fix": "Strip the articles: Review fix, Draft fix, Copy as prompt, Open file, Clear filter, Read document, Open project, Open baton, Propose answer, Copy row, Copy prompt, Skip scan, Start scan, Make branch, Write workspace, Create workspace, Review change, Show list, Collapse sidebar, Expand sidebar, Copy text, Review merge, Save merge, Back to list, Show rest, Copy path, Show in graph, Open policy. Use 'New item' and 'New persona' (form yes: 'Create persona'). 'Import a folder' is drawn (mobile-14, states-03), so list it for Sean as a drawn exception rather than changing it."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Toast copy across 5.5, Y-02, Y-07, Y-21, Y-27, Y-30–Y-32",
+   "problem": "Toasts carry full stops and second sentences. Copy buttons raise toasts. One message is worded two ways. The toast position is vague.",
+   "evidence": "cross-app-decisions.md §12 L144 ('Toasts: no full stop'); §1 L28 ('A control with its own copy button shows \"Copied\" for 2 s and raises no toast'); §1 L22 (bottom left of the content). Brief L2141 'Checked {n} files. {n} changed.'; L770 'Fixed 71. 9 need a look.'; L1805 '{label} applied. Each change was backed up first.'; L2170 '{name} forgotten. Its files are untouched.'; L2171; L1918 '{id}: done.'; L716 the two-sentence 'Copied. Paste it…' toast from the 'Copy as a prompt' button; L1382 plus L1385 (Resume has both a corner copy action and a 'Copy the prompt' button with the toast 'Prompt copied'); L2142 'This device now works as {persona}.' against L1644 without the stop; L576 'clear of the chrome'.",
+   "fix": "One clause, no stop: 'Checked {n} files, {n} changed', 'Fixed {n}, {n} need a look', '{label} applied'. Copy buttons show 'Copied' in place for 2 s, with no toast. Give Resume one copy control: the TextField's corner action, and drop the footer text button. Say 'bottom left of the content' for toasts."
+  },
+  {
+   "severity": "should-fix",
+   "where": "4.0 Layers, Y-09 table, Y-13, Y-14, Y-18, Y-28, Y-30",
+   "problem": "Dialogs are sized by pixels with private names: '960 px for a review with a diff' collides with the shared name 'review' (560). Y-18's Add item uses 480 px for three fields, though 4.0 itself limits 480 to a question or up to two fields.",
+   "evidence": "Brief L404, L811–816, L1264 (three fields: What needs doing, Needs, Goal). cross-app-decisions.md §14 L154–155: question 480, review 560, form 640, compose 720, viewer 960, full. 5.1b #15.",
+   "fix": "Name each layer by the shared sizes: diff reviews and the merge (two DiffBlocks side by side) = viewer 960; cost check, Resume, Add/Edit persona, Add account = form 640; confirmations = question 480; Add item = form 640. Remove the pixel list from 4.0."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Y-02 swipe table, 'Import findings' row",
+   "problem": "A full left swipe accepts an import finding, but Y-09 lists the finding as a review use and says no gesture decides.",
+   "evidence": "Brief L506 ('Accepts. It is reversible') against L818 ('An import finding… Accept / Reject') and L844 ('Gestures. None that decide'). DR §6: approvals never happen on a swipe.",
+   "fix": "Import findings: right = Open; left = Reject and Accept with no full-swipe action (the swipe opens and stops), or the full swipe opens the finding. Keep Y-09's 'none that decide' true everywhere."
+  },
+  {
+   "severity": "should-fix",
+   "where": "4.0 'Review before a write', Y-08 'A whole group (\"Fix\")'",
+   "problem": "The brief's convention says anything that writes files shows the change first. The group 'Fix {n}' run commits and merges with no review. The code and Sean's feedback confirm that is intended, but the brief does not state the exception, so a build agent following 4.0 would add a review step or fail the slice-5 check.",
+   "evidence": "Brief L407 against L754 ('You don't review each change'). /home/user/synapse/app/src/components/Remedies.tsx L123 ('checked, committed and merged with no review of each change (Sean's app feedback, 2026-10-28)').",
+   "fix": "Add one line to 4.0: 'Exception: an agent group fix (Y-08 \"Fix\") commits after the checks pass, with no per-change review (Sean, 2026-10-28). Its cost check is the review.'"
+  },
+  {
+   "severity": "should-fix",
+   "where": "Y-06 Overview desktop and phone",
+   "problem": "'Next steps' (up to five 88 px rows with trailing buttons) is inserted between the NeedsYou block and the drawn 'Failing checks', which pushes the drawn list below the fold. It repeats the block's job, since the block shows the top step and Next steps shows the rest. The phone order (Failing checks, then Next steps) differs from the desktop order (Next steps first). The 318 px right column gains two more sections.",
+   "evidence": "desktop-01-overview.png: the block ends at about y 612 and Failing checks starts at about y 656; one header plus five rows adds about 480 px, so Failing checks starts below 900 px. Brief L651–655, L661.",
+   "fix": "Put Next steps after Failing checks on both desktop and phone, cap it at three rows with 'ALL', and drop its trailing buttons (a row opens its item). Keep one order on both sizes."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Y-01 sidebar count slots",
+   "problem": "Count slots carry words. Personas shows the label of the persona in focus (the drawn item shows '003'). Every Agents item reads 'Found' even though the group lists only found apps, so the word carries no information. Settings reads 'Update'. The NavItem mark API allows a count or a square mark, not words.",
+   "evidence": "Brief L438, L440, L441. desktop-01: Personas '003'. 5.1b #7 ('a count or a square mark'). cross-app-decisions.md §13 (count format).",
+   "fix": "Personas keeps its count. Show the persona in focus in the Personas page head meta and in Settings › You. Agent items carry no count (the header '// 02 FOUND' is enough). Settings gets the square update mark."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Y-02, Y-07 phone, Y-11 phone, Y-26 phone",
+   "problem": "Several phone states are not designed or are ambiguous, listed in the evidence.",
+   "evidence": "(1) No brief says whether the status strip shows on pushed screens; the drawn pushed frames (mobile-03, mobile-04) show none. (2) Checks on the phone is drawn twice: pushed with back and no bottom row (mobile-03), and tab-root style with lockup and bottom row (states-02, states-03). Y-07 L722 says only 'The drawn list'. (3) Y-26 L1621: 'Allow once and Deny are full buttons with their words' conflicts with AgentPrompt (Deny solid, Allow once text, 5.1b #44). (4) Y-11 L906, L920: the Edit dialog saves each field on blur, but phone forms (4.0 L403) have a primary checkmark, and the brief does not say what it saves.",
+   "fix": "(1) The strip shows on every phone screen above the detail bottom row, two bars at most. (2) Pick one Checks form: pushed, with back and the strip, and no tab bar. (3) Say 'AgentPrompt as on desktop: Deny solid full width, Allow once text'. (4) The phone Edit form saves on the checkmark, and desktop keeps per-field saving, or the reverse; state one."
+  },
+  {
+   "severity": "should-fix",
+   "where": "4.0 and the new stacked compositions (Y-06 right column, Y-17 ten sections, Y-23 step sections, Y-29 rows)",
+   "problem": "The brief gives column widths but no gaps, so the 1:2 grouping ratio and the spacing scale are left to each builder.",
+   "evidence": "rules.md 5.4 (inside group : between groups at 1:2 or wider; 16/32 and 12/24 worked values) and 12.4 (95% of spacing on the scale). The brief has no inside or between values for sections, header-to-row or action rows.",
+   "fix": "Add a 'Spacing' line to 4.0: sections 32 apart, header to first row 12, rows separated by rules with 0 gap, action row 24 below its content, stacked Field Rows 0 apart; all multiples of 4."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Y-12 the note (detail column), Y-13 editor skin",
+   "problem": "The note uses PageHead md (the title role, 32/36) and body text in `type-body`. The drawn note sets its title at display-compact and its paragraphs in the response role. The brief says the note 'reads as the drawn note', which it would not.",
+   "evidence": "Brief L953, L955, L989. app-synapse.md L160 ('title \"Type roles\" (display/compact); two body paragraphs in the response role'). desktop-06 and mobile-09 show the large title.",
+   "fix": "Notes use PageHead lg (display-compact) as drawn, and the editor body uses `type-response` (17/28). Other details keep md."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Y-02 quick create, Y-05/Y-26 counts and countdowns",
+   "problem": "Quick create says it 'lists only what works', then includes a disabled 'New persona'. Countdowns and counts drop their leading zeros.",
+   "evidence": "Brief L494. app-synapse.md L432 (gap 12: list only what works). Brief L487, L1596, L1607 ('1:42', '1 CALL WAITS'), L489 ('PASS 2 OF 5'). cross-app-decisions.md §13 L148–149 (two-digit counts; MM:SS with a leading zero).",
+   "fix": "Leave New persona out of quick create until `persona_save` exists, or change the sentence and give the row a visible reason line. Write '01:42', '01 CALL WAITS', 'PASS 02 OF 05', '12 OF 55'."
+  },
+  {
+   "severity": "note",
+   "where": "Y-05 'Before typing' (Continue)",
+   "problem": "The brief says 'the three projects opened last', but nothing stores which projects were opened. The palette takes the first three of the projects list, in baton order.",
+   "evidence": "/home/user/synapse/app/src/components/CommandPalette.tsx L114: `(projects.data ?? []).slice(0, 3)`. cross-app-decisions.md §6 L84 (recent items only where the app already stores them).",
+   "fix": "Say 'the three projects whose batons changed last', or drop Continue from Search and keep it in ⌘K only."
+  },
+  {
+   "severity": "note",
+   "where": "Y-20, Y-27, Y-32 Accounts and Identities, Y-33",
+   "problem": "These briefs lack some states. 4.0's list rule covers lists only, not these sections and forms.",
+   "evidence": "Y-20 has no loading or failed state for Timeline and Connections (L1339–1358). Y-27 has no loading or failed read (L1667). Y-32 has no loading or failed state for Accounts and Identities (L1890–1910). Y-33 has no States line.",
+   "fix": "Add one States line to each: Skeleton rows under the real head while reading; a critical Banner with 'Try again' above the last good content; EmptyState tone critical when there is nothing to show (§9)."
+  },
+  {
+   "severity": "note",
+   "where": "Y-07 severity mark in a selected row; Y-15 'faint shell'",
+   "problem": "Two things to watch. The critical severity icon (`critical-text`, red) sits about 16 px from the selected row's 2 px magenta edge; this is the named Synapse hue clash. The graph's 'faint shell' could be built as a translucent or blurred fill.",
+   "evidence": "rules.md 2.5 rule 8 and DR §2 (magenta beside critical red). Brief L703, L1075. rules.md 1.1 (no glass or blur).",
+   "fix": "Add a ΔE/APCA check of the selected edge against the critical icon in both themes to slice 5. Specify the shell as a 1 px line in `line-rule`, with no fill, no transparency and no blur."
+  }
+ ]
+}

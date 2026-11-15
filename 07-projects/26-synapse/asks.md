@@ -38,3 +38,7 @@ _Open questions waiting on a person ([plan 14](https://github.com/snds/synapse/b
   <!-- sy:ask id=a-apple-developer kind=wait who=apple since=2026-10-28 -->
 - [ ] The six contract requests sent to the externals session (D108): bind the apply to the reviewed pin, structured plan entries with the tracked change, a spec version, a write lock, self-test as JSON, a tool manifest <a name="a-externals-contract"></a>
   <!-- sy:ask id=a-externals-contract kind=wait who=externals-session since=2026-10-19 -->
+- [x] Approve, change or decline the checkpoints proposal for plan 13 (C1–C4): [checkpoints-proposal_2026-11-12](notes/checkpoints-proposal_2026-11-12.md) (written as D212–D215) <a name="a-checkpoints-proposal"></a>
+  <!-- sy:ask id=a-checkpoints-proposal kind=answer who=sean since=2026-11-12
+       rec="approve C1–C4; the facts half can start in W1" answered=2026-11-12
+       answer="Approve C1–C4" by=sean via=session -->

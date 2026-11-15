@@ -16,7 +16,10 @@ identity checks use), read through `profile_resolve.load_table`. Output is
 `02-shared-references/employer-substance-baseline.json` (may only shrink):
 `--baseline-check` fails on any count above it (the workspace pre-commit lane runs it
 with `--staged`; CI runs it on the full tree) and names counts below it so the
-baseline gets lowered with `--write-baseline`. Cache-derived slug hits stay
+baseline gets lowered with `--write-baseline`. Sean's signed overrides (`gate_override.py`) add
+to what is allowed, only when their signature verifies. On a machine with no ssh-keygen none can
+verify: the check still fails, and it says an override line names those counts instead of asking
+for the content to be removed. Cache-derived slug hits stay
 informational (never compared with the baseline). Files that hand hits to each other by
 design form one baseline pool (`BASELINE_POOLS`): session-log compaction moves blocks from
 `06-context/session-log.md` into `session-log-archive.md`, so that pair is compared as one
@@ -43,6 +46,20 @@ beacon text, `vault:` refs, session markers, full addresses on a personal mail d
 personal-owner repos block; wikilinks (Markdown only), `^pc-` ids, context-profile names and the
 personal terms in devices.json `personal_markers.terms` are notices. The Claude git floor runs it at
 pre-push on an employer remote. Exit 1 on a blocking hit, 2 when unreadable.
+
+Fifth class, `machine-path` (2026-11-12, after RSI-Anything's verify_repository.py): AGENTS.md says
+never hardcode a path, and nothing checked it. Flags a home-folder path with a real account name
+in it (`/Users/<name>/`, `/home/<name>/`, or the Windows drive form of the same) in the shared layers. Placeholder
+names (`<name>`, `you`, `runner`, `fixture`, …) never count. Out of scope by design, because they
+record where things ran: `07-projects/`, `05-artifacts/`, `_archive/`, the session logs and
+fragments, and the mirrored agent memory. Output is `path:line` only. Counts ratchet against
+`02-shared-references/machine-path-baseline.json` (may only shrink), the same way as
+employer-substance: `--baseline-check` fails on a count above it, `--write-baseline` refuses growth.
+
+  python3 09-tools/check-secrets.py --class machine-path [--report|--baseline-check|--write-baseline]
+      [--json] [--root DIR]
+
+Exit codes (machine-path): 0 ok · 1 baseline exceeded / growth refused · 3 baseline absent.
 
 Exit codes (employer-substance): 0 ok · 1 baseline exceeded / growth refused ·
 2 usage or tables unreadable · 3 baseline absent.
@@ -594,15 +611,25 @@ def with_overrides(baseline: dict, root: Path, *, staged: bool = False) -> tuple
     comparison only: the baseline file itself never grows. Unsigned or forged lines allow nothing; a
     missing module or ssh-keygen allows nothing. Returns (merged, number of (path, rule) allowances)."""
     try:
-        if str(TOOLS) not in sys.path:
-            sys.path.insert(0, str(TOOLS))
-        import gate_override  # noqa: PLC0415
-
-        extra = gate_override.allowances(root, index=staged)
+        extra = _gate_override().allowances(root, index=staged)
     except Exception:  # noqa: BLE001
         return baseline, 0
     if not extra:
         return baseline, 0
+    return _plus_counts(baseline, extra)
+
+
+def _gate_override() -> Any:
+    """Lazy import of the ledger reader (3d import rules). Raises when it cannot load."""
+    if str(TOOLS) not in sys.path:
+        sys.path.insert(0, str(TOOLS))
+    import gate_override  # noqa: PLC0415
+
+    return gate_override
+
+
+def _plus_counts(baseline: dict, extra: dict) -> tuple[dict, int]:
+    """A copy of `baseline` with `extra` ({path: {rule: count}}) added. Returns (merged, pairs added)."""
     merged = dict(baseline)
     merged["paths"] = {k: dict(v) if isinstance(v, dict) else v for k, v in (baseline.get("paths") or {}).items()}
     n = 0
@@ -612,6 +639,26 @@ def with_overrides(baseline: dict, root: Path, *, staged: bool = False) -> tuple
             tgt[rule] = (tgt.get(rule, 0) if isinstance(tgt.get(rule), int) else 0) + c
             n += 1
     return merged, n
+
+
+def unverified_growth(grew: list[tuple[str, str, int, int]], compare: dict, baseline: dict, root: Path, *,
+                      staged: bool = False, only: Optional[set] = None) -> set[tuple[str, str]]:
+    """The (path, rule) pairs in `grew` that a ledger line names but this machine cannot verify,
+    because ssh-keygen is missing. Wording only: every pair stays in `grew` and the check still fails.
+    A pair is named when the unverified counts, added to what is allowed, would cover it. Without
+    this, a machine with no OpenSSH tells the reader to remove content Sean signed an override for.
+    Empty on any error, and always empty when ssh-keygen is present."""
+    if not grew:
+        return set()
+    try:
+        pending = _gate_override().unverifiable(root, index=staged)
+        if not pending:
+            return set()
+        would, _added = _plus_counts(baseline, pending)
+        still = {(p, r) for p, r, _now, _cap in baseline_growth(compare, would, only=only)}
+    except Exception:  # noqa: BLE001 — wording must never break the gate
+        return set()
+    return {(p, r) for p, r, _now, _cap in grew} - still
 
 
 def pool_label(pool: tuple[str, ...]) -> str:
@@ -775,12 +822,25 @@ def run_employer(
         baseline, granted = with_overrides(baseline, root, staged=args.staged)
         env["overrides"] = granted
         grew = baseline_growth(compare, baseline, only=only)
-        env["growth"] = [{"path": p, "rule": r, "count": n, "baseline": c} for p, r, n, c in grew]
+        # Pairs an override line names but this machine cannot verify (no ssh-keygen). They still fail.
+        held = unverified_growth(grew, compare, baseline, root, staged=args.staged, only=only)
+        env["unverified_overrides"] = len(held)
+        env["growth"] = [
+            {"path": p, "rule": r, "count": n, "baseline": c, **({"override": "unverified"} if (p, r) in held else {})}
+            for p, r, n, c in grew
+        ]
         for p, r, n, c in grew:
-            print(f"  ✗ {p} {r} {n} > baseline {c}", file=sys.stderr)
+            note = " (an override line names this; not verified here)" if (p, r) in held else ""
+            print(f"  ✗ {p} {r} {n} > baseline {c}{note}", file=sys.stderr)
         if grew:
-            print(f"employer-substance baseline EXCEEDED — {len(grew)} (path, rule) count(s). Remove the "
-                  f"employer content; the baseline never grows", file=sys.stderr)
+            if len(grew) > len(held):
+                print(f"employer-substance baseline EXCEEDED — {len(grew) - len(held)} (path, rule) count(s). "
+                      f"Remove the employer content; the baseline never grows", file=sys.stderr)
+            if held:
+                print(f"employer-substance: {len(held)} (path, rule) count(s) are named by an override line in "
+                      f"{_gate_override().LEDGER_REL} whose signature this machine cannot check (ssh-keygen not found). "
+                      f"They still count, so the check fails. Install OpenSSH and run it again before "
+                      f"removing anything", file=sys.stderr)
             return finish(1)
         shrink = 0 if args.staged else baseline_shrink(paths, baseline)
         env["below_baseline"] = shrink
@@ -1084,10 +1144,127 @@ def run_personal(args: argparse.Namespace) -> int:
     return 2 if not res["ok"] else 0
 
 
+# ---------------------------------------------------------------------------
+# machine-path class. A home-folder path with a real account name in a shared layer breaks on
+# every other device. Counts ratchet against a baseline that may only shrink.
+# ---------------------------------------------------------------------------
+
+MP_CLASS = "machine-path"
+MP_BASELINE_REL = "02-shared-references/machine-path-baseline.json"
+# History and working records say where things ran; that is their job, so they are not scanned.
+MP_SKIP_PREFIXES = ("07-projects/", "05-artifacts/", "06-context/session-log", "06-context/sessions/",
+                    "06-context/agent-memory/")
+# Names that stand for "whoever you are". Compared lower-case.
+MP_PLACEHOLDERS = frozenset({"runner", "shared", "public", "user", "username", "you", "yourname", "me",
+                             "name", "example", "someone", "fixture", "test", "xxx"})
+_MP_RX = re.compile(r"(?:/(?:Users|home)/|\b[A-Za-z]:\\{1,2}Users\\{1,2})([A-Za-z0-9._-]+)(?=[/\\])")
+
+
+def machine_path_lines(text: str) -> list[int]:
+    """1-based line numbers holding a home-folder path with a real account name. One per hit."""
+    out: list[int] = []
+    for i, line in enumerate(text.splitlines(), 1):
+        for m in _MP_RX.finditer(line):
+            name = m.group(1)
+            if name.lower() in MP_PLACEHOLDERS or not _ALNUM.search(name):
+                continue
+            out.append(i)
+    return out
+
+
+def machine_path_scan(root: Path) -> dict[str, list[int]]:
+    """{rel: [line, …]} over the shared layers. Tracked files in a checkout; every file otherwise."""
+    # The scope filter runs on the name, before anything touches the file: out-of-scope folders
+    # may be unreadable on this machine (a sandboxed agent cannot open employer project folders).
+    listed = _git_out(root, "ls-files", "-z")
+    if listed:
+        rels = [r for r in listed.decode("utf-8", errors="replace").split("\0") if r]
+    else:
+        rels = [f.relative_to(root).as_posix() for f in sorted(root.rglob("*")) if f.is_file()]
+    found: dict[str, list[int]] = {}
+    for rel in rels:
+        if rel == MP_BASELINE_REL or rel.startswith(MP_SKIP_PREFIXES) or skip_rel(rel):
+            continue
+        path = root / rel
+        try:
+            if not path.is_file():
+                continue
+            data = path.read_bytes()
+        except OSError:
+            continue
+        if len(data) > MAX_BYTES or b"\0" in data[:8192]:
+            continue
+        lines = machine_path_lines(data.decode("utf-8", errors="replace"))
+        if lines:
+            found[rel] = lines
+    return found
+
+
+def run_machine_path(args: argparse.Namespace) -> int:
+    root = Path(args.root).resolve() if args.root else ROOT
+    found = machine_path_scan(root)
+    counts = {rel: len(lines) for rel, lines in sorted(found.items())}
+    total = sum(counts.values())
+    base_path = root / MP_BASELINE_REL
+    base: Optional[dict] = None
+    if base_path.is_file():
+        try:
+            base = json.loads(base_path.read_text(encoding="utf-8")).get("paths")
+            if not isinstance(base, dict):
+                raise ValueError
+        except (ValueError, AttributeError):
+            print(f"machine-path: baseline unreadable ({MP_BASELINE_REL})", file=sys.stderr)
+            return 2
+    grew = sorted((rel, n, int(base.get(rel, 0))) for rel, n in counts.items()
+                  if base is not None and n > int(base.get(rel, 0)))
+    below = 0 if base is None else sum(1 for rel, cap in base.items() if counts.get(rel, 0) < int(cap))
+    env = {"class": MP_CLASS, "files": len(counts), "total": total, "paths": counts,
+           "growth": [{"path": r, "count": n, "baseline": c} for r, n, c in grew], "below_baseline": below}
+
+    if args.write_baseline:
+        if grew:
+            for r, n, c in grew:
+                print(f"  ✗ {r} {n} > baseline {c}", file=sys.stderr)
+            print("machine-path: refusing to rewrite a baseline that would grow", file=sys.stderr)
+            return 1
+        base_path.parent.mkdir(parents=True, exist_ok=True)
+        base_path.write_text(_dump({"schema": 1, "class": MP_CLASS, "total": total, "paths": counts}),
+                             encoding="utf-8")
+        print(f"✓ wrote {MP_BASELINE_REL} — {total} hit(s) in {len(counts)} file(s)")
+        return 0
+    if args.baseline_check:
+        if base is None:
+            print(f"machine-path: baseline absent ({MP_BASELINE_REL})", file=sys.stderr)
+            return 3
+        if args.json:
+            print(json.dumps(env, indent=2))
+        if grew:
+            for r, n, c in grew:
+                where = ",".join(str(x) for x in found[r])
+                print(f"  ✗ {r} {n} > baseline {c} (lines {where})", file=sys.stderr)
+            print(f"machine-path baseline EXCEEDED — {len(grew)} file(s). Write the path relative to the "
+                  f"workspace root or with a placeholder (<name>); the baseline never grows", file=sys.stderr)
+            return 1
+        if not args.json:
+            print(f"OK machine-path — no file above the baseline ({total} hit(s) in {len(counts)} file(s))")
+            if below:
+                print(f"machine-path: {below} file(s) below the baseline; lower it: "
+                      f"python3 09-tools/check-secrets.py --class {MP_CLASS} --write-baseline")
+        return 0
+    if args.json:
+        print(json.dumps(env, indent=2))
+    else:
+        for rel, lines in sorted(found.items()):
+            for ln in lines:
+                print(f"{rel}:{ln}")
+        print(f"machine-path (report): {total} hit(s) in {len(counts)} file(s)")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Secret shape scan on tracked files")
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--class", dest="klass", choices=["secrets", EMP_CLASS, WS_LEAK_CLASS, PC_CLASS], default="secrets")
+    parser.add_argument("--class", dest="klass", choices=["secrets", EMP_CLASS, WS_LEAK_CLASS, PC_CLASS, MP_CLASS], default="secrets")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--report", action="store_true")
     mode.add_argument("--baseline-check", action="store_true")
@@ -1109,6 +1286,8 @@ def main(argv: Optional[list[str]] = None, *, resolver: Any = "auto", home: Opti
     if args.self_test:
         return self_test()
     emp_only = args.report or args.baseline_check or args.write_baseline or args.staged or args.json or args.root
+    if args.klass == MP_CLASS and (args.paths or args.stdin or args.repo or args.range):
+        parser.error("machine-path takes --report/--baseline-check/--write-baseline, --json and --root only")
     if args.klass == WS_LEAK_CLASS:
         if args.report or args.baseline_check or args.write_baseline or args.staged:
             parser.error("workspace-leak takes paths, --stdin, --json and --root only")
@@ -1121,6 +1300,10 @@ def main(argv: Optional[list[str]] = None, *, resolver: Any = "auto", home: Opti
         parser.error("--repo and --range need --class personal-content")
     if args.paths or args.stdin:
         parser.error("paths and --stdin need --class workspace-leak or personal-content")
+    if args.klass == MP_CLASS:
+        if args.staged:
+            parser.error("machine-path scans the full tree; --staged is not supported")
+        return run_machine_path(args)
     if args.klass == EMP_CLASS:
         return run_employer(args, resolver=_resolver() if resolver == "auto" else resolver, home=home)
     if emp_only:
@@ -1372,6 +1555,78 @@ def self_test() -> int:
         rc, _ = _run_captured(pargv, fake, home)
         check("pool: files outside a pool stay per-file", rc == 1, f"rc={rc}")
 
+        # Override lines this machine cannot verify (no ssh-keygen): they allow nothing, and the
+        # failure names them instead of asking for the content to be removed. New content, a count
+        # above what the line names, and a line that could never verify keep the plain message.
+        oroot = tmp / "override"
+        (oroot / "notes").mkdir(parents=True)
+        (oroot / Path(REMOTES_REL).parent).mkdir(parents=True)
+        shutil.copy(FIXTURES / "context-remotes.json", oroot / REMOTES_REL)
+        shutil.copy(FIXTURES / "devices.json", oroot / DEVICES_REL)
+        (oroot / "notes" / "a.md").write_text("# nothing yet\n", encoding="utf-8")
+        oargv = ["--class", EMP_CLASS, "--baseline-check", "--root", str(oroot)]
+        rc, _ = _run_captured(["--class", EMP_CLASS, "--write-baseline", "--root", str(oroot)], fake, home)
+        check("override: baseline written", rc == 0, f"rc={rc}")
+        (oroot / "notes" / "a.md").write_text(planted_text, encoding="utf-8")
+        named: dict[str, int] = {}
+        for _line, rule in rules.scan_text(planted_text):
+            named[rule] = named.get(rule, 0) + 1
+        grow_rules = {rule for _line, rule in rules.scan_text(grow)}
+        go = _gate_override()
+        entry = {"id": "ovr-1", "gate": "H25", "reason": "r", "at": "t", "device": "dev-a", "surface": "s",
+                 "sig": "not checked here",
+                 "items": [{"path": "notes/a.md", "rule": r, "count": c} for r, c in sorted(named.items())]}
+        (oroot / go.LEDGER_REL).write_text(json.dumps(entry) + "\n", encoding="utf-8")
+        (oroot / go.SIGNERS_REL).write_text('dev-a namespaces="fixture" ssh-ed25519 AAAA\n', encoding="utf-8")
+        plain, unverified = "Remove the employer content", "whose signature this machine cannot check"
+        real_bin = go._keygen_bin
+        try:
+            go._keygen_bin = lambda: None
+            rc, text = _run_captured(oargv, fake, home)
+            check("unverified override → still exit 1", rc == 1, f"rc={rc}")
+            check("unverified override → the failure says so",
+                  unverified in text and "not verified here" in text, text[-300:])
+            check("unverified override → never asks for the content to be removed", plain not in text)
+            check("unverified override → output never prints planted text", not leaks(text))
+            rc, text = _run_captured(oargv + ["--json"], fake, home)
+            try:
+                env, _end = json.JSONDecoder().raw_decode(text)
+                check("unverified override → json marks every count",
+                      rc == 1 and env["unverified_overrides"] == len(named) == len(env["growth"])
+                      and all(g.get("override") == "unverified" for g in env["growth"]), f"rc={rc}")
+            except (ValueError, KeyError) as exc:
+                check("unverified override json", False, repr(exc))
+            (oroot / "notes" / "b.md").write_text(grow, encoding="utf-8")
+            rc, text = _run_captured(oargv, fake, home)
+            check("new content beside an unverified override is still blamed",
+                  rc == 1 and unverified in text
+                  and f"EXCEEDED — {len(grow_rules)} (path, rule) count(s). {plain}" in text, text[-400:])
+            (oroot / "notes" / "b.md").unlink()
+            (oroot / "notes" / "a.md").write_text(planted_text + grow, encoding="utf-8")
+            rc, text = _run_captured(oargv + ["--json"], fake, home)
+            try:
+                env, _end = json.JSONDecoder().raw_decode(text)
+                over = [g for g in env["growth"] if g["count"] > named.get(g["rule"], 0)]
+                rest = [g for g in env["growth"] if g not in over]
+                check("a count above what the line names is still blamed",
+                      rc == 1 and bool(over) and all("override" not in g for g in over)
+                      and all(g.get("override") == "unverified" for g in rest)
+                      and f"EXCEEDED — {len(over)} (path, rule) count(s). {plain}" in text, text[-400:])
+            except (ValueError, KeyError) as exc:
+                check("count above the line json", False, repr(exc))
+            (oroot / "notes" / "a.md").write_text(planted_text, encoding="utf-8")
+            (oroot / go.LEDGER_REL).write_text(json.dumps(dict(entry, sig="")) + "\n", encoding="utf-8")
+            rc, text = _run_captured(oargv, fake, home)
+            check("a line with no signature → plain message", rc == 1 and plain in text and unverified not in text,
+                  text[-300:])
+        finally:
+            go._keygen_bin = real_bin
+        if go._keygen_bin():   # with ssh-keygen, a line that does not verify is never softened
+            (oroot / go.LEDGER_REL).write_text(json.dumps(entry) + "\n", encoding="utf-8")
+            rc, text = _run_captured(oargv, fake, home)
+            check("ssh-keygen present, line does not verify → plain message",
+                  rc == 1 and plain in text and unverified not in text, text[-300:])
+
         # --staged reads the index, not the working tree.
         git_env = dict(os.environ, HOME=str(home), GIT_CONFIG_NOSYSTEM="1",
                        GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
@@ -1478,6 +1733,47 @@ def self_test() -> int:
     # Usage: employer-only flags without the class → exit 2.
     rc, _ = _run_captured(["--report"], None, Path(tempfile.gettempdir()))
     check("--report without --class → usage exit 2", rc == 2, f"rc={rc}")
+
+    # machine-path: planted paths, placeholders, scope, and the shrink-only baseline. The account
+    # name is built here so this file never trips its own lint.
+    who = "al" + "ex"
+    mac, lin, win = f"/Users/{who}/x", f"/home/{who}/x", "C:" + chr(92) + "Users" + chr(92) + who + chr(92) + "x"
+    check("machine-path: mac, linux and windows home paths hit",
+          machine_path_lines(f"a {mac}\nb\n{lin} and {win}\n") == [1, 3, 3])
+    check("machine-path: placeholders and bare folders never count",
+          not machine_path_lines("/Users/<name>/x /Users/you/x /home/runner/work /Users/.../x /Users/ ~/Users"))
+    with tempfile.TemporaryDirectory() as td:
+        mroot = Path(td)
+        for rel, body in (("03-skills/a/SKILL.md", f"run {mac}\n"), ("09-tools/t.py", "ok\n"),
+                          ("07-projects/p/SESSION-STATE.md", f"ran at {mac}\n"),
+                          ("06-context/session-log.md", f"{lin}\n"), ("_archive/old.md", f"{mac}\n")):
+            (mroot / rel).parent.mkdir(parents=True, exist_ok=True)
+            (mroot / rel).write_text(body, encoding="utf-8")
+        margv = ["--class", MP_CLASS, "--root", str(mroot)]
+        check("machine-path: projects, logs and the archive are out of scope",
+              machine_path_scan(mroot) == {"03-skills/a/SKILL.md": [1]})
+        rc, _ = _run_captured(margv + ["--baseline-check"], None, mroot)
+        check("machine-path: baseline absent → exit 3", rc == 3, f"rc={rc}")
+        rc, _ = _run_captured(margv + ["--write-baseline"], None, mroot)
+        check("machine-path: write-baseline creates", rc == 0 and (mroot / MP_BASELINE_REL).is_file(), f"rc={rc}")
+        rc, text = _run_captured(margv + ["--baseline-check"], None, mroot)
+        check("machine-path: baseline-check holds and never prints the path text", rc == 0 and who not in text, f"rc={rc}")
+        (mroot / "09-tools/t.py").write_text(f"p = '{lin}'\n", encoding="utf-8")
+        rc, text = _run_captured(margv + ["--baseline-check"], None, mroot)
+        check("machine-path: a new hit → exit 1, named by file and line",
+              rc == 1 and "09-tools/t.py 1 > baseline 0 (lines 1)" in text and who not in text, f"rc={rc}")
+        mbase = (mroot / MP_BASELINE_REL).read_bytes()
+        rc, _ = _run_captured(margv + ["--write-baseline"], None, mroot)
+        check("machine-path: write-baseline refuses growth and leaves the file",
+              rc == 1 and (mroot / MP_BASELINE_REL).read_bytes() == mbase, f"rc={rc}")
+        (mroot / "09-tools/t.py").write_text("ok\n", encoding="utf-8")
+        (mroot / "03-skills/a/SKILL.md").write_text("run it from the workspace root\n", encoding="utf-8")
+        rc, text = _run_captured(margv + ["--baseline-check"], None, mroot)
+        check("machine-path: a removed hit passes and asks for a lower baseline",
+              rc == 0 and "below the baseline; lower it" in text, f"rc={rc}")
+        rc, _ = _run_captured(margv + ["--write-baseline"], None, mroot)
+        check("machine-path: write-baseline accepts shrink",
+              rc == 0 and json.loads((mroot / MP_BASELINE_REL).read_text())["total"] == 0, f"rc={rc}")
 
     for f in failures:
         print(f"  ✗ {f}", file=sys.stderr)

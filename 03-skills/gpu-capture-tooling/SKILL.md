@@ -11,6 +11,7 @@ tier: spoke
 hub: realtime-visual-craft
 domain: game
 related: [realtime-render-performance, render-qa-toolkit, interactive-capture-eval, adapter-webgpu-three, shadow-quality-craft]
+requires: [chrome-devtools-mcp, webgpu-inspector, apple-gpu-tools]
 surfaces: ["*"]
 spec_version: "2.0"
 ---
@@ -116,6 +117,16 @@ Store under the project's perf-capture path; compare against `BUDGET.md` envelop
 - Comparing timestamps across different GPUs without retargeting budgets.
 - RenderDoc on a different quality tier than ship settings.
 - Judging pre-tonemap / pre-composer buffers as final look.
+
+## External tools on trial
+
+Preflight each id in [[capability-registry]]; `python3 09-tools/capability-trial.py cap <id>` prints one entry, so do not read the whole registry. A `pilot` is on trial. When you use one, record what it did (`capability-trial.py probe <id> --write`). When it changes a render, measure the change against the project's northstar row (`capability-trial.py impact …`). Use that is not measured proves nothing.
+
+| Capability | Status | Reach for it when |
+|---|---|---|
+| `chrome-devtools-mcp` | adopted | A frame budget failed and you need the main-thread trace or a heap snapshot. It does not see GPU passes. |
+| `webgpu-inspector` | pilot | The page uses WebGPU and you need per-pass GPU time or the generated shader. It cannot inspect WebGL. |
+| `apple-gpu-tools` | pilot | You are on macOS 27 and need a Metal frame capture walked from a terminal. |
 
 ## Related
 - hub → [[realtime-visual-craft]]

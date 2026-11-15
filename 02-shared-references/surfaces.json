@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "doc": "Surface registry (H16). Source for render_shims.py and for profile_resolve detection. Never auto-loaded. This repo is public, so coverage rules state known gaps at class level with a stable ID; the runnable detail stays in held (decision-public-residual-detail). component_scopes gives each component a scope: shared (every agent should get it) or claude-restriction (it exists to hold Claude back, so a non-Claude gap is by design), each with a one-line reason. The parity gate (workspace-harness.py check_component_parity, --parity) flags a shared component whose cell on a hookable minimum surface is missing, advisory or unverified, unless the cell carries parity_waiver {reason, until: wave-N}; a waiver whose wave is before current_wave is itself a gap. parity_gate is report (list gaps, pass) or enforce (gaps fail). A surface row's adapters lists its native-filename adapter files as {path, role: md|config}; validate-workspace.py and evaluate-surface-trajectories.py derive their adapter lists from them (an md adapter on a dialect-none row is hookless), so a new adapter needs a row entry, not a code edit.",
+  "doc": "Surface registry (H16). Source for render_shims.py and for profile_resolve detection. Never auto-loaded. This repo is public, so coverage rules state known gaps at class level with a stable ID; the runnable detail stays in held (decision-public-residual-detail). component_scopes gives each component a scope: shared (every agent should get it) or claude-restriction (it exists to hold Claude back, so a non-Claude gap is by design), each with a one-line reason. The parity gate (workspace-harness.py check_component_parity, --parity) flags a shared component whose cell on a hookable minimum surface is missing, advisory or unverified, unless the cell carries parity_waiver {reason, until: wave-N}; a waiver whose wave is before current_wave is itself a gap. parity_gate is report (list gaps, pass) or enforce (gaps fail). A surface row's adapters lists its native-filename adapter files as {path, role: md|config}; validate-workspace.py and evaluate-surface-trajectories.py derive their adapter lists from them (an md adapter on a dialect-none row is hookless), so a new adapter needs a row entry, not a code edit. A surface row's mcp_config says where that tool keeps its MCP server list (file per OS, format, the key paths the servers sit under; * matches any key); 00-bootstrap/doctor/mcp-drift.py and linear-lanes.py read it, names only.",
   "coverage_modes": [
     "enforced",
     "enforced-partial",
@@ -260,6 +260,26 @@
             "cmd": "claude"
           }
         ]
+      },
+      "mcp_config": {
+        "format": "json",
+        "files": {
+          "any": "~/.claude.json"
+        },
+        "server_maps": [
+          [
+            "mcpServers"
+          ],
+          [
+            "projects",
+            "*",
+            "mcpServers"
+          ]
+        ],
+        "verified_os": [
+          "macos"
+        ],
+        "note": "User scope, then each project's local scope. A project's own .mcp.json and servers a plugin brings are not read."
       },
       "sources": [
         {
@@ -868,6 +888,22 @@
           }
         ]
       },
+      "mcp_config": {
+        "format": "json",
+        "files": {
+          "macos": "~/Library/Application Support/Claude/claude_desktop_config.json",
+          "windows": "~/AppData/Roaming/Claude/claude_desktop_config.json"
+        },
+        "server_maps": [
+          [
+            "mcpServers"
+          ]
+        ],
+        "verified_os": [
+          "macos"
+        ],
+        "note": "Connectors added on claude.ai belong to the account and are in no file."
+      },
       "sources": [
         {
           "ref": "support.claude.com",
@@ -1168,6 +1204,21 @@
             "path": "/Applications/Cursor.app"
           }
         ]
+      },
+      "mcp_config": {
+        "format": "json",
+        "files": {
+          "any": "~/.cursor/mcp.json"
+        },
+        "server_maps": [
+          [
+            "mcpServers"
+          ]
+        ],
+        "verified_os": [
+          "macos"
+        ],
+        "note": "User scope. A project's .cursor/mcp.json is not read."
       },
       "sources": [
         {
@@ -1732,6 +1783,21 @@
             "path": "/Applications/ChatGPT.app/Contents/Resources/codex"
           }
         ]
+      },
+      "mcp_config": {
+        "format": "toml",
+        "files": {
+          "any": "~/.codex/config.toml"
+        },
+        "server_maps": [
+          [
+            "mcp_servers"
+          ]
+        ],
+        "verified_os": [
+          "macos"
+        ],
+        "note": "Read as [mcp_servers.<name>] table headers only. A trusted project's .codex/config.toml is not read."
       },
       "sources": [
         {

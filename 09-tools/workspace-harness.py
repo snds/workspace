@@ -21,6 +21,7 @@ Usage:
   python3 09-tools/workspace-harness.py --tokens
   python3 09-tools/workspace-harness.py --json
   python3 09-tools/workspace-harness.py --stamp          # write the report stamp
+  python3 09-tools/workspace-harness.py --stale          # is the stamp still about this tree? (runs no gate)
   python3 09-tools/workspace-harness.py --parity         # component parity gaps (W1-11), plain words
   python3 09-tools/workspace-harness.py --self-test      # police the harness itself
 
@@ -143,6 +144,8 @@ QUALITY_CHAIN = [
     ("validate-status-anchors.py", ["--self-test"]),
     ("validate-workspace.py", []),
     ("validate-capabilities.py", ["--check"]),
+    ("capability-trial.py", ["validate"]),
+    ("capability-trial.py", ["--self-test"]),
     ("validate-evidence-grades.py", []),
     ("validate-evidence-grades.py", ["--self-test"]),
     ("validate-evidence-grades.py", ["--status"]),
@@ -172,6 +175,7 @@ QUALITY_CHAIN = [
     ("prune-our-branches.py", ["--self-test"]),
     ("../00-bootstrap/doctor/pin_lib.py", ["--self-test"]),
     ("../00-bootstrap/doctor/installers.py", ["--self-test"]),
+    ("../00-bootstrap/cloud/cloud_ready.py", ["--self-test"]),
     ("ws_hook.py", ["--self-test"]),
     ("ws_hook.py", ["--self-test-shell"]),
     ("closure.py", ["--self-test"]),
@@ -181,6 +185,7 @@ QUALITY_CHAIN = [
     ("intent-gate.py", ["--self-test"]),
     ("check-secrets.py", ["--self-test"]),
     ("check-secrets.py", ["--class", "employer-substance", "--report"]),
+    ("check-secrets.py", ["--class", "machine-path", "--baseline-check"]),
     ("nightly.py", ["--self-test"]),
     ("../.claude/hooks/dispatcher.py", ["--self-test"]),
     ("win_compat.py", ["--self-test"]),
@@ -213,18 +218,30 @@ FRONTMATTER_LIST = re.compile(r"^(trigger_words|triggers):\s*(.*?)(?=^\S|\Z)", r
 # --------------------------------------------------------------------------- tokens
 
 def est_tokens(text: str) -> int:
-    """Token estimate. Exact where tiktoken happens to be installed, bytes/4 otherwise.
+    """Token estimate: bytes/4, on every machine.
 
     bytes/4 is the vault's own stated convention (compact-sessions.py: 48 KB ~ 12k).
     It is an ESTIMATE and every report says so — the harness gates on relative
     regression, which the heuristic tracks faithfully, not on an absolute truth.
+
+    This used to return an exact count wherever tiktoken happened to be installed. The
+    budgets were measured in bytes/4, so the same tree passed in CI and failed on a Mac
+    with the package (web_pack: 4,589 estimated, 4,939 exact, budget 4,700; 2026-11-12),
+    and a change-ledger cost baseline could be recorded in one unit and judged in the
+    other. A gate may not depend on an optional package. `exact_tokens` reports the
+    exact count beside the estimate where it can; nothing is gated on it.
     """
+    return round(len(text.encode("utf-8")) / 4)
+
+
+def exact_tokens(text: str) -> int | None:
+    """The cl100k count where tiktoken is installed, else None. Reported, never gated."""
     try:
         import tiktoken  # type: ignore
 
         return len(tiktoken.get_encoding("cl100k_base").encode(text))
-    except Exception:
-        return round(len(text.encode("utf-8")) / 4)
+    except Exception:  # noqa: BLE001 - absent or broken package: no exact count, no failure
+        return None
 
 
 def file_tokens(path: Path, head_lines: int | None = None) -> int:
@@ -645,6 +662,41 @@ def check_named_detectors(root: Path = ROOT) -> dict:
     return {"check": "named-detectors", "scanned": len(named), "failures": fails}
 
 
+# A command a skill tells the agent to run is a route like any other: if the script moved or the
+# flag was renamed, the skill sends a cold agent into an error. Read as text, never run. Only
+# 09-tools and 00-bootstrap paths are judged; a project-relative example is not ours to check.
+_SKILL_CMD_RE = re.compile(r"python3 ((?:09-tools|00-bootstrap)/[\w./-]+\.py)([^`\n]*)")
+_SKILL_FLAG_RE = re.compile(r"(?<![\w-])--[a-z][a-z0-9-]*")
+_SKILL_CMD_END_RE = re.compile(r"\s(?:\||&&|;|→|#)\s|\)")
+
+
+def check_skill_commands(root: Path = ROOT) -> dict:
+    """Every `python3 09-tools/<x>.py --flag` a skill or the contract writes names a script that
+    exists and a flag that script's source still spells (after WeightCode's test_skill_docs)."""
+    docs = sorted((root / "03-skills").glob("*/SKILL.md")) + [root / "AGENTS.md", root / "CLAUDE.md"]
+    sources: dict[str, str | None] = {}
+    fails: set[str] = set()
+    scanned = 0
+    for doc in docs:
+        if not doc.exists():
+            continue
+        rel = doc.relative_to(root).as_posix()
+        for m in _SKILL_CMD_RE.finditer(doc.read_text(encoding="utf-8")):
+            scanned += 1
+            tool = m.group(1)
+            if tool not in sources:
+                f = root / tool
+                sources[tool] = f.read_text(encoding="utf-8") if f.is_file() else None
+            src = sources[tool]
+            if src is None:
+                fails.add(f"{rel} runs {tool}, which does not exist")
+                continue
+            for flag in _SKILL_FLAG_RE.findall(_SKILL_CMD_END_RE.split(m.group(2))[0]):
+                if flag not in src:
+                    fails.add(f"{rel} runs {tool} {flag}, a flag that script does not have")
+    return {"check": "skill-commands", "scanned": scanned, "failures": sorted(fails)}
+
+
 # 3d single-source rule (wave 0): each resolver helper has exactly one home. A second
 # module-level definition is a fork; the harness finds it by AST, so fake modules held as
 # source text and methods on test doubles do not count.
@@ -961,7 +1013,9 @@ def check_change_ledger(root: Path = ROOT) -> dict:
         return {"check": "change-ledger", "scanned": 0,
                 "failures": [f"change-ledger.py could not run ({exc.__class__.__name__}: {exc})"]}
     return {"check": "change-ledger", "scanned": res["rows"], "failures": res["failures"],
-            "note": f"{res['open']} open, {res['due']} due"}
+            "note": f"{res['open']} open, {res['due']} due"
+                    + (f" · {res['unledgered']} recent mint(s) with no row (change-ledger.py mints)"
+                       if res.get("unledgered") else "")}
 
 
 def run_connections() -> dict:
@@ -979,6 +1033,7 @@ def run_connections() -> dict:
         check_index_link_resolution(),
         check_trigger_collisions(reg),
         check_named_detectors(),
+        check_skill_commands(),
         check_single_sources(),
         check_entry_points(),
         check_component_parity(),
@@ -1134,7 +1189,8 @@ def run_tokens() -> dict:
         "lane": "tokens",
         "failed": 1 if over else 0,
         "always_loaded_bytes": ceilings["sizes"],
-        "estimator": "tiktoken" if _has_tiktoken() else "bytes/4 (estimate)",
+        "estimator": "bytes/4 (estimate)",
+        "exact_floors": exact_floors(floors),
         "measured": measured,
         "budgets": BUDGETS,
         "over_budget": over,
@@ -1180,13 +1236,15 @@ def surface_floors(root: Path = ROOT) -> dict:
     }
 
 
-def _has_tiktoken() -> bool:
-    try:
-        import tiktoken  # noqa: F401
-
-        return True
-    except Exception:
-        return False
+def exact_floors(floors: dict, root: Path = ROOT) -> dict:
+    """Exact per-surface totals for the report line, or {} without tiktoken."""
+    out = {}
+    for key, files in floors.items():
+        counts = [exact_tokens((root / rel).read_text(encoding="utf-8", errors="replace")) for rel in files]
+        if not counts or any(c is None for c in counts):
+            return {}
+        out[key] = sum(counts)
+    return out
 
 
 # -------------------------------------------------------------------------- reporting
@@ -1245,6 +1303,11 @@ def print_report(report: dict) -> None:
             mark = "✗" if ceiling and m[key] > ceiling else "·"
             budget = f"  (budget {ceiling:,})" if ceiling else ""
             print(f"  {mark} {label:<44} {m[key]:>7,}{budget}")
+        if t.get("exact_floors"):
+            ex = t["exact_floors"]
+            print("  · exact count (tiktoken; shown, not gated): "
+                  + " · ".join(f"{k.replace('_', ' ')} {ex[k]:,}" for k in ("cursor_floor", "claude_floor", "web_pack")
+                               if k in ex))
         d = t["detail"]
         print(f"  · worst load chain: {' → '.join(d['worst_loadset_chain'])}")
         if m.get("avoided_by_retrieval"):
@@ -1273,24 +1336,72 @@ def print_report(report: dict) -> None:
         print("  the environment notes under quality may explain some of these; they do not change the result")
 
 
-def write_stamp(report: dict) -> None:
+def tree_identity(root: Path = ROOT) -> tuple[str, int | None]:
+    """What the stamp was measured on: a hash of the index (every tracked path and blob, the stamp
+    itself left out, since a file cannot name its own content) and how many tracked files differ
+    from it on disk. ("unknown", None) outside a git checkout. No clock, no commit SHA: the stamp
+    is committed with the tree it describes, so a SHA would always be one commit stale."""
+    stamp_rel = STAMP.relative_to(ROOT).as_posix()
+    try:
+        listed = subprocess.run(["git", "ls-files", "-s", "-z"], capture_output=True, cwd=str(root),
+                                timeout=30, check=True).stdout
+        changed = subprocess.run(["git", "diff", "--name-only", "-z"], capture_output=True, cwd=str(root),
+                                 timeout=30, check=False).stdout
+    except (OSError, subprocess.SubprocessError):
+        return "unknown", None
+    import hashlib
+    h = hashlib.sha256()
+    for entry in sorted(e for e in listed.split(b"\0") if e and not e.endswith(b"\t" + stamp_rel.encode())):
+        h.update(entry + b"\0")
+    dirty = [f for f in changed.split(b"\0") if f and f.decode("utf-8", "replace") != stamp_rel]
+    return h.hexdigest()[:16], len(dirty)
+
+
+def stamp_lines(report: dict, inputs: str, dirty: int | None) -> list[str]:
+    """The stamp says what it covered: which lanes ran, which gates did not run to the end, and
+    the tree it was measured on (after RSI-Anything's verification records). A stamp that only
+    says "pass" cannot be told from one that passed with half the gates skipped."""
     t = report.get("tokens", {}).get("measured", {})
     q, c = report.get("quality", {}), report.get("connections", {})
-    failed = sum(report[k]["failed"] for k in ("quality", "connections", "tokens") if k in report)
+    lanes = [k for k in ("quality", "connections", "tokens") if k in report]
+    failed = sum(report[k]["failed"] for k in lanes)
+    skipped = sorted({x["tool"] for x in q.get("checks", []) if x.get("status") == "SKIPPED"})
+    partial = bool(skipped) or len(lanes) < 3
+    return [
+        f"result: {'pass' if failed == 0 else 'fail'}",
+        f"verdict: {'FAIL' if failed else ('PASS, PARTLY VERIFIED' if partial else 'PASS')}",
+        f"lanes: {' '.join(lanes) or 'none'}",
+        f"skipped: {', '.join(skipped) or 'none'}",
+        f"inputs: {inputs}",
+        f"dirty: {'unknown' if dirty is None else dirty}",
+        f"quality_failing: {q.get('failed', 'n/a')}",
+        f"connection_defects: {sum(len(x['failures']) for x in c.get('checks', []))}",
+        f"session_floor: {t.get('session_floor', 0)}",
+        f"loadset_p95: {t.get('loadset_p95', 0)}",
+        f"worst_case_legal: {t.get('worst_case_legal', 0)}",
+        f"estimator: {report.get('tokens', {}).get('estimator', 'n/a')}",
+    ]
+
+
+def write_stamp(report: dict) -> None:
     STAMP.parent.mkdir(parents=True, exist_ok=True)
-    STAMP.write_text(
-        "\n".join([
-            f"result: {'pass' if failed == 0 else 'fail'}",
-            f"quality_failing: {q.get('failed', 'n/a')}",
-            f"connection_defects: {sum(len(x['failures']) for x in c.get('checks', []))}",
-            f"session_floor: {t.get('session_floor', 0)}",
-            f"loadset_p95: {t.get('loadset_p95', 0)}",
-            f"worst_case_legal: {t.get('worst_case_legal', 0)}",
-            f"estimator: {report.get('tokens', {}).get('estimator', 'n/a')}",
-        ]) + "\n",
-        encoding="utf-8",
-    )
+    STAMP.write_text("\n".join(stamp_lines(report, *tree_identity())) + "\n", encoding="utf-8")
     print(f"✓ wrote {STAMP.relative_to(ROOT)}")
+
+
+def stamp_stale() -> tuple[int, str]:
+    """(exit, line) for --stale: 0 current · 1 stale or written before stamps named their inputs
+    · 2 no stamp. Reads the stamp and the index; runs no gate."""
+    if not STAMP.is_file():
+        return 2, "harness stamp missing — run workspace-harness.py --stamp"
+    fields = dict(line.split(": ", 1) for line in STAMP.read_text(encoding="utf-8").splitlines() if ": " in line)
+    inputs, dirty = tree_identity()
+    if "inputs" not in fields:
+        return 1, "harness stamp predates input tracking — run workspace-harness.py --stamp"
+    if fields["inputs"] != inputs:
+        return 1, f"harness stamp is stale: measured on {fields['inputs']}, the tree is now {inputs}"
+    note = f"; {dirty} tracked file(s) differ from the index and are not covered" if dirty else ""
+    return 0, f"harness stamp is current ({fields.get('verdict', fields.get('result', '?'))}){note}"
 
 
 # -------------------------------------------------------------------------- self-test
@@ -1427,6 +1538,25 @@ def self_test() -> int:
 
     with tempfile.TemporaryDirectory() as td:
         fake = Path(td)
+        (fake / "09-tools").mkdir()
+        (fake / "09-tools" / "real.py").write_text('ap.add_argument("--json")\n', encoding="utf-8")
+        sk = fake / "03-skills" / "demo"
+        sk.mkdir(parents=True)
+        (sk / "SKILL.md").write_text(
+            "Run `python3 09-tools/real.py --json` then `python3 scripts/local.py --anything`.\n"
+            "Pipe: `python3 09-tools/real.py --json | other --not-ours`\n", encoding="utf-8")
+        ok_cmds = check_skill_commands(fake)
+        expect("skill-commands passes a live script and flag, and ignores other tools' flags",
+               ok_cmds["scanned"] == 2 and not ok_cmds["failures"])
+        (sk / "SKILL.md").write_text(
+            "`python3 09-tools/real.py --renamed <slug>` and `python3 09-tools/gone.py`\n", encoding="utf-8")
+        bad_cmds = check_skill_commands(fake)["failures"]
+        expect("skill-commands catches a flag the script no longer has",
+               any("--renamed" in f for f in bad_cmds))
+        expect("skill-commands catches a script that is gone", any("gone.py" in f for f in bad_cmds))
+
+    with tempfile.TemporaryDirectory() as td:
+        fake = Path(td)
         kn = fake / "08-knowledge" / "design"
         kn.mkdir(parents=True)
         (kn / "routed.md").write_text("---\ntrigger_words:\n  - thing\n---\nbody\n", encoding="utf-8")
@@ -1446,6 +1576,23 @@ def self_test() -> int:
 
     expect("token estimate is monotonic", est_tokens("a" * 4000) > est_tokens("a" * 400))
     expect("token estimate of empty is zero", est_tokens("") == 0)
+    full = {"quality": {"failed": 0, "checks": [{"tool": "a.py", "status": "ok"}]},
+            "connections": {"failed": 0, "checks": []}, "tokens": {"failed": 0, "measured": {}}}
+    expect("a full green run stamps PASS and names its tree",
+           {"verdict: PASS", "lanes: quality connections tokens", "skipped: none", "inputs: abc", "dirty: 0"}
+           <= set(stamp_lines(full, "abc", 0)))
+    skip = {**full, "quality": {"failed": 0, "checks": [{"tool": "b.py", "status": "SKIPPED"}]}}
+    expect("a skipped gate stamps PARTLY VERIFIED and names the gate",
+           {"verdict: PASS, PARTLY VERIFIED", "skipped: b.py"} <= set(stamp_lines(skip, "abc", 0)))
+    expect("one lane alone is never a full PASS",
+           "verdict: PASS, PARTLY VERIFIED" in stamp_lines({"tokens": full["tokens"]}, "abc", None)
+           and "dirty: unknown" in stamp_lines({"tokens": full["tokens"]}, "abc", None))
+    expect("a failing lane stamps FAIL whatever was skipped",
+           "verdict: FAIL" in stamp_lines({**skip, "tokens": {"failed": 1, "measured": {}}}, "abc", 0))
+    expect("the gated estimate is bytes/4 whether or not a tokenizer is installed",
+           est_tokens("`09-tools/x.py` → [[y]] | " * 400) == round(len(("`09-tools/x.py` → [[y]] | " * 400).encode("utf-8")) / 4))
+    expect("exact floors of nothing are empty, and an exact count is a number or absent",
+           exact_floors({}) == {} and (exact_tokens("x") is None or exact_tokens("x") >= 1))
     expect("head read is cheaper than whole file",
            file_tokens(ROOT / "AGENTS.md", 5) < file_tokens(ROOT / "AGENTS.md"))
 
@@ -1638,6 +1785,8 @@ def main() -> int:
     ap.add_argument("--tokens", action="store_true", help="run the traversal budget only")
     ap.add_argument("--json", action="store_true", help="machine-readable report")
     ap.add_argument("--stamp", action="store_true", help="write the report stamp")
+    ap.add_argument("--stale", action="store_true",
+                    help="is the stamp still about this tree? 0 current · 1 stale · 2 missing; runs no gate")
     ap.add_argument("--verbose", action="store_true", help="show output of failing gates")
     ap.add_argument("--self-test", action="store_true", help="police the harness itself")
     ap.add_argument("--parity", action="store_true",
@@ -1646,6 +1795,10 @@ def main() -> int:
 
     if args.self_test:
         return self_test()
+    if args.stale:
+        code, line = stamp_stale()
+        print(line)
+        return code
     if args.parity:
         res = check_component_parity()
         if args.json:
