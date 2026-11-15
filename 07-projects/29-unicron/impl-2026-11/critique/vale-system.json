@@ -1,0 +1,173 @@
+{
+ "summary": "Verdict: not ready to build as written. 11 must-fix, 10 should-fix, 3 notes.\n\nFrame (framework 06). Reader: Sean as a principal design-systems designer, and the build agents who will follow the text literally. Bar: every brief can be built from the contract's parts with no guessing, and holds rules.md and apps-contract.md. Profile: personal-solo. Review only; nothing was edited.\n\nCoverage. I read all of /home/user/workspace/07-projects/29-unicron/impl-2026-11/app-vale-undrawn.md (1,584 lines, 52 briefs; \"brief line N\" below), rules.md, apps-contract.md, unicron-contract.md, the decision record and app-vale.md. I looked at all 32 graphite screenshots in /tmp/claude-0/-home-user/da7340b1-c120-5868-b00d-b7a26c289ebf/scratchpad/shots/vale/ at their native size (390 x 844, 1440 x 1024). That supports layout claims only, not fine detail. I checked about 25 facts in /home/user/Vale.\n\nWhat is strong: the navigation model, the \"what opens where\" table, honest handling of missing data, a rule for medium width at every layer, and shared state defaults.\n\nRoot causes. (1) Three facts about today's code are wrong, so features get dropped or wrapped in needless questions. (2) Shared items are named in several briefs that different builders own, and the briefs disagree. (3) The Unicron needs list misses eight parts the briefs use. (4) Phone layouts are thin outside the main screens, and the bottom of the phone gets a third layer. (5) Needs-you, the solid primary block and the swatch set are stretched without a question for Sean.\n\nDetector: none automated. Judgment, file reads and greps. rules.md section 12 cannot be measured on prose.\n\nNext pass, in order: fix findings 1 to 5 (facts and names), then 10 (parts list), then 6 to 9, then the phone pass (11 to 13).",
+ "findings": [
+  {
+   "severity": "must-fix",
+   "where": "X6, N2 and DC10 (deleting a note)",
+   "problem": "The brief says deleting a note cannot be undone today, so it adds a confirmation. That is wrong: note delete already has Undo. The brief's own X6 rule says to keep Undo and not ask. A builder following it adds a needless question and may remove the Undo.",
+   "evidence": "Brief line 447 (\"Delete a note | deletes at once, no undo | ConfirmDialog\"), line 1156 (\"Delete asks first\"), line 1488 (DC10: \"None of the three can be undone today\"). Code: /home/user/Vale/apps/web/src/features/notes/note-detail.tsx lines 127-135 show a \"Note deleted\" toast with an Undo action for 6 seconds. Event delete really has no undo: /home/user/Vale/apps/web/src/features/calendar/event-detail.tsx lines 91-92.",
+   "fix": "Move \"delete a note\" to X6's first row (toast with UNDO, no question). Remove notes from DC10 and from N2's state line. Keep the question for events and unsaved writing only."
+  },
+  {
+   "severity": "must-fix",
+   "where": "X1, X3 and N6 (\"Open a shared note\u2026\")",
+   "problem": "The feature has no entry point on desktop or at medium width. X1 lists it as a phone-only row. X3's command table does not have it. N6 says it is in the \"Notes sheet or sidebar; \u2318K\", which neither of those briefs provides. Three different slices own these briefs.",
+   "evidence": "Brief lines 313-317 (\"Extra rows on a phone only \u2026 NavItem 'Open a shared note\u2026'\"), lines 310-311 (the Notes sidebar groups are FOLDERS and TAGS only), lines 368-376 (X3 table), line 1206. Today it is in the Notes More menu at every width: /home/user/Vale/apps/web/src/features/notes/index.tsx lines 162-164. apps-contract.md section 1.3: nothing that exists today becomes unreachable.",
+   "fix": "Add the row to X1's Notes table for every width (last in FOLDERS, or as a header action). Add \"Open a shared note\" to X3's CREATE group. Make N6 point at those two places."
+  },
+  {
+   "severity": "must-fix",
+   "where": "T2 and M3 (sender decisions)",
+   "problem": "Two things. (a) T2 drops \"Reset category\" and the \"Always in {category}\" fact from the decided-senders list. No other brief gives a way back to automatic sorting; M4's menu only switches between the three categories. (b) M3 defends LET IN on a swipe by saying it \"can be taken back in T2\". It cannot. Settings offers a way back only for screened-out and blocked senders, and T2's own row offers only LET IN or UNBLOCK. The real safety net is the Undo toast, which M3 names for SCREEN OUT but not for LET IN.",
+   "evidence": "Brief lines 1271, 593 and 595. Code: /home/user/Vale/apps/web/src/features/screener-settings.tsx lines 61-73 (row text \"Always in \u2026\"; a button only when the decision is not \"allowed\"; a \"Reset category\" button). /home/user/Vale/apps/web/src/features/mail/sender-actions.ts lines 22-33: every decision toasts with Undo. rules.md 7.3: approvals never on a swipe; full swipes only run reversible actions.",
+   "fix": "T2 row: add the category as a second tag and a \"RESET CATEGORY\" text action. M3: state that LET IN, by swipe or button, toasts \"{name} can reach your inbox \u00b7 UNDO\", and rest the swipe's safety on that. Delete the T2 claim."
+  },
+  {
+   "severity": "must-fix",
+   "where": "X2 (search replaces the list search fields)",
+   "problem": "Search inside a lane is lost. Mail search becomes Inbox, Snoozed and Archive only. Mail waiting in the Screener is in none of those lanes, so it can no longer be found. Narrowing Starred, Unread or Waiting by search also goes. The brief's \"Keeps and changes\" does not say so.",
+   "evidence": "Brief lines 331 and 344. Today search runs in the open lane: /home/user/Vale/apps/web/src/features/mail/index.tsx lines 60-63 and line 242 (\"Nothing in {lane} matches\"). The inbox lane leaves out screened mail: /home/user/Vale/apps/web/src/core/demo.ts lines 299-300.",
+   "fix": "Add the Screener lane to the merged query while the Screener is on. When Search opens from a lane other than Inbox, start scoped to that lane with a chip named for it. If lane search is meant to go, say so in \"Keeps and changes\" and add it to Q6."
+  },
+  {
+   "severity": "must-fix",
+   "where": "X1, X3, X4 against M1, M7, 3.5 and 5.2 (\"Scheduled\" or \"Outbox\")",
+   "problem": "One lane has two names. X1, X3 and X4 call it \"Scheduled\". M1, M7, 3.5 and the copy table call it \"Outbox\". The shell builder and the mail builder will ship different names. Also, X4 says a tap on the sending strip opens this lane. As M7 defines the lane, a message in its 10-second undo window is not listed, so the person lands on a list that does not show the message the strip is about.",
+   "evidence": "Brief lines 302, 372 and 400 against lines 515, 714-719, 241 and 1395. Code: /home/user/Vale/apps/web/src/core/queries.ts lines 181-186 (`useScheduled` keeps only `scheduled && state === \"queued\"`). /home/user/Vale/apps/web/src/core/types.ts lines 315-316 (`scheduled`: \"Sent later on purpose, not just waiting out the undo window\").",
+   "fix": "Use one name in every brief, stated once in X1 with the fallback if Q5 is no. Add a third Outbox section, SENDING, for queued items that are not scheduled, with UNDO as the row action. Or make a tap on the strip do nothing."
+  },
+  {
+   "severity": "must-fix",
+   "where": "M4 item 7 with M9 (team notes and comments)",
+   "problem": "A conversation on a shared inbox, or the owner's copy of a shared thread, gets two Composer fields on one screen: the pinned \"Reply to {name}\" and the team's \"Note for the team\u2026\" or \"Comment for the team\u2026\". Both have the same primary send button. One mails the outside sender; the other posts an internal note. With the sidebar's COMPOSE that is three solid primary shapes, and the REPLY tab adds a primary \"USE AS REPLY\". A send from the wrong field is likely.",
+   "evidence": "Brief lines 618-619, 756-759 and 764. rules.md 2.5 rules 1 and 2; apps-contract.md section 5. The drawn frames show at most one primary in the detail column (desktop-01-mail-inbox-message.png, desktop-10-contacts-edit.png). Today the team input is a plain text area with an outline button and there is no inline reply: /home/user/Vale/apps/web/src/features/team/team-panel.tsx lines 136-150; /home/user/Vale/apps/web/src/features/mail/conversation-view.tsx lines 387-396.",
+   "fix": "Keep one Composer per screen, the reply. Make the team note a multi-line Text Field with a secondary \"ADD NOTE\" button under the TEAM header, marked as internal (overline `TEAM // NOT SENT`). Make \"USE AS REPLY\" a secondary button."
+  },
+  {
+   "severity": "must-fix",
+   "where": "C1 \"Page head and controls\" against U3",
+   "problem": "C1 puts nine controls in the calendar page head on desktop: four range chips, TODAY, previous, next, Go to date and the Hours toggle. U3, the part it depends on, allows Filter Chips and up to two icon buttons. The frame draws three chips and nothing else. In Upcoming and Day the head sits in the 432 px list column, where the title and four chips alone are wider than the column. No layout is given for medium width.",
+   "evidence": "Brief line 35 (U3) against lines 785-787. desktop-06-calendar-week.png: three chips, about 148 px. desktop-07-calendar-event.png: the \"Coming up\" title is about 238 px wide in a 432 px column and there are no chips; four chips need about 232 px. rules.md 12.2 (neighbor competition).",
+   "fix": "Keep the head as drawn: range chips only. Put TODAY, previous, next and Go to date in a second row under the head, where the phone already has them. Put Hours in the sidebar's calendar group, as the phone sheet does. In list and detail views put the chips under the title."
+  },
+  {
+   "severity": "must-fix",
+   "where": "C1 \"Event color\", C2 and U13 (Calendar Event states)",
+   "problem": "Three meanings share one look. The drawn `Tone=Primary` card is a primary-soft fill with a primary bar. C1 keeps that tone for \"the next event\" and also says a selected event is \"primary-soft with the primary edge\". On desktop Upcoming and Day, the next event and the selected event will look the same, so two rows read as selected. U13 also puts the calendar's color on that same 2 px bar and does not say which wins.",
+   "evidence": "Brief lines 817 and 45. figma-components.md section 23: Primary is a `primary/soft` fill with a `primary/fill` bar. mobile-08-calendar-day.png uses the tone for \"Next\"; desktop-07-calendar-event.png uses it for the selected event. rules.md 8.4.",
+   "fix": "Give the soft fill one meaning: selected. Mark \"next\" with its mono line only (`NEXT // IN 1 H 18 MIN`, as drawn) on a neutral card. Keep the calendar swatch on the bar in every state and show selection with the fill plus a full-height `edge-l`. Write that into U13."
+  },
+  {
+   "severity": "must-fix",
+   "where": "M4 item 3 and M5 \"The notice slot\"",
+   "problem": "Three faults. (a) M4 puts one notice slot under the title. M5 puts the invitation's needs-you \"inside the message it came in\". A builder cannot do both. (b) The fallback, \"a Banner tone=info with the same actions as secondary buttons\", needs three buttons for an invitation. Banner has one action and no Unicron need covers more. (c) The Needs You title is the overline role, which is mono capitals. M3 sets it to \"{Name} is new.\" and M5 to the event's title, so a person's name or an event title is forced into capitals.",
+   "evidence": "Brief lines 611, 644, 649 and 595. unicron-contract.md line 252 (Banner has one `action`). figma-components.md section 20 and section 8 (Title: `overline`; Body: `body/strong`). rules.md 1.3: \"Use an item's real name as written. Do not force caps on titles.\"",
+   "fix": "Say the slot is one place, under the title; the invitation's Field Rows stay in its message. Use a label as the title (`NEW SENDER`, `NO REPLY YET`, `INVITATION // WED 11.18`) and put the name or event title in the body. For the fallback use Field Rows with one \"RESPOND\" action that opens the three answers as a menu."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Section 1, Unicron needs (the list is incomplete)",
+   "problem": "Briefs use parts that neither the contract nor U1 to U29 has. The build order says a slice waits for a missing part and makes no look-alike. So each of these stalls a slice or gets built several ways.",
+   "evidence": "Brief line, then what is missing. 684, 879: a text action on a Text Field's label line (\"CC\", \"FIND A TIME\"); the contract gives label, control, helper, error and leading and trailing slots. 944, 1091, 1271, 1278, 1338: a trailing text action on List Row (two in T3); contract line 244 and U7 list none. 836: two actions on one Field Row; the contract and U14 give one. 222, 304: a Nav Item shown selected as a radio choice without being the current place; 217: a key in the Nav Item count slot. 753, 956: a labelled button as a page-head action; U3 allows chips and two icon buttons. 446, 855: radio rows inside ConfirmDialog; U2 is \"one line of body\". 614: the 48 px collapsed-message row; no part is named and List Row is 88 to 120 px. 1123, 1152, 1168: a swatch picker; U23 is tokens only.",
+   "fix": "Add a row for each from U30 on, or re-express each with listed parts. Examples: \"CC\" and \"FIND A TIME\" in the field's trailing slot; row actions in the row's overflow menu; BOOKING as two Field Rows."
+  },
+  {
+   "severity": "must-fix",
+   "where": "N4 \"The viewer\"",
+   "problem": "On a phone, moving to the previous or next image is a swipe only. Desktop gets buttons and keys.",
+   "evidence": "Brief line 1183. apps-contract.md section 4: \"every action has a non-gesture path\". Brief line 283 makes the same promise.",
+   "fix": "Give the phone viewer the detail bottom row (U4) with previous and next as its two neutral Float Buttons."
+  },
+  {
+   "severity": "should-fix",
+   "where": "X4 and U21, M5, M6, N2 (the bottom of the phone)",
+   "problem": "Several briefs add a third layer above the two bottom bars the rules allow. Toasts sit \"above the status strip and bottom row\", up to three deep. In compose and in notes the format bar joins the bottom row above the keyboard, and nothing says the strip hides. \"SUGGEST REPLIES\" sits \"above the Composer\", which on a phone is the bottom row. Separately, when scrolled the live strip moves into a 190 px slot. With the live mark and an UNDO button about 74 px is left, and `SENDING // 08 S` needs about 105 px, so the countdown is cut off.",
+   "evidence": "Brief lines 53, 412, 666, 696, 1145 and 232. rules.md 5.4: \"Three bars at the phone bottom \u2026 was a defect; two is the limit.\" states-02-scrolled-dock-minimized.png: the strip runs from x 128 to 318. figma-components.md section 12: padding 16, gap 12, an 8 px live mark, a size S button.",
+   "fix": "On a phone show a finished-action message in the strip slot for its few seconds, not as a toast above it. State that the format bar replaces the bottom row while the keyboard is up and that forms show no strip. Put SUGGEST REPLIES in the content under the last message. Define the compact sending strip as `08 S` and UNDO only."
+  },
+  {
+   "severity": "should-fix",
+   "where": "M7, M9, C6, C7, C3 and C1 (phone layouts)",
+   "problem": "Several briefs give a desktop layout and only the word \"pushed\" for the phone. M7's opened message has four secondary buttons in a row; the drawn phone pattern puts item actions in the top bar and bottom row. M9 has no phone paragraph for a meta list, a toolbar, four tabs and two fields. C7's owner detail and C6's Plan screen do not say where their actions go. The head actions \"NEW LINK\" and \"OPEN A LINK\u2026\" have no phone place. C3 turns STARTS and ENDS into a date and a time each but only says \"side by side on desktop\". C1 keeps seven day columns on a phone with Hours on, about 48 px per day; U13's compact event is \"time and title\", so only the time fits, and an event can be 24 px tall.",
+   "evidence": "Brief lines 721, 739-768, 946, 956-957, 879, 796, 804 and 45. mobile-09-calendar-event.png (actions in the top bar). /home/user/Vale/apps/web/src/features/calendar/time-grid.tsx line 52 (seven columns at any width) and lines 69-73 (today the title comes first \"so a 15-minute standup still reads\"). /home/user/Vale/apps/web/src/styles/app-extension.css lines 138-139 (48 px hour, 56 px gutter). rules.md 6.1: `size/touch-min` is 44. apps-contract.md section 1.3 asks for phone and desktop layouts.",
+   "fix": "Add a \"Phone.\" paragraph to each: at most two top-bar actions plus a More sheet, and the U4 bottom row. On a phone make Week with Hours a three-day grid, put the title first in compact events, and give each event a 44 px hit area."
+  },
+  {
+   "severity": "should-fix",
+   "where": "T0 row grammar, T8, N6, P5, N4, X6 (choosing one value)",
+   "problem": "One job has three patterns. T0 says a choice is a Field Row with CHANGE and a menu. T8 then uses a radio group for a choice in Settings. N6 (CAN EDIT, CAN VIEW), P5 (RESTORE TO) and N4 (LOOK) use single-select Filter Chips, as do the time-slot pickers. X6, C2 and P4 use radio rows. The drawn uses of Filter Chip are filtering a list and switching a view.",
+   "evidence": "Brief lines 1245, 1327, 1203, 1095, 1177, 892, 964, 446 and 1085. Brief line 19: \"Same pattern for the same job.\" mobile-04-mail-search.png and desktop-06-calendar-week.png show the drawn chip uses.",
+   "fix": "State the rule once in 3.2. Filter Chips filter a list or switch a view. A setting is a Field Row with a menu. A choice inside a form or a question is Radio Rows (U26). Then change T8 to a Field Row and N6 and P5 to Radio Rows. Time slots may stay chips if named as an exception."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U25, C1 Month and time grid, N1 map, U23",
+   "problem": "The solid primary block has no single meaning. U25 says the block is the selected day and today is a bottom edge. C1 then uses the block for today in the Month grid and the time-grid header, where nothing is selected. On a phone Day view with Hours on, the strip's block and the grid header's block can both show. N1's map marks the selected note with solid `primary-fill`, which the contract rules out for selection. C1 also draws 4 px swatch squares where U23 allows an 8 px square.",
+   "evidence": "Brief lines 66, 797, 801, 815, 1113 and 64. unicron-contract.md section 6 item 5: \"Never a solid primary.\" rules.md 2.5 rule 3.",
+   "fix": "Write U25 as: the block marks the day in view; where no day can be picked, that day is today. Drop the day header from the one-day grid on a phone. Give the map's selected node a 2 px primary outline on `primary-soft`. Use 8 px squares, or add 4 px to U23."
+  },
+  {
+   "severity": "should-fix",
+   "where": "T0 (Settings on desktop)",
+   "problem": "For Mail, Calendar, Contacts and Notes the second level lives in the sidebar's section group. For Settings the brief builds a second 204 px nav column inside the content. That is a different pattern for the same job. It also shows two selected Nav Items, Settings and the section, while 3.3 says exactly one item is current.",
+   "evidence": "Brief lines 1224, 222 and 189. desktop-12-settings.png: the sidebar's group slot is empty on Settings.",
+   "fix": "Put the twelve sections in the sidebar's group slot under `SETTINGS // 12`, with the section as the one current item, and give the content the full width. If the inner column stays, say which item carries `aria-current` and add the choice to Q1."
+  },
+  {
+   "severity": "should-fix",
+   "where": "M3, M5, U9 and 4.0 (needs-you in Vale)",
+   "problem": "No Vale frame draws a needs-you. The brief adds it in three places and widens the component to two text actions. Sean agreed the guardrail as one solid action and one text action. None of this is among the questions for Sean. M3 also argues both ways: the Inbox pointer is \"a plain row, not a needs-you: the Screener is meant to be calm\", yet every conversation opened in the Screener lane gets the yellow block. An invitation's block in the last message can sit within 96 px of the Composer's primary send button.",
+   "evidence": "Brief lines 41, 284, 591, 595 and 648-649. app-vale.md lines 320 and 580 (\"No Vale frame draws a Needs You strip\"). design-direction-2026-11.md section 10, the needs-you bullet. rules.md 2.5 rule 7.",
+   "fix": "Add a question for Sean: which of new sender, follow-up due and invitation earn the yellow. I recommend invitation and follow-up due only, with the Screener question as a neutral notice. Keep one text action (ACCEPT solid, \"RESPOND\" opening Maybe and Decline) so U9 is not needed."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U23 swatches (C1, C5, N1, N3 and Q9)",
+   "problem": "Two gaps. (a) A calendar's server color is snapped to the nearest of twelve swatches. Two calendars can land on the same one, and the color stops matching the person's other calendar apps. Q9 asks Sean about \"an edge only\" and does not mention this. A calendar with no color has no rule. (b) The table in 1.3 builds the sketch tools from U23 swatches. Pen and marker colors are stored content values drawn on light paper. They are not listed among the places that are \"more than tokens\", so a builder may swap them for tokens.",
+   "evidence": "Brief lines 64, 79, 286, 1168 and 1518-1519. /home/user/Vale/apps/web/src/features/calendar/colors.ts line 4 (the server's color, or a fallback). /home/user/Vale/apps/web/src/lib/sketch.ts lines 13-14 (\"stored as a value, not a token\") and 34-43 (the hex inks).",
+   "fix": "Add to U23 a collision rule (the later calendar takes the next free swatch) and a no-color rule (the neutral bar). Tell Sean in Q9. Name ink colors as a fourth \"more than tokens\" place, shown as squares on the paper color, and remove U23 from the sketch row."
+  },
+  {
+   "severity": "should-fix",
+   "where": "M2, M3, X4 on the phone Inbox; T6; X2 (more parts than the job needs)",
+   "problem": "On the phone Inbox, the chips row, the error banner, the Screener pointer row and the newsletter bundle row can all sit above the first message. The first message then starts near y 556 and the fade starts at 640, so the mail is not the first read. The Screener pointer row is new, and on desktop it repeats the sidebar's Screener count. T6's sample swipe row is new and needs row content; sample names would break the real-data rule. X2's `GO TO` results repeat the command menu inside Search.",
+   "evidence": "Brief lines 566-568, 591, 302, 1310 and 348. mobile-07-mail-sync-error.png (banner from y 200 to 324; rows are 92 px). Today there is only a count on the lane tab: /home/user/Vale/apps/web/src/features/mail/index.tsx lines 180-184. /home/user/Vale/apps/web/src/features/grammar.tsx has no preview. rules.md 12.3 and 1.3.",
+   "fix": "Show the pointer row at phone width only, and allow one summary row at most above the mail. Draw T6's preview with the four tiles and skeleton bars, no words. Drop `GO TO` from Search."
+  },
+  {
+   "severity": "should-fix",
+   "where": "X1 and U3 (switcher swipe), X4 and U6 (the strip), U20 (chip-row fade)",
+   "problem": "Three details break or stretch a rule. The sideways swipe on the page head starts at the left margin; only swipe rows get the 24 px back-edge inset. The status strip \"can be a button\" and also holds an UNDO button; a button inside a button is not valid, and a miss on UNDO opens a lane. The chip row's edge fade is a second gradient, and the rules allow one.",
+   "evidence": "Brief lines 35, 256 and 283; lines 38, 394 and 400; line 52. rules.md 7.3 rule 4 (leading swipes start clear of the back edge). rules.md 1.1: \"The one allowed gradient is the scroll-edge fade under mobile chrome\"; the validation run counts gradient fills.",
+   "fix": "Give the switcher swipe the same 24 px inset. Make the strip's text area the button and UNDO its sibling. Put U20's fade to Sean as a question, or end the row with a hairline and a \"more\" icon button."
+  },
+  {
+   "severity": "should-fix",
+   "where": "X1 \"Keys and screen reader\"",
+   "problem": "Calendar rows are given the role `menuitemcheckbox` inside a `nav` list. That role is only valid inside a menu. A screen reader may not announce whether a calendar is shown.",
+   "evidence": "Brief line 323. unicron-contract.md line 280 says the same, so the fix belongs in Unicron.",
+   "fix": "In the sidebar render checked Nav Items as checkboxes in a labelled group. Keep `menuitemcheckbox` only where the list really is a menu."
+  },
+  {
+   "severity": "note",
+   "where": "C1, C2, 3.1, 3.2, 3.4, 4.0 and Q7 (small gaps a builder must guess)",
+   "problem": "Seven small points are open. In Day view, do previous and next step a day or a week? At medium width, does an event opened from Week open in a dialog or as a pushed screen? On the medium rail, does a click on create make the section's item or open quick create? Is the top bar's small centred title shown at rest or only when scrolled? Settings has no bottom row, so where does a live strip go there? A failed save puts the server's message in a one-line compact Banner, so long messages get cut. An existing \"swipe right, all the way\" choice becomes a left-side tile, and Q7 does not tell Sean.",
+   "evidence": "Brief lines 786 and 815; 201 and 831; 192; 201; 229-231; 42 and 281; 541 and 1512. The drawn detail screens show no centred title at rest (mobile-02-mail-message.png, mobile-09-calendar-event.png). /home/user/Vale/apps/web/src/features/grammar.tsx line 13 (\"Swipe right, all the way\").",
+   "fix": "Answer each in one sentence in the brief. Use the default Banner for server errors. Add the swipe-side change to Q7."
+  },
+  {
+   "severity": "note",
+   "where": "N2, X1 Calendar, U6 and X4 (statements that are off, with no harm yet)",
+   "problem": "N2 lists \"the format bar is always present on desktop\" as a change; it is already so. X1's calendar groups, one per account, depart from the drawn single `CALENDARS // 03` group without a line in 6.3; they match today's code, so only the declaration is missing. U6 asks for a `critical` status tone that no brief uses, and X4's table leaves out the drawn error status. The discovery spec says the composer has Bcc; it does not, and the brief is right.",
+   "evidence": "/home/user/Vale/apps/web/src/features/notes/note-editor.tsx lines 213-220. desktop-06-calendar-week.png and /home/user/Vale/apps/web/src/features/calendar/index.tsx lines 83-86. Brief line 38 and lines 390-396; desktop-05-mail-sync-error.png (`WORK // NOT SYNCING SINCE 09:16`). app-vale.md line 480 against /home/user/Vale/apps/web/src/core/types.ts lines 291-307.",
+   "fix": "Correct the N2 line. Add the calendar grouping to 6.3. Add the error status row to X4 or drop the critical tone from U6."
+  },
+  {
+   "severity": "note",
+   "where": "Whole brief (what held, and what I could not check)",
+   "problem": "This records the checks that passed and the limits of this review, so the findings above are not read as the whole picture.",
+   "evidence": "Held: no glass or blur anywhere. Every size named is on the 4 px grid. Every type role named exists. Forty field names the briefs cite exist in /home/user/Vale/apps/web/src/core/types.ts. The live color is used only for sync, sending, presence and model output. One needs-you per screen is enforced. Sections 3.1 and 3.2 give medium width a rule for every layer. Section 4.0 gives every brief loading, empty and error defaults. Not checked: the density and grid numbers in rules.md section 12 cannot be measured from prose. The six stone screenshots were not viewed. Unicron parts were checked against the contract text, with three spot checks in the code (Float Button `current`, SecretField's edit mode, ChipRemove).",
+   "fix": "Run the rules.md section 12 self-check on the built screens, first on the calendar head, the phone Inbox and a team conversation, where this review expects hot spots."
+  }
+ ]
+}

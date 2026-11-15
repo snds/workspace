@@ -1,0 +1,6214 @@
+{
+ "$meta": {
+  "source": "Figma file ibZp32eAXdv9lPID6AMSF7 (Unicron explorations)",
+  "extracted": "2026-11-13",
+  "method": "read-only Plugin API scripts",
+  "counts": {
+   "collections": 3,
+   "variables": 172,
+   "primitives": 128,
+   "theme": 21,
+   "space": 23,
+   "themeModes": 8,
+   "textStyles": 23,
+   "effectStyles": 0,
+   "paintStyles": 0,
+   "gridStyles": 0
+  },
+  "notes": [
+   "OKLCH is computed from the sRGB hex (Bjorn Ottosson matrices); it is not stored in Figma.",
+   "No variable has codeSyntax set. No variable is hidden from publishing. All collections are local (not remote).",
+   "Alias chains are one hop: Theme -> Primitives. Primitives and Space hold literals only.",
+   "There is no stroke-width variable, no opacity variable, no typography variable and no effect style; text styles bind no variables."
+  ]
+ },
+ "collections": [
+  {
+   "id": "VariableCollectionId:5:2",
+   "name": "Unicron / Primitives",
+   "modes": [
+    {
+     "modeId": "5:0",
+     "name": "Value"
+    }
+   ],
+   "defaultModeId": "5:0",
+   "variables": [
+    {
+     "id": "VariableID:5:3",
+     "name": "warpcore/graphite/bg",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#18191D",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2141,
+        "c": 0.008,
+        "h": 274.5,
+        "css": "oklch(21.41% 0.0080 274.5)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:4",
+     "name": "warpcore/graphite/surf",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#212125",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2494,
+        "c": 0.0075,
+        "h": 285.8,
+        "css": "oklch(24.94% 0.0075 285.8)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:5",
+     "name": "warpcore/graphite/rule",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#313238",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.3185,
+        "c": 0.0107,
+        "h": 278.2,
+        "css": "oklch(31.85% 0.0107 278.2)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:6",
+     "name": "warpcore/graphite/dot",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#393A40",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.3498,
+        "c": 0.0105,
+        "h": 278.3,
+        "css": "oklch(34.98% 0.0105 278.3)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:7",
+     "name": "warpcore/graphite/faint",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#5F6066",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4902,
+        "c": 0.0096,
+        "h": 278.5,
+        "css": "oklch(49.02% 0.0096 278.5)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:8",
+     "name": "warpcore/graphite/mute",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#B2B4BA",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7701,
+        "c": 0.0088,
+        "h": 271.3,
+        "css": "oklch(77.01% 0.0088 271.3)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:9",
+     "name": "warpcore/graphite/sub",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#D3D4D8",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.8703,
+        "c": 0.0056,
+        "h": 275.0,
+        "css": "oklch(87.03% 0.0056 275.0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:10",
+     "name": "warpcore/graphite/ink",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#EFF0F3",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9552,
+        "c": 0.0041,
+        "h": 271.4,
+        "css": "oklch(95.52% 0.0041 271.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:11",
+     "name": "warpcore/graphite/org",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#5146EE",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5203,
+        "c": 0.2403,
+        "h": 276.9,
+        "css": "oklch(52.03% 0.2403 276.9)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:12",
+     "name": "warpcore/graphite/onO",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:13",
+     "name": "warpcore/graphite/ptext",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#A1AEFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.772,
+        "c": 0.1168,
+        "h": 276.3,
+        "css": "oklch(77.20% 0.1168 276.3)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:14",
+     "name": "warpcore/graphite/psoft",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#1F2343",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.27,
+        "c": 0.0594,
+        "h": 276.3,
+        "css": "oklch(27.00% 0.0594 276.3)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:15",
+     "name": "warpcore/graphite/sec",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#1EC5E4",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7594,
+        "c": 0.1298,
+        "h": 215.0,
+        "css": "oklch(75.94% 0.1298 215.0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:16",
+     "name": "warpcore/graphite/yel",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#EDE54A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9017,
+        "c": 0.1686,
+        "h": 106.4,
+        "css": "oklch(90.17% 0.1686 106.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:17",
+     "name": "warpcore/graphite/onYel",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#1C1C1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2264,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(22.64% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:18",
+     "name": "warpcore/stone/bg",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#EFF0F5",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9558,
+        "c": 0.0068,
+        "h": 277.2,
+        "css": "oklch(95.58% 0.0068 277.2)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:19",
+     "name": "warpcore/stone/surf",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#F7F8FD",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9798,
+        "c": 0.0067,
+        "h": 277.2,
+        "css": "oklch(97.98% 0.0067 277.2)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:20",
+     "name": "warpcore/stone/rule",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#D1D2D9",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.8651,
+        "c": 0.0097,
+        "h": 279.7,
+        "css": "oklch(86.51% 0.0097 279.7)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:21",
+     "name": "warpcore/stone/dot",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#BCBDC4",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7997,
+        "c": 0.0098,
+        "h": 279.6,
+        "css": "oklch(79.97% 0.0098 279.6)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:22",
+     "name": "warpcore/stone/faint",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#A3A4AB",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7201,
+        "c": 0.0101,
+        "h": 279.6,
+        "css": "oklch(72.01% 0.0101 279.6)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:23",
+     "name": "warpcore/stone/mute",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#67696E",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5207,
+        "c": 0.0082,
+        "h": 268.5,
+        "css": "oklch(52.07% 0.0082 268.5)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:24",
+     "name": "warpcore/stone/sub",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#3C3D40",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.3602,
+        "c": 0.0053,
+        "h": 271.3,
+        "css": "oklch(36.02% 0.0053 271.3)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:25",
+     "name": "warpcore/stone/ink",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#151618",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.1999,
+        "c": 0.0043,
+        "h": 264.5,
+        "css": "oklch(19.99% 0.0043 264.5)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:26",
+     "name": "warpcore/stone/org",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#4837E0",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4808,
+        "c": 0.2403,
+        "h": 276.9,
+        "css": "oklch(48.08% 0.2403 276.9)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:27",
+     "name": "warpcore/stone/onO",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:28",
+     "name": "warpcore/stone/ptext",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#4E4DCD",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4998,
+        "c": 0.1925,
+        "h": 277.2,
+        "css": "oklch(49.98% 0.1925 277.2)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:29",
+     "name": "warpcore/stone/psoft",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#D5DDFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9022,
+        "c": 0.0474,
+        "h": 275.0,
+        "css": "oklch(90.22% 0.0474 275.0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:30",
+     "name": "warpcore/stone/sec",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#007491",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5188,
+        "c": 0.0967,
+        "h": 223.1,
+        "css": "oklch(51.88% 0.0967 223.1)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:31",
+     "name": "warpcore/stone/yel",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#EDE54A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9017,
+        "c": 0.1686,
+        "h": 106.4,
+        "css": "oklch(90.17% 0.1686 106.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:32",
+     "name": "warpcore/stone/onYel",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#1C1C1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2264,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(22.64% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:33",
+     "name": "vale/graphite/bg",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#161A1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2144,
+        "c": 0.0072,
+        "h": 229.2,
+        "css": "oklch(21.44% 0.0072 229.2)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:34",
+     "name": "vale/graphite/surf",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#1E2224",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2487,
+        "c": 0.007,
+        "h": 229.1,
+        "css": "oklch(24.87% 0.0070 229.1)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:35",
+     "name": "vale/graphite/rule",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#2E3436",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.3201,
+        "c": 0.009,
+        "h": 219.8,
+        "css": "oklch(32.01% 0.0090 219.8)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:36",
+     "name": "vale/graphite/dot",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#353C3F",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.3508,
+        "c": 0.0108,
+        "h": 225.4,
+        "css": "oklch(35.08% 0.0108 225.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:37",
+     "name": "vale/graphite/faint",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#5B6265",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4911,
+        "c": 0.01,
+        "h": 225.2,
+        "css": "oklch(49.11% 0.0100 225.2)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:38",
+     "name": "vale/graphite/mute",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#AFB5B9",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7695,
+        "c": 0.0088,
+        "h": 236.6,
+        "css": "oklch(76.95% 0.0088 236.6)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:39",
+     "name": "vale/graphite/sub",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#D0D5D7",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.8697,
+        "c": 0.0061,
+        "h": 223.5,
+        "css": "oklch(86.97% 0.0061 223.5)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:40",
+     "name": "vale/graphite/ink",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#EDF1F3",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9557,
+        "c": 0.0051,
+        "h": 228.8,
+        "css": "oklch(95.57% 0.0051 228.8)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:41",
+     "name": "vale/graphite/org",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#27728F",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5193,
+        "c": 0.085,
+        "h": 227.8,
+        "css": "oklch(51.93% 0.0850 227.8)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:42",
+     "name": "vale/graphite/onO",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:43",
+     "name": "vale/graphite/ptext",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#86BDD7",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7694,
+        "c": 0.0682,
+        "h": 229.0,
+        "css": "oklch(76.94% 0.0682 229.0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:44",
+     "name": "vale/graphite/psoft",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#1B292F",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2709,
+        "c": 0.022,
+        "h": 226.4,
+        "css": "oklch(27.09% 0.0220 226.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:45",
+     "name": "vale/graphite/sec",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#87C0A6",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.761,
+        "c": 0.0702,
+        "h": 164.6,
+        "css": "oklch(76.10% 0.0702 164.6)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:46",
+     "name": "vale/graphite/yel",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#EDE54A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9017,
+        "c": 0.1686,
+        "h": 106.4,
+        "css": "oklch(90.17% 0.1686 106.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:47",
+     "name": "vale/graphite/onYel",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#1C1C1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2264,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(22.64% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:48",
+     "name": "vale/stone/bg",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#ECF1F4",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9552,
+        "c": 0.0067,
+        "h": 233.6,
+        "css": "oklch(95.52% 0.0067 233.6)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:49",
+     "name": "vale/stone/surf",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#F4F9FC",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9792,
+        "c": 0.0067,
+        "h": 233.6,
+        "css": "oklch(97.92% 0.0067 233.6)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:50",
+     "name": "vale/stone/rule",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#CDD4D7",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.8654,
+        "c": 0.0087,
+        "h": 225.1,
+        "css": "oklch(86.54% 0.0087 225.1)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:51",
+     "name": "vale/stone/dot",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#B7BFC3",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7996,
+        "c": 0.0105,
+        "h": 228.9,
+        "css": "oklch(79.96% 0.0105 228.9)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:52",
+     "name": "vale/stone/faint",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#9EA6AA",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.72,
+        "c": 0.0108,
+        "h": 229.0,
+        "css": "oklch(72.00% 0.0108 229.0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:53",
+     "name": "vale/stone/mute",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#646A6D",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5201,
+        "c": 0.0088,
+        "h": 229.0,
+        "css": "oklch(52.01% 0.0088 229.0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:54",
+     "name": "vale/stone/sub",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#3A3E40",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.3608,
+        "c": 0.0064,
+        "h": 229.0,
+        "css": "oklch(36.08% 0.0064 229.0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:55",
+     "name": "vale/stone/ink",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#141618",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.1989,
+        "c": 0.0051,
+        "h": 248.1,
+        "css": "oklch(19.89% 0.0051 248.1)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:56",
+     "name": "vale/stone/org",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#186683",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4787,
+        "c": 0.0851,
+        "h": 228.4,
+        "css": "oklch(47.87% 0.0851 228.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:57",
+     "name": "vale/stone/onO",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:58",
+     "name": "vale/stone/ptext",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#356B82",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5006,
+        "c": 0.0679,
+        "h": 228.2,
+        "css": "oklch(50.06% 0.0679 228.2)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:59",
+     "name": "vale/stone/psoft",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#D2E3EB",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9055,
+        "c": 0.0212,
+        "h": 227.5,
+        "css": "oklch(90.55% 0.0212 227.5)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:60",
+     "name": "vale/stone/sec",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#397059",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5003,
+        "c": 0.0699,
+        "h": 164.6,
+        "css": "oklch(50.03% 0.0699 164.6)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:61",
+     "name": "vale/stone/yel",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#EDE54A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9017,
+        "c": 0.1686,
+        "h": 106.4,
+        "css": "oklch(90.17% 0.1686 106.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:62",
+     "name": "vale/stone/onYel",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#1C1C1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2264,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(22.64% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:63",
+     "name": "lockdown/graphite/bg",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#171A18",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2138,
+        "c": 0.006,
+        "h": 156.7,
+        "css": "oklch(21.38% 0.0060 156.7)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:64",
+     "name": "lockdown/graphite/surf",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#1F2320",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2509,
+        "c": 0.0081,
+        "h": 153.3,
+        "css": "oklch(25.09% 0.0081 153.3)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:65",
+     "name": "lockdown/graphite/rule",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#303431",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.32,
+        "c": 0.0076,
+        "h": 153.5,
+        "css": "oklch(32.00% 0.0076 153.5)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:66",
+     "name": "lockdown/graphite/dot",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#373C38",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.35,
+        "c": 0.0096,
+        "h": 151.6,
+        "css": "oklch(35.00% 0.0096 151.6)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:67",
+     "name": "lockdown/graphite/faint",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#5C625E",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4896,
+        "c": 0.0098,
+        "h": 156.9,
+        "css": "oklch(48.96% 0.0098 156.9)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:68",
+     "name": "lockdown/graphite/mute",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#B0B6B1",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.77,
+        "c": 0.0097,
+        "h": 150.6,
+        "css": "oklch(77.00% 0.0097 150.6)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:69",
+     "name": "lockdown/graphite/sub",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#D1D5D2",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.8691,
+        "c": 0.006,
+        "h": 153.8,
+        "css": "oklch(86.91% 0.0060 153.8)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:70",
+     "name": "lockdown/graphite/ink",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#EEF1EE",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.955,
+        "c": 0.0051,
+        "h": 145.5,
+        "css": "oklch(95.50% 0.0051 145.5)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:71",
+     "name": "lockdown/graphite/org",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#008231",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5289,
+        "c": 0.1538,
+        "h": 147.8,
+        "css": "oklch(52.89% 0.1538 147.8)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:72",
+     "name": "lockdown/graphite/onO",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:73",
+     "name": "lockdown/graphite/ptext",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#67CA85",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7611,
+        "c": 0.1367,
+        "h": 151.8,
+        "css": "oklch(76.11% 0.1367 151.8)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:74",
+     "name": "lockdown/graphite/psoft",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#152C1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2687,
+        "c": 0.0419,
+        "h": 152.5,
+        "css": "oklch(26.87% 0.0419 152.5)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:75",
+     "name": "lockdown/graphite/sec",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#7CBBF0",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7697,
+        "c": 0.1001,
+        "h": 245.0,
+        "css": "oklch(76.97% 0.1001 245.0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:76",
+     "name": "lockdown/graphite/yel",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#EDE54A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9017,
+        "c": 0.1686,
+        "h": 106.4,
+        "css": "oklch(90.17% 0.1686 106.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:77",
+     "name": "lockdown/graphite/onYel",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#1C1C1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2264,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(22.64% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:78",
+     "name": "lockdown/stone/bg",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#EDF1EE",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9543,
+        "c": 0.0058,
+        "h": 153.8,
+        "css": "oklch(95.43% 0.0058 153.8)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:79",
+     "name": "lockdown/stone/surf",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#F5FAF6",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9802,
+        "c": 0.0074,
+        "h": 151.9,
+        "css": "oklch(98.02% 0.0074 151.9)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:80",
+     "name": "lockdown/stone/rule",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#CED4D0",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.8642,
+        "c": 0.0085,
+        "h": 157.1,
+        "css": "oklch(86.42% 0.0085 157.1)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:81",
+     "name": "lockdown/stone/dot",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#B9C0BB",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.8008,
+        "c": 0.0104,
+        "h": 155.0,
+        "css": "oklch(80.08% 0.0104 155.0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:82",
+     "name": "lockdown/stone/faint",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#A0A6A1",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7188,
+        "c": 0.0099,
+        "h": 150.6,
+        "css": "oklch(71.88% 0.0099 150.6)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:83",
+     "name": "lockdown/stone/mute",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#656A66",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5186,
+        "c": 0.0087,
+        "h": 151.8,
+        "css": "oklch(51.86% 0.0087 151.8)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:84",
+     "name": "lockdown/stone/sub",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#3B3E3C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.3603,
+        "c": 0.0053,
+        "h": 157.0,
+        "css": "oklch(36.03% 0.0053 157.0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:85",
+     "name": "lockdown/stone/ink",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#141715",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2006,
+        "c": 0.0061,
+        "h": 156.6,
+        "css": "oklch(20.06% 0.0061 156.6)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:86",
+     "name": "lockdown/stone/org",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#007625",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4926,
+        "c": 0.1489,
+        "h": 146.4,
+        "css": "oklch(49.26% 0.1489 146.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:87",
+     "name": "lockdown/stone/onO",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:88",
+     "name": "lockdown/stone/ptext",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#007839",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5012,
+        "c": 0.134,
+        "h": 151.3,
+        "css": "oklch(50.12% 0.1340 151.3)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:89",
+     "name": "lockdown/stone/psoft",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#CCE8D2",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9045,
+        "c": 0.0419,
+        "h": 151.8,
+        "css": "oklch(90.45% 0.0419 151.8)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:90",
+     "name": "lockdown/stone/sec",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#296898",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4998,
+        "c": 0.0999,
+        "h": 244.9,
+        "css": "oklch(49.98% 0.0999 244.9)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:91",
+     "name": "lockdown/stone/yel",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#EDE54A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9017,
+        "c": 0.1686,
+        "h": 106.4,
+        "css": "oklch(90.17% 0.1686 106.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:92",
+     "name": "lockdown/stone/onYel",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#1C1C1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2264,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(22.64% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:93",
+     "name": "synapse/graphite/bg",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#1C181A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2145,
+        "c": 0.0074,
+        "h": 346.0,
+        "css": "oklch(21.45% 0.0074 346.0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:94",
+     "name": "synapse/graphite/surf",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#242022",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2488,
+        "c": 0.0071,
+        "h": 345.9,
+        "css": "oklch(24.88% 0.0071 345.9)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:95",
+     "name": "synapse/graphite/rule",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#373133",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.3202,
+        "c": 0.0092,
+        "h": 355.4,
+        "css": "oklch(32.02% 0.0092 355.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:96",
+     "name": "synapse/graphite/dot",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#3F383B",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.349,
+        "c": 0.011,
+        "h": 349.9,
+        "css": "oklch(34.90% 0.0110 349.9)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:97",
+     "name": "synapse/graphite/faint",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#655E61",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4895,
+        "c": 0.0101,
+        "h": 349.6,
+        "css": "oklch(48.95% 0.0101 349.6)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:98",
+     "name": "synapse/graphite/mute",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#B9B2B5",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7702,
+        "c": 0.009,
+        "h": 349.3,
+        "css": "oklch(77.02% 0.0090 349.3)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:99",
+     "name": "synapse/graphite/sub",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#D8D3D4",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.8711,
+        "c": 0.0057,
+        "h": 3.4,
+        "css": "oklch(87.11% 0.0057 3.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:100",
+     "name": "synapse/graphite/ink",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#F3EFF0",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9555,
+        "c": 0.0045,
+        "h": 360.0,
+        "css": "oklch(95.55% 0.0045 360.0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:101",
+     "name": "synapse/graphite/org",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#B90D75",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5196,
+        "c": 0.2096,
+        "h": 352.1,
+        "css": "oklch(51.96% 0.2096 352.1)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:102",
+     "name": "synapse/graphite/onO",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:103",
+     "name": "synapse/graphite/ptext",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#FF8FCC",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7875,
+        "c": 0.1518,
+        "h": 347.3,
+        "css": "oklch(78.75% 0.1518 347.3)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:104",
+     "name": "synapse/graphite/psoft",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#3A1B29",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.271,
+        "c": 0.0527,
+        "h": 352.7,
+        "css": "oklch(27.10% 0.0527 352.7)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:105",
+     "name": "synapse/graphite/sec",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#31C8C9",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7591,
+        "c": 0.1197,
+        "h": 195.6,
+        "css": "oklch(75.91% 0.1197 195.6)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:106",
+     "name": "synapse/graphite/yel",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#EDE54A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9017,
+        "c": 0.1686,
+        "h": 106.4,
+        "css": "oklch(90.17% 0.1686 106.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:107",
+     "name": "synapse/graphite/onYel",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#1C1C1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2264,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(22.64% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:108",
+     "name": "synapse/stone/bg",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#F4EEF0",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9543,
+        "c": 0.007,
+        "h": 354.8,
+        "css": "oklch(95.43% 0.0070 354.8)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:109",
+     "name": "synapse/stone/surf",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#FDF7F9",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9813,
+        "c": 0.0069,
+        "h": 354.8,
+        "css": "oklch(98.13% 0.0069 354.8)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:110",
+     "name": "synapse/stone/rule",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#D8D0D3",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.8649,
+        "c": 0.0097,
+        "h": 352.4,
+        "css": "oklch(86.49% 0.0097 352.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:111",
+     "name": "synapse/stone/dot",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#C3BBBE",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7995,
+        "c": 0.0099,
+        "h": 352.4,
+        "css": "oklch(79.95% 0.0099 352.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:112",
+     "name": "synapse/stone/faint",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#AAA2A5",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7199,
+        "c": 0.0102,
+        "h": 352.5,
+        "css": "oklch(71.99% 0.0102 352.5)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:113",
+     "name": "synapse/stone/mute",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#6D6769",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5199,
+        "c": 0.0081,
+        "h": 355.0,
+        "css": "oklch(51.99% 0.0081 355.0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:114",
+     "name": "synapse/stone/sub",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#403C3D",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.3606,
+        "c": 0.0058,
+        "h": 0.3,
+        "css": "oklch(36.06% 0.0058 0.3)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:115",
+     "name": "synapse/stone/ink",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#181516",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.1997,
+        "c": 0.0052,
+        "h": 355.3,
+        "css": "oklch(19.97% 0.0052 355.3)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:116",
+     "name": "synapse/stone/org",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#AB006A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4863,
+        "c": 0.2012,
+        "h": 352.5,
+        "css": "oklch(48.63% 0.2012 352.5)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:117",
+     "name": "synapse/stone/onO",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:118",
+     "name": "synapse/stone/ptext",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#A52C6D",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5,
+        "c": 0.168,
+        "h": 352.1,
+        "css": "oklch(50.00% 0.1680 352.1)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:119",
+     "name": "synapse/stone/psoft",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#FDD2E3",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9052,
+        "c": 0.0528,
+        "h": 352.5,
+        "css": "oklch(90.52% 0.0528 352.5)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:120",
+     "name": "synapse/stone/sec",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#007778",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5158,
+        "c": 0.0879,
+        "h": 195.8,
+        "css": "oklch(51.58% 0.0879 195.8)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:121",
+     "name": "synapse/stone/yel",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#EDE54A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9017,
+        "c": 0.1686,
+        "h": 106.4,
+        "css": "oklch(90.17% 0.1686 106.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:122",
+     "name": "synapse/stone/onYel",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#1C1C1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2264,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(22.64% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:7:3",
+     "name": "warpcore/graphite/pdisp",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#888EFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.6928,
+        "c": 0.1638,
+        "h": 278.9,
+        "css": "oklch(69.28% 0.1638 278.9)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:7:4",
+     "name": "warpcore/stone/pdisp",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#4837E0",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4808,
+        "c": 0.2403,
+        "h": 276.9,
+        "css": "oklch(48.08% 0.2403 276.9)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:7:5",
+     "name": "vale/graphite/pdisp",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#58A0BE",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.6706,
+        "c": 0.0847,
+        "h": 227.2,
+        "css": "oklch(67.06% 0.0847 227.2)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:7:6",
+     "name": "vale/stone/pdisp",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#186683",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4787,
+        "c": 0.0851,
+        "h": 228.4,
+        "css": "oklch(47.87% 0.0851 228.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:7:7",
+     "name": "lockdown/graphite/pdisp",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#11AE5B",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.6591,
+        "c": 0.1692,
+        "h": 152.2,
+        "css": "oklch(65.91% 0.1692 152.2)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:7:8",
+     "name": "lockdown/stone/pdisp",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#007625",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4926,
+        "c": 0.1489,
+        "h": 146.4,
+        "css": "oklch(49.26% 0.1489 146.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:7:9",
+     "name": "synapse/graphite/pdisp",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#FA59AC",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7005,
+        "c": 0.2107,
+        "h": 352.0,
+        "css": "oklch(70.05% 0.2107 352.0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:7:10",
+     "name": "synapse/stone/pdisp",
+     "type": "COLOR",
+     "scopes": [],
+     "scopesNote": "empty scope list: hidden from every property picker; alias-only",
+     "description": "",
+     "valuesByMode": {
+      "Value": {
+       "hex": "#AB006A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4863,
+        "c": 0.2012,
+        "h": 352.5,
+        "css": "oklch(48.63% 0.2012 352.5)"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VariableCollectionId:5:123",
+   "name": "Unicron / Theme",
+   "modes": [
+    {
+     "modeId": "5:1",
+     "name": "warpcore / graphite"
+    },
+    {
+     "modeId": "5:2",
+     "name": "warpcore / stone"
+    },
+    {
+     "modeId": "5:3",
+     "name": "vale / graphite"
+    },
+    {
+     "modeId": "5:4",
+     "name": "vale / stone"
+    },
+    {
+     "modeId": "5:5",
+     "name": "lockdown / graphite"
+    },
+    {
+     "modeId": "5:6",
+     "name": "lockdown / stone"
+    },
+    {
+     "modeId": "5:7",
+     "name": "synapse / graphite"
+    },
+    {
+     "modeId": "5:8",
+     "name": "synapse / stone"
+    }
+   ],
+   "defaultModeId": "5:1",
+   "variables": [
+    {
+     "id": "VariableID:5:124",
+     "name": "surface/ground",
+     "type": "COLOR",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": "warpcore/graphite/bg",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/graphite/bg"
+       ],
+       "hex": "#18191D",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2141,
+        "c": 0.008,
+        "h": 274.5,
+        "css": "oklch(21.41% 0.0080 274.5)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": "warpcore/stone/bg",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/stone/bg"
+       ],
+       "hex": "#EFF0F5",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9558,
+        "c": 0.0068,
+        "h": 277.2,
+        "css": "oklch(95.58% 0.0068 277.2)"
+       }
+      },
+      "vale / graphite": {
+       "alias": "vale/graphite/bg",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/graphite/bg"
+       ],
+       "hex": "#161A1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2144,
+        "c": 0.0072,
+        "h": 229.2,
+        "css": "oklch(21.44% 0.0072 229.2)"
+       }
+      },
+      "vale / stone": {
+       "alias": "vale/stone/bg",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/stone/bg"
+       ],
+       "hex": "#ECF1F4",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9552,
+        "c": 0.0067,
+        "h": 233.6,
+        "css": "oklch(95.52% 0.0067 233.6)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": "lockdown/graphite/bg",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/graphite/bg"
+       ],
+       "hex": "#171A18",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2138,
+        "c": 0.006,
+        "h": 156.7,
+        "css": "oklch(21.38% 0.0060 156.7)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": "lockdown/stone/bg",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/stone/bg"
+       ],
+       "hex": "#EDF1EE",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9543,
+        "c": 0.0058,
+        "h": 153.8,
+        "css": "oklch(95.43% 0.0058 153.8)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": "synapse/graphite/bg",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/graphite/bg"
+       ],
+       "hex": "#1C181A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2145,
+        "c": 0.0074,
+        "h": 346.0,
+        "css": "oklch(21.45% 0.0074 346.0)"
+       }
+      },
+      "synapse / stone": {
+       "alias": "synapse/stone/bg",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/stone/bg"
+       ],
+       "hex": "#F4EEF0",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9543,
+        "c": 0.007,
+        "h": 354.8,
+        "css": "oklch(95.43% 0.0070 354.8)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:125",
+     "name": "surface/raised",
+     "type": "COLOR",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": "warpcore/graphite/surf",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/graphite/surf"
+       ],
+       "hex": "#212125",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2494,
+        "c": 0.0075,
+        "h": 285.8,
+        "css": "oklch(24.94% 0.0075 285.8)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": "warpcore/stone/surf",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/stone/surf"
+       ],
+       "hex": "#F7F8FD",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9798,
+        "c": 0.0067,
+        "h": 277.2,
+        "css": "oklch(97.98% 0.0067 277.2)"
+       }
+      },
+      "vale / graphite": {
+       "alias": "vale/graphite/surf",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/graphite/surf"
+       ],
+       "hex": "#1E2224",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2487,
+        "c": 0.007,
+        "h": 229.1,
+        "css": "oklch(24.87% 0.0070 229.1)"
+       }
+      },
+      "vale / stone": {
+       "alias": "vale/stone/surf",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/stone/surf"
+       ],
+       "hex": "#F4F9FC",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9792,
+        "c": 0.0067,
+        "h": 233.6,
+        "css": "oklch(97.92% 0.0067 233.6)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": "lockdown/graphite/surf",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/graphite/surf"
+       ],
+       "hex": "#1F2320",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2509,
+        "c": 0.0081,
+        "h": 153.3,
+        "css": "oklch(25.09% 0.0081 153.3)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": "lockdown/stone/surf",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/stone/surf"
+       ],
+       "hex": "#F5FAF6",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9802,
+        "c": 0.0074,
+        "h": 151.9,
+        "css": "oklch(98.02% 0.0074 151.9)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": "synapse/graphite/surf",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/graphite/surf"
+       ],
+       "hex": "#242022",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2488,
+        "c": 0.0071,
+        "h": 345.9,
+        "css": "oklch(24.88% 0.0071 345.9)"
+       }
+      },
+      "synapse / stone": {
+       "alias": "synapse/stone/surf",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/stone/surf"
+       ],
+       "hex": "#FDF7F9",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9813,
+        "c": 0.0069,
+        "h": 354.8,
+        "css": "oklch(98.13% 0.0069 354.8)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:126",
+     "name": "line/rule",
+     "type": "COLOR",
+     "scopes": [
+      "SHAPE_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": "warpcore/graphite/rule",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/graphite/rule"
+       ],
+       "hex": "#313238",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.3185,
+        "c": 0.0107,
+        "h": 278.2,
+        "css": "oklch(31.85% 0.0107 278.2)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": "warpcore/stone/rule",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/stone/rule"
+       ],
+       "hex": "#D1D2D9",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.8651,
+        "c": 0.0097,
+        "h": 279.7,
+        "css": "oklch(86.51% 0.0097 279.7)"
+       }
+      },
+      "vale / graphite": {
+       "alias": "vale/graphite/rule",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/graphite/rule"
+       ],
+       "hex": "#2E3436",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.3201,
+        "c": 0.009,
+        "h": 219.8,
+        "css": "oklch(32.01% 0.0090 219.8)"
+       }
+      },
+      "vale / stone": {
+       "alias": "vale/stone/rule",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/stone/rule"
+       ],
+       "hex": "#CDD4D7",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.8654,
+        "c": 0.0087,
+        "h": 225.1,
+        "css": "oklch(86.54% 0.0087 225.1)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": "lockdown/graphite/rule",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/graphite/rule"
+       ],
+       "hex": "#303431",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.32,
+        "c": 0.0076,
+        "h": 153.5,
+        "css": "oklch(32.00% 0.0076 153.5)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": "lockdown/stone/rule",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/stone/rule"
+       ],
+       "hex": "#CED4D0",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.8642,
+        "c": 0.0085,
+        "h": 157.1,
+        "css": "oklch(86.42% 0.0085 157.1)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": "synapse/graphite/rule",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/graphite/rule"
+       ],
+       "hex": "#373133",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.3202,
+        "c": 0.0092,
+        "h": 355.4,
+        "css": "oklch(32.02% 0.0092 355.4)"
+       }
+      },
+      "synapse / stone": {
+       "alias": "synapse/stone/rule",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/stone/rule"
+       ],
+       "hex": "#D8D0D3",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.8649,
+        "c": 0.0097,
+        "h": 352.4,
+        "css": "oklch(86.49% 0.0097 352.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:127",
+     "name": "line/grid-dot",
+     "type": "COLOR",
+     "scopes": [
+      "SHAPE_FILL"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": "warpcore/graphite/dot",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/graphite/dot"
+       ],
+       "hex": "#393A40",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.3498,
+        "c": 0.0105,
+        "h": 278.3,
+        "css": "oklch(34.98% 0.0105 278.3)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": "warpcore/stone/dot",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/stone/dot"
+       ],
+       "hex": "#BCBDC4",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7997,
+        "c": 0.0098,
+        "h": 279.6,
+        "css": "oklch(79.97% 0.0098 279.6)"
+       }
+      },
+      "vale / graphite": {
+       "alias": "vale/graphite/dot",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/graphite/dot"
+       ],
+       "hex": "#353C3F",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.3508,
+        "c": 0.0108,
+        "h": 225.4,
+        "css": "oklch(35.08% 0.0108 225.4)"
+       }
+      },
+      "vale / stone": {
+       "alias": "vale/stone/dot",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/stone/dot"
+       ],
+       "hex": "#B7BFC3",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7996,
+        "c": 0.0105,
+        "h": 228.9,
+        "css": "oklch(79.96% 0.0105 228.9)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": "lockdown/graphite/dot",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/graphite/dot"
+       ],
+       "hex": "#373C38",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.35,
+        "c": 0.0096,
+        "h": 151.6,
+        "css": "oklch(35.00% 0.0096 151.6)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": "lockdown/stone/dot",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/stone/dot"
+       ],
+       "hex": "#B9C0BB",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.8008,
+        "c": 0.0104,
+        "h": 155.0,
+        "css": "oklch(80.08% 0.0104 155.0)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": "synapse/graphite/dot",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/graphite/dot"
+       ],
+       "hex": "#3F383B",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.349,
+        "c": 0.011,
+        "h": 349.9,
+        "css": "oklch(34.90% 0.0110 349.9)"
+       }
+      },
+      "synapse / stone": {
+       "alias": "synapse/stone/dot",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/stone/dot"
+       ],
+       "hex": "#C3BBBE",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7995,
+        "c": 0.0099,
+        "h": 352.4,
+        "css": "oklch(79.95% 0.0099 352.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:128",
+     "name": "text/faint",
+     "type": "COLOR",
+     "scopes": [
+      "SHAPE_FILL",
+      "TEXT_FILL"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": "warpcore/graphite/faint",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/graphite/faint"
+       ],
+       "hex": "#5F6066",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4902,
+        "c": 0.0096,
+        "h": 278.5,
+        "css": "oklch(49.02% 0.0096 278.5)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": "warpcore/stone/faint",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/stone/faint"
+       ],
+       "hex": "#A3A4AB",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7201,
+        "c": 0.0101,
+        "h": 279.6,
+        "css": "oklch(72.01% 0.0101 279.6)"
+       }
+      },
+      "vale / graphite": {
+       "alias": "vale/graphite/faint",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/graphite/faint"
+       ],
+       "hex": "#5B6265",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4911,
+        "c": 0.01,
+        "h": 225.2,
+        "css": "oklch(49.11% 0.0100 225.2)"
+       }
+      },
+      "vale / stone": {
+       "alias": "vale/stone/faint",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/stone/faint"
+       ],
+       "hex": "#9EA6AA",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.72,
+        "c": 0.0108,
+        "h": 229.0,
+        "css": "oklch(72.00% 0.0108 229.0)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": "lockdown/graphite/faint",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/graphite/faint"
+       ],
+       "hex": "#5C625E",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4896,
+        "c": 0.0098,
+        "h": 156.9,
+        "css": "oklch(48.96% 0.0098 156.9)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": "lockdown/stone/faint",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/stone/faint"
+       ],
+       "hex": "#A0A6A1",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7188,
+        "c": 0.0099,
+        "h": 150.6,
+        "css": "oklch(71.88% 0.0099 150.6)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": "synapse/graphite/faint",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/graphite/faint"
+       ],
+       "hex": "#655E61",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4895,
+        "c": 0.0101,
+        "h": 349.6,
+        "css": "oklch(48.95% 0.0101 349.6)"
+       }
+      },
+      "synapse / stone": {
+       "alias": "synapse/stone/faint",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/stone/faint"
+       ],
+       "hex": "#AAA2A5",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7199,
+        "c": 0.0102,
+        "h": 352.5,
+        "css": "oklch(71.99% 0.0102 352.5)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:129",
+     "name": "text/label",
+     "type": "COLOR",
+     "scopes": [
+      "SHAPE_FILL",
+      "TEXT_FILL"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": "warpcore/graphite/mute",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/graphite/mute"
+       ],
+       "hex": "#B2B4BA",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7701,
+        "c": 0.0088,
+        "h": 271.3,
+        "css": "oklch(77.01% 0.0088 271.3)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": "warpcore/stone/mute",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/stone/mute"
+       ],
+       "hex": "#67696E",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5207,
+        "c": 0.0082,
+        "h": 268.5,
+        "css": "oklch(52.07% 0.0082 268.5)"
+       }
+      },
+      "vale / graphite": {
+       "alias": "vale/graphite/mute",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/graphite/mute"
+       ],
+       "hex": "#AFB5B9",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7695,
+        "c": 0.0088,
+        "h": 236.6,
+        "css": "oklch(76.95% 0.0088 236.6)"
+       }
+      },
+      "vale / stone": {
+       "alias": "vale/stone/mute",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/stone/mute"
+       ],
+       "hex": "#646A6D",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5201,
+        "c": 0.0088,
+        "h": 229.0,
+        "css": "oklch(52.01% 0.0088 229.0)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": "lockdown/graphite/mute",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/graphite/mute"
+       ],
+       "hex": "#B0B6B1",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.77,
+        "c": 0.0097,
+        "h": 150.6,
+        "css": "oklch(77.00% 0.0097 150.6)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": "lockdown/stone/mute",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/stone/mute"
+       ],
+       "hex": "#656A66",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5186,
+        "c": 0.0087,
+        "h": 151.8,
+        "css": "oklch(51.86% 0.0087 151.8)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": "synapse/graphite/mute",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/graphite/mute"
+       ],
+       "hex": "#B9B2B5",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7702,
+        "c": 0.009,
+        "h": 349.3,
+        "css": "oklch(77.02% 0.0090 349.3)"
+       }
+      },
+      "synapse / stone": {
+       "alias": "synapse/stone/mute",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/stone/mute"
+       ],
+       "hex": "#6D6769",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5199,
+        "c": 0.0081,
+        "h": 355.0,
+        "css": "oklch(51.99% 0.0081 355.0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:130",
+     "name": "text/secondary",
+     "type": "COLOR",
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": "warpcore/graphite/sub",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/graphite/sub"
+       ],
+       "hex": "#D3D4D8",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.8703,
+        "c": 0.0056,
+        "h": 275.0,
+        "css": "oklch(87.03% 0.0056 275.0)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": "warpcore/stone/sub",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/stone/sub"
+       ],
+       "hex": "#3C3D40",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.3602,
+        "c": 0.0053,
+        "h": 271.3,
+        "css": "oklch(36.02% 0.0053 271.3)"
+       }
+      },
+      "vale / graphite": {
+       "alias": "vale/graphite/sub",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/graphite/sub"
+       ],
+       "hex": "#D0D5D7",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.8697,
+        "c": 0.0061,
+        "h": 223.5,
+        "css": "oklch(86.97% 0.0061 223.5)"
+       }
+      },
+      "vale / stone": {
+       "alias": "vale/stone/sub",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/stone/sub"
+       ],
+       "hex": "#3A3E40",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.3608,
+        "c": 0.0064,
+        "h": 229.0,
+        "css": "oklch(36.08% 0.0064 229.0)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": "lockdown/graphite/sub",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/graphite/sub"
+       ],
+       "hex": "#D1D5D2",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.8691,
+        "c": 0.006,
+        "h": 153.8,
+        "css": "oklch(86.91% 0.0060 153.8)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": "lockdown/stone/sub",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/stone/sub"
+       ],
+       "hex": "#3B3E3C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.3603,
+        "c": 0.0053,
+        "h": 157.0,
+        "css": "oklch(36.03% 0.0053 157.0)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": "synapse/graphite/sub",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/graphite/sub"
+       ],
+       "hex": "#D8D3D4",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.8711,
+        "c": 0.0057,
+        "h": 3.4,
+        "css": "oklch(87.11% 0.0057 3.4)"
+       }
+      },
+      "synapse / stone": {
+       "alias": "synapse/stone/sub",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/stone/sub"
+       ],
+       "hex": "#403C3D",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.3606,
+        "c": 0.0058,
+        "h": 0.3,
+        "css": "oklch(36.06% 0.0058 0.3)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:131",
+     "name": "text/body",
+     "type": "COLOR",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL",
+      "TEXT_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": "warpcore/graphite/ink",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/graphite/ink"
+       ],
+       "hex": "#EFF0F3",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9552,
+        "c": 0.0041,
+        "h": 271.4,
+        "css": "oklch(95.52% 0.0041 271.4)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": "warpcore/stone/ink",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/stone/ink"
+       ],
+       "hex": "#151618",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.1999,
+        "c": 0.0043,
+        "h": 264.5,
+        "css": "oklch(19.99% 0.0043 264.5)"
+       }
+      },
+      "vale / graphite": {
+       "alias": "vale/graphite/ink",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/graphite/ink"
+       ],
+       "hex": "#EDF1F3",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9557,
+        "c": 0.0051,
+        "h": 228.8,
+        "css": "oklch(95.57% 0.0051 228.8)"
+       }
+      },
+      "vale / stone": {
+       "alias": "vale/stone/ink",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/stone/ink"
+       ],
+       "hex": "#141618",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.1989,
+        "c": 0.0051,
+        "h": 248.1,
+        "css": "oklch(19.89% 0.0051 248.1)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": "lockdown/graphite/ink",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/graphite/ink"
+       ],
+       "hex": "#EEF1EE",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.955,
+        "c": 0.0051,
+        "h": 145.5,
+        "css": "oklch(95.50% 0.0051 145.5)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": "lockdown/stone/ink",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/stone/ink"
+       ],
+       "hex": "#141715",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2006,
+        "c": 0.0061,
+        "h": 156.6,
+        "css": "oklch(20.06% 0.0061 156.6)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": "synapse/graphite/ink",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/graphite/ink"
+       ],
+       "hex": "#F3EFF0",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9555,
+        "c": 0.0045,
+        "h": 360.0,
+        "css": "oklch(95.55% 0.0045 360.0)"
+       }
+      },
+      "synapse / stone": {
+       "alias": "synapse/stone/ink",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/stone/ink"
+       ],
+       "hex": "#181516",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.1997,
+        "c": 0.0052,
+        "h": 355.3,
+        "css": "oklch(19.97% 0.0052 355.3)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:132",
+     "name": "primary/fill",
+     "type": "COLOR",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": "warpcore/graphite/org",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/graphite/org"
+       ],
+       "hex": "#5146EE",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5203,
+        "c": 0.2403,
+        "h": 276.9,
+        "css": "oklch(52.03% 0.2403 276.9)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": "warpcore/stone/org",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/stone/org"
+       ],
+       "hex": "#4837E0",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4808,
+        "c": 0.2403,
+        "h": 276.9,
+        "css": "oklch(48.08% 0.2403 276.9)"
+       }
+      },
+      "vale / graphite": {
+       "alias": "vale/graphite/org",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/graphite/org"
+       ],
+       "hex": "#27728F",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5193,
+        "c": 0.085,
+        "h": 227.8,
+        "css": "oklch(51.93% 0.0850 227.8)"
+       }
+      },
+      "vale / stone": {
+       "alias": "vale/stone/org",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/stone/org"
+       ],
+       "hex": "#186683",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4787,
+        "c": 0.0851,
+        "h": 228.4,
+        "css": "oklch(47.87% 0.0851 228.4)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": "lockdown/graphite/org",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/graphite/org"
+       ],
+       "hex": "#008231",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5289,
+        "c": 0.1538,
+        "h": 147.8,
+        "css": "oklch(52.89% 0.1538 147.8)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": "lockdown/stone/org",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/stone/org"
+       ],
+       "hex": "#007625",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4926,
+        "c": 0.1489,
+        "h": 146.4,
+        "css": "oklch(49.26% 0.1489 146.4)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": "synapse/graphite/org",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/graphite/org"
+       ],
+       "hex": "#B90D75",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5196,
+        "c": 0.2096,
+        "h": 352.1,
+        "css": "oklch(51.96% 0.2096 352.1)"
+       }
+      },
+      "synapse / stone": {
+       "alias": "synapse/stone/org",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/stone/org"
+       ],
+       "hex": "#AB006A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4863,
+        "c": 0.2012,
+        "h": 352.5,
+        "css": "oklch(48.63% 0.2012 352.5)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:133",
+     "name": "primary/on-fill",
+     "type": "COLOR",
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": "warpcore/graphite/onO",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/graphite/onO"
+       ],
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": "warpcore/stone/onO",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/stone/onO"
+       ],
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      },
+      "vale / graphite": {
+       "alias": "vale/graphite/onO",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/graphite/onO"
+       ],
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      },
+      "vale / stone": {
+       "alias": "vale/stone/onO",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/stone/onO"
+       ],
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": "lockdown/graphite/onO",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/graphite/onO"
+       ],
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": "lockdown/stone/onO",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/stone/onO"
+       ],
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": "synapse/graphite/onO",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/graphite/onO"
+       ],
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      },
+      "synapse / stone": {
+       "alias": "synapse/stone/onO",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/stone/onO"
+       ],
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:134",
+     "name": "primary/text",
+     "type": "COLOR",
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": "warpcore/graphite/ptext",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/graphite/ptext"
+       ],
+       "hex": "#A1AEFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.772,
+        "c": 0.1168,
+        "h": 276.3,
+        "css": "oklch(77.20% 0.1168 276.3)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": "warpcore/stone/ptext",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/stone/ptext"
+       ],
+       "hex": "#4E4DCD",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4998,
+        "c": 0.1925,
+        "h": 277.2,
+        "css": "oklch(49.98% 0.1925 277.2)"
+       }
+      },
+      "vale / graphite": {
+       "alias": "vale/graphite/ptext",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/graphite/ptext"
+       ],
+       "hex": "#86BDD7",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7694,
+        "c": 0.0682,
+        "h": 229.0,
+        "css": "oklch(76.94% 0.0682 229.0)"
+       }
+      },
+      "vale / stone": {
+       "alias": "vale/stone/ptext",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/stone/ptext"
+       ],
+       "hex": "#356B82",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5006,
+        "c": 0.0679,
+        "h": 228.2,
+        "css": "oklch(50.06% 0.0679 228.2)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": "lockdown/graphite/ptext",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/graphite/ptext"
+       ],
+       "hex": "#67CA85",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7611,
+        "c": 0.1367,
+        "h": 151.8,
+        "css": "oklch(76.11% 0.1367 151.8)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": "lockdown/stone/ptext",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/stone/ptext"
+       ],
+       "hex": "#007839",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5012,
+        "c": 0.134,
+        "h": 151.3,
+        "css": "oklch(50.12% 0.1340 151.3)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": "synapse/graphite/ptext",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/graphite/ptext"
+       ],
+       "hex": "#FF8FCC",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7875,
+        "c": 0.1518,
+        "h": 347.3,
+        "css": "oklch(78.75% 0.1518 347.3)"
+       }
+      },
+      "synapse / stone": {
+       "alias": "synapse/stone/ptext",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/stone/ptext"
+       ],
+       "hex": "#A52C6D",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5,
+        "c": 0.168,
+        "h": 352.1,
+        "css": "oklch(50.00% 0.1680 352.1)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:135",
+     "name": "primary/soft",
+     "type": "COLOR",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": "warpcore/graphite/psoft",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/graphite/psoft"
+       ],
+       "hex": "#1F2343",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.27,
+        "c": 0.0594,
+        "h": 276.3,
+        "css": "oklch(27.00% 0.0594 276.3)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": "warpcore/stone/psoft",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/stone/psoft"
+       ],
+       "hex": "#D5DDFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9022,
+        "c": 0.0474,
+        "h": 275.0,
+        "css": "oklch(90.22% 0.0474 275.0)"
+       }
+      },
+      "vale / graphite": {
+       "alias": "vale/graphite/psoft",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/graphite/psoft"
+       ],
+       "hex": "#1B292F",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2709,
+        "c": 0.022,
+        "h": 226.4,
+        "css": "oklch(27.09% 0.0220 226.4)"
+       }
+      },
+      "vale / stone": {
+       "alias": "vale/stone/psoft",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/stone/psoft"
+       ],
+       "hex": "#D2E3EB",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9055,
+        "c": 0.0212,
+        "h": 227.5,
+        "css": "oklch(90.55% 0.0212 227.5)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": "lockdown/graphite/psoft",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/graphite/psoft"
+       ],
+       "hex": "#152C1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2687,
+        "c": 0.0419,
+        "h": 152.5,
+        "css": "oklch(26.87% 0.0419 152.5)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": "lockdown/stone/psoft",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/stone/psoft"
+       ],
+       "hex": "#CCE8D2",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9045,
+        "c": 0.0419,
+        "h": 151.8,
+        "css": "oklch(90.45% 0.0419 151.8)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": "synapse/graphite/psoft",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/graphite/psoft"
+       ],
+       "hex": "#3A1B29",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.271,
+        "c": 0.0527,
+        "h": 352.7,
+        "css": "oklch(27.10% 0.0527 352.7)"
+       }
+      },
+      "synapse / stone": {
+       "alias": "synapse/stone/psoft",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/stone/psoft"
+       ],
+       "hex": "#FDD2E3",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9052,
+        "c": 0.0528,
+        "h": 352.5,
+        "css": "oklch(90.52% 0.0528 352.5)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:136",
+     "name": "secondary/live",
+     "type": "COLOR",
+     "scopes": [
+      "SHAPE_FILL",
+      "TEXT_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": "warpcore/graphite/sec",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/graphite/sec"
+       ],
+       "hex": "#1EC5E4",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7594,
+        "c": 0.1298,
+        "h": 215.0,
+        "css": "oklch(75.94% 0.1298 215.0)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": "warpcore/stone/sec",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/stone/sec"
+       ],
+       "hex": "#007491",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5188,
+        "c": 0.0967,
+        "h": 223.1,
+        "css": "oklch(51.88% 0.0967 223.1)"
+       }
+      },
+      "vale / graphite": {
+       "alias": "vale/graphite/sec",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/graphite/sec"
+       ],
+       "hex": "#87C0A6",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.761,
+        "c": 0.0702,
+        "h": 164.6,
+        "css": "oklch(76.10% 0.0702 164.6)"
+       }
+      },
+      "vale / stone": {
+       "alias": "vale/stone/sec",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/stone/sec"
+       ],
+       "hex": "#397059",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5003,
+        "c": 0.0699,
+        "h": 164.6,
+        "css": "oklch(50.03% 0.0699 164.6)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": "lockdown/graphite/sec",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/graphite/sec"
+       ],
+       "hex": "#7CBBF0",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7697,
+        "c": 0.1001,
+        "h": 245.0,
+        "css": "oklch(76.97% 0.1001 245.0)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": "lockdown/stone/sec",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/stone/sec"
+       ],
+       "hex": "#296898",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4998,
+        "c": 0.0999,
+        "h": 244.9,
+        "css": "oklch(49.98% 0.0999 244.9)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": "synapse/graphite/sec",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/graphite/sec"
+       ],
+       "hex": "#31C8C9",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7591,
+        "c": 0.1197,
+        "h": 195.6,
+        "css": "oklch(75.91% 0.1197 195.6)"
+       }
+      },
+      "synapse / stone": {
+       "alias": "synapse/stone/sec",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/stone/sec"
+       ],
+       "hex": "#007778",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5158,
+        "c": 0.0879,
+        "h": 195.8,
+        "css": "oklch(51.58% 0.0879 195.8)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:137",
+     "name": "needs-you/fill",
+     "type": "COLOR",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL",
+      "TEXT_FILL"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": "warpcore/graphite/yel",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/graphite/yel"
+       ],
+       "hex": "#EDE54A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9017,
+        "c": 0.1686,
+        "h": 106.4,
+        "css": "oklch(90.17% 0.1686 106.4)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": "warpcore/stone/yel",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/stone/yel"
+       ],
+       "hex": "#EDE54A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9017,
+        "c": 0.1686,
+        "h": 106.4,
+        "css": "oklch(90.17% 0.1686 106.4)"
+       }
+      },
+      "vale / graphite": {
+       "alias": "vale/graphite/yel",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/graphite/yel"
+       ],
+       "hex": "#EDE54A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9017,
+        "c": 0.1686,
+        "h": 106.4,
+        "css": "oklch(90.17% 0.1686 106.4)"
+       }
+      },
+      "vale / stone": {
+       "alias": "vale/stone/yel",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/stone/yel"
+       ],
+       "hex": "#EDE54A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9017,
+        "c": 0.1686,
+        "h": 106.4,
+        "css": "oklch(90.17% 0.1686 106.4)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": "lockdown/graphite/yel",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/graphite/yel"
+       ],
+       "hex": "#EDE54A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9017,
+        "c": 0.1686,
+        "h": 106.4,
+        "css": "oklch(90.17% 0.1686 106.4)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": "lockdown/stone/yel",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/stone/yel"
+       ],
+       "hex": "#EDE54A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9017,
+        "c": 0.1686,
+        "h": 106.4,
+        "css": "oklch(90.17% 0.1686 106.4)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": "synapse/graphite/yel",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/graphite/yel"
+       ],
+       "hex": "#EDE54A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9017,
+        "c": 0.1686,
+        "h": 106.4,
+        "css": "oklch(90.17% 0.1686 106.4)"
+       }
+      },
+      "synapse / stone": {
+       "alias": "synapse/stone/yel",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/stone/yel"
+       ],
+       "hex": "#EDE54A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9017,
+        "c": 0.1686,
+        "h": 106.4,
+        "css": "oklch(90.17% 0.1686 106.4)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:5:138",
+     "name": "needs-you/on-fill",
+     "type": "COLOR",
+     "scopes": [
+      "FRAME_FILL",
+      "TEXT_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": "warpcore/graphite/onYel",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/graphite/onYel"
+       ],
+       "hex": "#1C1C1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2264,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(22.64% 0.0000 0)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": "warpcore/stone/onYel",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/stone/onYel"
+       ],
+       "hex": "#1C1C1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2264,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(22.64% 0.0000 0)"
+       }
+      },
+      "vale / graphite": {
+       "alias": "vale/graphite/onYel",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/graphite/onYel"
+       ],
+       "hex": "#1C1C1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2264,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(22.64% 0.0000 0)"
+       }
+      },
+      "vale / stone": {
+       "alias": "vale/stone/onYel",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/stone/onYel"
+       ],
+       "hex": "#1C1C1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2264,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(22.64% 0.0000 0)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": "lockdown/graphite/onYel",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/graphite/onYel"
+       ],
+       "hex": "#1C1C1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2264,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(22.64% 0.0000 0)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": "lockdown/stone/onYel",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/stone/onYel"
+       ],
+       "hex": "#1C1C1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2264,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(22.64% 0.0000 0)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": "synapse/graphite/onYel",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/graphite/onYel"
+       ],
+       "hex": "#1C1C1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2264,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(22.64% 0.0000 0)"
+       }
+      },
+      "synapse / stone": {
+       "alias": "synapse/stone/onYel",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/stone/onYel"
+       ],
+       "hex": "#1C1C1C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2264,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(22.64% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:7:2",
+     "name": "primary/display",
+     "type": "COLOR",
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "description": "Primary as large type (36px and up). Solved to APCA Lc 45, so it stays closer to the identity hue than primary/text.",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": "warpcore/graphite/pdisp",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/graphite/pdisp"
+       ],
+       "hex": "#888EFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.6928,
+        "c": 0.1638,
+        "h": 278.9,
+        "css": "oklch(69.28% 0.1638 278.9)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": "warpcore/stone/pdisp",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "warpcore/stone/pdisp"
+       ],
+       "hex": "#4837E0",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4808,
+        "c": 0.2403,
+        "h": 276.9,
+        "css": "oklch(48.08% 0.2403 276.9)"
+       }
+      },
+      "vale / graphite": {
+       "alias": "vale/graphite/pdisp",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/graphite/pdisp"
+       ],
+       "hex": "#58A0BE",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.6706,
+        "c": 0.0847,
+        "h": 227.2,
+        "css": "oklch(67.06% 0.0847 227.2)"
+       }
+      },
+      "vale / stone": {
+       "alias": "vale/stone/pdisp",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "vale/stone/pdisp"
+       ],
+       "hex": "#186683",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4787,
+        "c": 0.0851,
+        "h": 228.4,
+        "css": "oklch(47.87% 0.0851 228.4)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": "lockdown/graphite/pdisp",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/graphite/pdisp"
+       ],
+       "hex": "#11AE5B",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.6591,
+        "c": 0.1692,
+        "h": 152.2,
+        "css": "oklch(65.91% 0.1692 152.2)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": "lockdown/stone/pdisp",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "lockdown/stone/pdisp"
+       ],
+       "hex": "#007625",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4926,
+        "c": 0.1489,
+        "h": 146.4,
+        "css": "oklch(49.26% 0.1489 146.4)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": "synapse/graphite/pdisp",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/graphite/pdisp"
+       ],
+       "hex": "#FA59AC",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7005,
+        "c": 0.2107,
+        "h": 352.0,
+        "css": "oklch(70.05% 0.2107 352.0)"
+       }
+      },
+      "synapse / stone": {
+       "alias": "synapse/stone/pdisp",
+       "aliasCollection": "Unicron / Primitives",
+       "aliasChain": [
+        "synapse/stone/pdisp"
+       ],
+       "hex": "#AB006A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4863,
+        "c": 0.2012,
+        "h": 352.5,
+        "css": "oklch(48.63% 0.2012 352.5)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:30:2325",
+     "name": "critical/fill",
+     "type": "COLOR",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "",
+     "note": "literal value in every mode (no primitive behind it); identical across the four apps",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#BE2323",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5199,
+        "c": 0.1902,
+        "h": 27.0,
+        "css": "oklch(51.99% 0.1902 27.0)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#B7191C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4999,
+        "c": 0.1903,
+        "h": 27.1,
+        "css": "oklch(49.99% 0.1903 27.1)"
+       }
+      },
+      "vale / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#BE2323",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5199,
+        "c": 0.1902,
+        "h": 27.0,
+        "css": "oklch(51.99% 0.1902 27.0)"
+       }
+      },
+      "vale / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#B7191C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4999,
+        "c": 0.1903,
+        "h": 27.1,
+        "css": "oklch(49.99% 0.1903 27.1)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#BE2323",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5199,
+        "c": 0.1902,
+        "h": 27.0,
+        "css": "oklch(51.99% 0.1902 27.0)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#B7191C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4999,
+        "c": 0.1903,
+        "h": 27.1,
+        "css": "oklch(49.99% 0.1903 27.1)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#BE2323",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5199,
+        "c": 0.1902,
+        "h": 27.0,
+        "css": "oklch(51.99% 0.1902 27.0)"
+       }
+      },
+      "synapse / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#B7191C",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.4999,
+        "c": 0.1903,
+        "h": 27.1,
+        "css": "oklch(49.99% 0.1903 27.1)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:30:2326",
+     "name": "critical/on-fill",
+     "type": "COLOR",
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "description": "",
+     "note": "literal value in every mode (no primitive behind it); identical across the four apps",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      },
+      "vale / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      },
+      "vale / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      },
+      "synapse / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#FFFFFF",
+       "alpha": 1,
+       "oklch": {
+        "l": 1.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(100.00% 0.0000 0)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:30:2327",
+     "name": "critical/text",
+     "type": "COLOR",
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "description": "",
+     "note": "literal value in every mode (no primitive behind it); identical across the four apps",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#FF978A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7819,
+        "c": 0.1273,
+        "h": 27.9,
+        "css": "oklch(78.19% 0.1273 27.9)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#B6322D",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5191,
+        "c": 0.1696,
+        "h": 27.1,
+        "css": "oklch(51.91% 0.1696 27.1)"
+       }
+      },
+      "vale / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#FF978A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7819,
+        "c": 0.1273,
+        "h": 27.9,
+        "css": "oklch(78.19% 0.1273 27.9)"
+       }
+      },
+      "vale / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#B6322D",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5191,
+        "c": 0.1696,
+        "h": 27.1,
+        "css": "oklch(51.91% 0.1696 27.1)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#FF978A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7819,
+        "c": 0.1273,
+        "h": 27.9,
+        "css": "oklch(78.19% 0.1273 27.9)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#B6322D",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5191,
+        "c": 0.1696,
+        "h": 27.1,
+        "css": "oklch(51.91% 0.1696 27.1)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#FF978A",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.7819,
+        "c": 0.1273,
+        "h": 27.9,
+        "css": "oklch(78.19% 0.1273 27.9)"
+       }
+      },
+      "synapse / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#B6322D",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.5191,
+        "c": 0.1696,
+        "h": 27.1,
+        "css": "oklch(51.91% 0.1696 27.1)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:30:2328",
+     "name": "critical/soft",
+     "type": "COLOR",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "",
+     "note": "literal value in every mode (no primitive behind it); identical across the four apps",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#3E1F1B",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2807,
+        "c": 0.0491,
+        "h": 28.3,
+        "css": "oklch(28.07% 0.0491 28.3)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#FFD9D3",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9156,
+        "c": 0.0434,
+        "h": 28.5,
+        "css": "oklch(91.56% 0.0434 28.5)"
+       }
+      },
+      "vale / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#3E1F1B",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2807,
+        "c": 0.0491,
+        "h": 28.3,
+        "css": "oklch(28.07% 0.0491 28.3)"
+       }
+      },
+      "vale / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#FFD9D3",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9156,
+        "c": 0.0434,
+        "h": 28.5,
+        "css": "oklch(91.56% 0.0434 28.5)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#3E1F1B",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2807,
+        "c": 0.0491,
+        "h": 28.3,
+        "css": "oklch(28.07% 0.0491 28.3)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#FFD9D3",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9156,
+        "c": 0.0434,
+        "h": 28.5,
+        "css": "oklch(91.56% 0.0434 28.5)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#3E1F1B",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.2807,
+        "c": 0.0491,
+        "h": 28.3,
+        "css": "oklch(28.07% 0.0491 28.3)"
+       }
+      },
+      "synapse / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#FFD9D3",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.9156,
+        "c": 0.0434,
+        "h": 28.5,
+        "css": "oklch(91.56% 0.0434 28.5)"
+       }
+      }
+     }
+    },
+    {
+     "id": "VariableID:54:50",
+     "name": "surface/scrim",
+     "type": "COLOR",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "",
+     "note": "literal value in every mode (no primitive behind it); identical across the four apps",
+     "valuesByMode": {
+      "warpcore / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#000000",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(0.00% 0.0000 0)"
+       }
+      },
+      "warpcore / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#141618",
+       "alpha": 0.64,
+       "oklch": {
+        "l": 0.1989,
+        "c": 0.0051,
+        "h": 248.1,
+        "css": "oklch(19.89% 0.0051 248.1)"
+       }
+      },
+      "vale / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#000000",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(0.00% 0.0000 0)"
+       }
+      },
+      "vale / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#141618",
+       "alpha": 0.64,
+       "oklch": {
+        "l": 0.1989,
+        "c": 0.0051,
+        "h": 248.1,
+        "css": "oklch(19.89% 0.0051 248.1)"
+       }
+      },
+      "lockdown / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#000000",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(0.00% 0.0000 0)"
+       }
+      },
+      "lockdown / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#141618",
+       "alpha": 0.64,
+       "oklch": {
+        "l": 0.1989,
+        "c": 0.0051,
+        "h": 248.1,
+        "css": "oklch(19.89% 0.0051 248.1)"
+       }
+      },
+      "synapse / graphite": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#000000",
+       "alpha": 1,
+       "oklch": {
+        "l": 0.0,
+        "c": 0.0,
+        "h": null,
+        "css": "oklch(0.00% 0.0000 0)"
+       }
+      },
+      "synapse / stone": {
+       "alias": null,
+       "aliasChain": [],
+       "hex": "#141618",
+       "alpha": 0.64,
+       "oklch": {
+        "l": 0.1989,
+        "c": 0.0051,
+        "h": 248.1,
+        "css": "oklch(19.89% 0.0051 248.1)"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VariableCollectionId:7:11",
+   "name": "Unicron / Space",
+   "modes": [
+    {
+     "modeId": "7:0",
+     "name": "Default"
+    }
+   ],
+   "defaultModeId": "7:0",
+   "variables": [
+    {
+     "id": "VariableID:7:12",
+     "name": "space/000",
+     "type": "FLOAT",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "0 × 4px baseline",
+     "valuesByMode": {
+      "Default": 0
+     }
+    },
+    {
+     "id": "VariableID:7:13",
+     "name": "space/002",
+     "type": "FLOAT",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "2px half-step, inside components only",
+     "valuesByMode": {
+      "Default": 2
+     }
+    },
+    {
+     "id": "VariableID:7:14",
+     "name": "space/004",
+     "type": "FLOAT",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "1 × 4px baseline",
+     "valuesByMode": {
+      "Default": 4
+     }
+    },
+    {
+     "id": "VariableID:7:15",
+     "name": "space/006",
+     "type": "FLOAT",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "6px half-step, inside components only",
+     "valuesByMode": {
+      "Default": 6
+     }
+    },
+    {
+     "id": "VariableID:7:16",
+     "name": "space/008",
+     "type": "FLOAT",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "2 × 4px baseline",
+     "valuesByMode": {
+      "Default": 8
+     }
+    },
+    {
+     "id": "VariableID:7:17",
+     "name": "space/010",
+     "type": "FLOAT",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "10px half-step, inside components only",
+     "valuesByMode": {
+      "Default": 10
+     }
+    },
+    {
+     "id": "VariableID:7:18",
+     "name": "space/012",
+     "type": "FLOAT",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "3 × 4px baseline",
+     "valuesByMode": {
+      "Default": 12
+     }
+    },
+    {
+     "id": "VariableID:7:19",
+     "name": "space/014",
+     "type": "FLOAT",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "14px half-step, inside components only",
+     "valuesByMode": {
+      "Default": 14
+     }
+    },
+    {
+     "id": "VariableID:7:20",
+     "name": "space/016",
+     "type": "FLOAT",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "4 × 4px baseline",
+     "valuesByMode": {
+      "Default": 16
+     }
+    },
+    {
+     "id": "VariableID:7:21",
+     "name": "space/020",
+     "type": "FLOAT",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "5 × 4px baseline",
+     "valuesByMode": {
+      "Default": 20
+     }
+    },
+    {
+     "id": "VariableID:7:22",
+     "name": "space/024",
+     "type": "FLOAT",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "6 × 4px baseline",
+     "valuesByMode": {
+      "Default": 24
+     }
+    },
+    {
+     "id": "VariableID:7:23",
+     "name": "space/028",
+     "type": "FLOAT",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "7 × 4px baseline",
+     "valuesByMode": {
+      "Default": 28
+     }
+    },
+    {
+     "id": "VariableID:7:24",
+     "name": "space/032",
+     "type": "FLOAT",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "8 × 4px baseline",
+     "valuesByMode": {
+      "Default": 32
+     }
+    },
+    {
+     "id": "VariableID:7:25",
+     "name": "space/040",
+     "type": "FLOAT",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "10 × 4px baseline",
+     "valuesByMode": {
+      "Default": 40
+     }
+    },
+    {
+     "id": "VariableID:7:26",
+     "name": "space/048",
+     "type": "FLOAT",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "12 × 4px baseline",
+     "valuesByMode": {
+      "Default": 48
+     }
+    },
+    {
+     "id": "VariableID:7:27",
+     "name": "space/056",
+     "type": "FLOAT",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "14 × 4px baseline",
+     "valuesByMode": {
+      "Default": 56
+     }
+    },
+    {
+     "id": "VariableID:7:28",
+     "name": "space/064",
+     "type": "FLOAT",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "16 × 4px baseline",
+     "valuesByMode": {
+      "Default": 64
+     }
+    },
+    {
+     "id": "VariableID:7:29",
+     "name": "space/096",
+     "type": "FLOAT",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "24 × 4px baseline",
+     "valuesByMode": {
+      "Default": 96
+     }
+    },
+    {
+     "id": "VariableID:7:30",
+     "name": "radius/none",
+     "type": "FLOAT",
+     "scopes": [
+      "CORNER_RADIUS"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "Default": 0
+     }
+    },
+    {
+     "id": "VariableID:7:31",
+     "name": "radius/control",
+     "type": "FLOAT",
+     "scopes": [
+      "CORNER_RADIUS"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "Default": 2
+     }
+    },
+    {
+     "id": "VariableID:7:32",
+     "name": "radius/round",
+     "type": "FLOAT",
+     "scopes": [
+      "CORNER_RADIUS"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "Default": 999
+     }
+    },
+    {
+     "id": "VariableID:27:1982",
+     "name": "size/control",
+     "type": "FLOAT",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "Default": 48
+     }
+    },
+    {
+     "id": "VariableID:27:1983",
+     "name": "size/touch-min",
+     "type": "FLOAT",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "",
+     "valuesByMode": {
+      "Default": 44
+     }
+    }
+   ]
+  }
+ ],
+ "textStyles": [
+  {
+   "id": "S:c95e3613cdd9a3a9dd5897886caaf9f46a0fb675,",
+   "name": "Unicron Type/display",
+   "role": "display",
+   "fontFamily": "Geist",
+   "fontStyle": "Bold",
+   "fontWeight": 700,
+   "fontSize": 72.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 68.0
+   },
+   "lineHeightRatio": 0.9444,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": -4.0
+   },
+   "letterSpacingEm": -0.04,
+   "letterSpacingPx": -2.88,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Bold 72/68 (17 baselines)"
+  },
+  {
+   "id": "S:d1482c82fb84fdd98dd8a8125efecd9647933dc2,",
+   "name": "Unicron Type/display/compact",
+   "role": "display/compact",
+   "fontFamily": "Geist",
+   "fontStyle": "Bold",
+   "fontWeight": 700,
+   "fontSize": 48.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 48.0
+   },
+   "lineHeightRatio": 1.0,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": -3.0
+   },
+   "letterSpacingEm": -0.03,
+   "letterSpacingPx": -1.44,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Bold 48/48 (12 baselines)"
+  },
+  {
+   "id": "S:d4f1c16850e9fe61641ad5cf3f7772d7e865baea,",
+   "name": "Unicron Type/title",
+   "role": "title",
+   "fontFamily": "Geist",
+   "fontStyle": "Bold",
+   "fontWeight": 700,
+   "fontSize": 32.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 36.0
+   },
+   "lineHeightRatio": 1.125,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": -1.5
+   },
+   "letterSpacingEm": -0.015,
+   "letterSpacingPx": -0.48,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Bold 32/36 (9 baselines)"
+  },
+  {
+   "id": "S:82a1ed31534710743eccbb2664f09aec0063ba4d,",
+   "name": "Unicron Type/lead",
+   "role": "lead",
+   "fontFamily": "Geist",
+   "fontStyle": "Medium",
+   "fontWeight": 500,
+   "fontSize": 24.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 32.0
+   },
+   "lineHeightRatio": 1.3333,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": -1.0
+   },
+   "letterSpacingEm": -0.01,
+   "letterSpacingPx": -0.24,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Medium 24/32 (8 baselines)"
+  },
+  {
+   "id": "S:7cf72e102955ce5df697d0a38f1bff0329ad1c86,",
+   "name": "Unicron Type/subtitle",
+   "role": "subtitle",
+   "fontFamily": "Geist",
+   "fontStyle": "Medium",
+   "fontWeight": 500,
+   "fontSize": 18.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 28.0
+   },
+   "lineHeightRatio": 1.5556,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": -0.5
+   },
+   "letterSpacingEm": -0.005,
+   "letterSpacingPx": -0.09,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Medium 18/28 (7 baselines)"
+  },
+  {
+   "id": "S:85165832c63fc0d22bb928a44e39f3f3ddf22833,",
+   "name": "Unicron Type/body",
+   "role": "body",
+   "fontFamily": "Geist",
+   "fontStyle": "Regular",
+   "fontWeight": 400,
+   "fontSize": 16.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 24.0
+   },
+   "lineHeightRatio": 1.5,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": 0.0
+   },
+   "letterSpacingEm": 0.0,
+   "letterSpacingPx": 0.0,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Regular 16/24 (6 baselines)"
+  },
+  {
+   "id": "S:c2fa76730eff744761d48e35d2ae0a5b2c3a14d3,",
+   "name": "Unicron Type/body/strong",
+   "role": "body/strong",
+   "fontFamily": "Geist",
+   "fontStyle": "Medium",
+   "fontWeight": 500,
+   "fontSize": 16.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 24.0
+   },
+   "lineHeightRatio": 1.5,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": 0.0
+   },
+   "letterSpacingEm": 0.0,
+   "letterSpacingPx": 0.0,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Medium 16/24 (6 baselines)"
+  },
+  {
+   "id": "S:b1090db32ee4d1c567ba2d4a1fc49f019df33162,",
+   "name": "Unicron Type/response",
+   "role": "response",
+   "fontFamily": "Geist",
+   "fontStyle": "Regular",
+   "fontWeight": 400,
+   "fontSize": 17.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 28.0
+   },
+   "lineHeightRatio": 1.6471,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": 0.0
+   },
+   "letterSpacingEm": 0.0,
+   "letterSpacingPx": 0.0,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Regular 17/28 (7 baselines)"
+  },
+  {
+   "id": "S:8a4ccdc3ec3b4727ebb45ca8f38ed26081561438,",
+   "name": "Unicron Type/ui",
+   "role": "ui",
+   "fontFamily": "Geist",
+   "fontStyle": "Medium",
+   "fontWeight": 500,
+   "fontSize": 15.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 20.0
+   },
+   "lineHeightRatio": 1.3333,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": 0.0
+   },
+   "letterSpacingEm": 0.0,
+   "letterSpacingPx": 0.0,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Medium 15/20 (5 baselines)"
+  },
+  {
+   "id": "S:530c28815a14795f55c6d5982f279f42c4e99384,",
+   "name": "Unicron Type/ui/emphasis",
+   "role": "ui/emphasis",
+   "fontFamily": "Geist",
+   "fontStyle": "SemiBold",
+   "fontWeight": 600,
+   "fontSize": 15.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 20.0
+   },
+   "lineHeightRatio": 1.3333,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": 0.0
+   },
+   "letterSpacingEm": 0.0,
+   "letterSpacingPx": 0.0,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist SemiBold 15/20 (5 baselines)"
+  },
+  {
+   "id": "S:a67651eadf258e99bd88678185d156b94eef0e94,",
+   "name": "Unicron Type/label",
+   "role": "label",
+   "fontFamily": "Geist",
+   "fontStyle": "Medium",
+   "fontWeight": 500,
+   "fontSize": 14.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 20.0
+   },
+   "lineHeightRatio": 1.4286,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": 0.0
+   },
+   "letterSpacingEm": 0.0,
+   "letterSpacingPx": 0.0,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Medium 14/20 (5 baselines)"
+  },
+  {
+   "id": "S:69b9b91b3349b6947da660b850c369f9db9aa5fe,",
+   "name": "Unicron Type/caption",
+   "role": "caption",
+   "fontFamily": "Geist",
+   "fontStyle": "Regular",
+   "fontWeight": 400,
+   "fontSize": 13.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 20.0
+   },
+   "lineHeightRatio": 1.5385,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": 0.0
+   },
+   "letterSpacingEm": 0.0,
+   "letterSpacingPx": 0.0,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Regular 13/20 (5 baselines)"
+  },
+  {
+   "id": "S:2ac3246e1fad851a721af8b17fbe12d54a362678,",
+   "name": "Unicron Type/overline",
+   "role": "overline",
+   "fontFamily": "Geist Mono",
+   "fontStyle": "Medium",
+   "fontWeight": 500,
+   "fontSize": 11.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 16.0
+   },
+   "lineHeightRatio": 1.4545,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": 4.0
+   },
+   "letterSpacingEm": 0.04,
+   "letterSpacingPx": 0.44,
+   "textCase": "UPPER",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Mono Medium 11/16 (4 baselines)"
+  },
+  {
+   "id": "S:dfba22f16bfde8ab9c5ec2b640ac7a8522e6de81,",
+   "name": "Unicron Type/folio",
+   "role": "folio",
+   "fontFamily": "Geist Mono",
+   "fontStyle": "Medium",
+   "fontWeight": 500,
+   "fontSize": 12.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 20.0
+   },
+   "lineHeightRatio": 1.6667,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": 0.0
+   },
+   "letterSpacingEm": 0.0,
+   "letterSpacingPx": 0.0,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Mono Medium 12/20 (5 baselines)"
+  },
+  {
+   "id": "S:c1ff652d561ec617c51c938f6d67d33f04a6329d,",
+   "name": "Unicron Type/meta",
+   "role": "meta",
+   "fontFamily": "Geist Mono",
+   "fontStyle": "Regular",
+   "fontWeight": 400,
+   "fontSize": 12.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 20.0
+   },
+   "lineHeightRatio": 1.6667,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": 0.0
+   },
+   "letterSpacingEm": 0.0,
+   "letterSpacingPx": 0.0,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Mono Regular 12/20 (5 baselines)"
+  },
+  {
+   "id": "S:a79217bbc61ef3471c0bfcf16c283bccf06600d6,",
+   "name": "Unicron Type/code/inline",
+   "role": "code/inline",
+   "fontFamily": "Geist Mono",
+   "fontStyle": "Regular",
+   "fontWeight": 400,
+   "fontSize": 15.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 20.0
+   },
+   "lineHeightRatio": 1.3333,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": 0.0
+   },
+   "letterSpacingEm": 0.0,
+   "letterSpacingPx": 0.0,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Mono Regular 15/20 (5 baselines)"
+  },
+  {
+   "id": "S:cf90cd84174c212b16213e9a88aa4ffc5861953e,",
+   "name": "Unicron Type/code/display",
+   "role": "code/display",
+   "fontFamily": "Geist Mono",
+   "fontStyle": "Medium",
+   "fontWeight": 500,
+   "fontSize": 36.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 40.0
+   },
+   "lineHeightRatio": 1.1111,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": 12.0
+   },
+   "letterSpacingEm": 0.12,
+   "letterSpacingPx": 4.32,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Mono Medium 36/40 (10 baselines)"
+  },
+  {
+   "id": "S:0e02db6f0918e8644a7bb3e090e2a51a41e08858,",
+   "name": "Unicron Type/number/hero",
+   "role": "number/hero",
+   "fontFamily": "Geist",
+   "fontStyle": "Bold",
+   "fontWeight": 700,
+   "fontSize": 168.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 148.0
+   },
+   "lineHeightRatio": 0.881,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": -5.0
+   },
+   "letterSpacingEm": -0.05,
+   "letterSpacingPx": -8.4,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Bold 168/148 (37 baselines)"
+  },
+  {
+   "id": "S:13ce511c42caaee1b1ddce494052241a650efb54,",
+   "name": "Unicron Type/number/metric",
+   "role": "number/metric",
+   "fontFamily": "Geist",
+   "fontStyle": "Bold",
+   "fontWeight": 700,
+   "fontSize": 44.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 44.0
+   },
+   "lineHeightRatio": 1.0,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": -2.0
+   },
+   "letterSpacingEm": -0.02,
+   "letterSpacingPx": -0.88,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Bold 44/44 (11 baselines)"
+  },
+  {
+   "id": "S:00a527df6cbb25a960d86b02efb938cb92b3b4d2,",
+   "name": "Unicron Type/number/index",
+   "role": "number/index",
+   "fontFamily": "Geist",
+   "fontStyle": "Bold",
+   "fontWeight": 700,
+   "fontSize": 28.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 32.0
+   },
+   "lineHeightRatio": 1.1429,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": -2.0
+   },
+   "letterSpacingEm": -0.02,
+   "letterSpacingPx": -0.56,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Bold 28/32 (8 baselines)"
+  },
+  {
+   "id": "S:cca67e5f17815db705c7491190f39093b837f2b0,",
+   "name": "Unicron Type/number/count",
+   "role": "number/count",
+   "fontFamily": "Geist Mono",
+   "fontStyle": "Regular",
+   "fontWeight": 400,
+   "fontSize": 24.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 28.0
+   },
+   "lineHeightRatio": 1.1667,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": 0.0
+   },
+   "letterSpacingEm": 0.0,
+   "letterSpacingPx": 0.0,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Mono Regular 24/28 (7 baselines)"
+  },
+  {
+   "id": "S:3f4f4cbb381810e168aa8962970f86a3bcfcb7e5,",
+   "name": "Unicron Type/brand/wordmark",
+   "role": "brand/wordmark",
+   "fontFamily": "Geist",
+   "fontStyle": "Bold",
+   "fontWeight": 700,
+   "fontSize": 13.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 16.0
+   },
+   "lineHeightRatio": 1.2308,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": 12.0
+   },
+   "letterSpacingEm": 0.12,
+   "letterSpacingPx": 1.56,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Bold 13/16 (4 baselines)"
+  },
+  {
+   "id": "S:65aafbf94825284feed65889daff54d0d51a7366,",
+   "name": "Unicron Type/icon/glyph",
+   "role": "icon/glyph",
+   "fontFamily": "Geist",
+   "fontStyle": "Regular",
+   "fontWeight": 400,
+   "fontSize": 32.0,
+   "lineHeight": {
+    "unit": "PIXELS",
+    "value": 32.0
+   },
+   "lineHeightRatio": 1.0,
+   "letterSpacing": {
+    "unit": "PERCENT",
+    "value": 0.0
+   },
+   "letterSpacingEm": 0.0,
+   "letterSpacingPx": 0.0,
+   "textCase": "ORIGINAL",
+   "textDecoration": "NONE",
+   "paragraphSpacing": 0,
+   "paragraphIndent": 0,
+   "leadingTrim": "NONE",
+   "boundVariables": {},
+   "description": "Geist Regular 32/32 (8 baselines)"
+  }
+ ],
+ "effectStyles": [],
+ "paintStyles": [],
+ "gridStyles": []
+}

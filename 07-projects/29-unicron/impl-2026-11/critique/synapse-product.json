@@ -1,0 +1,244 @@
+{
+ "lens": "product",
+ "summary": "Who this review is for: the build agents, who will implement each brief exactly as written, and Sean, who will review the built screens. I checked the brief against the cross-app decisions, unicron-contract 5.1b, rules.md, apps-contract, the discovery spec and the code in /home/user/synapse.\n\nHow I checked:\n- I built my own list of every screen and feature from the code first: router.tsx, Shell, Rail, TopBar, every view, Inspector, Remedies, the settings sections, the tray in crates/sy-service and the generated types.\n- I then read sections 1 to 3, all 35 briefs (Y-01 to Y-35), and sections 5 to 7 of /home/user/workspace/07-projects/29-unicron/impl-2026-11/app-synapse-undrawn.md.\n- I looked at mobile-01-overview, mobile-16-settings, desktop-01-overview and states-02-scrolled. Nothing automated ran; each finding cites a file and line.\n\nTiming: the brief was written at 20:29 UTC and cross-app-decisions.md at 21:21. So the brief has not yet taken in the cross-app answers. Those differences are grouped into one should-fix, except where they block a build or a feature.\n\nMain problems:\n1. Existing imports become unreachable.\n2. Several existing features or states are dropped: per-issue detail, D192's run outcomes, the load set's token figures, the folder choice for a cloud resume, and hosted \"Still on\" versus \"off\".\n3. Some briefs give wrong or weaker safety behaviour:\n   - Decision issues get an in-app agent run that the engine refuses.\n   - The automatic Draft is sent through the paid agent cost check.\n   - The tool-run warning understates writes outside the workspace.\n   - Fix-back writes a branch in the original folder with no confirmation, while the copy says the original is never written.\n   - First run turns on D197's standing approval by default.\n4. Some data is invented: who drafted a fix, and the last session's agent.\n5. Some parts cannot be built from the merged Unicron parts: a yellow status line item (StatusItem is never needs-you), and disabled reasons shown only in a tooltip, which touch screens never show.\n6. The drawn phone Settings screen is replaced by a different design.\n\nCount: 16 must-fix, 15 should-fix, 5 notes.",
+ "findings": [
+  {
+   "severity": "must-fix",
+   "where": "Y-01 workspace menu (line 447), Y-23 Entry and Flow (lines 1449-1457), 3.2 table row 'Imports' (line 318), Y-30 'On this device' ADD",
+   "problem": "The list of imports cannot be reached. That list holds every import still in progress, past imports and, after this brief, every scorecard. Every 'Import a folder' entry opens the step-0 dialog and starts a new import. The workspace menu has only Import a folder, New workspace and Manage workspaces, even though 3.2 says Imports opens from it. Search and the command menu do not list imports. An import left mid-scan ('An import can be left and come back to') can only be reopened by typing /import?id= or by starting another import. This breaks apps-contract 1.3: nothing that exists today may become unreachable.",
+   "evidence": "Today Rail.tsx WorkspaceSwitcher has 'Import as a new workspace…', which goes to /import. There ImportView.tsx line 52 shows a picker of existing imports (NativeSelect aria-label 'Import') plus New import. Settings › Workspaces 'Import an existing one…' also links to /import (WorkspaceSections.tsx line 40). The brief moves scorecards out of Health into this same unreachable place (5.1 row 'Health → Create and import').",
+   "fix": "Add an 'Imports' row to the desktop workspace menu and to the phone workspace sheet, with the count of unfinished imports in its count slot, opening /import. Add it to Settings › Workspace as well. Keep 'Import a folder' as the step-0 dialog. Add imports to the command menu's Places. Add a test that /import can be reached in one press from the workspace menu."
+  },
+  {
+   "severity": "must-fix",
+   "where": "SY-01 (line 33), Y-01 status line (line 442), Y-04 'Something waits on you' (line 577), Y-26 arrival table (lines 1596-1599), Y-08 'Made but not committed' (line 771), Y-13 save-state table (lines 997-999)",
+   "problem": "The desktop 'waits on you' channel is built on a status line item in the needs-you tone, plus a toast for a waiting call. Neither can be built, and both break the cross-app message channels. Broken states are also put in the status line: NOT COMMITTED, NOT SAVED, CHANGED ON DISK and DELETED ON DISK.",
+   "evidence": "unicron-contract 5.1b #4: StatusItem tone is 'neutral / live / warning / critical (never needs-you)'. cross-app-decisions §1: 'Status lines are never yellow'. Waiting things go in a NeedsYou block at the top of the content column on every desktop screen. Toasts are for finished actions. A broken but fixable state is one critical Banner at the top of the section it affects.",
+   "fix": "Desktop: put one NeedsYou block at the top of the content column on every screen. Its order is a counting-down call, then proposals, then decisions, with `// +1` when more wait. The status line carries live and neutral items only. Drop the toast for a waiting call; the notification when the window is behind stays. Y-08 commit failure, and Y-13 not-saved, changed-on-disk and deleted-on-disk: a critical (or warning) Banner at the top of the affected column, keeping their actions (Commit again, Review the merge, Copy the text)."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-07 detail action row (line 716): 'decision: the same two, plus the text button Open the file'",
+   "problem": "Issues that need the person's decision would get the primary 'Fix with Claude Code'. That starts agent_fix on issues the engine deliberately does not let its agent draft (overview.not_for_agents, D193/D194). Today the decision path is to hand the issue to an outside agent as a prompt, or to fix it yourself.",
+   "evidence": "Inspector.tsx IssueActions, lines 191-214. For decision (and upkeep) issues with fix_kind 'edit' and count 1 it shows only CopyPrompt ('Hand to an agent', primary) and 'Fix it myself' (opens the file). AgentFix is offered only for remedy 'agent'. RemedyNote: 'Claude doesn't draft it here because {why}; an agent you hand it to can see more, and Synapse checks its fix.'",
+   "fix": "decision: primary 'Copy as a prompt' (issue_prompt), secondary 'Open the file', and the WHY NO AGENT row shown. Never 'Fix with Claude Code'. State that no in-app agent run is offered for decision or upkeep issues."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-07 group header table (lines 694-696) and row action (line 707); Y-08 Entry (line 740) and cost-check table",
+   "problem": "The automatic (app-made) Draft is sent through the agent cost check, and the header verb ignores the code's bulk rule.\n- Y-08 says 'Draft 52' on a row opens the same cost check as an agent fix, yet Y-07 gives that row action to automatic checks too. Automatic fixes are drafted by the app for free (draft_fixes). Routing them through agent_fix_estimate and agent_fix would spend money on fixes the app makes itself.\n- The agent group header always reads 'FIX 80'. The code uses a bulk fix (committed with no review) only when the group spans more than one check. With one check it drafts for review.\nTwo builders would wire these differently, and one wiring commits changes the person meant to review.",
+   "evidence": "HealthView.tsx RemedyAction, lines 357-365:\n- automatic → DraftAutomatic (no dialog, no cost).\n- agent → AgentFix with label `checks.length > 1 ? Fix N : 'Draft fixes'`.\nRemedies.tsx isBulk(scope) decides apply:true, which means made and committed with no review (ConfirmAgentFix description).",
+   "fix": "Give the rule per remedy.\n- automatic, at the header or on a row: 'Draft {n}' calls draft_fixes directly, with the toast 'Drafted {n} fixes' and 'Review'. No cost check.\n- agent, one check (header or row): 'Draft {n}' opens the cost check in draft mode.\n- agent, two or more checks at the header: 'Fix {n}' opens the cost check in bulk mode.\nThe 'Agent' swipe follows the agent rule for its row."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-08 'Done' table (lines 764-771) and 'Keeps and changes' (line 783); 6.1 row 10",
+   "problem": "Run outcomes that D192 requires are dropped. The brief lists four outcomes and leaves out three:\n- failed: 'Didn't finish', with the run's own words.\n- interrupted: 'Stopped when Synapse closed · n of m kept'.\n- stopped: 'Stopped · Drafted n'.\nIt also replaces the lasting after-run line in the agent group's header with toasts, which vanish. After that, Review, Details and 'Why it wasn't committed' have no home on the Checks page. 6.1 row 10 does not declare these changes.",
+   "evidence": "Remedies.tsx AgentFixStatus, lines 355-391 (line wording, and the Commit again, Review and Details buttons). The AgentFixJob state union in engine.ts includes running, stopping, done, stopped, interrupted and failed. decisions.md D192 (approved by Sean) says a fix run 'has a failure state'; 'After a run, one line: Fixed, Drafted, Stopped, or \"not committed\" with Commit again and Details'; and 'a run cut short comes back interrupted with its drafts kept'.",
+   "fix": "Add failed, interrupted and stopped rows with today's words. Keep a lasting one-line result in the agent group's header after the run, with Review, Details and Commit again, as D192 says. The toast can be added on top. Keep the commit-failed Details title 'Why it wasn't committed'. If the line really goes, list that in 6.1 as a change to D192."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-11 load set (line 918: 'The plan's token cost is left out: simulate does not return one'); 6.3 wish 4 (line 2256)",
+   "problem": "The brief drops an existing feature because of a false claim about the data. simulate already returns a token estimate per file and a total, and the skill sheet shows both today.",
+   "evidence": "engine.ts line 167: `Simulation = { route; files: { path; tokens }[]; tokens; estimator }`. SkillsView.tsx lines 104-116 show each file's tokens and '{n} tokens in all (estimate)'.",
+   "fix": "Show each loaded row's token estimate in its status slot and a total line ('About {n} tokens, an estimate'), on the skill detail's 'Loads with …' section and on the load-set peek. Delete wish 4 from 6.3."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-21 Resume layout row 5 (line 1384), After (line 1387), States (line 1389), Keys (line 1391)",
+   "problem": "The folder choice for a cloud session is dropped, so a cloud resume can no longer choose its repository.\n- The brief shows 'In the folder' only with 'Here'. Today the folder is sent for both modes, because the cloud session runs on that folder's repository.\n- With no checkout, the brief disables only 'Here', but Start needs a folder in both modes.\n- The toast 'Started in a cloud session' claims more than the code knows; it only opens a terminal window.\n- Esc throws away an edited prompt without asking.",
+   "evidence": "ProjectsView.tsx lines 1502-1508: `cwd = folder || folders[0]`, and resume_launch is called with { mode, cwd, prompt }. Line 1564: Start is disabled when !cwd. Lines 1548-1551: 'Runs claude --cloud in a terminal window … on this folder's repository'. Toast: 'A cloud session is starting in a terminal window'. cross-app §10: closing a form with typed text asks 'Discard changes?'.",
+   "fix": "Show 'In the folder' for both modes. With no checkout, disable the primary with that reason. Keep the one line that says a terminal window opens. Toasts: 'A cloud session is starting in a terminal window' and 'Claude Code is starting in {folder}'. When the prompt or note was edited, Esc asks 'Discard changes?' with DISCARD and KEEP EDITING."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-28 hosted surface detail (line 1697, primary 'I checked it'); 5.1 row 'Still on → I checked it' (line 2080)",
+   "problem": "Two different records become one button, and the data changes. For a vendor connector the person records either 'it's off' or 'it's still on' (hosted_check takes a state). 'I checked it' cannot say which, so 'still on' can no longer be recorded.",
+   "evidence": "AgentAppsView.tsx lines 220-227: for connectors, 'Checked: it's off' (no state) and 'Still on' (state 'on'). Cloud environments get 'Checked today'. Line 243: `hosted_check { key, state }`. D200: only a person records a check.",
+   "fix": "Connector: two actions, primary 'It's off' and secondary 'Still on', each recording its state. Cloud environment: one action, 'Checked today'. Keep the caption 'This only records that you looked.'"
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-10 action row (line 869): confirmation 'Run {label}? It can change files in this workspace.'; 5.5 Y-10 row",
+   "problem": "The safety warning is weakened. A tool whose safety is writes-outside writes outside the workspace on this computer, but the brief's one sentence tells the person the opposite. It also drops 'directly, not as a proposal to review', which is the key difference from every other write in the app.",
+   "evidence": "lib/tools.ts confirmText, lines 76-81:\n- writes-workspace: 'This writes files in your workspace directly, not as a proposal to review. Git keeps the versions it replaces.'\n- otherwise: 'This writes files outside your workspace, on this computer.'\nHealthView.tsx lines 162-176 shows `{does} {confirmText}`.",
+   "fix": "Use two confirmation bodies by safety, with today's words: the tool's 'does' line, then the confirmText sentence. Title: 'Run {label}?'. The yes button: 'Run'."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-23 Job (line 1447), step-0 helper (line 1463), 'Fixes for the original' (line 1494), 5.4 Imports empty body",
+   "problem": "Writing into the person's original repository loses its confirmation, and the copy says it never happens. Fix-back writes a branch into the original folder's repository. The brief makes it an inline radio plus 'Make the branch' with no ask-first. Meanwhile the Job, the step-0 helper and the empty state promise 'The original is never written'.",
+   "evidence": "ImportView.tsx lines 598-630: 'Send fixes back…' opens a dialog titled 'Send fixes back to {name}?' that explains the branch is made beside your checkout, hooks run, nothing is pushed, and an employer's workspace gets nothing. Then come Cancel and Send.",
+   "fix": "Keep the confirmation: a 480 px dialog with today's explanation and the 'Whose workspace is the original?' choice. Cancel takes focus. The yes button is 'Make the branch'. Change the promise copy to: 'The original is never changed, except a branch you ask for at the end.'"
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-35 first run, step 'Connect your agents' (line 2028): ToggleRow 'Keep them connected', on",
+   "problem": "First run turns on D197's standing approval by default, and section 6.1 does not mention it. Under D197, 'Keep these tools in every agent app' is the only approval for the service to write into every agent app's config now and every 5 minutes after. Switching it on by default in onboarding means a person who never chose it has given that approval.",
+   "evidence": "decisions.md D197: 'One switch … is the only approval. With it on, the background service places the gateway's entries … in every agent app it finds, now and every 5 minutes after.' AgentAppsView.tsx line 112: agent_tools_keep.",
+   "fix": "Default the toggle to off, with its description: 'Synapse writes its entries into new apps by itself, every 5 minutes. Turn off any time in Settings › Agents.' Or leave it out of first run and keep it only in Settings. Add the first-run row to 6.1."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-09 review layout overline (line 799) and Fixes list meta (line 827); Y-06 'Last session' meta (line 654); 'Approve {id}' (lines 802, 809), 'Review {id}' (line 650)",
+   "problem": "Some data is invented.\n- 'Who drafted it' is not a field on a proposal.\n- The last session's `{agent}` is not a field on a project.\n- 'Approve {id}' puts opaque proposal ids such as p-20261019-ab12 into a button. Button labels are set in caps, which re-cases the id and breaks 5.2's 'never re-cased'.\nBuilders will either invent these values or each fill them in differently.",
+   "evidence": "engine.ts SavedProposal (lines 150-162): id, title, why, created, state, files, written, diff, context. There is no author. generated/Project.ts: path, title, fields, modified, profile, persona. There is no agent. A sample proposal id is in sy-service notices.rs line 227. unicron-contract 5.1 Button: 'Label is type-overline'. cross-app §12 uses the plain words 'Approve' and 'Reject'.",
+   "fix": "Drop 'who drafted it'. Use `{n} FILES // DRAFTED {ago}`, and add 'CLAUDE CODE' only for a proposal that is the `proposal` of an agent_fix_jobs entry. Last session meta: `{project title} // {changedOn(modified)}`. Buttons: 'Approve', 'Reject' and 'Review'. The id goes in the overline, in mono, as written."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-29 Phone (line 1762): 'A pushed screen Settings: the SearchField, then the four groups as NavItems'",
+   "problem": "The drawn phone Settings screen is replaced by a different, undrawn design. Figma draws Settings on a phone as a page of setting rows (Checks, Sources, Notifications). The brief makes the phone Settings root a search field plus a section list, so the drawn frame is never built.",
+   "evidence": "mobile-16-settings.png (42:2440) shows back, then 'Settings', then sections Checks (Run checks, Agents may propose fixes), Sources and Notifications. apps-contract §1.2: 'Drawn screens are built as drawn.' cross-app §5: 'Phone: the drawn Settings rows first, the full section list under them.'",
+   "fix": "Phone Settings root: the drawn rows first, as Workspace's real rows with the honest omissions listed in Y-30. Under them, a 'Find a setting' field and the full section list as NavItems, each pushing its section."
+  },
+  {
+   "severity": "must-fix",
+   "where": "SY-11 (line 48) and 4.0 'Disabled with a reason' (line 416); used by Y-02 quick create 'New persona', Y-27 Add/Save/Remove, Y-30 workspace rows, Y-01 workspace menu, Y-33 Lock",
+   "problem": "A disabled control's reason is only in a tooltip, which touch screens never show. On a phone (and with a screen reader that does not reach tooltips) a person sees disabled controls with no reason. Many controls are disabled in the app today (persona writes, workspace switching, upkeep schedule), so this affects many screens.",
+   "evidence": "cross-app §14: 'Disabled controls show their reason as a visible line tied with aria-describedby, and stay in the tab order.' unicron-contract 5.1b #37: 'a disabledReason line tied by aria-describedby; the control stays focusable (contract 6.3 is amended by this)'. Today's settings/Later.tsx shows the reason only in a tooltip.",
+   "fix": "Rewrite SY-11 and 4.0 to say the reason shows as a visible line under or beside the control, in the caption role, tied by aria-describedby. In a menu or sheet row, it becomes the row's description line. Remove 'in a tooltip'."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Y-07 'A row is one check with all its files' (line 699) and the detail (lines 709-716); section 7 slice 5 'A link to an issue still lands on it'",
+   "problem": "Each issue's own detail and its address are lost, and it is unclear which issue the detail shows. One check often holds several issues, each with its own summary, fix, files, actions and `issue=` link (D107). The brief's detail is check-level, with 'Title = summary'. It does not say which issue's summary, how ?issue= from Search, the tray, Overview or a link resolves, or how to act on one file.",
+   "evidence": "HealthView.tsx CheckGroupItem (lines 311-355) expands a group into IssueRows, each selectable. Inspector.tsx IssueDetails (lines 261-311) is per issue: its own summary, fix, files, check, category and fix kind, with actions such as AgentFix scoped to `paths: i.nodes` and CopyPrompt by issue id. router.tsx HealthSearch.issue. remedy.ts groupTitle uses CHECK_TITLE, else the single issue's summary, else the check name.",
+   "fix": "Detail title = groupTitle(g). Under the facts, a 'Issues' SectionHeader with one row per issue: summary, first file, and the issue's own actions (Copy as a prompt, Open the file, Draft for that file). `?issue=` selects its group and scrolls to and rings that row. A group with one issue shows that issue's detail directly."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Y-04 preferences prompt (line 580); Y-35 step 'Preferences'",
+   "problem": "The preferences prompt gains a Cancel with no rule for what happens next, and it no longer shows what differs.\n- Today the prompt cannot be dismissed; nothing changes until the person picks. The brief adds Cancel but never says whether the question comes back.\n- It also drops the list of which settings are missing or set differently, which is what the person needs in order to choose.",
+   "evidence": "settings/PrefsBackup.tsx lines 117-150: `onOpenChange={() => {}}` and `showCloseButton={false}`. A scrolling list of each missing or changed preference (label(e)). The line 'Combine adds what this app lacks and keeps its own where they differ. You can change this later in Settings → Profile.'",
+   "fix": "Either keep it without Cancel, or say 'Not now: asked again next time the workspace opens'. Keep the scrolling list of differing settings (name: value, scope) above the three RadioRows. Keep the 'change this later in Settings › Profile' line."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Y-02 status strip priority table (lines 483-490)",
+   "problem": "The scrolled phone strip has two conflicting answers. When proposals wait and the page scrolls, priority 2 (needs-you, yellow) and priority 4 (live summary 'CHECKS // 06 FAILING / 2 changes to review') both apply. The brief does not say which wins. Priority 4 also uses the live color for counts, against the brief's own 4.0 rule.",
+   "evidence": "4.0 (line 411): live color 'Never a count'. cross-app §2: 'When the phone strip joins the bottom row on scroll, it keeps its yellow.' states-02-scrolled-dock-minimized.png shows the teal summary only because the frame has no needs-you case.",
+   "fix": "When scrolled, the strip keeps its current tone and content: a needs-you strip stays yellow in the bottom row. The drawn live summary shows only when nothing waits and nothing runs. Use the neutral tone for it, since it is counts, not an agent at work."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Y-04 keys (line 584), Y-08 keys (line 781), Y-26 prompt overline (line 1607)",
+   "problem": "Screen readers would hear every countdown second and every file. The status line is one `status` region, yet it holds a ticking countdown (`1 CALL WAITS // 1:42`) and per-file progress (`FIXING // 12 OF 55`). Every change in a live region is read aloud. That breaks the brief's own rules: read the timer at 60, 30 and 10 seconds only, and progress at quarters only.",
+   "evidence": "Lines 584 and 781 and the Y-26 timer rule, which contradict each other. Today Approvals.tsx uses timeLeftSpoken for the spoken form.",
+   "fix": "The ticking text and the progress counter are aria-hidden. One separate visually hidden polite live region gets the announcements: the call's arrival, 60, 30 and 10 seconds, a quarter, a half and three quarters, and done."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Y-09 action row (line 802) and phone bottom row (line 832); 4.0 Confirmation (line 405)",
+   "problem": "Reject cannot be undone, yet it runs in one press, including one tap on the phone's bottom row. Rejecting a proposal is final (dismissed; 'It won't be offered again'), and only applied fixes have Undo.",
+   "evidence": "Inspector.tsx line 84 toast: 'Rejected. It won't be offered again.' Lines 100-113: Undo only for state 'applied'. cross-app §10: 'Undo if the code can; ask if it cannot.'",
+   "fix": "Reject asks first: 'Reject this fix? It won't be offered again.' Cancel takes focus; the yes button is 'Reject'. Use a 480 dialog on desktop and a sheet on a phone. Or keep the toast with Undo only if the service gains an undo for dismiss (not in this pass)."
+  },
+  {
+   "severity": "should-fix",
+   "where": "4.0 'Review before a write' (line 407) against Y-11 Edit (line 906), Y-12 Properties (line 963), Y-13 autosave (line 991), Y-30 rule files (line 1807)",
+   "problem": "Two rules in the brief contradict each other. 4.0 says anything that writes files shows the change first and writes on Approve. Yet Properties save on Enter or blur, notes autosave, and rule files 'save as you type'. A builder following 4.0 would add review dialogs to the editor; one following Y-12 would not.",
+   "evidence": "Today's autosave: LibraryView.tsx FileEditor (lines 288-420) and the Properties commit on blur (lines 809-816). The brief's own conventions conflict.",
+   "fix": "Scope 4.0: 'Anything the app or an agent proposes, and any change that reaches more than the file in front of you (fact changes, merges, installers, externals, connects), shows the change first. The person's own typing in a file or a frontmatter field saves as it does today.'"
+  },
+  {
+   "severity": "should-fix",
+   "where": "Y-30 Workspace 'Checks' rows (lines 1780-1783) and 'On this device' (line 1788)",
+   "problem": "The upkeep schedule is labelled as a checks schedule, and two current behaviours are lost.\n- The upkeep schedule ('Every hour / Once a day / Once a week') is labelled RUN CHECKS. Upkeep keeps hooks, rules and identities set up on the device. It does not run the workspace's checks.\n- The schedule is disabled today while 'Keep this device set up' is off; the brief does not say so.\n- Each other workspace's persona choice is dropped from the 'On this device' rows.",
+   "evidence": "WorkspaceSections.tsx line 179: Upkeep 'keeps the workspace's hooks, rules and identities set up on this device … It checks on a schedule'. Line 216: `disabled={!u?.automatic || …}`. Lines 62-68: a persona NativeSelect on every workspace row (workspace_update).",
+   "fix": "Label the row `UPKEEP RUNS` under 'Keep this device set up', disabled while that is off. Leave the drawn 'Run checks' row out as having no setting (add it to 6.3). Keep a persona Select on each workspace row, disabled with its reason where it is not served."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Y-16 harness criteria (line 1137): 'A drawn toggle appears on a row only where harness_decide can switch it'",
+   "problem": "The rule can never be true. harness_decide records a person's pass or fail on one criterion of one run. It never switches a harness rule on or off. One builder may wire the drawn toggle to harness_decide (writing a run decision from a harness page); another may show none.",
+   "evidence": "HarnessesView.tsx line 153: `api('harness_decide', { run: r?.run, criterion, result })`. App spec gap 9.",
+   "fix": "Show criteria read-only with their state. No toggle in this pass. Add 'switch a harness rule on or off' to 6.3."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Y-11 list status (line 891), detail CHECK row and load chain (lines 899-900)",
+   "problem": "The skill brief leaves three things open:\n- The drawn ux-copy has no triggers but shows a load chain. The brief builds the chain from the first trigger, so the drawn case shows nothing, and nothing says what shows instead.\n- `CHECK` is singular, while a skill file can have several issues.\n- The status 'the failing check's word' does not say where the word comes from.",
+   "evidence": "SkillsView.tsx useSkill (lines 30-44): `first = triggers[0] ?? ''`; simulate runs only when first is set. Today's text when there are no triggers: 'None: it loads only as another skill's prerequisite or hub'. The 'Checks' section lists every issue (lines 121-135). desktop-04-skills-list-detail and mobile-06 show 'Triggers None' and 'Load chain 04'.",
+   "fix": "With no triggers: no load section, and the Triggers row reads today's sentence with 'ADD'. Replace CHECK with `CHECKS {n}` (each row opens its check as a peek). The row status is the severity word of the worst issue (CRITICAL, HIGH…), or nothing."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Y-07 PageHead overline (line 688): '06 FAILING // 09 AT THE LAST RUN'",
+   "problem": "The overline compares two different units. '06' counts failing checks that are yours. The history row counts issues by severity across the whole run (including low and info) and does not separate upkeep. Today's trend is labelled as critical and high issues.",
+   "evidence": "generated/Run.ts: { at, critical, high, medium, low, info }. HealthView.tsx Trend (lines 29-44) uses critical + high and says so in its label.",
+   "fix": "Either '{n} CRITICAL OR HIGH // {m} AT THE LAST RUN', both from history, or drop the second number and let History hold the trend."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Y-02 phone tabs and Y-06 phone layout (line 661); Y-06 States (line 663)",
+   "problem": "On a phone, Checks, History and Projects are reached only through Overview's sections. The brief removes those sections, or never says they stay, when they are empty.\n- With nothing failing, the Fixes view (Undo for applied fixes), Tools, Upkeep and Migration have no path.\n- With no batons, the Projects section is gone, and with it the 'Workspace' entry (runs with no project, checkers waiting for trust).\n- With 'Nothing yet today', it is unclear whether History's 'ALL' stays.",
+   "evidence": "3.2 and 3.5: phone Checks, Projects and History are pushed only from Overview sections. Y-06 States: 'No batons: the Projects and Last session parts are absent.'",
+   "fix": "Keep the Failing checks, Projects and Activity headers with their 'ALL' action when they are empty. Each shows one faint line ('Nothing failing.', 'No projects yet.', 'Nothing yet today.')."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Throughout; cross-app-decisions.md (written after this brief)",
+   "problem": "Other places where the brief differs from cross-app-decisions:\n1. Search entry is a FloatButton beside the lockup (line 317), not a 'Search' NavItem above the first group with `/` in its count slot (§6).\n2. Phone Search has 'No bottom row' (line 617), not the bottom row kept with search `current` (§6).\n3. The phone top-right opens a 'You sheet' (line 475), not Settings with a first group 'You' (§8).\n4. The phone switcher is the overline (line 473), not the whole page head (§7).\n5. The workspace menu ends with 'Manage workspaces', not 'Add a workspace…' (§7).\n6. The Settings section list is 240 (lines 71, 1743), not 204 (§5, contract #13).\n7. The focus frame is 480 (lines 37, 2024), not 432 (§14).\n8. Section names use '&' instead of 'and'; the device group is 'This device', not the device's name (§5).\n9. A settings save shows the toast 'Saved' (line 1760); §5 says silent.\n10. Theme chips read 'Match the system' (line 1861), not 'System' (§5).\n11. Empty overlines read `SEARCH // 0 RESULTS`, `CHECKS // ALL CLEAR` and so on (5.4), not `NAME // 00` (§6, §9).\n12. The detail auto-selects its first row (line 400), not 'Nothing open.' (§9).\n13. DiffBlock states read NEW, CHANGED, REMOVED (line 57), not ADDED, MODIFIED, DELETED, RENAMED (§11).\n14. There is no `?` keys list (§6).\n15. Button words carry articles ('Add an item', 'Open the file', 'Draft the fix'…) (§12).\n16. Pull-to-refresh has no plain 'Check again' on a phone (§8).\n17. First run shows the folio 'STEP 01 // 01' (§4).\n18. Dialog sizes are 480/640/960 'for a review' (line 404), not the named sizes 480 / 560 / 640 / 720 / 960 (§15).\n19. Section 7 has no 844 × 390 screenshot (§14).",
+   "evidence": "cross-app-decisions.md §4, 5, 6, 7, 8, 9, 11, 12, 14 and 15, and unicron-contract 5.1b #1, #6, #13, #15 and #43. File times: brief 20:29, decisions 21:21.",
+   "fix": "Revise each line to the cross-app answer. Where Synapse needs an exception, say so as a question for Sean."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Section 5 copy; Y-16, Y-20, Y-29, Y-32; 4.0 'Words with a meaning'",
+   "problem": "Plain words for people other than Sean.\n- The brief keeps `Term` but never says which words carry it, and does not point at lib/glossary.ts. Today's terms include harness, criterion, run, attempt, ship and explore mode, supplied, measured, judged and trusted tool.\n- It adds new insider words: Checkers, Gates, Upkeep, memory tiers RECENT / LONG-TERM / RECORD, BY ITS MERGE, Calibration RAISED / PARTLY / MISSED, 'Leaks'.\n- Some labels are awkward or unclear: 'Focus this device here', 'Sign in in the browser'.\n- 'Agents' names both a place and a Settings section, and the old alias `section=agents` already maps to `apps`. That makes `?section=agents` ambiguous for builders.",
+   "evidence": "lib/glossary.ts (terms listed above). lib/settings.ts line 42: `MOVED = { …, agents: 'apps' }`. Y-29 adds a Settings section 'Agents' while Y-28 adds the /agents place.",
+   "fix": "State that every glossary term that has a Term today keeps it, and add Terms for checker, gate, upkeep, baton and memory tier. Rename the Settings section to 'Agent tools and costs' (id `agent-tools`), and say that `section=agents` and `section=apps` land on /agents. Use 'Work as {label} here' and 'Sign in with {provider}' (today's words)."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Y-02 swipe table, 'Import findings' row (line 506)",
+   "problem": "A full left swipe 'Accepts' a finding, which approves a proposed fix on a swipe. Accept is reversible and writes nothing until Write, but the review table in Y-09 lists it as a review use. The rules forbid approvals on a swipe, without exceptions for reversible ones.",
+   "evidence": "rules.md 7.3 #1: 'Approvals never happen on a swipe.' unicron-contract 6.4: an action marked `confirm` (approvals) only opens its review. Y-09 table row 'An import finding | Accept / Reject'.",
+   "fix": "Full left swipe on a finding opens the finding's peek and stops. Accept and Reject stay revealed actions and in the overflow menu."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Y-13 save-state table (lines 993-999)",
+   "problem": "Two save states the editor shows today are missing. Builders will either drop them or invent words for them.",
+   "evidence": "LibraryView.tsx STATE_WORDS (lines 275-285): dirty 'Unsaved changes'; busy 'Another app is writing this file; saving again in a few seconds'.",
+   "fix": "Add rows: `UNSAVED` (dirty) and `WAITING // ANOTHER APP IS WRITING` (busy, warning tone), with today's sentence in the tooltip or caption."
+  },
+  {
+   "severity": "note",
+   "where": "Y-22 override detail SIGNATURE row (line 1426)",
+   "problem": "The reason a signature did not verify, and what that means, are dropped.",
+   "evidence": "HistoryView.tsx line 72 (title={o.verify_note}) and line 122: '{verify_note}. The checks don't count this line.' generated/Override.ts has verify_note.",
+   "fix": "SIGNATURE: 'Not verified', with verify_note and 'The checks don't count this line.' as its description."
+  },
+  {
+   "severity": "note",
+   "where": "Y-05 'Continue (the three projects opened last…)' (line 615)",
+   "problem": "The data is described wrongly. The code's 'Continue' is the first three batons by change time, not the projects the person opened last.",
+   "evidence": "CommandPalette.tsx line 114: `continueWith = (projects.data ?? []).slice(0, 3)`. Opened items are a separate list (recents()).",
+   "fix": "Say 'the three batons changed last', or build it from recents() of kind 'project'."
+  },
+  {
+   "severity": "note",
+   "where": "Y-01 status line fact `CHECKED // 15:37` (line 442); 5.4 Checks empty body",
+   "problem": "The source of the check time is not named. Report has no time field, only a duration.",
+   "evidence": "generated/Report.ts: seen, parsed, unchanged, removed, moved, millis.",
+   "fix": "Say the time is when the app last read `overview` (the query's dataUpdatedAt), or show 'READ IN {millis} MS' instead."
+  },
+  {
+   "severity": "note",
+   "where": "Y-08 States: 'Limits not set … the primary is disabled until they are' (line 779)",
+   "problem": "This state cannot happen: limits always have defaults. A builder may add a blocking check that does not exist today.",
+   "evidence": "lib/cost.ts DEFAULT_LIMITS = { per_file: 1, per_run: 20 }; limitsOf falls back to them.",
+   "fix": "Remove the state. The LIMITS row always shows the limits in force."
+  },
+  {
+   "severity": "note",
+   "where": "Y-10 Entry ('The command Run checks now'); Y-25 copy",
+   "problem": "Two small mismatches.\n- 'Run checks now' today re-reads the workspace and goes to Health. It does not open Tools.\n- New workspace says 'Six short steps' while its folio reads `STEP 02 // 07`.",
+   "evidence": "CommandPalette.tsx line 79: `run: () => { refresh(); goTo('health'); }`. lib/create.ts STEPS has 7 entries, including 'Review and write'.",
+   "fix": "Keep 'Run checks now' as re-read plus open Checks, and remove it from Y-10's entries. Use a folio of six steps plus 'REVIEW', or say 'Seven short steps'."
+  }
+ ]
+}

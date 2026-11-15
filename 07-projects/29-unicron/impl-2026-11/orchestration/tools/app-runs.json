@@ -1,0 +1,54 @@
+{
+ "warpcore": {
+  "run": "wf_415e6e2f-683",
+  "args": {
+   "app": "warpcore",
+   "pre": "2",
+   "portsFrom": 1,
+   "resumeNote": {
+    "F2": "An earlier run of this slice was cut off part-way by an account limit. Its uncommitted work is still in the working tree of the main checkout. Do NOT discard it and do not start again: read git status and git diff first, judge each change on its merits, then finish the slice, run every check, and commit. Also read the orchestrator note at the end of the F1 hand-off (the default folder for Sean's pictures).",
+    "F5": "An earlier run of this slice was cut off part-way by an account limit. Its uncommitted work is still in the working tree of the main checkout. Do NOT discard it and do not start again: read git status and git diff first, judge each change on its merits, then finish the slice, run every check, and commit. From here on the commit trailer names Claude Opus 5.5."
+   },
+   "acceptUncommitted": [
+    "F6",
+    "F7"
+   ],
+   "setupNote": "The orchestrator has since committed F6 and F7 together (a6967b7, with Sean's total JS budget raise in bd904a7) and added three fixes on top (7456ced phone chat scrolling, d68ca8f lazy screens reload after a dropped connection, 006c543 phone start defers the shell's extra reads). The branch tip is 006c543 and the main checkout is clean. An earlier setup attempt stopped at its precondition and created nothing; there are no lane worktrees yet. Other worktrees under /home/user/wt/warpcore-* (chat-scroll, upd-ux, updates) are finished side work: leave them alone and do not reuse their names."
+  }
+ },
+ "vale": {
+  "run": "wf_2180e12d-7c4",
+  "args": {
+   "app": "vale",
+   "pre": "2",
+   "portsFrom": 1,
+   "resumeNote": {
+    "f8-writing": "An earlier run of this slice was cut off part-way by an account limit. Its uncommitted work is still in the working tree of the main checkout. Do NOT discard it and do not start again: read git status and git diff first, judge each change on its merits, then finish the slice, run every check, and commit. From here on the commit trailer names Claude Opus 5.5."
+   }
+  }
+ },
+ "synapse": {
+  "run": "wf_42b14146-b7b",
+  "args": {
+   "app": "synapse",
+   "pre": "2",
+   "resumeNote": {
+    "F2": "An earlier run of this slice had just written app/src/shared/initials.ts and search-params.ts (uncommitted) when an account limit cut it off. Review them and carry on. Also read the orchestrator notes at the end of the groundwork hand-off (no cargo; the name ledger).",
+    "F5": "An earlier run of this slice was cut off part-way by an account limit. Its uncommitted work is still in the working tree of the main checkout. Do NOT discard it and do not start again: read git status and git diff first, judge each change on its merits, then finish the slice, run every check, and commit. From here on the commit trailer names Claude Opus 5.5."
+   }
+  }
+ },
+ "lockdown": {
+  "run": "wf_0327cb42-941",
+  "args": {
+   "app": "lockdown",
+   "pre": "2",
+   "extra": "The browser extension is in scope. The undrawn brief settles it (section 3, question 13: Designed; briefs B1 to B3), and Sean asked for every app to be redesigned. The groundwork left the extension on @unicron/ui 0.12 / tokens 0.6 because moving it changes what people see; that change is the point of this work. Plan it: the popup moves to the vendored 1.0 pre-release like the rest of Lockdown and is rebuilt per B1; the in-page frames (fill menu, save prompt, passkey sheet) take their roles from the plain-CSS token sheet (Unicron contract 5.1b #54, @unicron/tokens/plain.css) per B2 and B3, keeping every in-page security rule (opaque frames, the 400 ms arming, untrusted events ignored, prefers-color-scheme switching, the extension CSP). The extension's own DSA baseline is 0 and must stay 0; its reproducible-zip check must still pass. The extension screens are undrawn screens: save their screenshots under the undrawn folder.",
+   "resumeNote": {
+    "found-1-unicron": "An earlier run of this slice was cut off part-way by an account limit. Its uncommitted work is still in the working tree of the main checkout. Do NOT discard it and do not start again: read git status and git diff first, judge each change on its merits, then finish the slice, run every check, and commit. Also read the orchestrator notes at the end of the groundwork hand-off (CI's newer Rust, and the cargo-deny advisory that is not yours to fix).",
+    "found-3-places": "An earlier run of this slice was cut off part-way by an account limit. Its uncommitted work is still in the working tree of the main checkout. Do NOT discard it and do not start again: read git status and git diff first, judge each change on its merits, then finish the slice, run every check, and commit. From here on the commit trailer names Claude Opus 5.5. Parts 1 and 2 of this slice are already committed and pushed (6c9129a, 648b893), plus two orchestrator fixes (b11b6c7: next-themes path for the web vault's type check; f5112b9: ItemsHead renamed VaultListHead). CI on lockdown#62 is red in two places you must fix at the cause before committing: (1) the desktop ratchet counts one spread prop, the spread of usePageHead(props) onto AppFramePageHead in apps/desktop/src/app/page-head.tsx (your uncommitted edit already passes props by name; finish it); (2) the web vault wasm playwright job fails 3 of 13: e2e/web-vault.spec.ts:84 times out at e2e/steps/nav.ts:115 waiting for the Lock button by role and exact name after the places move; e2e/live.spec.ts:57 and e2e/finish.spec.ts:156 also fail (likely the same lock step). Run the web vault e2e suite the way CI's web job does and make all 13 pass without skipping or loosening a test."
+   }
+  }
+ },
+ "_note": "Resume each run with exactly these args (plus nothing else) so the plan, plan check and any finished first step replay from cache."
+}
