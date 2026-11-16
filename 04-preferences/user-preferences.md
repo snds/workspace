@@ -241,6 +241,11 @@ defaults, applied without being re-asked._
   unfinished. Show live shipping components, or a labeled schematic of those
   primitives. Do not ship a table of names as the example. Method:
   `08-knowledge/design/visual-first-documentation.md`.
+- **Product UI shows state and actions, not reasons (2026-11-16).** Don't explain in the interface
+  why a feature works the way it does (how sign-in works, why a design choice was made). Show
+  what is true and what the person can do. Rationale goes in design notes and, later, a help
+  centre. Sean: "You do not need to explain every decision to the user in the UI … fodder for a
+  help center."
 
 ## Side Detours — Injection Handback
 When a conversation branches into a **side-chat or "by the way" detour** (a tangent off the main
