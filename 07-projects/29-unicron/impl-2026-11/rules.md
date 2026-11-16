@@ -146,13 +146,18 @@ Lightness and chroma values per role: not specified in any source. Take them fro
 
 ### 2.6 Scrims
 
-`surface/scrim` at these opacities (DR §10; R01, Fixed during the run; R03 fix 6):
+`surface/scrim` at these opacities (DR §10; R01, Fixed during the run; R03 fix 6; stone updated to
+Figma 2026-11-16, Unicron 109):
 
 | Overlay | Graphite | Stone (role alpha 0.64) |
 |---|---|---|
-| Behind phone sheets | 50% | about 32% |
-| Behind desktop dialogs | 60% | about 38% |
-| Behind menus (quick-create, environment menu) | 32% | about 20% |
+| Behind phone sheets | 50% | 64% |
+| Behind desktop dialogs | 60% | 64% |
+| Behind menus (quick-create, environment menu) | 32% | 64% |
+
+Figma's stone frames dim 64% behind sheets, dialogs and menus alike (Vale Mobile / 05 and Desktop /
+02, Lockdown Mobile / 11 and Desktop / 09, Warpcore Mobile / 03). The "about 32 / 38 / 20" this
+table held came from multiplying the role's alpha by the graphite numbers; Figma wins.
 
 Scrims must never be fully opaque; that was a defect. (R01, Fixed during the run)
 
@@ -316,7 +321,12 @@ On scroll (DR §5):
 3. The tab bar shrinks to the active tab.
 4. The status strip moves into the bottom row.
 
-Result: two bars at most. (R03 fix 12) Scroll thresholds and animation timing: not specified.
+Result: two bars at most. (R03 fix 12)
+
+The chrome minimizes on a scroll down past 64 px and comes back on any scroll up, as Safari's bar
+does, and at the top. The rubber band below the end of a page is not a scroll up. (Decided
+2026-11-16, Unicron 68; it came back only at the top before.) Timing: the motion roles, the tab
+bar folding on `--motion-state` (the Motion view's "Tab bar minimize" card, Unicron 112).
 
 ### 6.6 Scroll edge
 
@@ -436,7 +446,7 @@ Every gesture needs a non-gesture path: not stated in the sources. Thresholds, h
 ### 8.11 Quick-create
 
 - Long-press or swipe up on the create button. (DR §6)
-- It opens as a menu over a 32% scrim (about 20% in stone). (R01, Fixed during the run; R03 fix 6)
+- It opens as a menu over a 32% scrim (64% in stone, per 2.6). (R01, Fixed during the run; R03 fix 6)
 - Menu contents per app: not specified.
 
 ### 8.12 Switching account, vault or workspace
@@ -597,7 +607,7 @@ All four dimensions pass on all 276 Figma screens under the amended rules. (R03,
 | Title baseline to chips | 23–24 px (12 px minimum gap) | R03; R01 |
 | Needs-you clearance | 96 px from other solid primary | TP |
 | Scrims (graphite) | 50% / 60% / 32% | DR §10 |
-| Scrims (stone) | about 32% / 38% / 20% (alpha 0.64) | R03 |
+| Scrims (stone) | 64% for all three (alpha 0.64; Figma, Unicron 109) | R03; 2026-11-16 |
 | Needs-you yellow | `#EDE54A` | DR §2 |
 | APCA targets | 90 / 75 / 60 / 45 / 75 | DR §2 |
 | Hot-spot window | 64 px phone, 96 px desktop | TP |
