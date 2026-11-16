@@ -2,7 +2,7 @@
 title: Knowledge vault index
 tags: [knowledge-vault, index]
 created: 2026-04-28
-updated: 2026-11-10
+updated: 2026-11-12
 ---
 
 # Knowledge Vault — Index
@@ -58,6 +58,7 @@ when new entries are written. Entries are grouped by domain, then listed alphabe
 - [[centricsymbols-icon-font]] — Variable icon font architecture: 4 axes, Figma authoring constraints, pipeline, COLRv1 (2026-04-28)
 - [[enterprise-saas-design-patterns]] — **Master operational reference**: 28-pattern catalog from 2026-05-12 Mobbin audit; cross-pattern primitive spine (StatusPill, Drawer, TypedFieldEditor, ActivityItem, RelationChip, Stepper, PropertiesRail, KeyboardShortcutMenu + 7 AI-provenance primitives); when-to-build-X decision routing; token vocabulary (density / status / cell-state / drawer-size); AI provenance discipline checklist; anti-patterns. **Auto-load on enterprise SaaS layout work** — triggers: `data table`, `record detail`, `bulk edit`, `saved view`, `filter chip`, `drawer`, `side panel`, `approval workflow`, `audit trail`, `csv import`, `inbox`, `notifications`, `cell anatomy`, `record lifecycle`, `diff view`, `record comparison`, `tree table`, `BOM`, `ai summary`, `provenance`, `enterprise saas`, `PLM layout`. (2026-05-12)
 - [[meridian-ds-prototype]] — Personal DS prototype: token system, component state coverage, ARIA audit, WCAG results (2026-04-28)
+- [[ui-motion-pack-for-design-systems]] — **A 450-animation pack reduces to a small token vocabulary.** Four easing curves, four spring families (pack median is far bouncier than our presets), 200–350ms durations, one press recipe, 40–70ms stagger; thirteen primitives; a Core / Expressive / Showcase split; per-component Core picks; gaps (reduced motion, interruption, velocity); fit for Unicron and CDS; licence rules (never copy pack text into a repo). Triggers: `motion tokens`, `motion pack`, `spring tokens`, `component motion`, `motion contract` (2026-11-12)
 
 ## Engineering
 

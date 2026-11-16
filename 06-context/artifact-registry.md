@@ -422,3 +422,9 @@
 ### visual-qa-trial.md
 - **Purpose**: The visual QA trial: gated prompts, the joint review protocol, the review log, reviews 1 and 2, rounds 2 and 3 of the context-bound review, and the grounding pilot (§15) that tested whether a judged finding is tied to the region it names.
 - **Last modified**: 2026-11-12 — §15 grounding pilot (33 findings, 131 blind judgments; no vqa ground command for now)
+
+## unicron — 07-projects/29-unicron/
+
+### motion-plan-prompts-2026-11-12.md
+- **Purpose**: Two ready-to-send plan prompts (Unicron, CDS) for a motion layer, derived from the UI motion pack synthesis in 08-knowledge/design/ui-motion-pack-for-design-systems.md. Plan only; licence rule: no pack text in any repo.
+- **Last modified**: 2026-11-12 — Initial creation
