@@ -154,7 +154,7 @@ details.more summary { cursor: pointer; color: var(--accent); font-size: 0.88rem
   <header>
     <h1>Synapse Roadmap</h1>
     <p class="answer"><strong>Stage 1 is done, Stage 0 nearly, and Stages 2 and 3 are built.</strong> Import and Create are built end to end, with their screens, the scorecard, merge into this workspace, fix-back and the Surface installer. Stage 3's scorecard passes 6 of 12; four tests wait for agent runs that cost model use, so they wait for your go. What's left in Stages 0 and 2 is checking and signing, and most of it needs you or hardware. The last stage runs only if you decide to sell it.</p>
-    <p class="lede mono">Updated Oct 19, 2026 · repo at 27a1f95 · CI green again: Linux on every push, macOS and Windows nightly (D106) · on Unicron ui 0.13.0</p>
+    <p class="lede mono">Stage L added Nov 16, 2026 · rest updated Oct 19, 2026 · repo at 27a1f95 · CI green again: Linux on every push, macOS and Windows nightly (D106) · on Unicron ui 0.13.0</p>
   </header>
 
   <section aria-label="Summary">
@@ -175,7 +175,7 @@ details.more summary { cursor: pointer; color: var(--accent); font-size: 0.88rem
 
   <section aria-labelledby="stages">
     <h2 id="stages">The stages, in order</h2>
-    <p class="lede">Each stage ships something you use, on Mac and Windows. Sizes are focused weeks: full-time weeks of building with agent help. Stages 3 and 4 can run in either order.</p>
+    <p class="lede">Stage L, the four-layers rework approved Nov 16, now leads; its designs come before any build. Each stage ships something you use, on Mac and Windows. Sizes are focused weeks: full-time weeks of building with agent help. Stages 3 and 4 can run in either order.</p>
     <ol class="stages">
 
       <li class="stage done" id="stage-0">
@@ -290,6 +290,268 @@ details.more summary { cursor: pointer; color: var(--accent); font-size: 0.88rem
         </div>
       </li>
 
+      <li class="stage now" id="stage-l">
+        <div class="rail"><a class="node" href="#stage-l" aria-label="Copy a link to Stage L">L</a></div>
+        <div class="body">
+          <div class="head"><span class="t">The four layers (plan 18)</span><span class="chip now">Planned · designing first</span><span class="chip size">about 40–46 focused wk</span></div>
+          <p class="goal">Synapse becomes a manager for anyone's workspace: Sources, Workspace, Coordination and Onboarding, with an agent spine, full sync and a phone surface. Every screen is designed in Figma before engineering starts. Plans: <a href="https://github.com/snds/synapse/blob/3207f8e4be1f1e56a84948a308f81ce0df06c4f0/docs/stage-l/STAGE-L.md">STAGE-L.md</a> (engineering) and <a href="https://github.com/snds/synapse/blob/3207f8e4be1f1e56a84948a308f81ce0df06c4f0/docs/stage-l/DESIGN-L.md">DESIGN-L.md</a> (design), pinned to <code>3207f8e</code>. Decisions D232–D267, all set.</p>
+          <div class="card">
+            <h3>Exit tests · none run yet</h3>
+            <div class="tests">
+              <div class="test" id="test-x1"><a class="id" href="#test-x1" aria-label="Copy a link to exit test X1">X1</a><span>Sean's workspace and the ten T2 workspaces parse under the dialect layer, losing nothing against today's index · L0</span></div>
+              <div class="test" id="test-x2"><a class="id" href="#test-x2" aria-label="Copy a link to exit test X2">X2</a><span>The generated contract section adds at most 300 tokens to session start · L0</span></div>
+              <div class="test" id="test-x3"><a class="id" href="#test-x3" aria-label="Copy a link to exit test X3">X3</a><span>On 20 planted requests, every write arrives as a proposal with review context and an evaluator record · L1</span></div>
+              <div class="test" id="test-x4"><a class="id" href="#test-x4" aria-label="Copy a link to exit test X4">X4</a><span>A destructive tool never runs without asking · L1</span></div>
+              <div class="test" id="test-x5"><a class="id" href="#test-x5" aria-label="Copy a link to exit test X5">X5</a><span>On three planted, overlapping skill repos, overlap finds at least 90% of planted duplicates, with no more than 10% false clusters · L2</span></div>
+              <div class="test" id="test-x6"><a class="id" href="#test-x6" aria-label="Copy a link to exit test X6">X6</a><span>Adopting an item and then reverting it restores the exact bytes · L2</span></div>
+              <div class="test" id="test-x7"><a class="id" href="#test-x7" aria-label="Copy a link to exit test X7">X7</a><span>A skill with hidden Unicode is stopped at the adopt gate · L2</span></div>
+              <div class="test" id="test-x8"><a class="id" href="#test-x8" aria-label="Copy a link to exit test X8">X8</a><span>After a file moves, every stale direction fails its check within one parse · L3</span></div>
+              <div class="test" id="test-x9"><a class="id" href="#test-x9" aria-label="Copy a link to exit test X9">X9</a><span>The routing suite passes on directions in both dialects · L3</span></div>
+              <div class="test" id="test-x10"><a class="id" href="#test-x10" aria-label="Copy a link to exit test X10">X10</a><span>A cold agent reaches the right file from <code>directions</code> in fewer tokens than from today's route files · L3</span></div>
+              <div class="test" id="test-x11"><a class="id" href="#test-x11" aria-label="Copy a link to exit test X11">X11</a><span>Every harness in Sean's workspace draws with no hand layout · L4</span></div>
+              <div class="test" id="test-x12"><a class="id" href="#test-x12" aria-label="Copy a link to exit test X12">X12</a><span>A planted PreToolUse block shows at the right gate in the last-run view · L4</span></div>
+              <div class="test" id="test-x13"><a class="id" href="#test-x13" aria-label="Copy a link to exit test X13">X13</a><span>Two live sessions on different apps, about to edit one skill: the lower-scored one is paused (enforced) or warned (advised), as its app allows · L5</span></div>
+              <div class="test" id="test-x14"><a class="id" href="#test-x14" aria-label="Copy a link to exit test X14">X14</a><span>A killed session's lease expires on time · L5</span></div>
+              <div class="test" id="test-x15"><a class="id" href="#test-x15" aria-label="Copy a link to exit test X15">X15</a><span>With the relay down, claims survive through git · L5</span></div>
+              <div class="test" id="test-x15a"><a class="id" href="#test-x15a" aria-label="Copy a link to exit test X15a">X15a</a><span>A phone pairs and shows live sessions in 10 steps or fewer, with no server and no password manager; later opens take one biometric touch · L5</span></div>
+              <div class="test" id="test-x15b"><a class="id" href="#test-x15b" aria-label="Copy a link to exit test X15b">X15b</a><span>A replayed or expired pairing QR is refused; a removed device's leases are refused by epoch · L5</span></div>
+              <div class="test" id="test-x15c"><a class="id" href="#test-x15c" aria-label="Copy a link to exit test X15c">X15c</a><span>Nothing on plan 18 §6.5's "never in the clear" list crosses the relay unencrypted (checked by capturing relay traffic) · L5</span></div>
+              <div class="test" id="test-x15d"><a class="id" href="#test-x15d" aria-label="Copy a link to exit test X15d">X15d</a><span>A novice installs the home-server container from the Unraid or TrueNAS template and links it from the desktop without editing a config file · L5</span></div>
+              <div class="test" id="test-x15e"><a class="id" href="#test-x15e" aria-label="Copy a link to exit test X15e">X15e</a><span>The container updates Warpcore to a new signed release, then rolls it back · L5</span></div>
+              <div class="test" id="test-x15f"><a class="id" href="#test-x15f" aria-label="Copy a link to exit test X15f">X15f</a><span>A wiped phone and laptop get the workspace back from the printed recovery kit alone · L5</span></div>
+              <div class="test" id="test-x16"><a class="id" href="#test-x16" aria-label="Copy a link to exit test X16">X16</a><span>A first-time run reaches the baseline in 15 minutes or less of the user's time · L6</span></div>
+              <div class="test" id="test-x17"><a class="id" href="#test-x17" aria-label="Copy a link to exit test X17">X17</a><span>Importing T1c promotes only live items; dead ones stay archived with provenance · L6</span></div>
+              <div class="test" id="test-x18"><a class="id" href="#test-x18" aria-label="Copy a link to exit test X18">X18</a><span>Every generated workspace passes all checks, including <code>seed.provenance</code>, and no bundled item lacks a licence that allows use · L6</span></div>
+              <div class="test" id="test-x19"><a class="id" href="#test-x19" aria-label="Copy a link to exit test X19">X19</a><span>Over two weeks of real use, at least one "make this a skill" proposal is accepted and holds · L7</span></div>
+              <div class="test" id="test-xd"><a class="id" href="#test-xd" aria-label="Copy a link to exit test XD">XD</a><span>Every screen in DESIGN-L.md has a signed-off design in both themes before its build item starts · Design</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Design track · first</h3>
+            <ul class="steps">
+              <li id="l-d1"><i class="mark you"></i><span><b>D1</b> Unicron published as a library so the new design file uses its real components (needs Sean) <a class="pin" href="#l-d1" aria-label="Copy a link to design item D1">#</a><span class="note">needs — · — days</span></span><span class="who you">You</span></li>
+              <li id="l-d2"><i class="mark done">✓</i><span><b>D2</b> The design plan: screen inventory, journeys mapped to screens, component gaps (DESIGN-L.md) <a class="pin" href="#l-d2" aria-label="Copy a link to design item D2">#</a><span class="note">needs — · 1 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l-d3"><i class="mark open"></i><span><b>D3</b> Component gaps designed in Unicron and republished (DESIGN-L §4) <a class="pin" href="#l-d3" aria-label="Copy a link to design item D3">#</a><span class="note">needs D1, D2 · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l-d4"><i class="mark open"></i><span><b>D4</b> The desktop shell, chat panel and proposal review (SY-01 to SY-05, SY-10, SY-11) <a class="pin" href="#l-d4" aria-label="Copy a link to design item D4">#</a><span class="note">needs D3 · 2 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l-d5"><i class="mark open"></i><span><b>D5</b> Sources, Workspace, Harnesses (SY-20 to SY-44) <a class="pin" href="#l-d5" aria-label="Copy a link to design item D5">#</a><span class="note">needs D4 · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l-d6"><i class="mark open"></i><span><b>D6</b> Checks and growth, Coordination, Devices (SY-50 to SY-74) <a class="pin" href="#l-d6" aria-label="Copy a link to design item D6">#</a><span class="note">needs D4 · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l-d7"><i class="mark open"></i><span><b>D7</b> Onboarding and import (SY-80 to SY-104) <a class="pin" href="#l-d7" aria-label="Copy a link to design item D7">#</a><span class="note">needs D4 · 3 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l-d8"><i class="mark open"></i><span><b>D8</b> The phone web app (SY-P1 to SY-P9) <a class="pin" href="#l-d8" aria-label="Copy a link to design item D8">#</a><span class="note">needs D3 · 2 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l-d9"><i class="mark open"></i><span><b>D9</b> Both themes, every state, a design QA pass, Sean's sign-off (XD) <a class="pin" href="#l-d9" aria-label="Copy a link to design item D9">#</a><span class="note">needs D4–D8 · 2 days</span></span><span class="who claude">Claude</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>L0 · Model and contract</h3>
+            <ul class="steps">
+              <li id="l0-1"><i class="mark open"></i><span><b>L0.1</b> Stage start: this plan, the threat review (<code>security-review.md</code>), the tracker <a class="pin" href="#l0-1" aria-label="Copy a link to L0.1">#</a><span class="note">docs · needs — · screens — · 1 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l0-2"><i class="mark open"></i><span><b>L0.2</b> Schemas: <code>source</code>, <code>lock-entry</code>, <code>overlap</code>, <code>summary</code>, <code>direction</code>, <code>notice</code>, <code>session-rule</code>, <code>lease</code>, <code>dialect</code>; the <code>origin</code> field on <code>change-effect</code> <a class="pin" href="#l0-2" aria-label="Copy a link to L0.2">#</a><span class="note"><code>schemas/v1</code>, <code>docs/model</code> · needs L0.1 · screens — · 3 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l0-3"><i class="mark open"></i><span><b>L0.3</b> Dialect layer: an adapter trait in the index. Ships three dialects: layered (context, projects, knowledge), PARA and Zettelkasten, plus a neutral fallback <a class="pin" href="#l0-3" aria-label="Copy a link to L0.3">#</a><span class="note"><code>sy-index</code>, <code>sy-model</code> · needs L0.2 · screens — · 6 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l0-4"><i class="mark open"></i><span><b>L0.4</b> Parity: the T1c and T2 corpus through the dialect layer against today's index (X1) <a class="pin" href="#l0-4" aria-label="Copy a link to L0.4">#</a><span class="note"><code>scripts/</code>, CI · needs L0.3 · screens — · 2 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l0-5"><i class="mark open"></i><span><b>L0.5</b> The contract section and notice block: a generated, marked <code>AGENTS.md</code> section and a session-start block, kept within its token budget (X2) <a class="pin" href="#l0-5" aria-label="Copy a link to L0.5">#</a><span class="note"><code>sy-surface</code>, <code>sy-write</code> · needs L0.2 · screens SY-11 · 3 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l0-6"><i class="mark open"></i><span><b>L0.6</b> <code>sources.lock</code>: its format, reader and writer, plus a migration from today's settings <a class="pin" href="#l0-6" aria-label="Copy a link to L0.6">#</a><span class="note"><code>sy-model</code>, <code>sy-write</code> · needs L0.2 · screens — · 2 days</span></span><span class="who claude">Claude</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>L1 · The spine</h3>
+            <ul class="steps">
+              <li id="l1-1"><i class="mark open"></i><span><b>L1.1</b> The MCP tool surface v2: 12 tools or fewer, each tagged read-only, creates or destructive (D249) <a class="pin" href="#l1-1" aria-label="Copy a link to L1.1">#</a><span class="note"><code>sy-service</code> (MCP), <code>rmcp</code> · needs L0.2 · screens — · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l1-2"><i class="mark open"></i><span><b>L1.2</b> The agent bridge: connect Claude Code headless, the Agent SDK, Codex CLI, Ollama and any MCP client, each on its own account (moved from Stage 5) <a class="pin" href="#l1-2" aria-label="Copy a link to L1.2">#</a><span class="note"><code>sy-service</code>, <code>app/src-tauri</code> · needs L1.1 · screens SY-90, SY-91 · 6 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l1-3"><i class="mark open"></i><span><b>L1.3</b> Chat scoped to an item: the context packer (the item plus its directions) and the chat panel on every screen <a class="pin" href="#l1-3" aria-label="Copy a link to L1.3">#</a><span class="note"><code>app/</code>, <code>sy-service</code> · needs L1.2, L3.4 (stub first) · screens SY-02, SY-03 · 6 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l1-4"><i class="mark open"></i><span><b>L1.4</b> Synapse's own harness: what it reads before acting, the tighten-only policy chain, the six gates <a class="pin" href="#l1-4" aria-label="Copy a link to L1.4">#</a><span class="note"><code>harnesses/synapse</code>, <code>sy-harness</code> · needs L1.1 · screens — · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l1-5"><i class="mark open"></i><span><b>L1.5</b> Every write as a proposal: with review context and an evaluator record (X3) <a class="pin" href="#l1-5" aria-label="Copy a link to L1.5">#</a><span class="note"><code>sy-write</code>, <code>sy-check</code> · needs L1.4 · screens SY-04 · 3 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l1-6"><i class="mark open"></i><span><b>L1.6</b> The destructive-tool guard (X4) <a class="pin" href="#l1-6" aria-label="Copy a link to L1.6">#</a><span class="note"><code>sy-service</code> · needs L1.1 · screens SY-05 · 1 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l1-7"><i class="mark open"></i><span><b>L1.7</b> "Gather what I already know": local research that drafts a note or skill through the compiler <a class="pin" href="#l1-7" aria-label="Copy a link to L1.7">#</a><span class="note"><code>sy-harness</code> (compiler), <code>sy-service</code> · needs L1.3 · screens SY-03 · 3 days</span></span><span class="who claude">Claude</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>L2 · Sources (side by side with L3)</h3>
+            <ul class="steps">
+              <li id="l2-1"><i class="mark open"></i><span><b>L2.1</b> Connectors: git repo, skills.sh, Claude plugin marketplace, <code>apm.yml</code>, the MCP registry, a local folder <a class="pin" href="#l2-1" aria-label="Copy a link to L2.1">#</a><span class="note"><code>sy-source</code> (new) · needs L0.6 · screens SY-21 · 8 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l2-2"><i class="mark open"></i><span><b>L2.2</b> Switches as tags; order of preference per kind and per cluster <a class="pin" href="#l2-2" aria-label="Copy a link to L2.2">#</a><span class="note"><code>sy-source</code>, <code>sy-index</code> · needs L2.1 · screens SY-22, SY-23 · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l2-3"><i class="mark open"></i><span><b>L2.3</b> Mute and listener: a schedule, change detection by commit, hash and diff; the inbox <a class="pin" href="#l2-3" aria-label="Copy a link to L2.3">#</a><span class="note"><code>sy-source</code>, <code>sy-service</code> · needs L2.1 · screens SY-25 · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l2-4"><i class="mark open"></i><span><b>L2.4</b> The adopt gate: preview, hidden-Unicode and skill scans, hook and MCP consent, licence check, placement, pin, ledger (X7) <a class="pin" href="#l2-4" aria-label="Copy a link to L2.4">#</a><span class="note"><code>sy-source</code>, <code>sy-write</code> · needs L2.1, L1.5 · screens SY-26 · 6 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l2-5"><i class="mark open"></i><span><b>L2.5</b> Lockfile and drift audit: rebuild in a scratch folder, diff, send to the evaluator <a class="pin" href="#l2-5" aria-label="Copy a link to L2.5">#</a><span class="note"><code>sy-source</code>, <code>sy-check</code> · needs L2.4 · screens SY-22 · 3 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l2-6"><i class="mark open"></i><span><b>L2.6</b> Provenance stamps and exact revert (X6) <a class="pin" href="#l2-6" aria-label="Copy a link to L2.6">#</a><span class="note"><code>sy-write</code> · needs L2.4 · screens SY-26 · 2 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l2-7"><i class="mark open"></i><span><b>L2.7</b> The overlap detector: five signals, clustering, ranking, four recommendations, conflicting rules; the planted corpus (X5) <a class="pin" href="#l2-7" aria-label="Copy a link to L2.7">#</a><span class="note"><code>sy-overlap</code> (new), <code>corpus/overlap</code> · needs L2.2 · screens SY-24 · 8 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l2-8"><i class="mark open"></i><span><b>L2.8</b> Combine through chat: a merged draft that quotes what it took from each source <a class="pin" href="#l2-8" aria-label="Copy a link to L2.8">#</a><span class="note"><code>sy-overlap</code>, L1.3 · needs L2.7 · screens SY-24 · 3 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l2-9"><i class="mark open"></i><span><b>L2.9</b> The Sources place (D247) <a class="pin" href="#l2-9" aria-label="Copy a link to L2.9">#</a><span class="note"><code>app/</code> · needs L2.1–L2.8 · screens SY-20 to SY-26 · 6 days</span></span><span class="who claude">Claude</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>L3 · Directions and organising (side by side with L2)</h3>
+            <ul class="steps">
+              <li id="l3-1"><i class="mark open"></i><span><b>L3.1</b> The watcher: re-parse only what changed <a class="pin" href="#l3-1" aria-label="Copy a link to L3.1">#</a><span class="note"><code>sy-service</code>, <code>sy-index</code> · needs L0.3 · screens — · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l3-2"><i class="mark open"></i><span><b>L3.2</b> One index over every source, tagged with source, switch state and rank <a class="pin" href="#l3-2" aria-label="Copy a link to L3.2">#</a><span class="note"><code>sy-index</code> · needs L3.1, L2.2 · screens SY-30 · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l3-3"><i class="mark open"></i><span><b>L3.3</b> Summaries: L0 lines and L1 overviews, one generated file per folder (D250), with a hash check <a class="pin" href="#l3-3" aria-label="Copy a link to L3.3">#</a><span class="note"><code>sy-direct</code> (new) · needs L3.2, L1.2 · screens SY-32 · 5 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l3-4"><i class="mark open"></i><span><b>L3.4</b> <code>directions(item)</code> and the route files, with a hash per step (X8) <a class="pin" href="#l3-4" aria-label="Copy a link to L3.4">#</a><span class="note"><code>sy-direct</code>, <code>sy-route</code> · needs L3.3 · screens SY-31 · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l3-5"><i class="mark open"></i><span><b>L3.5</b> Routing suite across dialects (X9) and the token test (X10) <a class="pin" href="#l3-5" aria-label="Copy a link to L3.5">#</a><span class="note"><code>sy routing</code>, <code>scripts/</code> · needs L3.4 · screens — · 3 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l3-6"><i class="mark open"></i><span><b>L3.6</b> Organising checks on projects: baton size, wrong layer, dead link, missing next action <a class="pin" href="#l3-6" aria-label="Copy a link to L3.6">#</a><span class="note"><code>sy-check</code> · needs L3.2 · screens SY-33, SY-50 · 3 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l3-7"><i class="mark open"></i><span><b>L3.7</b> Course corrections: a fix, a notice, updated directions, and the name of the rule it serves (D245) <a class="pin" href="#l3-7" aria-label="Copy a link to L3.7">#</a><span class="note"><code>sy-write</code>, <code>sy-direct</code> · needs L3.6, L1.5 · screens SY-11, SY-51 · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l3-8"><i class="mark open"></i><span><b>L3.8</b> Session rules with budget, scope and end date; retired by the evaluator <a class="pin" href="#l3-8" aria-label="Copy a link to L3.8">#</a><span class="note"><code>sy-surface</code>, <code>sy-check</code> · needs L0.5 · screens SY-54 · 3 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l3-9"><i class="mark open"></i><span><b>L3.9</b> Owner-only decisions go to asks <a class="pin" href="#l3-9" aria-label="Copy a link to L3.9">#</a><span class="note"><code>sy-plan</code> · needs L3.6 · screens SY-33 · 1 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l3-10"><i class="mark open"></i><span><b>L3.10</b> The Workspace place: structure by kind, items, projects <a class="pin" href="#l3-10" aria-label="Copy a link to L3.10">#</a><span class="note"><code>app/</code> · needs L3.2–L3.9 · screens SY-30 to SY-33 · 6 days</span></span><span class="who claude">Claude</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>L4 · Harnesses</h3>
+            <ul class="steps">
+              <li id="l4-1"><i class="mark open"></i><span><b>L4.1</b> The catalog: what each harness controls, gates and supports, grouped by kind <a class="pin" href="#l4-1" aria-label="Copy a link to L4.1">#</a><span class="note"><code>app/</code>, <code>sy-harness</code> · needs L3.2 · screens SY-40 · 3 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l4-2"><i class="mark open"></i><span><b>L4.2</b> Graph derivation: nodes, typed ports and edges from the harness model <a class="pin" href="#l4-2" aria-label="Copy a link to L4.2">#</a><span class="note"><code>sy-harness</code> · needs L4.1 · screens SY-41 · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l4-3"><i class="mark open"></i><span><b>L4.3</b> The diagram: Svelte Flow with ELK layout, groups and a minimap (X11) <a class="pin" href="#l4-3" aria-label="Copy a link to L4.3">#</a><span class="note"><code>app/</code> · needs L4.2 · screens SY-41 · 6 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l4-4"><i class="mark open"></i><span><b>L4.4</b> The last-run view: from the hook event stream, with replay (X12) <a class="pin" href="#l4-4" aria-label="Copy a link to L4.4">#</a><span class="note"><code>app/</code>, <code>sy-hub</code> · needs L4.3, L5.8 · screens SY-42 · 5 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l4-5"><i class="mark open"></i><span><b>L4.5</b> Gates as pause points: the pulse, the stop, the detail, fix or override <a class="pin" href="#l4-5" aria-label="Copy a link to L4.5">#</a><span class="note"><code>app/</code> · needs L4.4 · screens SY-43 · 3 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l4-6"><i class="mark open"></i><span><b>L4.6</b> Create, edit and retire through chat or a form, using the compiler <a class="pin" href="#l4-6" aria-label="Copy a link to L4.6">#</a><span class="note"><code>app/</code>, <code>sy-harness</code> · needs L4.1, L1.3 · screens SY-44 · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l4-7"><i class="mark open"></i><span><b>L4.7</b> The node side panel with "ask about this" <a class="pin" href="#l4-7" aria-label="Copy a link to L4.7">#</a><span class="note"><code>app/</code> · needs L4.3 · screens SY-41 · 2 days</span></span><span class="who claude">Claude</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>L5 · Coordination and sync</h3>
+            <ul class="steps">
+              <li id="l5-1"><i class="mark open"></i><span><b>L5.1</b> <code>sy-hub</code>: the registry from <code>sy-session</code>, SQLite live state, the git ledger <a class="pin" href="#l5-1" aria-label="Copy a link to L5.1">#</a><span class="note"><code>sy-hub</code> (from <code>sy-session</code>) · needs L0.2 · screens — · 5 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l5-2"><i class="mark open"></i><span><b>L5.2</b> <code>sy setup &lt;surface&gt;</code> for Claude Code, Codex and Cursor, plus <code>prime</code> <a class="pin" href="#l5-2" aria-label="Copy a link to L5.2">#</a><span class="note"><code>sy-surface</code>, <code>sy</code> · needs L5.1 · screens SY-91 · 5 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l5-3"><i class="mark open"></i><span><b>L5.3</b> Log watching for apps with no hooks: identity, paths and timings only <a class="pin" href="#l5-3" aria-label="Copy a link to L5.3">#</a><span class="note"><code>sy-hub</code> · needs L5.1 · screens — · 3 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l5-4"><i class="mark open"></i><span><b>L5.4</b> Leases: durations, margins, a fencing counter, the contested state (X14) <a class="pin" href="#l5-4" aria-label="Copy a link to L5.4">#</a><span class="note"><code>sy-hub</code> · needs L5.1 · screens SY-61 · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l5-5"><i class="mark open"></i><span><b>L5.5</b> Claims on context items (D238) <a class="pin" href="#l5-5" aria-label="Copy a link to L5.5">#</a><span class="note"><code>sy-hub</code>, <code>sy-index</code> · needs L5.4, L3.2 · screens SY-61 · 2 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l5-6"><i class="mark open"></i><span><b>L5.6</b> Scoring and pausing: enforced or advised per app (D266); the pre-commit guard (X13) <a class="pin" href="#l5-6" aria-label="Copy a link to L5.6">#</a><span class="note"><code>sy-hub</code>, <code>sy-surface</code> · needs L5.4 · screens SY-62 · 5 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l5-7"><i class="mark open"></i><span><b>L5.7</b> Handoffs and the family tree <a class="pin" href="#l5-7" aria-label="Copy a link to L5.7">#</a><span class="note"><code>sy-hub</code>, <code>sy-write</code> · needs L5.1 · screens SY-63, SY-64 · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l5-8"><i class="mark open"></i><span><b>L5.8</b> The event stream: a signed, per-device log <a class="pin" href="#l5-8" aria-label="Copy a link to L5.8">#</a><span class="note"><code>sy-hub</code> · needs L5.1 · screens — · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l5-9"><i class="mark open"></i><span><b>L5.9</b> The transport: LAN or Tailscale, then iroh, then the relay <a class="pin" href="#l5-9" aria-label="Copy a link to L5.9">#</a><span class="note"><code>sy-hub</code> · needs L5.8 · screens SY-71 · 6 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l5-10"><i class="mark open"></i><span><b>L5.10</b> The relay: encrypted store-and-forward, Web Push, the git bundle store (D256, D257) <a class="pin" href="#l5-10" aria-label="Copy a link to L5.10">#</a><span class="note"><code>relay/</code> (new) · needs L5.9 · screens — · 8 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l5-11"><i class="mark open"></i><span><b>L5.11</b> The home-server container: one image, Unraid and TrueNAS templates, compose, linking by QR or address (X15d) <a class="pin" href="#l5-11" aria-label="Copy a link to L5.11">#</a><span class="note"><code>relay/</code>, <code>deploy/</code> · needs L5.10 · screens SY-72 · 5 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l5-12"><i class="mark open"></i><span><b>L5.12</b> The update helper for server apps, Warpcore first, with rollback (U5, X15e) <a class="pin" href="#l5-12" aria-label="Copy a link to L5.12">#</a><span class="note"><code>relay/updates</code> · needs L5.11 · screens SY-72 · 5 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l5-13"><i class="mark open"></i><span><b>L5.13</b> Pairing: QR, key exchange, safety phrase, scoped keys, typed-code fallback, new-device alert and undo (X15b) <a class="pin" href="#l5-13" aria-label="Copy a link to L5.13">#</a><span class="note"><code>sy-hub</code>, <code>pwa/</code> · needs L5.9 · screens SY-73, SY-P1, SY-P2 · 6 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l5-14"><i class="mark open"></i><span><b>L5.14</b> The phone web app: sessions, approvals, push, passkey unlock (X15a) <a class="pin" href="#l5-14" aria-label="Copy a link to L5.14">#</a><span class="note"><code>pwa/</code> (new) · needs L5.13 · screens SY-P3 to SY-P7 · 10 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l5-15"><i class="mark open"></i><span><b>L5.15</b> The recovery kit for everyone, and restore (D259, X15f) <a class="pin" href="#l5-15" aria-label="Copy a link to L5.15">#</a><span class="note"><code>sy-hub</code>, <code>app/</code> · needs L5.13 · screens SY-74, SY-P8 · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l5-16"><i class="mark open"></i><span><b>L5.16</b> The fallback sign-in page: single sign-on, QR from a paired device, kit upload (D260) <a class="pin" href="#l5-16" aria-label="Copy a link to L5.16">#</a><span class="note"><code>pwa/</code>, <code>relay/</code> · needs L5.14, L5.15 · screens SY-P9 · 5 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l5-17"><i class="mark open"></i><span><b>L5.17</b> Password-manager hand-offs: Lockdown over a local channel (keeps the kit, second approval); saving through <code>op</code> or <code>bw</code> <a class="pin" href="#l5-17" aria-label="Copy a link to L5.17">#</a><span class="note"><code>app/src-tauri</code> · needs L5.15 · screens SY-74 · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l5-18"><i class="mark open"></i><span><b>L5.18</b> Device removal: revoke, rotate, re-wrap <a class="pin" href="#l5-18" aria-label="Copy a link to L5.18">#</a><span class="note"><code>sy-hub</code> · needs L5.13 · screens SY-70 · 3 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l5-19"><i class="mark open"></i><span><b>L5.19</b> The Coordination and Devices places; the sync security review (X15c) <a class="pin" href="#l5-19" aria-label="Copy a link to L5.19">#</a><span class="note"><code>app/</code>, <code>docs/stage-l/security-review.md</code> · needs L5.1–L5.18 · screens SY-60 to SY-74 · 8 days</span></span><span class="who claude">Claude</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>L6 · Onboarding</h3>
+            <ul class="steps">
+              <li id="l6-1"><i class="mark open"></i><span><b>L6.1</b> Detect agent apps and wire them <a class="pin" href="#l6-1" aria-label="Copy a link to L6.1">#</a><span class="note"><code>sy-surface</code> · needs L5.2 · screens SY-81 · 2 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l6-2"><i class="mark open"></i><span><b>L6.2</b> The interview engine: a recommended script with limited expansion, a 15-minute budget, a tailored setup with no persona pick (D263, X16) <a class="pin" href="#l6-2" aria-label="Copy a link to L6.2">#</a><span class="note"><code>sy-plan</code>, <code>app/</code> · needs L1.3, L6.4 · screens SY-82, SY-84 · 8 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l6-3"><i class="mark open"></i><span><b>L6.3</b> Public-work research with safeguards: given links only, keep or reject each result, cited (D265) <a class="pin" href="#l6-3" aria-label="Copy a link to L6.3">#</a><span class="note"><code>sy-plan</code> · needs L6.2 · screens SY-83 · 3 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l6-4"><i class="mark open"></i><span><b>L6.4</b> The starter-persona catalog: nine personas, pre-indexed at build, licences checked (D253, D261) <a class="pin" href="#l6-4" aria-label="Copy a link to L6.4">#</a><span class="note"><code>catalog/</code>, <code>sy-source</code> · needs L2.1 · screens SY-85 · 6 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l6-5"><i class="mark open"></i><span><b>L6.5</b> Synapse's defaults for the gaps in plan 18a §4, written fresh (D252) <a class="pin" href="#l6-5" aria-label="Copy a link to L6.5">#</a><span class="note"><code>templates/defaults</code> · needs L6.4 · screens — · 5 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l6-6"><i class="mark open"></i><span><b>L6.6</b> Skip to a persona, or a blank workspace <a class="pin" href="#l6-6" aria-label="Copy a link to L6.6">#</a><span class="note"><code>app/</code>, <code>sy-plan</code> · needs L6.4 · screens SY-80, SY-85, SY-86 · 2 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l6-7"><i class="mark open"></i><span><b>L6.7</b> Preview and write <a class="pin" href="#l6-7" aria-label="Copy a link to L6.7">#</a><span class="note"><code>app/</code>, <code>sy-write</code> · needs L6.2 · screens SY-87, SY-88 · 3 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l6-8"><i class="mark open"></i><span><b>L6.8</b> The <code>seed.provenance</code> check (X18) <a class="pin" href="#l6-8" aria-label="Copy a link to L6.8">#</a><span class="note"><code>sy-check</code> · needs L6.5 · screens — · 2 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l6-9"><i class="mark open"></i><span><b>L6.9</b> Import through the holding area: live/dead evidence, batch promotion, layout mapping (X17) <a class="pin" href="#l6-9" aria-label="Copy a link to L6.9">#</a><span class="note"><code>sy-plan</code>, <code>sy-source</code> · needs L2.4, L0.3 · screens SY-100 to SY-104 · 8 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l6-10"><i class="mark open"></i><span><b>L6.10</b> The clean-up scan (D264) <a class="pin" href="#l6-10" aria-label="Copy a link to L6.10">#</a><span class="note"><code>sy-check</code>, <code>app/</code> · needs L6.9 · screens SY-53 · 3 days</span></span><span class="who claude">Claude</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>L7 · Growth</h3>
+            <ul class="steps">
+              <li id="l7-1"><i class="mark open"></i><span><b>L7.1</b> Propose → apply → archive for rules, skills and harnesses <a class="pin" href="#l7-1" aria-label="Copy a link to L7.1">#</a><span class="note"><code>sy-write</code>, <code>sy-check</code> · needs L1.5 · screens SY-52 · 3 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l7-2"><i class="mark open"></i><span><b>L7.2</b> Scheduled lint; live alerts or a weekly digest (D267) <a class="pin" href="#l7-2" aria-label="Copy a link to L7.2">#</a><span class="note"><code>sy-service</code>, <code>app/</code> · needs L3.6 · screens SY-50, SY-55 · 3 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l7-3"><i class="mark open"></i><span><b>L7.3</b> "Make this a skill" from the route log and the change ledger <a class="pin" href="#l7-3" aria-label="Copy a link to L7.3">#</a><span class="note"><code>sy-check</code> · needs L7.1 · screens SY-52 · 4 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l7-4"><i class="mark open"></i><span><b>L7.4</b> Validity dates and "contradicts" links <a class="pin" href="#l7-4" aria-label="Copy a link to L7.4">#</a><span class="note"><code>sy-model</code>, <code>sy-overlap</code> · needs L2.7 · screens SY-31 · 2 days</span></span><span class="who claude">Claude</span></li>
+              <li id="l7-5"><i class="mark open"></i><span><b>L7.5</b> The two-week trial (X19) <a class="pin" href="#l7-5" aria-label="Copy a link to L7.5">#</a><span class="note">— · needs L7.1–L7.4 · screens — · — days</span></span><span class="who claude">Claude</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Screens to design · 66, each in graphite and stone</h3>
+            <div class="tests">
+              <div class="test" id="sy-01"><a class="id" href="#sy-01" aria-label="Copy a link to screen SY-01">SY-01</a><span>Desktop shell: sidebar, top bar, chat panel closed</span></div>
+              <div class="test" id="sy-02"><a class="id" href="#sy-02" aria-label="Copy a link to screen SY-02">SY-02</a><span>Chat panel open, scoped to an item ("Chat about: figma-use skill")</span></div>
+              <div class="test" id="sy-03"><a class="id" href="#sy-03" aria-label="Copy a link to screen SY-03">SY-03</a><span>Chat drafting: a skill or note drafted from local knowledge</span></div>
+              <div class="test" id="sy-04"><a class="id" href="#sy-04" aria-label="Copy a link to screen SY-04">SY-04</a><span>Proposal review: diff, review context, change record (guess, test, window)</span></div>
+              <div class="test" id="sy-05"><a class="id" href="#sy-05" aria-label="Copy a link to screen SY-05">SY-05</a><span>Confirm a destructive action</span></div>
+              <div class="test" id="sy-10"><a class="id" href="#sy-10" aria-label="Copy a link to screen SY-10">SY-10</a><span>Overview</span></div>
+              <div class="test" id="sy-11"><a class="id" href="#sy-11" aria-label="Copy a link to screen SY-11">SY-11</a><span>Notice: a course correction as the next agent sees it, and its record</span></div>
+              <div class="test" id="sy-12"><a class="id" href="#sy-12" aria-label="Copy a link to screen SY-12">SY-12</a><span>Search and command palette</span></div>
+              <div class="test" id="sy-13"><a class="id" href="#sy-13" aria-label="Copy a link to screen SY-13">SY-13</a><span>Tray menu</span></div>
+              <div class="test" id="sy-20"><a class="id" href="#sy-20" aria-label="Copy a link to screen SY-20">SY-20</a><span>Sources list</span></div>
+              <div class="test" id="sy-21"><a class="id" href="#sy-21" aria-label="Copy a link to screen SY-21">SY-21</a><span>Connect a source</span></div>
+              <div class="test" id="sy-22"><a class="id" href="#sy-22" aria-label="Copy a link to screen SY-22">SY-22</a><span>Source detail: tree of items with switches, licences, token cost, lock and drift</span></div>
+              <div class="test" id="sy-23"><a class="id" href="#sy-23" aria-label="Copy a link to screen SY-23">SY-23</a><span>Order of preference</span></div>
+              <div class="test" id="sy-24"><a class="id" href="#sy-24" aria-label="Copy a link to screen SY-24">SY-24</a><span>Overlaps: a cluster ranked by your order, with evidence and a recommendation; the combine draft</span></div>
+              <div class="test" id="sy-25"><a class="id" href="#sy-25" aria-label="Copy a link to screen SY-25">SY-25</a><span>Listener inbox: changes in muted sources</span></div>
+              <div class="test" id="sy-26"><a class="id" href="#sy-26" aria-label="Copy a link to screen SY-26">SY-26</a><span>Adopt gate: every file, scans, hook and MCP consent, licence, where it lands</span></div>
+              <div class="test" id="sy-30"><a class="id" href="#sy-30" aria-label="Copy a link to screen SY-30">SY-30</a><span>Structure by kind</span></div>
+              <div class="test" id="sy-31"><a class="id" href="#sy-31" aria-label="Copy a link to screen SY-31">SY-31</a><span>Item detail: L0 and L1 summaries, directions, source, validity, contradicts links</span></div>
+              <div class="test" id="sy-32"><a class="id" href="#sy-32" aria-label="Copy a link to screen SY-32">SY-32</a><span>A folder's summaries file and its freshness</span></div>
+              <div class="test" id="sy-33"><a class="id" href="#sy-33" aria-label="Copy a link to screen SY-33">SY-33</a><span>Projects: context checks and asks for each project</span></div>
+              <div class="test" id="sy-40"><a class="id" href="#sy-40" aria-label="Copy a link to screen SY-40">SY-40</a><span>Catalog: what each harness controls, gates and supports</span></div>
+              <div class="test" id="sy-41"><a class="id" href="#sy-41" aria-label="Copy a link to screen SY-41">SY-41</a><span>Diagram, design view, with the node side panel</span></div>
+              <div class="test" id="sy-42"><a class="id" href="#sy-42" aria-label="Copy a link to screen SY-42">SY-42</a><span>Diagram, last-run view: ticks, skipped branches, replay</span></div>
+              <div class="test" id="sy-43"><a class="id" href="#sy-43" aria-label="Copy a link to screen SY-43">SY-43</a><span>A gate that blocked: why, the evidence, fix or override</span></div>
+              <div class="test" id="sy-44"><a class="id" href="#sy-44" aria-label="Copy a link to screen SY-44">SY-44</a><span>Make a harness: chat-led draft with supply gaps</span></div>
+              <div class="test" id="sy-50"><a class="id" href="#sy-50" aria-label="Copy a link to screen SY-50">SY-50</a><span>Findings by area, each with a fix</span></div>
+              <div class="test" id="sy-51"><a class="id" href="#sy-51" aria-label="Copy a link to screen SY-51">SY-51</a><span>Course corrections log: each with its notice and the rule it served</span></div>
+              <div class="test" id="sy-52"><a class="id" href="#sy-52" aria-label="Copy a link to screen SY-52">SY-52</a><span>Proposals, including "make this a skill"</span></div>
+              <div class="test" id="sy-53"><a class="id" href="#sy-53" aria-label="Copy a link to screen SY-53">SY-53</a><span>Clean-up scan: dead or safe to remove, removed in one step (D264)</span></div>
+              <div class="test" id="sy-54"><a class="id" href="#sy-54" aria-label="Copy a link to screen SY-54">SY-54</a><span>Session rules: budget, scope, end date, verdict</span></div>
+              <div class="test" id="sy-55"><a class="id" href="#sy-55" aria-label="Copy a link to screen SY-55">SY-55</a><span>Weekly digest</span></div>
+              <div class="test" id="sy-60"><a class="id" href="#sy-60" aria-label="Copy a link to screen SY-60">SY-60</a><span>Live sessions by app and machine, each marked enforced or advised</span></div>
+              <div class="test" id="sy-61"><a class="id" href="#sy-61" aria-label="Copy a link to screen SY-61">SY-61</a><span>Claims and leases with time left; contested items</span></div>
+              <div class="test" id="sy-62"><a class="id" href="#sy-62" aria-label="Copy a link to screen SY-62">SY-62</a><span>Collision: two sessions, their scores, which pauses and why</span></div>
+              <div class="test" id="sy-63"><a class="id" href="#sy-63" aria-label="Copy a link to screen SY-63">SY-63</a><span>Handoff: baton, notice, ready prompt</span></div>
+              <div class="test" id="sy-64"><a class="id" href="#sy-64" aria-label="Copy a link to screen SY-64">SY-64</a><span>Session family tree</span></div>
+              <div class="test" id="sy-70"><a class="id" href="#sy-70" aria-label="Copy a link to screen SY-70">SY-70</a><span>Devices: each with last sync and its keys; remove</span></div>
+              <div class="test" id="sy-71"><a class="id" href="#sy-71" aria-label="Copy a link to screen SY-71">SY-71</a><span>Sync and transport: LAN, iroh, relay; hosted or home server</span></div>
+              <div class="test" id="sy-72"><a class="id" href="#sy-72" aria-label="Copy a link to screen SY-72">SY-72</a><span>Home server: link by QR or address; apps it updates (Warpcore)</span></div>
+              <div class="test" id="sy-73"><a class="id" href="#sy-73" aria-label="Copy a link to screen SY-73">SY-73</a><span>Pair a phone: QR, then the safety phrase</span></div>
+              <div class="test" id="sy-74"><a class="id" href="#sy-74" aria-label="Copy a link to screen SY-74">SY-74</a><span>Recovery kit: print, save, keep a copy in a password manager</span></div>
+              <div class="test" id="sy-80"><a class="id" href="#sy-80" aria-label="Copy a link to screen SY-80">SY-80</a><span>Welcome: three ways in (interview, starter persona, blank), plus import</span></div>
+              <div class="test" id="sy-81"><a class="id" href="#sy-81" aria-label="Copy a link to screen SY-81">SY-81</a><span>Detect agent apps and choose which to wire</span></div>
+              <div class="test" id="sy-82"><a class="id" href="#sy-82" aria-label="Copy a link to screen SY-82">SY-82</a><span>The interview: progress, script with follow-ups, time left</span></div>
+              <div class="test" id="sy-83"><a class="id" href="#sy-83" aria-label="Copy a link to screen SY-83">SY-83</a><span>Research my public work: given links, results to keep or reject</span></div>
+              <div class="test" id="sy-84"><a class="id" href="#sy-84" aria-label="Copy a link to screen SY-84">SY-84</a><span>The tailored setup: what the interview built, and why</span></div>
+              <div class="test" id="sy-85"><a class="id" href="#sy-85" aria-label="Copy a link to screen SY-85">SY-85</a><span>Starter personas (skip path)</span></div>
+              <div class="test" id="sy-86"><a class="id" href="#sy-86" aria-label="Copy a link to screen SY-86">SY-86</a><span>Blank workspace: what the skeleton holds</span></div>
+              <div class="test" id="sy-87"><a class="id" href="#sy-87" aria-label="Copy a link to screen SY-87">SY-87</a><span>Preview: every file it will write, with licences</span></div>
+              <div class="test" id="sy-88"><a class="id" href="#sy-88" aria-label="Copy a link to screen SY-88">SY-88</a><span>Done: apps wired, recovery kit, pair a phone</span></div>
+              <div class="test" id="sy-90"><a class="id" href="#sy-90" aria-label="Copy a link to screen SY-90">SY-90</a><span>Settings</span></div>
+              <div class="test" id="sy-91"><a class="id" href="#sy-91" aria-label="Copy a link to screen SY-91">SY-91</a><span>Connect an agent app (wire a surface)</span></div>
+              <div class="test" id="sy-100"><a class="id" href="#sy-100" aria-label="Copy a link to screen SY-100">SY-100</a><span>Import: pick a folder or repo; originals never touched</span></div>
+              <div class="test" id="sy-101"><a class="id" href="#sy-101" aria-label="Copy a link to screen SY-101">SY-101</a><span>Import scan: estimate and progress</span></div>
+              <div class="test" id="sy-102"><a class="id" href="#sy-102" aria-label="Copy a link to screen SY-102">SY-102</a><span>Holding area: live or dead, with evidence</span></div>
+              <div class="test" id="sy-103"><a class="id" href="#sy-103" aria-label="Copy a link to screen SY-103">SY-103</a><span>Promote in batches</span></div>
+              <div class="test" id="sy-104"><a class="id" href="#sy-104" aria-label="Copy a link to screen SY-104">SY-104</a><span>Map the layout to kinds</span></div>
+              <div class="test" id="sy-p1"><a class="id" href="#sy-p1" aria-label="Copy a link to screen SY-P1">SY-P1</a><span>Pairing landing after scanning the QR</span></div>
+              <div class="test" id="sy-p2"><a class="id" href="#sy-p2" aria-label="Copy a link to screen SY-P2">SY-P2</a><span>Safety phrase match, then save a passkey</span></div>
+              <div class="test" id="sy-p3"><a class="id" href="#sy-p3" aria-label="Copy a link to screen SY-P3">SY-P3</a><span>Home: needs you, live sessions, sync state</span></div>
+              <div class="test" id="sy-p4"><a class="id" href="#sy-p4" aria-label="Copy a link to screen SY-P4">SY-P4</a><span>Sessions</span></div>
+              <div class="test" id="sy-p5"><a class="id" href="#sy-p5" aria-label="Copy a link to screen SY-P5">SY-P5</a><span>Approval detail</span></div>
+              <div class="test" id="sy-p6"><a class="id" href="#sy-p6" aria-label="Copy a link to screen SY-P6">SY-P6</a><span>Notifications</span></div>
+              <div class="test" id="sy-p7"><a class="id" href="#sy-p7" aria-label="Copy a link to screen SY-P7">SY-P7</a><span>Devices</span></div>
+              <div class="test" id="sy-p8"><a class="id" href="#sy-p8" aria-label="Copy a link to screen SY-P8">SY-P8</a><span>Restore from the recovery kit</span></div>
+              <div class="test" id="sy-p9"><a class="id" href="#sy-p9" aria-label="Copy a link to screen SY-P9">SY-P9</a><span>Fallback sign-in: single sign-on, a paired device's QR, or the kit</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Parts Unicron lacks · designed in Unicron first</h3>
+            <div class="tests">
+              <div class="test" id="g1"><a class="id" href="#g1" aria-label="Copy a link to component gap G1">G1</a><span>Dialog</span></div>
+              <div class="test" id="g2"><a class="id" href="#g2" aria-label="Copy a link to component gap G2">G2</a><span>Badge</span></div>
+              <div class="test" id="g3"><a class="id" href="#g3" aria-label="Copy a link to component gap G3">G3</a><span>Tree Row</span></div>
+              <div class="test" id="g4"><a class="id" href="#g4" aria-label="Copy a link to component gap G4">G4</a><span>Diff Block</span></div>
+              <div class="test" id="g5"><a class="id" href="#g5" aria-label="Copy a link to component gap G5">G5</a><span>Code Block</span></div>
+              <div class="test" id="g6"><a class="id" href="#g6" aria-label="Copy a link to component gap G6">G6</a><span>Stepper</span></div>
+              <div class="test" id="g7"><a class="id" href="#g7" aria-label="Copy a link to component gap G7">G7</a><span>Graph Node</span></div>
+              <div class="test" id="g8"><a class="id" href="#g8" aria-label="Copy a link to component gap G8">G8</a><span>Graph Edge</span></div>
+              <div class="test" id="g9"><a class="id" href="#g9" aria-label="Copy a link to component gap G9">G9</a><span>Minimap</span></div>
+              <div class="test" id="g10"><a class="id" href="#g10" aria-label="Copy a link to component gap G10">G10</a><span>QR Block</span></div>
+              <div class="test" id="g11"><a class="id" href="#g11" aria-label="Copy a link to component gap G11">G11</a><span>Safety Phrase</span></div>
+              <div class="test" id="g12"><a class="id" href="#g12" aria-label="Copy a link to component gap G12">G12</a><span>Candidate Card</span></div>
+              <div class="test" id="g13"><a class="id" href="#g13" aria-label="Copy a link to component gap G13">G13</a><span>Scope Header</span></div>
+              <div class="test" id="g14"><a class="id" href="#g14" aria-label="Copy a link to component gap G14">G14</a><span>Table</span></div>
+              <div class="test" id="g15"><a class="id" href="#g15" aria-label="Copy a link to component gap G15">G15</a><span>Segmented Control</span></div>
+              <div class="test" id="g16"><a class="id" href="#g16" aria-label="Copy a link to component gap G16">G16</a><span>Checkbox</span></div>
+              <div class="test" id="g17"><a class="id" href="#g17" aria-label="Copy a link to component gap G17">G17</a><span>Progress Bar</span></div>
+              <div class="test" id="g18"><a class="id" href="#g18" aria-label="Copy a link to component gap G18">G18</a><span>Menu</span></div>
+              <div class="test" id="g19"><a class="id" href="#g19" aria-label="Copy a link to component gap G19">G19</a><span>Icons</span></div>
+            </div>
+          </div>
+          <p class="exit"><b>Done when</b> X1–X19 pass, and every screen was signed off in Figma before its build began (XD).</p>
+        </div>
+      </li>
+
       <li class="stage" id="stage-4">
         <div class="rail"><a class="node" href="#stage-4" aria-label="Copy a link to Stage 4">4</a></div>
         <div class="body">
@@ -357,6 +619,7 @@ details.more summary { cursor: pointer; color: var(--accent); font-size: 0.88rem
     <h2 id="you">Waiting on you</h2>
     <p class="lede">In the order that unblocks the most. The first two need only a few minutes.</p>
     <ul class="asks">
+      <li id="ask-publish-unicron"><span class="kind">Do · blocks the designs</span><b>Publish Unicron as a Figma library <a class="pin" href="#ask-publish-unicron" aria-label="Copy a link to Publish Unicron as a Figma library">#</a></b><span>Stage L's designs go in a new Figma file that uses Unicron's real parts, so Unicron has to be published. Open <a href="https://www.figma.com/design/ibZp32eAXdv9lPID6AMSF7">Unicron explorations</a>, open Assets, choose Publish library. If Figma says drafts can't publish, move the file into a Centric team project first.</span></li>
       <li id="ask-ui-review-round-2"><span class="kind">Look</span><b>UI review, round 2 <a class="pin" href="#ask-ui-review-round-2" aria-label="Copy a link to UI review, round 2">#</a></b><span>Round 2 is installed in your Applications folder, signed. Open it and try Home, Health and Domains &amp; skills. An agent fix costs Claude use: the dialog shows the estimate first. Then merge <a href="https://github.com/snds/unicron/pull/51">snds/unicron#51</a> and its release.</span></li>
       <li id="ask-small-type-sizes"><span class="kind">Decide</span><b>The small type sizes <a class="pin" href="#ask-small-type-sizes" aria-label="Copy a link to The small type sizes">#</a></b><span>Keep the 11–12 px labels, which pass APCA Bronze, or raise them toward Silver's 14 px floor.</span></li>
       <li id="ask-apple-team"><span class="kind">Set up</span><b>An Apple team <a class="pin" href="#ask-apple-team" aria-label="Copy a link to An Apple team">#</a></b><span>Team ID received Oct 19 (the free route, while the paid membership is with Apple support). One click left: the signing certificate, under Xcode → Settings → Accounts → Manage Certificates.</span></li>
