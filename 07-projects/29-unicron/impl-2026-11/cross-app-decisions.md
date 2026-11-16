@@ -20,7 +20,7 @@ the line says so and the pick here stands until he answers ([questions](#questio
 |---|---|---|
 | 1 | **Live** (running now) | phone status strip (`Accessory`); desktop status line or top bar status item |
 | 2 | **Finished** | a toast, one action at most, bottom left of the content on desktop, three at most |
-| 3 | **Waits on you** | `NeedsYou`: one block at the top of the content column on every screen on desktop; the yellow status strip on a phone. Never two yellow shapes for one thing. Status lines are never yellow. Nav counts in the needs-you tone are allowed |
+| 3 | **Waits on you** | `NeedsYou`: one block at the top of the content column on desktop. It shows on every screen for anything time-limited or blocking (an approval, a pairing or passkey request, a timed ask-first call); anything that can wait shows as a needs-you nav count everywhere and the block on the home screen only (settled 2026-11-16, Synapse Q4); the yellow status strip on a phone. Never two yellow shapes for one thing. Status lines are never yellow. Nav counts in the needs-you tone are allowed |
 | 4 | **Broken, and the person can fix it** | one critical `Banner` at the top of the section it affects |
 | 5 | **News that can wait** | one info `Banner` on the section root, dismissable |
 
@@ -145,9 +145,9 @@ the line says so and the pick here stands until he answers ([questions](#questio
 
 ## 13. Numbers and times
 
-- Counts: two digits (`07`), three from 100, a comma from 1,000. A mark on an icon caps at `99+`.
+- Counts in overlines, chips and badges: three digits (`012`), as every Figma sidebar draws them, a comma from 1,000; plain numbers in sentences ("3 new senders") (settled 2026-11-16, Unicron Q13). A mark on an icon caps at `99+`.
 - Countdowns: `MM:SS` with a leading zero, and `NN S` under a minute.
-- Dates in rows: each app keeps what its frames draw until Sean answers (relative or clock time).
+- Dates in rows: clock time in all four apps, as the frames draw: the time today, the weekday this week, the date when older; the relative age goes in a tooltip (settled 2026-11-16).
 
 ## 14. Widths and short screens
 
@@ -166,6 +166,8 @@ Brief ids collide across files. A reference that leaves its own file carries the
 ("Vale U4", "Warpcore U-04").
 
 ## Questions for Sean
+
+_All eight were decided on 2026-11-16 when Sean delegated the open questions; see [rebuild-questions-decided.md](rebuild-questions-decided.md). 1 and 7 changed as noted above; the rest stand as picked._
 
 1. Needs-you on desktop: the block on every screen (picked) or a nav count everywhere with the
    block only on the item's own screen.
