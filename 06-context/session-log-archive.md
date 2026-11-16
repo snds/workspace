@@ -4,6 +4,58 @@ _Older session blocks, moved out of session-log.md to keep the live log token-ch
 
 ## Session Entries
 
+### 2026-10-22 — Synapse: the harness compiler (Stage H items 18–20)
+
+SessionID: 2026-10-22-cloud-w6fan1
+--- SESSION BLOCK ---
+Date: 2026-10-22
+Machine: cloud (remote session)
+Surface: Claude Code (web)
+Agent: Claude Opus 5.5
+Project(s): 26-synapse
+Summary: At Sean's ask, defined, planned and built the harness compiler: a role (job, role or domain mix) picks its harnesses, every supply gap becomes a requirement, and each is filled cheapest first (wire an existing file, else a draft in the workspace's own learned conventions at the role's level, with a research brief). It predicts supply after and writes nothing. Plan 10 + Stage H items 18–23 + D124–D129; items 18–20 built with tests HC0–HC6; PR snds/synapse#2. On the live vault the design-system lead role takes research.finding from 1/6 to 6/6 via a lead-research hub that links the existing research skills.
+Pending: Sean's go on items 21–23 and D124–D129; accept or change the research fill; decide on a component-spec harness.
+--- END BLOCK ---
+
+### 2026-10-22 — Research network for any field (framework #19, lead-research)
+
+SessionID: 2026-10-22-cloud-w6fan1-c
+--- SESSION BLOCK ---
+Date: 2026-10-22
+Machine: cloud (remote session)
+Surface: Claude Code (web)
+Agent: Claude Opus 5.5
+Project(s): 26-synapse, workspace
+Summary: On Sean's go, filled the research gap the harness compiler found, widened to every field: framework #19 (Research Operating Model, depth tiers D0–D4 with propose-more-or-less, field profiles, done-gates, retro into the workspace), research-foundations → lead-research → 11 spokes, two research notes, a quotes reference, and research-check.py as L3. dc-research superseded by decision-research-network. research.finding on the live vault went from 1/6 to 6/6. Healed rule_of_three.py's command-hub exemption. Sean approved D124–D129.
+Pending: Sean's review of the vault PR; first real research ask; compiler items 22–23 in snds/synapse.
+--- END BLOCK ---
+
+### 2026-10-22 — Synapse: compiler merged; accepting plans (item 21)
+
+SessionID: 2026-10-22-cloud-w6fan1-b
+--- SESSION BLOCK ---
+Date: 2026-10-22
+Machine: cloud (remote session)
+Surface: Claude Code (web)
+Agent: Claude Opus 5.5
+Project(s): 26-synapse
+Summary: On Sean's "merge then continue", merged snds/synapse#2 and snds/workspace#26, then built Stage H item 21: `sy harness accept` saves a supply plan as proposals, one per requirement, applied with `sy apply` and undone with `sy undo`. HC7 passes; on a copy of the live vault the 7 proposals bring all three harnesses to full supply and undo to a clean tree. PR snds/synapse#3. The vault itself was not written.
+Pending: Sean's go to accept the research fill in the vault; the reference track's agent posture and spend (item 22); a component-spec harness (item 23); D124–D129.
+--- END BLOCK ---
+
+SessionID: 2026-10-23-cloud-w6fan1-q
+
+## 2026-10-23 — Visual QA trial (D144) · Claude Opus 5.5 / Claude Code / cloud (remote session)
+
+- **Asked:** trust in visual QA must come from real usage: test prompts for Legion and for CDS/Centric work, run by Sean, with a provisional approval that requires reviewing the outputs together; the Harnesses screen is a good start, reviewed in depth later; merge open work and continue.
+- **Done:** merged snds/synapse#13 and snds/workspace#37. Wrote `07-projects/26-synapse/visual-qa-trial.md`: gated prompts on LCARS SYS47, Legion, Unicron and the Harnesses screen, engine-only prompts, a joint-review protocol and log. D144 records the provisional approval. Made the trial runnable: `vqa capture --theme --app --build` and `vqa evidence` (the gate's evidence folder), a bad cuespec exits 2, a failed prove names its failing cues, and `sy harness trust-tool --revoke` plus the app's Revoke.
+- **Walls:** no CDS or Centric prompts. Vault content never goes into employer surfaces, and employer outputs can't come back here. Unicron stands in for the same kinds of QA effort (trial §7).
+- **Baton:** 26-synapse Live handoff rewritten; the old Last and Next action moved word for word to `history/2026-10.md`.
+- **Next:** Sean trusts the engine on the Personal MBP, runs the trial and logs his verdicts first; then a joint-review session on that Mac.
+
+SessionID: 2026-10-23-cloud-w6fan1-p
+
+
 ## 2026-10-23 — Stage H decisions approved · Claude Opus 5.5 / Claude Code / cloud (remote session)
 
 - **Asked:** "12 approved. 118-123 look good. Is there something I need to review re visual qa?"
