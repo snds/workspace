@@ -116,7 +116,7 @@ Existing role names keep working. Each is a same-tier reference to a canonical r
 | `ring` | `{text-body}` (focus is a solid 2 px ink outline; see 6.2) |
 | `destructive` | `{critical-text}` |
 | `attention` | `{needs-you-fill}`; `attention-foreground` and `attention-surface` keep a readable amber on stone and take the yellow on graphite (tokens agent solves against the gate) |
-| `running`, `running-foreground` | `{secondary-live}`; `running-surface` = `color-mix(in oklab, {secondary-live} 14%, {surface-ground})` |
+| `running`, `running-foreground` | `{secondary-live}`; `running-surface` = `color-mix(in oklab, {secondary-live} 6%, {surface-ground})` (was 14%; at 14% live text on it read Lc 55.6 to 58.6, under the 60 floor; Unicron 27, 2026-11-16) |
 | `success*`, `warning*`, `info*` | keep their accent ramps; steps re-picked only if a floor fails on the new grounds |
 | `protected` / `-foreground` | `{text-body}` / `{surface-ground}` |
 | `sidebar` | `{surface-ground}`; `sidebar-accent` → `{primary-soft}`; `sidebar-border` → `{line-rule}`; `sidebar-foreground` → `{text-secondary}`; `sidebar-accent-foreground` → `{text-body}`; `sidebar-primary*` → primary; `sidebar-ring` → ring |
@@ -135,9 +135,12 @@ opacity over its background and pressed at 80%, as today's `pfg-hover` / `pfg-ac
 
 ### 1.5 Scrim
 
-`bg-surface-scrim` is the color. The layer opacity is a tier-3 knob, the same number in both
-grounds (stone's 0.64 is already in the color): `--c-scrim-sheet: 0.5`, `--c-scrim-dialog: 0.6`,
-`--c-scrim-menu: 0.32`. A scrim is never opaque and never blurred. No `backdrop-blur` anywhere.
+`bg-surface-scrim` is the color. The layer opacity is a tier-3 knob per ground. Graphite:
+`--c-scrim-sheet: 0.5`, `--c-scrim-dialog: 0.6`, `--c-scrim-menu: 0.32`. Stone: 1 for all three,
+so stone dims at the role's own 0.64 behind sheets, dialogs and menus alike, as Figma's stone
+frames draw it (updated 2026-11-16, Unicron 109; it read "the same number in both grounds", which
+dimmed stone half as much as drawn). A scrim is never opaque and never blurred. No `backdrop-blur`
+anywhere.
 
 ### 1.6 Sizes, radius, strokes, spacing
 
@@ -228,12 +231,12 @@ Names follow Figma. `kind`, `size`, `tone` props mirror the Figma properties. Ev
 | Empty State | `Empty*` restyled; `EmptyState` (overline, title, body, action) | `empty.tsx` | primitives |
 | Initial Tile | `InitialTile` (`size` m 40 / l 64); `Avatar` restyled square | `initial-tile.tsx`, `avatar.tsx` | primitives |
 | (existing) | `Badge`, `Chip`, `Kbd`, `Separator`, `Skeleton` (20 px gap rows), `Progress` (+ `variant="segmented"`, 32 segments, 4 px tall, 2 px gap, live fill), `Spinner` (SVG arc, not an icon), `Tabs` (line variant = Top Tab look), `Toggle`, `ToggleGroup`, `ButtonGroup`, `Collapsible`, `ScrollArea`, `ResizablePanes`, `Item` restyled to the direction | existing files | primitives |
-| Sheet Header | `SheetHeader` (grabber 36 × 4 `line-grid-dot`, overline, `type-lead` title, close = FloatButton L); sheet container square, `surface-ground`, scrim knob | `sheet.tsx` | overlays |
-| (existing overlays) | `Dialog` (header with overline, footer actions, 640 default width), `Popover`, `DropdownMenu`, `Select` list, `Tooltip`, `Command`, `Sonner`: solid `surface-raised`, 1 px rule, 2 px radius, **no glass, no blur**, scrim knobs | existing files | overlays |
+| Sheet Header | `SheetHeader` (grabber 36 × 4 `line-grid-dot` on the draggable adaptive sheet only, overline, `type-lead` title, close = FloatButton L); sheet container square, `surface-raised` (updated 2026-11-16, Unicron 109: Figma draws sheets on the raised surface), scrim knob | `sheet.tsx` | overlays |
+| (existing overlays) | `Dialog` (header with overline, footer actions, 640 default width), `Popover`, `DropdownMenu`, `Select` list, `Tooltip`, `Command`, `Sonner`: solid `surface-raised`, 1 px rule, 2 px radius, **no glass, no blur**, scrim knobs. Menu rows are Nav Items, as Figma's two drawn menus build them: the label role in `text-secondary`, the open row on `primary-soft` in body ink, a count at the end (updated 2026-11-16, Unicron 109) | existing files | overlays |
 | Security set, update kit | see 5.1a | existing files | security |
 | App Lockup | `AppLockup` (`name`, `initial`, `showName`, `mark` slot) | `app-lockup.tsx` | shell |
 | Float Button | `FloatButton` (`kind` neutral / primary, `size` m 44 / l 48, `icon`, `label` for the accessible name, `current` state, `onLongPress`) | `float-button.tsx` | shell |
-| Dock Tab, Tab Bar | `TabBar`, `TabBarItem` (icon only, height `size-control`, 3 to 5 tabs, `minimized` shows the active tab only, slide-to-scrub). Active icon `text-body` on `primary-soft`. | `tab-bar.tsx` | shell |
+| Dock Tab, Tab Bar | `TabBar`, `TabBarItem` (icon only, height `size-control`, 3 to 5 tabs, `minimized` shows the active tab only, slide-to-scrub). Active icon `primary-text` on `primary-soft`, as Figma's Dock Tab (20:1656) and 32 phone frames draw it (updated 2026-11-16, Unicron 109; was `text-body`, from Vale Mail's one override). | `tab-bar.tsx` | shell |
 | Accessory | `Accessory` (`tone` neutral / live / needs-you, `meta`, `title`, `action`, `compact`) | `accessory.tsx` | shell |
 | Nav Item | `NavItem` (index, icon, label, count, `current`), `NavSection` | `nav-item.tsx` | shell |
 | Top Tab | `TopTabs`, `TopTab` (index, label, icon, 2 px indicator; 48 px hit area) | `top-tabs.tsx` | shell |
@@ -266,7 +269,7 @@ Names follow Figma. `kind`, `size`, `tone` props mirror the Figma properties. Ev
 | Search field (Lockdown, all apps) | `SearchField` = `TextField` with a leading `search` icon and a clear button | `text-field.tsx` | primitives |
 | Initial Tile with a photo and a small size (Vale) | `InitialTile` gains `src` and `size="s"` (24) | `initial-tile.tsx` | primitives |
 | Dialog shell (all four) | `Dialog`: header (overline, `type-lead` title, close FloatButton), body, footer actions; widths as ranges | `dialog.tsx` | overlays |
-| Sheet container (all four) | `SheetContent`: grabber, square, `surface-ground`, scrim knob; detents kept simple (content height, full) | `sheet.tsx` | overlays |
+| Sheet container (all four) | `SheetContent`: square, `surface-raised`, scrim knob; a grabber only on the draggable adaptive sheet (Unicron 54); detents kept simple (content height, full) | `sheet.tsx` | overlays |
 | Menu, popover, quick create (all four) | `DropdownMenu`, `Popover`, `Select` list: solid, square 2 px, rule border, menu scrim knob for quick create | existing | overlays |
 | Cut-off text (Synapse `f-hovercard`) | `TruncatedText`: one line with ellipsis; full text in a tooltip on hover and focus when it is cut | `truncated-text.tsx` | overlays |
 | Toast, tooltip, command menu (Vale, Lockdown) | `Sonner`, `Tooltip`, `Command` restyled | existing | overlays |
@@ -385,7 +388,7 @@ lanes: **c-shell** (worktree `/home/user/wt/unicron-shell`) and **c-parts** (wor
 | C3 | `NavItem checked` uses real roles inside a `nav`: a checkable row is `role="checkbox"` (calendars); a one-of-many row is `role="radio"` in a labelled group (accounts). `menuitemcheckbox` only inside a menu. **Amends 5.1a** | Vale NA1 | c-shell |
 | C4 | `NavSection tree`: opt-in tree keys, `role="tree"` with `treeitem` children, ↑ ↓ move, → opens or goes to the first child, ← closes or goes to the parent, Enter opens, Home and End | Synapse SNA6 | c-shell |
 | C5 | `Accessory`: the text area is one button (a tap or a swipe up opens the strip's place); `action` is a sibling button, never inside it | Vale NA5, Warpcore NA6, Lockdown LA7, Synapse SNA7 | c-shell |
-| C6 | `Toaster` on a phone takes the status-strip slot just above the bottom row, so the bottom never holds three bars. A live strip with an action (undo send) is never covered: the toast waits until it ends. A live strip without an action gives way for the toast's time, then comes back. A needs-you strip never gives way: the toast sits under the top row instead. The frame tells the Toaster which case applies | Vale NA6, Warpcore NA7, Lockdown LA4, Synapse SNA8 | c-shell |
+| C6 | `Toaster` on a phone: with no strip, the toast takes the strip's slot just above the bottom row. A strip that shows (needs-you, offline, a sync) stays shown, and the toast stacks 8 above it. A strip with an action (undo send) is never covered: new toasts wait until it ends. Never under the top row, where it covered the page head and the switcher (updated 2026-11-16, Synapse 10, Vale 15). The frame tells the Toaster which case applies | Vale NA6, Warpcore NA7, Lockdown LA4, Synapse SNA8 | c-shell |
 | C7 | `StatusItem` and `Accessory`: countdown and progress text are `aria-hidden`; an `announce` string goes to one visually hidden polite live region owned by the frame, so a screen reader does not read every tick | Synapse SNA9 | c-shell |
 | C8 | List + detail shrink order as frame behavior: when the content is narrower than list minimum + gap + detail minimum (320 + 24 + 480 = 824 px, as knobs), the sidebar shows as its rail first; narrower still, the detail is pushed as at medium width | Synapse SNA4 | c-shell |
 | C9 | Pull to refresh on the phone content scroller (`onRefresh` on the frame's main scroller): a pull past 64 px runs it; the status strip shows the app's live status while it runs; under reduced motion the list does not stretch. Every app still offers a plain "Check again" action (decisions §8) | Lockdown LA6 | c-shell |
@@ -514,7 +517,9 @@ integrator reconciles the file and the lockfile at merge.
    generic. Figma's `Unicron / Theme` collection has the eight modes, so the code mirrors it, and
    the contrast gate can then run on all eight in one place. Alternative: each app declares its two
    hues and the gate runs in four repos.
-2. **`Calendar Event` is in the core** because it is on the `Unicron / Components` page.
+2. **`Calendar Event` left the core in 1.1** (decided 2026-11-16, Unicron 2): it carries a domain
+   noun and only Vale has a calendar. Vale builds it in its own layer from core parts; Figma moves
+   it to a Vale page.
 3. **Version 1.0.0** for both packages, with the icon codemod.
 4. **Field borders are hairlines** (`line-rule`), as drawn. Today's gate holds control borders to
    3:1. The gate now holds focus and error borders to 3:1 and reports the resting border.
@@ -523,10 +528,10 @@ integrator reconciles the file and the lockfile at merge.
 6. **Default theme** with no `data-theme` is Figma's default mode (warpcore).
 7. **Scrim** is one color role plus an opacity knob per use.
 8. **Legacy ramps** (`--g-neutral-*`) stay for the apps' own layers and are not re-tinted.
-9. Figma loose ends decided: Tab Bar active icon is `text-body`; Toggle Row's rule defaults to the
+9. Figma loose ends decided: Tab Bar active icon is `primary-text` (was `text-body`; updated to Figma 2026-11-16, Unicron 109); Toggle Row's rule defaults to the
    top; Filter Chip keeps square corners; Rail Item "Alert" is named `live`; Field Row's action is
    `text-body` in every size except Display, which keeps `secondary-live` as drawn.
 10. **"Response strong" is not a 24th type role** (5.1c C20). Prose's response variant draws bold
     text at the response size in the strong weight. Alternative: add it to Figma and the role set.
-11. **The phone toast takes the status-strip slot** and yields to a needs-you strip by moving under
-    the top row (5.1c C6). Alternative: toasts always under the top row on a phone.
+11. **The phone toast takes the status-strip slot**, and with a strip showing it stacks 8 above
+    the strip (5.1c C6; decided 2026-11-16, Synapse 10: it no longer moves under the top row).
