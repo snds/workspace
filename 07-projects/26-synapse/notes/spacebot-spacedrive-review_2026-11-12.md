@@ -1,7 +1,7 @@
 ---
 title: Spacebot and Spacedrive — fit review for Synapse and Warpcore
 date: 2026-11-12
-status: review, no decision yet (waits on Sean)
+status: review, acted on 2026-11-12 — Spacebot's ideas taken as Synapse D212–D215 (snds/synapse#111) and Warpcore D13; Spacedrive parked (ask a-spacedrive-recheck); the Spacebot pilot is undecided (ask a-spacebot-pilot)
 related:
   - "[[07-projects/26-synapse/SESSION-STATE|Synapse baton]]"
   - "[[07-projects/32-warpcore/SESSION-STATE|Warpcore baton]]"
@@ -109,7 +109,12 @@ could get a read-only view of one folder.
 **Re-check when all of these are true:** a tagged beta with a published server image; a public iOS
 app; a Windows desktop app; the managed-folder skip list; the sync-peer fault closed.
 
-## Suggested next steps (none started)
+## What happened next (2026-11-12)
+
+- Steps 1 and 2 were approved by Sean and recorded: [checkpoints-proposal_2026-11-12](checkpoints-proposal_2026-11-12.md) (Synapse D212–D215, merged in snds/synapse#111) and Warpcore's [compactor-proposal_2026-11-12](../../32-warpcore/notes/compactor-proposal_2026-11-12.md) (Warpcore D13). Neither is built.
+- Steps 3 and 4 are tracked in [asks.md](../asks.md): `a-spacedrive-recheck` and `a-spacebot-pilot`.
+
+## Suggested next steps (as first written)
 
 1. Add a "checkpoints" section to Synapse plan 13 (the tool-neutral compactor).
 2. Add the tiered compactor to Warpcore's chat, and the outcome rule to the W4 engine contract.
