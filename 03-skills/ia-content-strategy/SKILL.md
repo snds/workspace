@@ -17,6 +17,7 @@ tier: spoke
 domain: design
 hub: lead-information-architect
 prerequisites: [lead-information-architect]
+related: [lead-content-designer, content-strategy-governance]
 spec_version: "2.0"
 triggers: [content strategy, ia alignment, content type design, content models]
 ---
@@ -346,3 +347,5 @@ inherit a CMS's content model limitations as IA constraints.
 
 ## Related
 - hub → [[lead-information-architect]]
+- peer ↔ [[content-strategy-governance]] (audits, voice, style guides, ownership)
+- peer ↔ [[lead-content-designer]] (framework #20)

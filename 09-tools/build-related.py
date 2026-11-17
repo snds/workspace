@@ -82,17 +82,33 @@ def build_blocks(reg):
 PEER_RE = re.compile(r"^\s*-\s*peer\s*(↔|<->)", re.IGNORECASE)
 
 
+def _fenced_lines(lines):
+    """Indices of lines inside (or opening/closing) a ``` or ~~~ fenced code block."""
+    out, fence = set(), None
+    for i, l in enumerate(lines):
+        m = re.match(r"^\s*(```|~~~)", l)
+        if m and (fence is None or m.group(1) == fence):
+            out.add(i)
+            fence = None if fence else m.group(1)
+        elif fence:
+            out.add(i)
+    return out
+
+
 def apply_block(path, gen_lines):
     """Return new file text with a refreshed `## Related` block, preserving prose + peer lines."""
     text = path.read_text(encoding="utf-8")
     lines = text.splitlines()
-    # find existing Related section
-    rel_idx = next((i for i, l in enumerate(lines) if re.match(r"^##\s+Related\s*$", l)), None)
+    # find the existing Related section. A `## Related` inside a fenced code block is an example
+    # (a template in the skill body), not the block: skip it, or the example gets overwritten.
+    fenced = _fenced_lines(lines)
+    rel_idx = next((i for i, l in enumerate(lines)
+                    if i not in fenced and re.match(r"^##\s+Related\s*$", l)), None)
     preserved_peers = []
     if rel_idx is not None:
         # collect peer lines from the existing block, drop the rest
         j = rel_idx + 1
-        while j < len(lines) and not re.match(r"^##\s+\S", lines[j]):
+        while j < len(lines) and (j in fenced or not re.match(r"^##\s+\S", lines[j])):
             if PEER_RE.match(lines[j]):
                 preserved_peers.append(lines[j].strip())
             j += 1

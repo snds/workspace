@@ -73,6 +73,23 @@ Hub: `job-search-strategist` (career) · `03-skills/job-search-strategist/SKILL.
 |---|---|
 | `career-ops-job-search` | `career-ops`, `career ops`, `job search automation`, `scan portals` (+12) |
 
+## content
+
+Hub: `lead-content-designer` (content) · `03-skills/lead-content-designer/SKILL.md`
+
+| Spoke | Reached by |
+|---|---|
+| `content-conversational` | `conversation design`, `chatbot copy`, `assistant replies`, `bot replies` (+5) |
+| `content-disclosure` | `over-explaining the ui`, `explains too much`, `tooltip or inline`, `what goes in the ui` (+5) |
+| `content-help-docs` | `help article`, `help center article`, `help centre article`, `write the readme` (+6) |
+| `content-inclusive-global` | `inclusive language`, `global english`, `will this translate`, `translation-ready copy` (+5) |
+| `content-longform` | `long-form`, `longform`, `write an article`, `blog post` (+7) |
+| `content-persuasive` | `landing page copy`, `write the landing page`, `marketing copy`, `pricing page copy` (+7) |
+| `content-strategy-governance` | `content audit`, `content inventory`, `style guide`, `voice and tone guide` (+6) |
+| `content-workplace-comms` | `draft an email`, `write an email`, `write a status update`, `write release notes` (+9) |
+
+Lenses after output: `a11y-cognitive`, `qa`
+
 ## data-science
 
 Hub: `lead-data-scientist` (data) · `03-skills/lead-data-scientist/SKILL.md`

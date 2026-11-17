@@ -25,7 +25,7 @@ tier: spoke
 domain: design
 hub: ds
 prerequisites: [ds]
-related: [design-engineer]
+related: [design-engineer, content-help-docs, lead-content-designer]
 surfaces: ["*"]
 spec_version: "2.3"
 ---
@@ -92,3 +92,4 @@ Open menu, not a substitute explained in the body.
 ## Related
 - hub → [[ds]]
 - peer ↔ [[design-engineer]]
+- peer ↔ [[content-help-docs]] (the four documentation types; help articles)

@@ -32,6 +32,7 @@ This README is the orientation layer. Load it when you need to know which framew
 | 17 | **[[01-frameworks/17-intent-coordination-operating-model|Intent Coordination Operating Model]]** | How do many agents stay aligned to designed intent (living spec, waves, verify)? |
 | 18 | **[[01-frameworks/18-design-systems-ai-operating-model|Design Systems × AI Operating Model]]** | What is the system, how may AI attach to it, and what must be true before generated UI ships? |
 | 19 | **[[01-frameworks/19-research-operating-model|Research Operating Model]]** | How deep should this research go, how is it run in this field, and what did the approach teach the workspace? |
+| 20 | **[[01-frameworks/20-content-operating-model|Content Operating Model]]** | What does this reader need right now, where does each sentence belong, and can they parse it on the first read? |
 
 ---
 
@@ -67,6 +68,7 @@ This README is the orientation layer. Load it when you need to know which framew
 | Branching, PRs, merging, multi-branch consolidation | 07 |
 | Editing the workspace itself — skills, frameworks, memory, archive, structure | 08 (+ **13** for skill clusters) |
 | Multi-agent / parallel implementors / living spec | **17**, mission-fit, `intent-run.py` |
+| Any words a person reads: UI copy, help, docs, articles, email, marketing, assistant replies | **20**, 06 (+ 02 for UI) |
 | Full design-engineered delivery | 01–07 |
 
 ---
@@ -342,6 +344,7 @@ The core operating lenses (01–06) are layered, not parallel — they compose i
 - **17 ⟂ all (multi-agent).** [[01-frameworks/17-intent-coordination-operating-model|Intent Coordination]] is living spec + waves + independent verify. Enforced by `intent-run.py`. Runs with #06, #07, #08, and [[open-agent-engine]].
 - **18 ⟂ DS + generated UI.** [[01-frameworks/18-design-systems-ai-operating-model|Design Systems × AI]] is the Frost/Southleft operating model: what a DS *is* (stool, solid-line graph), how AI attaches (mortar, not a parallel universe), and the steel curtain before vibe output ships. #09 still owns component intent; #18 owns the AI envelope around that body of intent. Routes *out* to `ai-design-systems` (procedure) and `ds-advisor` / `design-engineer` / `design-system-ops`.
 - **19 ⟂ all (research).** [[01-frameworks/19-research-operating-model|Research Operating Model]] is frame → scope the depth (D0–D4, proposing more or less) → profile the field → search → appraise → synthesize → report → retro. It uses #04's tiers and adds no confidence language; statistics hand over to #15; participant research stays with `ux-research-synthesis`. Its retro feeds approach lessons back into the workspace through `self-improve`. Routes *out* to `lead-research`; measured by `research-check.py`.
+- **20 ⟂ all (content).** [[01-frameworks/20-content-operating-model|Content Operating Model]] is reader → moment → questions → place (the disclosure ladder: here, on demand, elsewhere, team only) → shape → words → check → maintain. Parsability first: the reader never asks "what does that mean?". The maker's why (design or engineering rationale) stays out of product UI. #02 owns the interaction; #20 owns the words. Routes *out* to `lead-content-designer`; measured by `content-check.py` plus the cold read.
 
 ---
 

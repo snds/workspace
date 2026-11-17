@@ -337,6 +337,7 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 
 | Skill | Tier | Triggers (sample) | Load chain |
 |---|---|---|---|
+| `content-foundations` | foundation | `content principles`, `writing principles`, `plain language principles`, `parsability`, `readability principles` | `content-foundations` |
 | `data-foundations` | foundation | `data quality`, `statistics`, `uncertainty`, `correlation causation`, `causal inference`, `experimentation` (+4) | `data-foundations` |
 | `design-foundations` | foundation | `design foundations`, `visual design`, `ui`, `ux`, `layout`, `color` (+7) | `design-foundations` |
 | `eng-foundations` | foundation | `software design`, `complexity`, `abstraction`, `naming`, `api contract`, `idempotency` (+6) | `eng-foundations` |
@@ -371,6 +372,7 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `lead-art-director` | hub | `art direction`, `visual direction`, `lookdev` | `game-foundations` → `imaging-foundations` → `lead-art-director` |
 | `lead-backend-engineer` | hub | `backend engineer`, `api contract`, `service boundary`, `relational database`, `PostgreSQL`, `MySQL` (+28) | `eng-foundations` → `lead-backend-engineer` |
 | `lead-browser-engineer` | hub | `browser engineering`, `chromium fork`, `fork chromium`, `browser fork`, `de-googled chromium`, `build a browser` (+13) | `eng-foundations` → `lead-browser-engineer` |
+| `lead-content-designer` | hub | `content design`, `content designer`, `what should this say`, `rewrite this copy`, `copy edit`, `too wordy` (+5) | `content-foundations` → `lead-content-designer` |
 | `lead-data-scientist` | hub | `what does the data say`, `experiment validity`, `decision owner`, `statistical claim` | `data-foundations` → `science-foundations` → `lead-data-scientist` |
 | `lead-devops-engineer` | hub | `devops engineer`, `ci pipeline`, `github actions workflow`, `continuous integration`, `continuous deployment`, `k8s` (+43) | `eng-foundations` → `lead-devops-engineer` |
 | `lead-frontend-engineer` | hub | `frontend engineer`, `react component`, `implement the ui`, `frontend architecture`, `front-end`, `javascript` (+25) | `eng-foundations` → `lead-frontend-engineer` |
@@ -456,4 +458,4 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `web-automation` | cross-cutting | `browser automation`, `scrape`, `web scraping`, `headless browser`, `agent-browser`, `cdp` (+8) | `web-automation` |
 | `workspace-bootstrap` | cross-cutting | `workspace-bootstrap`, `reload the workspace`, `run the handshake`, `ritual missing`, `load context`, `reconcile sessions` (+1) | `workspace-bootstrap` |
 
-_Curated routes: 315 · Registry rows: 118_
+_Curated routes: 315 · Registry rows: 120_
