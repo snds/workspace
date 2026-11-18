@@ -760,12 +760,23 @@ def _splice_toml_tables(dst: Path, cur: str, body: str, begin: str, end: str) ->
             continue
         start = headers[table] + 1
         stop = next((j for j in range(start, len(lines)) if _TOML_HEADER_RE.match(lines[j].rstrip("\n"))), len(lines))
-        existing = {m.group(1) for ln in lines[start:stop] for m in [_TOML_KEY_RE.match(ln)] if m}
-        clash = [k for ln in keys for m in [_TOML_KEY_RE.match(ln)] if m and m.group(1) in existing for k in [m.group(1)]]
+        existing = {m.group(1): j for j in range(start, stop) for m in [_TOML_KEY_RE.match(lines[j])] if m}
+        same = lambda a, b: a.split("#", 1)[0].strip() == b.split("#", 1)[0].strip()
+        clash, fresh = [], []
+        for ln in keys:
+            m = _TOML_KEY_RE.match(ln)
+            j = existing.get(m.group(1)) if m else None
+            if j is None:
+                fresh.append(ln)
+            elif same(lines[j], ln):
+                # The same key and value already there by hand: adopt that line (tag it) rather than refuse.
+                lines[j] = lines[j].rstrip("\n") + "  " + SPLICE_TAG + "\n"
+            else:
+                clash.append(m.group(1))
         if clash:
             raise InstallerError(f"{dst}: [{table}] already sets {', '.join(sorted(set(clash)))} outside the managed "
-                                 "block; remove it there or rename it, then re-run (fix by hand)")
-        inserts[start] = [ln.rstrip("\n") + "  " + SPLICE_TAG + "\n" for ln in keys]
+                                 "block to a different value; remove it there or rename it, then re-run (fix by hand)")
+        inserts[start] = [ln.rstrip("\n") + "  " + SPLICE_TAG + "\n" for ln in fresh]
     if not inserts:
         return "".join(lines), body
     for at in sorted(inserts, reverse=True):
@@ -2600,6 +2611,15 @@ def self_test() -> int:
             with self.assertRaises(InstallerError) as cm:                                   # a real clash refuses
                 _render_target(ctx, out)
             self.assertIn("WS_SURFACE_FAMILY", str(cm.exception))
+            hand = user.replace('APP_KEY = "app"', 'WS_SURFACE_FAMILY = "codex"\nAPP_KEY = "app"')
+            cfg.write_text(hand)                                                            # same value by hand: adopted
+            _dst, adopt = _render_target(ctx, out)
+            text = adopt[1].decode("utf-8")
+            self.assertEqual(tomllib.loads(text)["shell_environment_policy"]["set"]["APP_KEY"], "app")
+            self.assertEqual(text.count("WS_SURFACE_FAMILY"), 1)
+            self.assertTrue(any(ln.endswith(SPLICE_TAG) for ln in text.splitlines() if "WS_SURFACE_FAMILY" in ln))
+            cfg.write_text(text)
+            self.assertEqual(_render_target(ctx, out)[1][1].decode("utf-8"), text)
 
         def test_overlay_replace_end_to_end(self):
             self._seed_overlay_ready()
