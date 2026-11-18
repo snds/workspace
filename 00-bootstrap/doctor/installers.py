@@ -713,7 +713,8 @@ def _render_target(ctx: Ctx, out: dict, *, keys=None):
                                                      ctx.home)
         tgt = _json_load(dst, missing={})
         try:
-            new = merge_settings.merge_hook_entries(tgt, frag)
+            new = merge_settings.merge_hook_entries(tgt, frag, retire=out.get("retires") or (),
+                                                    home=ctx.home)
         except ValueError as e:
             raise InstallerError(f"{dst}: {e} (fix by hand)") from e
         return dst, _file_state(merge_settings.dump(new).encode("utf-8"),
@@ -2398,6 +2399,40 @@ def self_test() -> int:
             self.assertEqual(hooks.read_bytes(), original)
             self.assertFalse(script.exists())
             self.assertEqual(retired.read_text(), "#!/bin/sh\n", "uninstall is a pure rollback")
+
+        def test_shims_codex_retires_listed_entries_and_keeps_the_rest(self):
+            # 2026-11-18: the orphan ~/.codex/hooks/workspace-sessionstart.sh printed `[ws-bootstrap...]`,
+            # which Codex parses as JSON and drops. The table's `retires` list takes it (and the superseded
+            # sweep entry) out of hooks.json; Sean's own entry and Synapse's stay; uninstall is byte-exact.
+            hooks = self._codex_probe_world(existing=False)
+            sweep = "$HOME/.config/snds-workspace/bin/ws-hook sweep --host codex"
+            orphan = f"'{self.home}/.codex/hooks/workspace-sessionstart.sh'"
+            sy = "/usr/local/bin/sy prime codex /x --hook"
+            hooks.parent.mkdir(parents=True)
+            hooks.write_text(merge_settings.dump({"hooks": {
+                "SessionStart": [{"hooks": [{"type": "command", "command": orphan, "timeout": 15}]},
+                                 {"hooks": [{"type": "command", "command": sweep, "timeout": 10}]},
+                                 {"hooks": [{"type": "command", "command": "my-own-start", "timeout": 9}]},
+                                 {"hooks": [{"command": sy, "timeout": 30, "type": "command"}]}],
+                "UserPromptSubmit": [{"hooks": [{"type": "command",
+                                                 "command": f"'{self.home}/.codex/hooks/workspace-reassert.sh'"}]}]}}))
+            original = hooks.read_bytes()
+            self.render["outputs"][0]["retires"] = ["~/.codex/hooks/workspace-sessionstart.sh",
+                                                    "~/.codex/hooks/workspace-reassert.sh", sweep]
+            rc, out, err = self.run_inst("shims=codex")
+            self.assertEqual(rc, 0, out + err)
+            got = json.loads(hooks.read_text())["hooks"]
+            starts = [h["command"] for e in got["SessionStart"] for h in e["hooks"]]
+            self.assertNotIn(orphan, starts)
+            self.assertNotIn(sweep, starts)
+            self.assertIn("my-own-start", starts)
+            self.assertIn(sy, starts)
+            self.assertIn("$HOME/.config/snds-workspace/bin/ws-hook --host codex --event session-start", starts)
+            self.assertNotIn("UserPromptSubmit", got, "an event left empty by a retirement goes too")
+            self.assertEqual(self.run_inst("shims=codex")[0], 3, "a second install is a no-op")
+            rc, out, err = self.run_inst("shims=codex", "uninstall")
+            self.assertEqual(rc, 0, out + err)
+            self.assertEqual(hooks.read_bytes(), original)
 
         def _codex_probe_world(self, *, existing=True):
             """The Codex shims + probe outputs merged into one ~/.codex/hooks.json (the Work MBP case)."""

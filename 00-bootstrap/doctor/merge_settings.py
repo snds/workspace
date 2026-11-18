@@ -156,9 +156,56 @@ def replace_managed(target, frag, keys, markers=MANAGED_HOOK_MARKERS):
     return out
 
 
-def merge_hook_entries(target, frag):
+def _norm_command(cmd, home):
+    """A hook command compared for retirement: outer quotes off, a leading ~/ or $HOME/ rendered."""
+    c = cmd.strip()
+    if len(c) >= 2 and c[0] == c[-1] and c[0] in "'\"":
+        c = c[1:-1]
+    for p in ("~/", "$HOME/", "${HOME}/"):
+        if home is not None and c.startswith(p):
+            return os.path.join(str(home), c[len(p):])
+    return c
+
+
+def retire_hook_entries(hooks, retire, home=None):
+    """Remove the handlers whose command is one the table retires (in place), in either hook
+    shape: Cursor's flat {command} or Codex/Claude's {hooks: [{command}]} group. A group left with
+    no handlers, and an event left with no entries, go too. Anything else is never touched."""
+    gone = {_norm_command(r, home) for r in retire or () if isinstance(r, str) and r.strip()}
+    if not gone or not isinstance(hooks, dict):
+        return hooks
+
+    def retired(h):
+        return isinstance(h, dict) and isinstance(h.get("command"), str) and \
+            _norm_command(h["command"], home) in gone
+
+    for ev in list(hooks):
+        entries = hooks[ev]
+        if not isinstance(entries, list):
+            continue
+        kept = []
+        for e in entries:
+            if retired(e):
+                continue
+            if isinstance(e, dict) and isinstance(e.get("hooks"), list):
+                inner = [h for h in e["hooks"] if not retired(h)]
+                if not inner and e["hooks"]:
+                    continue
+                if len(inner) != len(e["hooks"]):
+                    e = dict(e, hooks=inner)
+            kept.append(e)
+        if len(kept) != len(entries):
+            if kept:
+                hooks[ev] = kept
+            else:
+                del hooks[ev]
+    return hooks
+
+
+def merge_hook_entries(target, frag, retire=(), home=None):
     """Additive merge for whole-file hook registries (e.g. Cursor hooks.json): append each
-    fragment entry whose command is not already registered for that event; remove nothing.
+    fragment entry whose command is not already registered for that event; remove nothing but
+    the handlers whose command is in `retire` (the output's `retires` list in surfaces.json).
     Top-level keys absent from the target are copied from the fragment."""
     out = copy.deepcopy(target) if isinstance(target, dict) else {}
     for k, v in frag.items():
@@ -167,6 +214,7 @@ def merge_hook_entries(target, frag):
     hooks = out.setdefault("hooks", {})
     if not isinstance(hooks, dict):
         raise ValueError("target `hooks` is not an object")
+    retire_hook_entries(hooks, retire, home)
     for ev, entries in (frag.get("hooks") or {}).items():
         cur = hooks.setdefault(ev, [])
         have = {json.dumps(e, sort_keys=True) for e in cur}
