@@ -126,7 +126,7 @@ heal_file() { # $1=dist source  $2=target  $3=exec|plain — HEAL class only; at
   if mv -f "$TMP" "$2" 2>/dev/null; then DRIFT=1; say "REPAIRED: $2 (previous saved to $2.bak)"; else rm -f "$TMP"; flag "REPAIR FAILED (mv): $2"; fi
 }
 
-same_json() { # $1=dist json  $2=installed json: equal after `~/` expansion (0 same, 1 differs, 2 unreadable)
+same_json() { # $1=dist json  $2=installed json: equal after `~/` expansion, Synapse's own hook entries set aside (0 same, 1 differs, 2 unreadable)
   python3 - "$1" "$2" <<'PY' 2>/dev/null
 import json, os, sys
 def ex(o):
@@ -134,10 +134,22 @@ def ex(o):
     if isinstance(o, list): return [ex(v) for v in o]
     if isinstance(o, str) and o.startswith("~/"): return os.path.join(os.environ["HOME"], o[2:])
     return o
+import re
+SY = re.compile(r"(^|/)sy (prime|sessions hook) ")
+def sy(e):  # a hook entry Synapse's `sy setup` added: set aside
+    if not isinstance(e, dict): return False
+    cs = [e.get("command")] + [h.get("command") for h in e.get("hooks") or [] if isinstance(h, dict)]
+    return any(isinstance(c, str) and SY.search(c) for c in cs)
+def unsy(o):
+    if isinstance(o, dict) and isinstance(o.get("hooks"), dict):
+        h = {k: [e for e in v if not sy(e)] if isinstance(v, list) else v for k, v in o["hooks"].items()}
+        o = dict(o, hooks={k: v for k, v in h.items() if v != []})
+    return o
 try:
     a, b = (json.load(open(p)) for p in sys.argv[1:3])
 except (OSError, ValueError):
     sys.exit(2)
+b = unsy(b)
 sys.exit(0 if ex(a) == b or a == b else 1)
 PY
 }

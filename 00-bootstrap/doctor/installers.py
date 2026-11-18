@@ -23,7 +23,8 @@ overlay env block already in ~/.claude/settings.json: claude-overlay-retire-env 
 and only once this device's claude-code probe record shows WS_OVERLAY_CHANNEL from a live Claude shell.
 The Codex beacon (~/.codex/AGENTS.md) is a whole-file output of `shims=codex`. A whole-file
 Markdown install keeps any `<!-- sy:begin … -->` … `<!-- sy:end … -->` block already in the target
-(Synapse's `sy setup codex` writes one at the end); the doctor's drift check ignores it too.
+(Synapse's `sy setup codex` writes one at the end), and a whole-file JSON install keeps the hook
+entries `sy setup` added (`sy prime …`, `sy sessions hook …`); the doctor's drift check ignores both.
 
 Common contract (every name, both actions):
   1. refuse (exit 4, `installer refused: <reasons>`) unless fds 0 and 1 are TTYs and the
@@ -647,6 +648,33 @@ def keep_sy_blocks(new: bytes, old: bytes | None) -> bytes:
     return text.encode("utf-8")
 
 
+_SY_HOOK = re.compile(r"(^|/)sy (prime|sessions hook) ")
+
+
+def _is_sy_hook(entry) -> bool:
+    """A hook entry Synapse's `sy setup` wrote (Cursor's flat shape or Codex/Claude's nested one)."""
+    if not isinstance(entry, dict):
+        return False
+    cmds = [entry.get("command")] + [h.get("command") for h in entry.get("hooks") or [] if isinstance(h, dict)]
+    return any(isinstance(c, str) and _SY_HOOK.search(c) for c in cmds)
+
+
+def keep_sy_hooks(new_obj, old: bytes | None):
+    """`new_obj` with the Synapse hook entries in `old` kept after its own, event by event."""
+    try:
+        old_hooks = json.loads(old or b"{}").get("hooks") or {}
+    except (ValueError, AttributeError):
+        return new_obj
+    if not isinstance(old_hooks, dict) or not isinstance(new_obj, dict):
+        return new_obj
+    for event, entries in old_hooks.items():
+        mine = [e for e in entries or [] if _is_sy_hook(e)]
+        if mine:
+            hooks = new_obj.setdefault("hooks", {})
+            hooks[event] = [e for e in hooks.get(event) or [] if e not in mine] + mine
+    return new_obj
+
+
 def _render_target(ctx: Ctx, out: dict, *, keys=None):
     """(install path, desired state) for one render_shims output, or None if tracked."""
     mode = out.get("install_mode")
@@ -659,6 +687,10 @@ def _render_target(ctx: Ctx, out: dict, *, keys=None):
         data = src.read_bytes()
         if src.suffix == ".json":
             obj, changed = merge_settings.expand_home_strings(json.loads(data), ctx.home)
+            if old and old[0] == "file" and isinstance(obj, dict):
+                kept = keep_sy_hooks(json.loads(json.dumps(obj)), old[1])
+                if kept != obj:
+                    obj, changed = kept, True
             if changed:
                 data = merge_settings.dump(obj).encode("utf-8")
         elif src.suffix == ".md" and old and old[0] == "file":
@@ -2268,6 +2300,18 @@ def self_test() -> int:
             self.assertEqual(rc, 0, out + err)
             self.assertEqual(tgt.read_text(), src.read_text() + "\n" + block)
             self.assertEqual(self.run_inst("shims=codex", render_list=render)[0], 3)  # idempotent
+
+        def test_keep_sy_hooks_keeps_only_synapse_entries(self):
+            ours = {"version": 1, "hooks": {"sessionStart": [{"command": "a.sh"}]}}
+            old = json.dumps({"version": 1, "hooks": {
+                "sessionStart": [{"command": "old.sh"}, {"command": "/x/bin/sy prime cursor /w --hook"}],
+                "stop": [{"command": "/x/bin/sy sessions hook stop --surface cursor"}]}}).encode()
+            got = keep_sy_hooks(json.loads(json.dumps(ours)), old)
+            self.assertEqual(got["hooks"]["sessionStart"],
+                             [{"command": "a.sh"}, {"command": "/x/bin/sy prime cursor /w --hook"}])
+            self.assertEqual(got["hooks"]["stop"], [{"command": "/x/bin/sy sessions hook stop --surface cursor"}])
+            self.assertEqual(keep_sy_hooks(json.loads(json.dumps(got)), json.dumps(got).encode()), got)  # idempotent
+            self.assertEqual(keep_sy_hooks(json.loads(json.dumps(ours)), b'{"hooks": {"x": [{"command": "busy sy"}]}}'), ours)
 
         def test_keep_sy_blocks_without_a_block_is_unchanged(self):
             self.assertEqual(keep_sy_blocks(b"a\n", b"plain\n"), b"a\n")
