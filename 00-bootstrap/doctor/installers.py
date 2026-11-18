@@ -21,7 +21,9 @@ the hooks-only settings keys (with the `ws-hook env-file` SessionStart entry tha
 Claude Code's session env file), the git includes and the Claude gh config. It never removes an
 overlay env block already in ~/.claude/settings.json: claude-overlay-retire-env does that, separately,
 and only once this device's claude-code probe record shows WS_OVERLAY_CHANNEL from a live Claude shell.
-The Codex beacon (~/.codex/AGENTS.md) is a whole-file output of `shims=codex`.
+The Codex beacon (~/.codex/AGENTS.md) is a whole-file output of `shims=codex`. A whole-file
+Markdown install keeps any `<!-- sy:begin … -->` … `<!-- sy:end … -->` block already in the target
+(Synapse's `sy setup codex` writes one at the end); the doctor's drift check ignores it too.
 
 Common contract (every name, both actions):
   1. refuse (exit 4, `installer refused: <reasons>`) unless fds 0 and 1 are TTYs and the
@@ -628,6 +630,23 @@ def _file_state(data: bytes, mode: int):
     return ("file", data, mode)
 
 
+_SY_BLOCK = re.compile(r"<!-- sy:begin [^\n]*?-->\n.*?<!-- sy:end [^\n]*?-->\n?", re.S)
+
+
+def keep_sy_blocks(new: bytes, old: bytes | None) -> bytes:
+    """`new` with the Synapse blocks in `old` added after it, as `sy setup` places them."""
+    if not old:
+        return new
+    blocks = _SY_BLOCK.findall(old.decode("utf-8", "replace"))
+    if not blocks:
+        return new
+    text = new.decode("utf-8")
+    for b in blocks:
+        b = b if b.endswith("\n") else b + "\n"
+        text = (text if text.endswith("\n") else text + "\n") + "\n" + b
+    return text.encode("utf-8")
+
+
 def _render_target(ctx: Ctx, out: dict, *, keys=None):
     """(install path, desired state) for one render_shims output, or None if tracked."""
     mode = out.get("install_mode")
@@ -642,6 +661,8 @@ def _render_target(ctx: Ctx, out: dict, *, keys=None):
             obj, changed = merge_settings.expand_home_strings(json.loads(data), ctx.home)
             if changed:
                 data = merge_settings.dump(obj).encode("utf-8")
+        elif src.suffix == ".md" and old and old[0] == "file":
+            data = keep_sy_blocks(data, old[1])
         return dst, _file_state(data, 0o755 if os.access(src, os.X_OK) else 0o644)
     if mode == "claude-settings-keys":
         frag = merge_settings.expand_env_home(json.loads(src.read_text(encoding="utf-8")), ctx.home)
@@ -2220,6 +2241,26 @@ def self_test() -> int:
             rc, out, err = self.run_inst("shims=codex", "uninstall", render_list=render)
             self.assertEqual(rc, 0, out + err)
             self.assertEqual(tgt.read_text(), "old beacon\n")
+
+        def test_codex_beacon_keeps_synapse_block(self):
+            src = self.repo / "00-bootstrap/dist/codex-AGENTS.md"
+            src.write_text("<!-- WORKSPACE-BEACON v3 · codex -->\nfixture\n")
+            render = {"outputs": [{"id": "beacon-codex", "path": "00-bootstrap/dist/codex-AGENTS.md",
+                                   "install_path": "~/.codex/AGENTS.md", "install_mode": "whole-file",
+                                   "surface": "codex", "probe": False, "keys": ["whole-file"]}]}
+            self.install_pin()
+            tgt = self.home / ".codex" / "AGENTS.md"
+            tgt.parent.mkdir(parents=True, exist_ok=True)
+            block = "<!-- sy:begin workspace (x) -->\nread it\n<!-- sy:end workspace -->\n"
+            tgt.write_text("old beacon\n\n" + block)
+            rc, out, err = self.run_inst("shims=codex", render_list=render)
+            self.assertEqual(rc, 0, out + err)
+            self.assertEqual(tgt.read_text(), src.read_text() + "\n" + block)
+            self.assertEqual(self.run_inst("shims=codex", render_list=render)[0], 3)  # idempotent
+
+        def test_keep_sy_blocks_without_a_block_is_unchanged(self):
+            self.assertEqual(keep_sy_blocks(b"a\n", b"plain\n"), b"a\n")
+            self.assertEqual(keep_sy_blocks(b"a\n", None), b"a\n")
 
         def test_declined_writes_nothing(self):
             self.plugin_target().parent.mkdir(parents=True)

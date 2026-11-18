@@ -142,10 +142,18 @@ sys.exit(0 if ex(a) == b or a == b else 1)
 PY
 }
 
+same_text() { # $1=dist  $2=installed: equal once Synapse's sy:begin…sy:end blocks (and the blank line before each) are set aside
+  python3 - "$1" "$2" <<'PY' 2>/dev/null
+import re, sys
+strip = lambda t: re.sub(r"\n?<!-- sy:begin [^\n]*?-->\n.*?<!-- sy:end [^\n]*?-->\n?", "", t, flags=re.S)
+a, b = (open(p, encoding="utf-8").read() for p in sys.argv[1:3])
+sys.exit(0 if a == strip(b) or a == b else 1)
+PY
+}
 report_file() { # $1=dist source  $2=installed target  $3=installer flag  [$4=json] — REPORT class: never writes
   [ -f "$1" ] || { note "no dist source $1 (nothing to compare)"; return; }
   [ -f "$2" ] || { note "$2 not installed — to install: workspace-doctor.sh $3"; return; }
-  if [ "${4:-}" = json ]; then same_json "$1" "$2"; _r=$?; else cmp -s "$1" "$2"; _r=$?; fi
+  if [ "${4:-}" = json ]; then same_json "$1" "$2"; _r=$?; else same_text "$1" "$2"; _r=$?; fi
   [ "$_r" -eq 0 ] || flag "DRIFT: $2 differs from dist — review, then run workspace-doctor.sh $3"
 }
 
