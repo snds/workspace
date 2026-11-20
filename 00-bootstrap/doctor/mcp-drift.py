@@ -6,18 +6,21 @@ For each tool on this machine that keeps an MCP server list in a file (the surfa
 that carry `mcp_config`), it reads the server NAMES and sorts them three ways:
 
     missing        declared for this device and tool, and not in the tool's config
+    cannot start   in the tool's config, but the program it names is not on this machine
     not declared   in the tool's config, and named by nothing in the workspace
     present        declared and found
 
     python3 00-bootstrap/doctor/mcp-drift.py              # human report
-    python3 00-bootstrap/doctor/mcp-drift.py --check      # exit 1 when something is missing or unreadable
+    python3 00-bootstrap/doctor/mcp-drift.py --check      # exit 1 when something is missing, cannot start or is unreadable
     python3 00-bootstrap/doctor/mcp-drift.py --json       # machine-readable
-    python3 00-bootstrap/doctor/mcp-drift.py --notice     # one line, empty unless something is missing
+    python3 00-bootstrap/doctor/mcp-drift.py --notice     # one line, empty unless something is missing or cannot start
     python3 00-bootstrap/doctor/mcp-drift.py --surface cursor
     python3 00-bootstrap/doctor/mcp-drift.py --self-test
 
-It installs nothing, removes nothing and edits nothing. It makes no network call. It reads names
-only: a command line, a web address, a header or a token is never kept and never printed.
+It installs nothing, removes nothing and edits nothing. It makes no network call. From each entry
+it reads the server's name and its `command` (the one program path, to see whether it exists).
+Arguments, environment values, web addresses, headers and tokens are never kept, and no value of
+any kind is printed: the output holds names only.
 
 WHAT THIS CANNOT DO.
 A name in a config file proves a server is REGISTERED. It does not prove the server connects, is
@@ -61,6 +64,9 @@ TOML_HEADER = re.compile(r'^\s*\[\s*([A-Za-z0-9_-]+)\.(?:"([^"]+)"|([A-Za-z0-9_-
 # The notice goes onto the session card and into the doctor's output, where an agent reads it.
 # Only "tool: capability-id" pairs of this plain shape may appear there.
 PLAIN = re.compile(r"^[a-z0-9-]{1,40}: [a-z0-9-]{1,40}$")
+TOML_OWN_TABLE = re.compile(r'^\s*\[\s*[A-Za-z0-9_-]+\.(?:"[^"]+"|[A-Za-z0-9_-]+)\s*\]')
+TOML_COMMAND = re.compile(r'^\s*command\s*=\s*"([^"]*)"')
+NOTICE_MAX = 3
 JSON_BLOCK = re.compile(r"```json\s*\n(.*?)\n```", re.DOTALL)
 
 
@@ -130,29 +136,60 @@ def _walk(node, keypath: list) -> list:
     return [n for n in nodes if isinstance(n, dict)]
 
 
-def server_names(path: Path, cfg: dict) -> set | None:
-    """Server names in one config file. Names only. None when the file cannot be read."""
+def servers(path: Path, cfg: dict) -> dict | None:
+    """{server name: its command, or None} for one config file. None when it cannot be read.
+
+    The command is the only value taken, and only to test that the program exists.
+    """
     maps = [m for m in cfg.get("server_maps") or [] if isinstance(m, list) and m]
     try:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         return None
-    names: set = set()
+    found: dict = {}
     if cfg.get("format") == "toml":
         tables = {m[0] for m in maps}
+        current = None                      # the server whose own table (not a subtable) we are in
         for line in text.splitlines():
-            hit = TOML_HEADER.match(line)
-            if hit and hit.group(1) in tables:
-                names.add(hit.group(2) or hit.group(3))
-        return names
+            if line.lstrip().startswith("["):
+                hit = TOML_HEADER.match(line)
+                current = None
+                if hit and hit.group(1) in tables:
+                    name = hit.group(2) or hit.group(3)
+                    found.setdefault(name, None)
+                    if TOML_OWN_TABLE.match(line):
+                        current = name
+                continue
+            cmd = TOML_COMMAND.match(line) if current else None
+            if cmd:
+                found[current] = cmd.group(1)
+        return found
     try:
         data = json.loads(text) if text.strip() else {}
     except ValueError:
         return None
     for keypath in maps:
-        for found in _walk(data, keypath):
-            names.update(k for k in found if isinstance(k, str))
-    return names
+        for node in _walk(data, keypath):
+            for name, entry in node.items():
+                if isinstance(name, str):
+                    cmd = entry.get("command") if isinstance(entry, dict) else None
+                    found[name] = cmd if isinstance(cmd, str) and found.get(name) is None else found.get(name)
+    return found
+
+
+def cannot_start(command, home: Path) -> bool:
+    """True only when the command is a full path and no file is there.
+
+    A bare name (`npx`, `uvx`) is looked up on a PATH this script cannot know (an app started from
+    the Dock has its own), so it is never called broken.
+    """
+    if not isinstance(command, str) or not command:
+        return False
+    if command.startswith("~/"):
+        return not (home / command[2:]).is_file()
+    if command.startswith("/") or re.match(r"^[A-Za-z]:[\\/]", command):
+        return not Path(command).is_file()
+    return False
 
 
 def installed(row: dict, home: Path, which=shutil.which) -> bool:
@@ -181,33 +218,39 @@ def inspect(tables: dict, *, hostname: str, os_id: str, home: Path, only: list |
     device = resolve_device(tables["devices"], hostname)
     caps = tables["capabilities"]
     out = {"hostname": hostname, "device": device, "os": os_id, "tools": {}, "missing": [],
-           "not_declared": [], "unreadable": []}
+           "cannot_start": [], "not_declared": [], "unreadable": []}
     for row in tables["tools"]:
         tool = row.get("id")
         if only and tool not in only:
             continue
         cfg = row["mcp_config"]
         path = config_path(cfg, os_id, home)
-        expected = sorted(cid for cid, c in caps.items()
-                          if device and tool in ((c.get("expect") or {}).get(device) or []))
-        state = {"expected": expected, "present": {}, "missing": [], "not_declared": [], "ignored": []}
+        # `*` as a device means every declared device. An undeclared host (a cloud session) expects nothing.
+        expected = sorted(cid for cid, c in caps.items() if device and tool in (
+            ((c.get("expect") or {}).get(device) or []) + ((c.get("expect") or {}).get("*") or [])))
+        state = {"expected": expected, "present": {}, "missing": [], "cannot_start": [],
+                 "not_declared": [], "ignored": []}
         if path is None:
             state["status"] = "no config file on this system"
-            names: set = set()
+            names: dict = {}
         elif not path.is_file():
             state["status"] = "no config file" if installed(row, home, which) else "not installed here"
-            names = set()
+            names = {}
         else:
-            got = server_names(path, cfg)
+            got = servers(path, cfg)
             if got is None:
                 state["status"] = "unreadable"
                 out["unreadable"].append(tool)
-                names = set()
+                names = {}
             else:
                 state["status"] = "read"
                 names = got
         for name in sorted(names):
             owners = sorted(cid for cid, c in caps.items() if _matches(name, c.get("config_names") or []))
+            if cannot_start(names[name], home):
+                state["cannot_start"].append(name)
+                # On the card only when the device is meant to have it; always in the full report.
+                out["cannot_start"] += [f"{tool}: {cid}" for cid in owners if cid in expected]
             if owners:
                 state["present"][name] = owners
             elif _matches(name, tables["ignore"]):
@@ -224,12 +267,20 @@ def inspect(tables: dict, *, hostname: str, os_id: str, home: Path, only: list |
 
 
 def notice_line(report: dict) -> str:
-    """T5a: one line, only when a declared server is missing."""
+    """T5a: one line, only when a declared server is missing or cannot start. At most NOTICE_MAX of each are named."""
     missing = [m for m in report["missing"] if PLAIN.match(m)]
-    if not missing:
+    broken = [m for m in report["cannot_start"] if PLAIN.match(m)]
+    if not missing and not broken:
         return ""
     where = report["device"] or "this device"
-    return (f"MCP servers missing on {where}: {', '.join(missing)}. "
+
+    def some(items: list) -> str:
+        more = len(items) - NOTICE_MAX
+        return ", ".join(items[:NOTICE_MAX]) + (f" and {more} more" if more > 0 else "")
+
+    parts = ([f"{len(missing)} missing ({some(missing)})"] if missing else []) + \
+            ([f"{len(broken)} cannot start ({some(broken)})"] if broken else [])
+    return (f"MCP servers on {where}: {'; '.join(parts)}. "
             f"Run `python3 {SELF_REL}` for the full list.")
 
 
@@ -241,9 +292,13 @@ def format_report(report: dict) -> str:
         lines.append(f"  {tool} — {s['status']}")
         for cid in s["missing"]:
             lines.append(f"    ✗ missing       {cid}")
+        for name in s["cannot_start"]:
+            lines.append(f"    ✗ cannot start  {name}  (the program it names is not on this machine)")
         for name in s["not_declared"]:
             lines.append(f"    ? not declared  {name}")
         for name, owners in s["present"].items():
+            if name in s["cannot_start"]:
+                continue
             lines.append(f"    ✓ present       {name}  ({', '.join(owners)})")
         if s["ignored"]:
             lines.append(f"    · ignored       {', '.join(s['ignored'])}")
@@ -279,6 +334,8 @@ def self_test(root: Path) -> int:
             printed = "\n".join([format_report(rep), json.dumps(rep), notice_line(rep)])
             want = case["want"]
             got = {"missing": rep["missing"], "not_declared": rep["not_declared"],
+                   "cannot_start": rep["cannot_start"], "notice_text": notice_line(rep),
+                   "cannot_start_names": {t: s["cannot_start"] for t, s in rep["tools"].items() if s["cannot_start"]},
                    "unreadable": rep["unreadable"], "notice": bool(notice_line(rep)),
                    "status": {t: s["status"] for t, s in rep["tools"].items()},
                    "present": {t: sorted(s["present"]) for t, s in rep["tools"].items() if s["present"]},
@@ -298,9 +355,9 @@ def self_test(root: Path) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--check", action="store_true", help="exit 1 when a declared server is missing or a config is unreadable")
+    ap.add_argument("--check", action="store_true", help="exit 1 when a declared server is missing or cannot start, or a config is unreadable")
     ap.add_argument("--json", action="store_true", dest="as_json")
-    ap.add_argument("--notice", action="store_true", help="one line for the session card; silent unless something is missing")
+    ap.add_argument("--notice", action="store_true", help="one line for the session card; silent unless something is missing or cannot start")
     ap.add_argument("--surface", action="append", metavar="TOOL", help="limit to one tool id (repeatable)")
     ap.add_argument("--as-host", metavar="HOSTNAME",
                     help="judge THIS machine's files against another device's expectations")
@@ -329,7 +386,7 @@ def main() -> int:
     else:
         print(format_report(report))
     if args.check:
-        return 1 if (report["missing"] or report["unreadable"]) else 0
+        return 1 if (report["missing"] or report["unreadable"] or report["cannot_start"]) else 0
     return 0
 
 

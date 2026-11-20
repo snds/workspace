@@ -227,3 +227,44 @@ shape when present, and an entry without them can never match or be called missi
 
 **Left for Sean.** Fill in `expect` for the servers that matter, and decide whether `computer-use`
 and `node_repl` go on the ignore list. Until then the report can only say what is present.
+
+## 2026-11-17 — the follow-up decisions
+
+PR [snds/workspace#109](https://github.com/snds/workspace/pull/109) merged. This round is on branch
+`claude/mcp-drift-declarations`. Claude Fable 5.2 · Claude Code · Personal MacBook Pro.
+
+- **One expected set, everywhere.** Sean: "We should aim to have all MCPs consistent and available
+  across surfaces, devices, platforms (where possible)." The five servers in daily use are now
+  expected in Claude Code, Cursor and Codex on every declared device (`expect` with the device
+  `*`), and `workspace-mcp` in Claude Desktop too. This replaces the 2026-11-12 seed. Not checkable:
+  Claude Desktop's other servers (claude.ai connectors), phones and web chats.
+- **`linear-sy` is Synapse's.** Sean pointed at the Synapse app. Its source says so:
+  `crates/sy-access/src/surfaces.rs` writes one gateway entry per routed service (`linear-sy`,
+  `jira-sy`, `github-sy`), each running `sy mcp <service>`, into every agent app it finds, and
+  watches them itself. New registry entry `synapse-gateway` owns the `*-sy` names, with no
+  `expect`. `linear-mcp` now lists its two lane servers by exact name.
+- **The 15 trial entries have name patterns**, taken from their install steps. No `expect`.
+- **The Workspace MCP fault is found.** Claude Desktop and Codex both start it with
+  `/opt/homebrew/bin/python3`. Homebrew now ships only `python3.14` there, so that path is gone and
+  the server cannot start. The server itself is sound (its self-test passes 45 of 45). Two changes
+  follow. The installer now writes `/usr/bin/python3` when it exists, in place of whichever
+  `python3` is first on the path. The report gained a fourth verdict, **cannot start**: a
+  registered server whose program path is not on the machine. For that it reads each entry's
+  `command` and nothing else, and still prints names only.
+- **The card line is capped.** It names three of each kind and counts the rest.
+- **Still open: `computer-use` and `node_repl` in Codex.** Sean answered that question with a
+  wider one (can every MCP be made to load everywhere?), so they stay listed as not declared.
+
+**The gap list on the Personal MacBook Pro after this round.**
+
+| Tool | Missing | Cannot start |
+|---|---|---|
+| Claude Code | `designparser-mcp`, `linear-mcp` (it has only Synapse's `linear-sy`), `vgpu-mcp`, `workspace-mcp` | |
+| Claude Desktop | | `workspace-mcp` |
+| Cursor | `figma-mcp`, `workspace-mcp` | |
+| Codex | | `workspace-mcp` |
+
+**Repairing the Workspace MCP is a person's step.** Claude Desktop: run
+`workspace-doctor.sh --install-mcp=claude-chat-desktop` from the main checkout, not from a worktree
+(the entry records the checkout's path). Codex: its entry was made by hand, outside the installer's
+marked block, so the installer refuses it; change that one `command` line to `/usr/bin/python3`.
