@@ -4,6 +4,54 @@ _Older session blocks, moved out of session-log.md to keep the live log token-ch
 
 ## Session Entries
 
+### 2026-10-25 — Visual QA trial X1: engine false pass found and fixed
+
+SessionID: 2026-10-25-cloud-x1vqa
+HostSession: session_01DJqj1guUu9bLpax7KrKUbA
+--- SESSION BLOCK ---
+Date: 2026-10-25
+Machine: Cloud or remote container
+Surface: Claude Code (remote session) · Claude Opus 5.5
+Project(s): 26-synapse (visual QA trial), 20-lcars-generative-interface, workspace
+Artifacts:
+  - 03-skills/visual-prove-engine — strict fails on uncued residuals; crash exits 2; OCR preprocessing; SSIM-floor scouting rule; calibration 52/52
+  - 07-projects/20-lcars-generative-interface/docs/construction/S-SYS47-01.cuespec.json — v2: cues 20–37 for the four former residuals; cue 12 floor 0.8
+  - .github/workflows — tesseract in vqa-calibration with a no-skip guard; checkout@v5, setup-python@v6, ruff via pip (Node 24)
+  - 04-preferences/user-preferences.md — commands take the home folder from devices.json
+  - 02-shared-references/devices.json — Personal MBP workspace folder is Projects/workspace
+Decisions:
+  - Sean: commands for him take home folders from devices.json (Personal /Users/snds, Work /Users/sean.sands; no /Users/sean)
+  - Sean: the Personal MBP's workspace folder is lowercase `Projects/workspace`
+  - The agent did not trust vqa in the cloud container: trust is Sean's provisional approval (D144)
+Evidence:
+  - snds/workspace#41, #42, #44 merged on Sean's word with all CI checks green @ GitHub — verified
+  - CI runs both OCR calibration cases (`ocr {'cases': 2, 'ok': 2}`) @ vqa-calibration job log — verified
+Pending resolved:
+  - LCARS: measure the four uncued residuals on S-SYS47-01 (now cues 20–37)
+Next:
+  - Sean: joint review of X1 (first run: engine false pass on v4 → cuespec + engine fixes); log it in visual-qa-trial.md §8
+  - Sean: re-file harness proposal c7 (no uncued zone) from the Mac if wanted; it lives only in the cloud container's sy store
+  - LCARS: build v4 toward cuespec v2, left rail first (cues 20–24)
+--- END BLOCK ---
+
+SessionID: 2026-10-23-cloud-w6fan1-r
+
+## 2026-10-23 — Remote sessions serve both kinds of work · Claude Opus 5.5 / Claude Code / cloud (remote session)
+
+- **Asked:** "merge and continue"; then: remote and cloud sessions in Claude, Cursor and Codex should allow both employer and personal work.
+- **Answers (four questions):** the repos attached decide; a mixed session is allowed; employer work may read the vault; either account when the work is marked.
+- **Done:** merged snds/synapse#14 and snds/workspace#38.
+  - A `cloud` device, recognised from platform markers. A declared hostname always wins.
+  - P37–P39 give Centric repos the Work MBP's conduct in the cloud. IR5–IR6 set the identity.
+  - The wall guard counts the cloud as the work device.
+  - The wall's wording changed in the beacon, the rendered rules and CRITICAL_FACTS.
+  - New decision note: decision-remote-sessions-both-contexts.
+  - Synapse: D145 and Stage 4 exit test A13.
+  - The visual QA trial's §7 now has CDS prompts C1–C4, run in a Centric repo's session.
+- **Checks:** test-validators: 234 tests OK; the profile_resolve self-test and the 128-case wall_guard self-test pass.
+- **Next:** Sean re-pastes BEACON.md, re-pins each Mac, sets `WS_CLOUD_SESSION=1` in Cursor and Codex cloud environments, and gives cloud environments a GitHub connection to Centric's org.
+
+
 ### 2026-10-22 — Synapse: the harness compiler (Stage H items 18–20)
 
 SessionID: 2026-10-22-cloud-w6fan1

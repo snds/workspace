@@ -218,7 +218,7 @@ Registrations (one effective registration per surface, event and behaviour):
 | cursor-project.subagent-stop | subagent-stop | cursor-subagent-stop-project | - | - |
 | codex-user.pre-tool | pre-tool | ws-guard-codex | - | - |
 | codex-user.post-tool | post-tool | ws-ledger-codex | - | - |
-| codex-user.sweep | session-start | ws-sweep-codex | - | - |
+| codex-user.session-start | session-start | ws-boot-codex | - | - |
 | codex-user.user-prompt | user-prompt | ws-route-codex | - | - |
 | codex-user.stop | stop | ws-gate-codex | - | - |
 | probe-claude-user.session-start | session-start | ws-hook-probe | - | ws-probe |

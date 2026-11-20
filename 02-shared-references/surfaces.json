@@ -3919,10 +3919,11 @@
       "verified": true
     },
     "codex": {
-      "context": "plain",
+      "context": "hookSpecificOutput",
+      "format": "codex-hooks",
       "noop": "",
       "verified": true,
-      "source": "learn.chatgpt.com/docs/hooks (fetched 2026-09-25): plain stdout on SessionStart and UserPromptSubmit is added as developer context"
+      "source": "Codex 0.170.0 app-server hook/completed, 2026-11-18 (Personal MBP): stdout that starts with [ or { is parsed as JSON, and text that is not valid JSON fails with 'hook returned invalid session start JSON output' and is dropped. The JSON form {hookSpecificOutput: {hookEventName, additionalContext}} is the binary's SessionStart and UserPromptSubmit output schema. Plain stdout works only when it starts with neither character (learn.chatgpt.com/docs/hooks, fetched 2026-09-25)"
     }
   },
   "tool_families": [
@@ -4140,8 +4141,7 @@
       ],
       "loaded_by": [
         "claude-code",
-        "cursor",
-        "codex"
+        "cursor"
       ]
     },
     {
@@ -4443,6 +4443,17 @@
       "verified_by": [
         "fixture:TestClosure",
         "selftest:09-tools/closure.py"
+      ]
+    },
+    "ws-boot-codex": {
+      "template": "$HOME/.config/snds-workspace/bin/ws-hook --host codex --event session-start",
+      "behaviour": "boot-context",
+      "implements": [
+        "host_filter",
+        "claim"
+      ],
+      "verified_by": [
+        "selftest:09-tools/ws_hook.py"
       ]
     },
     "ws-route-codex": {
@@ -4821,11 +4832,11 @@
       "defers_to": null
     },
     {
-      "id": "codex-user.sweep",
+      "id": "codex-user.session-start",
       "layer": "codex-user",
       "event": "session-start",
-      "command": "ws-sweep-codex",
-      "timeout": 10,
+      "command": "ws-boot-codex",
+      "timeout": 15,
       "matcher": null,
       "host_skip": [],
       "claim_group": null,
@@ -5130,6 +5141,11 @@
       ],
       "install_path": "~/.codex/hooks.json",
       "install_mode": "merge-hook-entries",
+      "retires": [
+        "~/.codex/hooks/workspace-sessionstart.sh",
+        "~/.codex/hooks/workspace-reassert.sh",
+        "$HOME/.config/snds-workspace/bin/ws-hook sweep --host codex"
+      ],
       "surface": "codex",
       "probe": false,
       "render": "hooks"

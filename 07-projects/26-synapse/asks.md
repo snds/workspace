@@ -42,3 +42,8 @@ _Open questions waiting on a person ([plan 14](https://github.com/snds/synapse/b
   <!-- sy:ask id=a-checkpoints-proposal kind=answer who=sean since=2026-11-12
        rec="approve C1–C4; the facts half can start in W1" answered=2026-11-12
        answer="Approve C1–C4" by=sean via=session -->
+- [ ] Spacedrive is parked as the shared file layer: look again when its five conditions are met ([the review](notes/spacebot-spacedrive-review_2026-11-12.md#spacedrive-githubcomspacedriveappspacedrive)). Its first beta was planned for 2026-11-15, so a first re-check is due <a name="a-spacedrive-recheck"></a>
+  <!-- sy:ask id=a-spacedrive-recheck kind=wait who=spacedrive since=2026-11-12 -->
+- [ ] Run Spacebot on Unraid as a test only, to watch its compactor and status block before building ours? <a name="a-spacebot-pilot"></a>
+  <!-- sy:ask id=a-spacebot-pilot kind=decide who=sean since=2026-11-12
+       options="skip it | run the pilot behind Cloudflare Access" rec="skip it; the designs are already written down" -->

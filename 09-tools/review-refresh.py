@@ -789,7 +789,10 @@ def self_test() -> int:
                    and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", st.get("commit_time", "")) and
                    re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", st.get("built_at", "")) and st.get("version") == "1.2.3", st)
                 ok("not listening: installed with ditto, then the installed copy is opened", rep["ok"]
-                   and [c[0] for c in calls_os] == ["ditto", "ditto", "open"] and calls_os[1][1] == st.get("bundle")
+                   # staged.json holds the resolved path; on macOS the temp folder sits behind a link
+                   # (/tmp, /var -> /private/...), so compare resolved paths, not spellings.
+                   and [c[0] for c in calls_os] == ["ditto", "ditto", "open"]
+                   and str(Path(calls_os[1][1]).resolve()) == st.get("bundle")
                    and calls_os[2] == ["open", str(installed)]
                    and (installed / "Contents" / "stamp").read_text() == "3"
                    and not list(installed.parent.glob("Demo.app.*")), (rep, calls_os))
