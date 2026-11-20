@@ -54,7 +54,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
 ```json
 {
   "spec_version": "1.0",
-  "mcp_ignore": [],
+  "mcp_ignore": ["computer-use", "node_repl"],
   "capabilities": {
     "figma-mcp": {
       "kind": "mcp",
@@ -1285,7 +1285,10 @@ has. It reads server names from each tool's config file and nothing else. It ins
   Desktop gets its other servers as claude.ai connectors, which no file shows, and phones and web
   chats have no MCP file at all, so neither can be checked. This replaces the 2026-11-12 seed.
 - **`mcp_ignore`** (top level of the block) — name patterns for servers that are fine to leave
-  undeclared. The report stops listing them.
+  undeclared. The report stops listing them. Since 2026-11-17, on Sean's word: `computer-use` and `node_repl`, which
+  OpenAI's ChatGPT and Codex apps write into Codex's config themselves (the first is Codex's
+  computer-use feature, off by default; the second runs a program inside the ChatGPT app). The
+  workspace never relies on either.
 
 A name in a config file proves a server is registered. It does not prove it connects or which
 account is behind it. `mcp-tool-present` at the moment of use is still the only live check.
