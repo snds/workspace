@@ -16,7 +16,7 @@ This gate checks, with no third-party deps:
   - reciprocity: skill requires C  <=>  C.powers lists skill;
   - every capability id is documented in prose (outside the JSON block).
   - MCP drift fields (read by 00-bootstrap/doctor/mcp-drift.py), optional on an `mcp` capability:
-    `config_names` (name patterns) and `expect` ({device id: [tool ids]}); device ids resolve in
+    `config_names` (name patterns) and `expect` ({device id or `*`: [tool ids]}); device ids resolve in
     devices.json and tool ids in the surfaces.json rows that carry `mcp_config`.
 
 Usage:
@@ -77,7 +77,7 @@ def check_drift_fields(caps, dev_ids, tool_ids, ignore=None):
             errors.append(f"capability '{cid}': expect must be an object of device id -> tool ids")
             continue
         for dev, tools in expect.items():
-            if dev not in dev_ids:
+            if dev != "*" and dev not in dev_ids:   # `*` = every declared device
                 errors.append(f"capability '{cid}': expect names device '{dev}', which is not in devices.json")
             if not _name_list(tools) or not tools:
                 errors.append(f"capability '{cid}': expect['{dev}'] must be a non-empty list of tool ids")
