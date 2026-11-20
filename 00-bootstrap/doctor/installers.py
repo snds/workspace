@@ -116,6 +116,7 @@ HOOK_SCRIPT_RE = re.compile(r"(?:\$HOME|~)/\.claude/hooks/([A-Za-z0-9._-]+\.sh)"
 RENDER_TIMEOUT = 30
 # H21: hosts that take the workspace MCP registration (render_shims outputs with install_mode mcp-servers).
 MCP_HOSTS = ("claude-chat-desktop", "claude-code", "codex")
+STABLE_PYTHON = "/usr/bin/python3"
 MCP_MODE = "mcp-servers"
 # A lower layer taken out from under another installer's layer (probe hooks under the shims).
 REMOVE_LAYER = "remove-layer"
@@ -1625,7 +1626,11 @@ def _mcp_entry(ctx: Ctx, out: dict) -> tuple:
     """(server key, the rendered entry text with {vault} and python3 resolved for this machine)."""
     src = _src(ctx, out.get("path") or "").read_text(encoding="utf-8")
     vault = str(ctx.repo.resolve())
-    py = ctx.which("python3") or "python3"
+    # The entry is started by an app with its own PATH, so it needs a full path that stays put.
+    # The first python3 on a person's PATH is often a package manager's link, which goes away
+    # when that package changes (2026-11: Homebrew dropped /opt/homebrew/bin/python3 and both
+    # registrations on the Personal MBP stopped starting). Prefer the system one when it exists.
+    py = STABLE_PYTHON if os.access(STABLE_PYTHON, os.X_OK) else (ctx.which("python3") or "python3")
     text = src.replace("{vault}", vault.replace("\\", "\\\\").replace('"', '\\"'))
     text = text.replace('"command": "python3"', f'"command": {json.dumps(py)}')
     text = text.replace('command = "python3"', f"command = {json.dumps(py)}")

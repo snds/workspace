@@ -106,6 +106,12 @@
         "hostnames": [
           "Beta"
         ]
+      },
+      {
+        "id": "dev-c",
+        "hostnames": [
+          "Delta"
+        ]
       }
     ],
     "capabilities": {
@@ -152,6 +158,72 @@
             "cursor"
           ]
         }
+      },
+      "everywhere-mcp": {
+        "kind": "mcp",
+        "config_names": [
+          "everywhere"
+        ],
+        "expect": {
+          "*": [
+            "codex"
+          ]
+        }
+      },
+      "cap-0": {
+        "kind": "mcp",
+        "config_names": [
+          "cap-0"
+        ],
+        "expect": {
+          "dev-c": [
+            "cursor"
+          ]
+        }
+      },
+      "cap-1": {
+        "kind": "mcp",
+        "config_names": [
+          "cap-1"
+        ],
+        "expect": {
+          "dev-c": [
+            "cursor"
+          ]
+        }
+      },
+      "cap-2": {
+        "kind": "mcp",
+        "config_names": [
+          "cap-2"
+        ],
+        "expect": {
+          "dev-c": [
+            "cursor"
+          ]
+        }
+      },
+      "cap-3": {
+        "kind": "mcp",
+        "config_names": [
+          "cap-3"
+        ],
+        "expect": {
+          "dev-c": [
+            "cursor"
+          ]
+        }
+      },
+      "cap-4": {
+        "kind": "mcp",
+        "config_names": [
+          "cap-4"
+        ],
+        "expect": {
+          "dev-c": [
+            "cursor"
+          ]
+        }
       }
     },
     "ignore": [
@@ -195,7 +267,7 @@
             }
           }
         },
-        ".codex/config.toml": "[mcp_servers.figma]\ncommand = \"x\"\n"
+        ".codex/config.toml": "[mcp_servers.figma]\ncommand = \"x\"\n\n[mcp_servers.everywhere]\ncommand = \"npx\"\n"
       },
       "want": {
         "missing": [],
@@ -246,7 +318,7 @@
             }
           }
         },
-        ".codex/config.toml": "[mcp_servers.figma]\n"
+        ".codex/config.toml": "[mcp_servers.figma]\n\n[mcp_servers.everywhere]\ncommand = \"npx\"\n"
       },
       "want": {
         "missing": [
@@ -262,6 +334,7 @@
             "rea"
           ],
           "codex": [
+            "everywhere",
             "figma"
           ]
         }
@@ -335,7 +408,7 @@
         "codex"
       ],
       "files": {
-        ".codex/config.toml": "model = \"x\"\n[projects.\"/Users/someone/figma-thing\"]\ntrust_level = \"trusted\"\n\n[mcp_servers.Figma-Desktop]\ncommand = \"npx\"\nargs = [\"VALUE-THAT-MUST-NOT-PRINT\"]\n\n[mcp_servers.Figma-Desktop.env]\nTOKEN = \"VALUE-THAT-MUST-NOT-PRINT\"\n\n[mcp_servers.\"odd name\"]\nurl = \"https://example.invalid/VALUE-THAT-MUST-NOT-PRINT\"\n"
+        ".codex/config.toml": "model = \"x\"\n[projects.\"/Users/someone/figma-thing\"]\ntrust_level = \"trusted\"\n\n[mcp_servers.Figma-Desktop]\ncommand = \"npx\"\nargs = [\"VALUE-THAT-MUST-NOT-PRINT\"]\n\n[mcp_servers.Figma-Desktop.env]\nTOKEN = \"VALUE-THAT-MUST-NOT-PRINT\"\n\n[mcp_servers.\"odd name\"]\nurl = \"https://example.invalid/VALUE-THAT-MUST-NOT-PRINT\"\n\n[mcp_servers.everywhere]\ncommand = \"npx\"\n"
       },
       "want": {
         "missing": [],
@@ -344,7 +417,8 @@
         ],
         "present": {
           "codex": [
-            "Figma-Desktop"
+            "Figma-Desktop",
+            "everywhere"
           ]
         }
       }
@@ -547,6 +621,177 @@
         "status": {
           "cursor": "not installed here"
         }
+      }
+    },
+    {
+      "name": "a server whose program path is gone cannot start; a bare command name and a path that exists are fine",
+      "hostname": "Alpha",
+      "only": [
+        "cursor"
+      ],
+      "files": {
+        "bin/real": "x",
+        ".cursor/mcp.json": {
+          "mcpServers": {
+            "figma": {
+              "command": "/no/such/place/VALUE-THAT-MUST-NOT-PRINT",
+              "args": [
+                "VALUE-THAT-MUST-NOT-PRINT"
+              ],
+              "env": {
+                "K": "VALUE-THAT-MUST-NOT-PRINT"
+              }
+            },
+            "rea": {
+              "command": "npx",
+              "args": [
+                "VALUE-THAT-MUST-NOT-PRINT"
+              ],
+              "env": {
+                "K": "VALUE-THAT-MUST-NOT-PRINT"
+              }
+            },
+            "linear-x": {
+              "command": "~/bin/real",
+              "args": [
+                "VALUE-THAT-MUST-NOT-PRINT"
+              ],
+              "env": {
+                "K": "VALUE-THAT-MUST-NOT-PRINT"
+              }
+            }
+          }
+        }
+      },
+      "want": {
+        "missing": [],
+        "cannot_start": [
+          "cursor: figma-mcp"
+        ],
+        "cannot_start_names": {
+          "cursor": [
+            "figma"
+          ]
+        },
+        "notice": true,
+        "notice_text": "MCP servers on dev-a: 1 cannot start (cursor: figma-mcp). Run `python3 00-bootstrap/doctor/mcp-drift.py` for the full list."
+      }
+    },
+    {
+      "name": "a broken server nobody expects here is in the full report and off the card",
+      "hostname": "Alpha",
+      "only": [
+        "cursor"
+      ],
+      "files": {
+        ".cursor/mcp.json": {
+          "mcpServers": {
+            "figma": {
+              "command": "npx",
+              "args": [
+                "VALUE-THAT-MUST-NOT-PRINT"
+              ],
+              "env": {
+                "K": "VALUE-THAT-MUST-NOT-PRINT"
+              }
+            },
+            "rea": {
+              "command": "/no/such/place/x",
+              "args": [
+                "VALUE-THAT-MUST-NOT-PRINT"
+              ],
+              "env": {
+                "K": "VALUE-THAT-MUST-NOT-PRINT"
+              }
+            },
+            "mystery": {
+              "command": "/no/such/place/y",
+              "args": [
+                "VALUE-THAT-MUST-NOT-PRINT"
+              ],
+              "env": {
+                "K": "VALUE-THAT-MUST-NOT-PRINT"
+              }
+            }
+          }
+        }
+      },
+      "want": {
+        "missing": [],
+        "cannot_start": [],
+        "cannot_start_names": {
+          "cursor": [
+            "mystery",
+            "rea"
+          ]
+        },
+        "notice": false
+      }
+    },
+    {
+      "name": "codex: the command is read from the server's own table, never from a subtable",
+      "hostname": "Alpha",
+      "only": [
+        "codex"
+      ],
+      "files": {
+        ".codex/config.toml": "[mcp_servers.figma]\ncommand = \"/no/such/place/a\"\nargs = [\"VALUE-THAT-MUST-NOT-PRINT\"]\n\n[mcp_servers.everywhere]\ncommand = \"npx\"\n\n[mcp_servers.everywhere.env]\ncommand = \"/no/such/place/b\"\n"
+      },
+      "want": {
+        "missing": [],
+        "cannot_start": [
+          "codex: figma-mcp"
+        ],
+        "cannot_start_names": {
+          "codex": [
+            "figma"
+          ]
+        }
+      }
+    },
+    {
+      "name": "an expectation for every device applies to a declared device and not to an unknown host",
+      "hostname": "Beta",
+      "only": [
+        "codex"
+      ],
+      "files": {
+        ".codex/config.toml": "model = \"x\"\n"
+      },
+      "want": {
+        "missing": [
+          "codex: everywhere-mcp"
+        ],
+        "notice": true
+      }
+    },
+    {
+      "name": "an unknown host is never told something is missing",
+      "hostname": "Gamma",
+      "only": [
+        "codex"
+      ],
+      "files": {
+        ".codex/config.toml": "model = \"x\"\n"
+      },
+      "want": {
+        "missing": [],
+        "notice": false
+      }
+    },
+    {
+      "name": "the one-line notice names three and counts the rest",
+      "hostname": "Delta",
+      "only": [
+        "cursor"
+      ],
+      "files": {
+        ".cursor/mcp.json": {
+          "mcpServers": {}
+        }
+      },
+      "want": {
+        "notice_text": "MCP servers on dev-c: 5 missing (cursor: cap-0, cursor: cap-1, cursor: cap-2 and 2 more). Run `python3 00-bootstrap/doctor/mcp-drift.py` for the full list."
       }
     }
   ]
