@@ -2,8 +2,21 @@
  "$comment": "Kind, flags and role mapping per project for project-docs-check.py audit --map, used until each project carries its own DOC-PACK.md. Judgments by Claude on 2026-11-21 from each README and docs tree; Sean confirms or corrects. A project's own DOC-PACK.md always wins over this file.",
  "projects": {
   "synapse": {
-   "skip": true,
-   "why": "excluded by Sean 2026-11-21 review"
+   "kind": "app",
+   "flags": [
+    "ui",
+    "desktop",
+    "ai"
+   ],
+   "phase_pattern": "^(L\\d+)\\s*\u00b7\\s*(.*)$",
+   "roles": {
+    "trd": "docs/plan/02-architecture.md, docs/plan/06-security.md, docs/plan/14-open-decisions.md, docs/plan/18-workspace-layers.md",
+    "app_flow": "docs/plan/03-app-experience.md, docs/plan/18b-journeys.md",
+    "plan": "docs/stage-l/STAGE-L.md",
+    "testing": "docs/plan/05-measurement.md",
+    "decisions": "docs/plan/decisions.md",
+    "threats": "docs/stage-l/security-review.md"
+   }
   },
   "lockdown": {
    "kind": "app",
@@ -37,8 +50,18 @@
    }
   },
   "warpcore": {
-   "skip": true,
-   "why": "excluded by Sean 2026-11-21 review"
+   "kind": "app",
+   "flags": [
+    "ui",
+    "accounts",
+    "ai",
+    "mobile",
+    "data-store",
+    "deployed"
+   ],
+   "roles": {
+    "trd": "README.md"
+   }
   },
   "unicron": {
    "kind": "library",

@@ -435,7 +435,7 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `optimize` | cross-cutting | `/optimize`, `audit the brain`, `brain audit`, `workflow audit`, `system error correction`, `review the workspace foundations` | `optimize` |
 | `plan-ahead` | cross-cutting | `order of operations`, `cds then proto`, `consume cds`, `pages build`, `follow-up pr`, `overlay vs main` (+9) | `plan-ahead` |
 | `process-plugins` | cross-cutting | `tdd`, `test driven development`, `write the test first`, `red green refactor`, `verification before completion`, `am i done` (+11) | `process-plugins` |
-| `project-doc-pack` | cross-cutting | `doc pack`, `project docs`, `trd`, `app flow`, `implementation plan`, `testing plan` (+6) | `project-doc-pack` |
+| `project-doc-pack` | cross-cutting | `doc pack`, `project docs`, `trd`, `app flow`, `implementation plan`, `testing plan` (+9) | `project-doc-pack` |
 | `reconcile` | cross-cutting | `/reconcile`, `end of day sync`, `merge sessions`, `consolidate sessions` | `reconcile` |
 | `render-qa-toolkit` | cross-cutting | `render qa`, `perfcapture`, `frame budget`, `pass attribution`, `native grid`, `false color exposure` (+7) | `realtime-visual-craft` → `render-qa-toolkit` |
 | `rendering-guild` | cross-cutting | `rendering guild`, `convene guild`, `render guild`, `light td`, `material td`, `shadow td` (+4) | `rendering-guild` |

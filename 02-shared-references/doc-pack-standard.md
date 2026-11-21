@@ -34,6 +34,9 @@ manifest (`DOC-PACK.md`) says which file fills each role, so a mature repo never
 | `plan` | `IMPLEMENTATION_PLAN.md` | In what order do we build it? | always (for `content` and `research`, the only required role) |
 | `testing` | `TESTING.md` | How do we prove it works? | every kind except `content` and `research` |
 | `readiness` | `PRODUCTION_READINESS.md` | Is it safe to put in front of people? | flag `deployed`, or kind `library` / `plugin` that ships |
+| `decisions` | `DECISIONS.md` | What did we decide, why, and what did we reject? | optional; WARN once a phase is active |
+| `asks` | `ASKS.md` | What is waiting on a person, and by when? | optional; WARN on asks over 14 days old with no date |
+| `threats` | `THREATS.md` | What can go wrong, and what proves we handled it? | optional; WARN once active with a risky flag; readiness item PR-SEC-09 at G4 |
 
 Templates: `00-bootstrap/templates/project-docs/`. Scaffold with
 `python3 09-tools/project-docs-check.py init <dir> --kind <kind> --flags <a,b>`. Init never overwrites.
@@ -55,6 +58,48 @@ a folder. Every listed path must exist.
 **Small projects.** A small project may point two roles at one file (for example `trd` and `plan` at
 `README.md`). The checker then looks for both roles' sections in that file. Fewer files is fine.
 Missing sections are not.
+
+## Practices taken from Synapse
+
+Synapse's stage plans worked better than the guide's templates in five ways, so the pack now
+supports them everywhere. None is required; each one the checker reads.
+
+1. **Exit tests in one table.** `## Exit tests` with `| # | Test | Phase |`. A row containing
+   "passed YYYY-MM-DD" counts as ticked. Each phase's status is *derived* from its rows, so the plan
+   cannot claim done while a test is open.
+2. **Work items in tables with dependencies.** `| # | Item | Depends on | Days |` under each phase.
+   Item ids like `L6.1` depending on `L5.2` make L6 depend on L5. Ordering is checked against those
+   dependencies, not just file order, so side-by-side phases are legal.
+3. **Permanent ids on everything.** Exit tests, items, decisions and asks carry ids and anchors, so
+   a status page or a reply links to the exact line. The checker warns on exit tests without one.
+4. **A threat review per stage.** Written at stage start, before the code, as item 0.1 alongside
+   the plan and the tracker. Its own role (`threats`) and a release blocker (PR-SEC-09).
+5. **A decision log that records what was rejected,** and an **asks** file for questions waiting on
+   a person, each with who, since, options, and the agent's recommendation.
+
+Also: **"Done means (every phase)"** counts as the plan's project rule; one list applies to every
+phase. Phase headings in another shape are read with `phase_pattern` in the manifest
+(Synapse: `"^(L\d+)\s*·\s*(.*)$"`).
+
+## In-flight work: adopt and ratchet
+
+A project already mid-build should not stop to rewrite its plans, and should not be allowed to add
+new gaps either. That is what `adopt` and `--ratchet` are for.
+
+- `project-docs-check.py adopt <repo> --kind … --flags … [--from-map FILE --map-key NAME]` writes
+  `DOC-PACK.md` pointing at the docs the project already has (no templates), adds `adopted:` with
+  today's date, creates the readiness list when one is required, and records every current FAIL
+  in `DOC-PACK.baseline.json`.
+- `gate --ratchet` reports baseline gaps as **DEBT** and fails only on new ones. A new phase must
+  therefore meet the full standard: exits with ids, a threat review, no unanswered dated asks. A
+  debt whose count grew (say, more readiness items open) is new.
+- `gate --update-baseline` removes paid-off debt. It never adds. Debt only burns down.
+- `reached` stays honest: the strict gate is still printed. The ratchet says *nothing got worse*;
+  it does not say *done*.
+
+New work in an existing project follows the same loop as a new project, scoped to the new phase:
+add the phase (with its exit tests and items) and its threat-review lines first, run
+`gate --ratchet`, then build.
 
 ## Kinds and flags
 
@@ -118,6 +163,9 @@ This is the guide's ten-step loop, bound to the gates.
 - **"It's secure" as evidence.** A readiness `[x]` without `-- evidence:` is a WARN at G3 and a FAIL at G4.
 - **Forgotten flags.** Keyword sniffing warns when the docs describe accounts, AI, or a database the
   flags do not declare.
+- **Plans that live in a chat panel.** A role must point at a file in the repo. A claude.ai artifact
+  or tracker is a view of the plan, never the plan; export it first.
+- **Debt growing behind adoption.** `--ratchet` fails any new gap, and a debt whose count rises.
 
 ## Employer work
 

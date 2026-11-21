@@ -7640,7 +7640,10 @@
         "ready to ship",
         "release gate",
         "which phase",
-        "plan this project"
+        "plan this project",
+        "adopt the doc pack",
+        "ratchet the plan",
+        "plan the new work"
       ],
       "surfaces": [
         "*"
@@ -7648,7 +7651,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:7e0081509d3634f28cfe8a0b09dbc316824adb3ec29ec05a19c0bc319d0e06b0"
+      "hash": "sha256:950ece3a37c82d1325a79f16ef631f0cd11fcfaece9afb4fc1089f3161ae54bb"
     },
     "python-cross-platform-gui": {
       "path": "03-skills/python-cross-platform-gui/SKILL.md",

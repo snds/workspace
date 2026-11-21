@@ -8,6 +8,9 @@ roles:
   plan: IMPLEMENTATION_PLAN.md
   testing: TESTING.md
   readiness: PRODUCTION_READINESS.md
+  decisions: DECISIONS.md
+  asks: ASKS.md
+  threats: THREATS.md
 ---
 
 # Doc pack
@@ -17,7 +20,10 @@ Standard: `02-shared-references/doc-pack-standard.md` in the workspace. Check it
 
 **kind** is one of app, service, library, tool, plugin, game, content, research.
 **flags** are any of ui, accounts, ai, public-web, email, data-store, payments, deployed, desktop, mobile.
-A role may point at an existing file (for example `trd: docs/architecture.md`) or be `n/a (reason)`.
+A role may point at an existing file (for example `trd: docs/architecture.md`), a comma list of
+files, or be `n/a (reason)`. `decisions`, `asks` and `threats` are optional roles.
+Optional keys: `phase_pattern: "<regex>"` when phase headings aren't "## Phase N — Name";
+`adopted: YYYY-MM-DD`, written by `adopt` for in-flight work.
 
 ## Notes
 

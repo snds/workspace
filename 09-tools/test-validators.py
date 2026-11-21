@@ -3557,6 +3557,32 @@ class TestProjectDocsCheck(unittest.TestCase):
             (d / "PROJECT.md").write_text("## Project intent\n", encoding="utf-8")
             self.assertEqual(self.m.check(d).reached(), "G0")
 
+    def test_stage_tables_derive_status_and_deps(self):
+        rep = self.m.check(self.fx / "staged")
+        ph = {p["id"]: p for p in rep.facts["phases"]}
+        self.assertTrue(ph["S1"]["status"].startswith("done"))
+        self.assertTrue(ph["S2"]["status"].startswith("active"))
+        self.assertTrue(ph["S3"]["status"].startswith("planned"))
+        self.assertEqual(ph["S3"]["deps"], ["S2"])
+        self.assertTrue(any("asks:" in f["msg"] for f in rep.findings))
+        self.assertEqual(rep.reached(), "G4", rep.findings)
+
+    def test_adopt_baseline_ratchet(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td) / "proj"
+            shutil.copytree(self.fx / "out-of-order", d)
+            (d / "DOC-PACK.md").unlink()
+            a = argparse_namespace(dir=str(d), kind="service", flags="accounts,deployed", from_map=None,
+                                   map_key=None, phase_pattern=None, allow_employer=True)
+            self.assertEqual(self.m.cmd_adopt(a), 0)
+            g = dict(dir=str(d), require=None, json=False, infer=False, ratchet=True, update_baseline=False)
+            self.assertEqual(self.m.cmd_gate(argparse_namespace(**g)), 0)  # old gaps are debt
+            plan = d / "IMPLEMENTATION_PLAN.md"
+            plan.write_text(plan.read_text(encoding="utf-8").replace(
+                "## Out of scope", "## Phase 2 — New work\nStatus: planned\n\n## Out of scope"), encoding="utf-8")
+            self.assertEqual(self.m.cmd_gate(argparse_namespace(**g)), 1)  # new phase without exits fails
+
     def test_catalog_ids_unique_and_blockers_marked(self):
         items = self.m.load_catalog()["items"]
         ids = [i["id"] for i in items]

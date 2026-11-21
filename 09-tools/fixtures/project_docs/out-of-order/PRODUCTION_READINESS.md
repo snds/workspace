@@ -48,3 +48,7 @@
 
 - [x] PR-DOC-01 Write a README so future you knows how it works -- evidence: fixture
 - [x] PR-DOC-02 A fresh clone runs with the documented commands -- evidence: fixture
+
+## Added 2026-11-21
+
+- [x] PR-SEC-09 A threat review is written and current for this release (blocker) -- evidence: fixture

@@ -5,10 +5,16 @@ Standard: 02-shared-references/doc-pack-standard.md
 Catalog:  02-shared-references/production-readiness.json
 Templates: 00-bootstrap/templates/project-docs/
 
-  project-docs-check.py gate  <dir> [--require G0..G4] [--json]
-  project-docs-check.py audit <dir>... [--json | --md]
+  project-docs-check.py gate  <dir> [--require G0..G4] [--ratchet] [--update-baseline] [--json]
+  project-docs-check.py audit <dir>... [--map FILE] [--json]
   project-docs-check.py init  <dir> --kind K [--flags a,b] [--readiness-only] [--allow-employer]
+  project-docs-check.py adopt <dir> --kind K [--flags a,b] [--from-map FILE] [--phase-pattern RE] [--allow-employer]
   project-docs-check.py items --kind K [--flags a,b]
+
+`init` starts new work from templates. `adopt` takes on in-flight work: it maps the docs a
+project already has, writes no templates, and records today's gaps as a baseline. With
+`gate --ratchet`, baseline gaps are DEBT (reported, not blocking) and any new gap fails, so
+new phases must meet the full standard while old debt burns down.
 
 Exit codes: gate 0 when --require is met (or not given), 1 when not met, 2 usage/refused.
 Stdlib only. Read-only except `init`, which never overwrites an existing file.
@@ -30,9 +36,12 @@ REMOTES = WS / "02-shared-references" / "delivery-playbooks" / "context-remotes.
 
 GATES = ["G0", "G1", "G2", "G3", "G4"]
 GATE_NAMES = {"G0": "Intent", "G1": "Define", "G2": "Plan", "G3": "Build", "G4": "Release"}
-ROLES = ["trd", "app_flow", "plan", "testing", "readiness"]
+ROLES = ["trd", "app_flow", "plan", "testing", "readiness", "decisions", "asks", "threats"]
+OPTIONAL_ROLES = {"decisions", "asks", "threats"}
 DEFAULT_FILES = {"trd": "TRD.md", "app_flow": "APP_FLOW.md", "plan": "IMPLEMENTATION_PLAN.md",
-                 "testing": "TESTING.md", "readiness": "PRODUCTION_READINESS.md"}
+                 "testing": "TESTING.md", "readiness": "PRODUCTION_READINESS.md",
+                 "decisions": "DECISIONS.md", "asks": "ASKS.md", "threats": "THREATS.md"}
+RISKY_FLAGS = {"accounts", "ai", "data-store", "payments", "public-web", "deployed"}
 # Files an un-mapped project often already has, per role (used by audit to suggest a mapping).
 ALIAS_FILES = {
     "trd": ["TRD.md", "docs/TRD.md", "docs/architecture.md", "docs/plan/02-architecture.md", "ARCHITECTURE.md", "DESIGN.md", "docs/DESIGN-PLAN.md", "SPEC.md"],
@@ -40,6 +49,9 @@ ALIAS_FILES = {
     "plan": ["IMPLEMENTATION_PLAN.md", "docs/IMPLEMENTATION_PLAN.md", "docs/plan/07-roadmap.md", "ROADMAP.md", "docs/roadmap.md", "docs/INTENT.md"],
     "testing": ["TESTING.md", "docs/TESTING.md", "docs/plan/05-measurement.md", "docs/testing.md"],
     "readiness": ["PRODUCTION_READINESS.md", "docs/PRODUCTION_READINESS.md"],
+    "decisions": ["DECISIONS.md", "docs/DECISIONS.md", "docs/plan/decisions.md", "docs/decisions.md", "docs/decisions"],
+    "asks": ["ASKS.md", "asks.md", "docs/ASKS.md", "docs/asks.md"],
+    "threats": ["THREATS.md", "docs/THREATS.md", "docs/security-review.md", "docs/threat-model.md", "SECURITY.md"],
 }
 SECTIONS = {
     "trd": [("overview", r"overview|summary|what (this|it) is"), ("goals", r"technical goals|goals"),
@@ -51,7 +63,7 @@ SECTIONS = {
     "app_flow": [("entry", r"entry points?|start"), ("journey", r"primary journey|journey|main flow|user flow"),
                  ("screens", r"screens?|views|surfaces"), ("secondary", r"secondary flows?|other flows"),
                  ("states", r"states")],
-    "plan": [("rule", r"project rule|rules of the road|how we build"), ("out_of_scope", r"out of scope|not now|later|non-goals")],
+    "plan": [("rule", r"project rule|rules of the road|how we build|done means|definition of done"), ("out_of_scope", r"^(out of scope|not now|non-goals|later\b)")],
     "testing": [("goal", r"(testing )?goal"), ("critical", r"critical (user )?journey|critical path|smoke"),
                 ("blockers", r"release blockers?|ship blockers?|blocks release")],
 }
@@ -65,6 +77,8 @@ TEST_CATEGORIES = [("validation", r"validation|invalid|bad input"), ("errors", r
 PHASE_RE = re.compile(r"^(#{2,4})\s+(Phase|Stage|Milestone|Wave)\s+([\w.]+)\b\s*[—–:\-]?\s*(.*)$", re.I)
 HEAD_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 CHECK_RE = re.compile(r"^\s*[-*]\s+\[( |x|X|~)\]\s+(.*)$")
+ID_RE = re.compile(r"^\s*[-*]\s+\[.\]\s+(\*\*)?[A-Z]{1,4}-?\d+(\.\d+)*\b|<a name=")
+TABLE_SEP_RE = re.compile(r"^\s*\|?\s*:?-{3,}")
 READY_RE = re.compile(r"^\s*[-*]\s+\[( |x|X|~)\]\s+(PR-[A-Z]+-\d+)\b(.*)$")
 MARKER_RE = re.compile(r"\[HUMAN[:\]]")
 
@@ -150,6 +164,97 @@ def section_text(text: str, pattern: str) -> str:
                 body.append(nxt)
             return "\n".join(body)
     return ""
+
+
+def tables(text: str) -> list[dict]:
+    """Markdown tables: [{heading, header:[lower], rows:[[cells]]}], outside code fences."""
+    out, fence, heading = [], False, ""
+    lines = text.splitlines()
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if line.lstrip().startswith("```"):
+            fence = not fence
+        h = HEAD_RE.match(line)
+        if h and not fence:
+            heading = h.group(2)
+        if (not fence and line.strip().startswith("|") and i + 1 < len(lines)
+                and TABLE_SEP_RE.match(lines[i + 1].strip().lstrip("|"))):
+            header = [c.strip().lower() for c in line.strip().strip("|").split("|")]
+            rows = []
+            j = i + 2
+            while j < len(lines) and lines[j].strip().startswith("|"):
+                rows.append([c.strip() for c in re.split(r"(?<!\\)\|", lines[j].strip().strip("|"))])
+                j += 1
+            out.append({"heading": heading, "header": header, "rows": rows, "line": i})
+            i = j
+            continue
+        i += 1
+    return out
+
+
+PASSED_RE = re.compile(r"\bpassed\b|✓|✅|\[x\]|\bdone\b", re.I)
+
+
+def exit_test_table(text: str) -> list[dict]:
+    """Rows of an '## Exit tests' table: {id, test, phase, passed}. Synapse's stage format."""
+    out = []
+    for t in tables(text):
+        if not re.search(r"exit tests?|acceptance|verify", t["heading"], re.I):
+            continue
+        hdr = t["header"]
+        tcol = next((k for k, c in enumerate(hdr) if re.search(r"test|check|criteri", c)), None)
+        if tcol is None:
+            continue
+        icol = next((k for k, c in enumerate(hdr) if c in ("#", "id")), 0)
+        pcol = next((k for k, c in enumerate(hdr) if re.search(r"phase|stage|milestone|wave", c)), None)
+        for row in t["rows"]:
+            if len(row) <= tcol:
+                continue
+            out.append({"id": row[icol] if icol < len(row) else "", "test": row[tcol],
+                        "phase": row[pcol].strip() if pcol is not None and pcol < len(row) else "",
+                        "passed": bool(PASSED_RE.search(" ".join(row)))})
+    return out
+
+
+def _norm(msg: str) -> str:
+    return re.sub(r"\d+", "#", msg)
+
+
+def _first_int(msg: str) -> int:
+    m = re.search(r"\d+", msg)
+    return int(m.group(0)) if m else 0
+
+
+def baseline_path(root: Path) -> Path:
+    for d in (root, root / "docs"):
+        if (d / "DOC-PACK.md").exists():
+            return d / "DOC-PACK.baseline.json"
+    return root / "DOC-PACK.baseline.json"
+
+
+def apply_baseline(rep: "Report", root: Path) -> dict:
+    """Mark FAILs already in the baseline as DEBT. A debt whose count grew stays FAIL."""
+    p = baseline_path(root)
+    if not p.exists():
+        return {"present": False}
+    base = json.loads(p.read_text(encoding="utf-8"))
+    known = {}
+    for m in base.get("fails", []):
+        known[_norm(m)] = max(known.get(_norm(m), 0), _first_int(m))
+    debt = new = 0
+    for f in rep.findings:
+        if f["sev"] != "FAIL":
+            continue
+        k = _norm(f["msg"])
+        if k in known and _first_int(f["msg"]) <= known[k]:
+            f["sev"] = "DEBT"
+            debt += 1
+        else:
+            new += 1
+    current = {_norm(f["msg"]) for f in rep.findings if f["sev"] == "DEBT"}
+    return {"present": True, "adopted": base.get("adopted"), "debt": debt, "new": new,
+            "paid": sum(1 for k in known if k not in current), "path": str(p)}
 
 
 def applies(item: dict, kind: str, flags: set) -> bool:
@@ -255,8 +360,12 @@ def check(root: Path, infer: bool = False, override: dict | None = None) -> Repo
     r.facts["roles"] = {k: v[0] for k, v in paths.items()}
     texts: dict = {}
     req = required_roles(kind, flags)
+    r.facts["adopted"] = fm.get("adopted")
     for role in ROLES:
         spec, b = paths[role]
+        if role in OPTIONAL_ROLES and role not in roles_fm and not (b / spec).exists():
+            texts[role] = None
+            continue
         if spec.lower().startswith("n/a"):
             if role in req and "(" not in spec:
                 r.add("G1", "FAIL", f"{role}: n/a needs a reason, e.g. n/a (no UI)")
@@ -267,6 +376,8 @@ def check(root: Path, infer: bool = False, override: dict | None = None) -> Repo
         if not files and role in req:
             gate = {"trd": "G1", "app_flow": "G1", "plan": "G2", "testing": "G3", "readiness": "G4"}[role]
             r.add(gate, "FAIL", f"{role}: missing ({spec})")
+        elif not files and role in OPTIONAL_ROLES:
+            r.add("G1", "WARN", f"{role}: mapped to {spec}, which does not exist")
 
     # G0 intent
     intent = (root / "PROJECT.md").exists() or "## Project intent" in _safe(root / "README.md") \
@@ -300,9 +411,28 @@ def check(root: Path, infer: bool = False, override: dict | None = None) -> Repo
 
     # G2/G3 phases
     plan = texts.get("plan") or ""
-    phases = parse_phases(plan)
+    pat = fm.get("phase_pattern")
+    try:
+        phase_re = re.compile(pat) if pat else None
+    except re.error as e:
+        r.add("G2", "FAIL", f"plan: phase_pattern is not a valid regex ({e})")
+        phase_re = None
+    phases = parse_phases(plan, phase_re)
+    xtests = exit_test_table(plan)
+    for p in phases:
+        mine = [x for x in xtests if x["phase"] and (x["phase"] == p["id"] or x["phase"] == p["label"])]
+        if mine:
+            p["verify"] += len(mine)
+            p["ticked"] += sum(x["passed"] for x in mine)
+            p["table_tests"] = len(mine)
+        if p["status"] is None and p["verify"]:
+            p["status"] = ("done (derived)" if p["ticked"] == p["verify"]
+                           else "active (derived)" if p["ticked"] else "planned (derived)")
+    loose = [x for x in xtests if not x["phase"]]
+    if loose:
+        r.facts["plan_exit_tests"] = {"total": len(loose), "passed": sum(x["passed"] for x in loose)}
     r.facts["phases"] = [{"id": p["id"], "name": p["name"], "status": p["status"],
-                          "verify": f"{p['ticked']}/{p['verify']}"} for p in phases]
+                          "verify": f"{p['ticked']}/{p['verify']}", "deps": sorted(p["deps"])} for p in phases]
     if texts.get("plan") is not None:
         if not phases:
             r.add("G2", "FAIL", "plan: no phases (## Phase N — Name)")
@@ -319,19 +449,41 @@ def check(root: Path, infer: bool = False, override: dict | None = None) -> Repo
                 r.add("G2", "FAIL", f"plan: {p['label']} has no Verify or Exit items")
             if p["status"] is None:
                 r.add("G2", "WARN", f"plan: {p['label']} has no 'Status:' line")
+            if p.get("verify_noid"):
+                r.add("G2", "WARN", f"plan: {p['label']} has {p['verify_noid']} exit test(s) with no stable id (e.g. V1.2) to link to")
+        status_of = {}
+        for p in phases:
+            status_of[p["id"].upper()] = p["status"] or "planned"
         seen_open = None
         for p in phases:
             st = p["status"] or "planned"
             if st.startswith("dropped"):
                 continue
-            if st.startswith(("active", "done")) and seen_open:
-                r.add("G3", "FAIL", f"plan: {p['label']} is {st.split()[0]} but {seen_open} is not done")
+            if st.startswith(("active", "done")):
+                if p["deps"] or p.get("explicit_deps"):
+                    # declared or derived dependencies: only those phases matter
+                    for d in sorted(p["deps"]):
+                        dst = status_of.get(d.upper())
+                        if dst is None:
+                            continue
+                        if dst.startswith("planned"):
+                            r.add("G3", "FAIL", f"plan: {p['label']} is {st.split()[0]} but its dependency {d} has not started")
+                        elif st.startswith("done") and not dst.startswith("done"):
+                            r.add("G3", "FAIL", f"plan: {p['label']} is done but its dependency {d} is not done")
+                        elif dst.startswith("active") and not p["parallel"]:
+                            r.add("G3", "WARN", f"plan: {p['label']} overlaps its dependency {d}, which is still active")
+                elif seen_open and not p["parallel"]:
+                    r.add("G3", "FAIL", f"plan: {p['label']} is {st.split()[0]} but {seen_open} is not done")
             if not st.startswith("done") and seen_open is None:
                 seen_open = p["label"]
             if st.startswith("done") and p["ticked"] < p["verify"]:
                 r.add("G3", "FAIL", f"plan: {p['label']} is done with {p['verify'] - p['ticked']} unticked Verify item(s)")
         started = any((p["status"] or "").startswith(("active", "done")) for p in phases)
         r.facts["started"] = started
+        if started and flags & RISKY_FLAGS and not texts.get("threats") and "threat" not in plan.lower():
+            r.add("G2", "WARN", "no threat review for the active work (map a 'threats' role or add one per phase)")
+        if started and kind not in ("content", "research") and not texts.get("decisions"):
+            r.add("G2", "WARN", "no decision log (map a 'decisions' role: id, date, decision, why, rejected)")
 
     # testing categories
     tt = texts.get("testing")
@@ -385,6 +537,45 @@ def check(root: Path, infer: bool = False, override: dict | None = None) -> Repo
     r.facts["readiness"] = {"applicable": len(items), **counts,
                             "blockers": sum(1 for i in items if i["blocker"])}
 
+    # decision log shape
+    dt = texts.get("decisions")
+    if dt:
+        hdrs = [t["header"] for t in tables(dt)]
+        ok = any(any("why" in c or "reason" in c for c in h) for h in hdrs)
+        alt = any(any("reject" in c or "alternative" in c for c in h) for h in hdrs)
+        rows = sum(len(t["rows"]) for t in tables(dt))
+        r.facts["decisions"] = rows
+        if hdrs and not ok:
+            r.add("G1", "WARN", "decisions: no 'why' column")
+        if hdrs and not alt:
+            r.add("G1", "WARN", "decisions: no 'rejected' column (record what was not chosen)")
+
+    # asks: open questions waiting on a person
+    at = texts.get("asks")
+    if at is not None:
+        today = _dt.date.today()
+        lines = at.splitlines()
+        open_asks, stale = 0, 0
+        for i, line in enumerate(lines):
+            m = CHECK_RE.match(line)
+            if not m or m.group(1) != " ":
+                continue
+            open_asks += 1
+            own = [line]
+            for nxt in lines[i + 1:i + 6]:
+                if CHECK_RE.match(nxt) or HEAD_RE.match(nxt):
+                    break
+                own.append(nxt)
+            block = " ".join(own)
+            if re.search(r"decide by:|due=|decide_by=", block):
+                continue
+            since = re.search(r"since=(\d{4}-\d{2}-\d{2})", block)
+            if since and (today - _dt.date.fromisoformat(since.group(1))).days > 14:
+                stale += 1
+        r.facts["asks"] = {"open": open_asks, "stale_without_date": stale}
+        if stale:
+            r.add("G1", "WARN", f"asks: {stale} open ask(s) older than 14 days with no decide-by date")
+
     # flag sniffing
     corpus = " ".join(v for k, v in texts.items() if v and k != "readiness") + " " + _safe(root / "README.md")
     corpus = re.sub(r"<!--.*?-->", " ", corpus, flags=re.S)
@@ -406,20 +597,32 @@ def _safe(p: Path) -> str:
         return ""
 
 
-def parse_phases(text: str) -> list[dict]:
-    phases, cur, fence = [], None, False
+def parse_phases(text: str, phase_re: "re.Pattern | None" = None) -> list[dict]:
+    """Phases from headings. Default: '## Phase|Stage|Milestone|Wave <id> — name'. A manifest
+    `phase_pattern` regex (group 1 = id, optional group 2 = name) matches heading text instead,
+    e.g. '^(L\\d+)\\s*·\\s*(.*)$' for Synapse's '### L0 · Model and contract'."""
+    phases, cur, fence, in_table = [], None, False, None
     for line in text.splitlines():
         if line.lstrip().startswith("```"):
             fence = not fence
         if fence:
             continue
-        m = PHASE_RE.match(line)
         h = HEAD_RE.match(line)
-        if m:
-            cur = {"id": m.group(3), "name": m.group(4).strip(), "label": f"{m.group(2).title()} {m.group(3)}",
-                   "level": len(m.group(1)), "status": None, "tasks": False, "deliverable": False,
-                   "verify": 0, "ticked": 0, "_in": None}
+        m = PHASE_RE.match(line) if phase_re is None else None
+        cm_ = phase_re.match(h.group(2)) if (phase_re is not None and h) else None
+        if m or cm_:
+            if m:
+                pid, name, label, level = m.group(3), m.group(4).strip(), f"{m.group(2).title()} {m.group(3)}", len(m.group(1))
+            else:
+                pid = cm_.group(1)
+                name = (cm_.group(2) if cm_.lastindex and cm_.lastindex >= 2 else "").strip()
+                label, level = pid, len(h.group(1))
+            cur = {"id": pid, "name": name, "label": label,
+                   "level": level, "status": None, "tasks": False, "deliverable": False,
+                   "verify": 0, "ticked": 0, "verify_noid": 0, "_in": None, "deps": set(),
+                   "parallel": bool(re.search(r"side by side|parallel|alongside|runs with", name, re.I))}
             phases.append(cur)
+            in_table = None
             continue
         if h and cur and len(h.group(1)) <= cur["level"]:
             cur = None
@@ -427,9 +630,39 @@ def parse_phases(text: str) -> list[dict]:
         if not cur:
             continue
         s = line.strip()
+        # tables inside a phase: an item/task table is the task list; a test table is its exits
+        if s.startswith("|"):
+            if in_table is None:
+                hdr = s.strip("|").lower()
+                cols = [c.strip() for c in hdr.split("|")]
+                cur["_depcol"] = next((k for k, c in enumerate(cols) if "depend" in c), None)
+                in_table = ("tasks" if re.search(r"\bitem|\btask|\bwork", hdr)
+                            else "verify" if re.search(r"test|exit|check|criteri", hdr) else "other")
+                continue
+            if TABLE_SEP_RE.match(s.lstrip("|").strip()):
+                continue
+            if in_table == "tasks":
+                cur["tasks"] = cur["deliverable"] = True
+                dc = cur.get("_depcol")
+                cells = [c.strip() for c in s.strip("|").split("|")]
+                if dc is not None and dc < len(cells):
+                    for tok in re.findall(r"\b([A-Z]{1,3}\d+)\.\d+", cells[dc]):
+                        if tok != cur["id"]:
+                            cur["deps"].add(tok)
+            elif in_table == "verify":
+                cur["verify"] += 1
+                cur["ticked"] += bool(PASSED_RE.search(s))
+            continue
+        in_table = None
         low = re.sub(r"[*_`]", "", s.lower())
         label = re.match(r"^(status|tasks?|work|deliverables?|outcome|goal|verify|verification|exit( criteria| tests?)?|acceptance)\s*:\s*(.*)$", low)
         hlabel = h and re.search(r"tasks?|deliverables?|verif|exit|acceptance", h.group(2), re.I)
+        dm = re.match(r"^depends on\s*:\s*(.*)$", low)
+        if dm:
+            for tok in re.findall(r"(?:phase|stage|milestone|wave)?\s*([a-z]{0,3}\d+)", dm.group(1)):
+                cur["deps"].add(tok.upper())
+            cur["explicit_deps"] = True
+            continue
         if label and label.group(1) == "status":
             if cur["status"] is None:
                 cur["status"] = label.group(3).strip()
@@ -454,6 +687,8 @@ def parse_phases(text: str) -> list[dict]:
         if cm and cur["_in"] in ("verify", None, "deliverable"):
             cur["verify"] += 1
             cur["ticked"] += cm.group(1) in "xX"
+            if not ID_RE.match(line):
+                cur["verify_noid"] += 1
         elif cm and cur["_in"] == "tasks":
             cur["tasks"] = True
         elif bullet and not MARKER_RE.search(line):
@@ -466,6 +701,7 @@ def parse_phases(text: str) -> list[dict]:
                 cur["verify_prose"] = cur.get("verify_prose", 0) + 1
     for p in phases:
         p.pop("_in", None)
+        p.pop("_depcol", None)
     return phases
 
 
@@ -505,8 +741,20 @@ def cmd_gate(a) -> int:
     root = Path(a.dir).resolve()
     rep = check(root, infer=a.infer)
     reached = rep.reached()
+    rat = apply_baseline(rep, root) if (a.ratchet or a.update_baseline) else {"present": False}
+    if a.update_baseline:
+        if not rat["present"]:
+            print("no baseline to update (run adopt first)", file=sys.stderr)
+            return 2
+        p = Path(rat["path"])
+        base = json.loads(p.read_text(encoding="utf-8"))
+        base["fails"] = [f["msg"] for f in rep.findings if f["sev"] == "DEBT"]  # never adds
+        base["updated"] = _dt.date.today().isoformat()
+        p.write_text(json.dumps(base, indent=1) + "\n", encoding="utf-8")
+        print(f"baseline: {len(base['fails'])} debt item(s) kept, {rat['paid']} paid off")
     if a.json:
-        print(json.dumps({"root": str(root), "reached": reached, "facts": rep.facts, "findings": rep.findings}, indent=1))
+        print(json.dumps({"root": str(root), "reached": reached, "ratchet": rat, "facts": rep.facts,
+                          "findings": rep.findings}, indent=1))
     else:
         print(f"{root.name}: reached {reached} ({GATE_NAMES.get(reached, 'not started')})  kind={rep.facts['kind']} flags={','.join(rep.facts['flags']) or '-'}")
         for g in GATES:
@@ -515,6 +763,12 @@ def cmd_gate(a) -> int:
                 print(f"  {g} {f['sev']:4} {f['msg']}")
         rd = rep.facts["readiness"]
         print(f"  readiness: {rd['done']} done, {rd['na']} n/a, {rd['deferred']} deferred, {rd['open']} open, {rd['missing']} unlisted of {rd['applicable']} ({rd['blockers']} blockers)")
+        for p in rep.facts.get("phases") or []:
+            print(f"  phase {p['id']:8} {str(p['status'] or '-'):18} exits {p['verify']}  {p['name'][:50]}")
+        if rat["present"]:
+            print(f"  ratchet: {rat['new']} new FAIL(s), {rat['debt']} baseline debt, {rat['paid']} paid off since {rat['adopted']}")
+    if a.ratchet:
+        return 0 if rat.get("present") and rat["new"] == 0 else 1
     if a.require:
         return 0 if GATES.index(a.require) <= (GATES.index(reached) if reached in GATES else -1) else 1
     return 0
@@ -611,10 +865,15 @@ def cmd_init(a) -> int:
         for role in ROLES:
             if role not in req:
                 man = man.replace(f"  {role}: {DEFAULT_FILES[role]}", f"  {role}: n/a (not required for {a.kind})")
-        put("DOC-PACK.md", man)
         for role in ("trd", "app_flow", "plan", "testing"):
             if role in req:
                 put(DEFAULT_FILES[role], (TEMPLATES / DEFAULT_FILES[role]).read_text(encoding="utf-8"))
+        optional = ["decisions", "asks"] + (["threats"] if flags & (RISKY_FLAGS | {"desktop"}) else [])
+        for role in optional:
+            put(DEFAULT_FILES[role], (TEMPLATES / DEFAULT_FILES[role]).read_text(encoding="utf-8"))
+        if "threats" not in optional:
+            man = man.replace("  threats: THREATS.md\n", "")
+        put("DOC-PACK.md", man)
     if "readiness" in req or a.readiness_only:
         p = root / DEFAULT_FILES["readiness"]
         if p.exists():
@@ -634,6 +893,73 @@ def cmd_init(a) -> int:
     return 0
 
 
+def cmd_adopt(a) -> int:
+    """In-flight work: map existing docs, write DOC-PACK.md (no templates) and a baseline."""
+    root = Path(a.dir).resolve()
+    cls = owner_class(root)
+    if cls in ("employer", "unknown") and not a.allow_employer:
+        print(f"refused: {root} resolves to owner class '{cls}'. Employer repos get the pack by branch → PR from an "
+              "employer-approved surface. Re-run with --allow-employer inside that flow.", file=sys.stderr)
+        return 2
+    cat = load_catalog()
+    flags = set(x for x in (a.flags or "").split(",") if x)
+    if a.kind not in cat["kinds"] or flags - set(cat["flags"]):
+        print(f"kind must be one of {cat['kinds']}; flags from {cat['flags']}", file=sys.stderr)
+        return 2
+    if (root / "DOC-PACK.md").exists():
+        print("kept  DOC-PACK.md (exists). To re-baseline, edit it and run gate --update-baseline.")
+    else:
+        roles = {}
+        entry = {}
+        if a.from_map:
+            entry = json.loads(Path(a.from_map).read_text(encoding="utf-8")).get("projects", {}).get(a.map_key or root.name, {})
+            roles.update(entry.get("roles", {}))
+        a.phase_pattern = a.phase_pattern or entry.get("phase_pattern")
+        req = required_roles(a.kind, flags)
+        for role in ROLES:
+            if role in roles:
+                continue
+            found = next((x for x in ALIAS_FILES[role] if (root / x).exists()), None)
+            if found:
+                roles[role] = found
+            elif role in req and role != "readiness":
+                roles[role] = DEFAULT_FILES[role]  # missing; the baseline records it
+            elif role not in req and role not in OPTIONAL_ROLES:
+                roles[role] = f"n/a (not required for {a.kind})"
+        if "readiness" in req:
+            roles.setdefault("readiness", DEFAULT_FILES["readiness"])
+        lines = ["---", 'doc_pack: "1.0"', f"kind: {a.kind}", f"flags: [{', '.join(sorted(flags))}]",
+                 f"adopted: {_dt.date.today().isoformat()}"]
+        if a.phase_pattern:
+            lines.append(f'phase_pattern: "{a.phase_pattern}"')
+        lines.append("roles:")
+        lines += [f"  {k}: {v}" for k, v in roles.items()]
+        lines += ["---", "", "# Doc pack", "",
+                  "Adopted mid-flight. The roles above point at docs this project already had; nothing was",
+                  "rewritten. `DOC-PACK.baseline.json` holds the gaps found on the adoption date. Run",
+                  "`gate --ratchet`: old gaps report as DEBT, new gaps fail, so new phases meet the full",
+                  "standard. Pay debt down, then `gate --update-baseline` (it only ever removes entries).",
+                  "Standard: `02-shared-references/doc-pack-standard.md` in the workspace.", ""]
+        (root / "DOC-PACK.md").write_text("\n".join(lines), encoding="utf-8")
+        print("wrote DOC-PACK.md")
+    if "readiness" in required_roles(a.kind, flags):
+        p = root / DEFAULT_FILES["readiness"]
+        rspec = parse_frontmatter((root / "DOC-PACK.md").read_text(encoding="utf-8")).get("roles", {}).get("readiness", "")
+        if rspec == DEFAULT_FILES["readiness"] and not p.exists():
+            p.write_text(readiness_doc(a.kind, flags), encoding="utf-8")
+            print(f"wrote {DEFAULT_FILES['readiness']}")
+    rep = check(root)
+    bp = baseline_path(root)
+    if bp.exists():
+        print(f"kept  {bp.name} (exists)")
+    else:
+        fails = [f["msg"] for f in rep.findings if f["sev"] == "FAIL"]
+        bp.write_text(json.dumps({"adopted": _dt.date.today().isoformat(), "reached": rep.reached(),
+                                  "fails": fails}, indent=1) + "\n", encoding="utf-8")
+        print(f"wrote {bp.name}: {len(fails)} gap(s) recorded as debt; reached {rep.reached()}")
+    return 0
+
+
 def cmd_items(a) -> int:
     flags = set(x for x in (a.flags or "").split(",") if x)
     for it in applicable_items(a.kind, flags):
@@ -647,6 +973,10 @@ def main(argv=None) -> int:
     g = sub.add_parser("gate"); g.add_argument("dir"); g.add_argument("--require", choices=GATES)
     g.add_argument("--json", action="store_true"); g.add_argument("--infer", action="store_true",
                                                                   help="guess kind/flags and role files when no manifest")
+    g.add_argument("--ratchet", action="store_true", help="baseline gaps are DEBT; exit 1 only on new FAILs")
+    g.add_argument("--update-baseline", action="store_true", help="drop paid-off debt from the baseline (never adds)")
+    ad = sub.add_parser("adopt"); ad.add_argument("dir"); ad.add_argument("--kind", required=True); ad.add_argument("--flags")
+    ad.add_argument("--from-map"); ad.add_argument("--map-key", help="entry name in --from-map (default: the folder name)"); ad.add_argument("--phase-pattern"); ad.add_argument("--allow-employer", action="store_true")
     au = sub.add_parser("audit"); au.add_argument("dirs", nargs="+"); au.add_argument("--json", action="store_true")
     au.add_argument("--md", action="store_true")
     au.add_argument("--map", help="JSON {projects: {<dir name>: {kind, flags, roles, skip}}} for projects without DOC-PACK.md")
@@ -654,7 +984,7 @@ def main(argv=None) -> int:
     i.add_argument("--readiness-only", action="store_true"); i.add_argument("--allow-employer", action="store_true")
     it = sub.add_parser("items"); it.add_argument("--kind", required=True); it.add_argument("--flags")
     a = ap.parse_args(argv)
-    return {"gate": cmd_gate, "audit": cmd_audit, "init": cmd_init, "items": cmd_items}[a.cmd](a)
+    return {"gate": cmd_gate, "audit": cmd_audit, "init": cmd_init, "adopt": cmd_adopt, "items": cmd_items}[a.cmd](a)
 
 
 if __name__ == "__main__":

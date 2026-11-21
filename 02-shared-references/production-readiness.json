@@ -51,8 +51,7 @@
    "supabase",
    "mongodb",
    "redis",
-   "dynamodb",
-   "d1 "
+   "dynamodb"
   ],
   "email": [
    "smtp",
@@ -379,6 +378,35 @@
    "blocker": false,
    "refs": [],
    "evidence_hint": "DNS records checked by a validator"
+  },
+  {
+   "id": "PR-SEC-09",
+   "title": "A threat review is written and current for this release",
+   "section": "security",
+   "source": "synapse",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "any": [
+     "accounts",
+     "ai",
+     "data-store",
+     "payments",
+     "public-web",
+     "desktop"
+    ]
+   },
+   "blocker": true,
+   "refs": [
+    "framework-16"
+   ],
+   "evidence_hint": "threats role file with a dated review covering this release's changes (Synapse: docs/stage-l/security-review.md)"
   },
   {
    "id": "PR-OPS-01",

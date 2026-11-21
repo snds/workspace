@@ -11,7 +11,7 @@ description: >
   Runs 09-tools/project-docs-check.py for gates G0–G4. Starts after PROJECT.md
   intent; does not replace intent-coordination task specs.
 aliases: [project-doc-pack, doc-pack, production-readiness]
-triggers: [doc pack, project docs, trd, app flow, implementation plan, testing plan, production ready, production readiness, ready to ship, release gate, which phase, plan this project]
+triggers: [doc pack, project docs, trd, app flow, implementation plan, testing plan, production ready, production readiness, ready to ship, release gate, which phase, plan this project, adopt the doc pack, ratchet the plan, plan the new work]
 tier: cross-cutting
 domain: workspace
 related: [plan-ahead, mission-fit, close-out]
@@ -46,7 +46,12 @@ Not for: a one-file script, a single Figma task, or a multi-agent task graph (th
    pack lands by branch → PR from an employer-approved surface. `init` refuses employer remotes.
 2. **Find the gate.** `python3 09-tools/project-docs-check.py gate <dir>` (add `--infer` when there is
    no `DOC-PACK.md` yet). The lowest failing gate is the only work in scope.
-3. **No pack yet?** Pick kind and flags with Sean, then
+3. **In-flight project (already building)?** Do not `init`. Run
+   `project-docs-check.py adopt <dir> --kind <kind> --flags <a,b>` (add `--from-map … --map-key …`
+   when the audit map already has a mapping, and `--phase-pattern` when phases aren't
+   "## Phase N"). From then on use `gate --ratchet`: old gaps are DEBT, new gaps fail. New work is a
+   new phase that meets the full standard from day one. Commit `DOC-PACK.md` and the baseline.
+   **New project?** Pick kind and flags with Sean, then
    `project-docs-check.py init <dir> --kind <kind> --flags <a,b>`. Init never overwrites. If the repo
    already has architecture, roadmap, or test docs, map them in `DOC-PACK.md` `roles:` instead of
    creating new files.
@@ -54,7 +59,9 @@ Not for: a one-file script, a single Figma task, or a multi-agent task graph (th
    ambiguous decisions before rewriting anything.** Unknown stack choices go to `## Open questions` with
    `decide by:`. Never pick them silently.
 5. **G2 Plan.** Small phases, each with Tasks, Deliverable, and Verify items in the
-   `-- measure:` grammar. Out-of-scope ideas go to `## Out of scope`.
+   `-- measure:` grammar (or an `## Exit tests` table). Give every exit test and item a permanent id.
+   Write the phase's threat-review lines before its code. Record decisions with what was rejected;
+   put questions for Sean in asks with a decide-by date. Out-of-scope ideas go to `## Out of scope`.
 6. **G3 Build.** One phase at a time. Before editing, print the files you expect to touch
    ([[plan-ahead]]). After building, run that phase's Verify items and the matching TESTING checks.
    Mark `Status: done YYYY-MM-DD` only when every Verify item ran and passed.
@@ -67,6 +74,8 @@ Not for: a one-file script, a single Figma task, or a multi-agent task graph (th
 
 - Detector: `python3 09-tools/project-docs-check.py gate <dir> --require <G>` (exit 1 when not met).
 - Cross-project view: `project-docs-check.py audit <dirs…>` prints a gap table.
+- In-flight: `project-docs-check.py gate <dir> --ratchet` (exit 1 only on new gaps);
+  `--update-baseline` after paying debt.
 - Regression: `python3 09-tools/test-validators.py TestProjectDocsCheck`.
 
 ## Failure modes
