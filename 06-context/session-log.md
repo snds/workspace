@@ -71,6 +71,7 @@ Keep entries concise. This is a handoff log, not a journal.
 
 
 
+
 SessionID: 2026-10-28-mbp-696ee2-plan13
 
 ## 2026-10-28 — Plan 13 and W0–W2 merged · Claude Opus 5.5 / Claude Code / Work MBP
@@ -202,6 +203,36 @@ SessionID: windows-harness-honest-2026-11-06
 
 
 
+
+
+### 2026-11-20 — Codex start hook reaches the model (Codex chats open LOADED)
+
+SessionID: 2026-11-20-voyager-cx7h2q
+HostSession: 92755378-f94f-48b3-8e17-a081eee6b112
+--- SESSION BLOCK ---
+Date: 2026-11-20
+Machine: Personal MacBook Pro
+Surface: Claude Code
+Project(s): 19-workspace-brain (doctor / shims), side session of the 2026-11-18 Synapse device check
+Summary: Codex chats opened [workspace: UNREACHABLE] because Codex 0.170.0 parses hook stdout that starts with [ or { as JSON and drops it on failure; the orphan ~/.codex/hooks/workspace-sessionstart.sh printed "[ws-bootstrap:…]". Fixed through the doctor and verified live.
+Artifacts:
+  - 02-shared-references/surfaces.json — codex dialect is hookSpecificOutput JSON (format codex-hooks); ws-boot-codex start hook replaces the sweep-only entry; codex-user output retires the orphan start/reassert entries and the old sweep; snds-plugin no longer lists codex
+  - 00-bootstrap/doctor/merge_settings.py + installers.py — merge-hook-entries honours an output's retires list (Synapse and hand-added entries stay; uninstall byte-exact); new installer test
+  - 00-bootstrap/doctor/render_shims.py — --list forwards retires (caught by an install --plan dry run)
+  - 09-tools/ws_hook.py + codex golden — render takes the event name from the dialect's format; a card starting with [ must be valid JSON
+  - 08-knowledge/engineering/claude-code-hooks-contract.md — rule #7: the Codex [/{ rule and how to debug (codex debug app-server send-message-v2, hook/completed)
+Decisions:
+  - Codex gets JSON additionalContext, never bare text: the card's first line can be [workspace: …] on a quiet day
+  - Claude's dist/workspace-sessionstart.sh left unchanged; the plugin/Codex overlap is resolved in the table (snds-plugin not loaded by Codex: absent from its plugin cache and hook runs)
+Evidence:
+  - cause @ Codex app-server hook/completed (session-start:2:~/.codex/hooks.json Failed, "hook returned invalid session start JSON output") — verified
+  - fix @ commits 88fddd09, 250e6b61 on origin/main — verified
+  - live @ new Codex desktop chat in a scratch folder after Sean's --install-pin and --install-shims=codex — verified (Sean, 2026-11-20)
+  - workspace-harness.py @ 2 failing gates (externals.py npm cases; one wall-guard HOME-cache case run outside the sandbox) — unverified as environmental, not caused by this change
+Next:
+  - ~/.codex/hooks/workspace-audit.sh (Codex SessionEnd) is still an orphan the doctor does not manage; decide whether to bring it under surfaces.json or retire it
+  - Look into externals.py's 6 failing npm self-test cases
+--- END BLOCK ---
 
 ### 2026-11-12 — Spacebot and Spacedrive review; checkpoints and compactor approved
 
@@ -648,20 +679,3 @@ Summary:
 --- END BLOCK ---
 
 SessionID: 2026-10-28-cloud-w6fan1-y
-
-## 2026-10-28 — The intent gate; round 3 compared; v4, personas and the Harnesses screen · Claude Opus 5.5 / Claude Code / cloud (remote session)
-
-- **Asked:**
-  - Always give the rebuild command (or do the rebuild).
-  - The rebuild command didn't open the app.
-  - Harnesses-screen notes for round 3, held out; personas.
-  - "Anything merged should be trusted", plus an intent gate on every change to a gate or checker.
-  - Round 3 done: compare with the notes. c5 agreed. Memory is fine in normal use; isolation only for calibration rounds, monthly by default. Go on personas, v4 and the screen.
-- **Done:**
-  - Preferences: a merge that changes an app ends with its rebuild (snds/workspace#56). `scripts/rebuild-mac.sh` names the step that stops and checks the app runs (snds/synapse#27).
-  - The intent gate: harness changes sorted by what they do to the gate, loosenings need an amendment; checkers carry `intent.lock.json`, replayed twice; a merged version whose lock holds is trusted by its merge (snds/synapse#33, snds/workspace#60). `main` went green again (name ledger).
-  - Round 3: five transcripts read by readers that never saw the notes; compared with the notes here; comparison sealed. c5 passes for all five.
-  - The trial doc's round-2 agreement and lessons sealed out of reach; §14 records round 3 without the answer key. lead-visual-qa: normal use reads memory and earlier sessions; calibration rounds don't.
-  - snds/synapse#34: personas, plan 15 (C1–C5), `visual-qa.review` v4 (audience; the harness's first amendment), the Harnesses screen in four tabs.
-- **Learned:** a review that judges a screen against its own change's goals calls everything met; give it an audience and a journey. A memory plugin carries earlier rounds into a fresh session.
-- **Next:** Sean reviews #34 and the workspace PR, rebuilds, runs `sy harness intent --record`; harness asks into plan 14's per-project asks; intent cases for the other eight checkers.

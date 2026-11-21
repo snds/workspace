@@ -2,11 +2,11 @@ result: fail
 verdict: FAIL
 lanes: quality connections tokens
 skipped: none
-inputs: 1d51f6bef8c6db49
+inputs: 857a3942c8bcc3c1
 dirty: 0
-quality_failing: 4
+quality_failing: 6
 connection_defects: 0
-session_floor: 16929
+session_floor: 17029
 loadset_p95: 12180
-worst_case_legal: 58781
+worst_case_legal: 58881
 estimator: bytes/4 (estimate)
