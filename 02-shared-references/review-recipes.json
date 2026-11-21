@@ -135,7 +135,7 @@
           "cmd": [
             "sh",
             "-c",
-            "name=$(python3 -c 'import json;print(json.load(open(\"brand/brand.json\"))[\"name\"])') && app=\"$HOME/Applications/$name Access.app\" && if python3 scripts/bundle-access.py; then rm -rf \"$app.new\" && ditto \"target/release/bundle/access/$name Access.app\" \"$app.new\" && rm -rf \"$app\" && mv \"$app.new\" \"$app\" && exec \"$app/Contents/MacOS/sy-access\" autostart on; else echo 'the signed access bundle could not be made (is the Xcode profile current? see docs/stage-4/secure-storage-mac.md); the access process was left as it was'; exit 0; fi"
+            "name=$(python3 -c 'import json;print(json.load(open(\"brand/brand.json\"))[\"name\"])') && app=\"$HOME/Applications/$name Access.app\" && if python3 scripts/bundle-access.py; then { [ ! -e \"$app\" ] || target/release/sy-access register admin \"$app/Contents/MacOS/sy-access\" --next \"target/release/bundle/access/$name Access.app/Contents/MacOS/sy-access\"; } && rm -rf \"$app.new\" && ditto \"target/release/bundle/access/$name Access.app\" \"$app.new\" && rm -rf \"$app\" && mv \"$app.new\" \"$app\" && exec \"$app/Contents/MacOS/sy-access\" autostart on; else echo 'the signed access bundle could not be made (is the Xcode profile current? see docs/stage-4/secure-storage-mac.md); the access process was left as it was'; exit 0; fi"
           ],
           "when_changed": [
             "crates/sy-access/",
