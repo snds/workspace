@@ -2,6 +2,11 @@
 
 _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once it passed 12 KB. Generated; don't edit by hand. Newest month first._
 
+## [2026-11](2026-11.md) — 2 entries
+
+- 2026-11-21 — Latest (2026-11-21): doc pack adopted, and the brain/coordinator split planned.
+- 2026-11-21 — Latest (2026-11-21): doc pack adopted, and the brain/coordinator split planned.
+
 ## [2026-10](2026-10.md) — 88 entries
 
 - 2026-10-28 — The Open decisions field as it stood

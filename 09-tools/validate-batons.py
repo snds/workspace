@@ -93,6 +93,14 @@ def check(workspace: Path, strict_size: bool = False) -> tuple[list[str], list[s
     fails, warns = [], []
     rel = lambda p: p.relative_to(workspace).as_posix()
     index_tool = load_index_tool(workspace)
+    # Named room past the limit (limit "baton-size", item = the path under 07-projects; Sean,
+    # 2026-11-21: complex projects' batons may go over). Fail-open: a broken file grants nothing.
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from limit_allowances import for_limit
+        allowances = for_limit("baton-size", workspace / "02-shared-references" / "limit-allowances.jsonl")
+    except Exception:  # noqa: BLE001
+        allowances = {}
     for path in index_tool.plan():
         fails.append(f"{rel(path)}: the long-term tier's links are stale; run python3 09-tools/build-history-index.py")
     found = batons(workspace)
@@ -109,7 +117,10 @@ def check(workspace: Path, strict_size: bool = False) -> tuple[list[str], list[s
                 fails.append(f"{rel(b)}: tracked, but {len(ignored)} of its history files are git-ignored "
                              f"(e.g. {ignored[0]}); allowlist its history/ folder in .gitignore")
         size = len(text.encode())
-        if size > LIMIT:
+        item = "/".join(b.parent.relative_to(workspace / "07-projects").parts).lower() \
+            if (workspace / "07-projects") in b.parents else ""
+        room = allowances.get(item, {}).get("granted", 0)
+        if size > LIMIT + room:
             parts = ", ".join(f"“{n}” {s / 1024:.1f} KB" for n, s in biggest(text))
             msg = (f"{rel(b)}: {size / 1024:.1f} KB, over the 12 KB a quick read allows"
                    + (f" (biggest: {parts})" if parts else "")

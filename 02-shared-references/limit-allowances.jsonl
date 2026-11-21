@@ -5,3 +5,5 @@
 # Every limit check reads its own lines (09-tools/limit_allowances.py). A line past review_by still
 # counts; the session card lists it as due a look. Gate overrides for safety gates stay signed, in
 # gate-overrides.jsonl. Policy: 06-context/memory/decision-graceful-growth.md.
+{"limit": "baton-size", "item": "32-warpcore", "granted": 12288, "reason": "complex project: two plans in flight (W lanes and the T0-T7 stage) plus the doc pack; the newest Live handoff bullets were being moved to history", "by": "sean", "date": "2026-11-21", "review_by": "2027-02-21"}
+{"limit": "baton-size", "item": "26-synapse", "granted": 12288, "reason": "complex project: Stage L, plan 18 and the brain/coordinator split in flight at once; the newest Live handoff bullet was being moved to history", "by": "sean", "date": "2026-11-21", "review_by": "2027-02-21"}
