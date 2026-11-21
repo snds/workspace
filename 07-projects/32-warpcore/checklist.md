@@ -4,6 +4,11 @@ type: checklist
 project: 32-warpcore
 ---
 
+> **This checklist is now a view (T0.4, 2026-11-21).** The source of truth is the repo's
+> [IMPLEMENTATION_PLAN.md](https://github.com/snds/warpcore/blob/main/IMPLEMENTATION_PLAN.md); its
+> W, INF and MON items keep these ids and anchors. New work (stage T0–T7) is only there. If the two
+> disagree, the plan wins.
+
 # Warpcore checklist
 
 _Live status lives in the [tracker](https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ) (its shared database). This file is the durable list of items and their IDs, with a status snapshot an agent refreshes at session end. Link an item as `https://claude.ai/artifact/8VqJkK2kqY6xQkntkwF4tJ#<id>`._
