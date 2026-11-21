@@ -34,6 +34,8 @@ It is built on Unicron and reached through the Cloudflare tunnel behind Cloudfla
 
 ## Decisions
 
+**Moved 2026-11-21 to the repo: [DECISIONS.md](https://github.com/snds/warpcore/blob/claude/warpcore-agent-chat-analysis-1219f8/DECISIONS.md)** (it moves to `main` when [snds/warpcore#9](https://github.com/snds/warpcore/pull/9) merges). The list below is the copy as it stood before the move; new decisions (D14 on) are recorded only in the repo. D1 is superseded by [D15](https://github.com/snds/warpcore/blob/claude/warpcore-agent-chat-analysis-1219f8/DECISIONS.md#d15).
+
 - **D1 (2026-11-03):** Synapse is the product; Warpcore is its first client, shipped as a separate module.
 - **D2 (2026-11-03):** own repo `snds/warpcore`, **private**.
 - **D3 (2026-11-03):** design system is Unicron; gaps go through Unicron's promotion process (its D17), never a fork.
