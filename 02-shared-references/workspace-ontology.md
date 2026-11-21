@@ -89,6 +89,7 @@ Consult before any write. Mirrored (compressed) in [[AGENTS]] and expanded with 
 | A durable standard / spec / vocabulary | `02-shared-references/` | additive |
 | A living intent spec (multi-agent plan) | owning project `docs/INTENT.md` or the code repo; shape [[intent-spec]] | not Linear; not chat |
 | A project's intent (problem, audience, knowns/unknowns, scope) | `<repo>/PROJECT.md` + one `AGENTS.md` pointer line; vault-only projects: a README `## Project intent` block; shape [[intent-spec]] | the repo holds it, the vault points (never copies); employer repos: neutral render by PR, from an employer-approved surface (Claude, Cursor or Codex) |
+| A project's planning docs (requirements, flow, build phases, tests, ship list) | beside `PROJECT.md` in the repo or `07-projects/<id>/`, mapped by `DOC-PACK.md`; shape [[doc-pack-standard]] | the repo holds them, the vault points; map existing docs instead of copying; employer repos by PR only |
 | A standing design *method* (not a project's look) | `02-shared-references/idempotent-design-decisions.md` + DSDS `shared[]` | method here; values in the target system |
 | A portable DS documentation view | `02-shared-references/dsds/` (DSDS 0.20) | view of facets 1–17; not a contract |
 | A job-context constitution (UX, eng, game, vision, …) | `02-shared-references/domain-constitutions/` | methods + complements; not project values; spec [[constitution-spec]] |

@@ -330,6 +330,12 @@ Claude Code also injects curated matches via `.claude/hooks/dispatcher.py` (load
 | `no-tier-leakage` | 09-tools/shadcn-lint/README.md — ds-lint overlay; bg-blue-9 / bg-blue-500 / bg-white are authoring leaks |
 | `ds-lint` | 09-tools/shadcn-lint/README.md + 08-knowledge/engineering/shadcn-lint-token-tiers.md — independent of eslint-off-system and vault CI |
 | `subatomic course` | 07-projects/23-subatomic-design-tokens-course/ — read SESSION-STATE.md Live handoff then synthesis/running.md; doctrine = 08-knowledge/design/design-token-architecture.md + 03-s… |
+| `doc pack` | 03-skills/project-doc-pack/SKILL.md — run 09-tools/project-docs-check.py gate <dir> first; work only inside the lowest failing gate (G0–G4) |
+| `production ready` | 03-skills/project-doc-pack/SKILL.md — run 09-tools/project-docs-check.py gate <dir> first; work only inside the lowest failing gate (G0–G4) |
+| `ready to ship` | 03-skills/project-doc-pack/SKILL.md — run 09-tools/project-docs-check.py gate <dir> first; work only inside the lowest failing gate (G0–G4) |
+| `implementation plan` | 03-skills/project-doc-pack/SKILL.md — run 09-tools/project-docs-check.py gate <dir> first; work only inside the lowest failing gate (G0–G4) |
+| `app flow` | 03-skills/project-doc-pack/SKILL.md — run 09-tools/project-docs-check.py gate <dir> first; work only inside the lowest failing gate (G0–G4) |
+| `trd.md` | 03-skills/project-doc-pack/SKILL.md — run 09-tools/project-docs-check.py gate <dir> first; work only inside the lowest failing gate (G0–G4) |
 
 ## Registry skills with triggers
 
@@ -429,6 +435,7 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `optimize` | cross-cutting | `/optimize`, `audit the brain`, `brain audit`, `workflow audit`, `system error correction`, `review the workspace foundations` | `optimize` |
 | `plan-ahead` | cross-cutting | `order of operations`, `cds then proto`, `consume cds`, `pages build`, `follow-up pr`, `overlay vs main` (+9) | `plan-ahead` |
 | `process-plugins` | cross-cutting | `tdd`, `test driven development`, `write the test first`, `red green refactor`, `verification before completion`, `am i done` (+11) | `process-plugins` |
+| `project-doc-pack` | cross-cutting | `doc pack`, `project docs`, `trd`, `app flow`, `implementation plan`, `testing plan` (+6) | `project-doc-pack` |
 | `reconcile` | cross-cutting | `/reconcile`, `end of day sync`, `merge sessions`, `consolidate sessions` | `reconcile` |
 | `render-qa-toolkit` | cross-cutting | `render qa`, `perfcapture`, `frame budget`, `pass attribution`, `native grid`, `false color exposure` (+7) | `realtime-visual-craft` → `render-qa-toolkit` |
 | `rendering-guild` | cross-cutting | `rendering guild`, `convene guild`, `render guild`, `light td`, `material td`, `shadow td` (+4) | `rendering-guild` |
@@ -456,4 +463,4 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `web-automation` | cross-cutting | `browser automation`, `scrape`, `web scraping`, `headless browser`, `agent-browser`, `cdp` (+8) | `web-automation` |
 | `workspace-bootstrap` | cross-cutting | `workspace-bootstrap`, `reload the workspace`, `run the handshake`, `ritual missing`, `load context`, `reconcile sessions` (+1) | `workspace-bootstrap` |
 
-_Curated routes: 315 · Registry rows: 118_
+_Curated routes: 321 · Registry rows: 119_

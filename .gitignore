@@ -114,6 +114,7 @@ copilot/memory/
 !09-tools/build-history-index.py
 !09-tools/build-area-index.py
 !09-tools/project-recall.py
+!09-tools/project-docs-check.py
 !09-tools/memory-mirror.py
 !09-tools/validate-batons.py
 !09-tools/validate-vocab.py

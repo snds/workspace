@@ -127,5 +127,6 @@ Shells run `python3 09-tools/skill-loadset.py "<request>"` instead. Never ingest
 - lint:ds, no-restyle, no-tier-leakage → `09-tools/shadcn-lint/README.md`
 - no-raw-colors → `08-knowledge/engineering/shadcn-lint-token-tiers.md`
 - subatomic course → `07-projects/23-subatomic-design-tokens-course/` + `08-knowledge/design/design-token-architecture.md` + `03-skills/token-architecture/SKILL.md`
+- doc pack, production ready, ready to ship, implementation plan, app flow, trd.md → `03-skills/project-doc-pack/SKILL.md` + `09-tools/project-docs-check.py`
 
-_Routes: 315 · targets: 120_
+_Routes: 321 · targets: 121_

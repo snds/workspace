@@ -1,0 +1,32 @@
+{
+ "$comment": "Kind, flags and role mapping per project for project-docs-check.py audit --map, used until each project carries its own DOC-PACK.md. Judgments by Claude on 2026-11-21 from each README and docs tree; Sean confirms or corrects. A project's own DOC-PACK.md always wins over this file.",
+ "projects": {
+  "synapse": {"kind": "app", "flags": ["ui", "desktop", "ai"], "roles": {"trd": "docs/plan/02-architecture.md, docs/plan/06-security.md, docs/plan/14-open-decisions.md", "app_flow": "docs/plan/03-app-experience.md, docs/plan/18b-journeys.md", "plan": "docs/plan/07-roadmap.md", "testing": "docs/plan/05-measurement.md", "readiness": "PRODUCTION_READINESS.md"}},
+  "lockdown": {"kind": "app", "flags": ["ui", "desktop", "accounts", "data-store", "deployed"], "roles": {"trd": "docs/plan/03-architecture.md, docs/plan/04-security.md", "app_flow": "docs/plan/39-first-run.md", "plan": "docs/plan/06-roadmap.md", "testing": "TESTING.md", "readiness": "docs/plan/24-release.md"}},
+  "vale": {"kind": "app", "flags": ["ui", "desktop", "mobile", "accounts", "email", "data-store"], "roles": {"trd": "docs/architecture.md"}},
+  "warpcore": {"kind": "app", "flags": ["ui", "accounts", "ai", "mobile"], "roles": {"trd": "README.md"}},
+  "unicron": {"kind": "library", "flags": ["deployed"], "roles": {"trd": "DESIGN.md, docs/01-principles.md, docs/05-consuming.md", "app_flow": "n/a (library; no screens of its own)"}},
+  "fontface": {"kind": "app", "flags": ["ui", "desktop"], "roles": {"trd": "docs/ARCHITECTURE.md", "testing": "docs/AUTO-ACTIVATION-TEST.md"}},
+  "00-obsidian": {"kind": "tool", "flags": []},
+  "01-mediaservices": {"kind": "research", "flags": []},
+  "03-omni": {"kind": "app", "flags": ["ui", "desktop", "ai"]},
+  "04-claude-figma-plugin": {"kind": "plugin", "flags": ["ui", "ai"], "roles": {"plan": "README.md"}},
+  "12-MCS": {"skip": true, "why": "employer (Centric) work; the pack lands in the employer repo by PR, never here"},
+  "13-legion": {"kind": "game", "flags": ["ui"]},
+  "18-bootstrap-generator": {"kind": "tool", "flags": ["ai"], "roles": {"trd": "SPEC.md", "testing": "VALIDATION.md"}},
+  "19-workspace-brain": {"kind": "tool", "flags": [], "roles": {"plan": "docs/INTENT.md"}},
+  "20-lcars-generative-interface": {"kind": "app", "flags": ["ui", "ai"], "roles": {"trd": "SPEC.md"}},
+  "21-shadegraph": {"kind": "tool", "flags": ["ui"], "roles": {"trd": "docs/DESIGN-PLAN.md"}},
+  "22-ai-design-systems-course": {"kind": "content", "flags": [], "roles": {"plan": "CURRICULUM.md"}},
+  "23-subatomic-design-tokens-course": {"kind": "content", "flags": [], "roles": {"plan": "CURRICULUM.md"}},
+  "24-vale": {"skip": true, "why": "audited in its repo (snds/vale)"},
+  "25-fontface": {"skip": true, "why": "audited in its repo (snds/fontface)"},
+  "26-synapse": {"skip": true, "why": "audited in its repo (snds/synapse)"},
+  "28-lockdown": {"skip": true, "why": "audited in its repo (snds/lockdown)"},
+  "29-unicron": {"skip": true, "why": "audited in its repo (snds/unicron)"},
+  "32-warpcore": {"skip": true, "why": "audited in its repo (snds/warpcore)"},
+  "30-media-player": {"kind": "research", "flags": []},
+  "31-browser": {"kind": "research", "flags": []},
+  "33-session-monitor": {"kind": "research", "flags": []}
+ }
+}

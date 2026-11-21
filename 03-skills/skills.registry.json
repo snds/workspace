@@ -10,9 +10,9 @@
     "cross-cutting": 3
   },
   "counts": {
-    "total": 322,
+    "total": 323,
     "by_tier": {
-      "cross-cutting": 54,
+      "cross-cutting": 55,
       "foundation": 23,
       "hub": 42,
       "spoke": 203
@@ -1534,7 +1534,8 @@
         "visual-qa-toolkit",
         "native-visual-eval",
         "self-improve",
-        "artifact-ingest"
+        "artifact-ingest",
+        "project-doc-pack"
       ],
       "governed_by": [],
       "governs": [],
@@ -1553,7 +1554,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:950a7824529ab234f67305348be88988f39c872ee4ad3a5869060a3c50594c25"
+      "hash": "sha256:e1390d7bf08178177bbfd069bf5bae1878dd1c12ce4bddf55ce6f7b5042be2d5"
     },
     "data-foundations": {
       "path": "03-skills/data-foundations/SKILL.md",
@@ -6601,7 +6602,8 @@
         "workspace-bootstrap",
         "intent-coordination",
         "close-out",
-        "self-improve"
+        "self-improve",
+        "project-doc-pack"
       ],
       "governed_by": [],
       "governs": [],
@@ -6622,7 +6624,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:2d006cf7f19a7c86ed85c741f0f10972cefc27bbea02db568d4214372f2d8da6"
+      "hash": "sha256:bb9ec86d5dd4e850f3605e00f4a43da79e9aa9bf9433c6581109a58fde15d9f8"
     },
     "mobile-android-kotlin": {
       "path": "03-skills/mobile-android-kotlin/SKILL.md",
@@ -7240,7 +7242,8 @@
         "workspace-bootstrap",
         "failure-mode-premortem",
         "close-out",
-        "self-improve"
+        "self-improve",
+        "project-doc-pack"
       ],
       "governed_by": [],
       "governs": [],
@@ -7267,7 +7270,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:1153ca2f70f7904837069b6ad2b139953add5ecc3c5171abded2fcac31946171"
+      "hash": "sha256:f75005d8169de6b71747479feaccc715cdd1b010a9159eb354a59f63cf74a138"
     },
     "planetary-terrain-lod": {
       "path": "03-skills/planetary-terrain-lod/SKILL.md",
@@ -7611,6 +7614,41 @@
       "defers_to": [],
       "rigor_role": null,
       "hash": "sha256:cedddf3a2a5f420ebf6934dd7950950749bf1db33f544d8904719cea276f7664"
+    },
+    "project-doc-pack": {
+      "path": "03-skills/project-doc-pack/SKILL.md",
+      "tier": "cross-cutting",
+      "domain": "workspace",
+      "hub": null,
+      "prerequisites": [],
+      "related": [
+        "plan-ahead",
+        "mission-fit",
+        "close-out"
+      ],
+      "governed_by": [],
+      "governs": [],
+      "triggers": [
+        "doc pack",
+        "project docs",
+        "trd",
+        "app flow",
+        "implementation plan",
+        "testing plan",
+        "production ready",
+        "production readiness",
+        "ready to ship",
+        "release gate",
+        "which phase",
+        "plan this project"
+      ],
+      "surfaces": [
+        "*"
+      ],
+      "requires": [],
+      "defers_to": [],
+      "rigor_role": null,
+      "hash": "sha256:7e0081509d3634f28cfe8a0b09dbc316824adb3ec29ec05a19c0bc319d0e06b0"
     },
     "python-cross-platform-gui": {
       "path": "03-skills/python-cross-platform-gui/SKILL.md",
@@ -11937,6 +11975,9 @@
     ],
     "product-foundations": [
       "product-foundations"
+    ],
+    "project-doc-pack": [
+      "project-doc-pack"
     ],
     "python-cross-platform-gui": [
       "python-cross-platform-gui"
