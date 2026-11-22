@@ -9,10 +9,15 @@ in frontmatter (carried into `03-skills/skills.registry.json` by build-registry.
 This gate checks, with no third-party deps:
   - each capability entry is well-formed (kind/detect/install/fallback/powers);
   - `fallback` is degrade|block|route; a `route` names a real `fallback_skill`;
+  - `status`, when present, is adopted|pilot (a pilot's claims, evidence and deadline are
+    checked by `capability-trial.py validate`);
   - every `powers` target is a real skill;
   - every skill `requires:` id resolves to a capability;
   - reciprocity: skill requires C  <=>  C.powers lists skill;
   - every capability id is documented in prose (outside the JSON block).
+  - MCP drift fields (read by 00-bootstrap/doctor/mcp-drift.py), optional on an `mcp` capability:
+    `config_names` (name patterns) and `expect` ({device id or `*`: [tool ids]}); device ids resolve in
+    devices.json and tool ids in the surfaces.json rows that carry `mcp_config`.
 
 Usage:
   python3 09-tools/validate-capabilities.py            # report
@@ -30,9 +35,58 @@ SKILLS_REG = ROOT / "03-skills" / "skills.registry.json"
 
 VALID_KINDS = {"mcp", "cli", "env"}
 VALID_FALLBACKS = {"degrade", "block", "route"}
+VALID_STATUS = {"adopted", "pilot"}  # optional; absent means adopted. A pilot is on trial: capability-trial.py
 REQUIRED_FIELDS = {"kind", "provides", "detect", "install", "fallback", "powers"}
 
 JSON_BLOCK = re.compile(r"```json\s*\n(.*?)\n```", re.DOTALL)
+REFS = ROOT / "02-shared-references"
+
+
+def load_drift_tables(refs=REFS):
+    """(device ids, tool ids that carry mcp_config) from devices.json and surfaces.json."""
+    devices = json.loads((refs / "devices.json").read_text(encoding="utf-8"))
+    surfaces = json.loads((refs / "surfaces.json").read_text(encoding="utf-8"))
+    dev_ids = {d.get("id") for d in devices.get("devices") or [] if isinstance(d, dict)}
+    tool_ids = {s.get("id") for s in surfaces.get("surfaces") or []
+                if isinstance(s, dict) and isinstance(s.get("mcp_config"), dict)}
+    return dev_ids, tool_ids
+
+
+def _name_list(v):
+    return isinstance(v, list) and all(isinstance(x, str) and x.strip() for x in v)
+
+
+def check_drift_fields(caps, dev_ids, tool_ids, ignore=None):
+    """Errors for the MCP drift fields. Separate from check_contract: these need two more tables."""
+    errors = []
+    if ignore is not None and not _name_list(ignore):
+        errors.append("mcp_ignore must be a list of name patterns")
+    for cid, c in caps.items():
+        if not isinstance(c, dict) or c.get("kind") != "mcp":
+            continue
+        # Both fields are optional: an entry without them can never be matched or called missing
+        # (a server registered under its name shows as "not declared"). Shape is checked when present.
+        if "config_names" in c and (not _name_list(c["config_names"]) or not c["config_names"]):
+            errors.append(f"capability '{cid}': config_names must be a non-empty list of name patterns")
+        if "expect" not in c:
+            continue
+        if "config_names" not in c:
+            errors.append(f"capability '{cid}': expect needs config_names, or nothing can ever satisfy it")
+        expect = c["expect"]
+        if not isinstance(expect, dict):
+            errors.append(f"capability '{cid}': expect must be an object of device id -> tool ids")
+            continue
+        for dev, tools in expect.items():
+            if dev != "*" and dev not in dev_ids:   # `*` = every declared device
+                errors.append(f"capability '{cid}': expect names device '{dev}', which is not in devices.json")
+            if not _name_list(tools) or not tools:
+                errors.append(f"capability '{cid}': expect['{dev}'] must be a non-empty list of tool ids")
+                continue
+            for tool in tools:
+                if tool not in tool_ids:
+                    errors.append(f"capability '{cid}': expect['{dev}'] names tool '{tool}', "
+                                  "which has no mcp_config row in surfaces.json")
+    return errors
 
 
 def load_capabilities():
@@ -57,6 +111,8 @@ def check_contract(caps, skills, prose):
             errors.append(f"capability '{cid}': kind '{c['kind']}' not in {sorted(VALID_KINDS)}")
         if c["fallback"] not in VALID_FALLBACKS:
             errors.append(f"capability '{cid}': fallback '{c['fallback']}' not in {sorted(VALID_FALLBACKS)}")
+        if "status" in c and c["status"] not in VALID_STATUS:
+            errors.append(f"capability '{cid}': status '{c['status']}' not in {sorted(VALID_STATUS)}")
         if c["fallback"] == "route":
             fs = c.get("fallback_skill")
             if not fs:
@@ -93,6 +149,8 @@ def main():
     reg = json.loads(SKILLS_REG.read_text(encoding="utf-8"))
     skills = reg["skills"]
     errors, warnings = check_contract(caps, skills, prose)
+    block = json.loads(JSON_BLOCK.search(REG_MD.read_text(encoding="utf-8")).group(1))
+    errors += check_drift_fields(caps, *load_drift_tables(), ignore=block.get("mcp_ignore"))
 
     for w in warnings:
         print(f"  ⚠ {w}", file=sys.stderr)

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "doc": "Surface registry (H16). Source for render_shims.py and for profile_resolve detection. Never auto-loaded. This repo is public, so coverage rules state known gaps at class level with a stable ID; the runnable detail stays in held (decision-public-residual-detail). component_scopes gives each component a scope: shared (every agent should get it) or claude-restriction (it exists to hold Claude back, so a non-Claude gap is by design), each with a one-line reason. The parity gate (workspace-harness.py check_component_parity, --parity) flags a shared component whose cell on a hookable minimum surface is missing, advisory or unverified, unless the cell carries parity_waiver {reason, until: wave-N}; a waiver whose wave is before current_wave is itself a gap. parity_gate is report (list gaps, pass) or enforce (gaps fail). A surface row's adapters lists its native-filename adapter files as {path, role: md|config}; validate-workspace.py and evaluate-surface-trajectories.py derive their adapter lists from them (an md adapter on a dialect-none row is hookless), so a new adapter needs a row entry, not a code edit.",
+  "doc": "Surface registry (H16). Source for render_shims.py and for profile_resolve detection. Never auto-loaded. This repo is public, so coverage rules state known gaps at class level with a stable ID; the runnable detail stays in held (decision-public-residual-detail). component_scopes gives each component a scope: shared (every agent should get it) or claude-restriction (it exists to hold Claude back, so a non-Claude gap is by design), each with a one-line reason. The parity gate (workspace-harness.py check_component_parity, --parity) flags a shared component whose cell on a hookable minimum surface is missing, advisory or unverified, unless the cell carries parity_waiver {reason, until: wave-N}; a waiver whose wave is before current_wave is itself a gap. parity_gate is report (list gaps, pass) or enforce (gaps fail). A surface row's adapters lists its native-filename adapter files as {path, role: md|config}; validate-workspace.py and evaluate-surface-trajectories.py derive their adapter lists from them (an md adapter on a dialect-none row is hookless), so a new adapter needs a row entry, not a code edit. A surface row's mcp_config says where that tool keeps its MCP server list (file per OS, format, the key paths the servers sit under; * matches any key); 00-bootstrap/doctor/mcp-drift.py and linear-lanes.py read it, names only.",
   "coverage_modes": [
     "enforced",
     "enforced-partial",
@@ -260,6 +260,26 @@
             "cmd": "claude"
           }
         ]
+      },
+      "mcp_config": {
+        "format": "json",
+        "files": {
+          "any": "~/.claude.json"
+        },
+        "server_maps": [
+          [
+            "mcpServers"
+          ],
+          [
+            "projects",
+            "*",
+            "mcpServers"
+          ]
+        ],
+        "verified_os": [
+          "macos"
+        ],
+        "note": "User scope, then each project's local scope. A project's own .mcp.json and servers a plugin brings are not read."
       },
       "sources": [
         {
@@ -868,6 +888,22 @@
           }
         ]
       },
+      "mcp_config": {
+        "format": "json",
+        "files": {
+          "macos": "~/Library/Application Support/Claude/claude_desktop_config.json",
+          "windows": "~/AppData/Roaming/Claude/claude_desktop_config.json"
+        },
+        "server_maps": [
+          [
+            "mcpServers"
+          ]
+        ],
+        "verified_os": [
+          "macos"
+        ],
+        "note": "Connectors added on claude.ai belong to the account and are in no file."
+      },
       "sources": [
         {
           "ref": "support.claude.com",
@@ -1168,6 +1204,21 @@
             "path": "/Applications/Cursor.app"
           }
         ]
+      },
+      "mcp_config": {
+        "format": "json",
+        "files": {
+          "any": "~/.cursor/mcp.json"
+        },
+        "server_maps": [
+          [
+            "mcpServers"
+          ]
+        ],
+        "verified_os": [
+          "macos"
+        ],
+        "note": "User scope. A project's .cursor/mcp.json is not read."
       },
       "sources": [
         {
@@ -1732,6 +1783,21 @@
             "path": "/Applications/ChatGPT.app/Contents/Resources/codex"
           }
         ]
+      },
+      "mcp_config": {
+        "format": "toml",
+        "files": {
+          "any": "~/.codex/config.toml"
+        },
+        "server_maps": [
+          [
+            "mcp_servers"
+          ]
+        ],
+        "verified_os": [
+          "macos"
+        ],
+        "note": "Read as [mcp_servers.<name>] table headers only. A trusted project's .codex/config.toml is not read."
       },
       "sources": [
         {
@@ -3853,10 +3919,11 @@
       "verified": true
     },
     "codex": {
-      "context": "plain",
+      "context": "hookSpecificOutput",
+      "format": "codex-hooks",
       "noop": "",
       "verified": true,
-      "source": "learn.chatgpt.com/docs/hooks (fetched 2026-09-25): plain stdout on SessionStart and UserPromptSubmit is added as developer context"
+      "source": "Codex 0.170.0 app-server hook/completed, 2026-11-18 (Personal MBP): stdout that starts with [ or { is parsed as JSON, and text that is not valid JSON fails with 'hook returned invalid session start JSON output' and is dropped. The JSON form {hookSpecificOutput: {hookEventName, additionalContext}} is the binary's SessionStart and UserPromptSubmit output schema. Plain stdout works only when it starts with neither character (learn.chatgpt.com/docs/hooks, fetched 2026-09-25)"
     }
   },
   "tool_families": [
@@ -4074,8 +4141,7 @@
       ],
       "loaded_by": [
         "claude-code",
-        "cursor",
-        "codex"
+        "cursor"
       ]
     },
     {
@@ -4377,6 +4443,17 @@
       "verified_by": [
         "fixture:TestClosure",
         "selftest:09-tools/closure.py"
+      ]
+    },
+    "ws-boot-codex": {
+      "template": "$HOME/.config/snds-workspace/bin/ws-hook --host codex --event session-start",
+      "behaviour": "boot-context",
+      "implements": [
+        "host_filter",
+        "claim"
+      ],
+      "verified_by": [
+        "selftest:09-tools/ws_hook.py"
       ]
     },
     "ws-route-codex": {
@@ -4755,11 +4832,11 @@
       "defers_to": null
     },
     {
-      "id": "codex-user.sweep",
+      "id": "codex-user.session-start",
       "layer": "codex-user",
       "event": "session-start",
-      "command": "ws-sweep-codex",
-      "timeout": 10,
+      "command": "ws-boot-codex",
+      "timeout": 15,
       "matcher": null,
       "host_skip": [],
       "claim_group": null,
@@ -5064,6 +5141,11 @@
       ],
       "install_path": "~/.codex/hooks.json",
       "install_mode": "merge-hook-entries",
+      "retires": [
+        "~/.codex/hooks/workspace-sessionstart.sh",
+        "~/.codex/hooks/workspace-reassert.sh",
+        "$HOME/.config/snds-workspace/bin/ws-hook sweep --host codex"
+      ],
       "surface": "codex",
       "probe": false,
       "render": "hooks"

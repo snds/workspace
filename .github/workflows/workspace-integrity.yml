@@ -67,6 +67,7 @@ on:
       - "02-shared-references/schemas/**"
       - "03-skills/skills.registry.json"
       - "02-shared-references/employer-substance-baseline.json"
+      - "02-shared-references/machine-path-baseline.json"
       - "09-tools/fixtures/employer_substance/**"
       - "09-tools/intent-run.py"
       - "09-tools/fixtures/intent_run/**"
@@ -154,6 +155,7 @@ on:
       - "02-shared-references/schemas/**"
       - "03-skills/skills.registry.json"
       - "02-shared-references/employer-substance-baseline.json"
+      - "02-shared-references/machine-path-baseline.json"
       - "09-tools/fixtures/employer_substance/**"
       - "09-tools/intent-run.py"
       - "09-tools/fixtures/intent_run/**"
@@ -292,6 +294,8 @@ jobs:
         run: python3 09-tools/gate_override.py check --base "${{ github.event.pull_request.base.sha || github.event.before }}"
       - name: Employer-substance baseline (H25, blocking; above the baseline plus signed overrides fails)
         run: python3 09-tools/check-secrets.py --class employer-substance --baseline-check
+      - name: Machine-path baseline (no new home-folder paths in the shared layers; the baseline only shrinks)
+        run: python3 09-tools/check-secrets.py --class machine-path --baseline-check
       - name: Negative fixtures (validators must refuse planted defects)
         run: python3 09-tools/test-validators.py
       - name: Floor, identity and overlay fixtures (strict; a SKIP fails)

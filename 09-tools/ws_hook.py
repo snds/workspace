@@ -250,7 +250,9 @@ def render(dialect: str, event: str, text: str, *, table=None) -> str:
         return ""
     ctx = d.get("context")
     if ctx == "hookSpecificOutput":
-        name = (((t or {}).get("formats") or {}).get("claude-settings") or {}).get(event)
+        # The event's host name comes from the dialect's own hook format (Codex: codex-hooks).
+        fmt = d.get("format") or "claude-settings"
+        name = (((t or {}).get("formats") or {}).get(fmt) or {}).get(event)
         if event not in ("session-start", "user-prompt") or not name:
             return ""
         return json.dumps({"hookSpecificOutput": {"hookEventName": name, "additionalContext": text}},
@@ -1639,7 +1641,8 @@ def self_test_cases() -> list:
                 obj = None
             if d["context"] == "hookSpecificOutput":
                 good = obj and obj["hookSpecificOutput"]["additionalContext"] == "CARD" and \
-                    obj["hookSpecificOutput"]["hookEventName"] == table["formats"]["claude-settings"][event]
+                    obj["hookSpecificOutput"]["hookEventName"] == \
+                    table["formats"][d.get("format") or "claude-settings"][event]
             else:
                 good = obj == ({"additional_context": "CARD"} if event == "session-start" else {})
             ok(f"dialect {name} {event} is valid JSON in shape", good, repr(text))
@@ -1693,8 +1696,20 @@ def self_test_cases() -> list:
             buf4 = io.StringIO()
             handle_event("auto", "session-start", dict(_golden("codex", "session-start"), session_id="sess-cdx"),
                          home=home, out=buf4, optional_steps=[])
-            ok("codex session-start gets the card as plain text", buf4.getvalue().startswith("CARD for "),
-               buf4.getvalue())
+            try:
+                cdx = json.loads(buf4.getvalue())["hookSpecificOutput"]
+                cdx_ok = cdx["hookEventName"] == "SessionStart" and cdx["additionalContext"].startswith("CARD for ")
+            except (ValueError, KeyError, TypeError):
+                cdx_ok = False
+            ok("codex session-start gets the card as hookSpecificOutput JSON", cdx_ok, buf4.getvalue())
+            # 2026-11-18: Codex parses stdout that starts with [ or { as JSON and drops it when that
+            # fails, so a card whose first line is the [workspace: ...] token must still arrive as JSON.
+            ritual = render("codex", "session-start", "[workspace: LOADED · main@abc · 2026-11-18]", table=table)
+            try:
+                ritual_ok = json.loads(ritual)["hookSpecificOutput"]["additionalContext"].startswith("[workspace:")
+            except (ValueError, KeyError, TypeError):
+                ritual_ok = False
+            ok("codex: a card that starts with [ is valid JSON, never bare text", ritual_ok, repr(ritual))
             # H7: user-prompt routes through the vault's prompt_route (the one matcher).
             buf5 = io.StringIO()
             handle_event("auto", "user-prompt", _golden("claude-code", "user-prompt"), home=home, out=buf5)
@@ -1726,8 +1741,14 @@ def self_test_cases() -> list:
             buf10 = io.StringIO()
             handle_event("auto", "user-prompt", dict(_golden("codex", "user-prompt"), session_id="sess-rx",
                                                      prompt="review the zero vector plan"), home=home, out=buf10)
-            ok("codex user-prompt routes as plain text", buf10.getvalue().startswith("# Project trigger detected")
-               and "zero-vector.md" in buf10.getvalue(), buf10.getvalue())
+            try:
+                rx = json.loads(buf10.getvalue())["hookSpecificOutput"]
+                rx_ok = rx["hookEventName"] == "UserPromptSubmit" and \
+                    rx["additionalContext"].startswith("# Project trigger detected") and \
+                    "zero-vector.md" in rx["additionalContext"]
+            except (ValueError, KeyError, TypeError):
+                rx_ok = False
+            ok("codex user-prompt routes as hookSpecificOutput JSON", rx_ok, buf10.getvalue())
             # H7 golden: the documented Codex UserPromptSubmit payload -> exact routing stdout.
             gold = json.loads((ROOT / "09-tools" / "fixtures" / "ws_hook" / "goldens" /
                                "codex.user-prompt-route.json").read_text(encoding="utf-8"))

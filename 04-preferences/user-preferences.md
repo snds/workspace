@@ -157,6 +157,10 @@ _Why each rule here was set: [user-preferences-why.md](user-preferences-why.md#a
   fenced block (`bash` for a terminal, `text` for a message I paste into an agent), never several
   commands in one block and never a command only inline in prose. Put the "what it should show"
   note after the block.
+- **Anything you need me to run comes as a UI control or one copy-paste command** (set 2026-11-07).
+  It's a button in the product, or a terminal command for the local copy of the repo under test,
+  never a description of steps or a multi-step procedure across a web page. If a product can't start
+  the action from its own page, it shows the command with a Copy button.
 - **Full absolute paths in every command, starting with the `cd`** (set 2026-10-12). Each block
   is one line that first goes to the folder the command belongs in, then runs it:
   `cd /Users/<me>/Projects/<folder> && <command with absolute paths>`. Never `~/...`, a relative
@@ -237,6 +241,18 @@ defaults, applied without being re-asked._
   unfinished. Show live shipping components, or a labeled schematic of those
   primitives. Do not ship a table of names as the example. Method:
   `08-knowledge/design/visual-first-documentation.md`.
+- **Product UI shows state and actions, not reasons (2026-11-16).** Don't explain in the interface
+  why a feature works the way it does (how sign-in works, why a design choice was made). Show
+  what is true and what the person can do. Rationale goes in design notes and, later, a help
+  centre. Sean: "You do not need to explain every decision to the user in the UI … fodder for a
+  help center."
+- **Concepts people can latch onto (2026-11-21).** Applies to every interface, whatever the app or
+  its purpose. People think in a few concrete ideas, not in mechanisms. Build the interface on those
+  ideas (a project, a worker, "waiting on you", done). The machinery (coordinators, swarms,
+  isolated workers, locks, engines) works out of sight and delivers what the person expects. The
+  system works the way people think, never the way it is built. System terms appear only behind a
+  details step, for experts. Sean: "The system needs to work like users need to think and not work
+  like the system thinks."
 
 ## Side Detours — Injection Handback
 When a conversation branches into a **side-chat or "by the way" detour** (a tangent off the main

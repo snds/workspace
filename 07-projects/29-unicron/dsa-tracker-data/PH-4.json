@@ -1,0 +1,9 @@
+{
+ "group": "photos",
+ "title": "Keep the review queue on a normal rerun",
+ "status": "doing",
+ "order": 4,
+ "detail": "Earlier the rerun dropped from 118 cards to 86. Fix in 9bb1503; being checked on the real app.",
+ "link": "https://github.com/snds/dsa/pull/50",
+ "linkText": "#50"
+}

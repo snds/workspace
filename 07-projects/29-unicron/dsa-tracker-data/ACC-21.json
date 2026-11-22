@@ -1,0 +1,8 @@
+{
+ "group": "acc",
+ "title": "Skip tests, fixtures and docs in the element scan",
+ "status": "done",
+ "order": 21,
+ "link": "https://github.com/snds/dsa/pull/45",
+ "linkText": "#45"
+}

@@ -81,6 +81,9 @@ PINNED_PATHS = [
     "00-bootstrap/doctor/pin_lib.py",
     "00-bootstrap/doctor/merge_settings.py",
     "00-bootstrap/doctor/render_shims.py",
+    # 2026-11-12 (Sean: "Yes, pin it"): the doctor's --check runs it for one report-only NOTE. It
+    # reads server names from each tool's MCP config and writes nothing.
+    "00-bootstrap/doctor/mcp-drift.py",
 ]
 WRAPPERS = ("ws-hook", "ws", "ws-doctor", "gh", "git-credential-ws")
 VETTED_TABLE = "02-shared-references/vetted-scripts.json"

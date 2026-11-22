@@ -1,0 +1,9 @@
+{
+ "group": "photos",
+ "title": "Keep lab pages out of the photos",
+ "status": "doing",
+ "order": 5,
+ "detail": "49 cards showed a lab page as product use. Fix in 9bb1503; being checked on the real app.",
+ "link": "https://github.com/snds/dsa/pull/50",
+ "linkText": "#50"
+}

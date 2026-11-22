@@ -74,6 +74,9 @@ CLOSURE_NOTICES = Path.home() / ".config" / "snds-workspace" / "telemetry" / "cl
 # H11: one conditional line when HEAD's last gate is red or did not verify (git_lanes.gate_notice reads the
 # gitignored .workspace/state/last-gate.json). 1.5 s budget; a timeout says so instead of staying silent.
 GATE_NOTICE_BUDGET_S = 1.5
+# One conditional line in a cloud or unknown container: what the harness still needs there and who
+# may fix it. The tool owns the wording; a declared device gets no line.
+CLOUD_READY = ROOT / "00-bootstrap" / "cloud" / "cloud_ready.py"
 
 EMPLOYER_PROFILE_PREFIX = "centric-"
 PERSONAL_PROFILE_PREFIX = "personal-"
@@ -544,13 +547,69 @@ def gate_notices(root: Optional[Path] = None, budget: float = GATE_NOTICE_BUDGET
     return [str(box["v"])] if box.get("v") else []
 
 
+MCP_DRIFT = ROOT / "00-bootstrap" / "doctor" / "mcp-drift.py"
+
+
+def mcp_drift_notices(script: Optional[Path] = None, budget: float = GATE_NOTICE_BUDGET_S) -> list[str]:
+    """One line when a declared MCP server is missing on this device (mcp-drift.py --notice).
+
+    Report only and fail-open: a missing script, a slow run or any error gives no line. Servers
+    nobody declared stay off the card; they are in the script's full report.
+    """
+    path = script if script is not None else MCP_DRIFT
+    if not path.is_file():
+        return []
+    try:
+        res = subprocess.run([sys.executable, str(path), "--notice"], capture_output=True, text=True,
+                             timeout=budget, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return []
+    line = res.stdout.strip().splitlines()[0] if res.returncode == 0 and res.stdout.strip() else ""
+    return [line] if line else []
+
+
+def cloud_notices(loader: Any = None) -> list[str]:
+    """The cloud-readiness line (00-bootstrap/cloud/cloud_ready.py `notice()`), at most one. It is the
+    trigger every agent sees: a cloud session with an unmet need is told the command that fixes what
+    Sean pre-approved and who decides the rest. Silent on a declared device. Fail-open. `loader` is
+    injectable for the self-test."""
+    try:
+        if loader is None:
+            spec = importlib.util.spec_from_file_location("ws_card_cloud_ready", CLOUD_READY)
+            if spec is None or spec.loader is None:
+                return []
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            loader = mod.notice
+        line = loader()
+    except Exception:  # noqa: BLE001 - a card line is best effort
+        return []
+    return [str(line)] if line else []
+
+
 BATON_LIMIT = 12 * 1024
 BATON_SKIP = {".claude", ".git", "node_modules", "history", "_archive", ".smart-env"}
 
 
-def big_batons(projects_dir: Path | None = None) -> list[tuple[str, int]]:
-    """(path under 07-projects, bytes) for each baton over 12 KB, scoped ones too (D98)."""
+def baton_allowances() -> dict[str, dict]:
+    """Named room past the baton limit (limit "baton-size", item = the path under 07-projects).
+    Fail-open: a broken allowances file grants nothing; its own --check reports it."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from limit_allowances import for_limit
+        return for_limit("baton-size")
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def big_batons(projects_dir: Path | None = None,
+               allowances: dict[str, dict] | None = None) -> list[tuple[str, int]]:
+    """(path under 07-projects, bytes) for each baton over 12 KB, scoped ones too (D98).
+    A baton with a named allowance may grow by what was granted (Sean, 2026-11-21: complex
+    projects' batons may go over)."""
     base = projects_dir or (ROOT / "07-projects")
+    if allowances is None:
+        allowances = baton_allowances() if projects_dir is None else {}
     if not base.is_dir():
         return []
     out = []
@@ -567,13 +626,15 @@ def big_batons(projects_dir: Path | None = None) -> list[tuple[str, int]]:
             size = b.stat().st_size
         except OSError:
             continue
-        if size > BATON_LIMIT:
-            out.append(("/".join(parts[:-1]), size))
+        name = "/".join(parts[:-1])
+        room = allowances.get(name.lower(), {}).get("granted", 0)
+        if size > BATON_LIMIT + room:
+            out.append((name, size))
     return sorted(out, key=lambda x: -x[1])
 
 
 def change_ledger_notice() -> Optional[str]:
-    """Due or regressed changes from the change ledger (Synapse plan 16). Reads the log only;
+    """Due or regressed changes, and recent mints with no row (Synapse plan 16). Reads the log and one git log;
     fail-open, so a broken ledger never blocks the card."""
     try:
         import importlib.util
@@ -603,6 +664,7 @@ def allowance_notice() -> Optional[str]:
 
 def _notices() -> list[str]:
     out: list[str] = []
+    out += cloud_notices()
     out += closure_notices()
     due = allowance_notice()
     if due:
@@ -651,6 +713,7 @@ def _notices() -> list[str]:
     if git["unpushed"]:
         out.append(f"{git['unpushed']} unpushed commit(s) — other machines are stale until push.")
     out += gate_notices()
+    out += mcp_drift_notices()
     if SIDE_CHAT.is_file():
         try:
             head = SIDE_CHAT.read_text(encoding="utf-8", errors="replace")[:400]
@@ -879,6 +942,16 @@ def _pinned(mods: list, consts: dict, doctor: Path, label: str):
             # The H11 gate line reads machine-local gate state; its own cases run below.
             keep["gate_notices"] = mod.gate_notices
             mod.gate_notices = lambda *a, **k: []
+        if hasattr(mod, "mcp_drift_notices"):
+            # The MCP line reads this machine's own tool configs; the oracle predates it. Pinned
+            # off here; mcp-drift.py --self-test covers the line itself.
+            keep["mcp_drift_notices"] = mod.mcp_drift_notices
+            mod.mcp_drift_notices = lambda *a, **k: []
+        if hasattr(mod, "cloud_notices"):
+            # The cloud line reads this machine (device, clone depth, installed tools); the oracle
+            # predates it. Pinned off here; its own cases (injected loaders) run below.
+            keep["cloud_notices"] = mod.cloud_notices
+            mod.cloud_notices = lambda *a, **k: []
         if hasattr(mod, "big_batons"):
             # The baton-size line (D98) reads the live batons, which other sessions grow; the oracle
             # predates it. Pinned off here; its own cases (planted batons) run below.
@@ -889,6 +962,12 @@ def _pinned(mods: list, consts: dict, doctor: Path, label: str):
             # oracle predates it. Pinned off here; its own cases (planted stamps) run below.
             keep["routing_stamp_stale"] = mod.routing_stamp_stale
             mod.routing_stamp_stale = lambda *a, **k: None
+        if hasattr(mod, "change_ledger_notice"):
+            # The change-ledger line reads the live ledger on the real clock (so it appears whenever a
+            # row comes due) and, for mints with no row, recent git history; the oracle predates it.
+            # Pinned off here; change-ledger.py --self-test carries its cases.
+            keep["change_ledger_notice"] = mod.change_ledger_notice
+            mod.change_ledger_notice = lambda *a, **k: None
         saved.append((mod, keep))
         for k, v in consts.items():
             setattr(mod, k, v)
@@ -1279,6 +1358,9 @@ def self_test() -> int:
         check("baton size: project and scoped batons over 12 KB; copies skipped",
               got == ["a", "a/docs/lab"], repr(got))
         check("baton size: none over → none", big_batons(projects / "b") == [])
+        got = sorted(n for n, _ in big_batons(projects, {"a": {"granted": 4096}}))
+        check("baton size: an allowance gives that baton room, and only that one",
+              got == ["a/docs/lab"], repr(got))
         # A project folder the process may not read (Claude Code's sandbox denying one) is skipped,
         # not a crash: before Python 3.14, Path.is_dir raises PermissionError for it.
         real_is_dir = Path.is_dir
@@ -1305,6 +1387,31 @@ def self_test() -> int:
                   sum("baton(s) over 12 KB" in n and "a/docs/lab" in n for n in lines) == 1, repr(lines))
             globals()["big_batons"] = lambda *a, **k: []
             check("baton size: none over → no card line", not any("over 12 KB" in n for n in _notices()))
+
+    # 10. Cloud line: the tool's notice becomes one card line, first in the list; no notice → no line;
+    #     a tool that raises or is missing never breaks the card.
+    check("cloud line: the tool's notice is passed through",
+          cloud_notices(lambda: "Cloud session: 1 harness need(s) unmet") == ["Cloud session: 1 harness need(s) unmet"])
+    check("cloud line: no notice → no line", cloud_notices(lambda: None) == [])
+
+    def _boom():
+        raise RuntimeError("fixture: the tool failed")
+    check("cloud line: a failing tool → no line", cloud_notices(_boom) == [])
+    real_cloud_ready = CLOUD_READY
+    try:
+        globals()["CLOUD_READY"] = Path(tempfile.gettempdir()) / "ws-no-such-cloud-ready.py"
+        check("cloud line: a missing tool → no line", cloud_notices() == [])
+    finally:
+        globals()["CLOUD_READY"] = real_cloud_ready
+    check("cloud line: the live tool loads and answers", isinstance(cloud_notices(), list))
+    with tempfile.TemporaryDirectory() as td:
+        troot = Path(td)
+        doctor = troot / "home" / ".claude" / "ws-state"
+        doctor.mkdir(parents=True)
+        with _pinned([me], _consts_for(troot), doctor, label):
+            globals()["cloud_notices"] = lambda *a, **k: ["Cloud session: fixture line"]
+            lines = _notices()
+            check("cloud line: first on the card", lines[:1] == ["Cloud session: fixture line"], repr(lines[:2]))
 
     for f in failures:
         print(f"  ✗ {f}", file=sys.stderr)

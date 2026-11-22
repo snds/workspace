@@ -34,6 +34,8 @@ It is built on Unicron and reached through the Cloudflare tunnel behind Cloudfla
 
 ## Decisions
 
+**Moved 2026-11-21 to the repo: [DECISIONS.md](https://github.com/snds/warpcore/blob/claude/warpcore-agent-chat-analysis-1219f8/DECISIONS.md)** (it moves to `main` when [snds/warpcore#9](https://github.com/snds/warpcore/pull/9) merges). The list below is the copy as it stood before the move; new decisions (D14 on) are recorded only in the repo. D1 is superseded by [D15](https://github.com/snds/warpcore/blob/claude/warpcore-agent-chat-analysis-1219f8/DECISIONS.md#d15).
+
 - **D1 (2026-11-03):** Synapse is the product; Warpcore is its first client, shipped as a separate module.
 - **D2 (2026-11-03):** own repo `snds/warpcore`, **private**.
 - **D3 (2026-11-03):** design system is Unicron; gaps go through Unicron's promotion process (its D17), never a fork.
@@ -55,6 +57,12 @@ It is built on Unicron and reached through the Cloudflare tunnel behind Cloudfla
     - **Publish only after CI passes on that commit**, same rule as deploys today.
     - **The server keeps its checkout.** `compose.yaml`, the backup scripts, `gateway/aliases.json`, and `provider-admin` and `ollama-repair` (Warpcore's own code, mounted from `src/`) aren't in any image. `latest.json` gains `byHand: true` when any of those changed since the running version, and Settings then shows the `git pull` + `up -d` command instead of Update.
     - **The *after* step is the sandbox self-test** (`node dist/selftest.js`). A failure shows in Settings, with the backup named.
+- **D13 (2026-11-12):** a chat compactor, a task outcome rule and a status block, as [compactor-proposal_2026-11-12](notes/compactor-proposal_2026-11-12.md) lays out. Sean's answers ("go with your suggestions for Q1–Q4"):
+  1. **Where it goes:** the compactor lands before real conversations matter, beside w7-01's backups. The outcome rule lands inside W4, before w4-07's exit check.
+  2. **Which alias writes summaries:** the cheapest one that passes test CP-f, local first for personal conversations. Work conversations stay on Claude (D11).
+  3. **Thresholds (80, 85, 95%):** fixed to start. They become settings only if CP-f shows one alias needs different numbers.
+  4. **Status block:** sent only on a turn where something changed.
+  - **Not checked against the code.** The proposal was written from the baton and checklist. Warpcore's own session checks it against `apps/api/src/engines/` first and keeps anything that already exists.
 - **Proposed:** gaming mode instead of gaming off: CPU lane on spare cores, optional small GPU lane per game, per-game profiles measured from play (`inf-11`, `inf-12`).
 
 ## Walls

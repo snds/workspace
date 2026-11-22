@@ -1,0 +1,8 @@
+{
+ "group": "acc",
+ "title": "Evidence ledger from every render",
+ "status": "done",
+ "order": 10,
+ "link": "https://github.com/snds/dsa/pull/47",
+ "linkText": "#47"
+}

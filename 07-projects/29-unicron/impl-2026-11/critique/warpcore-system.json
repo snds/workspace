@@ -1,0 +1,215 @@
+{
+ "summary": "Verdict: not ready to build as written. The brief is strong on inventory, on showing only real fields, and on keyboard paths. It has 9 must-fix problems, 14 should-fix and 6 notes. Most must-fix items sit in three places: needs-you placement, the phone chat screen, and parts the briefs use that Unicron's contract does not have.\n\nFrame (framework 06). Reader: Sean, a principal design-systems designer, and the build agents who will follow the text literally. Bar: what a senior design-systems designer would accept. Context profile: personal-solo. Lens: the design system and the rules.\n\nCoverage. I read all 26 briefs and sections 1 to 7 of /home/user/workspace/07-projects/29-unicron/impl-2026-11/app-warpcore-undrawn.md (\"the brief\" below; line numbers are that file's). I read the decision record, rules.md, apps-contract.md, unicron-contract.md sections 1 to 6, app-warpcore.md in full, and the List Row, Field Row, Filter Chip, Needs You, Float Button, Tab Bar, Accessory, Empty State, Banner, Composer and Chat Message entries of figma-components.md. I looked at 41 of the 48 screenshots at their native 1x size (every graphite frame except Mobile 12 and Context panel 03, which I saw only under the scrim of frame 07; one stone frame). I read the code behind each claim I make: the tasks, sessions and docs stores in apps/api, packages/contracts/src/tasks.ts and spend.ts, and in apps/web/src the shell, layout, conversation, message bubble, list, task pane, task detail, task question, monitor, library, spend and canvas editor files, plus Unicron's AgentPrompt.\n\nDetector: none automated. Findings come from reading, grep, and arithmetic on the frame coordinates measured in app-warpcore.md and figma-components.md. Not verified: Unicron 1.0's List Row, shell and chat components are not built yet, so \"exists\" was judged against the contract text only. I did not run the app. Pixel distances are from 1x frames and the spec's numbers, good to a few pixels.\n\nWhat is right and should stay: the real-data discipline per brief, the \"keeps and changes\" lines, the non-gesture paths table, the swipe safety choices (no full-swipe Stop, Delete or Remove), the fix for two primary buttons on Search and Settings, and the questions list for Sean.\n\nNext pass, in order of leverage: (1) settle needs-you placement once for phone and desktop; (2) redo the phone chat bottom and give the context sheet a fixed way in; (3) add the missing parts to section 1 or redraw with parts that exist; (4) fix the capped counts; (5) finish the task detail and phone Review specs. Skills loaded: ds-advisor, design-engineer. figma-canvas-designer was not loaded because nothing here is canvas work.",
+ "findings": [
+  {
+   "severity": "must-fix",
+   "where": "U-15 Task list (line 855), U-06 Chats head (line 445), U-16 Docs list (lines 912-913), U-19 Search",
+   "problem": "The brief shows list lengths as totals, and they are not totals. It says of tasks: \"The API returns every task; there are no pages.\" That is false. Tasks stop at the 200 newest, chats at 100, docs at 100, search at 30. So `Tasks /012`, the four chips, `Tasks // 03 running`, `Chats // 014` (`sessions.length`) and `Docs // 041` all freeze at the cap and become false numbers. The three chips also stop adding up to a true All. The two Docs sections break too: built from one capped call, Notes can show empty while older notes exist. Today's kind filter asks the server per kind, so this is a loss.",
+   "evidence": "/home/user/warpcore/apps/api/src/tasks/store.ts:132 `.limit(200)`. /home/user/warpcore/apps/api/src/sessions/store.ts:53-55 and 93, 115 (`SESSION_PAGE = 100`, `SEARCH_PAGE = 30`). /home/user/warpcore/apps/api/src/docs/store.ts:8 and 84 (`LIBRARY_PAGE = 100`). /home/user/warpcore/apps/web/src/library/library.tsx:59 sends `kind` to the server. app-warpcore.md line 739 already warned: \"Chip counts such as All 12 and Done 08 are only true below that.\" Rule: rules.md 1.3, every number in UI is real data; apps-contract.md 1.4.",
+   "fix": "Correct the sentence in U-15. Add one convention to 4.0: when a list comes back at its cap, the count reads `100+` (or `200+`), or is left out; never a bare capped number. Load Docs as two calls, `kind=canvas` and `kind=note`. Say in U-19 that the Tasks section covers the 200 newest tasks only. Add \"list counts from the server\" to the wishes in 6.3."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Section 1 Unicron needs, against U-05, U-06, U-08, U-09, U-10, U-15, U-17",
+   "problem": "Several briefs name parts the contract does not have, and section 1 does not list them. A builder must then style a Unicron part by class or make a look-alike, and both are banned. The missing parts: (a) List Row has no trailing action or menu slot. U-05 puts a Triage button beside a status badge on a row that is itself a button. U-06 puts an overflow menu (Rename, Project, Pin, Archive, Delete) on desktop rows. U-15 names \"the row's overflow menu: Open, Open chat, Stop\". (b) The inline List Row has no unread mark; U-06 lists \"the unread mark\" as a status. (c) U-09 Files rows want a title in `type-code-inline`, a status with an icon and a meta cut in the middle. (d) Float Button has no count (U-17 comments button) and no pressed state. The brief uses `current` for \"a filter is on\" (U-06) and for Done in edit mode (U-17); `current` means \"this is the place you are in\" and will be read out that way. (e) Filter Chip as a menu button with `chevron--down` and as a link (U-08 model and repository chips). (f) Artifact Card meta in the live tone (U-10, `HTML // writing`). (g) Accessory has no warning or critical tone for \"Spend paused\".",
+   "evidence": "unicron-contract.md line 244: List Row props are layout, selected, tone, metaStyle, index, title, meta, status, progress value, sender, time, subject, preview, unread. figma-components.md line 177: Trailing \"Holds Status: overline\" only; line 159: Unread is Message layout only; line 175: meta is \"cut with an ellipsis\" at the end. Contract line 235 (Float Button: kind, size, icon, label, current, onLongPress), line 247 (Filter Chip: multiple or single), line 257 (Artifact Card: icon, title, meta, selected), line 237 (Accessory tones neutral, live, needs-you). Contract 6.4 gives SwipeRow an overflow menu for its own swipe actions only. Brief lines 419-421, 448-449, 552-554, 640-641, 681, 900, 958, 961. Today's code needs the slot too: `ItemActions` in /home/user/warpcore/apps/web/src/chat/list-row.tsx:113 and monitor-banner.tsx:63. apps-contract.md section 2: no className on Unicron parts, no look-alikes.",
+   "fix": "Add each as a numbered need in section 1 with its screens: List Row `actions` slot (a button or a menu, outside the row's own button); unread mark on the inline layout; Float Button `count` and `pressed`; a chip that opens a menu (or name Unicron's existing `Chip` with `ChipAction`); Artifact Card `tone`; Accessory `warning`. For Files rows, use the drawn file row from Review (path as the normal title, status New or Changed) so one job has one look."
+  },
+  {
+   "severity": "must-fix",
+   "where": "U-04 Shell notices (lines 375, 387), U-09 Rail and hidden (line 645), U-13 Where it sits (lines 796-801)",
+   "problem": "Needs-you placement breaks the one-per-screen rule and the 96 px rule, and is defined twice. (1) Two definitions of the strip above the desktop composer. U-04: the oldest waiting task of any chat, action Answer, Review or Open, \"each only opens the task's screen\". U-09: a task of this chat, action Open, \"which opens the panel on Tasks\". Slice 1 and slice 2 will build different strips. (2) Two yellows at once. The strip is hidden only when the oldest waiting task is the one on screen. With two tasks waiting, the detail of the newer one shows its block and the strip for the older one. The same happens with a task open beside a chat. (3) The strip above the desktop composer sits 64 px above the composer's solid primary send button. A block at the foot of the beside pane sits about 52 px from it. Sean's guardrail asks for 96 px and exempts only the phone bottom row.",
+   "evidence": "rules.md 2.5 rule 7 (lines 141-144): at most one needs-you block or strip per screen; no other solid primary shape within 96 px in the content area; phone bottom row exempt. Decision record section 10, needs-you bullet. Screenshot cw-04-rail-task-finished.png: strip at y 820-868, send button at y 932-972 (Composer at y 928, 48 high, 40 px send square, per app-warpcore.md and figma-components.md Composer). cw-06-artifact-open.png: conversation column ends x 648, pane starts x 696. The drawn strip in that place is the live tone, so the drawing itself does not break the rule; the brief's yellow one does.",
+   "fix": "Write one rule in U-04: when any needs-you block is on screen, no needs-you strip is drawn; other waiting tasks show as `// +1` in the block's overline and in the Tasks tab count. Define the desktop chat strip once. Move the yellow away from the composer: in a desktop chat show the waiting task as the block at the top of the context panel's Tasks tab (open the panel when a task of this chat starts to wait), and in the beside pane put the block under the pane head, not at its foot. Or ask Sean to exempt the composer's send button as he did the phone bottom row, and record his answer."
+  },
+  {
+   "severity": "must-fix",
+   "where": "U-08 Composer chips, Phone (line 583, chips table lines 547-556); U-26 New chat (line 1280)",
+   "problem": "The phone chat gets a third row at the bottom, and the brief calls it drawn. U-08 says: \"Phone. As drawn: the composer above the bottom row, chips above it.\" No phone frame draws chips above the composer in a chat. Chips, composer and bottom row stack to about 148 px, the size the test run called a defect. The offline and no-models lines add a fourth row. The brief also places the new-chat model chips in two spots: U-08 puts them in the row above the composer, U-26 says the new chat keeps \"the drawn layout\", where they sit inside the empty state. The Work chip has no stated place on a phone, and five chips (Auto, General, Coding, Strongest, Work, with `Auto // Coding` while typing) do not fit 358 px. U-08 also says no chip shows the active look except the chosen model, so a Work chip that is on has no visible state.",
+   "evidence": "rules.md 5.4 (line 256): \"Do not stack bottom bars. Three bars at the phone bottom (about 150 px) was a defect; two is the limit.\" Screenshots cw-mobile-01-chat-context-strip.png and mobile-01-chat-conversation.png: composer and bottom row only. mobile-02-chat-new.png and desktop-08-chat-new.png: the chips sit in the empty state under the body text. app-warpcore.md line 347: \"no environment chips are drawn above the phone composer\". Filter Chip is 24 px tall with a 44 px hit area (contract line 247). Three aliases exist: /home/user/warpcore/deploy/gateway/aliases.json.",
+   "fix": "On a phone keep two bars. New chat: the model chips stay in the empty state as drawn, with Work as the last chip of that group, shown with the active look when on. In a chat: no chips row; make the alias in the conversation overline the button that opens the \"Who answers\" sheet (the app spec's own first guess), and keep the repository fact in the context sheet. Delete \"as drawn\" from line 583. If Sean wants chips on the phone, state the scroll behavior and get his yes to a third row."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Section 3.1 Context panel row (line 159), U-04 Strip priority (line 385), U-09 Phone (line 649)",
+   "problem": "On a phone the chat's context sheet can become unreachable. Its only way in is the status strip. The strip slot shows one item, and chat context is last of nine. Sign-in expired, a task waiting in another chat, offline, spend paused and a running task all rank higher, and none of them can be dismissed. So while any task runs anywhere, or while spend is paused, this chat's Tasks, Artifacts, Envs and Files tabs cannot be opened from the chat. That strands the chat's own task list, New canvas, New note, Change project and the Files tab. The brief also does not say whether the context strip shows at all when a chat has no tasks and no artifacts (the plain chat frame shows none).",
+   "evidence": "Brief line 159: \"Sheet from the status strip (drawn)\". Line 385: \"One strip shows. Order: sign-in expired, a task waits on you, offline, spend paused, spend near the cap, new activity, finished task, running task, chat context (drawn).\" Dismiss column, lines 374-381: No for sign-in, task waits, offline, spend paused, running task. U-02 top row (line 284) adds only Chats and Settings. Medium width has a fixed head button (`open-panel--right`, line 335); the phone has none. apps-contract.md 1.3: nothing that exists today becomes unreachable.",
+   "fix": "Give the phone chat a fixed way in that does not depend on the slot. Simplest: in a chat the strip always opens the context sheet when tapped, whatever it is showing; the higher notice supplies the strip's words and tone, and its own action is the first row inside the sheet. Also give a non-strip path (the conversation overline as a button named Show context) so a chat with nothing running can still reach Artifacts and Envs. Say what the strip shows at zero."
+  },
+  {
+   "severity": "must-fix",
+   "where": "U-15 Detail by state (lines 861-872), U-13 Where it sits (line 798), U-14 (line 826)",
+   "problem": "On desktop a task that waits on a question or a monitor hold has no Stop. The desktop foot for those two states is only the block (Allow once, Deny, Always; or Triage, Go on). The phone keeps a Stop button; the desktop does not. Today Stop shows in the detail head for every state that is not planned or ended. U-14 itself says a runaway task must be stoppable in one press. Open chat is also missing on desktop for planned, question, hold and proposal states, and on a phone for planned and question, so a waiting task has no link to the chat it belongs to.",
+   "evidence": "Brief line 867: \"needs_you, a question | U-13 | The question block | close, no primary\"; line 868 the same for a hold. /home/user/warpcore/apps/web/src/tasks/task-detail.tsx:206-209: Stop is drawn when `!isTaskEnded(task.state) && task.state !== \"planned\"`. The only other path named is \"the row's overflow menu: Open, Open chat, Stop\" (line 900), written under phone swipes, on a slot List Row does not have. Drawn frame desktop-03-tasks-running.png keeps Stop and Open chat as a labelled secondary row. apps-contract.md 1.3.",
+   "fix": "Keep the drawn secondary row in every state that has not ended: Stop and Open chat above the block for question, hold and proposal; Open chat beside Start and Cancel task for planned. On a phone add Open chat to the top bar's overflow menu for the states whose bottom row has no room."
+  },
+  {
+   "severity": "must-fix",
+   "where": "U-15 Review (lines 878-890)",
+   "problem": "The phone Review screen is not specified, and it is the approval screen. The Review table describes desktop only: two labelled buttons, a warning banner when Accept is blocked, a Patch text button, a line under the buttons. The drawn phone frame has a neutral `close` and a primary `checkmark` in the bottom row and a back button on top. The app spec said it could not tell whether `close` rejects or leaves. The brief does not settle it. An icon-only checkmark also cannot say \"Push to main\" or \"Open pull request\", which is the reason the brief gives for renaming Accept. Reject ends a task for good in one press, so an X that might mean \"close\" is a trap. Where the blocked reason, Patch and \"Nothing lands from a swipe\" go on a phone is not said.",
+   "evidence": "Screenshot mobile-08-tasks-review-diff.png. app-warpcore.md line 736: \"what the close button means on the phone review screen (reject or leave)\" could not be determined; line 200: \"Which of the two is not labelled.\" Brief line 885 and Q-15 (line 1553). Decision record section 6: approvals open a review first. rules.md 8.2: a full-width primary button in a sheet is acceptable.",
+   "fix": "Write the phone layout. Back leaves. The foot holds two labelled buttons, Reject (secondary) and the primary named by `applyAs`, stacked or side by side above the home bar; no tab bar is on this screen, so it is still two bars at most. The blocked banner sits above the foot. Patch goes in the top bar's overflow menu. Do not use `close` for Reject."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Section 1 N-03 (line 33), U-13 Task question (lines 784-792)",
+   "problem": "N-03 as written gives the wrong solid button on open questions. It says: \"The first option is the one solid button, every other option is needs-you-text.\" For an open question the code's only option is Deny, and the reply button is a separate part of AgentPrompt. So Unicron would make Deny solid, while U-13 asks for \"solid Reply, text button Deny\". Today's part would even give two solid buttons, which breaks the needs-you rule of one solid action. N-03 also says \"keeps today's behavior\" but does not say whether the phone behavior stays: today on a phone the block shows one Answer button and opens its options in a bottom sheet by itself. U-13 draws the options inline on the phone. The reply button is \"Send\" today and the field \"Your answer\"; U-13 calls both \"Reply\" and section 5.2 lists Reply as a name that is kept.",
+   "evidence": "/home/user/warpcore/apps/web/src/tasks/task-question.tsx:25 `OPEN = [{ id: \"deny\" }]`. /home/user/unicron/packages/ui/src/components/security/agent-prompt.tsx:415 `variant={i === 0 ? \"default\" : \"outline\"}`; lines 60-65 copy (`replyLabel: \"Your answer\"`, `send: \"Send\"`); lines 303-320 the phone sheet. rules.md 2.5 rule 7.2: one solid action inside needs-you.",
+   "fix": "Rewrite N-03: for a yes-or-no question the first option is the one solid button; for an open question the reply button is the one solid button and every option is text. State the labels (field \"Reply\", button \"Reply\") as a change, not a kept name. Say plainly that the phone sheet and its Answer button are removed, or kept, and make U-13's phone row match."
+  },
+  {
+   "severity": "must-fix",
+   "where": "U-15 Detail by state (lines 861-876), U-10 Task kind (line 675)",
+   "problem": "The task detail outside the planned state says \"as drawn\" where the drawing has no data, so builders must guess. (1) The detail overline is never given. The drawn one is `SEA-51 // Claude Code // risk 2`, and none of those three facts exists. (2) The summary under the title has no named field. (3) Steps: for a proposal the brief says \"As drawn\", and the drawn rows include \"Your review\" and \"Merge\", which are not plan steps, and a per-step meta \"CLAUDE CODE\". The brief removes test results only. (4) The same section is three different parts by state: Log Rows under Activity when running, List Rows when waiting, RunTrace when done. (5) In the beside pane the body is \"the same component\" under a small head that already has a title, so the title would show twice.",
+   "evidence": "Screenshots desktop-01-tasks-needs-you.png, mobile-07-tasks-detail.png, desktop-04-tasks-failed.png. Brief line 866 (\"As drawn\"), line 869 (\"Steps: RunTrace\"), lines 875-876. Only U-12 gives an overline (`Planned // snds/lockdown // main`). apps-contract.md 1.4: never hard-code the design's sample values.",
+   "fix": "Add a short table for all states: overline (for example `Coding // snds/lockdown // main`, from `alias` and `repo`), summary (`instructions`, three lines, Show all), and one Steps design: indexed List Rows from `plan[]`, no meta line, status Done, the live mark, or Next; the trace detail opens under a row. No \"Your review\" or \"Merge\" rows. In the beside pane the body starts below the title."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-12 Phone (line 756), U-13 (line 799), U-15 phone bottom row (lines 863-868), U-14 (line 826)",
+   "problem": "On a phone an icon-only X runs Stop task and Cancel task. The same X closes the New task form and an artifact. Stop and Cancel task end a task for good, in one press, with no question. U-14 says Stop \"is a labelled button\"; the phone makes it an unlabelled icon. Section 1 asks for the `stop--filled` icon and no brief uses it.",
+   "evidence": "Brief line 756: \"neutral close named Cancel task\"; line 864: \"close named Stop task\"; line 826; N-18 (line 48) lists `stop--filled`. The drawn frames use the X for stop too (mobile-10-tasks-running.png), but there Pause was the main action.",
+   "fix": "Use `stop--filled` for Stop task and Cancel task everywhere. Keep `close` for closing only. Better still, give the phone task foot one labelled secondary Button for Stop."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-15 List chips and page head (lines 842, 845), Q-08 (line 1546)",
+   "problem": "\"Running\" counts tasks that are not running. The Running chip and the overline `Tasks // 03 running` include planned tasks, which have not started and wait for the person's Start with no time limit, and tasks paused for a game. The overline then states a false number. A planned task also gets no mark anywhere once the person leaves its screen, so it can wait forever unseen. Q-08 tells Sean about the chip but not about the overline or paused tasks.",
+   "evidence": "/home/user/warpcore/packages/contracts/src/tasks.ts:9-16: planned \"waits for Start, however long\"; `isTaskActive` is queued, thinking, working only. rules.md 1.3.",
+   "fix": "Count only queued, thinking and working as running in the overline. Name the rest truthfully, for example `Tasks // 02 running // 01 planned // 01 waiting on you`, and rename the chip to Active, or give planned tasks their own chip."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-04 Three classes and Every notice (lines 364-383)",
+   "problem": "The strip's tone is not given per notice, and the class name invites the wrong one. Offline, Spend paused and Spend near the cap are in the class \"Live\", drawn with \"Accessory neutral or live\". A builder will reach for `tone=\"live\"`, which puts the cyan live color on states that are not agent activity. What a tap or swipe up does on each strip is also undefined: the compact form in the bottom row has no action button, and only chat context has a sheet.",
+   "evidence": "rules.md 2.5 rule 4 (line 138): the live accent appears only on live or agent activity; 12.6: zero misuse. Screenshot states-02-scrolled-dock-minimized.png: the compact strip is 190 px with no action. Brief line 300: \"Swipe up on the strip | Tap the strip, or its action.\"",
+   "fix": "Add a Tone column: live for a running task, a finished task and new activity; neutral for offline and spend. Add a Tap column for the compact form of each strip."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Section 1 N-01 (line 31), U-01 (line 253), U-02 (line 285)",
+   "problem": "The needs-you count on the Tasks tab has no stated look, and each reading of it has a problem. As plain mono digits it reads \"03 TASKS 02\", an index and a count in one type style. As yellow text it cannot pass the contrast target on the light stone ground. As a filled yellow square it is a second yellow on every screen that already has a needs-you block or strip, and on a phone it sits right under the yellow strip.",
+   "evidence": "figma-components.md lines 352-355: Top Tab index and label are both `overline`. Nav Item's count is neutral `folio` text (line 316). rules.md 2.3: colored text needs Lc 60 (APCA, the contrast measure the color roles are solved against); 14.1 row 11: yellow is needs-you only, at most one per screen. Today's count uses the `attention` indicator: /home/user/warpcore/apps/web/src/shell/shell.tsx:112.",
+   "fix": "Specify it: a neutral count in `text-body` after the label, set apart from the index, with the words \"need you\" in the accessible name. Leave the yellow to the one block or strip. If Sean wants a yellow mark in the nav, ask him to confirm it does not count toward the one-per-screen rule."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-07 Markdown (line 521), N-09 (line 39)",
+   "problem": "Sub-headings in a reply would be smaller than the reply's own text. `h3` and `h4` use `type-body-strong` (16/24). Reply text is `type-response` (17/28). The role set also has no bold at the reply size, so bold text inside a reply has no role to use. N-09 says code blocks are \"text in type-response\", which reads as if code were not mono.",
+   "evidence": "rules.md 3.1: body strong 16/24, response 17/28, subtitle 18/28, lead 24/32. rules.md 12.4: 100% of text uses a role. rules.md 14.1 row 6: do not add the old response-heading roles.",
+   "fix": "Map `h1` to `lead`, `h2` and `h3` to `subtitle`, `h4` to bold at the reply size. List \"response strong\" (17/28, the strong weight) as a type role need in section 1 for Sean to approve. Say code uses `type-code-inline`."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-18 Comments, Column layout (line 1005)",
+   "problem": "The comments column can never show at the reference width. It needs an editor area of 960 px or more. At 1440 the Docs reader column is 918 px wide (894 px of content). The column also does not fit: 648 px of text plus 270 px of comments plus a gutter is over 894. So at 1440 x 900, where the screenshots are taken, a builder following the text gets the dock, and slice 6 asks for a shot of the comments column.",
+   "evidence": "app-warpcore.md line 272: Docs is \"Split at x 474\" with \"a 648 px text width\"; side margins are 48 px, so the reader runs from x 474 to 1392. Screenshot desktop-09-docs-list-reader.png. Brief line 1604 (slice 6 shots).",
+   "fix": "Pick numbers that work at 1440. For example: show the column when the reader area is 880 px or wider, with a 240 px comments column and the text column narrowed to 600 px while comments show. Or let the docs list collapse while comments are open. State the numbers."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-22 Models, provider rows (line 1152); U-23 Download sources, source row (lines 1201-1205)",
+   "problem": "Field Row is the wrong part for providers and sources. Its label is mono caps in a fixed 140 px column. That forces caps on real names (OPENROUTER, GROQ), and \"Cloudflare Workers AI\" is about 155 px at that size, so it wraps or cuts. Names typed by the person run to 60 characters (endpoints) and 80 (sources). The value slot is asked to hold a status word, up to three badges, a second meta line, and for sources a risk badge too. That is a list row, not a label and a value.",
+   "evidence": "figma-components.md lines 420-430: Field Row label is `overline`, fixed 140 wide; purpose \"Label, value, action\". unicron-contract.md line 175: `type-overline` sets upper case. rules.md 1.3 (line 62): use an item's real name as written, do not force caps. /home/user/warpcore/deploy/gateway/providers.json labels. Brief line 1163 (Name, 60 characters) and line 1213 (80 characters). The drawn Settings does put agent names in Field Row labels (desktop-12-settings.png), with three short fixed names.",
+   "fix": "Use List Rows: title is the name as written, meta is `general, coding // gpt-oss-120b`, status is Connected or the risk word, and the row opens the detail. Keep Field Rows for the single facts inside the detail screen."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-12 Plan review, Plan rows (line 749)",
+   "problem": "Plan steps are fixed at 48 px high, so a long step is hidden. A step can be 500 characters. On a 358 px phone a one-line field shows about 30 of them. The person is asked to check the plan and cannot read it without scrolling inside each field.",
+   "evidence": "rules.md 8.5 (line 396): Text Field \"box grows with its text. Minimum height 48\". Brief line 749: \"Rows are 48 px high, 8 px apart.\" /home/user/warpcore/packages/contracts/src/tasks.ts:60 (500 characters a step).",
+   "fix": "Make each step a Text Field that grows with its text, 48 px at the least, with the index and the remove button aligned to its first line."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-03 Expanded, narrow (line 341), U-09 Frame and Rail (lines 593, 645), U-10 Desktop layout (line 663)",
+   "problem": "The chat workspace's column states are not fully defined. (1) No control is named for hiding the panel fully, or for which state Hide context leaves you in. Only the collapse button (open to rail) and the expand button are drawn. (2) Under 1280 px opening the panel hides the chat list, but the button that brings the list back is described only for the focus layout. (3) U-10 says the chat list hides when the beside pane opens and says nothing of the context panel. The drawn frame hides both. If both stay, the same waiting task can show two needs-you blocks and two sets of Y and N keys.",
+   "evidence": "Screenshots cw-04-rail-task-finished.png, cw-05-focus-chat-only.png, cw-06-artifact-open.png (no list, no panel). Brief line 1317 names \"Show context\" and \"Hide context\" with no placement. app-warpcore.md chat workspace table: Focus needs \"one control for both\".",
+   "fix": "Add a small state table to U-09: for each of open, rail, hidden, list shown or hidden, and beside pane open, say what is visible and which button moves to which state. State that opening the beside pane hides the panel and the rail."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-06 Phone (line 465), U-19 Phone (line 1051), U-16 (line 917)",
+   "problem": "Search scope is inconsistent on a phone, and merging the three searches loses things. The Chats screen's search button \"opens Search on its Chats filter\", but phone Search has no filter chips, so the scope cannot be seen or widened. The same button opens unscoped Search everywhere else. Search results for chats lose what today's results have: the row menu (rename, pin, archive, delete) and any sign that a result is archived, although the search does return archived chats. Search inside notes only, which the Library does today by kind, is gone.",
+   "evidence": "Brief line 465 against line 1051 (\"As drawn, without filter chips\"). /home/user/warpcore/apps/api/src/sessions/store.ts:97 \"archived ones included\". /home/user/warpcore/apps/web/src/chat/conversation-list.tsx:231 search results use the full row with its menu. library.tsx:59 search and kind combine.",
+   "fix": "Show the scope chips on phone Search too (one row under the field), or drop the scoped entry from Chats. Add `// archived` to an archived result's meta and give result rows the same overflow menu."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-05 Phone (line 425), U-22 Phone (line 1178), section 4.0 Phone forms (line 227), U-20 Hero (line 1067)",
+   "problem": "Four phone layouts are the desktop made narrow. (1) Monitor rows hold a title, a status badge and a Triage button; in 358 px the title keeps about 100 px. (2) Every provider detail's main action is the top-right `checkmark`. For \"Sign in with OpenRouter\" and \"Connect\" a tick tells a sighted person nothing, and the first one leaves the app. (3) Section 4.0 says a phone form's main action is the top-right tick, but New doc, Caps, Rename and Project are sheets with footer buttons; the convention does not say which wins. (4) Spend's hero is `Metric size=\"hero\"`, the 168 px role. The drawn phone hero is about 44 px, and `$3.40` at 168 px is wider than the screen.",
+   "evidence": "Screenshot mobile-14-spend.png against desktop-11-spend.png. unicron-contract.md line 284: `Metric size=\"hero\"` is `type-number-hero`. rules.md 8.2: a full-width primary button in a sheet is acceptable. figma-components.md List Row anatomy (row gap 24, padding 16).",
+   "fix": "Monitor on a phone: title and meta in the row, the badge on the meta line, Triage inside the row's overflow menu or as a full-width button when the row is opened. Provider detail: a labelled full-width primary Button in the body for Connect and Sign in; keep the tick for Save only. Say in 4.0 that the tick is for full-screen forms and sheets keep footer buttons. Say Spend uses the default Metric size on a phone."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-17 In the editor, Other people (line 970)",
+   "problem": "Other people's cursors are drawn \"in the primary color\". After this redesign primary is the blue-violet identity color, kept for the one primary action. The editor's cursor label is a solid block of that color, so every shared canvas would carry extra solid primary shapes in the content. A model editing the doc is agent activity and should carry the live color.",
+   "evidence": "/home/user/warpcore/apps/web/src/canvas/canvas-editor.tsx:89 reads `--primary`, which today is near-black ink. apps-contract.md section 2, last bullet: where old code used primary for \"strongest ink\", change it to foreground. rules.md 2.5 rule 1 and rule 4.",
+   "fix": "People's cursors use the ink color (`text-body`). A model's cursor uses `secondary-live`. The name label is outlined, not filled with primary."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-09 Artifacts tab, Pages (line 619) and tab counts (line 598)",
+   "problem": "The Artifacts count changes as the person scrolls. Pages are counted from HTML blocks \"in the loaded messages\". A chat opens with its newest 200 messages and loads 100 more at a time, so the tab and the rail can say 04, then 07 after scrolling back. A count that depends on scroll position is not a true count of what the chat made. The Diffs section also needs one request per task to know which tasks have a diff, which the brief does not mention.",
+   "evidence": "/home/user/warpcore/apps/web/src/chat/api.ts:61-63 (`OPEN_PAGE = 200`, `EARLIER_PAGE = 100`). rules.md 1.3.",
+   "fix": "Count only what is known in full: canvases, notes and diffs. List pages without adding them to the count, under a header that says \"Pages in view\". List diffs from tasks whose proposal or changes are already in the task view."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-21 Budget section (line 1109) and phone list (lines 1127-1129), U-23 Phone (line 1221), U-08 picker rows (lines 565-566)",
+   "problem": "Three places carry more than the job needs. (1) Settings has a Spend row and a Budget section. Budget repeats the Spend page's Caps block row for row and opens the same layer; on a phone they are two adjacent rows about one number. (2) Source rows on a phone get a swipe that reveals Remove, while Remove is already printed on the row. (3) The picker puts a sentence in the List Row meta line. Meta is one mono line cut with an ellipsis, so \"Coding for code, files or errors. General otherwise.\" is cut in a 420 px popover, and the detail line then holds two different facts.",
+   "evidence": "Brief lines 1070 and 1109 (the same two caps with Change). figma-components.md line 175: meta is \"One line, cut with an ellipsis\". Warpcore AGENTS.md: \"Say it in the fewest words that work.\" The drawn agent row uses facts in meta: `anthropic // $0.42 today` (mobile-03-chat-agent-sheet.png).",
+   "fix": "Drop the Budget section; the Settings row \"Spend\" opens the Spend page, which has Caps and the \"At the cap\" line. Drop the swipe on source rows. In the picker put facts in meta (`qwen3.6:35b // $0.42 today`) and the description in the wrapping detail line."
+  },
+  {
+   "severity": "should-fix",
+   "where": "U-07 A finished message (lines 514-519), U-20 By alias (line 1069), U-09 Environments (line 628)",
+   "problem": "Three small things today's app shows are not carried over clearly. (1) The Fallback mark on a finished reply: the brief lists `// fallback` only under \"A reply being written\". (2) An alias near its own cap: today each alias has a bar that turns to the warning color; the new row marks only paused. (3) The line \"The last reply left your desktop, and came from <model>\" at the top of today's panel becomes a Route value on the third tab of a panel that starts collapsed.",
+   "evidence": "/home/user/warpcore/apps/web/src/chat/message-bubble.tsx:51 (Fallback badge on finished replies). /home/user/warpcore/apps/web/src/settings/spend-settings.tsx:145-155 (per-alias meter with state). /home/user/warpcore/apps/web/src/chat/conversation-panel.tsx:52 (the desktop notice). /home/user/warpcore/packages/contracts/src/spend.ts:34-40: each alias has its own `capUsd` and `state`.",
+   "fix": "Add `// fallback` to the finished-message row of U-07. Add `// near cap` for an alias in the warning state, or use the row's progress value. Decide where the \"left your desktop\" cue lives; the reply's meta line (`General // cloud // 14:03`) would keep it in view."
+  },
+  {
+   "severity": "note",
+   "where": "U-01 Medium width (line 266), U-03 Medium (line 331)",
+   "problem": "The top bar may not fit near 600 px. After every step of the collapse order (mark only, three tabs with words, `$3.40`, three 44 px buttons) the bar still needs about 565 px plus side margins. With the desktop's 48 px margins that is about 660 px. The smallest tested medium size is 669 px. The brief gives no last step and no medium side margin.",
+   "evidence": "Brief line 266; tested sizes in /home/user/warpcore/apps/web/e2e/form-factors.e2e.ts:9-25. My widths are estimates from the drawn top bar, not measured.",
+   "fix": "State the side margin at medium width and add a last step: the status hides, then tabs go icon-only."
+  },
+  {
+   "severity": "note",
+   "where": "Section 3.1 Review row (line 168), U-15 Review",
+   "problem": "Review at medium width is only called \"Pushed\". It does not say whether it keeps the desktop's two columns (file list, diff) or takes the phone's single column.",
+   "evidence": "Brief line 168; U-03's medium table covers Tasks and Docs lists but not Review.",
+   "fix": "Say: two columns from about 840 px, one column below."
+  },
+  {
+   "severity": "note",
+   "where": "U-03 Side rail (line 324) and Folds (line 350)",
+   "problem": "Two small inconsistencies. The short-screen rail sits 12 px from the edges; the drawn phone chrome uses 16 px, and 16 px also fits the shortest screen (312 + 32 = 344 of 368). The fold paragraph says \"Nothing is drawn across a fold\" and then \"The top bar spans both halves\", without saying how its tabs and buttons keep clear of the hinge.",
+   "evidence": "app-warpcore.md line 142: phone chrome at 16 px side margins. Brief lines 324 and 350.",
+   "fix": "Use 16 px. Say the top bar's two clusters sit one in each half."
+  },
+  {
+   "severity": "note",
+   "where": "U-09 Files tab (line 640)",
+   "problem": "The paths that did not fit are shown \"in a tooltip\". A phone cannot show a tooltip, and the brief makes this same point against today's blocked-Accept tooltip in U-15.",
+   "evidence": "Brief line 640 against line 886.",
+   "fix": "Make \"4 more didn't fit\" a button that lists the paths under it."
+  },
+  {
+   "severity": "note",
+   "where": "U-15 Detail by state, desktop foot (line 859)",
+   "problem": "The brief pins the action buttons to the bottom of the detail column for every state. The drawn running and failed frames put them inline, under the content. Pinning is a fair choice for a long activity log, but it changes drawn screens and the brief does not say so.",
+   "evidence": "Screenshots desktop-03-tasks-running.png (Stop, Pause, Open chat under Activity) and desktop-04-tasks-failed.png. apps-contract.md 1.2: drawn screens are built as drawn.",
+   "fix": "Say it is a change and why, or keep the buttons inline as drawn and pin only the needs-you block."
+  },
+  {
+   "severity": "note",
+   "where": "U-08 picker (line 565), U-02 top row (line 284), section 4.0 Lists (line 229)",
+   "problem": "Three details worth one line each. The picker says the chosen row shows the word Selected but not whether it takes the selected look; the two drawn sheets differ on this. The `chat` icon does five jobs (the Chat tab, Chats, Hide chats, Show chats, Open chat), and on the phone Chat tab two of them are on screen at once. A failed list load is a critical Banner, which can stack with the Monitor banner although U-04 says one banner at a time.",
+   "evidence": "Screenshots mobile-03-chat-agent-sheet.png (word only) and cw-mobile-04-environment-sheet.png (soft fill, edge and word). Brief lines 284, 229 and 389.",
+   "fix": "Say the chosen row is `selected` and shows the word. Use `list` or `side-panel--open` for the Chats list buttons. Say a failed-load banner takes the place of the Monitor or new-version banner while it shows."
+  }
+ ]
+}

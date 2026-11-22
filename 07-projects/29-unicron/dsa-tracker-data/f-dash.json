@@ -1,0 +1,12 @@
+{
+ "kind": "feature",
+ "key": "dash",
+ "label": "DASH",
+ "name": "Dashboard and Re-scan",
+ "desc": "The dashboard, the design-system checklist, and re-scanning from the page.",
+ "start": "2026-10-30",
+ "end": "2026-11-03",
+ "order": 3,
+ "link": "https://github.com/snds/dsa/pull/20",
+ "linkText": "#20"
+}

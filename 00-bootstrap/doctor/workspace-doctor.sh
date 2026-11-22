@@ -126,7 +126,7 @@ heal_file() { # $1=dist source  $2=target  $3=exec|plain — HEAL class only; at
   if mv -f "$TMP" "$2" 2>/dev/null; then DRIFT=1; say "REPAIRED: $2 (previous saved to $2.bak)"; else rm -f "$TMP"; flag "REPAIR FAILED (mv): $2"; fi
 }
 
-same_json() { # $1=dist json  $2=installed json: equal after `~/` expansion (0 same, 1 differs, 2 unreadable)
+same_json() { # $1=dist json  $2=installed json: equal after `~/` expansion, Synapse's own hook entries set aside (0 same, 1 differs, 2 unreadable)
   python3 - "$1" "$2" <<'PY' 2>/dev/null
 import json, os, sys
 def ex(o):
@@ -134,18 +134,38 @@ def ex(o):
     if isinstance(o, list): return [ex(v) for v in o]
     if isinstance(o, str) and o.startswith("~/"): return os.path.join(os.environ["HOME"], o[2:])
     return o
+import re
+SY = re.compile(r"(^|/)sy (prime|sessions hook) ")
+def sy(e):  # a hook entry Synapse's `sy setup` added: set aside
+    if not isinstance(e, dict): return False
+    cs = [e.get("command")] + [h.get("command") for h in e.get("hooks") or [] if isinstance(h, dict)]
+    return any(isinstance(c, str) and SY.search(c) for c in cs)
+def unsy(o):
+    if isinstance(o, dict) and isinstance(o.get("hooks"), dict):
+        h = {k: [e for e in v if not sy(e)] if isinstance(v, list) else v for k, v in o["hooks"].items()}
+        o = dict(o, hooks={k: v for k, v in h.items() if v != []})
+    return o
 try:
     a, b = (json.load(open(p)) for p in sys.argv[1:3])
 except (OSError, ValueError):
     sys.exit(2)
+b = unsy(b)
 sys.exit(0 if ex(a) == b or a == b else 1)
 PY
 }
 
+same_text() { # $1=dist  $2=installed: equal once Synapse's sy:begin…sy:end blocks (and the blank line before each) are set aside
+  python3 - "$1" "$2" <<'PY' 2>/dev/null
+import re, sys
+strip = lambda t: re.sub(r"\n?<!-- sy:begin [^\n]*?-->\n.*?<!-- sy:end [^\n]*?-->\n?", "", t, flags=re.S)
+a, b = (open(p, encoding="utf-8").read() for p in sys.argv[1:3])
+sys.exit(0 if a == strip(b) or a == b else 1)
+PY
+}
 report_file() { # $1=dist source  $2=installed target  $3=installer flag  [$4=json] — REPORT class: never writes
   [ -f "$1" ] || { note "no dist source $1 (nothing to compare)"; return; }
   [ -f "$2" ] || { note "$2 not installed — to install: workspace-doctor.sh $3"; return; }
-  if [ "${4:-}" = json ]; then same_json "$1" "$2"; _r=$?; else cmp -s "$1" "$2"; _r=$?; fi
+  if [ "${4:-}" = json ]; then same_json "$1" "$2"; _r=$?; else same_text "$1" "$2"; _r=$?; fi
   [ "$_r" -eq 0 ] || flag "DRIFT: $2 differs from dist — review, then run workspace-doctor.sh $3"
 }
 
@@ -319,6 +339,11 @@ if [ "$CHECK" -eq 1 ]; then
   python3 "$CDOC/render_shims.py" --rewrite-audit >/dev/null 2>&1; _rc=$?
   case $_rc in 0) : ;; 1) note "a git config file rewrites an employer URL, so the transport block may not apply — run render_shims.py --rewrite-audit";;
     *) note "rewrite audit unavailable";; esac
+  # MCP servers this device should have, by name, against each tool's config (REPORT: never installs).
+  if [ -f "$CDOC/mcp-drift.py" ]; then
+    _md="$(python3 "$CDOC/mcp-drift.py" --notice --repo "$WS" 2>/dev/null)"
+    [ -n "$_md" ] && note "$_md"
+  fi
   # H18: the global git lanes (REPORT; installed only by --install-git-hooks). The audit reads git config at
   # every scope, globally and per cached checkout: any entry that replaces, clears or disables a lane, or a
   # lane key outside the lane include, is drift. From an agent chain it skips

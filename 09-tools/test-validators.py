@@ -2210,8 +2210,8 @@ class TestPinLib(unittest.TestCase):
         # 2026-10-13 the GitHub route (gh_route.py and its two byte-stable wrappers, dist/gh and dist/git-credential-ws);
         # 2026-10-28 the review refresh the post-tool hook starts (review-refresh.py and review-recipes.json);
         # 2026-10-29 Sean's gate override (gate_override.py and the check-secrets.py its apply scans with).
-        self.assertEqual(len(pin_lib.PINNED_PATHS), 29)
-        self.assertEqual(len(set(pin_lib.PINNED_PATHS)), 29)
+        self.assertEqual(len(pin_lib.PINNED_PATHS), 30)
+        self.assertEqual(len(set(pin_lib.PINNED_PATHS)), 30)
         for rel in ("09-tools/review-refresh.py", "02-shared-references/review-recipes.json"):
             self.assertIn(rel, pin_lib.PINNED_PATHS)
         for rel in ("09-tools/gh_route.py", "00-bootstrap/dist/gh", "00-bootstrap/dist/git-credential-ws"):
@@ -2701,6 +2701,36 @@ class TestWorkspaceMcp(unittest.TestCase):
                 self.assertIn("09-tools/workspace_mcp.py", rs.render_output(t, o, ROOT_DIR))
 
 
+class TestCloudReady(unittest.TestCase):
+    """00-bootstrap/cloud: what a cloud container needs for the harness, and who may fix it."""
+
+    def _quiet(self, fn, *a, **kw):
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return fn(*a, **kw)
+
+    def test_self_test_fixtures(self):
+        cr = load("00-bootstrap/cloud/cloud_ready.py")
+        self.assertEqual(self._quiet(cr.self_test), 0)
+
+    def test_live_table_never_lets_the_tool_act_without_a_standing_approval(self):
+        cr = load("00-bootstrap/cloud/cloud_ready.py")
+        table = cr.read_needs(ROOT_DIR)
+        for need in table["needs"]:
+            with self.subTest(need=need["id"]):
+                if need["fix"]["kind"] in cr.FIXERS:
+                    self.assertEqual(need["approval"], "standing")
+                    self.assertTrue(need.get("approved"))
+
+    def test_card_line_is_wired(self):
+        # The session-start card is the trigger every agent sees: it must ask the tool.
+        card = load("session-status")
+        self.assertEqual(card.CLOUD_READY, ROOT_DIR / "00-bootstrap" / "cloud" / "cloud_ready.py")
+        self.assertEqual(card.cloud_notices(lambda: "x"), ["x"])
+        self.assertEqual(card.cloud_notices(lambda: None), [])
+
+
 class TestEmployerSubstance(unittest.TestCase):
     """H25: employer-substance class of check-secrets (blocking against the baseline since W1-10)."""
 
@@ -2855,7 +2885,12 @@ class TestEmployerSubstance(unittest.TestCase):
             self.skipTest("profile_resolve not importable (pre-T2 tree)")
         with tempfile.TemporaryDirectory() as td:
             rc = self._quiet(cs.main, ["--class", "employer-substance", "--baseline-check"], home=Path(td))
-        self.assertEqual(rc, 0)
+        # Signed overrides allow nothing on a machine that cannot verify them, so say that is the cause.
+        why = "employer-substance baseline check failed on the live tree"
+        if not load("gate_override")._keygen_bin():
+            why += (" — ssh-keygen is missing here, so no signed override can be verified. Install OpenSSH and "
+                    "re-run before removing anything")
+        self.assertEqual(rc, 0, why)
 
 
 class TestNightly(unittest.TestCase):
@@ -3495,6 +3530,66 @@ class TestVocabClosed(unittest.TestCase):
                 self.assertEqual(vv.check(root)[0], [], status)
 
 
+class TestProjectDocsCheck(unittest.TestCase):
+    """Doc-pack gates (02-shared-references/doc-pack-standard.md)."""
+
+    def setUp(self):
+        self.m = load("project-docs-check")
+        self.fx = TOOLS / "fixtures" / "project_docs"
+
+    def test_complete_reaches_g4(self):
+        rep = self.m.check(self.fx / "complete")
+        self.assertEqual(rep.reached(), "G4", rep.findings)
+
+    def test_out_of_order_phase_blocks_g3(self):
+        rep = self.m.check(self.fx / "out-of-order")
+        self.assertEqual(rep.reached(), "G2")
+        self.assertTrue(any("not done" in f["msg"] for f in rep.findings if f["gate"] == "G3"))
+
+    def test_fresh_init_is_nondestructive_and_stops_at_g0(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            (d / "TRD.md").write_text("# mine\n", encoding="utf-8")
+            a = argparse_namespace(dir=td, kind="app", flags="ui,ai", readiness_only=False, allow_employer=True)
+            self.assertEqual(self.m.cmd_init(a), 0)
+            self.assertEqual((d / "TRD.md").read_text(encoding="utf-8"), "# mine\n")
+            self.assertTrue((d / "APP_FLOW.md").exists())
+            (d / "PROJECT.md").write_text("## Project intent\n", encoding="utf-8")
+            self.assertEqual(self.m.check(d).reached(), "G0")
+
+    def test_stage_tables_derive_status_and_deps(self):
+        rep = self.m.check(self.fx / "staged")
+        ph = {p["id"]: p for p in rep.facts["phases"]}
+        self.assertTrue(ph["S1"]["status"].startswith("done"))
+        self.assertTrue(ph["S2"]["status"].startswith("active"))
+        self.assertTrue(ph["S3"]["status"].startswith("planned"))
+        self.assertEqual(ph["S3"]["deps"], ["S2"])
+        self.assertTrue(any("asks:" in f["msg"] for f in rep.findings))
+        self.assertEqual(rep.reached(), "G4", rep.findings)
+
+    def test_adopt_baseline_ratchet(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td) / "proj"
+            shutil.copytree(self.fx / "out-of-order", d)
+            (d / "DOC-PACK.md").unlink()
+            a = argparse_namespace(dir=str(d), kind="service", flags="accounts,deployed", from_map=None,
+                                   map_key=None, phase_pattern=None, allow_employer=True)
+            self.assertEqual(self.m.cmd_adopt(a), 0)
+            g = dict(dir=str(d), require=None, json=False, infer=False, ratchet=True, update_baseline=False)
+            self.assertEqual(self.m.cmd_gate(argparse_namespace(**g)), 0)  # old gaps are debt
+            plan = d / "IMPLEMENTATION_PLAN.md"
+            plan.write_text(plan.read_text(encoding="utf-8").replace(
+                "## Out of scope", "## Phase 2 — New work\nStatus: planned\n\n## Out of scope"), encoding="utf-8")
+            self.assertEqual(self.m.cmd_gate(argparse_namespace(**g)), 1)  # new phase without exits fails
+
+    def test_catalog_ids_unique_and_blockers_marked(self):
+        items = self.m.load_catalog()["items"]
+        ids = [i["id"] for i in items]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue({i["id"]: i for i in items}["PR-SEC-03"]["blocker"])
+
+
 def argparse_namespace(**kw):
     import argparse
     return argparse.Namespace(**kw)
@@ -3525,6 +3620,34 @@ def main(argv: list) -> int:
         return 3
     return 0
 
+
+
+class TestCapabilityTrial(unittest.TestCase):
+    """capability-trial.py: a trial's evidence is measured by the tool, never typed; a pilot has
+    documented claims, a role and a deadline; the registry's `status` field is a closed set."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ct = load("capability-trial")
+
+    def test_self_test(self):
+        self.assertEqual(self.ct.self_test(), 0)
+
+    def test_live_register_and_ledger_valid(self):
+        self.assertEqual(self.ct.check(ROOT_DIR)["failures"], [])
+
+    def test_registry_status_is_a_closed_set(self):
+        vc = load("validate-capabilities")
+        cap = {"kind": "cli", "provides": "p", "detect": {}, "install": {}, "fallback": "degrade", "powers": []}
+        errors, _ = vc.check_contract({"x": dict(cap, status="trialing")}, {}, "x")
+        self.assertTrue(any("status" in e for e in errors), errors)
+        self.assertEqual(vc.check_contract({"x": dict(cap, status="pilot")}, {}, "x")[0], [])
+        self.assertEqual(vc.check_contract({"x": cap}, {}, "x")[0], [])  # absent means adopted
+
+    def test_gate_exit_codes_feed_the_change_ledger(self):
+        # change-ledger's `check` test reads only the exit code: 0 holds, anything else is an ask.
+        trial = {"role": "producer", "serves": ["realtime"], "claims": [{"id": "c", "probe": {}}]}
+        self.assertEqual(self.ct.evaluate(trial, [])[1], 2)  # no evidence is never a pass
 
 if __name__ == "__main__":
     _windows_test_guard()

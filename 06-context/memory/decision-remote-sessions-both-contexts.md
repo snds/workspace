@@ -57,3 +57,4 @@ A Remote Control session runs on a real machine and is driven from another devic
   - **Warns only:** wikilinks in Markdown, `^pc-` ids, context-profile names, and the project names in `devices.json` `personal_markers.terms`.
   - **Where it runs:** the floor runs it on the Macs after a re-pin. In a cloud session no git floor is installed (Claude's container has git 2.43; the floor's hooks need 2.54), so there the agent runs it before pushing: `python3 09-tools/check-secrets.py --class personal-content --repo <checkout>`. Exit 1 means remove the hits.
 - **Remote Control** follows the machine it drives, unchanged.
+- **What the container itself lacks (2026-11-10).** A vendor's container has a shallow clone, no OpenSSH and an old git, so some checks fail for no fault of the tree. The session-start card now says so, and `python3 00-bootstrap/cloud/cloud_ready.py --apply` fixes what Sean pre-approved: [[decision-cloud-session-readiness]].

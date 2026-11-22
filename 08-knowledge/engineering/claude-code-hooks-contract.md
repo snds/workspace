@@ -1,10 +1,10 @@
 ---
-tags: [claude-code, hooks, infrastructure]
+tags: [claude-code, codex, hooks, infrastructure]
 created: 2026-07-08
-updated: 2026-07-09
+updated: 2026-11-18
 status: stable
 confidence: high
-sources: [session-log 2026-07-08, dispatcher rebuild + Claude Code docs verification, session-log 2026-07-09 (fix session)]
+sources: [session-log 2026-07-08, dispatcher rebuild + Claude Code docs verification, session-log 2026-07-09 (fix session), Codex 0.170.0 app-server hook/completed 2026-11-18]
 related_skills: [workspace-bootstrap]
 related_projects: [Claude Workspace Infrastructure]
 ---
@@ -41,6 +41,15 @@ an unknown period because of #1 — no error is ever surfaced.
    (audit scripts, one-shot detection) MUST exclude those blocks, or any tool-using
    headless run looks multi-prompt. Found 2026-07-09: the machine layer's SessionEnd audit
    logged false MISSes for `claude -p` runs until `workspace-audit.sh` learned this filter.
+7. **Codex is stricter than #2: stdout that starts with `[` or `{` is parsed as JSON.** If it is
+   not valid JSON, Codex marks the hook `Failed` ("hook returned invalid session start JSON
+   output") and drops the text. Nothing reaches the model, and the CLI prints only
+   `hook: SessionStart Failed`. The workspace's `[ws-bootstrap:…]` and `[workspace: LOADED …]`
+   lines both start with `[`, so Codex chats opened `UNREACHABLE` until 2026-11-18. Always
+   send Codex the JSON form `{"hookSpecificOutput": {"hookEventName": "SessionStart",
+   "additionalContext": "…"}}` (the `codex` dialect in `surfaces.json`). To see why a Codex hook
+   failed, run `codex debug app-server send-message-v2 "ok"` and read the `hook/completed`
+   entries; the rollout `.jsonl` and `logs_2.sqlite` do not record hook failures.
 
 Consumer: `.claude/hooks/dispatcher.py` (uses all five). Related: [[workspace-infrastructure]],
 [[knowledge-vault-design]] (trigger-routing tiers), audit-log 2026-07-08.

@@ -40,6 +40,9 @@
 # Copilot skill pack (Claude slash wrappers point here via relative symlinks)
 !copilot/
 !copilot/**
+# Obsidian Copilot autosaves chats and memory here; keep them out of this public repo (2026-11-21)
+copilot/copilot-conversations/
+copilot/memory/
 
 !.claude/
 !.claude/**
@@ -111,6 +114,7 @@
 !09-tools/build-history-index.py
 !09-tools/build-area-index.py
 !09-tools/project-recall.py
+!09-tools/project-docs-check.py
 !09-tools/memory-mirror.py
 !09-tools/validate-batons.py
 !09-tools/validate-vocab.py
@@ -170,6 +174,7 @@
 !09-tools/rule_of_three.py
 !09-tools/rule-of-three.baseline.json
 !09-tools/change-ledger.py
+!09-tools/capability-trial.py
 !09-tools/workspace_mcp.py
 !09-tools/ws-hook-repo.sh
 !09-tools/eslint-off-system/

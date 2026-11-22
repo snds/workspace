@@ -1,7 +1,7 @@
 ---
 name: visual-qa-toolkit
 description: >-
-  Augmented-perception visual QA toolkit for design system and UI craft audits. Use when evaluating a screenshot or design export against measurable craft dimensions — alignment, spacing, contrast (WCAG 2.x), color palette drift (delta-E), visual diff (SSIM), color-vision simulation, icon consistency, typography scale, grid compliance, or component state differentiation. Trigger when: the user uploads a screenshot and asks for an audit/review; a design-to-code comparison is needed; icon or component set consistency is being evaluated; accessibility verification is in scope; visual regression checks are required; or the user wants measurable findings beyond visual inspection. Do NOT trigger for: code-level linting, Figma authoring work (use `design-engineer`), Figma plugin development, or tasks that don't involve measuring an image.
+  Augmented-perception visual QA toolkit for design system and UI craft audits. Use when evaluating a screenshot or design export against measurable craft dimensions — alignment, spacing, contrast (WCAG 2.x), color palette drift (delta-E), visual diff (diff regions calibrated on planted defects, not a match verdict), color-vision simulation, icon consistency, typography scale, grid compliance, or component state differentiation. Trigger when: the user uploads a screenshot and asks for an audit/review; a design-to-code comparison is needed; icon or component set consistency is being evaluated; accessibility verification is in scope; visual regression checks are required; or the user wants measurable findings beyond visual inspection. Do NOT trigger for: code-level linting, Figma authoring work (use `design-engineer`), Figma plugin development, or tasks that don't involve measuring an image.
 aliases: [visual-qa-toolkit]
 triggers: [visual qa, pixel diff, visual regression, screenshot audit, design qa, qa audit, color-blindness check, check the contrast, compare design vs. implementation, are these icons consistent, is this on the spacing scale, visual diff]
 tier: cross-cutting
@@ -43,7 +43,7 @@ standard or baseline. The ten checks cover:
 | `spacing` | Gaps between elements against a configured scale |
 | `contrast` | WCAG 2.x contrast ratios for text regions |
 | `color_extraction` | Sampled colors vs. a token palette (CIE76 Δe) |
-| `visual_diff` | SSIM + pixel diff between two images |
+| `visual_diff` | Diff regions between two images, calibrated on planted defects. SSIM as a number. Lists differences, never a match verdict |
 | `color_vision` | Deutan/protan/tritan simulation + color-pair collapse detection |
 | `icon_consistency` | Bounding box, weight, stroke outliers across an icon set |
 | `typography` | Cap-height approximation vs. type scale |
@@ -180,6 +180,34 @@ The toolkit has no awareness of specific projects — configs carry all
 project-specific context. This keeps the toolkit portable across any project,
 design system, or aesthetic.
 
+## `visual_diff` calibration
+
+`visual_diff` is the one check here that has to pass a planted-defect calibration. Run it after
+any change to the check, or to the `visual_diff` section of a config:
+
+```bash
+python3 -m scripts.calibrate_visual_diff                                   # the three shipped configs
+python3 -m scripts.calibrate_visual_diff --config /path/to/project-config.yaml
+```
+
+It renders the calibration scene from [[visual-prove-engine]] and exits `1` when a planted defect
+yields no diff region, or when a harmless noise frame yields one. CI runs it
+(`validator-fixtures.yml`). The scene loads from `03-skills/visual-prove-engine`, so the two skills
+must sit side by side. If the scene cannot load, the run exits `2`. It never reads as a pass.
+
+The check decides with two tests. Both use `pixel_diff_threshold`, in levels out of 255:
+
+| Test | Lists a pixel when | What it catches |
+|---|---|---|
+| Local average | The blurred average of a color channel (`local_average_px`) moves by more than the threshold | A fill or tone shift, banding, small text changing color |
+| Single pixel | The pixel moves by more than the threshold, and by more than `edge_tolerance` of the local contrast | A 1 px shift, a recolored hairline |
+
+Anti-aliasing passes neither test. It moves color between neighboring pixels, so it cancels in
+the average, and at any one pixel it is a fraction of the edge contrast.
+
+`ssim_threshold` was retired on 2026-11-11. Global SSIM is still reported, as a number. A config
+that still sets the key gets a low-severity note.
+
 ## Project context files (optional)
 
 For repeated use against the same project, a **context file** bundles per-project
@@ -277,6 +305,10 @@ Every suite run produces in the output directory:
 - `1` — at least one high-severity finding
 - `2` — at least one critical finding
 
+`visual_diff` raises every listed region as high, so a run with a reference exits `1` when any
+region is listed. Exit `0` from it means no region above its floor. It does not mean the two
+images match (see [Honest limits](#honest-limits)).
+
 ## Relationship to other skills and frameworks
 
 - **Last-Mile Craft Framework (`01-frameworks/`)** — this toolkit is the
@@ -325,6 +357,18 @@ Every suite run produces in the output directory:
 - **Text detection is heuristic** — auto-detected text regions are MSER
   candidates, not guaranteed-correct. For precision, specify explicit
   `text_regions` in the config.
+- **A quiet `visual_diff` is not a match verdict.** It means no region above the floor that the
+  report prints. Measured 2026-11-11, the floor has three parts:
+  - *Level.* A change of `pixel_diff_threshold` levels or fewer is not listed. On a real browser
+    page, a 5-level card tint and a 3-level page background change were not listed.
+  - *Size.* A region whose padded box is under `min_region_area` is not listed. A corner radius
+    going from 8 px to 4 px left boxes of 121 px², under every shipped config.
+  - *Hairlines and small text.* A 1 px line can fade by about three times the threshold before it
+    is listed. Small text going from `#333` to `#444` was listed. `#333` to `#3b3b3b` was not.
+
+  The calibration scene has no text and no photos. The real-page numbers come from one page in one
+  browser, and CI does not enforce them. For a verdict against named cues, run `vqa prove`
+  ([[visual-prove-engine]]). Doctrine: [[measured-visual-verdicts]].
 
 ## Workflow integration
 
@@ -356,6 +400,7 @@ visual-qa-toolkit/
 │   ├── qa_contrast.py
 │   ├── qa_color_extraction.py
 │   ├── qa_visual_diff.py
+│   ├── calibrate_visual_diff.py      # planted-defect calibration for visual_diff
 │   ├── qa_color_vision.py
 │   ├── qa_icon_consistency.py
 │   ├── qa_typography.py

@@ -349,7 +349,9 @@ def check_density(capture: dict) -> list[str]:
     return warns
 
 
-HEIGHT_TOKEN = re.compile(r"(control-height(/|$))|([/.]height$)", re.I)
+# Systems name their fixed sizes differently: `control-height/*`, `…/height`, or a size family
+# (Unicron: size/control, size/check, size/icon). Accept the system's own name, never rename it.
+HEIGHT_TOKEN = re.compile(r"(control-height(/|$))|([/.]height$)|(^size/)", re.I)
 MODE_CAP = 20
 
 
@@ -806,6 +808,10 @@ def self_test() -> int:
                                   "heightBound": "control-height/md"}}]}
     expect("R5 passes a slot bound to control-height", not evaluate(slot)["failures"])
     expect("R5 ran on a layout capture", "R5 hug-slot" in evaluate(slot)["verified"])
+    sized = {"nodes": [{"name": "Icon/information", "type": "COMPONENT",
+                        "layout": {"sizingVertical": "FIXED", "paddingTop": 0, "paddingBottom": 0,
+                                   "heightBound": "size/icon"}}]}
+    expect("R5 passes a slot bound to the system's size/* token", not evaluate(sized)["failures"])
 
     hug = {"nodes": [{"name": "Cluster", "type": "COMPONENT",
                       "layout": {"sizingVertical": "HUG", "paddingTop": 8, "paddingBottom": 8,

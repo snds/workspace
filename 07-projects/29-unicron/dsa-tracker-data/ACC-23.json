@@ -1,0 +1,8 @@
+{
+ "group": "acc",
+ "title": "Second app: run it locally instead of from its deployed copy",
+ "status": "decide",
+ "order": 23,
+ "detail": "Set aside: the focus is the test app for now.",
+ "owner": "sean"
+}

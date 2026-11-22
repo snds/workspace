@@ -1,0 +1,359 @@
+<title>DSA Placement Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single reading column for the argument, widening to a full-bleed working mock of the review screen. */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --sunk:#eceff3; --fg:#1b2230; --muted:#5b6578; --line:#d5dae2;
+  --accent:#2f5d8a; --accent-soft:#e3ecf5; --ok:#2e7d4f; --ok-soft:#e2f2e8; --warn:#9a6200; --warn-soft:#fbefd6; --bad:#a83a32; --bad-soft:#f8e3e1;
+  --f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12161d; --surface:#1a2029; --sunk:#232a35; --fg:#e4e8ee; --muted:#9aa4b5; --line:#323b48;
+  --accent:#86b2dd; --accent-soft:#1f3044; --ok:#7cc89a; --ok-soft:#1c3226; --warn:#e2b25a; --warn-soft:#3a2f17; --bad:#ec8f86; --bad-soft:#3d2220; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1a2029; --sunk:#232a35; --fg:#e4e8ee; --muted:#9aa4b5; --line:#323b48;
+  --accent:#86b2dd; --accent-soft:#1f3044; --ok:#7cc89a; --ok-soft:#1c3226; --warn:#e2b25a; --warn-soft:#3a2f17; --bad:#ec8f86; --bad-soft:#3d2220; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px;display:grid;gap:40px}
+.col{max-width:70ch;display:grid;gap:14px}
+h1,h2,h3{text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:2rem;font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.3rem;font-weight:700}
+h3{font-size:1rem;font-weight:600}
+p,ul,ol{margin:0}
+ul,ol{padding-left:1.2em;display:grid;gap:6px}
+.eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.lede{font-size:1.08rem}
+.muted{color:var(--muted)}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+section{display:grid;gap:16px}
+/* numbers strip */
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.num{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:grid;gap:2px}
+.num b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.num span{font-size:.84rem;color:var(--muted)}
+/* model */
+.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.ans{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--surface);display:grid;gap:4px}
+.ans b{font-size:.95rem}
+.ans span{font-size:.85rem;color:var(--muted)}
+.tree{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;overflow-x:auto}
+.tree ol{list-style:none;padding-left:0;gap:4px}
+.tree ol ol{padding-left:22px;border-left:1px dashed var(--line);margin-left:6px}
+.tree li>span.k{font-weight:600}
+.tree .n{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);margin-left:6px}
+/* mock */
+.mock{border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden;display:grid;grid-template-columns:220px minmax(0,1fr) 280px;min-height:560px}
+.mock-tag{font-size:.75rem;color:var(--muted)}
+.rail{border-right:1px solid var(--line);background:var(--sunk);padding:12px;display:grid;align-content:start;gap:4px}
+.rail .grp{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin:10px 4px 2px}
+.ritem{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:7px 8px;border-radius:5px;font-size:.88rem;cursor:pointer;border:0;background:none;color:inherit;text-align:left;font-family:inherit}
+.ritem.on{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.ritem .c{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+.bar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .d{background:var(--ok)} .bar .p{background:var(--accent)}
+.main{display:grid;align-content:start;min-width:0}
+.mhead{padding:14px 16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.78rem;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--surface);color:var(--fg)}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.neigh{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.nb{flex:none;border:1px solid var(--line);border-radius:6px;padding:8px 10px;display:grid;gap:6px;min-width:128px;background:var(--bg)}
+.nb.pick{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.nb small{font-size:.74rem;color:var(--muted)}
+.fake{display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:600;border-radius:5px;height:28px;padding:0 12px}
+.fake.solid{background:var(--accent);color:var(--surface)}
+.fake.ghost{background:transparent;color:var(--accent)}
+.fake.outline{border:1px solid var(--accent);color:var(--accent)}
+.fake.link{color:var(--accent);text-decoration:underline;padding:0 2px}
+.fake.raw{background:var(--sunk);color:var(--fg);border:1px solid var(--line);font-weight:500}
+.fake.icon{width:28px;padding:0;border:1px solid var(--line);color:var(--fg)}
+.batch{border-bottom:1px solid var(--line)}
+.bhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 16px;background:var(--bg)}
+.bhead h3{font-size:.95rem}
+.bhead .meta{font-size:.8rem;color:var(--muted)}
+.bhead label{margin-left:auto;font-size:.8rem;display:flex;gap:6px;align-items:center}
+.rowtbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.86rem}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;font-weight:600;padding:6px 10px;border-bottom:1px solid var(--line)}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.sel td{background:var(--accent-soft)}
+tr.focus td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+td.sure{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:.8rem}
+.pair{display:flex;gap:6px;align-items:center}
+.pair .arrow{color:var(--muted);font-size:.8rem}
+.note{width:100%;min-width:140px;font:inherit;font-size:.82rem;border:1px solid var(--line);border-radius:4px;padding:4px 6px;background:var(--surface);color:var(--fg)}
+.st{font-size:.74rem;font-weight:600;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.st.todo{background:var(--warn-soft);color:var(--warn)}
+.st.prop{background:var(--accent-soft);color:var(--accent)}
+.st.done{background:var(--ok-soft);color:var(--ok)}
+.st.check{background:var(--bad-soft);color:var(--bad)}
+.actions{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:var(--surface);border-top:1px solid var(--line)}
+.actions .count{font-weight:600;font-size:.88rem;margin-right:6px;font-variant-numeric:tabular-nums}
+.btn{font:inherit;font-size:.84rem;font-weight:600;border-radius:5px;padding:6px 12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.ritem:focus-visible,.note:focus-visible,input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bnote{flex:1 1 200px;min-width:0}
+.detail{border-left:1px solid var(--line);padding:14px;display:grid;align-content:start;gap:12px}
+.shot{border:1px solid var(--line);border-radius:6px;padding:10px;display:grid;gap:8px;background:var(--bg)}
+.shot .lbl{font-size:.74rem;color:var(--muted)}
+.shot .canvas{display:flex;gap:8px;align-items:center;padding:14px;border-radius:4px;background:var(--surface);border:1px dashed var(--line)}
+.why{font-size:.84rem;display:grid;gap:6px}
+.kbd{display:flex;flex-wrap:wrap;gap:6px;font-size:.78rem;color:var(--muted)}
+kbd{font-family:var(--f-mono);font-size:.74rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--surface);color:var(--fg)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:8px}
+.flag{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 6px 6px 0;display:grid;gap:6px}
+@media (max-width:980px){.mock{grid-template-columns:1fr}.rail{border-right:0;border-bottom:1px solid var(--line);grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);overflow-x:auto}.rail .grp{display:none}.detail{border-left:0;border-top:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<header class="col">
+  <span class="eyebrow">DSA · review redesign proposal · 2026-11-09</span>
+  <h1>One place to decide where each component goes</h1>
+  <p class="lede">Today dsa asks the same question on two screens, Element Review and Label Review, and scores the answers two different ways. This proposal merges them into one review. You work through it by component, confirm many places at once, and leave a note on any single place.</p>
+  <p class="muted">Every number below comes from the current local scan (dsa main 9ef820d, 9 Nov 2026). The screen mock uses example rows.</p>
+</header>
+
+<section class="col" style="max-width:none">
+  <h2>Why the current setup breaks at this volume</h2>
+  <div class="nums">
+    <div class="num"><b>780</b><span>places in the app to decide</span></div>
+    <div class="num"><b>761</b><span>of them dsa is unsure of</span></div>
+    <div class="num"><b>133 + 123</b><span>cards across the two screens, mostly the same elements</span></div>
+    <div class="num"><b>356</b><span>proposed as Button, across 3 kinds of control</span></div>
+    <div class="num"><b>98</b><span>distinct component + settings answers</span></div>
+    <div class="num"><b>2</b><span>spot checks of answers dsa is already sure of</span></div>
+  </div>
+  <div class="col">
+    <ul>
+      <li><b>Two screens, one question.</b> Element Review asks "what should these become?" for a group. Label Review asks "is dsa's answer right?" for one element. Label Review lists every open Element Review question as well, so the same element can be asked twice.</li>
+      <li><b>Answers don't carry over.</b> A Label Review answer never counts as a decision, and an Element Review decision never counts as a label.</li>
+      <li><b>The grouping is by question, not by component.</b> Button work is spread over many cards, so you can't see all of it, or compare its options, in one place.</li>
+      <li><b>The photos invite judging by look.</b> The main thing on each card is "looks the same / looks different", but the real question is whether the component does the right job.</li>
+      <li><b>One element at a time doesn't scale.</b> At about 15 seconds per card, 780 places is over three hours of clicking. Most of that time goes on places that are identical to the one before.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="col">
+  <h2>The model: one place, one answer</h2>
+  <p>The thing you review is a <b>place</b>: one spot in the app where an element is drawn, such as the "Export" control in a page header. For every place you give one answer, picked from five:</p>
+</section>
+<div class="answers" role="list">
+  <div class="ans" role="listitem"><b>Confirm</b><span>dsa's pick is right, settings and all.</span></div>
+  <div class="ans" role="listitem"><b>Change to…</b><span>A different component or settings, chosen only from what the system allows.</span></div>
+  <div class="ans" role="listitem"><b>No fit yet</b><span>Nothing in the system does this job. It becomes a gap.</span></div>
+  <div class="ans" role="listitem"><b>Keep as is</b><span>This should stay a native element.</span></div>
+  <div class="ans" role="listitem"><b>Skip</b><span>Not now, or not sure. It is asked again next time.</span></div>
+</div>
+<section class="col">
+  <ul>
+    <li><b>Every answer can carry a note</b>, on the place itself. A note on a batch is copied to each place in it, and you can edit any one.</li>
+    <li><b>One answer is saved once and used twice.</b> It goes into the app's decisions file, which drives the migration plan. It is also a label the bench scores dsa against. The answer also records what dsa proposed, how sure it was at that moment, and whether you looked at that place on its own or as part of a batch.</li>
+    <li><b>dsa's confidence becomes a sort order and a status, not a separate screen.</b> Places dsa is sure of show as <span class="st prop">Proposed</span>. Places it is unsure of show as <span class="st todo">To decide</span>. A random few sure places are marked <span class="st check">Spot check</span>.</li>
+    <li><b>Nothing thin goes up for review.</b> A place with no real photo, or no drawn proposal, waits in a "Not ready" tray that says what is missing.</li>
+  </ul>
+</section>
+
+<section class="col" style="max-width:none">
+  <h2>The structure: component, then look, then place</h2>
+  <p class="col">Places are grouped the way a designer thinks about them. Same component first. Within it, same settings. Within that, places that already share a style, because those almost always get the same answer.</p>
+  <div class="tree">
+    <ol>
+      <li><span class="k">Button</span><span class="n">356 places · 3 kinds of control</span>
+        <ol>
+          <li><span class="k">Button · ghost · small</span><span class="n">batch</span>
+            <ol>
+              <li><span class="k">Shared style "toolbar action"</span><span class="n">look group · one answer usually covers all</span>
+                <ol><li>"Export" on Orders › Table header<span class="n">place</span></li><li>"Filter" on Orders › Table header<span class="n">place</span></li><li>…</li></ol>
+              </li>
+              <li><span class="k">One-off styles</span><span class="n">look group · checked one by one</span></li>
+            </ol>
+          </li>
+          <li><span class="k">Button · icon only · small</span><span class="n">batch</span></li>
+          <li><span class="k">Button · link</span><span class="n">batch</span></li>
+        </ol>
+      </li>
+      <li><span class="k">Toggle group item</span><span class="n">38 places</span></li>
+      <li><span class="k">Menu item</span><span class="n">31 places</span></li>
+      <li><span class="k">No fit yet</span><span class="n">gaps, grouped by what is missing</span></li>
+      <li><span class="k">Unclear</span><span class="n">26 places dsa could not place at all</span></li>
+    </ol>
+  </div>
+  <div class="col">
+    <ul>
+      <li><b>The left rail lists components</b>, with a progress bar for each: decided, proposed, still to decide. You finish Button, then move on.</li>
+      <li><b>Each batch opens with its neighbours.</b> A strip draws the related components side by side, using the batch's own words. For Button that means Button, icon-only Button, link-style Button and Toggle. Look-alikes and true alternatives sit next to each other, so you choose by job, not by look.</li>
+      <li><b>"Change to…" moves places.</b> Places you change jump to the batch they now belong to, so the structure always shows the current answer.</li>
+      <li><b>Split a batch</b> when a few places in it differ. They become their own look group, with their own answer.</li>
+    </ul>
+  </div>
+</section>
+
+<section style="gap:10px">
+  <div class="col"><h2>The screen</h2><p class="mock-tag">An interactive sketch with example rows, not real scan data. Tick rows to see the action bar respond.</p></div>
+  <div class="mock" id="mock">
+    <nav class="rail" aria-label="Components">
+      <span class="grp">Components</span>
+      <button class="ritem on"><span>Button</span><span class="c">356</span><span class="bar"><i class="d" style="width:22%"></i><i class="p" style="width:6%"></i></span></button>
+      <button class="ritem"><span>Label</span><span class="c">40</span><span class="bar"><i class="d" style="width:0"></i></span></button>
+      <button class="ritem"><span>Toggle group item</span><span class="c">38</span><span class="bar"><i class="d" style="width:40%"></i></span></button>
+      <button class="ritem"><span>Menu item</span><span class="c">31</span><span class="bar"><i class="d" style="width:10%"></i></span></button>
+      <button class="ritem"><span>Table</span><span class="c">30</span><span class="bar"><i class="d" style="width:0"></i></span></button>
+      <button class="ritem"><span>Text field</span><span class="c">26</span><span class="bar"><i class="d" style="width:0"></i></span></button>
+      <span class="grp">Other answers</span>
+      <button class="ritem"><span>No fit yet</span><span class="c">14</span></button>
+      <button class="ritem"><span>Unclear</span><span class="c">26</span></button>
+      <button class="ritem"><span>Not ready</span><span class="c">51</span></button>
+    </nav>
+
+    <div class="main">
+      <div class="mhead">
+        <div class="filters" role="group" aria-label="Show">
+          <span class="chip on">To decide 279</span><span class="chip">Proposed 8</span><span class="chip">Spot check 3</span><span class="chip">Decided 66</span><span class="chip">Sort: biggest batch first</span>
+        </div>
+        <div>
+          <span class="eyebrow">Related components, drawn with this batch's words</span>
+          <div class="neigh">
+            <div class="nb pick"><span class="fake ghost">Export</span><small>Button · ghost · small<br>dsa's pick</small></div>
+            <div class="nb"><span class="fake outline">Export</span><small>Button · outline · small</small></div>
+            <div class="nb"><span class="fake link">Export</span><small>Button · link</small></div>
+            <div class="nb"><span class="fake icon">⇩</span><small>Button · icon only</small></div>
+            <div class="nb"><span class="fake outline">Export</span><small>Toggle<br>keeps an on/off state</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="batch">
+        <div class="bhead">
+          <h3>Button · ghost · small</h3>
+          <span class="meta">look group "toolbar action" · 5 places · 4 pages</span>
+          <label><input type="checkbox" id="all"> Select all 5</label>
+        </div>
+        <div class="rowtbl">
+          <table>
+            <thead><tr><th scope="col"><span class="mono" aria-hidden="true">✓</span><span hidden>Select</span></th><th scope="col">Now → proposed</th><th scope="col">Where</th><th scope="col">Sure</th><th scope="col">Note</th><th scope="col">Status</th></tr></thead>
+            <tbody id="rows">
+              <tr class="focus"><td><input type="checkbox" id="r1" aria-label="Select Export on Orders"></td><td><div class="pair"><span class="fake raw">Export</span><span class="arrow">→</span><span class="fake ghost">Export</span></div></td><td>Orders › Table header</td><td class="sure">72%</td><td><input class="note" id="n1" placeholder="Add a note"></td><td><span class="st todo">To decide</span></td></tr>
+              <tr><td><input type="checkbox" id="r2" aria-label="Select Filter on Orders"></td><td><div class="pair"><span class="fake raw">Filter</span><span class="arrow">→</span><span class="fake ghost">Filter</span></div></td><td>Orders › Table header</td><td class="sure">72%</td><td><input class="note" id="n2" placeholder="Add a note"></td><td><span class="st todo">To decide</span></td></tr>
+              <tr><td><input type="checkbox" id="r3" aria-label="Select Export on Parts"></td><td><div class="pair"><span class="fake raw">Export</span><span class="arrow">→</span><span class="fake ghost">Export</span></div></td><td>Parts › List header</td><td class="sure">70%</td><td><input class="note" id="n3" value="Opens a menu: keep it a menu trigger"></td><td><span class="st todo">To decide</span></td></tr>
+              <tr><td><input type="checkbox" id="r4" aria-label="Select Columns on Parts"></td><td><div class="pair"><span class="fake raw">Columns</span><span class="arrow">→</span><span class="fake ghost">Columns</span></div></td><td>Parts › List header</td><td class="sure">68%</td><td><input class="note" id="n4" placeholder="Add a note"></td><td><span class="st todo">To decide</span></td></tr>
+              <tr><td><input type="checkbox" id="r5" aria-label="Select Print on Report"></td><td><div class="pair"><span class="fake raw">Print</span><span class="arrow">→</span><span class="fake ghost">Print</span></div></td><td>Report › Toolbar</td><td class="sure">93%</td><td><input class="note" id="n5" placeholder="Add a note"></td><td><span class="st check">Spot check</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="actions" aria-live="polite">
+        <span class="count" id="count">0 selected</span>
+        <button class="btn primary" id="b-confirm" disabled>Confirm</button>
+        <button class="btn" id="b-change" disabled>Change to…</button>
+        <button class="btn" id="b-gap" disabled>No fit yet</button>
+        <button class="btn" id="b-keep" disabled>Keep as is</button>
+        <button class="btn" id="b-skip" disabled>Skip</button>
+        <input class="note bnote" id="bnote" placeholder="Note for all selected (each row can still be edited)">
+      </div>
+      <p class="mock-tag" id="msg" style="padding:0 16px 12px"></p>
+    </div>
+
+    <aside class="detail" aria-label="Focused place">
+      <span class="eyebrow">Focused place</span>
+      <h3>"Export" · Orders › Table header</h3>
+      <div class="shot"><span class="lbl">As the app draws it, real size</span><div class="canvas"><span class="fake raw">Export</span></div></div>
+      <div class="shot"><span class="lbl">dsa's pick: Button, ghost, small</span><div class="canvas"><span class="fake ghost">Export</span></div></div>
+      <div class="why">
+        <b>Why dsa thinks so</b>
+        <span>It runs an action and has no on/off state, so it is a button, not a toggle.</span>
+        <span>It sits in a toolbar with four others like it.</span>
+        <span>72% sure: the padding differs a little from the system's small size.</span>
+      </div>
+      <div class="why"><b>Already used this way</b><span class="muted">Button · ghost · small appears 41 times in the app. Two photos are shown here.</span></div>
+      <div class="kbd"><span><kbd>J</kbd><kbd>K</kbd> move</span><span><kbd>X</kbd> select</span><span><kbd>⇧</kbd>+click range</span><span><kbd>C</kbd> confirm</span><span><kbd>E</kbd> change</span><span><kbd>N</kbd> note</span></div>
+    </aside>
+  </div>
+</section>
+
+<section class="col" style="max-width:none">
+  <h2>Keeping bulk answers honest</h2>
+  <div class="grid2">
+    <div class="box"><h3>You still see every place</h3><p>Each row shows the element as drawn next to the proposal, both at real size. Confirming a batch means confirming what is on screen, never a hidden list.</p></div>
+    <div class="box"><h3>A batch counts as one judgment</h3><p>Confirming 40 places in one click is one person's one call. dsa already treats it that way when it learns from decisions, and the bench would too. Places answered one by one are marked as such.</p></div>
+    <div class="box"><h3>Spot checks are one at a time</h3><p>A spot check can't be ticked as part of a batch. It has to be focused and answered on its own. Those answers are the only fair test of dsa's "sure" answers.</p></div>
+    <div class="box"><h3>Undo and audit trail</h3><p>Every batch answer can be undone as one step. Each place keeps who answered, when, and how: alone, in a batch, or by policy.</p></div>
+  </div>
+  <div class="flag col" style="max-width:none">
+    <b>This changes what CONF-5 can measure.</b>
+    <span>The 0.99 bar is about dsa's sure answers. In this scan dsa is sure of only 19 places, and Label Review spot-checks 2 of them.</span>
+    <span>To show 99% with reasonable confidence when no mistakes are found, you need about 300 spot-checked sure answers (the "rule of three": 0 misses in n means the miss rate is likely under 3/n).</span>
+    <span>So CONF-5 can't be settled from this scan's labels however many you give. It needs either more sure answers (after decisions teach dsa), or spot checks pooled across scans and apps.</span>
+  </div>
+</section>
+
+<section class="col" style="max-width:none">
+  <h2>What changes in dsa</h2>
+  <div class="grid2">
+    <div class="box"><h3>Goes away</h3><ul><li>The separate Element Review and Label Review tabs.</li><li>Grouping by question card.</li><li>"Same look / other look" as the main photo label.</li></ul></div>
+    <div class="box"><h3>Stays, in a new place</h3><ul><li>Label Review's one-element view becomes the right-hand detail panel.</li><li>Element Review's groups by shared style become look groups.</li><li>The staged-decisions bar and the "Send decisions" step.</li><li>The "From a lab page" caption on lab photos.</li></ul></div>
+    <div class="box"><h3>New</h3><ul><li>One answer record that is both the decision and the label.</li><li>Per-place notes, plus a batch note.</li><li>The related-components strip.</li><li>Move, split and undo for batches.</li><li>Keyboard review.</li></ul></div>
+  </div>
+</section>
+
+<section class="col">
+  <h2>Suggested build order</h2>
+  <ol>
+    <li><b>One answer record.</b> Each answer writes both the decision and the label, with how it was given (alone, batch or spot check). This fixes the double-asking even before the screen changes.</li>
+    <li><b>The new structure.</b> Rail by component, batches by settings, look groups by shared style, placed into the current Element Review tab.</li>
+    <li><b>Bulk actions with notes.</b> Selection, the action bar, batch and per-place notes, undo.</li>
+    <li><b>Related-components strip and move/split.</b></li>
+    <li><b>Retire Label Review.</b> Its one-element view moves into the detail panel, then the bench reads the unified answers.</li>
+  </ol>
+  <h3>Open questions for you</h3>
+  <ul>
+    <li>Should a confirmed look group also apply to places found later that share its style, as a standing rule (a policy)? Or only to the places on screen today?</li>
+    <li>Should notes travel into the pull request the engineers see, or stay in dsa?</li>
+    <li>Is "component first" the right top level for you, or would "page first" fit how you check a screen?</li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+(()=>{
+  const boxes=[...document.querySelectorAll('#rows input[type=checkbox]')], all=document.getElementById('all');
+  const count=document.getElementById('count'), msg=document.getElementById('msg'), bnote=document.getElementById('bnote');
+  const btns=['b-confirm','b-change','b-gap','b-keep','b-skip'].map(id=>document.getElementById(id));
+  const isCheck=b=>b.closest('tr').querySelector('.st.check');
+  function sync(){
+    const sel=boxes.filter(b=>b.checked);
+    boxes.forEach(b=>b.closest('tr').classList.toggle('sel',b.checked));
+    count.textContent=sel.length+' selected';
+    btns.forEach(b=>b.disabled=!sel.length);
+    all.checked=sel.length===boxes.filter(b=>!isCheck(b)).length&&sel.length>0;
+  }
+  boxes.forEach(b=>b.addEventListener('change',()=>{
+    if(b.checked&&isCheck(b)){b.checked=false;msg.textContent='Spot checks are answered one at a time: focus the row and answer it on its own.'}
+    else msg.textContent='';
+    sync();
+  }));
+  all.addEventListener('change',()=>{boxes.forEach(b=>{if(!isCheck(b))b.checked=all.checked});msg.textContent=all.checked?'Spot check left out: it is answered on its own.':'';sync()});
+  const labels={'b-confirm':'Confirmed','b-change':'Changed','b-gap':'No fit yet','b-keep':'Kept as is','b-skip':'Skipped'};
+  btns.forEach(btn=>btn.addEventListener('click',()=>{
+    const sel=boxes.filter(b=>b.checked), note=bnote.value.trim();
+    sel.forEach(b=>{
+      const tr=b.closest('tr'), st=tr.querySelector('.st'), n=tr.querySelector('.note');
+      st.className='st '+(btn.id==='b-skip'?'todo':'done'); st.textContent=labels[btn.id];
+      if(note&&!n.value.trim()) n.value=note; else if(note) n.value=n.value+' · '+note;
+      b.checked=false;
+    });
+    msg.textContent=labels[btn.id]+': '+sel.length+' place'+(sel.length===1?'':'s')+(note?', with your note on each':'')+'. Counted as one judgment. (Example only, nothing is saved.)';
+    bnote.value=''; sync();
+  }));
+  sync();
+})();
+</script>

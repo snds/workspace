@@ -1505,7 +1505,9 @@ def list_outputs(t: dict) -> list:
                          ("surface", o.get("surface")), ("probe", bool(o.get("probe"))),
                          ("keys", list(o.get("owned_keys") or []))]
                         + ([("server", o.get("server")), ("replaces", list(o.get("replaces") or []))]
-                           if o.get("render") == "mcp-registration" else []))
+                           if o.get("render") == "mcp-registration" else [])
+                        # hook commands a merge-hook-entries install takes out (installers.py)
+                        + ([("retires", list(o["retires"]))] if o.get("retires") else []))
             for o in t.get("outputs") or []]
 
 
@@ -1822,6 +1824,11 @@ def self_test_cases() -> list:
                             rc_ok == 0 and rc_bad == 1, f"ok={rc_ok} bad={rc_bad}"))
         except (DataError, OSError, subprocess.SubprocessError) as exc:
             results.append(("git fixtures", False, str(exc)))
+    # 2026-11-18: installers.py reads outputs only through --list, so an output's `retires` must ride it.
+    lo = list_outputs({"outputs": [{"id": "x", "install_mode": "merge-hook-entries", "retires": ["~/a.sh"]},
+                                   {"id": "y", "install_mode": "merge-hook-entries"}]})
+    results.append(("--list carries an output's retires (and omits an empty one)",
+                    lo[0].get("retires") == ["~/a.sh"] and "retires" not in lo[1], json.dumps(lo)))
     return results
 
 

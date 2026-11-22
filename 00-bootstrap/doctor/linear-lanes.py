@@ -33,11 +33,39 @@ from pathlib import Path
 
 LANE_INDEX_REL = "06-context/open-engine/README.md"
 
-# surface id -> (config path, dotted path to the server map)
-SURFACES = {
-    "claude-code": (Path.home() / ".claude.json", ("mcpServers",)),
-    "cursor": (Path.home() / ".cursor" / "mcp.json", ("mcpServers",)),
+SURFACES_REL = "02-shared-references/surfaces.json"
+LANE_SURFACES = ("claude-code", "cursor")
+# Used only when surfaces.json cannot be read: surface id -> (config path, key paths to server maps).
+FALLBACK_SURFACES = {
+    "claude-code": (Path.home() / ".claude.json", (("mcpServers",),)),
+    "cursor": (Path.home() / ".cursor" / "mcp.json", (("mcpServers",),)),
 }
+
+
+def load_surfaces() -> dict:
+    """surface id -> (config path, key paths), from the `mcp_config` of the surfaces.json rows.
+
+    One source with mcp-drift.py. A key path may hold `*` (any key), which is how a server
+    registered for one Claude Code project is seen. JSON configs only: both lane surfaces are.
+    """
+    try:
+        root = next(d for d in Path(__file__).resolve().parents if (d / "AGENTS.md").is_file())
+        rows = json.loads((root / SURFACES_REL).read_text(encoding="utf-8")).get("surfaces") or []
+        out = {}
+        for row in rows:
+            cfg = row.get("mcp_config") if isinstance(row, dict) else None
+            if not isinstance(cfg, dict) or row.get("id") not in LANE_SURFACES or cfg.get("format") != "json":
+                continue
+            raw = (cfg.get("files") or {}).get("any")
+            maps = tuple(tuple(m) for m in cfg.get("server_maps") or [] if isinstance(m, list) and m)
+            if isinstance(raw, str) and raw.startswith("~/") and maps:
+                out[row["id"]] = (Path.home() / raw[2:], maps)
+        return out if set(out) == set(LANE_SURFACES) else dict(FALLBACK_SURFACES)
+    except (OSError, ValueError, StopIteration, AttributeError, TypeError):
+        return dict(FALLBACK_SURFACES)
+
+
+SURFACES = load_surfaces()
 
 
 def workspace_root() -> Path:
@@ -76,17 +104,26 @@ def resolve_machine(machines: dict, override: str | None = None) -> tuple[str | 
 
 def registered_servers(surface: str) -> set[str]:
     """Server names registered for a surface. Never reads values — names only."""
-    path, keypath = SURFACES[surface]
+    path, keypaths = SURFACES[surface]
     if not path.is_file():
         return set()
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except Exception:
         return set()
-    node = data
-    for k in keypath:
-        node = node.get(k, {}) if isinstance(node, dict) else {}
-    return set(node) if isinstance(node, dict) else set()
+    names: set[str] = set()
+    for keypath in keypaths:
+        nodes = [data]
+        for k in keypath:
+            nxt = []
+            for n in nodes:
+                if isinstance(n, dict):
+                    nxt.extend(n.values() if k == "*" else ([n[k]] if k in n else []))
+            nodes = nxt
+        for n in nodes:
+            if isinstance(n, dict):
+                names.update(n)
+    return names
 
 
 def auth_state(auth_dir: str) -> str:

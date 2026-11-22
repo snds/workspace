@@ -21,7 +21,7 @@ triggers:
   - blocked not done
 tier: cross-cutting
 domain: workspace
-related: [harness-map, open-agent-engine, workspace-bootstrap, intent-coordination, close-out, self-improve]
+related: [harness-map, open-agent-engine, workspace-bootstrap, intent-coordination, close-out, self-improve, project-doc-pack]
 surfaces: ["*"]
 spec_version: "2.0"
 ---
@@ -256,3 +256,4 @@ see [[nate-jones-harness-enrichments]] §3/§10 and framework #06 Judge check.
 - peer ↔ [[intent-coordination]]
 - peer ↔ [[close-out]]
 - peer ↔ [[self-improve]]
+- peer ↔ [[project-doc-pack]]

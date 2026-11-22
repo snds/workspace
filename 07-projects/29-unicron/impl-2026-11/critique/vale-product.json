@@ -1,0 +1,320 @@
+{
+ "summary": "Verdict: not ready to build as written. The navigation model holds up and most briefs name real fields, but I verified 23 must-fix items, 17 should-fix items and 5 notes.\n\nFrame (framework 06). Reader: build agents who will implement each line literally, then Sean, a principal design-systems designer. Surface: a written build brief. Bar: nothing dropped or stranded, no invented data, no rule or ADR changed silently, buildable without guessing. Context profile: personal-solo (app-vale.md line 443). Medium: findings list, as asked.\n\nPaths. Brief = /home/user/workspace/07-projects/29-unicron/impl-2026-11/app-vale-undrawn.md (line numbers given). Code paths are under /home/user/Vale/apps/web/src/ unless they start with crates/ or docs/, which are under /home/user/Vale/.\n\nRoot causes, by mechanism.\n1. The \"one line at most, the rest goes to help docs\" rule (brief line 1245) cut safety and privacy text. Vale has no help surface (grep found none). Hit: end-to-end encryption, the lock hint, both share dialogs, unsubscribe, the public booking page, browser sign-in, the AI summary.\n2. \"Keeps and changes\" lines were not checked against the code. Invitations, the X6 undo table, the menu-bar calendar, team members, the senders list and browser sign-in each lose something the brief says it keeps.\n3. Some designs need core calls that do not exist: deleting a failed send, \"Add to calendar\" for an information-only event, reading back an AI key, a list of senders you let in.\n4. Briefs disagree with each other or with the precedence rule: \"the frame wins\" against additions on drawn screens, Scheduled against Outbox, \"Open a shared note\" on desktop, where the invitation block sits.\n5. Six ADRs change without a row in section 6.1 (0018, 0027, 0043, 0054, 0056/0060, 0062), although line 1475 says every other ADR stands.\n\nCoverage. I built my own inventory from the code before comparing. Read in full: the brief (1,585 lines), the decision record, rules.md, apps-contract.md, unicron-contract.md sections 1.5 to 6, app-vale.md. Read in the code: shell, store, mail (list, conversation, composer, send later, outbox, swipes, splits, invitations, unsubscribe, AI, sender panel, HTML body), team, calendar (views, event, editor, tasks, booking links, public pages, sets, holidays, menu-bar window, reminders), contacts (list, card, duplicates, restore), notes (list, note actions, lock, share, relay), settings shell, accounts, browser sign-in, screener, team members, command menu, keys. Core (Rust) only for five checks: lane SQL, outbox, sender decisions, invitation updates, note tasks. Skimmed by string scan only: note editor, map, sketch, scan, image viewer, import, push, gateway updates, About, AI settings body.\n\nReference comparison. I looked at 23 of the 38 Figma PNGs: all 16 graphite phone frames, 3 of 4 state frames, 4 of 12 desktop frames (01, 06, 10, 12). Judged at the frames' natural size (390 x 844 and 1440 x 1024) for content and layout only, not fine finish. Not viewed: the 6 stone images, desktop 02 to 05, 07 to 09, 11, and States 04.\n\nDetector. None beyond reading and grep. Nothing was run, built or tested. Every must-fix cites the file and line I read. Should-fix items on discoverability and wording are judgment.\n\nNext pass, by leverage. (1) Restore the seven safety and privacy texts. (2) Rewrite M5 invitations, M7 failed sends and X6 from the code. (3) Fix the precedence rule and list every addition to a drawn frame for Sean. (4) Add the missing 6.1 rows. (5) Then the should-fix list.\n\nNot verified. Whether the Unicron parts in section 1 will exist as described (I read the contract, not the Unicron repo). Stone theme behavior. Motion. Real devices.",
+ "findings": [
+  {
+   "severity": "must-fix",
+   "where": "Brief T5 Notes, row END-TO-END ENCRYPTION (line 1298), with the X6 / U2 confirm preset",
+   "problem": "Turning on end-to-end encryption is reduced to a one-line question: \"Only your devices will be able to read your notes.\" The three consequences are gone. It cannot be undone. Every note and conversation you have shared stops working. Your other devices stop syncing until they get the key.",
+   "evidence": "features/notes/relay-dialog.tsx lines 181-236: the step lists all three, and lines 187-188 really unshare every note and stop every team thread. docs/decisions/0062-end-to-end-encrypted-sync.md lines 42-47: \"Turn on end-to-end encryption says what changes first\". U2 (brief line 34) allows only \"one line of body\".",
+   "fix": "Keep a consequences step: title \"Turn on end-to-end encryption?\", the one line, then three short lines (you get a key for your other devices; shared notes and conversations stop working; the relay deletes its readable copies and cannot go back), then TURN ON and CANCEL. Add a ConfirmDialog variant that takes a short list, or use the small form layer."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief N5 Locked notes, \"Open a locked note\" (line 1190)",
+   "problem": "The passphrase hint is shown all the time as the field's helper. Today it shows only when asked. Anyone who can see the screen now sees the hint each time a locked note opens. This weakens the lock and changes ADR-0043 without a row in 6.1.",
+   "evidence": "features/notes/lock.tsx lines 188-193: the hint renders only after the \"Show hint\" button. docs/decisions/0043-locked-notes.md line 57: \"the hint shows on request\".",
+   "fix": "Add a text action \"SHOW HINT\" beside the field (only when a hint exists). Show the hint as the helper line only after it is pressed."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief M9 \"Share with teammates\" (lines 745-751) and N6 \"Share\" (lines 1198-1204)",
+   "problem": "Both share dialogs lose their privacy lines. They no longer say that the relay can read what is shared, that teammates get text only (no attachments or images), that only you send the reply, or that a note's images stay with you. Two ADRs say the dialog must say so.",
+   "evidence": "features/team/share-thread-dialog.tsx lines 22, 80, 104. features/notes/share-dialog.tsx line 132. docs/decisions/0060-team-conversations.md line 98 and 0056-shared-notes.md line 100: \"The relay can read ... The dialog says so.\" With encryption on, the relay cannot read (0062 line 74), so the line depends on share.key.",
+   "fix": "Add one caption to each dialog, in both states. No key: \"Your relay can read this.\" Conversation: \"Teammates get the text, not attachments. Only you send the reply.\" Note: \"Images stay with you.\" Hide the relay sentence when the share has a key."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief M5, row Unsubscribe (line 656)",
+   "problem": "One confirm text, \"Vale asks the sender once. Nothing opens.\", is used for every case. It is false for two of the three methods. One sends an email from the person's account. One opens the sender's web page. Section 5 says strings in section 4 are final, so a builder will ship it.",
+   "evidence": "features/mail/unsubscribe.tsx lines 12-14 (three different sentences) and lines 17-21 (three result toasts: \"Unsubscribed\", \"Unsubscribe request sent\", \"Opened the sender's unsubscribe page\"). core/types.ts Unsubscribe has oneClick, mailto, web.",
+   "fix": "Give three bodies and three toasts, picked by method: one request, nothing opens; \"Sends a message to {address} from {account}.\"; \"Opens the sender's page in your browser.\""
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief T7 AI, \"API KEY (SecretField ...)\" (line 1320)",
+   "problem": "SecretField shows and copies a stored secret. The core never gives an AI key back, so the row cannot be built without adding a reveal call, which would weaken the rule. The helper also says \"keychain\" on a gateway, where the key is in the gateway's sealed store.",
+   "evidence": "features/ai-settings.tsx line 122: \"the dialog only ever knows that one is saved\"; line 172: a write-only password input; line 128: the wording differs on a gateway. core/types.ts AiSettings.keys are booleans (\"never the keys\"). docs/decisions/0059-opt-in-ai.md line 45.",
+   "fix": "Use a write-only password Text Field to enter a key. Once saved, show a fact row: API KEY, \"Saved in your keychain\" (or \"in your gateway's sealed store\"), action REMOVE. Keep SecretField only for the relay key in T5."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief M5 invitation table (lines 646-655) and its \"Keeps every card and action\" line (668)",
+   "problem": "The table does not match how invitations work. (a) Canceled and reply rows state the result as done (\"Removed from your calendar.\", \"Your event is up to date.\"). In the code nothing happens until the person presses a button, and both buttons are gone. (b) The choice of which calendar an accepted event goes into is gone. (c) The call panel on an invitation (Join, ID, passcode, dial-in, booking links) is gone. (d) Four states are missing: organizer kept the time, a counter you already answered, a counter for an event no longer in your calendar, and \"You proposed ...\" with \"Propose another\". The guest's note on a counter is not shown. (e) \"Not on your calendar yet: ADD TO CALENDAR\" has no call behind it.",
+   "evidence": "features/mail/invite-card.tsx lines 116, 136-144, 157-185. features/mail/invite-planning.tsx lines 66-74, 131-139. crates/core/src/invite_store.rs lines 186-202: apply_invite_update is what removes or updates. core/client.ts lines 239-289: the only invitation calls are respondToInvite, applyInviteUpdate, proposeTime, acceptCounter, declineCounter.",
+   "fix": "Rewrite the table from those two files, one row per method and state. Keep REMOVE FROM CALENDAR and UPDATE YOUR EVENT as secondary buttons. Add a CALENDAR Field Row with CHANGE when the event is not yet in a calendar and more than one is writable. Add the call rows from C2. Remove the ADD TO CALENDAR row or move it to wishes."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief M7 Outbox, NOT SENT section (lines 716-723), and the X4 Mail banner (line 407)",
+   "problem": "The design lets a person delete or edit a failed send, with Undo. The core cannot do either. A failed item also never leaves the list, so the \"Not sent\" banner and the critical nav item would never clear. Fixing this needs a new core call, which this pass does not allow.",
+   "evidence": "crates/core/src/store.rs lines 1092-1100: cancel_send changes only state 'queued', else \"too late to undo \u2014 it has already been sent\". Lines 1151-1156: outbox() returns failed items with no end. Lines 1104-1115: reschedule also needs 'queued'. core/demo.ts lines 847-854 does the same. apps-contract.md section 1.5: no new backend features.",
+   "fix": "Until Sean allows one core call to dismiss a failed send: show NOT SENT rows with EDIT only, show the banner only until the person opens the Outbox in this session, and do not promise DELETE or UNDO. Add \"dismiss a failed send\" to the wishes."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief M3 The Screener, swipes (line 593)",
+   "problem": "A full swipe runs SCREEN OUT because \"it has Undo\". The Undo is partial. Screening out archives every unarchived message from that sender, on the server too. Undo only forgets the decision. The mail stays archived. That breaks the safety rule for full swipes. The same line also says a let-in \"can be taken back in T2\". It cannot: senders you let in are not listed there.",
+   "evidence": "crates/core/src/sender_store.rs lines 100-111 (archives all of the sender's mail) and 127-134 (senders() lists only screened out, blocked or moved). features/mail/sender-actions.ts lines 26-28: \"Mail already archived stays in Archive.\" features/screener-settings.tsx lines 62-66. apps-contract.md section 4: a full swipe runs only an action \"the code can really undo\". Decision record section 6.",
+   "fix": "In the Screener, the SCREEN OUT tile opens and stops (declare it not reversible). LET IN on the leading swipe can stay: its Undo is complete. Replace the T2 sentence with the real way back: Undo in the toast, or \"Screen out sender\" in the conversation menu."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief T2 Mail, \"SENDERS YOU DECIDED\" (line 1271)",
+   "problem": "The list drops senders you moved to a category and their \"Reset category\" action. That action is the only way back to automatic sorting. The brief also adds a LET IN tag for senders the core never lists.",
+   "evidence": "features/screener-settings.tsx lines 55-73 (\"Always in {category}\", \"Reset category\"). features/mail/conversation-view.tsx lines 297-303: the menu's three choices have no \"automatic\". crates/core/src/sender_store.rs lines 127-134. docs/decisions/0018-calm-inbox.md line 25: every choice can be undone from settings.",
+   "fix": "Rows show one or two tags: SCREENED OUT, BLOCKED, ALWAYS IN {CATEGORY}. Actions: LET IN AGAIN, UNBLOCK, RESET CATEGORY. Remove the LET IN tag."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief C8 menu-bar calendar (line 995) and C4 (line 917)",
+   "problem": "The menu-bar window loses quick add. Today you can type a sentence there and add an event without opening Vale. The brief replaces it with a button that opens the main window, then says \"Same content and behavior\". ADR-0054 names quick add as part of the window. It is not in 6.1, and Q8 does not mention it.",
+   "evidence": "features/calendar/mini-calendar.tsx line 116 (<QuickAdd>). docs/decisions/0054-menu-bar-calendar.md lines 24 and 65. Brief line 999.",
+   "fix": "Keep the one-line quick add in the menu-bar window. Or add the loss to 6.1 and to Q8 so Sean decides."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief T10 Team members (line 1338)",
+   "problem": "Two things are dropped and one value is hard-coded. A member who has not joined yet loses the \"hasn't joined yet\" state and the \"New link\" action, so a lost or expired invitation cannot be re-issued. \"Works for 7 days\" is a fixed number, but the app reads it from the invitation. The warnings \"works once\" and \"it won't show again\" are gone.",
+   "evidence": "features/team-members.tsx lines 36-41 (pending state, reinviteTeamMember) and line 106 (\"It works once, for {invite.days} days ... It won't show again.\").",
+   "fix": "Row: name, email, tag NOT JOINED YET when pending, actions NEW LINK and REMOVE. Caption from data: \"Works once, for {days} days. It won't show again.\""
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief X8, step 2 for Gmail and Outlook (line 476) and \"Keeps every provider, field and note\" (line 483)",
+   "problem": "Three things in today's browser sign-in are missing. The link to use your own sign-in client (or change or remove a saved one) appears only for builds with none set up. The optional account email field is gone. The line \"This app never sees your {provider} password\" is gone.",
+   "evidence": "features/oauth-sign-in.tsx line 108, lines 136-140, lines 150-153, and the client form's \"Remove saved\" action near line 200.",
+   "fix": "Add a text action \"USE YOUR OWN CLIENT\" (or \"CHANGE CLIENT\") under the primary. Add the optional EMAIL field with its helper. Keep the password sentence as the first caption."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief C7 B and C, the visitor's pages (lines 961-981)",
+   "problem": "The public page no longer says whose calendar it is. For a stranger on an open link, that is the main trust cue. Also dropped: whether an invitation email is coming, \"keep this link, it's only for you\", what happens when the time was just taken, and the owner's preview warning that booking in preview adds a real event.",
+   "evidence": "features/booking/page.tsx lines 46, 107, 142, 166, 179, 231. features/calendar/booking-links.tsx line 81. docs/decisions/0026-scheduling-links.md lines 25 and 69 (the page shows the host). core/types.ts PublicBooking.host, Booked.invited.",
+   "fix": "Overline: `BOOK // 30 MIN // WITH {HOST}`. Booked: the line \"{title} with {host}\", then the invitation line from `invited`, then the private link with \"Keep it. It's only for you.\" Add a state \"That time was just taken\" that reloads the times. In preview: a compact info banner \"Preview. Booking here adds a real event.\" and the button \"BOOK (PREVIEW)\"."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief X1 (line 313), X3 command table (lines 368-376), N6 (line 1206)",
+   "problem": "\"Open a shared note\" cannot be reached on desktop. X1 puts the row under \"Extra rows on a phone only\". X3 lists no such command. N6 says it is in the sidebar and in the command menu. Two builders will each assume the other added it.",
+   "evidence": "Brief lines 313-317, 368-376, 1206. Today: features/notes/index.tsx lines 162-164 (in the More menu at every width).",
+   "fix": "Add \"Open a shared note\u2026\" as the last row of the Notes group in the sidebar and the medium popover. Add it to X3 under GO TO."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief line 13 (\"the frame wins\") against C1 (line 785), M2, M3, P2 and others",
+   "problem": "The brief says a frame wins on a drawn screen. It then adds controls to drawn screens. Mobile / 08 draws no Day, Week, Month row, so under the brief's own rule a phone has no way to Week or Month. Other additions: the chips row and Screener row on Mobile / 01, More on Mobile / 12, and Upcoming, Today, paging, Go to date and Hours on Desktop / 06. Q13 tells Sean about only three departures.",
+   "evidence": "Screenshots mobile-08-calendar-day.png, mobile-01-mail-inbox.png, mobile-12-contacts-person.png, desktop-06-calendar-week.png (viewed at natural size). Brief lines 13, 566, 591, 785-787, 1045, 1530.",
+   "fix": "Change line 13: the frame wins for what it draws; the additions this file lists are added. Add one table in section 6 of every control this file adds to a drawn frame, with the frame name, so Sean can accept or strike each."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief M2, the newsletter bundle (line 568)",
+   "problem": "On a phone the bundle's two actions (mark read, archive all) are reachable only by swipe. The \"row menu\" is defined for desktop only (hover, focus, right-click). Today both are visible buttons. Every action needs a path without a gesture.",
+   "evidence": "features/mail/splits.tsx lines 196-203 (two visible buttons at every width). Brief line 532 (the row menu is desktop). apps-contract.md section 4. docs/decisions/0025-one-action-grammar.md: \"Nothing is gesture-only.\"",
+   "fix": "Give the bundle row a visible overflow button at every width that opens MARK READ and ARCHIVE ALL. Keep the swipe as the shortcut."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief X2 Search, Mail scope (line 344)",
+   "problem": "Searching \"Inbox, Snoozed and Archive\" does not cover all mail. It misses mail waiting in the Screener, sent mail with a reminder (Waiting), and starred sent mail. Today a person can search inside any lane. The in-list field is removed, so that mail can no longer be found. The brief also does not say how three paged lists are merged, or which account filter applies.",
+   "evidence": "crates/core/src/store.rs lines 396-430: Inbox needs `kept` (not held by the Screener) and `received` (not Sent); Starred and Waiting have no `received` clause. Line 447: 200 rows per call by default. features/mail/index.tsx lines 60-68 and 242 (search inside the open lane).",
+   "fix": "Query inbox, snoozed, archive, screener, waiting and starred; merge by sortAt; one row per threadId. State the page size per lane and that all accounts are searched. Or add a first chip \"THIS FOLDER\" that keeps today's behavior."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief X6, \"Close a message you have written in ... Not asked when nothing was typed\" (line 448), with M7 Edit and Undo send",
+   "problem": "A message reopened from the Outbox or from Undo has already been taken out of the outbox. If the person closes it without typing, the rule says do not ask. The message is then lost silently. Builders will also read \"typed\" two ways: changed since open, or not empty.",
+   "evidence": "features/mail/scheduled-list.tsx line 77: Edit calls cancelSend, then opens the composer. features/mail/composer.tsx lines 279 and 295: Undo does the same. Closing only clears the store (app/ui-store.ts closeComposer).",
+   "fix": "Ask whenever the form holds any recipient, subject, text or file. For a message that came from the Outbox or Undo, the question offers PUT IT BACK (re-queue with its time), DISCARD, KEEP WRITING."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief X6 table (lines 444-451), DC10 (line 1488), Q14",
+   "problem": "Three rows state today's behavior wrongly. Deleting a note already has Undo; the brief replaces it with a question and tells Sean it cannot be undone. Clearing a sketch can be undone with the sketch's own Undo. Removing a team member already asks, and its text names two consequences that the new title \"Remove {name}?\" drops.",
+   "evidence": "features/notes/note-detail.tsx lines 128-136 (toast \"Note deleted\" with Undo) and core/client.ts line 327 (restoreNote). features/notes/sketch-sheet.tsx lines 178-180. features/team-members.tsx line 48.",
+   "fix": "Note delete stays a toast with UNDO, by X6's own rule. No question for clearing a sketch. Keep the member line: \"They're signed out now. What's assigned to them goes back to nobody.\" Correct DC10 and Q14 to cover events and unsaved writing only."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief P1 row (line 1013), M1 (line 530), M4 message head (line 615), section 6.1 (line 1475)",
+   "problem": "ADR-0027 changes in three places with no row in 6.1. Contact rows lose the badge that says which address book a card lives in. Contact rows lose the photo. Mail rows and message heads lose the sender's photo. Q11 tells Sean photos stay in the open conversation, but M4 has no photo anywhere.",
+   "evidence": "docs/decisions/0027-faces-and-sources.md lines 25-27 and 40. features/contacts/index.tsx lines 144 and 147. features/mail/conversation-view.tsx lines 124-127. Brief lines 1475 and 1525.",
+   "fix": "Add a 6.1 row for ADR-0027. Keep the source as a mono label in the contact row when more than one book shows (U7 has an `account` slot). Put an Initial Tile S with the photo in each open message's head line, or correct Q11."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief M5, AI Summarize (line 665)",
+   "problem": "The footer says `FIRST 12 OF 30 MESSAGES`. The model reads the newest messages, not the first. The line that says the summary can be wrong is dropped, though the ADR says the card says so. The error state loses its link to AI settings, where the fault is fixed.",
+   "evidence": "features/mail/ai-assist.tsx lines 79-80 (\"From the newest ... It can get things wrong, so check what matters.\") and lines 31-33 (Settings). docs/decisions/0059-opt-in-ai.md lines 29, 37, 121.",
+   "fix": "Footer: `NEWEST 12 OF 30 MESSAGES // {MODEL}` and one caption \"It can be wrong. Check what matters.\" Error: TRY AGAIN and OPEN SETTINGS."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief X1 (line 302), X3, X4 (line 400) against M1 (line 515), M7 (line 714), 3.5, 5.2",
+   "problem": "The same lane has two names. The shell briefs call it Scheduled. The mail briefs call it Outbox. Different agents own those slices, so the nav and the page will disagree. Also, tapping the sending strip opens this lane, but the lane does not list a message that is inside its undo window.",
+   "evidence": "Brief lines 302, 400, 515, 714, 1395. core/queries.ts lines 181-187: useScheduled keeps only items that are scheduled and queued. Brief line 719: the SCHEDULED section uses useScheduled.",
+   "fix": "Use one working name everywhere until Sean answers Q5, and say so in X1. Add a SENDING section to the lane (queued and not scheduled, or sending), or make the strip's tap do nothing."
+  },
+  {
+   "severity": "must-fix",
+   "where": "Brief M5, the notice slot (line 644), with M4 item 3 (line 611) and the invitation row (line 649)",
+   "problem": "Extra notices fall back to a Banner \"with the same actions as secondary buttons\". Banner takes one action, and U10 adds only a size. An invitation has three actions. The brief also places the invitation block in two places: the one notice slot above the messages, and \"inside the message it came in\".",
+   "evidence": "unicron-contract.md line 252: Banner (tone, icon, title, body, action, optional dismiss). Brief lines 42, 611, 644, 649.",
+   "fix": "Add \"Banner with up to two actions\" to section 1, or render fallbacks as a Section Header with Field Rows and text actions. State one place for the invitation block (inside its message) and say what the top slot shows then."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Brief X4, sending and undo (lines 394, 416) and Q4",
+   "problem": "Three gaps in undo send. Two messages sent within 10 seconds have one strip and one UNDO; the brief does not say which it takes back. Screens with no bottom row (Settings, full-screen forms) have no place for the strip, so Undo cannot be reached there on a phone. On desktop a keyboard user must tab from the sidebar to the top-right line inside 10 seconds; there is no key for it.",
+   "evidence": "features/mail/composer.tsx lines 288-300: one toast per send, each with its own Undo. lib/keys.ts lines 15-34: no undo-send command. Brief line 231: Settings has no bottom row.",
+   "fix": "One strip per queued send, newest on top, or a count that opens the list. Show the strip on every phone screen during the window. Give Undo a fixed key (for example Cmd or Ctrl + Z while the window is open) and list it in X7."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Brief 3.3 item 3 (line 217), X2 Keys (line 354)",
+   "problem": "`/` is treated as a fixed, app-wide key. Today it is a Mail-only key that the person can change. In Contacts and Notes it does nothing. The sidebar would show `/` even after the person moved it.",
+   "evidence": "lib/keys.ts line 26: mail.search, area mail, default \"/\". Key areas are mail and calendar only (line 6). The table mirrors the core's.",
+   "fix": "Show the person's own key from useKeyBindings in the nav item, or nothing outside Mail. Say whether search gets a fixed key everywhere, and list the core table change as a question for Sean."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Brief M8 (lines 733, 737) and M7 (line 710)",
+   "problem": "The two reminder menus are merged and the claim \"Same options and results\" is not true. On a thread, today's choices are times (Later today, Tomorrow, This weekend, Next week). In the composer the value is a delay, so \"Pick date and time\" has no direct field. The send-later line now says the desktop app \"must be running then\". Today it sends the next time it runs.",
+   "evidence": "features/mail/send-later.tsx line 72, lines 81-107 (delays, no picker), lines 110-144 (times, with picker). core/types.ts Draft.followUpAfter is seconds after sending.",
+   "fix": "Keep two lists, or say how a picked time becomes a delay and what the chip reads. Use the true sentence: \"If the desktop app is closed then, it sends when it next opens.\""
+  },
+  {
+   "severity": "should-fix",
+   "where": "Brief C4 Quick add in the TITLE field (lines 915-917)",
+   "problem": "Not precise enough to build. Does parsing run when editing an existing event? Does typing \"Dinner at 8\" overwrite a start time the person already set? When is the title cleaned of the date words? Enter in a text field saving the whole form will surprise people.",
+   "evidence": "features/calendar/index.tsx lines 35-77: today quick add is its own field with its own Enter. features/calendar/event-editor.tsx: the title is a plain field; Cmd or Ctrl + Enter saves.",
+   "fix": "New events only. Parse only while the person has not touched STARTS or ENDS. Clean the title on save. Show the helper with a text action \"USE THIS\"; keep Cmd or Ctrl + Enter as the only save key."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Brief C3 TIME ZONE (line 887), T4 SECOND TIME ZONE (line 1288), 3.3 sidebar, T2 senders",
+   "problem": "Long lists are not handled. A time zone menu holds about 400 zones; as a menu, or a sheet of rows on a phone, it has no search. The sidebar can outgrow its height (calendars per account, tags, labels) and no scroll rule is given. Long names in the page head, nav items and field values have no rule either.",
+   "evidence": "features/calendar/zones.ts lines 42-45: Intl.supportedValuesOf(\"timeZone\"). Today a native select grouped by region (second-zone.tsx). rules.md 8.5: values never wrap mid-word, else truncate in the middle.",
+   "fix": "Zone picker: a searchable list (Command) with \"Yours\" first. Sidebar: the group area scrolls, Settings stays pinned. Add one line to 4.0: page-head titles wrap to two lines then cut; nav items and values cut with TruncatedText."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Brief P3 (line 1057), C6 Plan (line 946)",
+   "problem": "Editing in the pane is new, and leaving it is not covered. With unsaved changes, a click on another row, a sidebar item, a toast's OPEN, or the next-row key would drop the edits. Today the editor is a modal, so this cannot happen.",
+   "evidence": "components/editor-frame.tsx (a dialog today). Brief line 449 covers \"close\" only.",
+   "fix": "Add to X6: any move away from an in-pane form with changes asks \"Discard your changes?\" first. List the triggers: row, nav, jump, key, section switch."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Brief C1 (lines 785-797) and U3 (line 35)",
+   "problem": "Three details would be guessed. Day with Hours on, on desktop: is the one-day grid in the 432 px list column or full width, and where does the event open? Phone Day: what does COMING UP hold (how many days, from today or from the picked day, is there MORE)? U3 allows chips and two icon buttons, but C1 puts TODAY, previous, next, Go to date and Hours in that slot.",
+   "evidence": "Brief lines 35, 786-787, 795. features/calendar/index.tsx lines 134, 289: agenda runs 30 days from the day in focus, with More.",
+   "fix": "State each. For example: Day with Hours uses the full width and opens events in the dialog; COMING UP is the next 30 days from the picked day with MORE; U3 takes chips, one text button and up to four icon buttons."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Brief P5 Restore contacts (line 1096), P4 Duplicates (line 1085)",
+   "problem": "Two previews show counts where the app shows names and values. Restore removes cards added since; the person can no longer see who. Duplicates shows \"2 emails, 1 phone\", so the person cannot see which address is on which card.",
+   "evidence": "features/contacts/restore.tsx lines 85-87 (names, and \"they go to Recently deleted\"). core/types.ts ContactsRestore holds names. features/contacts/duplicates.tsx line 36 (values).",
+   "fix": "Restore: the Field Row value is the names (\"Ana, Sam and 3 more\"), and REMOVES adds \"They go to Recently deleted.\" Duplicates: show the addresses and numbers, cut with an ellipsis."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Brief X6 rule (line 440) against M2 (line 581), P1 (line 1028), N1 (line 1127), X1 sets (line 306)",
+   "problem": "X6 says ask first when something cannot be undone. Deleting a split, a smart group, a smart folder or a calendar set cannot be undone, and each is a toast with no Undo and no question.",
+   "evidence": "features/mail/splits.tsx lines 92-101. features/contacts/smart-groups.tsx line 94. features/notes/note-folders.tsx line 89. features/calendar/calendar-sets.tsx line 32.",
+   "fix": "Offer UNDO by saving the kept input again (the save calls exist for splits, groups and folders, as templates do today). For a set, ask first or accept the exception in writing."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Brief M4 More menu (line 621) and item 6 (line 618), X10 (lines 502-504), T0 table (line 1240)",
+   "problem": "A team member is offered Quick note and the NOTES section in a conversation. Notes belong to the gateway's owner, and the code hides them from members. Also, X10 says a member sees two settings sections; T0 says Appearance is shown always.",
+   "evidence": "features/mail/conversation-view.tsx lines 405-410 (notes hidden for a member). App.tsx lines 94-102 (notes sync runs for the owner only).",
+   "fix": "Add \"not for a team member\" to Quick note, the NOTES section and the fifth quick-create row. Make X10 and T0 agree on Appearance."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Brief inventory row \"Limits and blocked states\" (line 103)",
+   "problem": "The inventory says C2, P2 and X10 cover a clipboard the browser blocks. No brief says what a COPY action does then. The word appears nowhere else in the file.",
+   "evidence": "grep of the brief: \"clipboard\" only on line 103. Code today: features/calendar/meeting-panel.tsx shows the value in a toast to copy by hand; features/notes/note-detail.tsx line 124 says \"Couldn't reach the clipboard\".",
+   "fix": "Add one rule to 4.0: when copying is blocked, a toast shows the value, selectable, with the label, for 6 seconds."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Brief T1 Accounts (lines 1252, 1255), T5 (line 1304)",
+   "problem": "The account row shows \"the provider\" (\"Fastmail\"). The data has no such value: Fastmail and any other JMAP server are both `jmap`. A builder will guess or copy the frame's sample. The address leaves the list row. \"Kept in your system keychain\" is false on a gateway.",
+   "evidence": "core/types.ts line 4 (Provider). features/accounts.tsx lines 48 and 65 (both presets save provider \"jmap\"), line 112 (the sentence differs on a gateway), lines 126-129 (the row shows the address today).",
+   "fix": "Give the map: google Gmail, microsoft Outlook, i_cloud iCloud, jmap \"Fastmail\" only when the session address is fastmail.com, else \"JMAP\", generic \"IMAP\". Keep the address as the description's first part. Vary the keychain words by core.remote."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Brief C6 (line 944), P3 (line 1063), M5 sender panel (line 662), C2 (line 836), M9 B (line 764), M4 toolbar (line 609)",
+   "problem": "Six small things are lost. A planned task no longer links to its event, and the toast loses \"Show\". \"Remove photo\" is gone from the contact form. The sender panel loses Email and Message, and the \"as of {month}\" mark on an old local time. Join loses \"Open in browser\". The owner can no longer delete anyone's team note. In the Archive the toolbar button should read \"Move to Inbox\".",
+   "evidence": "features/calendar/tasks.tsx lines 56 and 139. features/contacts/contact-editor.tsx line 60. features/mail/sender-profile.tsx lines 61-63 and 108. features/calendar/meeting-panel.tsx (\"Open in browser\"). features/team/inbox-team.tsx line 132. features/mail/conversation-view.tsx line 279.",
+   "fix": "Add each back in one line in its brief."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Brief N1 (lines 1107-1113), X1 Notes tags (line 311), DC3 (line 1481)",
+   "problem": "Four gaps. `// 6 items` names no source. Rows lose the text snippet and the brief does not say so. DC3 promises a color mark in lists, but the row has none. A tag and a folder combine today; the brief does not say whether they still do or what the page head shows.",
+   "evidence": "core/types.ts NoteSummary (no item count; has snippet and color). core/client.ts line 330: noteTasks(done) can give counts per note. features/notes/index.tsx line 43 (tag and folder in one query), lines 86-91 (color dot).",
+   "fix": "Source: noteTasks(true) grouped by noteId; none for locked or archived notes. Say the snippet moves to cards and search only. Use the U7 leading color square. State that a tag narrows the open folder and shows in the overline."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Brief 3.2 Medium (line 201), X1 phone sheet (line 313)",
+   "problem": "At medium width the only way back from a detail is the breadcrumb's first word, in small mono caps. That is easy to miss and small to touch. On a phone, rows in the section sheet open forms (Save as set, New smart group, Add calendars), which puts a form over a sheet against the brief's own stacking rule.",
+   "evidence": "Brief lines 201 and 209. rules.md 6.1: 44 px touch floor.",
+   "fix": "Medium: show the Top Bar back button as on a phone. Phone: the sheet closes, then the form opens; closing the form returns to the list."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Brief U9 (line 41) and M5 invitation (line 649)",
+   "problem": "The needs-you block gets two text actions (Maybe, Decline). Sean's agreed rule names one solid action and one text action. The change is in the Unicron list but not in the questions for Sean.",
+   "evidence": "design-direction-2026-11.md section 10 (needs-you guardrails). rules.md 2.5 rule 7. unicron-contract.md line 251: NeedsYou (action, secondaryAction).",
+   "fix": "Add it to 6.2 as a question. Fallback if no: ACCEPT solid, \"OTHER ANSWERS\" as the one text action opening a menu."
+  },
+  {
+   "severity": "should-fix",
+   "where": "Brief X5 Reminders (line 432)",
+   "problem": "Two or more missed reminders become one toast with SEE. The brief does not say the toast stays until closed. The core hands missed reminders over once, so if the toast times out the list is gone.",
+   "evidence": "features/calendar/reminder-watcher.tsx: missedOnce is taken once per load; missed toasts use duration Infinity today.",
+   "fix": "The toast stays until SEE or close. Keep the list in memory for the session so SEE can be reopened from the command menu."
+  },
+  {
+   "severity": "note",
+   "where": "Brief 4.0 \"One primary per screen\" (line 278)",
+   "problem": "On desktop the sidebar's create button is always a primary. Several briefs add a second one in the pane (JOIN, PLAN, SAVE, USE AS REPLY, UNLOCK, RESTART TO UPDATE). Sean's own frames do the same, so this is his call, but the brief should say how desktop counts.",
+   "evidence": "Screenshots desktop-10-contacts-edit.png (NEW CONTACT and SAVE) and desktop-01-mail-inbox-message.png (COMPOSE and send). rules.md 2.5 rule 2.",
+   "fix": "Add one sentence to 4.0 on the desktop count, and one question for Sean."
+  },
+  {
+   "severity": "note",
+   "where": "Brief T0 row grammar (line 1245)",
+   "problem": "\"Long explanations go to help docs.\" Vale has no help surface, so cut text has nowhere to go.",
+   "evidence": "grep of apps/web/src for help links found none. The repo has no AGENTS.md; that rule is Warpcore's.",
+   "fix": "Either add a help link target to the wishes, or keep safety and privacy lines in place and cut only how-to text."
+  },
+  {
+   "severity": "note",
+   "where": "Brief T6 item 3 (line 1312), W2 (line 1551)",
+   "problem": "The fixed keys list leaves out Option + N. \"Reply all\" is filed as a core gap, but a draft already takes several To and Cc addresses; it is unbuilt, not blocked.",
+   "evidence": "lib/keys.ts line 58. core/types.ts Draft.to and Draft.cc; features/mail/format.ts line 56 (reply goes to the sender only).",
+   "fix": "Add Option + N to the list. Move Reply all out of the core wishes or note it needs no core change."
+  },
+  {
+   "severity": "note",
+   "where": "Brief section 7, slice 5 check (line 1571)",
+   "problem": "\"A forced failure shows the banner, the toast and the Outbox row.\" The demo cannot fail a send, so this check cannot run on demo data.",
+   "evidence": "core/demo.ts lines 328-346: queued items only ever become sent.",
+   "fix": "Name how to force it (a test hook in the demo client, or a debug gateway), or drop the check."
+  },
+  {
+   "severity": "note",
+   "where": "This review",
+   "problem": "Limits. Nothing was run. I viewed 23 of 38 Figma images, none in stone. I did not open the Unicron repo, so every part in section 1 is taken from the contract text. The note editor, map, sketch, scan and import were checked by string scan only.",
+   "evidence": "See Coverage in the summary.",
+   "fix": "A second pass on N2 to N4 and T8, T11, T12 against the code, after the must-fix items land."
+  }
+ ]
+}

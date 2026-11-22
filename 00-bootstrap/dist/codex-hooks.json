@@ -29,8 +29,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.config/snds-workspace/bin/ws-hook sweep --host codex",
-            "timeout": 10
+            "command": "$HOME/.config/snds-workspace/bin/ws-hook --host codex --event session-start",
+            "timeout": 15
           }
         ]
       }
