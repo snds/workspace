@@ -95,9 +95,10 @@ WS_CLOUD_SESSION=1 python3 00-bootstrap/cloud/cloud_ready.py --apply || true
 - **No pinned library and no git floor.** The doctor installs nothing there. Before a push to an
   employer remote, the agent runs the personal-content scan itself. The command and the reason are
   in [[decision-remote-sessions-both-contexts]].
-- **Three gates need git 2.54.** Until Sean decides on a newer git, `git_lanes.py`,
-  `profile_resolve.py` and one case in `test-validators.py` cannot run to the end. The harness
-  names them as not verified.
+- **Three gates need git 2.54.** Sean approved it on 2026-11-22. `git_lanes.py`,
+  `profile_resolve.py` and one case in `test-validators.py` need it. The Claude cloud environment
+  "SNDS Apps" builds git 2.56 from GitHub in its setup script. On a container without it, the
+  harness names those gates as not verified.
 
 ## Adding a need
 

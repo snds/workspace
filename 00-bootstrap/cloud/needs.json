@@ -48,10 +48,11 @@
       "what": "git is 2.54 or newer",
       "why": "The git lanes use config-based hooks, which git gained in 2.54. On an older git their fixtures cannot run, so three gates stay unverified.",
       "probe": {"kind": "min-version", "command": "git", "min": "2.54"},
-      "approval": "ask",
+      "approval": "standing",
+      "approved": "Sean, 2026-11-22: \"Unless there is a reason not to...Approved.\"",
       "fix": {
         "kind": "manual",
-        "how": "On Ubuntu the Git project's own PPA (ppa:git-core/ppa) carries a newer git. Installing it adds a third-party package source and replaces the container's git, which the vendor's own tooling also uses. Checked 2026-11-10: that PPA offers 2.56 for Ubuntu 24.04. The install has not been run in a session yet."
+        "how": "Build git v2.56.0 from github.com/git/git into /usr/local (about a minute): the Claude cloud environment \"SNDS Apps\" does it in its setup script when git is older than 2.54. Claude's cloud network blocks Launchpad, so the PPA (ppa:git-core/ppa) is not an option there; CI still uses the PPA. Checked 2026-11-22: with 2.56.0, git_lanes.py (67/67) and profile_resolve.py (412) pass, and fetch and push still work through the agent proxy."
       },
       "unlocks": [
         "git_lanes.py --self-test",

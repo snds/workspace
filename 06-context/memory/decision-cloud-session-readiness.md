@@ -76,7 +76,10 @@ What that became:
   Sean's words and the date.
 - **A cloud session verifies overrides. It never signs one.** Keys, the ledger, the signers file,
   the hooks and the pinned library stay with the human installers.
-- **Open: git 2.54.** Three gates need it (`git_lanes.py`, `profile_resolve.py`, one case in
-  `test-validators.py`). A cloud container on Ubuntu 24.04 has 2.43. The Git project's own package
-  source offered 2.56 on 2026-11-10. Installing it adds a third-party source and replaces the git
-  the vendor's own tooling uses. Until Sean decides, those gates stay unverified in the cloud.
+- **Approved: git 2.54 (Sean, 2026-11-22: "Unless there is a reason not to...Approved.").** Three
+  gates need it (`git_lanes.py`, `profile_resolve.py`, one case in `test-validators.py`). A cloud
+  container on Ubuntu 24.04 has 2.43. Claude's cloud network blocks Launchpad, so the PPA can't be
+  used there. Instead git v2.56.0 is built from GitHub into `/usr/local`, in about a minute, by
+  the setup script of the Claude cloud environment "SNDS Apps". Checked 2026-11-22: the gates pass
+  and fetch and push still work through the agent proxy. `cloud_ready.py` lists it as a standing
+  approval with a manual fix, since it is a build, not one package.
