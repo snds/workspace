@@ -8,6 +8,13 @@ Subcommands:
   verify-capture  — validate a capture PNG against its *.capture.json manifest
   evidence        — assemble a harness run's evidence folder from captures
   perceive        — pixel-derived region inventory + shape grammar + ledger flags
+  census          — composition census of a screen; build a family profile from exemplars; check against one
+  accents         — every patch of accent colour: does one stand alone, far larger than the rest?
+  balance         — where the visual weight sits, which rows stop short, and which empty areas are closed in
+  field           — density, grain, position and evenness of the whole surface, as numbers on one scale
+  rhythm          — paired stacks that break at different places, and one mark drawn at two sizes
+  pathcheck       — SVG path data: a straight run that was never in the drawing (a closed-off open path)
+  check           — one entry point for a design artefact: accents and census on each image, the closing guard on each source SVG
   prove           — run a declarative cuespec against a build capture
   compare         — reference vs build(s): registration, SSIM, FLIP, delta-E, ranking
   motion          — frame-sequence smoothness/stutter/flicker/easing + tracks/photon
@@ -35,7 +42,7 @@ from pathlib import Path
 SKILL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SKILL_DIR))
 
-from scripts import _core, calibrate, capture, compare, evidence, geometry, interact, judge, mesh, motion, perceive, plant, prove, review_captures, trajectory  # noqa: E402
+from scripts import _core, accents, balance, calibrate, field, capture, census, compare, evidence, geometry, interact, judge, mesh, motion, pathcheck, perceive, plant, prove, review_captures, rhythm, trajectory  # noqa: E402
 
 
 def _print(payload: dict) -> None:
@@ -139,6 +146,236 @@ def cmd_perceive(args) -> int:
             ("artifacts",) if "artifacts" in payload else ()))
     })
     return 0
+
+
+def cmd_census(args) -> int:
+    if args.self_test:
+        report = census.self_test()
+        _print(report)
+        return 0 if report["verdict"] == "calibrated" else 1
+    if args.litmus:
+        report = census.litmus(args.litmus)
+        if args.output:
+            _core.write_json(report, args.output)
+        _print(report)
+        return {"holds": 0, "fails": 1, "unknown": 2}[report["verdict"]]
+    if not args.images:
+        print("vqa census: give at least one image, --litmus MANIFEST, or --self-test", file=sys.stderr)
+        return 2
+    bg = _core.hex_to_rgb(args.background) if args.background else None
+    reports = [census.census(_core.load_image(path), background=bg) for path in args.images]
+    if args.profile_from:
+        if not args.output:
+            print("vqa census --profile-from needs --output PROFILE.json", file=sys.stderr)
+            return 2
+        profile = census.build_profile(reports, args.name or Path(args.output).stem)
+        _core.write_json(profile, args.output)
+        _print(profile)
+        return 0
+    if args.against:
+        profile = json.loads(Path(args.against).read_text())
+        if profile.get("format") != census.PROFILE_FORMAT:
+            print(f"vqa census: {args.against} is not a {census.PROFILE_FORMAT} file", file=sys.stderr)
+            return 2
+        layers = tuple(args.layers.split(",")) if args.layers else None
+        results = [census.check(r, profile, layers=layers) for r in reports]
+        payload = results[0] if len(results) == 1 else {"results": results}
+        if args.output:
+            _core.write_json(payload, args.output)
+        _print(payload)
+        return 0 if all(r["verdict"] == "within" for r in results) else 1
+    payload = reports[0] if len(reports) == 1 else {"reports": reports}
+    if args.output:
+        _core.write_json(payload, args.output)
+    _print(payload)
+    return 0
+
+
+def cmd_accents(args) -> int:
+    if args.self_test:
+        report = accents.self_test()
+        _print(report)
+        return 0 if report["verdict"] == "calibrated" else 1
+    if not args.images:
+        print("vqa accents: give at least one image, or --self-test", file=sys.stderr)
+        return 2
+    reports = [accents.measure(_core.load_image(path)) for path in args.images]
+    if any(not r.get("available", True) for r in reports):
+        _print(reports[0])
+        return 2
+    _print(reports[0] if len(reports) == 1 else {"reports": reports})
+    return 0 if all(r["verdict"] == "clear" for r in reports) else 1
+
+
+def cmd_pathcheck(args) -> int:
+    if args.self_test:
+        report = pathcheck.self_test()
+        _print(report)
+        return 0 if report["verdict"] == "calibrated" else 1
+    text = args.d if args.d else (Path(args.file).read_text() if args.file else None)
+    if text is not None and args.mode == "closing":
+        report = pathcheck.closing_svg(text)
+    elif text is not None:
+        report = pathcheck.check_svg(text)
+    elif False:
+        report = None
+    else:
+        print("vqa pathcheck: give an SVG file, --d PATHDATA, or --self-test", file=sys.stderr)
+        return 2
+    _print(report)
+    return 0 if report["verdict"] == "clear" else 1
+
+
+def cmd_balance(args) -> int:
+    if args.self_test:
+        report = balance.self_test()
+        _print(report)
+        return 0 if report["verdict"] == "calibrated" else 1
+    if not args.images:
+        print("vqa balance: give at least one image, or --self-test", file=sys.stderr)
+        return 2
+    region = tuple(int(v) for v in args.region.split(",")) if args.region else None
+    reports = [balance.measure(_core.load_image(path), region=region) for path in args.images]
+    _print(reports[0] if len(reports) == 1 else {"reports": reports})
+    return 0 if all(r["verdict"] == "clear" for r in reports) else 1
+
+
+def cmd_field(args) -> int:
+    if args.self_test:
+        report = field.self_test()
+        _print(report)
+        return 0 if report["verdict"] == "calibrated" else 1
+    if not args.images:
+        print("vqa field: give at least one image, or --self-test", file=sys.stderr)
+        return 2
+    region = tuple(int(v) for v in args.region.split(",")) if args.region else None
+    bands = json.loads(Path(args.profile).read_text()).get("field_bands") if args.profile else None
+    reports = []
+    for path in args.images:
+        rep = field.measure(_core.load_image(path), region=region)
+        if bands and not region and "measures" in rep:
+            rep["findings"] += field.against(rep["measures"], bands)
+            rep["verdict"] = "clear" if not rep["findings"] else "look"
+        reports.append(rep)
+    _print(reports[0] if len(reports) == 1 else {"reports": reports})
+    return 0 if all(r["verdict"] == "clear" for r in reports) else 1
+
+
+def cmd_rhythm(args) -> int:
+    if args.self_test:
+        report = rhythm.self_test()
+        _print(report)
+        return 0 if report["verdict"] == "calibrated" else 1
+    if not args.images:
+        print("vqa rhythm: give at least one image, or --self-test", file=sys.stderr)
+        return 2
+    reports = [rhythm.measure(_core.load_image(path)) for path in args.images]
+    if any(not r.get("available", True) for r in reports):
+        _print(reports[0])
+        return 2
+    _print(reports[0] if len(reports) == 1 else {"reports": reports})
+    return 0 if all(r["verdict"] == "clear" for r in reports) else 1
+
+
+def _composition_cases() -> list:
+    """The self-test rows of census, accents and pathcheck, in the intent gate's case shape."""
+    rows = []
+    for tool, report in (("census", census.self_test()), ("accents", accents.self_test()), ("pathcheck", pathcheck.self_test()), ("balance", balance.self_test()), ("rhythm", rhythm.self_test()), ("field", field.self_test())):
+        for r in report["rows"]:
+            rows.append({"id": f"{tool}/{r['case']}", "expect": str(r["expect"]), "observed": str(r["observed"]),
+                         "detail": str(r.get("detail", "")), "ok": bool(r["ok"])})
+    return rows
+
+
+def cmd_check(args) -> int:
+    """
+    One entry point for a design artefact. Every finding has the same shape: which check, which
+    rule, where, what was found, what was expected, and what to do. Exit 0 clear, 1 findings,
+    2 when nothing could be checked (which is never a pass).
+    """
+    if args.self_test:
+        rows = _composition_cases()
+        bad = [r for r in rows if not r["ok"]]
+        _print({"format": "vqa-check-self-test/1", "verdict": "calibrated" if not bad else "miscalibrated",
+                "cases": f"{len(rows) - len(bad)}/{len(rows)}", "failing": bad})
+        return 0 if not bad else 1
+    images, sources = args.image or [], args.svg_source or []
+    if not images and not sources:
+        print("vqa check: give --image and/or --svg-source, or --self-test", file=sys.stderr)
+        return 2
+    profile = None
+    if args.profile:
+        profile = json.loads(Path(args.profile).read_text())
+        if profile.get("format") != census.PROFILE_FORMAT:
+            print(f"vqa check: {args.profile} is not a {census.PROFILE_FORMAT} file", file=sys.stderr)
+            return 2
+    layers = tuple(args.layers.split(",")) if args.layers else None
+    findings, ran, unknown = [], [], []
+    for path in images:
+        img = _core.load_image(path)
+        acc = accents.measure(img)
+        if not acc.get("available", True):
+            unknown.append({"check": "accents", "target": path, "reason": acc.get("reason")})
+        else:
+            ran.append({"check": "accents", "target": path, "verdict": acc["verdict"]})
+            for o in acc["orphans"]:
+                findings.append({"check": "accents", "target": path, "rule": o["rule"], "where": o["bbox_px"],
+                                 "found": f"{o['times_the_usual_patch']} times the usual patch, nothing drawn inside",
+                                 "expected": "accent on parts of a kind that recurs", "fix": o["fix"]})
+        bal = balance.measure(img)
+        ran.append({"check": "balance", "target": path, "verdict": bal["verdict"], "lean": [bal.get("lean_x"), bal.get("lean_y")]})
+        for b in bal["findings"]:
+            found = (f"an empty area {b['share_of_content']:.0%} of the content, closed on {len(b['closed_sides'])} sides" if b["rule"] == "balance/hole"
+                     else f"lean {b.get('lean_x')}" + (f", {b['width_used']:.0%} of the width used" if "width_used" in b else ""))
+            findings.append({"check": "balance", "target": path, "rule": b["rule"], "where": b["where"], "found": found,
+                             "expected": "weight shared across the content, unless the imbalance carries meaning", "fix": b["fix"]})
+        fld = field.measure(img)
+        fl = list(fld.get("findings", []))
+        if profile and profile.get("field_bands") and "measures" in fld:
+            fl += field.against(fld["measures"], profile["field_bands"])
+        ran.append({"check": "field", "target": path, "verdict": "clear" if not fl else "look", "measures": fld.get("measures")})
+        for f in fl:
+            if f["rule"] == "field/mirror-grain":
+                found, expected = f"{f['halves']} are {f['alike_in_weight']} alike in weight and {f['alike_in_grain']} alike in grain", "halves that answer each other in weight also answer in grain, or differ plainly"
+            else:
+                found, expected = f"{f['measure']} is {f['value']}, {f['side']} the family range {f['band'][0]} to {f['band'][1]} (median {f['median']})", "inside the range of the family in the profile"
+            findings.append({"check": "field", "target": path, "rule": f["rule"], "where": "whole frame", "found": found, "expected": expected, "fix": f["fix"]})
+        rhy = rhythm.measure(img)
+        if not rhy.get("available", True):
+            unknown.append({"check": "rhythm", "target": path, "reason": rhy.get("reason")})
+        else:
+            ran.append({"check": "rhythm", "target": path, "verdict": rhy["verdict"]})
+            for r in rhy["findings"]:
+                if r["rule"] == "rhythm/pair-breaks":
+                    found = f"two {r['direction']} side by side with {r['breaks'][0]} and {r['breaks'][1]} breaks, {r['lined_up']} lined up, {r['nearly']} nearly"
+                    expected = "paired stacks break at the same places, or one is left whole"
+                else:
+                    found = f"a {r['shape']} mark at {r['sizes_px'][0]} px ({r['counts'][0]} times) and {r['sizes_px'][1]} px ({r['counts'][1]} times)"
+                    expected = "one mark, one size, unless the sizes are a ladder chosen on purpose"
+                findings.append({"check": "rhythm", "target": path, "rule": r["rule"], "where": r["where"], "found": found,
+                                 "expected": expected, "fix": r["fix"]})
+        if profile:
+            res = census.check(census.census(img), profile, layers=layers)
+            ran.append({"check": "census", "target": path, "profile": profile["name"], "verdict": res["verdict"],
+                        "layers": res["layers"], "unmeasured": res["unmeasured"]})
+            for f in res["findings"]:
+                findings.append({"check": "census", "target": path, "rule": f["rule"], "where": f["layer"],
+                                 "found": f["found"], "expected": f["expected"], "fix": f["fix"]})
+    for path in sources:
+        rep = pathcheck.closing_svg(Path(path).read_text())
+        ran.append({"check": "pathcheck", "target": path, "verdict": rep["verdict"], "paths": rep["paths"], "open": rep["open"]})
+        for r in rep["do_not_close"]:
+            findings.append({"check": "pathcheck", "target": path, "rule": "pathcheck/do-not-close", "where": f"path {r['path']}",
+                             "found": f"closing adds a {r['gap']} px edge, {r['gap_vs_usual']} times the usual segment",
+                             "expected": "the open path left open; the fill built as its own shape", "fix": r["fix"]})
+    verdict = "unknown" if (unknown or not ran) else ("clear" if not findings else "look")
+    payload = {"format": "vqa-check/1", "verdict": verdict, "ran": ran, "unknown": unknown, "findings": findings,
+               "not_checked": ([] if profile else ["census (no --profile given)"])
+               + ["relations against a single reference (give that reference's profile)", "meaning of colour (no check exists)"]}
+    if args.output:
+        _core.write_json(payload, args.output)
+    _print(payload)
+    return {"clear": 0, "look": 1, "unknown": 2}[verdict]
 
 
 def cmd_prove(args) -> int:
@@ -260,6 +497,7 @@ def cmd_review_captures(args) -> int:
 
 def cmd_calibrate(args) -> int:
     report = calibrate.run_calibration(out_dir=args.output, keep_images=args.keep_images)
+    extra = _composition_cases()
     if args.cases:
         # The intent gate's replay (intent-lock/1): one row per calibration case, with the run's own
         # folder taken out so two runs of the same engine print the same bytes.
@@ -272,17 +510,19 @@ def cmd_calibrate(args) -> int:
                        "observed": clean(r["observed"]), "detail": clean(r["detail"]), "ok": r["ok"],
                        # Cases an optional dependency decides: compared only where both sides ran them.
                        **({"env": True} if r["detector"] in ("ocr", "optional") else {})}
-                      for r in report["rows"]],
+                      for r in report["rows"]] + extra,
         }, indent=1, sort_keys=True))
-        return 0 if report["verdict"] == "calibrated" else 1
+        return 0 if (report["verdict"] == "calibrated" and all(r["ok"] for r in extra)) else 1
     _print({
         "verdict": report["verdict"],
         "cases": f"{report['cases_ok']}/{report['cases_total']}",
         "per_detector": report["per_detector"],
         "misses": report["misses"],
+        "composition_checks": f"{sum(1 for r in extra if r['ok'])}/{len(extra)}",
+        "composition_misses": [r for r in extra if not r["ok"]],
         "out_dir": report["out_dir"],
     })
-    return 0 if report["verdict"] == "calibrated" else 1
+    return 0 if (report["verdict"] == "calibrated" and all(r["ok"] for r in extra)) else 1
 
 
 def main(argv=None) -> int:
@@ -336,6 +576,53 @@ def main(argv=None) -> int:
     p.add_argument("--background", help="known background hex, e.g. '#000000'")
     p.add_argument("--output", help="write perceive.json + annotated png here")
     p.add_argument("--full", action="store_true", help="print full region list")
+
+    p = sub.add_parser("census", help="composition census; family profile; check against a profile")
+    p.add_argument("images", nargs="*")
+    p.add_argument("--background", help="known background hex, e.g. '#000000'")
+    p.add_argument("--profile-from", action="store_true",
+                   help="treat the images as exemplars and write a profile to --output")
+    p.add_argument("--name", help="profile name (default: the output file's stem)")
+    p.add_argument("--against", help="a profile to check the image(s) against: exit 0 within, 1 outside")
+    p.add_argument("--output", "-o", help="write the JSON here")
+    p.add_argument("--layers", help="comma list of composition,detail,relations (default: the profile's own)")
+    p.add_argument("--litmus", help="run a census-litmus/1 manifest: exit 0 holds, 1 fails, 2 unknown")
+    p.add_argument("--self-test", action="store_true",
+                   help="planted defects and clean variants on a synthetic scene")
+
+    p = sub.add_parser("accents", help="accent patches with no peer: exit 0 clear, 1 look, 2 unknown")
+    p.add_argument("images", nargs="*")
+    p.add_argument("--self-test", action="store_true")
+
+    p = sub.add_parser("balance", help="where the weight sits and where nothing sits: exit 0 clear, 1 look")
+    p.add_argument("images", nargs="*")
+    p.add_argument("--region", help="x0,y0,x1,y1 in image pixels: judge one block by itself")
+    p.add_argument("--self-test", action="store_true")
+
+    p = sub.add_parser("field", help="density, position and evenness of the whole surface: exit 0 clear, 1 look")
+    p.add_argument("images", nargs="*")
+    p.add_argument("--region", help="x0,y0,x1,y1 in image pixels: read one area as its own frame")
+    p.add_argument("--profile", help="a census profile with field_bands: also report measures outside the family")
+    p.add_argument("--self-test", action="store_true")
+
+    p = sub.add_parser("rhythm", help="paired stacks that break at different places, one mark at two sizes: exit 0 clear, 1 look")
+    p.add_argument("images", nargs="*")
+    p.add_argument("--self-test", action="store_true")
+
+    p = sub.add_parser("pathcheck", help="a straight run that was never in the drawing: exit 0 clear, 1 look")
+    p.add_argument("file", nargs="?", help="an SVG file")
+    p.add_argument("--d", help="path data to check directly")
+    p.add_argument("--mode", choices=["closing", "built"], default="closing",
+                   help="closing: source paths, before building (the guard). built: finished paths (noisy; look only)")
+    p.add_argument("--self-test", action="store_true")
+
+    p = sub.add_parser("check", help="one entry point for a design artefact: exit 0 clear, 1 findings, 2 unknown")
+    p.add_argument("--image", action="append", help="a rendered export to check (repeatable)")
+    p.add_argument("--svg-source", action="append", help="source vector paths, before they are built from (repeatable)")
+    p.add_argument("--profile", help="a census profile to check each image against")
+    p.add_argument("--layers", help="comma list of composition,detail,relations (default: the profile's own)")
+    p.add_argument("--output", "-o", help="write the JSON here")
+    p.add_argument("--self-test", action="store_true", help="every planted case of census, accents and pathcheck")
 
     p = sub.add_parser("prove", help="run a cuespec against a build capture")
     p.add_argument("build")
@@ -407,6 +694,13 @@ def main(argv=None) -> int:
         "verify-capture": cmd_verify_capture,
         "evidence": cmd_evidence,
         "perceive": cmd_perceive,
+        "census": cmd_census,
+        "accents": cmd_accents,
+        "balance": cmd_balance,
+        "field": cmd_field,
+        "rhythm": cmd_rhythm,
+        "check": cmd_check,
+        "pathcheck": cmd_pathcheck,
         "prove": cmd_prove,
         "compare": cmd_compare,
         "motion": cmd_motion,

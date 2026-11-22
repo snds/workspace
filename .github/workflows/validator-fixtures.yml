@@ -166,7 +166,7 @@ jobs:
         with:
           python-version: "3.x"
       - name: Install measurement substrate
-        run: python3 -m pip install numpy Pillow
+        run: python3 -m pip install numpy Pillow scipy
       # OCR cases skip without tesseract; install it so CI measures them
       - name: Install OCR (tesseract)
         run: |

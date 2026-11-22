@@ -138,6 +138,13 @@ HUB_DETECTORS: dict[str, tuple[Step, ...]] = {
             "qa-visual",
             "Invoke /qa + Proofboard for a design-system artifact; vault integrity is not that detector.",
         ),
+        _cli("../03-skills/visual-prove-engine/vqa.py", "check", "--self-test", name="vqa check --self-test"),
+        _skip(
+            "vqa-check-target",
+            "Run `vqa check --image <export.png> [--profile <family or reference>.census-profile.json]` on what "
+            "was made, and `vqa check --svg-source <file.svg>` on source vectors BEFORE building from them. "
+            "The self-test above proves the detectors, not the artefact.",
+        ),
     ),
     "figma": (
         # Capture needs MCP (agent-only); JUDGING the capture is a CLI. Split honestly:
@@ -152,6 +159,13 @@ HUB_DETECTORS: dict[str, tuple[Step, ...]] = {
         ),
         _cli("figma-bind-probe.py", "--self-test"),
         _skip("vqa-prove", "vqa prove BUILD CUESPEC when a reference exists."),
+        _cli("../03-skills/visual-prove-engine/vqa.py", "check", "--self-test", name="vqa check --self-test"),
+        _skip(
+            "vqa-check-target",
+            "Run `vqa check --image <export.png> [--profile <family or reference>.census-profile.json]` on what "
+            "was made, and `vqa check --svg-source <file.svg>` on source vectors BEFORE building from them. "
+            "The self-test above proves the detectors, not the artefact.",
+        ),
     ),
     "eng": (
         _cli("validate-integrity.py"),
@@ -173,6 +187,13 @@ HUB_DETECTORS: dict[str, tuple[Step, ...]] = {
         _skip(
             "qa-visual",
             "Native-zoom vs reference after redesign; vault integrity is not the visual detector.",
+        ),
+        _cli("../03-skills/visual-prove-engine/vqa.py", "check", "--self-test", name="vqa check --self-test"),
+        _skip(
+            "vqa-check-target",
+            "Run `vqa check --image <export.png> [--profile <family or reference>.census-profile.json]` on what "
+            "was made, and `vqa check --svg-source <file.svg>` on source vectors BEFORE building from them. "
+            "The self-test above proves the detectors, not the artefact.",
         ),
     ),
     "ai-design-systems": (

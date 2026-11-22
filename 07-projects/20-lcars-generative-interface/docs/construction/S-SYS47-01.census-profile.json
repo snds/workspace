@@ -1,0 +1,146 @@
+{
+  "format": "census-profile/1",
+  "engine": "vqa/1.1",
+  "name": "lcars-sys47",
+  "source": "exemplars",
+  "exemplars": [
+    "captures/S-SYS47-01.png"
+  ],
+  "exemplar_count": 1,
+  "hue_support": 1,
+  "background_tones": [
+    "dark"
+  ],
+  "hues": [
+    76.8,
+    253.3
+  ],
+  "bands": {
+    "ink_coverage": [
+      0.30472,
+      0.41228
+    ],
+    "chromatic_fraction": [
+      0.2249,
+      0.3249
+    ],
+    "top_hue_share": [
+      0.76321,
+      1.03259
+    ],
+    "hue_family_count": [
+      1.0,
+      3.0
+    ],
+    "distinct_colours": [
+      33.15,
+      44.85
+    ],
+    "tone_levels": [
+      7.65,
+      10.35
+    ],
+    "edge_density": [
+      0.02103,
+      0.03303
+    ],
+    "empty_cells": [
+      0.0194,
+      0.1794
+    ],
+    "balance_x": [
+      -0.2217,
+      0.0183
+    ],
+    "balance_y": [
+      -0.215,
+      0.025
+    ],
+    "mass_top5": [
+      0.6033,
+      0.8433
+    ],
+    "alignment_ratio": [
+      0.3983,
+      0.5983
+    ]
+  },
+  "detail_bands": {
+    "stroke_permille": [
+      3.9355,
+      5.3245
+    ],
+    "stroke_consistency": [
+      0.4343,
+      0.6343
+    ],
+    "gap_permille": [
+      2.441,
+      4.041
+    ],
+    "gap_consistency": [
+      0.3721,
+      0.5721
+    ],
+    "edge_sharpness": [
+      0.3303,
+      0.5303
+    ],
+    "fill_noise": [
+      0.0,
+      0.8537
+    ]
+  },
+  "relation_bands": {
+    "aligned_edge_share": [
+      0.5128,
+      0.69379
+    ],
+    "near_miss_share": [
+      0.1189,
+      0.1989
+    ],
+    "sibling_size_match": [
+      0.2706,
+      0.4706
+    ],
+    "sibling_gap_consistency": [
+      0.2471,
+      0.4471
+    ],
+    "fit_ratio_median": [
+      0.51,
+      0.69
+    ],
+    "fit_ratio_spread": [
+      0.46784,
+      0.63296
+    ],
+    "fit_centred_share": [
+      0.384,
+      0.684
+    ],
+    "fit_offset_median": [
+      -0.04,
+      0.04
+    ],
+    "fit_offset_spread": [
+      0.19771,
+      0.26749
+    ],
+    "beside_ratio_median": [
+      0.4295,
+      0.5895
+    ],
+    "beside_flush_share": [
+      0.15,
+      0.45
+    ]
+  },
+  "default_layers": [
+    "composition",
+    "detail",
+    "relations"
+  ],
+  "note": "One composed exemplar: the Literal northstar screen. S-SYS47-01_t30s.png is the same frame; _t2s and _t12s are boot frames. Bands are tolerance around one screen, so all three layers are checked, relations included. This screen is its own sub-family: its yellow accent sits outside the Picard-era family profile in docs/reference-library/."
+}

@@ -3824,7 +3824,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:ef360aa7035d220b1b8cb65d8dc910064e920c52ad74f92e61b2b3cce177605c"
+      "hash": "sha256:e8979e8da36a7407d2d9162e1e64afe756d2eeacb4db94a2d7cec3936df5b9a5"
     },
     "found-hierarchy": {
       "path": "03-skills/found-hierarchy/SKILL.md",
@@ -10645,7 +10645,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:f00eab2c868e4910d556adc53d2b18bc696e4d47de42d995ff39c7480358fe53"
+      "hash": "sha256:92ff0e798b2038935c655381b73e46051b37de9680a6e2f21accda8881271fe7"
     },
     "visual-qa-accessibility": {
       "path": "03-skills/visual-qa-accessibility/SKILL.md",

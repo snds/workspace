@@ -1,0 +1,3285 @@
+{
+ "format": "reference-review/1",
+ "reviewed": "2026-11-09",
+ "by": "Claude Fable 5 · Claude Code · Personal MBP (six parallel reviewers; five entries re-reviewed after a viewer failure)",
+ "method": "Each still viewed whole, then three crops at native pixel size. Pixel figures were read by eye from the crops unless a note says otherwise: accurate to a few pixels.",
+ "root": "$LCARS_REF is the LCARS reference folder on Sean's Google Drive (04-Creative/06-Reference/Star Trek/LCARS).",
+ "families": {
+  "lcars-classic": [
+   "lcars-000",
+   "lcars-004",
+   "lcars-005",
+   "lcars-006",
+   "lcars-027"
+  ],
+  "lcars-picard-normal": [
+   "lcars-010",
+   "lcars-011",
+   "lcars-016",
+   "lcars-018",
+   "lcars-031",
+   "lcars-032",
+   "lcars-033",
+   "lcars-034",
+   "lcars-035",
+   "lcars-037",
+   "lcars-038",
+   "lcars-039",
+   "lcars-042",
+   "lcars-043",
+   "lcars-044",
+   "lcars-046",
+   "lcars-050",
+   "lcars-052",
+   "lcars-070",
+   "lcars-074",
+   "lcars-075",
+   "lcars-077",
+   "lcars-080",
+   "lcars-083",
+   "lcars-085",
+   "lcars-086"
+  ],
+  "lcars-picard-device": [
+   "lcars-012",
+   "lcars-013",
+   "lcars-015",
+   "lcars-092",
+   "lcars-093",
+   "lcars-098"
+  ],
+  "lcars-other": [
+   "lcars-026"
+  ],
+  "lcars-picard-alert": [
+   "lcars-028",
+   "lcars-029",
+   "lcars-072"
+  ],
+  "lcars-mixed-era": [
+   "lcars-040",
+   "lcars-041"
+  ],
+  "lcars-picard-normal(framed)": [
+   "lcars-055",
+   "lcars-065",
+   "lcars-066",
+   "lcars-078"
+  ]
+ },
+ "entries": [
+  {
+   "id": "lcars-000",
+   "file": "Dauntless.png",
+   "native_size": [
+    4221,
+    1724
+   ],
+   "kind": "screen",
+   "family": "classic-tng (Voyager-era MSD)",
+   "exemplar": true,
+   "exemplar_reason": "Complete, clean vector master systems display with frame, labels and cutaway.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Vector-clean edges at native size."
+   },
+   "details": {
+    "line_weights": "Hull outline white ~14px; nacelle outline orange ~12px; interior deck lines lavender ~3px, consistent.",
+    "corners": "Frame elbows: outer radius ~200px, inner ~80px, same on all four; bar ends are full half-round caps.",
+    "spacing": "~30px black gutter between frame bar and stacked blocks, repeated between every block.",
+    "type": "Condensed grotesque caps, heavy. Title ~95px tall orange; block numerals ~32px black, set flush to block edge with ~15px inset.",
+    "colour": "Pastel pink, lilac, taupe frame; orange is the accent, spent on title, nacelle and warp core; purple for small equipment.",
+    "hierarchy": "Orange title, then white hull outline, then orange-yellow core and nacelle, then lavender line detail.",
+    "craft": "Icons share one stroke weight; warp core and nacelle use a yellow-to-orange gradient; people figures give scale."
+   },
+   "defects": [
+    "Frame bars carry a soft mauve-to-taupe gradient rather than flat fills, unlike screen-used panels."
+   ],
+   "why_it_works": "Three weights of line (14, 12, 3 px) separate hull, engine and interior at a glance, and one warm accent marks everything that produces power.",
+   "path": "$LCARS_REF/004_dauntless/Dauntless.png"
+  },
+  {
+   "id": "lcars-001",
+   "file": "Sample.png",
+   "native_size": [
+    1004,
+    412
+   ],
+   "kind": "screen",
+   "family": "classic-tng (Voyager-era MSD)",
+   "exemplar": false,
+   "exemplar_reason": "Low-resolution preview of lcars-000; interior detail is below legible size.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Clean downscale, about a quarter of the master."
+   },
+   "details": {
+    "line_weights": "Hull outline ~3px; interior lines ~1px.",
+    "corners": "Same elbow construction as the master, radii about 48 and 19px.",
+    "spacing": "~7px gutters.",
+    "type": "Title ~22px tall; block numerals ~7px, barely readable.",
+    "colour": "Same as lcars-000.",
+    "hierarchy": "Same as lcars-000.",
+    "craft": "Not judged at this size."
+   },
+   "defects": [
+    "Interior icons merge at 1px."
+   ],
+   "why_it_works": "Same design as lcars-000; use the master instead.",
+   "path": "$LCARS_REF/004_dauntless/Sample.png"
+  },
+  {
+   "id": "lcars-002",
+   "file": "hopeandfear_1.jpg",
+   "native_size": [
+    692,
+    530
+   ],
+   "kind": "set-photo",
+   "family": "voyager screen capture",
+   "exemplar": false,
+   "exemplar_reason": "TV frame with an actor in front; shows the display in its set, not a clean screen.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "heavy",
+    "upscaled_or_soft": true,
+    "note": "Standard-definition capture; panel text unreadable."
+   },
+   "details": {
+    "line_weights": "Not readable.",
+    "corners": "Rounded dark panel insets in the wall, pill ends on frame bars visible.",
+    "spacing": "Not measurable.",
+    "type": "NX-01A in condensed orange caps is the only legible text.",
+    "colour": "Pink, lilac and pale blue bars glowing against a dark set; orange label.",
+    "hierarchy": "The backlit ship diagram is the brightest thing in frame.",
+    "craft": "Shows how the graphic reads in context: backlit, bloomed, seen at an angle."
+   },
+   "defects": [
+    "Soft, noisy, blocky compression."
+   ],
+   "why_it_works": "Useful only as proof of how the Dauntless display looked on set; glow and bloom are part of the screen-used look.",
+   "path": "$LCARS_REF/004_dauntless/hopeandfear_1.jpg"
+  },
+  {
+   "id": "lcars-003",
+   "file": "020_voyager_eng_panels.png",
+   "native_size": [
+    2000,
+    2000
+   ],
+   "kind": "print-sheet",
+   "family": "classic-tng (Voyager engineering)",
+   "exemplar": false,
+   "exemplar_reason": "Three separate console panels laid out on a grey sheet, not one composed screen; small labels are under legible size.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Crisp, but each panel is only ~1240px wide so label text is ~7px."
+   },
+   "details": {
+    "line_weights": "No strokes; shapes are separated by black gaps of ~5px, consistent.",
+    "corners": "Pills are full half-rounds ~18px tall; frame elbows outer ~60px, inner ~25px; radial dial is cut into wedge segments by the same 5px gap.",
+    "spacing": "5px gaps between all blocks; button rows repeat on a ~29px pitch.",
+    "type": "Condensed caps. Large numerals ~22px in cream or orange; labels ~7px, mostly unreadable.",
+    "colour": "Peach lead, lilac and periwinkle second, orange accent on single blocks and a few numerals; one pink pill.",
+    "hierarchy": "Peach frame mass, then the radial dial, then large numerals.",
+    "craft": "Numerals sit between a left pill and a right pill, forming three-part rows; orange never touches orange."
+   },
+   "defects": [
+    "Label text too small to read at native size."
+   ],
+   "why_it_works": "One gap width does all the separating, so density stays high without a single outline.",
+   "path": "$LCARS_REF/020_voyager_eng_panels/020_voyager_eng_panels.png"
+  },
+  {
+   "id": "lcars-004",
+   "file": "LCARS StarSystem Sol.png",
+   "native_size": [
+    1583,
+    1179
+   ],
+   "kind": "screen",
+   "family": "classic-tng (blue variant)",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed screen: frame, title, data table, diagram and legend.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Crisp; smallest text ~8px tall but readable."
+   },
+   "details": {
+    "line_weights": "Orbit lines ~2px pale yellow; leader lines ~2px light blue; rules ~5px; consistent.",
+    "corners": "Frame elbows with large sweep: outer ~170px, inner ~55px; outer screen corner rounded ~50px.",
+    "spacing": "~8px black gaps between frame blocks; table rows on a ~13px pitch.",
+    "type": "Condensed caps. Title ~22px blue; frame numerals ~22px black right-aligned to block edge; table ~8px in blue, cream and orange.",
+    "colour": "Three blues lead; pale yellow block and orbit lines second; orange accent on the Earth row, two '3' markers, one planet and the scale bar.",
+    "hierarchy": "Blue frame, then peach sun and orbits, then title, then table.",
+    "craft": "Earth is picked out in orange in both table and diagram; leader lines tie planets to labels on a shared top rule."
+   },
+   "defects": [
+    "Sub-labels under planet names (~6px) are not readable."
+   ],
+   "why_it_works": "The accent is used as a cross-reference: the one orange row and the one orange dot are the same object.",
+   "path": "$LCARS_REF/021_solsystem/LCARS StarSystem Sol.png"
+  },
+  {
+   "id": "lcars-005",
+   "file": "LCARS Terra.png",
+   "native_size": [
+    1583,
+    1179
+   ],
+   "kind": "screen",
+   "family": "classic-tng (blue variant)",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed screen, sibling of lcars-004 with the same frame.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Crisp; the inset solar diagram's table is ~4px text and unreadable."
+   },
+   "details": {
+    "line_weights": "Globe rim ~6px, coastlines ~4px, graticule ~1.5px: three clear steps. Table rules ~6px.",
+    "corners": "Same frame as lcars-004: outer elbow ~170px, inner ~55px.",
+    "spacing": "Table rows on a ~20px pitch with one blank row separating two groups; column rules sit ~18px under headers.",
+    "type": "Condensed caps. Title ~48px; column heads ~10px; rows ~11px, left-aligned in four columns; all one blue.",
+    "colour": "Three blues; one pale yellow frame block; orange only in the small inset diagram and a short bar at the bottom.",
+    "hierarchy": "Globe, then title, then table, then frame.",
+    "craft": "A thick rule under each column head is cut to the column's width, so the rules themselves show the grid."
+   },
+   "defects": [
+    "Inset diagram text is far below legible size.",
+    "The peach and blue bars under the globe float without a label."
+   ],
+   "why_it_works": "Line weight alone orders the globe: rim, coast, grid. The table needs no boxes because rule lengths mark the columns.",
+   "path": "$LCARS_REF/021_solsystem/LCARS Terra.png"
+  },
+  {
+   "id": "lcars-006",
+   "file": "Voyager.png",
+   "native_size": [
+    3500,
+    1400
+   ],
+   "kind": "screen",
+   "family": "classic-tng (Voyager-era MSD)",
+   "exemplar": true,
+   "exemplar_reason": "Complete master systems display, the densest and most finished of the classic set.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Vector-clean; smallest labels ~9px are readable."
+   },
+   "details": {
+    "line_weights": "Hull outline pale blue ~7px; deck lines blue ~2px; equipment outlines ~2px. Consistent throughout.",
+    "corners": "Frame elbows outer ~130px, inner ~45px; all eight match. Bar ends half-round.",
+    "spacing": "~28px gutter between frame elbow and stacked blocks; legend swatches stacked with ~4px gaps.",
+    "type": "Condensed caps. Title ~75px salmon-orange; block codes ~9px dark on lilac, set at the block's top or bottom edge.",
+    "colour": "Lavender and periwinkle frame; pale blue hull; orange and amber spent on warp core, nacelle coils, deflector and shuttles.",
+    "hierarchy": "Title, hull outline, glowing orange machinery, then deck detail.",
+    "craft": "Gradients only on machinery that glows (core, coils, deflector, tanks); everything structural is flat. A five-swatch legend column repeats the frame colours."
+   },
+   "defects": [],
+   "why_it_works": "Flat colour means structure and gradient means energy, held without exception, so the eye finds the engines in a very dense drawing.",
+   "path": "$LCARS_REF/024_voyager_msd/Voyager.png"
+  },
+  {
+   "id": "lcars-007",
+   "file": "026_defiant_cmd_chair.png",
+   "native_size": [
+    2000,
+    2000
+   ],
+   "kind": "print-sheet",
+   "family": "classic-tng (DS9 Defiant)",
+   "exemplar": false,
+   "exemplar_reason": "Two console overlays cut to the chair-arm shape on a grey sheet; a prop graphic, not a rectangular screen.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Crisp; labels ~8px, readable."
+   },
+   "details": {
+    "line_weights": "No strokes on controls; ~4px black gaps separate shapes. Blank display window has a ~4px grey outline.",
+    "corners": "Pills full half-round ~22px tall; frame elbows outer ~75px, inner ~35px; dial cut into wedges by the same gap.",
+    "spacing": "~4-5px gaps everywhere; rows on a ~40px pitch.",
+    "type": "Condensed caps. Numerals ~30px in lilac or amber; labels ~8px black.",
+    "colour": "Two colours only: amber and orchid, on near-black. No third accent.",
+    "hierarchy": "Amber masses, then numerals, then dial.",
+    "craft": "Each numeral takes the colour opposite to its neighbours, so a two-colour palette still alternates."
+   },
+   "defects": [
+    "Rows with a numeral but no left pill look unfinished (17, 9)."
+   ],
+   "why_it_works": "Two colours and one gap width carry a full control surface; the irregular outline follows the real chair arm.",
+   "path": "$LCARS_REF/026_defiant_cmd_chair/026_defiant_cmd_chair.png"
+  },
+  {
+   "id": "lcars-008",
+   "file": "ref_001.jpg",
+   "native_size": [
+    692,
+    530
+   ],
+   "kind": "set-photo",
+   "family": "ds9 screen capture",
+   "exemplar": false,
+   "exemplar_reason": "TV frame of the Defiant bridge; the console is small and at an angle.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "heavy",
+    "upscaled_or_soft": true,
+    "note": "Standard-definition capture; no panel text readable."
+   },
+   "details": {
+    "line_weights": "Not readable.",
+    "corners": "Console outline matches the lcars-007 shape.",
+    "spacing": "Not measurable.",
+    "type": "Not readable.",
+    "colour": "Amber and purple console glow against a grey-green set.",
+    "hierarchy": "Console is the only saturated object in frame.",
+    "craft": "Confirms the panel is backlit and reads purple-amber on camera."
+   },
+   "defects": [
+    "Soft and blocky."
+   ],
+   "why_it_works": "Context only: shows the lcars-007 panel on the real chair.",
+   "path": "$LCARS_REF/026_defiant_cmd_chair/ref_001.jpg"
+  },
+  {
+   "id": "lcars-009",
+   "file": "ref_002.jpg",
+   "native_size": [
+    694,
+    530
+   ],
+   "kind": "set-photo",
+   "family": "ds9 screen capture",
+   "exemplar": false,
+   "exemplar_reason": "TV frame with an actor; console at lower left, small.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "heavy",
+    "upscaled_or_soft": true,
+    "note": "Standard-definition capture."
+   },
+   "details": {
+    "line_weights": "Not readable.",
+    "corners": "Mirror-image console of lcars-008.",
+    "spacing": "Not measurable.",
+    "type": "Not readable.",
+    "colour": "Amber and violet console on a dark set.",
+    "hierarchy": "Not applicable.",
+    "craft": "Shows the second (mirrored) arm panel in place."
+   },
+   "defects": [
+    "Soft and blocky."
+   ],
+   "why_it_works": "Context only.",
+   "path": "$LCARS_REF/026_defiant_cmd_chair/ref_002.jpg"
+  },
+  {
+   "id": "lcars-010",
+   "file": "Titan Deck Wallpaper 2.jpg",
+   "native_size": [
+    3840,
+    2160
+   ],
+   "kind": "screen",
+   "family": "picard-era (Titan)",
+   "exemplar": true,
+   "exemplar_reason": "Complete, dense, fully composed deck display; sits inside a rounded dark-grey mat.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "JPEG but edges and 20px text are clean at native size."
+   },
+   "details": {
+    "line_weights": "Outlined boxes red-orange ~4px; ship outline cyan ~4px with ~1.5px inner detail; deck guide lines dark red ~2px; hairline rules ~2px. Consistent.",
+    "corners": "Frame elbows have a large sweep (outer ~330px, inner ~120px); chips and boxes are square-cornered; only meter rows end in a half-round cap on one side.",
+    "spacing": "~14px black gaps between frame segments and between chips; list rows on a ~34px pitch.",
+    "type": "Ultra-condensed caps. Title ~95px peach; class name ~70px slate; box numerals ~40px right-aligned with ~20px inset; deck list ~22px in pale slate, three columns, left-aligned.",
+    "colour": "Four-step slate ramp leads; cyan for the ship schematics; red-orange is the accent, spent on outlined boxes, a few filled chips and the engine cells; peach only on the title and two connectors.",
+    "hierarchy": "Peach title, cyan ship, red-orange cells, then slate frame, then list.",
+    "craft": "Red deck lines sit behind the cyan profile and are numbered 00-28 at the right edge; a dotted peach-and-white connector traces a path across decks; a five-step swatch strip sits on the frame."
+   },
+   "defects": [],
+   "why_it_works": "Each colour has one job (slate is structure, cyan is the ship, red-orange is attention, peach is the name), so a very dense screen stays readable.",
+   "path": "$LCARS_REF/1000 Followers/Titan Deck Wallpaper 2.jpg"
+  },
+  {
+   "id": "lcars-011",
+   "file": "Titan Deck Wallpaper.jpg",
+   "native_size": [
+    3840,
+    2160
+   ],
+   "kind": "screen",
+   "family": "picard-era (Titan)",
+   "exemplar": true,
+   "exemplar_reason": "Same composition as lcars-010 without the mat, full bleed; the cleaner master of the two.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "JPEG, clean at native size; 15px scale numerals readable."
+   },
+   "details": {
+    "line_weights": "Gauge brackets ~3px in red-orange, peach and cyan; ring outlines ~10px slate; vertical dividers ~3px; consistent.",
+    "corners": "Square chips; meter rows have one half-round end cap (~24px radius); circular gauges with broken outer arcs.",
+    "spacing": "~14-16px gaps between chips; data rows on a ~68px pitch with a wider break between groups; chips 152x58.",
+    "type": "Ultra-condensed caps. Row numerals ~60px light slate, right-aligned to a common edge; chip labels ~34px black on light slate or white on dark slate, right-aligned with ~18px inset.",
+    "colour": "Slate ramp; cyan gauge bars and teal noise texture inside the two dials; red-orange on two meter rows, three chips and one divider.",
+    "hierarchy": "Title, ship, dials, then the left data table, then bottom chips.",
+    "craft": "Text colour flips with chip brightness (black on light, white on dark); gauge columns each carry three bracket colours and a 100-40 scale; dials hold an organic texture that contrasts with the flat panels."
+   },
+   "defects": [],
+   "why_it_works": "Right-aligned numerals on a shared edge make every block read as data, and the accent appears on roughly one chip in six.",
+   "path": "$LCARS_REF/1000 Followers/Titan Deck Wallpaper.jpg"
+  },
+  {
+   "id": "lcars-012",
+   "file": "LCARS Android Home.png",
+   "native_size": [
+    3190,
+    7088
+   ],
+   "kind": "device-screen",
+   "family": "picard-era (phone wallpaper)",
+   "exemplar": true,
+   "exemplar_reason": "Clean, complete phone home-screen frame; sparse by design to leave room for icons.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Vector-clean at native size."
+   },
+   "details": {
+    "line_weights": "No strokes on the frame; emblem ring ~32px, inner ring ~12px.",
+    "corners": "Two stacked panels with large rounded inner corners (~330px); frame bars follow with matching outer sweep.",
+    "spacing": "~45px black gaps between frame segments; chip row gaps 45-95px, not uniform by design (narrow cyan tick between blocks).",
+    "type": "Ultra-condensed caps. Chip numerals ~75px, right-aligned, black on light slate and white on dark; caption two centred lines ~100px cyan with bullet separators.",
+    "colour": "Slate ramp frame; cyan emblem and caption; red-orange on four small edge ticks and one chip; one white block.",
+    "hierarchy": "Cyan emblem, then caption, then the centre label strip, then frame.",
+    "craft": "Edge ticks in red-orange mark the panel sides; a single white block and cyan tick punctuate the centre strip."
+   },
+   "defects": [],
+   "why_it_works": "Almost all of the screen is empty black, and the frame's weight sits at the edges, so it works behind app icons.",
+   "path": "$LCARS_REF/Android/LCARS Android Home.png"
+  },
+  {
+   "id": "lcars-013",
+   "file": "LCARS Android Lock.png",
+   "native_size": [
+    3400,
+    7554
+   ],
+   "kind": "device-screen",
+   "family": "picard-era (phone wallpaper)",
+   "exemplar": true,
+   "exemplar_reason": "Clean, complete lock-screen variant of lcars-012.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Vector-clean."
+   },
+   "details": {
+    "line_weights": "One outlined red-orange chip (~10px stroke) among filled chips; emblem rings as lcars-012.",
+    "corners": "Same construction as lcars-012 with the empty panel on top for the clock.",
+    "spacing": "~42px gaps between blocks; side frame segments separated by ~45px.",
+    "type": "Ultra-condensed caps. Strip numerals ~80px placed top-right inside tall blocks with ~55px inset; caption ~110px cyan, centred.",
+    "colour": "Slate ramp; cyan emblem, caption and ticks; red-orange ticks and two chips; one white block.",
+    "hierarchy": "Emblem and caption, then centre strip, then chips.",
+    "craft": "Outlined versus filled red-orange chip gives two states with one colour."
+   },
+   "defects": [
+    "Bottom edge of the light '8140' block is ~3px higher than its neighbours, where it meets the elbow curve."
+   ],
+   "why_it_works": "Same frame as the home screen with the content moved down, so the pair reads as one system.",
+   "path": "$LCARS_REF/Android/LCARS Android Lock.png"
+  },
+  {
+   "id": "lcars-014",
+   "file": "preview.png",
+   "native_size": [
+    6000,
+    4000
+   ],
+   "kind": "mockup",
+   "family": "picard-era (phone wallpaper)",
+   "exemplar": false,
+   "exemplar_reason": "Rendered phone held at an angle on a grey ground; shows lcars-013 in use, not the flat screen.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "High-resolution render; rotated text is clean."
+   },
+   "details": {
+    "line_weights": "As lcars-013, seen rotated ~25 degrees.",
+    "corners": "Wallpaper's rounded panel corners sit just inside the phone's own corner radius.",
+    "spacing": "Not measurable under rotation.",
+    "type": "Cyan caption and chip numerals are legible; system clock in a thin rounded sans contrasts with the condensed caps.",
+    "colour": "Same palette on a mid-grey studio ground with a soft floor shadow.",
+    "hierarchy": "Clock, emblem, caption.",
+    "craft": "The frame leaves the top panel empty exactly where the lock-screen clock falls, and keeps clear of the two corner shortcut buttons."
+   },
+   "defects": [
+    "The phone's thin rounded clock face clashes with the condensed type."
+   ],
+   "why_it_works": "Proves the frame was planned around the system's own lock-screen elements.",
+   "path": "$LCARS_REF/Android/preview.png"
+  },
+  {
+   "id": "lcars-015",
+   "file": "Watch.png",
+   "native_size": [
+    3396,
+    4150
+   ],
+   "kind": "device-screen",
+   "family": "picard-era (watch face)",
+   "exemplar": true,
+   "exemplar_reason": "Clean, complete small-format layout; note it is cropped tight, with frame bars running off all four edges.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Vector-clean."
+   },
+   "details": {
+    "line_weights": "No strokes on the frame; emblem outer ring ~30px.",
+    "corners": "Nested elbows: outer panel corner ~560px radius, inner panel ~230px; one bar ends in a half-round cap.",
+    "spacing": "~32px black gaps between blocks, repeated across the label strip and the side stack.",
+    "type": "Ultra-condensed caps. Strip numerals ~115px, right-aligned at the top of tall blocks; caption three lines ~95px cyan, left-aligned beside the emblem.",
+    "colour": "Slate ramp; cyan emblem, caption and two ticks; red and red-orange on two small edge blocks; one white block.",
+    "hierarchy": "Emblem and caption, then label strip, then frame.",
+    "craft": "Two nested frames give depth; the accent ticks sit where frame segments change direction."
+   },
+   "defects": [
+    "Top-left accent is pure red while the lower one is orange-red; two reds in one small layout."
+   ],
+   "why_it_works": "The same strip, emblem and tick vocabulary as the phone screens, re-fitted to a near-square format.",
+   "path": "$LCARS_REF/Apple Watch_/Watch.png"
+  },
+  {
+   "id": "lcars-016",
+   "file": "Star Trek 4K Wallpaper V1.png",
+   "native_size": [
+    3840,
+    2160
+   ],
+   "kind": "screen",
+   "family": "picard-era (Stargazer)",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed screen with frame, two titled panels, a hero emblem and control clusters.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Vector-clean; 20px numerals readable."
+   },
+   "details": {
+    "line_weights": "Outlined boxes ~7px; callout leader lines ~5px with rounded bends; emblem's red ring ~6px; targeting grid ~3px.",
+    "corners": "Frame elbows large (outer ~330px, inner ~130px); panel frames smaller (~110px); chips square; leader lines bend on a ~20px radius.",
+    "spacing": "~14px gaps between chips and frame blocks; chip rows on a ~70px pitch.",
+    "type": "Ultra-condensed caps. Panel titles ~85px white; chip numerals ~34px right-aligned; callout values ~22px orange-red.",
+    "colour": "Slate ramp leads; cyan for the waveform, emblem and thin bars; red-orange on callouts, outlined boxes and about a third of the chips; white for titles and single blocks.",
+    "hierarchy": "White titles, cyan emblem inside its red ring, cyan waveform, then chips.",
+    "craft": "Waveform peaks are tagged by leader lines that turn a rounded corner to a value; a row of small circles links the emblem ring to the left panel."
+   },
+   "defects": [
+    "Three reds are in use: pure red bar, orange-red chips and a lighter salmon on three outlined boxes.",
+    "White numerals on the lightest slate block ('0918') are low contrast; elsewhere light blocks carry black text."
+   ],
+   "why_it_works": "Two titled panels and one large emblem give three clear focal points, and the frame stays in the quietest colours.",
+   "path": "$LCARS_REF/Desktop/Star Trek 4K Wallpaper V1.png"
+  },
+  {
+   "id": "lcars-017",
+   "file": "Star Trek 4K Wallpaper V2.png",
+   "native_size": [
+    3840,
+    2160
+   ],
+   "kind": "screen",
+   "family": "picard-era (Stargazer, idle/hero variant)",
+   "exemplar": false,
+   "exemplar_reason": "Hero variant: most of the screen is a photographic starfield with the emblem, so it does not show the system's working density.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Frame vector-clean; starfield is a soft raster image by nature."
+   },
+   "details": {
+    "line_weights": "Frame only; panel is edged by a ~22px black border.",
+    "corners": "Starfield panel corner radius ~95px, concentric with the frame elbow outside it.",
+    "spacing": "Same frame as lcars-016.",
+    "type": "Caption two centred lines ~60px cyan caps with bullet separators.",
+    "colour": "Deep blue photographic field fills ~60% of the screen; slate frame; small red-orange squares and one outlined box at left.",
+    "hierarchy": "Emblem, caption, then frame.",
+    "craft": "A faint vertical line texture lies over the starfield, like a display grille."
+   },
+   "defects": [
+    "Cyan caption on blue starfield has modest contrast and stars show through between letters."
+   ],
+   "why_it_works": "The frame from lcars-016 is kept unchanged, so the idle screen still belongs to the set.",
+   "path": "$LCARS_REF/Desktop/Star Trek 4K Wallpaper V2.png"
+  },
+  {
+   "id": "lcars-018",
+   "file": "Star Trek 4K Wallpaper V3.png",
+   "native_size": [
+    3840,
+    2160
+   ],
+   "kind": "screen",
+   "family": "picard-era (Stargazer)",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed screen: labelled ship profile, sector map and a status grid.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Vector-clean; map is a raster starfield with crisp labels."
+   },
+   "details": {
+    "line_weights": "Ship outline slate ~8px with ~3px inner structure; label leaders ~5px with rounded bends; outlined boxes ~4px.",
+    "corners": "Status squares ~42px with ~5px rounded corners; chips square; leader bends ~35px radius; map panel corner ~30px.",
+    "spacing": "Status rows on a ~77px pitch; ~18px gaps between chips; squares ~12px apart.",
+    "type": "Ultra-condensed caps for system labels (~36px) and chip numerals (~32px, right-aligned); map uses mixed case at ~17-22px, the only mixed-case text in the set.",
+    "colour": "Slate ramp; pure red on engine cells, plasma path and alert squares; cyan on healthy squares; map territories tinted brown, gold and slate.",
+    "hierarchy": "White ship name, red engine cells, then status grid, then map.",
+    "craft": "Status squares come in four brightness steps per colour, so one row shows both state and level; rows named with Greek letters."
+   },
+   "defects": [
+    "Map labels collide ('Deep Space 9' over 'Cardassia', 'Starbase 257' over 'Rulor Nebula') and are cut at the panel edges.",
+    "Engine red here is pure red, not the orange-red used in lcars-010/011."
+   ],
+   "why_it_works": "The grid reads red to cyan from top to bottom, so the eye gets system health before reading a single number.",
+   "path": "$LCARS_REF/Desktop/Star Trek 4K Wallpaper V3.png"
+  },
+  {
+   "id": "lcars-019",
+   "file": "Star Trek MBP Wallpaper V1.png",
+   "native_size": [
+    3456,
+    2234
+   ],
+   "kind": "screen",
+   "family": "picard-era (Stargazer)",
+   "exemplar": true,
+   "exemplar_reason": "Same composition as lcars-016 refitted to 16:10; complete and clean.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Vector-clean; targeting-grid edge numerals ~12px are readable."
+   },
+   "details": {
+    "line_weights": "Targeting frame ~6px light slate, inner grid ~5px darker slate, reticle ring ~6px; slider tracks ~5px white.",
+    "corners": "Grid panel corner ~28px inside a frame corner ~55px, concentric; slider ends step up with a 45-degree chamfer, not a curve.",
+    "spacing": "Grid tick marks under the panel sit on the grid lines; tick labels ~135px apart.",
+    "type": "Ultra-condensed caps. Tick numerals ~38px white; code label ~42px orange-red; grid edge numerals ~12px.",
+    "colour": "As lcars-016; the starfield inset is a deep blue raster behind a slate grid.",
+    "hierarchy": "As lcars-016.",
+    "craft": "Sliders show level with a row of nine dots fading from black to white; a small red triangle marks position under the lower track."
+   },
+   "defects": [
+    "Same three-reds issue as lcars-016.",
+    "Bottom margin is taller than the top (~120px against ~75px), so the composition sits high."
+   ],
+   "why_it_works": "The layout survives a change of aspect ratio because the frame stretches and the panels keep their size.",
+   "path": "$LCARS_REF/Desktop/Star Trek MBP Wallpaper V1.png"
+  },
+  {
+   "id": "lcars-020",
+   "file": "Star Trek MBP Wallpaper V2.png",
+   "native_size": [
+    3456,
+    2234
+   ],
+   "kind": "screen",
+   "family": "picard-era (Stargazer, idle/hero variant)",
+   "exemplar": false,
+   "exemplar_reason": "Starfield hero variant of lcars-017 at 16:10; not a working screen.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Frame crisp; starfield raster."
+   },
+   "details": {
+    "line_weights": "Outlined box ~5px.",
+    "corners": "As lcars-017.",
+    "spacing": "'Encrypting' block: text right-aligned to a common edge ~22px left of two light blocks; lines on a ~24px pitch with group breaks.",
+    "type": "Ultra-condensed caps. 'ENCRYPTING' ~42px orange-red; code lines ~18px in salmon; block numerals ~22px black, top-right.",
+    "colour": "Blue starfield dominates; slate frame; orange-red text block and two small squares.",
+    "hierarchy": "Emblem, caption, then the one text block at upper left.",
+    "craft": "The small text block uses two reds on purpose: stronger for the heading, lighter salmon for the codes."
+   },
+   "defects": [
+    "Caption contrast on the starfield is modest."
+   ],
+   "why_it_works": "Same as lcars-017.",
+   "path": "$LCARS_REF/Desktop/Star Trek MBP Wallpaper V2.png"
+  },
+  {
+   "id": "lcars-021",
+   "file": "Star Trek MBP Wallpaper V3.png",
+   "native_size": [
+    3456,
+    2234
+   ],
+   "kind": "screen",
+   "family": "picard-era (Stargazer)",
+   "exemplar": true,
+   "exemplar_reason": "16:10 refit of lcars-018; complete and clean, with two extra header chips over the status grid.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Vector-clean."
+   },
+   "details": {
+    "line_weights": "Ship outline ~7px; hull plating lines ~4px darker slate; label leaders ~4px with ~35px rounded bends.",
+    "corners": "Leaders turn one rounded corner each and stop short of the hull by ~15px; control strip is a ~28px bar with rectangular cut-outs.",
+    "spacing": "Label pairs stacked ~65px apart; leaders are parallel and ~180px apart.",
+    "type": "Ultra-condensed caps. Ship labels ~36px light slate, left- or right-aligned to the leader end; title ~110px white.",
+    "colour": "As lcars-018: slate, pure red on engines and alerts, cyan on healthy status.",
+    "hierarchy": "As lcars-018.",
+    "craft": "Leader lines never cross and never touch the hull; a red triangle under the control strip marks a position."
+   },
+   "defects": [
+    "Map label collisions as in lcars-018."
+   ],
+   "why_it_works": "As lcars-018; the labelled profile reads cleanly because every leader has the same weight, bend and gap.",
+   "path": "$LCARS_REF/Desktop/Star Trek MBP Wallpaper V3.png"
+  },
+  {
+   "id": "lcars-022",
+   "file": "Star Trek Ultrawide Wallpaper V1.png",
+   "native_size": [
+    3440,
+    1440
+   ],
+   "kind": "screen",
+   "family": "picard-era (Stargazer)",
+   "exemplar": true,
+   "exemplar_reason": "Ultrawide composition joining the lcars-018 and lcars-016 screens side by side; complete, the fullest single view of this set.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Vector-clean, but content is scaled down: ship labels are ~14px."
+   },
+   "details": {
+    "line_weights": "Ship outline ~5px; leaders ~3px; outlined boxes ~4px.",
+    "corners": "Two frame groups meet at the centre with mirrored elbows (outer ~240px, inner ~95px); between them a ~65px black channel.",
+    "spacing": "~12px gaps between frame blocks; the two halves are separated by the centre channel only.",
+    "type": "Ultra-condensed caps. Title ~85px white; frame numerals ~26px; ship labels ~14px, at the edge of comfortable reading.",
+    "colour": "As lcars-016 and lcars-018 combined.",
+    "hierarchy": "Emblem at right, ship title at left, then the status grid, waveform and targeting grid.",
+    "craft": "The mirrored elbows at the centre make the join look designed, not pasted."
+   },
+   "defects": [
+    "Labels and grid numerals shrink to ~14px in this layout.",
+    "Pure red and orange-red both appear."
+   ],
+   "why_it_works": "Two finished screens share one frame language, so they read as stations of the same console.",
+   "path": "$LCARS_REF/Desktop/Star Trek Ultrawide Wallpaper V1.png"
+  },
+  {
+   "id": "lcars-023",
+   "file": "Star Trek Ultrawide Wallpaper V2.png",
+   "native_size": [
+    3440,
+    1440
+   ],
+   "kind": "screen",
+   "family": "picard-era (Stargazer, idle/hero variant)",
+   "exemplar": false,
+   "exemplar_reason": "Ultrawide starfield hero; about 80% of the screen is the photographic field.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Frame crisp; starfield raster."
+   },
+   "details": {
+    "line_weights": "Frame only.",
+    "corners": "Starfield panel corner ~45px inside a ~22px black border.",
+    "spacing": "Top and bottom label strips: blocks of varied width with ~14px gaps; one narrow white block and one cyan block break the run.",
+    "type": "Ultra-condensed caps. Strip numerals ~24px white, right-aligned at the block's bottom edge; caption ~38px cyan, centred. Caption reads 'U.S.S. STARGAZER'.",
+    "colour": "Blue field; slate strips; one cyan and one white block in the top strip.",
+    "hierarchy": "Emblem, caption, strips.",
+    "craft": "Strip blocks vary in width in an irregular rhythm, so the frame does not read as a ruler."
+   },
+   "defects": [
+    "Caption contrast on the starfield is modest."
+   ],
+   "why_it_works": "As lcars-017.",
+   "path": "$LCARS_REF/Desktop/Star Trek Ultrawide Wallpaper V2.png"
+  },
+  {
+   "id": "lcars-024",
+   "file": "F_i40R1WEAAtFuG.jpg",
+   "native_size": [
+    2048,
+    826
+   ],
+   "kind": "collage",
+   "family": "picard-era (reconstruction study)",
+   "exemplar": false,
+   "exemplar_reason": "Side-by-side sheet: a rough white-on-black source at left and a redrawn colour version at right; a process image, and too small to read.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": true,
+    "note": "Left half is a blurred, thresholded scan. Right half is a small render: text is ~5px and unreadable."
+   },
+   "details": {
+    "line_weights": "Left: blobby, uneven. Right: not measurable at this size.",
+    "corners": "Right: elbows and pill caps present, orange-red frame around a nebula panel.",
+    "spacing": "Not measurable.",
+    "type": "'MISSION OPS' ~28px is the only readable text; right-side labels are not readable.",
+    "colour": "Right half: dark slate, orange-red frame blocks and titles, a multicolour nebula image.",
+    "hierarchy": "Right: orange-red frame, nebula panel, then three stacked sub-panels.",
+    "craft": "Shows the method: block out shapes from a source in white, then rebuild in the system's colours."
+   },
+   "defects": [
+    "Left scan is soft and broken up.",
+    "Right render far below legible size."
+   ],
+   "why_it_works": "Useful as evidence of how a screen was reconstructed, not as a screen.",
+   "path": "$LCARS_REF/F_i40R1WEAAtFuG.jpg"
+  },
+  {
+   "id": "lcars-025",
+   "file": "FhKjCeLXEAEqQQZ.jpg",
+   "native_size": [
+    828,
+    1792
+   ],
+   "kind": "device-screen",
+   "family": "tng-film-era tricorder (blue variant)",
+   "exemplar": false,
+   "exemplar_reason": "Complete tricorder interface, but low resolution with soft edges; a different sub-family from the slate picard-era set.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": true,
+    "note": "Edges slightly soft, faint ringing round text; smallest labels (~9px) only just readable."
+   },
+   "details": {
+    "line_weights": "Thin dividing rules ~3px blue; scale ticks ~2px; black keylines ~2px between adjoining blue blocks.",
+    "corners": "Buttons are rounded rectangles (~8px radius), not pills; frame elbows ~75px outer; scanner brackets have rounded corners in peach.",
+    "spacing": "Small data pills stacked on a ~28px pitch with ~8px gaps; ~6px gaps between frame blocks.",
+    "type": "Condensed caps, wider and more open than the ultra-condensed picard-era face; labels ~22px light blue, right-aligned; section heads ~20px; red headings ~22px.",
+    "colour": "Three blues lead; coral-red for 'tracking mode', 'library B', 'device input' and one data pill; peach brackets; lavender scale bars.",
+    "hierarchy": "Scanner image, then coral headings, then blue button groups.",
+    "craft": "Each data pill ends in a black dot; inset dark buttons sit inside lighter blue carriers; a soft glow on the scanner image."
+   },
+   "defects": [
+    "Soft edges and compression ringing.",
+    "Scanner image is blurry."
+   ],
+   "why_it_works": "Every control sits inside a blue carrier shape, so groups are clear without any outlines.",
+   "path": "$LCARS_REF/FhKjCeLXEAEqQQZ.jpg"
+  },
+  {
+   "id": "lcars-026",
+   "file": "File_000.png",
+   "native_size": [
+    4096,
+    1380
+   ],
+   "kind": "screen",
+   "family": "teal master systems display (Apollo class; fan-made in the Picard-era MSD layout)",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed ultrawide MSD with frame, gauges, cutaway, callouts and side panels; vector-sharp.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "PNG; hard clean edges at 1:1, small text crisp."
+   },
+   "details": {
+    "line_weights": "Panel keylines 3px teal; black hairlines 2px inside solid bars; callout leaders 1-2px ending in 5px dots; gauge rings ~7px on ~54px circles; hull outline 3px.",
+    "corners": "Outer frame elbow outer radius ~75px with a second band nested inside on its own ~55px radius; title bars begin and end with half-round caps; inner panels have ~18px radius; pill buttons are full-round ~26px tall.",
+    "spacing": "Callout labels on a 14px line step; gauges on a 113px pitch; pills ~10px apart; frame layers separated by ~20px of black. Repeats.",
+    "type": "Tall condensed caps. Titles ~40px teal; section heads ~20px salmon or cream; spec text 9-10px; gauge numerals 15px; callouts 8-9px, right-aligned to a dot.",
+    "colour": "Lead teal in three tones (bright, mid, deep) on blue-black. Accent salmon on bar caps, the side list and two headings; cream marks the selected list row and highlighted callouts; amber sits only inside the ship.",
+    "hierarchy": "Title bars first, the ship cutaway second (only warm, detailed area), gauge row third, side lists last.",
+    "craft": "Three teal tones separate frame layers without lines; a faint seal watermark sits behind the ship; selected callouts switch to white or cream."
+   },
+   "defects": [
+    "Callout and spec text at 8-10px is at the limit of legibility",
+    "Deep-teal on blue-black panels are very low contrast"
+   ],
+   "why_it_works": "One hue in three tones builds the whole frame, so the warm ship detail and a few salmon marks carry the attention.",
+   "path": "$LCARS_REF/File_000.png"
+  },
+  {
+   "id": "lcars-027",
+   "file": "FlayWglWQAILXaA.jpg",
+   "native_size": [
+    4096,
+    1148
+   ],
+   "kind": "screen",
+   "family": "classic-TNG palette (weapons control strip)",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed console strip in peach, cream, lavender and periwinkle; clean flat vector.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "JPEG, but flat fields are clean and edges crisp at 1:1."
+   },
+   "details": {
+    "line_weights": "Black hairlines 3px splitting coloured fields; torpedo capsule outlines 2px pale; grey inner arc 5px; outline readout box 2px orange.",
+    "corners": "Large elbow outer radius ~170px, inner ~70px, with a hairline following a concentric arc between; a three-band nested elbow at lower right on one centre; blocks square; one pill with a full-round end holding a ring dot.",
+    "spacing": "Readout rows 48px tall on a 70px pitch (22px gaps); 20px gap from block to side marker; torpedo capsules 56px wide on a 79px pitch. Repeats exactly.",
+    "type": "Tall condensed caps with heavy weight for headers (~36px black on peach) and thin weight for numerals (~75px orange-red). Block numbers 24px black, right-aligned; capsule captions ~9px.",
+    "colour": "Lead peach and cream with lavender and periwinkle blue. Accent orange-red on numerals and small blocks; cyan and yellow only inside the round selector; one teal bar.",
+    "hierarchy": "Orange numerals first, peach header bars second, the capsule row third, block grid fourth.",
+    "craft": "Numerals sit on black beside their blocks, not inside them; ten identical capsules on a strict pitch; small hatched corner mark."
+   },
+   "defects": [
+    "Capsule captions at ~9px are barely readable",
+    "One orange block and the capsule lights use radial gradients against otherwise flat fills"
+   ],
+   "why_it_works": "Flat pastel fields with black hairlines give calm structure, and thin saturated numerals are the only loud element.",
+   "path": "$LCARS_REF/FlayWglWQAILXaA.jpg"
+  },
+  {
+   "id": "lcars-028",
+   "file": "Fleet Formation Mode - 4K.png",
+   "native_size": [
+    3840,
+    2160
+   ],
+   "kind": "screen",
+   "family": "picard-era alert state (greyscale frame, red accent)",
+   "exemplar": true,
+   "exemplar_reason": "Complete multi-panel wallpaper of the Fleet Formation alert state; vector-sharp.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "PNG; hard clean edges, small text crisp."
+   },
+   "details": {
+    "line_weights": "Red keyline 6px tracing each panel; black hairlines 2px in frame bands; meter ticks 2px with 3px white markers; emblem ring ~12px; hex grid ~2px at very low contrast; reactor linework 2px.",
+    "corners": "Panel corners ~75px outer radius with the red keyline concentric to the grey band; bands nest with a hairline between; tab handles ~10px radius with a round 14px '+' node; tags square.",
+    "spacing": "Bottom tabs on a 92px pitch; meter columns ~75px apart; ship labels two lines 18px apart; right tags on ~42px pitch. Repeats.",
+    "type": "Condensed caps. Headline ~90px red; sub-line ~50px red; 'SHORT-RANGE SENSORS' ~48px grey; ship names 15px grey, right-aligned to a leader; tab numbers 11px.",
+    "colour": "Lead four greys on black. Accent a single pure red, spent only on panel keylines, the headline block and the emblem.",
+    "hierarchy": "Red headline and emblem first, red keylines second, grey frame third, grey map labels last.",
+    "craft": "A segmented red rule under the headline ends in dashes; the normal map is drained to grey so the alert sits on top; every ship marker repeats one design."
+   },
+   "defects": [
+    "Tab numerals at 11px are small"
+   ],
+   "why_it_works": "Draining the frame to grey and spending one red on three things makes the alert state unmistakable without changing the layout.",
+   "path": "$LCARS_REF/Fleet Formation Mode - 4K.png"
+  },
+  {
+   "id": "lcars-029",
+   "file": "Fleet Formation Mode - Macbook.png",
+   "native_size": [
+    4113,
+    2658
+   ],
+   "kind": "screen",
+   "family": "picard-era alert state (greyscale frame, red accent)",
+   "exemplar": true,
+   "exemplar_reason": "Same composition as lcars-028 at MacBook size with more black margin; vector-sharp.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "PNG; elements about 1.15x the 4K version."
+   },
+   "details": {
+    "line_weights": "Red keyline 7px; black hairlines 2px; thin grey outline elbow 5px; meter ticks 2px; white slider markers 5px with round ends.",
+    "corners": "Three nested elbows on shared centres (outer radius ~250px, ~130px, ~45px); list items are full-round pills 36px tall; tags square with a 7px side marker 8px away.",
+    "spacing": "Tags 96x34px on a 46px pitch; pills on a 45px pitch with 12px gaps; meter rows 45px apart. Repeats.",
+    "type": "Condensed caps. Headline ~95px red; sub-line ~55px; 'MAGNETIC CONTAINMENT' ~48px grey light weight; tag numbers 17px bold; scale numbers 8px.",
+    "colour": "Greys on black with one red on keylines, headline and emblem.",
+    "hierarchy": "Same as lcars-028.",
+    "craft": "Slider tracks show a paler filled run under a dashed scale; tags alternate two or three greys so rows read as live."
+   },
+   "defects": [
+    "Scale numerals at 8px are unreadable without zoom"
+   ],
+   "why_it_works": "Same as lcars-028: one red on a greyscale frame.",
+   "path": "$LCARS_REF/Fleet Formation Mode - Macbook.png"
+  },
+  {
+   "id": "lcars-030",
+   "file": "FlhFfE5WAAIp4eH.png",
+   "native_size": [
+    2109,
+    2109
+   ],
+   "kind": "logo",
+   "family": "Starfleet Command seal (black on white)",
+   "exemplar": false,
+   "exemplar_reason": "A logo, not a screen.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Pure black on white with hard edges; curves are smooth at this size but slightly lumpy from tracing."
+   },
+   "details": {
+    "line_weights": "Ring strokes ~28px and ~14px; orbit swoosh tapers from ~40px to a point.",
+    "corners": "Wide rounded letterforms with rounded stroke ends; star dots are plain circles 20-40px; one four-point sparkle.",
+    "spacing": "Not applicable.",
+    "type": "Wide, rounded, extended display caps set on a circle, cap height ~110px. This differs from the condensed interface face.",
+    "colour": "Black on white, no accent.",
+    "hierarchy": "Delta first, ring text second.",
+    "craft": "None beyond the mark."
+   },
+   "defects": [
+    "Letter shapes are slightly uneven from tracing"
+   ],
+   "why_it_works": "The source for the emblem that the screens reuse in blue or red.",
+   "path": "$LCARS_REF/FlhFfE5WAAIp4eH.png"
+  },
+  {
+   "id": "lcars-031",
+   "file": "Flj2n_JXgAEyNUV.jpg",
+   "native_size": [
+    3262,
+    1900
+   ],
+   "kind": "screen",
+   "family": "picard-era (transmission console artwork on a white cut-out sheet)",
+   "exemplar": true,
+   "exemplar_reason": "Complete console graphic with headline, emblem, readouts and fader bank; vector-sharp. The white surround is the cut-out sheet, not part of the screen.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "JPEG; edges crisp at 1:1."
+   },
+   "details": {
+    "line_weights": "Red-orange outline boxes 5px; orange arc 3px; white outline box 4px; white rule 4px along the console edge; fader ribs ~3px on a 6px pitch; indicator rings ~8px white.",
+    "corners": "Top-left elbow outer radius ~90px, inner ~40px. Console edge uses 45-degree chamfers with rounded turns and a parallel white line inside. Fader knobs are rounded squares ~10px radius; lights are 70px circles.",
+    "spacing": "Readout rows 52px tall on a 70px pitch; fader columns on a 180px pitch; 20px gaps between a block and its side marker. Repeats.",
+    "type": "Condensed caps. Headline ~95px white, heavy, tightly set; readout numerals 28-40px; small labels 16-22px red-orange. Numerals right-aligned.",
+    "colour": "Lead slate blue-grey and lavender-grey with white. Accent red-orange on outline boxes, filled readouts, labels and some lights; cyan-blue on the emblem, side markers and other lights.",
+    "hierarchy": "White headline first, the blue emblem inside the orange arc second, the fader bank third, readouts last.",
+    "craft": "Outlined versus filled boxes separate idle from live values; the orange arc wraps the emblem and runs on as a connector with ring nodes; + and - keys beside each fader."
+   },
+   "defects": [
+    "Fader bodies carry a soft gradient unlike the flat blocks"
+   ],
+   "why_it_works": "Accent is mostly spent as outlines, so the two filled red readouts stand out.",
+   "path": "$LCARS_REF/Flj2n_JXgAEyNUV.jpg"
+  },
+  {
+   "id": "lcars-032",
+   "file": "FnW7GWAWIAEaVJv.jpg",
+   "native_size": [
+    4096,
+    1134
+   ],
+   "kind": "screen",
+   "family": "picard-era (wall strip with blue sweep)",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed strip with nested sweeps, readouts and an input bar; clean flat vector.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "JPEG; flat fields clean and edges crisp at 1:1."
+   },
+   "details": {
+    "line_weights": "Black hairlines 2px inside bands and following the curves; thin grey outline corner 2px; outline keys 2px orange or blue; short dash marks 3px.",
+    "corners": "Central sweep nests six bands on one centre (grey, four blues, grey), outer radius ~400px, each band ~60px wide. End caps full half-circles (~155px tall on the input bar). Corner blocks have one ~90px rounded corner.",
+    "spacing": "Key rows 52px tall on a 63px pitch (11px gaps); readout rows 90px tall on a 180px pitch; 20px gaps between blocks. Repeats.",
+    "type": "Tall thin condensed caps. Numerals ~95px in salmon or grey; 'INPUT: USER' ~80px salmon thin on navy; key labels ~32px orange; block codes 22-26px. Square-dot rows stand in for text.",
+    "colour": "Lead lavender-grey with four blues from navy to bright cyan. Accent salmon and orange on outline keys, a few numerals and short underlines.",
+    "hierarchy": "The blue sweep first, large numerals second, orange keys third.",
+    "craft": "One band in the sweep is brighter to mark the selected row, and its key turns blue to match; hairlines keep a constant offset through every curve."
+   },
+   "defects": [],
+   "why_it_works": "One strong concentric shape anchors the strip, and selection is shown by brightening a band that is already there.",
+   "path": "$LCARS_REF/FnW7GWAWIAEaVJv.jpg"
+  },
+  {
+   "id": "lcars-033",
+   "file": "Fn_WfomXEAA0QNV.jpg",
+   "native_size": [
+    4096,
+    1254
+   ],
+   "kind": "screen",
+   "family": "picard-era (wall strip with sensor dials)",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed strip with dials, tag grids and frame; clean.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "JPEG; vector edges crisp at 1:1, green dial fill is painted raster."
+   },
+   "details": {
+    "line_weights": "Dial rings ~12px outer and 4px inner; white tick bars 4px between dials; frame stroke on the right panel ~14px; red graph bars growing from 2px to 12px wide; target rings 3-6px.",
+    "corners": "Right panel framed by a single 14px stroke with ~180px corner radius; solid elbows outer radius ~130px; tags square with a 6px side marker 4px away.",
+    "spacing": "Tags 104x42px on a 54px row pitch; tag columns ~20px apart; readout rows with side markers on a 54px pitch. Repeats.",
+    "type": "Condensed caps. Dial labels 20px white on dark slate, right-aligned; tag numbers 18-20px dark on grey; pale numerals ~50px light weight; cyan title ~55px.",
+    "colour": "Lead lavender-grey with slate and navy. Accent salmon-red on three tags, side markers and the target; cyan-blue on markers and two tags; green only inside the dials; red and blue faded bar stacks.",
+    "hierarchy": "Green dials first, the salmon target and tags second, grey grids third.",
+    "craft": "Dial numerals follow the ring; grey bars carry a faint vertical gradient; bar stacks fade out toward one end."
+   },
+   "defects": [
+    "Faded bar stacks and the painted green texture depart from the flat-vector style"
+   ],
+   "why_it_works": "Texture is confined to the dials, so they read as live sensors against flat, orderly tags.",
+   "path": "$LCARS_REF/Fn_WfomXEAA0QNV.jpg"
+  },
+  {
+   "id": "lcars-034",
+   "file": "Fnbz4rZXwAQxKyt.jpg",
+   "native_size": [
+    1920,
+    2204
+   ],
+   "kind": "screen",
+   "family": "picard-era (Titan weapons panel, portrait)",
+   "exemplar": true,
+   "exemplar_reason": "Complete portrait panel with title bar, emitter schematic, controls and data grids; crisp.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "JPEG, edges crisp at 1:1."
+   },
+   "details": {
+    "line_weights": "Black hairlines 2px split grey bands; red-orange leader lines 2px; schematic outlines 3px white/cyan; toggle outlines 2px; bar-graph ribs 5px on a 9px pitch.",
+    "corners": "Top-left elbow of two nested bands, outer radius ~95px, inner ~60px, concentric. Control groups sit in 2px outline boxes with ~14px radius. Level bars end in a half-round cap.",
+    "spacing": "Title rule pair: 38px bar, 28px gap, 14px bar. Tag grid 108x38px blocks on a 107x44px pitch (6px gaps). Bar rows ~45px apart. Repeats.",
+    "type": "Condensed caps. Title ~105px salmon; 'CHARGE' ~50px; panel labels 13-16px white right-aligned; tag numbers 20px bold; button words 22px.",
+    "colour": "Lead lavender-grey and dark slate on black. Accent salmon/red-orange on title, bar-graph fills, a few tags, toggles and leader lines; cyan only in the emitter glass and bottom ticker.",
+    "hierarchy": "Title first, then the four emitters, then red bar graphs, then grey grids.",
+    "craft": "Tags use four tones (dark, mid, light, red) to suggest state; tiny orange square markers on the schematic edges; the ticker rows at the bottom fade downward."
+   },
+   "defects": [
+    "Toggle group labels at ~8px are not readable",
+    "Emitter icons use soft radial gradients unlike the flat frame"
+   ],
+   "why_it_works": "A strict tag grid and one accent colour let a very dense panel stay readable.",
+   "path": "$LCARS_REF/Fnbz4rZXwAQxKyt.jpg"
+  },
+  {
+   "id": "lcars-035",
+   "file": "Fnbz4rbXwAAPyaf.jpg",
+   "native_size": [
+    1920,
+    2204
+   ],
+   "kind": "screen",
+   "family": "picard-era (Titan weapons panel, portrait)",
+   "exemplar": true,
+   "exemplar_reason": "Complete portrait panel, mirror partner of lcars-034; crisp.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "JPEG, edges crisp at 1:1."
+   },
+   "details": {
+    "line_weights": "Red-orange path line 4px running around the frame; grey outline path 2px; black hairlines 2px; outline tags 2px; torpedo outlines 2px.",
+    "corners": "Right elbow of two nested bands, outer radius ~100px; the red path follows it at its own concentric radius ~40px inside. Lozenge markers sit on the red line. Outline panels ~40px radius.",
+    "spacing": "Small tag column 52x20px on a 32px pitch; readout rows 48px apart; torpedo icons on a 195px pitch; ticker blocks ~8px apart. Repeats.",
+    "type": "Condensed caps. Title ~105px salmon; section label ~28px grey; block labels 14-18px; tag text 9-10px.",
+    "colour": "Lavender-grey and slate on black. Accent red-orange on the title, the routing line, lozenges and outline tags; pale pink and cyan glow inside the torpedoes only.",
+    "hierarchy": "Title first, torpedo row second, red routing line third, grids last.",
+    "craft": "The red line connects separate panels into one circuit; small +/=/- keys are drawn as 1px outline squares; dotted separators between torpedoes."
+   },
+   "defects": [
+    "Tag text at 9px is soft",
+    "Torpedo interiors use glow gradients, unlike the flat frame"
+   ],
+   "why_it_works": "The single red routing line ties the layout together and shows flow without adding blocks.",
+   "path": "$LCARS_REF/Fnbz4rbXwAAPyaf.jpg"
+  },
+  {
+   "id": "lcars-036",
+   "file": "Fnbz4rdWYAAzKhi.jpg",
+   "native_size": [
+    4096,
+    1257
+   ],
+   "kind": "mockup",
+   "family": "picard-era (three Titan panels presented together)",
+   "exemplar": false,
+   "exemplar_reason": "A presentation composite: three panels shown reduced on a dark backdrop with light streaks; detail is too small to use as a reference.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": true,
+    "note": "Panels are scaled down inside the 4096px frame; small text ~7-8px and soft."
+   },
+   "details": {
+    "line_weights": "Hairlines resolve to about 1px and blur; title bars ~18px.",
+    "corners": "Elbows visible but only ~40px radius at this scale; shapes hold.",
+    "spacing": "Rhythm matches lcars-034/035/037 at roughly 0.45 scale.",
+    "type": "Titles ~40px salmon; most labels below 8px and unreadable.",
+    "colour": "Same palette: lavender-grey, slate, salmon accent, cyan touches.",
+    "hierarchy": "Three salmon title bars, then the ship in the centre panel.",
+    "craft": "Slanted panel masks and backdrop streaks are presentation dressing, not interface."
+   },
+   "defects": [
+    "Small text unreadable",
+    "Backdrop gradient and streaks are not part of the design"
+   ],
+   "why_it_works": "Shows how the three panels sit as a set; use the single-panel files for detail.",
+   "path": "$LCARS_REF/Fnbz4rdWYAAzKhi.jpg"
+  },
+  {
+   "id": "lcars-037",
+   "file": "Fnbz4rdXoAUI6RD.jpg",
+   "native_size": [
+    1920,
+    1080
+   ],
+   "kind": "screen",
+   "family": "picard-era (Titan tactical display)",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed 16:9 screen with title bar, frame, ship view and sensor readouts.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "JPEG at 1920x1080; shapes crisp, the 3D ship render slightly soft."
+   },
+   "details": {
+    "line_weights": "Frame outline strokes 3px grey-white; black hairlines 2px; orange leader lines 1-2px; dashed grid 1px at low contrast with 5px node circles; outline tags 1-2px.",
+    "corners": "Frame is a 3px outline with ~55px corner radius, doubled by a second line 6px inside. Solid elbows outer radius ~65px with a concentric inner cut-out. Level bars have half-round ends.",
+    "spacing": "Tag rows on a 22px pitch; grid cells ~95px; title bar pair 16px and 6px with a 10px gap. Repeats.",
+    "type": "Condensed caps. Title ~50px salmon; 'CONDITION:' 26px bold white with 'NORMAL' in light weight below; section labels 18px peach; tags 7-9px.",
+    "colour": "Slate and lavender-grey on black. Accent salmon on the title bar, bar graphs, outline tags, target reticle and leaders; small cyan tags and dots.",
+    "hierarchy": "Title bar, then the ship, then the red reticle, then the lower sensor panel.",
+    "craft": "Bold and light weights of one face pair a label with its value; leader lines turn at 45 degrees; dot-matrix shielding display uses only two colours."
+   },
+   "defects": [
+    "Tag text at 7-9px is unreadable",
+    "The shaded 3D ship sits apart from the flat graphics"
+   ],
+   "why_it_works": "A thin outline frame leaves the centre open, so the ship and reticle hold the eye.",
+   "path": "$LCARS_REF/Fnbz4rdXoAUI6RD.jpg"
+  },
+  {
+   "id": "lcars-038",
+   "file": "FoEnWAGWAAAVg8N.jpg",
+   "native_size": [
+    4096,
+    1148
+   ],
+   "kind": "screen",
+   "family": "picard-era (helm and navigation wall strip, orange accent)",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed strip with elbows, readout grids and labelled sections; clean.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "JPEG; flat fields clean, edges crisp at 1:1."
+   },
+   "details": {
+    "line_weights": "Black hairlines 2-3px dividing bands; thin grey outline arcs 2px; outline boxes 3px salmon; scale ticks 2px.",
+    "corners": "Main elbow nests four bands on one centre, outer radius ~290px, innermost ~60px. Blocks are square. A bracket shape uses a 6px stroke with ~45px radius.",
+    "spacing": "Readout rows 48px tall on a 70px pitch (22px gaps); 14px gap between a side marker and its block; section bars 20px tall under each group. Repeats.",
+    "type": "Condensed caps. Large numerals ~60px in salmon or cyan; block numbers 24-26px dark on grey, right-aligned; section labels ~16px.",
+    "colour": "Lead lavender-grey with slate and navy. Accent vivid orange on side markers and five tags; salmon on numerals and outline boxes; cyan on one numeral group and dash glyphs.",
+    "hierarchy": "Orange tags and markers first, big numerals second, the grey elbow third.",
+    "craft": "Orange markers carry a faint centre glow; dash-glyph clusters stand in for live text; hatched corner mark on two blocks."
+   },
+   "defects": [
+    "Orange tags use a gradient where neighbours are flat",
+    "Three accent hues (orange, salmon, cyan) compete in the lower right"
+   ],
+   "why_it_works": "Regular 70px row pitch across every group makes separate consoles read as one wall.",
+   "path": "$LCARS_REF/FoEnWAGWAAAVg8N.jpg"
+  },
+  {
+   "id": "lcars-039",
+   "file": "FpITn1YWIAAmFSJ.jpg",
+   "native_size": [
+    4096,
+    1320
+   ],
+   "kind": "screen",
+   "family": "picard-era (sensor analysis wall strip)",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed strip with dials, tag grids, target graphic and level meters; clean flat vector.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "JPEG; edges crisp at 1:1, blue dial texture is painted raster."
+   },
+   "details": {
+    "line_weights": "Dial rings ~8px grey with 3px inner rings and 3px crosshairs; target circles 2-4px; frame stroke on the right panel ~14px navy; cyan connector stroke 8px.",
+    "corners": "Solid elbows with outer radius ~130px and inner ~60px; a single thick 14px stroke frame with ~230px corner radius on the right; tags square; small red/grey 16px square status pips.",
+    "spacing": "Tags 100x36px on a 46-53px row pitch; tag columns ~14px apart; header rule 16px tall above each column. Repeats, with deliberate empty cells.",
+    "type": "Condensed caps. Tag numbers 18-20px dark on grey, right-aligned 6px from the edge; dial headers 24px; white labels on navy 18px.",
+    "colour": "Lead lavender-grey in three tones plus navy. Accent red-orange on two header rules, a few tags and the target block; cyan on a few tags, the dials and meters.",
+    "hierarchy": "Blue dials first, the red target cluster second, then tag grids.",
+    "craft": "Tone variation across tags (four greys) makes a grid look live; empty cells break the monotony; dial pips sit on the ring."
+   },
+   "defects": [
+    "Dial fill is a painted texture unlike the flat frame"
+   ],
+   "why_it_works": "Most of the screen is quiet grey tags, so six or seven coloured ones are enough to read as status.",
+   "path": "$LCARS_REF/FpITn1YWIAAmFSJ.jpg"
+  },
+  {
+   "id": "lcars-040",
+   "file": "FqB2hECXgAE94Ae.jpg",
+   "native_size": [
+    4096,
+    1626
+   ],
+   "kind": "screen",
+   "family": "picard-era helm strip framed by classic-TNG lilac panels",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed strip; shows the two generations side by side with consistent construction.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "JPEG; edges crisp at 1:1."
+   },
+   "details": {
+    "line_weights": "Black hairlines 3px inside lilac and pale-pink panels; outline tags 3px red or blue; scale ticks 2px; bracket strokes 6px double line.",
+    "corners": "Pale panel ends in a large elbow, outer radius ~230px, inner ~190px, with a hairline following a third concentric arc between them. Lilac block has one ~30px rounded corner. Tags are square; slanted parallelogram tabs on the left.",
+    "spacing": "Readout rows 56px tall on an 80px pitch; 12px gap between number block and its side marker; footer cells divided by 3px hairlines. Repeats.",
+    "type": "Condensed caps. Large numerals ~60px salmon or cyan; block numbers 26-28px black; footer codes 26px; header label 22px on lilac.",
+    "colour": "Centre: lavender-grey and slate with orange markers. Edges: lilac, pale pink and purple. Accent red-orange on tags, numerals and the round selector ring; cyan on the selector arms.",
+    "hierarchy": "Pale pink frame first by sheer brightness, then salmon numerals, then the grey centre.",
+    "craft": "The hairline inside the pale elbow keeps a constant offset through the curve; + and = keys are thin 3px glyphs; up-triangle markers in tags."
+   },
+   "defects": [
+    "Orange blocks use a glow gradient",
+    "Pale pink frame is far brighter than the content it frames"
+   ],
+   "why_it_works": "The same block-and-hairline construction is used in both palettes, so two eras read as one system.",
+   "path": "$LCARS_REF/FqB2hECXgAE94Ae.jpg"
+  },
+  {
+   "id": "lcars-041",
+   "file": "FqB2hECXsAI-wXM.jpg",
+   "native_size": [
+    4096,
+    1626
+   ],
+   "kind": "screen",
+   "family": "picard-era nav strip framed by classic-TNG lilac panels",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed strip, partner of lcars-040; clean.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "JPEG; edges crisp at 1:1."
+   },
+   "details": {
+    "line_weights": "Black hairlines 2-3px across the grey sweep; thin outline arcs 2px tracing outside the elbow; inset panel border is a doubled 5px line; outline tags 3px.",
+    "corners": "Grey sweep nests five bands on one centre, outer radius ~330px. Pale panel elbow outer ~170px, inner ~150px with a concentric hairline. Navy panel has a ~60px top-left radius.",
+    "spacing": "Readout rows 56px on an 80px pitch; side markers 18px wide with a 16px gap to the block; footer cells split by 3px hairlines. Repeats.",
+    "type": "Condensed caps. 'COIL EFFICIENCY' ~42px salmon; white body lines 18px right-aligned; one line set dark on a white chip; big numerals ~55px pale grey; block numbers 26px.",
+    "colour": "Lavender-grey and slate, navy panel, lilac and pale-pink side panels. Accent salmon on six tags, side markers and one heading; cyan on a second marker column and one tag.",
+    "hierarchy": "Pale frame, then the grey sweep with its salmon tags, then numerals.",
+    "craft": "A black label bar is cut into the sweep for 'LCARS MODE SELECT'; right-aligned body text sits on a common edge; marker colour changes by column to separate groups."
+   },
+   "defects": [],
+   "why_it_works": "A big multi-band sweep anchors the centre and every data group hangs off a common 80px row pitch.",
+   "path": "$LCARS_REF/FqB2hECXsAI-wXM.jpg"
+  },
+  {
+   "id": "lcars-042",
+   "file": "FqWBziDWwAcJi4a.jpg",
+   "native_size": [
+    4096,
+    2090
+   ],
+   "kind": "screen",
+   "family": "picard-era (transporter system display)",
+   "exemplar": true,
+   "exemplar_reason": "Complete, fully labelled composed screen with real words, clean flat vector; the most legible of the set.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "JPEG; edges crisp, flat fields clean."
+   },
+   "details": {
+    "line_weights": "Grid lines 2px; scanner frame 6px with ~18px radius; target ring 6px with cyan arc segments 12px; connector lines 5px; no outlines on bars.",
+    "corners": "Frame bands ~250px wide turn with outer radius ~180px and inner ~110px; row end caps are half-round on one side only, drawn solid, dark, or as a 2px outline to show state.",
+    "spacing": "Rows 42px tall on a 54px pitch (12px gaps); number columns right-aligned with ~30px between columns; panels separated by ~30px black. Repeats exactly across both halves.",
+    "type": "Condensed caps. Title ~105px bold grey; row labels 22px right-aligned; row numerals 44px light weight pale grey; tag numbers 20px.",
+    "colour": "Lead lavender-grey with slate and navy; teal-blue figure panels. Accent salmon on three rows and their caps; cyan on a few tags, markers and the target arcs.",
+    "hierarchy": "Title first, the six blue figure panels second, salmon rows third, numerals fourth.",
+    "craft": "Row state shown three ways at once (fill tone, cap style, label colour); large light numerals beside small bold labels; segmented cyan progress pips."
+   },
+   "defects": [],
+   "why_it_works": "One row height and pitch across the whole screen, with state carried by tone and cap style, makes dense data scannable.",
+   "path": "$LCARS_REF/FqWBziDWwAcJi4a.jpg"
+  },
+  {
+   "id": "lcars-043",
+   "file": "FrZ07VcWYAAXJG5.jpg",
+   "native_size": [
+    4096,
+    2288
+   ],
+   "kind": "screen",
+   "family": "picard-era (nacelle operating status display)",
+   "exemplar": true,
+   "exemplar_reason": "Complete, fully labelled composed screen with frame, schematics, meters and tags; clean.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "JPEG; edges crisp at 1:1."
+   },
+   "details": {
+    "line_weights": "Leader lines 3px grey or red-orange; nacelle outline 5px; meter ticks 2px with a 10px cyan fill bar; no outlines on tags.",
+    "corners": "Twin frame bands turn with outer radius ~150px and inner ~60px; each carries a 20px black square marker. Small pip squares have ~6px radius; coil cells are 44px-wide full-round lozenges.",
+    "spacing": "Tag rows 58px tall on a 70px pitch; tag columns 22px apart; coil cells on a 52px pitch; pip squares 38px on a 47px pitch. Repeats.",
+    "type": "Condensed caps. Title ~60px pale grey light weight; callout chips ~75px bold black on grey; row labels 26px; tag numbers 26px; scale numbers 12px.",
+    "colour": "Lead lavender-grey, slate and navy. Accent red-orange on alert rows, pips and leader lines; cyan-blue for coil cells and meter fills.",
+    "hierarchy": "The two blue coil rows first, callout chips second, red alert rows third.",
+    "craft": "A row in alert turns its label, tag and meter track red together; leader lines end in small round nodes; dotted status strips in the frame."
+   },
+   "defects": [
+    "Scale numerals at 12px are small against 26px labels"
+   ],
+   "why_it_works": "Colour means one thing each: blue is the machine, red is the exception, grey is everything else.",
+   "path": "$LCARS_REF/FrZ07VcWYAAXJG5.jpg"
+  },
+  {
+   "id": "lcars-044",
+   "file": "Frontier Day - 4K.png",
+   "native_size": [
+    3840,
+    2160
+   ],
+   "kind": "screen",
+   "family": "picard-era (Frontier Day fleet map, 4K)",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed wallpaper screen with frame, title block, tag columns and a labelled map; pristine vector.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "PNG, vector-sharp at 1:1; background nebula and star specks are soft by design."
+   },
+   "details": {
+    "line_weights": "Black hairlines 3px inside frame bands; title box keyline 3px with a 2px red rule; ship leader lines 2px; emblem ring 3px salmon on 62px circles; orbit path 7px peach; hex grid ~2px at very low contrast.",
+    "corners": "Frame elbows nest two bands with a 3px hairline between them, outer radius ~150px; title box has ~14px corners; tab-shaped handles with a 22px round '+' node repeat down the left and across the top.",
+    "spacing": "Left tags 142x50px on a 67px pitch (17px gaps) with an 18px side marker 14px away; top tabs on a 188px pitch; ship label is two lines 32px apart. Repeats.",
+    "type": "Condensed caps. Title ~62px lavender; map heading ~70px pale grey; ship names 26-28px cyan-blue with registry beneath, right-aligned to the leader end; tag numbers 22px.",
+    "colour": "Lead lavender-grey frame on black with a deep blue map field. Accent salmon on three tags, emblem rings, the title rule and a dashed right rail; cyan-blue for ship names and emblems; peach for the orbit line.",
+    "hierarchy": "Title block and the bright spacedock first, the peach orbit second, the field of ship labels third, frame tags last.",
+    "craft": "Every ship uses the same emblem, leader and two-line label; the frame opens at top and bottom centre to let the map breathe; dashed rail on the right edge."
+   },
+   "defects": [],
+   "why_it_works": "A calm grey frame around one saturated map, with one repeated marker design, lets about seventy labels sit without clutter.",
+   "path": "$LCARS_REF/Frontier Day - 4K.png"
+  },
+  {
+   "id": "lcars-045",
+   "file": "Frontier Day - Macbook.png",
+   "native_size": [
+    4113,
+    2658
+   ],
+   "kind": "screen",
+   "family": "picard-era (Frontier Day fleet map, MacBook)",
+   "exemplar": true,
+   "exemplar_reason": "Same composition as lcars-044 fitted to 4113x2658 with black bands above and below; pristine vector.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "PNG, vector-sharp; elements slightly larger than the 4K version."
+   },
+   "details": {
+    "line_weights": "Hairlines 3px; tab outlines 2px; orbit path 8px; leader lines 2px.",
+    "corners": "Frame elbow outer radius ~160px with a concentric 3px hairline ~25px inside the edge; tabs are rounded rectangles ~14px radius with a round '+' node.",
+    "spacing": "Top tabs on a ~188px pitch; ship label lines ~38px apart; tag pitch ~72px. Repeats.",
+    "type": "Same face. Ship names ~30px, callout labels ~44px lavender, tab numbers 24px.",
+    "colour": "Same palette as lcars-044.",
+    "hierarchy": "Same as lcars-044.",
+    "craft": "Spacedock silhouette is a flat cyan shape with fine antenna detail down to ~2px; orbit ring is broken where it passes behind the dock."
+   },
+   "defects": [],
+   "why_it_works": "Same as lcars-044; the orbit ring passing behind the dock is a small depth cue that costs nothing.",
+   "path": "$LCARS_REF/Frontier Day - Macbook.png"
+  },
+  {
+   "id": "lcars-046",
+   "file": "FvOuK1MWcAE41ex.jpg",
+   "native_size": [
+    4096,
+    2048
+   ],
+   "kind": "screen",
+   "family": "picard-era (operations console, source artwork)",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed 2:1 screen; this is the clean source of the console seen on set in lcars-047.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "JPEG; edges crisp, flat fields clean at 1:1."
+   },
+   "details": {
+    "line_weights": "Outline tags 2px salmon; inset panel keyline 2px salmon; frame hairlines 2px; thin frame strokes 3px; leader lines 2px; dotted arc of 6px dots.",
+    "corners": "Inset panel ~28px radius; frame is thin strokes with ~70px corner radius doubled by a second line; lower-right band elbow nests two bands, outer radius ~250px; level bars end in half-round caps; radial dial built from annular segments with 4px gaps.",
+    "spacing": "Tags 190x72px on a 234x95px pitch (44px and 23px gaps); small tags 102x40px on a 52px pitch; outline readouts 48px tall on a 74px pitch. Repeats.",
+    "type": "Condensed caps. Tag codes 34px bold; big numerals 55-60px light weight white; '77-IL' ~75px salmon; small tag text 18px; panel label 26px salmon.",
+    "colour": "Lead slate, navy and lavender-grey on black. Accent salmon on outline readouts, one tag per group, the dial's active wedge and side markers; cyan only in the shuttle panel.",
+    "hierarchy": "The dial with its salmon wedge first, the salmon-outlined inset panel second, the tag grids third.",
+    "craft": "Each tag grid mixes four tones and exactly one salmon tag; outline readouts carry a rule and ring marker above each pair; dial numbers are set along the arc."
+   },
+   "defects": [
+    "Cyan bar stacks fade with a gradient unlike the flat blocks"
+   ],
+   "why_it_works": "Restraint: one salmon tag per group and a single active wedge tell you where to look.",
+   "path": "$LCARS_REF/FvOuK1MWcAE41ex.jpg"
+  },
+  {
+   "id": "lcars-047",
+   "file": "FvOvNvxWIAMYXvp.jpg",
+   "native_size": [
+    1920,
+    800
+   ],
+   "kind": "set-photo",
+   "family": "picard-era (film frame of the operations console)",
+   "exemplar": false,
+   "exemplar_reason": "A film still shot at an angle with a hand over the screen; shows the design in use, not a reference for measurement.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "heavy",
+    "upscaled_or_soft": true,
+    "note": "1920x800 video frame: soft focus, perspective skew, colour graded teal, compression blocking in dark areas."
+   },
+   "details": {
+    "line_weights": "Not measurable; hairlines blur to 1-2px.",
+    "corners": "Rounded inset panel and frame corners visible; radii not measurable under perspective.",
+    "spacing": "Tag grid rhythm matches lcars-046 by eye; not measurable.",
+    "type": "Large numerals readable; small tag text is not.",
+    "colour": "On camera the greys read as pale blue-white and salmon as pinkish red; blacks lift to dark teal.",
+    "hierarchy": "Bright pale frame blocks first, then the salmon wedge and panel.",
+    "craft": "Real screen glow and reflection on the glass."
+   },
+   "defects": [
+    "Soft",
+    "Perspective distortion",
+    "Compression artefacts"
+   ],
+   "why_it_works": "Proof that the flat artwork survives a dim set and a camera: big light blocks and one warm accent still read.",
+   "path": "$LCARS_REF/FvOvNvxWIAMYXvp.jpg"
+  },
+  {
+   "id": "lcars-048",
+   "file": "FvOvNvzWAAMltlL.jpg",
+   "native_size": [
+    1920,
+    800
+   ],
+   "kind": "set-photo",
+   "family": "picard-era (film frame of the operations console, alert text state)",
+   "exemplar": false,
+   "exemplar_reason": "A film still at an angle; shows an overlay state, not a clean reference.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "heavy",
+    "upscaled_or_soft": true,
+    "note": "1920x800 video frame: bloom on bright tags, perspective skew, sharpening halos, compression noise."
+   },
+   "details": {
+    "line_weights": "Not measurable; frame keyline reads ~2px.",
+    "corners": "Rounded inset panel and nested frame corners visible; not measurable.",
+    "spacing": "Tag grid of five columns by five rows, evenly pitched by eye.",
+    "type": "Two overlay headlines in wide rounded caps, cream and salmon, with glow; they differ from the condensed face used in the artwork. Tag codes readable, small text not.",
+    "colour": "Tags bloom to near white; salmon overlay text; red level bars at right.",
+    "hierarchy": "The two headlines first, then the white tag grid.",
+    "craft": "Overlay messages sit across the panel edge rather than inside a box, so they read as urgent."
+   },
+   "defects": [
+    "Soft",
+    "Bloom clips light tags to white",
+    "Perspective distortion"
+   ],
+   "why_it_works": "Shows the alert pattern: large glowing text laid over the normal screen without rearranging it.",
+   "path": "$LCARS_REF/FvOvNvzWAAMltlL.jpg"
+  },
+  {
+   "id": "lcars-049",
+   "file": "FvOvNvzWcAU8ul4.jpg",
+   "native_size": [
+    1920,
+    800
+   ],
+   "kind": "set-photo",
+   "family": "picard-era (film frame of the operations console, course state)",
+   "exemplar": false,
+   "exemplar_reason": "A film still at an angle with a figure blocking the right side.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "heavy",
+    "upscaled_or_soft": true,
+    "note": "1920x800 video frame: soft, graded teal, compression noise."
+   },
+   "details": {
+    "line_weights": "Not measurable; cyan bracket strokes ~3px.",
+    "corners": "Bracket reticle with square corners and side ticks; rounded inset panel.",
+    "spacing": "Not measurable.",
+    "type": "Overlay text in wide rounded caps: peach 'COURSE LAID IN' and glowing cyan bearing line ~45px; small numerals partly readable.",
+    "colour": "Star field in the inset; cyan reticle and bearing text; salmon side markers and outline tags.",
+    "hierarchy": "Cyan bearing line first, reticle second, tag grid third.",
+    "craft": "The inset panel is reused as a star-field viewport, same frame as in lcars-046."
+   },
+   "defects": [
+    "Soft",
+    "Occluded on the right",
+    "Perspective distortion"
+   ],
+   "why_it_works": "Shows one frame hosting different content states without changing the layout.",
+   "path": "$LCARS_REF/FvOvNvzWcAU8ul4.jpg"
+  },
+  {
+   "id": "lcars-050",
+   "file": "FvSPYN2XgAMQMHq.jpg",
+   "native_size": [
+    4096,
+    1742
+   ],
+   "kind": "screen",
+   "family": "picard-era master systems display (Sagan class, fan or production-style cutaway)",
+   "exemplar": true,
+   "exemplar_reason": "Complete, composed ultrawide MSD with title bars, frame, cutaways, callouts, spec box and deck list; the richest single reference in the batch.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "JPEG 4096x1742; shapes crisp, but the smallest callout text (7-9px) is soft."
+   },
+   "details": {
+    "line_weights": "Outer page keyline 4px with ~70px corner radius; frame hairlines 3px; hull outline 4px pale; red leader lines 2px ending in 6px dots; grid lines 1px at low contrast; gauge rings 8px on 60px circles.",
+    "corners": "Frame elbows nest two bands, outer radius ~85px, inner ~45px. Title bars start with a half-round cap. Pill buttons are full-round, 26px tall. Spec and output boxes are black with ~20px radius set into a slate tab.",
+    "spacing": "Deck list columns on a 181px pitch, lines 17px apart; pill rows 32px apart with 10-12px gaps; frame bars split by 6px black gaps. Repeats.",
+    "type": "Condensed caps. Title bars ~50px bold white; 'DECK LIST' ~50px red-orange; section heads 20-22px salmon; deck entries 10px red-orange; callouts 8-9px.",
+    "colour": "Lead lavender-grey and slate frame on black. Accent red-orange throughout the ship (coils, tanks, conduits), leader lines, headings and deck list; light blue on pill buttons and gauges.",
+    "hierarchy": "The lit ship cutaways first, title bars second, the blue pill row third, text blocks last.",
+    "craft": "Deck headers are red chips with dark text and entries are red text on black, one colour doing two jobs; leader lines run in parallel bundles with rounded turns; faint ellipses suggest field geometry."
+   },
+   "defects": [
+    "Callout and deck text at 8-10px is soft and hard to read",
+    "Glow gradients inside the coils differ from the flat frame"
+   ],
+   "why_it_works": "The frame stays grey and flat so the ship can carry all the colour and detail.",
+   "path": "$LCARS_REF/FvSPYN2XgAMQMHq.jpg"
+  },
+  {
+   "id": "lcars-051",
+   "file": "FvX6fbNWwAA8xKy.jpg",
+   "native_size": [
+    2650,
+    2259
+   ],
+   "kind": "palette",
+   "family": "palette explainer sheet (Picard-series palettes with film stills)",
+   "exemplar": false,
+   "exemplar_reason": "An explainer graphic with swatches, captions and video stills; not a screen.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "Swatches and type are crisp; embedded film stills are low-resolution and soft."
+   },
+   "details": {
+    "line_weights": "No strokes; swatch blocks butt together with no gaps.",
+    "corners": "All square.",
+    "spacing": "Four equal swatches per row, ~605px wide by 215px tall; ~50px between swatch row and still.",
+    "type": "Condensed sans, mixed case for captions (~50px) and caps for headings (~95px); hex codes ~58px right-aligned inside each swatch.",
+    "colour": "Row one: 1B3F56, 46A5BE, 8CF9FF, E6B89C. Row two (warm variant): 402319, 9A5638, F9C48C, A3DCE8.",
+    "hierarchy": "Headings, then swatches, then stills.",
+    "craft": "Hex text flips white or black by swatch lightness."
+   },
+   "defects": [
+    "Stills are soft and letterboxed"
+   ],
+   "why_it_works": "Useful as a stated colour source: it names exact hex values for two palette variants.",
+   "path": "$LCARS_REF/FvX6fbNWwAA8xKy.jpg"
+  },
+  {
+   "id": "lcars-052",
+   "file": "FwKXgw7XgAI94Ux.jpg",
+   "native_size": "4096x2816",
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed multi-panel screen, flat art, high resolution; only light JPEG softening.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "JPEG, edges clean at 1:1; faint ringing on small digits."
+   },
+   "details": {
+    "line_weights": "Black separators inside grey blocks 2px, consistent. Gauge ticks 2px; gauge ring strokes about 6px and 3px.",
+    "corners": "Elbows are swept quarter curves: outer radius about 110px, inner about 55px, same in each elbow seen. Label cells square. End caps are half-round pills on the bottom rows only.",
+    "spacing": "Label cells about 28px tall with an 8px gap, repeated down every column; 8px between columns. Panels separated by wide black fields, not lines.",
+    "type": "One condensed sans, all caps. Cell numbers about 17px cap height, right-aligned to an 8px inset. Readouts about 60px in cyan. Headers about 16px, right-aligned.",
+    "colour": "Lead is slate grey-blue in four tones. Salmon and red-orange on single cells (roughly 1 in 8). Cyan on single cells, slider tracks and the big readouts.",
+    "hierarchy": "Centre nebula graphic first, then the cyan GHz readouts, then the grey frame, then cell numbers.",
+    "craft": "Dark-on-light and light-on-dark text flips with the cell tone. Dotted rows as quiet filler. Thin 2px keylines split large blocks into ledger cells."
+   },
+   "defects": [
+    "Slight JPEG ringing around 17px digits"
+   ],
+   "why_it_works": "Four grey tones carry all structure, so the few salmon and cyan cells read at once. One cell height and one gap repeat everywhere.",
+   "path": "$LCARS_REF/FwKXgw7XgAI94Ux.jpg"
+  },
+  {
+   "id": "lcars-053",
+   "file": "FwKXgwxX0AAIROS.jpg",
+   "native_size": "2048x1536",
+   "kind": "set-photo",
+   "family": "picard-era",
+   "exemplar": false,
+   "exemplar_reason": "Phone photo of set monitors at an angle, with glare, a chair and perspective skew.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "heavy",
+    "upscaled_or_soft": true,
+    "note": "Phone sharpening halos and noise; small text unreadable."
+   },
+   "details": {
+    "line_weights": "Not measurable; strokes smeared by sharpening.",
+    "corners": "Same swept elbows as lcars-052, seen in perspective.",
+    "spacing": "Not measurable.",
+    "type": "Only the large GHz readout is legible; cell numbers are not readable.",
+    "colour": "On the physical screens the black ground reads deep blue and greys read near white; reds and cyans are far more saturated than in the flat art.",
+    "hierarchy": "Glowing circular graphics first, then white frame bars.",
+    "craft": "Shows the art as built: same layout as lcars-052 running on a curved wall of displays with lit trim."
+   },
+   "defects": [
+    "Perspective skew",
+    "Oversharpened",
+    "Colour shifted by the camera"
+   ],
+   "why_it_works": "Useful only as proof of how the flat art looks on set: contrast and saturation rise a great deal.",
+   "path": "$LCARS_REF/FwKXgwxX0AAIROS.jpg"
+  },
+  {
+   "id": "lcars-054",
+   "file": "GHvV_ZZW4AAmpIV.jpg",
+   "native_size": "1800x1398",
+   "kind": "set-photo",
+   "family": "classic-tng",
+   "exemplar": false,
+   "exemplar_reason": "Photo of a printed transparency clipped to a rail outdoors; reflections and skew.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": true,
+    "note": "Text edges soft at 1:1; reflections cross the art."
+   },
+   "details": {
+    "line_weights": "Leader lines about 2px, single weight, with rounded right-angle bends.",
+    "corners": "Classic elbow: a wide vertical bar turning into a thin horizontal bar with a large inner radius. Bars have square ends.",
+    "spacing": "Stacked horizontal bars with a thin black gap of about 6px; not measurable precisely.",
+    "type": "Condensed sans, all caps. Title about 45px, callouts about 13px. Callouts in white, orange and lavender by category.",
+    "colour": "Peach-orange lead with lavender and tan blocks on black. Colour codes the callout text, not just the frame.",
+    "hierarchy": "Title and ship name first, ship drawings second, callouts third.",
+    "craft": "Leader lines all bend with the same radius and end on the drawing."
+   },
+   "defects": [
+    "Reflections and glare",
+    "Soft focus"
+   ],
+   "why_it_works": "The frame is three flat colours and one elbow; the drawing and callouts do the rest.",
+   "path": "$LCARS_REF/GHvV_ZZW4AAmpIV.jpg"
+  },
+  {
+   "id": "lcars-055",
+   "file": "Intrepid Ultawide.png",
+   "native_size": "13840x5911",
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed screen, lossless and very large. The frame art is crisp; only the ship picture is soft.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Frame and linework are crisp vector output. The ship is a raster enlarged past its detail: blurred windows and stair-stepped silhouette."
+   },
+   "details": {
+    "line_weights": "Grid lines 4px at about 110px pitch. Dashed major grid 6px with about 22px dashes. Node rings 46px across with a 6px stroke. Warp-core linework 3px throughout.",
+    "corners": "Label cells have about 12px rounded corners here. Frame blocks have one large rounded corner, about 230px radius. Bars are square-ended.",
+    "spacing": "Label cells about 67px tall with a 22px gap. Thin bars 32 to 38px tall. All scale as roughly 3.4x the 4K versions.",
+    "type": "Condensed sans caps; cell numbers about 42px, right-aligned. Ship name in salmon, large, tracked normally.",
+    "colour": "Slate greys in three tones; salmon for the ship name, a few cells and bracket marks; cyan for numeric readouts and one slider. Dark red only as thin outline rings in the core diagram.",
+    "hierarchy": "Blue ship first, salmon ship name second, grey frame third, then cells.",
+    "craft": "A faint 4px grid and dashed majors sit under the ship at very low contrast. Outline-only cells show an off state."
+   },
+   "defects": [
+    "Ship raster is soft and stair-stepped at native size",
+    "Outer 190px dark-grey border with rounded corners is a presentation frame, not part of the screen"
+   ],
+   "why_it_works": "The grid is barely visible, so the ship and its name carry the screen while the frame stays in three greys.",
+   "path": "$LCARS_REF/Intrepid Ultawide.png"
+  },
+  {
+   "id": "lcars-056",
+   "file": "LCARS-Palette-23-01.jpg",
+   "native_size": "2550x2985",
+   "kind": "palette",
+   "family": "classic-tng",
+   "exemplar": false,
+   "exemplar_reason": "A fan-made palette reference sheet with hex values and small sample screens, not a screen.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "Viewed whole only; hex labels legible."
+   },
+   "details": {
+    "line_weights": "Not applicable.",
+    "corners": "Swatches are full pills.",
+    "spacing": "Three columns by ten rows of swatches, even gaps.",
+    "type": "Condensed caps for hex values; an italic display face for the title.",
+    "colour": "30 values in three shades each: violets, plums, magentas, oranges, peaches, reds. States dark shades are rare and medium and light common.",
+    "hierarchy": "Title, then swatch grid.",
+    "craft": "Pairs replicated values with the raw scan beside them."
+   },
+   "defects": [],
+   "why_it_works": "As data: it gives the classic palette as hex with a usage note (pick a primary, use its opposite as accent).",
+   "path": "$LCARS_REF/LCARS-Palette-23-01.jpg"
+  },
+  {
+   "id": "lcars-057",
+   "file": "LCARS-Pallette-2021.jpg",
+   "native_size": "1920x1419",
+   "kind": "palette",
+   "family": "classic-tng",
+   "exemplar": false,
+   "exemplar_reason": "Nine colour pills with hex labels on black.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "Viewed whole; labels legible."
+   },
+   "details": {
+    "line_weights": "Not applicable.",
+    "corners": "Full pills about 450x185px.",
+    "spacing": "Two columns, even row gap about 75px.",
+    "type": "Condensed heavy caps, right-aligned inside each pill, black on colour.",
+    "colour": "Plum #7b506c, lavender #b5a4d0, tan #d29a7f, orange #ea953a, peach #eeb379, mauve #9c698a, violet #b195e0, pink #c082a9, clay #c47d69.",
+    "hierarchy": "Flat list.",
+    "craft": "None beyond clean pills."
+   },
+   "defects": [],
+   "why_it_works": "As data only: nine named classic values.",
+   "path": "$LCARS_REF/LCARS-Pallette-2021.jpg"
+  },
+  {
+   "id": "lcars-058",
+   "file": "Original-Scan.jpg",
+   "native_size": "10200x14032",
+   "kind": "print-sheet",
+   "family": "classic-tng",
+   "exemplar": false,
+   "exemplar_reason": "Flatbed scan of printed translites (a face sheet, a swatch sheet and a DS9 panel card), not a composed screen.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Scan is fine enough to show inkjet dots, dust and scratches at 1:1."
+   },
+   "details": {
+    "line_weights": "Not measurable as design; edges are ragged print dots about 15px deep.",
+    "corners": "Swatches are pills.",
+    "spacing": "Swatch grid 3 by 10.",
+    "type": "Only on the small DS9 card; not examined at native size.",
+    "colour": "Printed values differ from the replicated hex set: the print is grainier and warmer.",
+    "hierarchy": "Not applicable.",
+    "craft": "Evidence of the original medium: colour came from backlit inkjet film, so exact values were never fixed."
+   },
+   "defects": [
+    "Dust, scratches and coloured dot fringes from the print and scan"
+   ],
+   "why_it_works": "Primary source for the classic palette; useful to explain why classic colours vary between sources.",
+   "path": "$LCARS_REF/Original-Scan.jpg"
+  },
+  {
+   "id": "lcars-059",
+   "file": "PIC-S1Palette.png",
+   "native_size": "1449x297",
+   "kind": "palette",
+   "family": "picard-era",
+   "exemplar": false,
+   "exemplar_reason": "Five swatches with hex labels.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Small image; viewed whole at near native size."
+   },
+   "details": {
+    "line_weights": "Not applicable.",
+    "corners": "Square swatches.",
+    "spacing": "Five equal squares with equal gaps.",
+    "type": "Condensed light caps, right-aligned at the bottom of each swatch; text colour flips for contrast.",
+    "colour": "Red-orange E7442A, light slate 9EA5BA, mid slate 6D748C, dark slate 2F3749, near-black 111419.",
+    "hierarchy": "Flat.",
+    "craft": "The label on the darkest swatch is set in the accent red."
+   },
+   "defects": [],
+   "why_it_works": "As data: the whole Picard-era system is one accent, three slates and a near-black.",
+   "path": "$LCARS_REF/PIC-S1Palette.png"
+  },
+  {
+   "id": "lcars-060",
+   "file": "PIC-S2Palette.jpg",
+   "native_size": "424x886",
+   "kind": "palette",
+   "family": "picard-era",
+   "exemplar": false,
+   "exemplar_reason": "Screenshot of an application swatch list with RGB values.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "Small; all values legible."
+   },
+   "details": {
+    "line_weights": "Not applicable.",
+    "corners": "Not applicable.",
+    "spacing": "Not applicable.",
+    "type": "Application UI text, not LCARS.",
+    "colour": "Black; four slates (47,55,73) (82,89,110) (109,116,140) (158,165,186); three reds (231,68,42) (255,103,83) (255,151,123); three blues (28,60,85) (42,113,147) (55,166,209).",
+    "hierarchy": "Flat list.",
+    "craft": "None."
+   },
+   "defects": [],
+   "why_it_works": "As data: adds a three-step red ramp and a three-step blue ramp to the season 1 set.",
+   "path": "$LCARS_REF/PIC-S2Palette.jpg"
+  },
+  {
+   "id": "lcars-061",
+   "file": "MBP Tactical.png",
+   "native_size": "3456x2234",
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": true,
+   "exemplar_reason": "One complete composed screen, lossless and crisp. It sits on a dark presentation card with a 120px margin.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Vector-crisp frame; ship is a clean render."
+   },
+   "details": {
+    "line_weights": "Black keylines between nested elbow bands 4px. Accent wires 3px. Grid dashes about 2px with 12px node rings at about 170px pitch. Vertical rails 10px and 4px pairs.",
+    "corners": "Elbows are three concentric bands in three slate tones, each split by a 4px black keyline, radii stepping in by the band width. Cells square. Header bars are parallelograms with a slanted left end.",
+    "spacing": "Cells 27px tall, 8px gap, 6px between a cell pair. Header double bar: 36px bar, 44px gap, 10px rule.",
+    "type": "Condensed sans caps in two weights: heavy for CONDITION (about 70px) and light for NORMAL. Cell numbers about 15px, right-aligned. Section titles about 28px in peach.",
+    "colour": "Three slates lead. Red-orange is spent on the title bar and title, wire paths, the target reticle and readout digits. Cyan only in three small cells and scatter dots.",
+    "hierarchy": "Red title bar, then ship, then red reticle, then slate frame.",
+    "craft": "Mixed heavy and light weight in one label. Outline-only red boxes for inactive readouts. Dotted scatter fields as texture."
+   },
+   "defects": [],
+   "why_it_works": "Red is reserved for title, wiring and targeting, so it reads as the tactical layer over a neutral slate frame.",
+   "path": "$LCARS_REF/Picard LCARS Wallpapers/16_10 (MacBook Pro)/MBP Tactical.png"
+  },
+  {
+   "id": "lcars-062",
+   "file": "MBP Weapons.png",
+   "native_size": "3456x2234",
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": true,
+   "exemplar_reason": "Two complete composed screens side by side (Phaser Banks, Photon Torpedoes), lossless and crisp. Usable if split into two.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Smallest labels about 9px tall and still legible."
+   },
+   "details": {
+    "line_weights": "Outline strokes on tubes and gauges 3px. Hairline rules 2px. Bar-graph ticks 6px wide with 4px gaps.",
+    "corners": "Small cells have about 4px rounded corners; pill ends on toggle rows; large blocks have one rounded corner of about 60px. One trapezoid block with a slanted side.",
+    "spacing": "Readout rows 27px tall with 12px gaps. Meter rows repeat at about 38px pitch. Columns align across the two screens.",
+    "type": "Condensed caps. Titles about 105px in red-orange. Button words (FIRE, RELEASE, ENGAGE) about 22px. Micro labels about 9px.",
+    "colour": "Slate frame; red-orange for titles, bar-graph fills, wire outlines and alert digits; cyan-teal inside the round gauges and thin rule stacks at the bottom.",
+    "hierarchy": "Red titles, then the four emitter graphics, then gauges, then slate controls.",
+    "craft": "Bottom strip of thin red and cyan rule stacks acts as a quiet footer. Peach glow inside tube graphics is the only gradient."
+   },
+   "defects": [
+    "Two screens in one file"
+   ],
+   "why_it_works": "Dense but ordered: every small control snaps to the same row height, and colour is limited to red for state and cyan for sensors.",
+   "path": "$LCARS_REF/Picard LCARS Wallpapers/16_10 (MacBook Pro)/MBP Weapons.png"
+  },
+  {
+   "id": "lcars-063",
+   "file": "21-9 V1.png",
+   "native_size": "3440x1440",
+   "kind": "collage",
+   "family": "picard-era",
+   "exemplar": false,
+   "exemplar_reason": "Tactical and Photon Torpedoes screens reduced and placed on slanted cards for an ultrawide wallpaper; a rearrangement of lcars-061 and 062, with micro text below reading size.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Crisp, but art is scaled to about 0.6x, so smallest labels are about 5 to 6px and unreadable."
+   },
+   "details": {
+    "line_weights": "Wires about 2px; hairlines 1px.",
+    "corners": "Same construction as 061 and 062 at smaller scale.",
+    "spacing": "Cells about 17px tall with 5px gaps.",
+    "type": "Titles about 40px; micro labels not readable.",
+    "colour": "Same slate, red-orange and cyan use as the sources.",
+    "hierarchy": "Two red title bars, then ship, then torpedo tubes.",
+    "craft": "Slanted card edge between the two screens."
+   },
+   "defects": [
+    "Micro text unreadable at native size",
+    "Derived layout, not an original screen"
+   ],
+   "why_it_works": "Shows the system survives reduction: structure still reads when the small text does not.",
+   "path": "$LCARS_REF/Picard LCARS Wallpapers/21_9 Ultrawide/21-9 V1.png"
+  },
+  {
+   "id": "lcars-064",
+   "file": "21-9 V2.png",
+   "native_size": "3440x1440",
+   "kind": "collage",
+   "family": "picard-era",
+   "exemplar": false,
+   "exemplar_reason": "Phaser Banks and Tactical screens reduced onto slanted cards for an ultrawide wallpaper; derived from lcars-061 and 062.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Crisp. Art is at about 0.7x of the MacBook versions; micro labels about 6 to 7px, at the edge of reading."
+   },
+   "details": {
+    "line_weights": "Keylines in elbows about 3px; grid dashes 1px with 8px node rings at about 110px pitch.",
+    "corners": "Same nested three-band elbows as 061.",
+    "spacing": "Cells about 18px tall with 6px gaps.",
+    "type": "CONDITION heading about 40px heavy with NORMAL light beneath; section titles about 24px peach; micro labels barely legible.",
+    "colour": "Same as sources: slate lead, red-orange for titles, bars and wires, cyan for three value cells and sensor dots.",
+    "hierarchy": "Two red title bars, ship, then gauges.",
+    "craft": "A slanted dark strip separates the two cards and repeats the parallelogram angle of the header bars."
+   },
+   "defects": [
+    "Micro text near unreadable",
+    "Derived layout"
+   ],
+   "why_it_works": "The card slant matches the header-bar slant, so even the presentation follows the system's one diagonal.",
+   "path": "$LCARS_REF/Picard LCARS Wallpapers/21_9 Ultrawide/21-9 V2.png"
+  },
+  {
+   "id": "lcars-065",
+   "file": "4K Tactical .png",
+   "native_size": "3840x2160",
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": true,
+   "exemplar_reason": "Same Tactical screen as lcars-061 on a wider card with larger margins; complete and lossless. Prefer 061 for scale, this for 16:9.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Crisp; art at about 0.8x of the MacBook version."
+   },
+   "details": {
+    "line_weights": "Red wires 2 to 3px; black keylines in elbows 3px; slider tick marks 2px.",
+    "corners": "Nested three-band elbows; red wire paths turn with a consistent radius of about 45px; small red outline pills 16px wide as wire terminals.",
+    "spacing": "Keypad cells 36x24px with 8px gaps. Red tick squares 10px at about 38px pitch.",
+    "type": "Readout digits about 20px in red-orange inside a 1px red outline box; cyan value cells with about 20px text.",
+    "colour": "Slate lead; red-orange for wires, terminals, ticks and digits; cyan in three stacked cells bottom right; white for scatter dots.",
+    "hierarchy": "Title bar, ship, reticle, then the elbow frame.",
+    "craft": "Level bar of stacked rounded rules fades from red to grey toward the bottom. Scatter dots vary in size and brightness."
+   },
+   "defects": [],
+   "why_it_works": "Thin red wires with pill terminals connect widgets like a circuit, which ties scattered small parts into one drawing.",
+   "path": "$LCARS_REF/Picard LCARS Wallpapers/4K/4K Tactical .png"
+  },
+  {
+   "id": "lcars-066",
+   "file": "4K Weapons.png",
+   "native_size": "3840x2160",
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": true,
+   "exemplar_reason": "Two complete screens (Phaser Banks, Photon Torpedoes) on separate cards, lossless. Same art as lcars-062 at 16:9; usable if split.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Crisp; 8px labels still legible."
+   },
+   "details": {
+    "line_weights": "Outlines on torpedo icons 2px; hairline section rules 2px; thin rule stacks at the bottom 2px lines with 4px gaps.",
+    "corners": "Blocks have one rounded corner of about 55px; a 3px outline follows it 14px outside, concentric. One trapezoid block with a hatched corner mark.",
+    "spacing": "Value cells 36px tall with 8px gaps; ten torpedo icons at an even 75px pitch.",
+    "type": "Condensed caps. Block labels about 16px, bottom-right aligned in their block. Section title about 28px light weight.",
+    "colour": "Three slates plus a dark navy block; red-orange for outline cells with a small triangle, and one wire; cyan for the lower rule stacks and one tick column.",
+    "hierarchy": "Red titles, emitter and tube graphics, then slate blocks, then micro rows.",
+    "craft": "Labels sit in the bottom-right corner of big blocks. Dotted captions under each icon differ slightly, which avoids a stamped look."
+   },
+   "defects": [
+    "Two screens in one file"
+   ],
+   "why_it_works": "Large quiet slate blocks give the eye rest between dense clusters, and outline-only red cells signal state without adding fill.",
+   "path": "$LCARS_REF/Picard LCARS Wallpapers/4K/4K Weapons.png"
+  },
+  {
+   "id": "lcars-067",
+   "file": "Preview.png",
+   "native_size": "2618x1440",
+   "kind": "mockup",
+   "family": "picard-era",
+   "exemplar": false,
+   "exemplar_reason": "Product mockup: eight device frames on a desk showing different screens at small size.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Crisp, but each screen is tiny; labels inside devices are 4 to 6px and unreadable."
+   },
+   "details": {
+    "line_weights": "Not measurable at this scale.",
+    "corners": "Each device layout keeps a large rounded black content window cut into slate frame bars.",
+    "spacing": "Not measurable.",
+    "type": "Only the panel headings (VOICE ANALYSIS, SECURE TRANSMISSION ENABLED) are readable, about 14px.",
+    "colour": "Slate frame; cyan for the emblem and starfield image; thin red and cyan stripes as the only accents on the frame.",
+    "hierarchy": "Emblem first on every device, frame second.",
+    "craft": "Shows the same frame adapted to ultrawide, desktop, laptop, tablet, phone and watch: the frame bars thin out and the content window stays dominant."
+   },
+   "defects": [
+    "Screens too small to judge detail"
+   ],
+   "why_it_works": "Useful as evidence of how the layout scales across sizes, not as a screen reference.",
+   "path": "$LCARS_REF/Preview.png"
+  },
+  {
+   "id": "lcars-068",
+   "file": "Screenshot 2023-03-22 at 09.21.25.png",
+   "native_size": "2013x1132",
+   "kind": "other",
+   "family": "picard-era",
+   "exemplar": false,
+   "exemplar_reason": "A partial screen: only the lower half is drawn, upper half empty black. Looks like a crop or work in progress.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Crisp screenshot."
+   },
+   "details": {
+    "line_weights": "Elbow keylines 2px; content-window outline 3px light slate; red outline cells 1px.",
+    "corners": "Two-band elbow with about 115px outer radius; content window has about 22px rounded corners with a notch for the title.",
+    "spacing": "Red outline cells 22px tall with 6px gaps; keypad cells 22x14px.",
+    "type": "Section titles about 22px light weight in peach (MAGNETIC CONTAINMENT FIELD, ANTI-DEUTERIUM STORAGE). Cell text about 9px.",
+    "colour": "Two slates; peach for titles; red-orange for outline cells and digits; cyan in one small bar cluster.",
+    "hierarchy": "Elbow frames, then peach titles.",
+    "craft": "Title sits in a notch cut from the window's top edge so the outline runs around it."
+   },
+   "defects": [
+    "Incomplete composition"
+   ],
+   "why_it_works": "Shows the title-notch detail clearly, but it is not a finished screen.",
+   "path": "$LCARS_REF/Screenshot 2023-03-22 at 09.21.25.png"
+  },
+  {
+   "id": "lcars-069",
+   "file": "Titan - Alerts - Macbook.png",
+   "native_size": "4113x2658",
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": true,
+   "exemplar_reason": "Complete, dense, composed full screen, lossless and crisp at native size. One of the richest in the set.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Crisp vector frame; ship art is detailed and clean."
+   },
+   "details": {
+    "line_weights": "Ship outline in red-orange 8px. Chart lines 6px cyan. Chart frame 3px. Slider tracks 8px with a 12x36px white thumb. Tick marks 3px.",
+    "corners": "Three shapes only: square cells, full pills (36px tall, 18px radius), and large swept elbows. Panel headers end in a quarter-round tab.",
+    "spacing": "Rows 36px tall with 8px gaps everywhere: cells, pills and slider rows. Red indicator bars 24px wide at 60px pitch.",
+    "type": "Condensed caps. Cell numbers about 18px right-aligned. Panel headers about 20px. Large light-weight heading about 60px (MAGNETIC CONTAINMENT FIELD). Cyan numerals about 45px.",
+    "colour": "Four slates lead. Red-orange: ship outline, alert cells, slider rows in alert, the indicator row. Cyan: chart lines, slider fills, numerals. Salmon as a lighter alert step.",
+    "hierarchy": "Ship with its red outline first, red indicator row second, cyan charts third, slate frame last.",
+    "craft": "The indicator row fades from bright red to nearly black left to right. Pills and square cells mix in one row to mark different data types. Slider scales carry tiny numbered ticks."
+   },
+   "defects": [],
+   "why_it_works": "One row height and one gap hold a very dense screen together, and red is spent on exactly the things in alert.",
+   "path": "$LCARS_REF/Titan - Alerts - Macbook.png"
+  },
+  {
+   "id": "lcars-070",
+   "file": "Titan - Alerts 2 - 4K.png",
+   "native_size": "3840x2160",
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed full screen at 16:9, lossless and crisp. Same layout as lcars-069 without the red indicator row; an empty black band sits in its place.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Crisp; smallest labels about 10px and legible."
+   },
+   "details": {
+    "line_weights": "Black keylines between elbow bands 3px. Gauge scale ticks 2px. Chart overlay lines 3px cyan and light slate. Core diagram linework 2px.",
+    "corners": "Elbows of two or three concentric bands with a thin keyline. Cells square, pills full radius, half-pill end caps closing each cell row.",
+    "spacing": "Cells 30px tall with 8 to 12px gaps; pill rows 22px tall; number-table rows at 18px pitch in loose groups.",
+    "type": "Condensed caps. Cell numbers about 15px right-aligned. Number tables about 14px, right-aligned in columns, coloured grey, cyan and red by column group.",
+    "colour": "Slates lead. Red-orange on single alert cells, a short bar under a block and table rows. Cyan for chart fills, one gauge frame and table columns.",
+    "hierarchy": "Ship first, then elbows, then charts, then number tables.",
+    "craft": "Number tables with irregular row grouping read as live data. One gauge of four is framed in cyan to mark selection."
+   },
+   "defects": [
+    "Wide empty black band across the middle where the indicator row sits in the sibling file"
+   ],
+   "why_it_works": "The right-aligned coloured number columns add texture without adding shapes, and selection is shown by swapping one frame to cyan.",
+   "path": "$LCARS_REF/Titan - Alerts 2 - 4K.png"
+  },
+  {
+   "id": "lcars-071",
+   "file": "Titan - Alerts 2 - Macbook.png",
+   "native_size": "4113x2658",
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed full screen, lossless and crisp. In the views read it matches lcars-069 (same layout, red indicator row present); treat the two as one exemplar.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Crisp."
+   },
+   "details": {
+    "line_weights": "Keylines between elbow bands 3 to 4px; content-window outline 5px light slate; slider tick marks 3px.",
+    "corners": "Three nested elbows share one centre, radii about 290, 250 and 180px. Content window corner about 45px. Pills 36px tall, full radius.",
+    "spacing": "Cells 36px tall with 8px gaps; a 10px colour tab sits 8px left of each cell; pill pairs 22px tall with 6px gap.",
+    "type": "Condensed caps; cell numbers about 18px right-aligned with about 10px inset; slider labels about 16px on the coloured row head.",
+    "colour": "Three slates in the elbows, lightest outside. Red-orange and salmon on alert cells and slider rows; cyan on slider fills and one tab.",
+    "hierarchy": "Elbow frame, then alert rows, then pills.",
+    "craft": "A narrow colour tab beside each cell carries status separately from the cell fill, so a grey cell can still be flagged."
+   },
+   "defects": [
+    "Near duplicate of lcars-069"
+   ],
+   "why_it_works": "Status lives in a small tab, not the whole cell, which keeps most of the surface neutral.",
+   "path": "$LCARS_REF/Titan - Alerts 2 - Macbook.png"
+  },
+  {
+   "id": "lcars-072",
+   "file": "Titan - Fantasy Alerts - 4K.png",
+   "native_size": "3840x2160",
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed full screen at 16:9, lossless and crisp. It is the alert-state version of lcars-070: same layout, more red. Best kept as the family's alert exemplar, apart from the normal state.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Crisp at native size."
+   },
+   "details": {
+    "line_weights": "Ship outline about 7px red-orange. Slider ticks 3px. Content-window outline 5px, here red. Thin red rule above a section 5px.",
+    "corners": "Unchanged from the normal state: square cells, full pills (30px tall), nested elbows.",
+    "spacing": "Unchanged: cells 36 to 38px tall with 8px gaps; indicator bars 20px wide at about 51px pitch.",
+    "type": "Heading MAGNETIC CONTAINMENT FIELD about 45px light weight, now red. WARP CORE: OFFLINE sets the label in white and the state word in red, same size.",
+    "colour": "Same slates. Red-orange now fills: damaged ship sections, whole rows of cells, about half the pills, the section heading, the window outline and a divider block. Cyan remains only in slider fills and chart lines.",
+    "hierarchy": "Red ship sections first, WARP CORE: OFFLINE second, red cell rows third.",
+    "craft": "Alert is shown by recolouring existing parts, never by adding new shapes or moving anything. Damaged ship areas are flat red overlays that keep the drawing visible beneath."
+   },
+   "defects": [],
+   "why_it_works": "Because the layout is identical to the normal state, the eye reads every red part as a change of state. This is the clearest example in the batch of colour carrying meaning.",
+   "path": "$LCARS_REF/Titan - Fantasy Alerts - 4K.png"
+  },
+  {
+   "id": "lcars-073",
+   "file": "Titan - Fantasy Alerts - Macbook.png",
+   "native_size": "4113x2658",
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": true,
+   "exemplar_reason": "Same alert-state screen as lcars-072 at 3:2 and larger pixel size; complete and lossless. Treat 072 and 073 as one exemplar.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Crisp at native size."
+   },
+   "details": {
+    "line_weights": "Elbow keylines 3 to 4px. Red window outline 6px. Fine arc fan at an elbow: about 20 strokes of 2px with 6px gaps.",
+    "corners": "Nested elbows share a centre; the red window outline follows the same corner radius as its slate neighbour, about 45px.",
+    "spacing": "Indicator bars 24px wide, 112px tall, at 60px pitch; an inner lighter bar 10px wide. Cells 36px tall, 8px gap, 10px status tab 8px to the left.",
+    "type": "Cell numbers about 18px right-aligned; gauge captions about 14px.",
+    "colour": "Indicator row is bright red-orange with a salmon inner bar, dimming toward the right edge. Gauges keep a soft cyan glow, the only blurred element on the frame.",
+    "hierarchy": "Indicator row, then red window outline, then gauges.",
+    "craft": "Each indicator is two stacked rounded bars, which gives a lit look with flat colour. The fan of fine arcs fills an elbow's inside corner."
+   },
+   "defects": [
+    "Near duplicate of lcars-072"
+   ],
+   "why_it_works": "Flat shapes only, with one soft glow reserved for the round sensors, so the glow reads as light and not as decoration.",
+   "path": "$LCARS_REF/Titan - Fantasy Alerts - Macbook.png"
+  },
+  {
+   "id": "lcars-074",
+   "file": "Titan - Status - 4K.png",
+   "native_size": "3840x2160",
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed full screen at 16:9 in the normal state with the red indicator row present; lossless and crisp. The cleanest 16:9 normal-state exemplar of this layout.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Crisp; 10px labels legible."
+   },
+   "details": {
+    "line_weights": "Elbow keylines 3px. Content-window outline 4px light slate. Gauge cross-hair 2px. Arc fan strokes 2px with about 5px gaps.",
+    "corners": "Nested elbows with shared centre. Pills 22 and 30px tall, full radius. Indicator bars are rounded rectangles with an inner rounded bar.",
+    "spacing": "Cells 30px tall with 8px gaps; 8px status tab 8px left of each cell. Indicator bars 20px wide at about 51px pitch, 96px tall.",
+    "type": "Cell numbers about 16px right-aligned; slider head labels about 14px; gauge captions about 12px.",
+    "colour": "Slates lead; red-orange on one cell per group, the slider row heads and the indicator row; salmon as the lighter alert step; cyan on slider fills, one status tab and the gauge glow.",
+    "hierarchy": "Ship, then red indicator row, then elbows, then cells.",
+    "craft": "Indicator row fades at both ends into black. Status tabs use four colours (salmon, slate, red, cyan) while cell fills stay neutral."
+   },
+   "defects": [],
+   "why_it_works": "Roughly one accent cell per group of five to ten keeps the accent rare enough to mean something.",
+   "path": "$LCARS_REF/Titan - Status - 4K.png"
+  },
+  {
+   "id": "lcars-075",
+   "file": "Titan Bridge Wallpaper V1 -  No Frame.png",
+   "native_size": "3840x2160",
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed four-panel screen, lossless and crisp, full bleed. A distinct layout type in the family: chart panels in a 2 by 2 grid with a frame elbow at the bottom left.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Vector-crisp; all text legible."
+   },
+   "details": {
+    "line_weights": "Chart frame 4px light slate; chart grid 2px mid slate at about 116px pitch; axis ticks 6px wide stubs; ship outline 3px cyan; coloured bar lines 4 to 6px.",
+    "corners": "Panel header is a bar with one large rounded corner (about 40px) wrapping the chart. Small shift cards have about 10px rounded corners with a 2px coloured outline. Cells square.",
+    "spacing": "Cells 45px tall with 17px gaps, a 22px status tab 14px to the right. Panels separated by about 45px of black.",
+    "type": "Condensed caps for all data, about 26px in cells. Panel titles about 24px right-aligned. WARP DRIVE: ONLINE about 85px light weight, state word in cyan. One wide extended bold face appears only on the shift cards (ALPHA SHIFT).",
+    "colour": "Slates lead. Cyan carries the drawings, one selected cell per list and the state word. Red-orange marks one alert cell per list and one bar. Salmon and red only as thin vertical lines in the bar chart.",
+    "hierarchy": "Cyan ship drawing, then WARP DRIVE: ONLINE, then panel frames, then lists.",
+    "craft": "Axis numbers sit beside small tick stubs, not on lines. Ship drawing is flat cyan tones with no glow. The same list of eight cells repeats beside each panel with identical highlights."
+   },
+   "defects": [],
+   "why_it_works": "Each panel is the same recipe (list, tab column, framed chart, header bar), so four different charts read as one system.",
+   "path": "$LCARS_REF/Titan Bridge Wallpaper 1/Titan Bridge Wallpaper V1 -  No Frame.png"
+  },
+  {
+   "id": "lcars-076",
+   "file": "Titan Bridge Wallpaper V1.png",
+   "native_size": "3840x2160",
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": false,
+   "exemplar_reason": "Same four-panel screen as lcars-075, reduced to about 0.87x and placed inside a rounded dark bezel (about 100px margin, about 110px corner radius). Use 075 as the exemplar; this is its framed presentation.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Crisp at native size."
+   },
+   "details": {
+    "line_weights": "Chart frame 3 to 4px; grid 2px at about 108px pitch; ship outline 3px cyan.",
+    "corners": "Outer bezel has a large rounded corner. Inside, identical to 075: header bar with one rounded corner, square cells.",
+    "spacing": "Cells 41px tall with 17px gaps; status tab 20px wide, 13px from the cell.",
+    "type": "Cell numbers about 24px right-aligned; axis numbers about 18px beside tick stubs.",
+    "colour": "Same as 075. The bezel is a slightly lighter near-black (about #0D0D0D) than the pure black screen.",
+    "hierarchy": "Same as 075.",
+    "craft": "The bezel shows how the screen is meant to sit in a device: pure black screen on a near-black surround."
+   },
+   "defects": [
+    "Presentation frame is not part of the screen"
+   ],
+   "why_it_works": "Same reasons as lcars-075; adds nothing new beyond the bezel.",
+   "path": "$LCARS_REF/Titan Bridge Wallpaper 1/Titan Bridge Wallpaper V1.png"
+  },
+  {
+   "id": "lcars-077",
+   "file": "Titan Wallpaper No Frame.jpg",
+   "native_size": "3992x2160",
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed full screen, full bleed: a ship power-distribution diagram with lists wired to it. High resolution; JPEG softness is slight.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "JPEG: faint ringing on text edges and around the cyan outline; fine for reference."
+   },
+   "details": {
+    "line_weights": "Ship outline 9px cyan. Wires from cells to the ship 12px in dark teal. Gauge bracket strokes 4px in red, peach and cyan. Tick marks 3px.",
+    "corners": "Frame elbows with about 150px outer and 55px inner radius. Cells square. Wires turn at square corners, unlike the Tactical screens.",
+    "spacing": "Cells 66px tall with 14px gaps, in two columns 150 and 322px wide with 22px between. Wires leave each cell at mid-height.",
+    "type": "Condensed caps. Cell numbers about 38px right-aligned. Title about 75px light weight in peach, tracked a little wide. Gauge scale numbers about 18px.",
+    "colour": "Cyan and dark teal carry the ship and all wiring. Slates carry frame and cells. Red-orange marks three alert cells with their wire, a few nacelle segments and one damaged hull wedge. Peach only for the title and two brackets.",
+    "hierarchy": "Cyan ship, then peach title, then red alert cells and their wires, then slate lists.",
+    "craft": "An alert cell's wire turns red along with the cell, so the eye can follow it to the ship. Dot rows fill empty wire lanes. Small black squares notch the frame corners."
+   },
+   "defects": [
+    "Light JPEG ringing on text"
+   ],
+   "why_it_works": "Every list item is physically wired to the part of the ship it describes, and alert colour travels down the wire, so the screen explains itself.",
+   "path": "$LCARS_REF/Titan EPS Wallpaper/Titan Wallpaper No Frame.jpg"
+  },
+  {
+   "id": "lcars-078",
+   "file": "Titan Wallpaper.png",
+   "native_size": [
+    3840,
+    2160
+   ],
+   "seen": true,
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed screen: frame, title, two list columns wired to a ship plan, sliders and scales. Carries a dark #0D0D0D card margin and a rounded black screen edge, so crop to the screen before whole-image measurement.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "PNG, vector-crisp edges at native size"
+   },
+   "details": {
+    "line_weights": "Leader lines 12 px, repeated on every leader measured (11 of 11). Ship outline about 7 px bright cyan; interior plan lines thinner cyan about 4-5 px. Scale ticks about 4 px.",
+    "corners": "Frame elbows: wide band turning into a narrower band with a large inner radius; small black square notch at each band end. List cells and scale labels are square. Pills at bottom left are full-radius.",
+    "spacing": "List cells 58 px tall on a 71 px pitch (gap 12-14 px). Larger breaks of 30-41 px and about 85 px separate groups. Column gap between narrow and wide cells about 20 px.",
+    "type": "Condensed sans, all numerals and caps, right-aligned in cells. Cell text cap height 26-27 px. Title cap height 68 px, peach, letter-spaced, right-aligned to the frame edge. Scale numerals about 12 px.",
+    "colour": "Black ground. Slate blue-grey in four steps for cells and frame. Cyan for the ship and leaders. Red-orange only on alert cells, their leader, three engine cells per nacelle, one slider row and a translucent sector of the saucer.",
+    "hierarchy": "Ship plan first (largest, brightest cyan), then the red cells and red leader, then the peach title, then grey lists.",
+    "craft": "A red cell's leader is red too. Dot rows fill empty leader shelves. Cell text flips between dark and light with cell brightness."
+   },
+   "defects": [],
+   "why_it_works": "One row height and one leader weight tie two lists to one drawing, and red is spent only where a list item and its part of the ship agree.",
+   "relations": {
+    "text_in_shape": [
+     {
+      "where": "list cells, left and right columns",
+      "shape_thickness": 58,
+      "cap_height": "26-27",
+      "inset_top": "15-16",
+      "inset_bottom": "15-16",
+      "ratio": 0.46,
+      "note": "centred; 9 clean readings"
+     },
+     {
+      "where": "ALPHA label in slider row",
+      "shape_thickness": 60,
+      "cap_height": 27,
+      "inset_top": 19,
+      "inset_bottom": 14,
+      "ratio": 0.45
+     }
+    ],
+    "rows": {
+     "shared_height": 58,
+     "gap": "12-14",
+     "pitch": 71,
+     "holds": "yes within a group; group breaks 30-41 and about 85"
+    }
+   },
+   "path": "$LCARS_REF/Titan EPS Wallpaper/Titan Wallpaper.png"
+  },
+  {
+   "id": "lcars-079",
+   "file": "Titan-A-EPS.png",
+   "native_size": [
+    3504,
+    1658
+   ],
+   "seen": true,
+   "kind": "other",
+   "family": "picard-era (isolated ship plan asset)",
+   "exemplar": false,
+   "exemplar_reason": "The ship drawing from lcars-078 on its own, edge to edge on black, with no frame, text or controls. A component, not a composed screen.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "PNG, crisp"
+   },
+   "details": {
+    "line_weights": "Outer outline 14 px (nacelle and hull, 13-14 measured). Inner plan lines 6 px. Saucer rim outer 14 px with inner arcs 5-6 px. Two weights, used consistently.",
+    "corners": "Nacelles are long rounded capsules; engine cells are small rounded rectangles; plan shapes are square-cornered with mitred joins.",
+    "spacing": "Engine cells: red cells 32 px wide with 6 px gaps; outlined cells on a 39 px pitch with 6 px strokes.",
+    "type": "None.",
+    "colour": "Black ground; bright cyan line; mid and dark blue fills in about four steps, some translucent overlaps; red-orange on three leading cells and one trailing cell per nacelle only.",
+    "hierarchy": "Outer silhouette first by weight, then red cells, then interior plan.",
+    "craft": "Translucent wedges overlap to make extra tones without new colours; white dots mark the centre line."
+   },
+   "defects": [],
+   "why_it_works": "Two line weights separate silhouette from interior, so the shape reads at any size.",
+   "relations": {
+    "text_in_shape": [],
+    "rows": {
+     "shared_height": "engine cells one height (about 76 px seen in crop, not measured by script)",
+     "gap": 6,
+     "pitch": 39,
+     "holds": "yes along each nacelle"
+    }
+   },
+   "path": "$LCARS_REF/Titan EPS Wallpaper/Titan-A-EPS.png"
+  },
+  {
+   "id": "lcars-080",
+   "file": "Titan Turbo Lift MacBook.jpg",
+   "native_size": [
+    4112,
+    2658
+   ],
+   "seen": true,
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed screen with frame elbows, code-style readout, ship render and data blocks. Same design as 081 and 082; keep one. Sits on a grey card with a rounded screen edge.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "JPEG, but flat fills measure zero variation and text edges are clean; the ship is a soft raster render by design"
+   },
+   "details": {
+    "line_weights": "Black keylines about 3 px split each frame band into an outer and inner band. Hairline panel outline about 2 px in dark slate. Grid lines 1 px, dashed, with small ring markers at crossings. Red ship outline about 7-8 px (seen, not script-measured).",
+    "corners": "Nested elbows: outer band, keyline, inner band, then a thin rounded hairline panel, all concentric. Red value bar ends in a half-round cap.",
+    "spacing": "Top row cells 67 px tall with a 19 px strip above, separated by 3 px. Cells butt with 2 px black gaps; 12 px gap at group breaks.",
+    "type": "Condensed sans caps and numerals. Cell text cap height 29 px, right-aligned. Readout lines about 16 px cap, right-aligned to a common edge. One highlighted line sits in a light rounded chip.",
+    "colour": "Black ground with a faint grid. Slate in at least four steps. Red-orange for the value bar, headings such as SUBSYSTEMS, selected data and the ship outline. Small cyan numerals in one block only.",
+    "hierarchy": "Ship render first, then red outline and red headings, then the pale frame bands, then grey data.",
+    "craft": "Frame bands, keylines and hairline panel share centres. Dark and light cells alternate along the top row."
+   },
+   "defects": [
+    "Cell text sits low in its cell: 23 px above, 15 px below"
+   ],
+   "why_it_works": "Concentric bands and a quiet grid frame a single hero object; red marks only what is selected or named.",
+   "relations": {
+    "text_in_shape": [
+     {
+      "where": "top row cell",
+      "shape_thickness": 67,
+      "cap_height": 29,
+      "inset_top": 23,
+      "inset_bottom": 15,
+      "ratio": 0.43,
+      "note": "bottom-biased, not centred"
+     }
+    ],
+    "rows": {
+     "shared_height": 67,
+     "gap": "2 within a group, 12 between groups",
+     "holds": "yes along the top row"
+    }
+   },
+   "path": "$LCARS_REF/Titan Turbolift Wallpaper/Titan Turbo Lift MacBook.jpg"
+  },
+  {
+   "id": "lcars-081",
+   "file": "Titan Turbo Lift Wallpaper.jpg",
+   "native_size": [
+    3840,
+    2160
+   ],
+   "seen": true,
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": false,
+   "exemplar_reason": "Same design as lcars-080 refitted to 16:9, on a dark card. A duplicate, not an independent exemplar.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "JPEG; flat fills clean; ship render soft by design"
+   },
+   "details": {
+    "line_weights": "Same as 080 at slightly smaller scale: black keylines about 3 px, hairline panel about 2 px, 1 px dashed grid, red ship outline about 7 px (seen).",
+    "corners": "Same nested concentric elbows as 080.",
+    "spacing": "Top row cells 61 px tall with a 20 px strip above, 2 px apart. Cells 2 px apart; 11 px at group breaks.",
+    "type": "Same condensed caps; cell text cap about 26 px (from crop); readout about 14-15 px.",
+    "colour": "Same as 080.",
+    "hierarchy": "Same as 080.",
+    "craft": "Same as 080."
+   },
+   "defects": [
+    "Cell text sits low in its cell, as in 080 (seen in crop; script reading was not clean)"
+   ],
+   "why_it_works": "As 080.",
+   "relations": {
+    "text_in_shape": [
+     {
+      "where": "top row cell",
+      "shape_thickness": 61,
+      "cap_height": "about 26 (from crop)",
+      "inset_top": "not measured cleanly",
+      "inset_bottom": "not measured cleanly"
+     }
+    ],
+    "rows": {
+     "shared_height": 61,
+     "gap": "2 within a group, 11 between groups",
+     "holds": "yes along the top row"
+    }
+   },
+   "path": "$LCARS_REF/Titan Turbolift Wallpaper/Titan Turbo Lift Wallpaper.jpg"
+  },
+  {
+   "id": "lcars-082",
+   "file": "Titan Turbolift.jpg",
+   "native_size": [
+    2494,
+    1432
+   ],
+   "seen": true,
+   "kind": "screen",
+   "family": "picard-era",
+   "exemplar": false,
+   "exemplar_reason": "Same design as lcars-080 with no card or margin, at about two thirds the size. The cleanest file to measure because nothing surrounds the screen, but small text is too small to read.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "JPEG; flat fills clean. Smallest labels are about 5-6 px and unreadable; cyan numerals unreadable"
+   },
+   "details": {
+    "line_weights": "Keylines about 2 px, hairline panel about 1-2 px, grid 1 px, red outline about 5 px (seen).",
+    "corners": "Same nested concentric elbows.",
+    "spacing": "Top row cells 44 px tall with a 14 px strip above, 2 px apart. Cells 1-2 px apart; 8 px at group breaks.",
+    "type": "Cell text cap 19 px; readout about 10 px; smallest labels unreadable.",
+    "colour": "Same as 080.",
+    "hierarchy": "Same as 080.",
+    "craft": "Same as 080."
+   },
+   "defects": [
+    "Cell text sits low in its cell: 15 px above, 10 px below",
+    "Smallest labels unreadable at native size"
+   ],
+   "why_it_works": "As 080.",
+   "relations": {
+    "text_in_shape": [
+     {
+      "where": "top row cell",
+      "shape_thickness": 44,
+      "cap_height": 19,
+      "inset_top": 15,
+      "inset_bottom": 10,
+      "ratio": 0.43,
+      "note": "same ratio and same low bias as 080, so the relation scales with the design"
+     }
+    ],
+    "rows": {
+     "shared_height": 44,
+     "gap": "1-2 within a group, 8 between groups",
+     "holds": "yes along the top row"
+    }
+   },
+   "path": "$LCARS_REF/Titan Turbolift Wallpaper/Titan Turbolift.jpg"
+  },
+  {
+   "id": "lcars-083",
+   "file": "Titan Ultrawide - Status.png",
+   "native_size": "13840x5911",
+   "kind": "screen",
+   "family": "picard-era (Titan master display, two-panel ultrawide)",
+   "exemplar": true,
+   "exemplar_reason": "The highest-resolution master of this layout, with a second panel of schematics. Vector parts are perfect at native size.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Frame, type and line art are razor sharp. The textured ship is an enlarged raster."
+   },
+   "details": {
+    "line_weights": "Keyline 10px set about 80px inside the band edge; grid lines 4px; hairlines 2px; ship outline about 14px.",
+    "corners": "Elbow band about 520px wide, outer radius about 400px; the keyline is a concentric quarter circle; panel corners about 60px.",
+    "spacing": "Gaps between frame pieces about 40px; text blocks right-aligned to one edge; rows about 70px apart.",
+    "type": "Condensed sans; body data about 50px, labels about 60px, the 273 figure about 95px bold, 'WARP DRIVE: ONLINE' about 170px light with the state word in cyan.",
+    "colour": "Slate tints; red-orange for figures and status bar; cyan for 'ONLINE' and the schematic panel.",
+    "hierarchy": "Ship first, then the two-colour headline in the side panel, then red figures.",
+    "craft": "State is shown by colouring one word, not by adding a badge. Selected code line is a filled pill with 8px radius."
+   },
+   "defects": [
+    "Ship texture is visibly enlarged: soft, with texture noise.",
+    "Red ship outline is stair-stepped at native size."
+   ],
+   "why_it_works": "Vector frame at this size shows the true construction: bands, concentric keylines and a strict right edge for every text block.",
+   "path": "$LCARS_REF/Titan Ultrawide - Status.png"
+  },
+  {
+   "id": "lcars-084",
+   "file": "Titan Ultrawide - Warp Field.png",
+   "native_size": "13840x5911",
+   "kind": "screen",
+   "family": "picard-era (Titan warp-field display, pictorial variant)",
+   "exemplar": false,
+   "exemplar_reason": "A pictorial variant: a rendered ship and a nebula fill most of the screen. Fine as a mood reference, not a model for panel layout.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": true,
+    "note": "Frame and widgets are sharp vector. The warp-field image is a heavily enlarged soft raster with colour banding."
+   },
+   "details": {
+    "line_weights": "Widget outlines 3px; gauge bars 8px; hairline labels 2px; red rule 5px.",
+    "corners": "Tabbed panel with about 30px radius corners and a notched top edge; small tag with a quarter-round left end.",
+    "spacing": "Header cells separated by 8px gaps; gauges repeat at about 93px pitch.",
+    "type": "Condensed bold caps; tag label about 65px; force readouts about 100px with the unit in a smaller size in brackets.",
+    "colour": "Slate frame; cyan gauges; red-orange outlined tags and one rule; the nebula adds blue, green and magenta.",
+    "hierarchy": "Ship and nebula first, readout numbers second, frame third.",
+    "craft": "Units set smaller beside the figure; gauge row grows left to right as a plain bar series."
+   },
+   "defects": [
+    "Nebula background is blurred and banded at native size.",
+    "Ship edge has a soft glow halo."
+   ],
+   "why_it_works": "The frame is pushed to the edges so the picture carries the screen; the readouts sit on the field lines they describe.",
+   "path": "$LCARS_REF/Titan Ultrawide - Warp Field.png"
+  },
+  {
+   "id": "lcars-085",
+   "file": "Turbolift - 4K.png",
+   "native_size": "3840x2160",
+   "kind": "screen",
+   "family": "picard-era (Titan turbolift / network panel)",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed screen, pure vector, dense and precise. Shows the widest set of element types in this batch.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Every edge clean at native size."
+   },
+   "details": {
+    "line_weights": "Diagram connectors 3px; red marker bars 8px; thin arc rules about 10px; outer frame lines 2 to 4px.",
+    "corners": "Concentric curved bands (two bands about 28px wide with a 4px gap) and a solid elbow; connector lines turn with about 12px radius; boxes are square; one box has chamfered corners.",
+    "spacing": "Data rows about 58px tall at about 72px pitch; row cells separated by about 10px; diagram boxes about 48px tall.",
+    "type": "Condensed sans caps. Big figures about 60px light; cell text about 24px; diagram labels about 14px, centred; title about 100px bold in pale orange.",
+    "colour": "Dark slate cells on black, two lighter tints for emphasis; red-orange for the title, marker bars, outlined value boxes and a few filled cells.",
+    "hierarchy": "Title first, cyan ship second, big light figures third, then the grid of cells.",
+    "craft": "Every row carries a thin red bar as a status mark; dotted connector segments show a second link type; chamfered outer frame echoes the device bezel."
+   },
+   "defects": [],
+   "why_it_works": "Dense but ordered: rows share one height and one pitch, so many numbers read as a table, and the red bars give a rhythm down the page.",
+   "path": "$LCARS_REF/Turbolift - 4K.png"
+  },
+  {
+   "id": "lcars-086",
+   "file": "Turbolift - Macbook V2.png",
+   "native_size": "4113x2658",
+   "kind": "screen",
+   "family": "picard-era (Titan turbolift / network panel)",
+   "exemplar": true,
+   "exemplar_reason": "Same artwork as lcars-085 on a plain black field with wide margins. Clean and complete.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Vector parts crisp. The small ship is a raster with a glow, softer than the rest."
+   },
+   "details": {
+    "line_weights": "Outlined value boxes 4px red; connector 3px; thin frame rule about 4px; ship outline about 3px cyan with a glow.",
+    "corners": "Two mirrored elbows meet a horizontal bar: outer radius about 100px, inner about 50px; boxes square.",
+    "spacing": "Figure rows about 68px tall on about 86px pitch; bar segments separated by about 12px black gaps.",
+    "type": "Condensed sans; large figures about 55px light in grey, about 34px medium in red boxes, about 30px dark on pale cells; all right-aligned.",
+    "colour": "Dark slate cells, pale slate bars; red-orange outlined boxes and a pale peach pair of filled cells; cyan only on the ship.",
+    "hierarchy": "Title, ship, then figure columns by size and weight.",
+    "craft": "Three figure treatments (filled peach, outlined red, grey on slate) rank values without extra labels."
+   },
+   "defects": [
+    "Ship raster is softer than the vector frame."
+   ],
+   "why_it_works": "Value rank is carried by fill, outline and size instead of by more colours.",
+   "path": "$LCARS_REF/Turbolift - Macbook V2.png"
+  },
+  {
+   "id": "lcars-087",
+   "file": "Turbolift - Macbook.png",
+   "native_size": "4113x2658",
+   "kind": "screen",
+   "family": "picard-era (Titan turbolift / network panel)",
+   "exemplar": false,
+   "exemplar_reason": "Duplicate of lcars-086 with a grey bezel background. Use 085 or 086.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Identical artwork quality to 086."
+   },
+   "details": {
+    "line_weights": "List boxes 2px red outline; frame rule 3 to 4px; red marker bars 18px wide.",
+    "corners": "Wide concentric curved bands top right (outer radius about 330px) with one thin 4px arc between them; chamfered bottom frame at about 45 degrees.",
+    "spacing": "List rows about 44px tall on about 54px pitch; marker cells 100x62px with 22px gaps.",
+    "type": "Condensed sans; 'ODN NETWORK' about 44px light, right-aligned on two lines; list codes about 22px red, right-aligned; operators in dim grey boxes.",
+    "colour": "Slate tints; red-orange outlines, bars and one running figure; two small cyan bars; a dot row fading white to dark blue.",
+    "hierarchy": "Same as 085.",
+    "craft": "Dot row fades in value to show progress; three red blocks before the figure act as a level meter."
+   },
+   "defects": [],
+   "why_it_works": "Same as 085; the chamfered frame gives the page a shape of its own.",
+   "path": "$LCARS_REF/Turbolift - Macbook.png"
+  },
+  {
+   "id": "lcars-088",
+   "file": "LCARS-iPad home V2.png",
+   "native_size": "4732x3306",
+   "kind": "device-screen",
+   "family": "picard-era device frame (iPad home, left rail only)",
+   "exemplar": false,
+   "exemplar_reason": "A wallpaper frame with an empty black window for app icons. It is a border, not a composed screen.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Flat vector fills."
+   },
+   "details": {
+    "line_weights": "No strokes. Black gaps between rail blocks about 35px; red bars 30px and 58px tall.",
+    "corners": "Window has one large quarter-round at top-left and bottom-left (radius about 200px); rail blocks are square.",
+    "spacing": "Rail 473px wide; gaps between blocks about 35px, repeated.",
+    "type": "Condensed bold numerals about 45px in white, right-aligned at the block's top or bottom; 'ENCRYPTING' about 75px red-orange; data lines about 38px in peach, right-aligned.",
+    "colour": "Three slate tints; pure red bars; peach text. The red here is purer than the red-orange of the Titan screens.",
+    "hierarchy": "Empty window first, red bars second, the text block third.",
+    "craft": "Number labels sit in the same corner of every block."
+   },
+   "defects": [
+    "Top and bottom edges of the black window are not level: they drift about 4px over 1200px.",
+    "Mostly empty by design."
+   ],
+   "why_it_works": "As a frame it stays out of the way: one rail, two red bars, nothing else.",
+   "path": "$LCARS_REF/iPad/Home Screen/LCARS-iPad home V2.png"
+  },
+  {
+   "id": "lcars-089",
+   "file": "LCARS-iPad home.png",
+   "native_size": "4732x3306",
+   "kind": "device-screen",
+   "family": "picard-era device frame (iPad home, two rails)",
+   "exemplar": false,
+   "exemplar_reason": "A wallpaper frame around an empty window. Border only.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Flat vector fills."
+   },
+   "details": {
+    "line_weights": "Outlined box 12px red; no other strokes. Gaps about 30 to 35px.",
+    "corners": "Window rounded on all four corners, radius about 200px; blocks square.",
+    "spacing": "Left rail 473px, right rail about 470px; small accent tabs 42px wide set 37px from their cell.",
+    "type": "Condensed bold numerals about 45px white; outlined-box figure about 75px red; tiny header data about 28px red.",
+    "colour": "Slate tints, one white block, pure red bars and outline, cyan bars and tabs. Two accents plus white.",
+    "hierarchy": "Window, then the white block, then red and cyan bars.",
+    "craft": "Accent tabs sit beside cells as status marks."
+   },
+   "defects": [
+    "White block is the brightest thing on screen and says nothing.",
+    "Window edges drift a few pixels off level."
+   ],
+   "why_it_works": "Symmetric rails frame the icon area evenly.",
+   "path": "$LCARS_REF/iPad/Home Screen/LCARS-iPad home.png"
+  },
+  {
+   "id": "lcars-090",
+   "file": "iPad Mini Home V2.png",
+   "native_size": "4266x2801",
+   "kind": "device-screen",
+   "family": "picard-era device frame (iPad mini home, left rail only)",
+   "exemplar": false,
+   "exemplar_reason": "Same frame as lcars-088 resized. Border only.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Flat vector fills."
+   },
+   "details": {
+    "line_weights": "No strokes. Gaps about 28 to 30px; red bar 26px.",
+    "corners": "Window corner radius about 200px; blocks square.",
+    "spacing": "Rail 404px wide; equal gaps between blocks.",
+    "type": "Condensed bold numerals about 45px white, right-aligned 32px from the block edge.",
+    "colour": "Slate tints, pure red bars, peach text.",
+    "hierarchy": "Empty window, then red bars.",
+    "craft": "Consistent label corner and inset."
+   },
+   "defects": [
+    "Window top edge drifts about 2px off level.",
+    "Mostly empty by design."
+   ],
+   "why_it_works": "Same as 088.",
+   "path": "$LCARS_REF/iPad/Home Screen/iPad Mini Home V2.png"
+  },
+  {
+   "id": "lcars-091",
+   "file": "iPad Mini Home.png",
+   "native_size": "4266x2801",
+   "kind": "device-screen",
+   "family": "picard-era device frame (iPad mini home, two rails)",
+   "exemplar": false,
+   "exemplar_reason": "Same frame as lcars-089 resized. Border only.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Flat vector fills."
+   },
+   "details": {
+    "line_weights": "Outlined box about 10px red.",
+    "corners": "Window radius about 240px on all corners.",
+    "spacing": "Rail about 425px; gaps about 30px; accent tabs 38px wide.",
+    "type": "Condensed bold numerals about 45px; outlined figure about 70px red.",
+    "colour": "Slate tints, white block, pure red, cyan.",
+    "hierarchy": "Window, white block, accents.",
+    "craft": "Same as 089."
+   },
+   "defects": [
+    "White block draws the eye without content."
+   ],
+   "why_it_works": "Same as 089.",
+   "path": "$LCARS_REF/iPad/Home Screen/iPad Mini Home.png"
+  },
+  {
+   "id": "lcars-092",
+   "file": "LCARS-iPad V1.png",
+   "native_size": "4732x3306",
+   "kind": "device-screen",
+   "family": "picard-era device lock screen (emblem)",
+   "exemplar": true,
+   "exemplar_reason": "A complete composed device screen: frame, header strip, control cluster, centre emblem and footer widgets, all vector.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Every edge clean at native size."
+   },
+   "details": {
+    "line_weights": "Outlined control boxes 12px red; emblem rings about 18px and 8px; red marker bars 30px wide.",
+    "corners": "Two mirrored bands sweep from the rail into a horizontal strip with large quarter-rounds (outer radius about 190px, inner about 190px); control boxes square.",
+    "spacing": "Band gap 28px; control rows about 98px tall on about 125px pitch; header cells separated by about 30px.",
+    "type": "Condensed bold caps; labels about 70px white; cell numerals about 45px; centre lines about 70px cyan, centred, with bullet separators.",
+    "colour": "Slate tints; pure red for marker bars, outlined boxes, one filled tag; cyan for the emblem, centre text and two thin bars; one white block.",
+    "hierarchy": "Cyan emblem first, the pale header strip second, the red control cluster third.",
+    "craft": "Footer has a tiny scale with a red pointer, a grid glyph and a dot row; each is drawn from the same blocks as the frame."
+   },
+   "defects": [
+    "Lower edge of the pale band drifts about 5px off level over 470px."
+   ],
+   "why_it_works": "One centred emblem in one colour against a frame that only occupies two edges, so the screen reads at a glance.",
+   "path": "$LCARS_REF/iPad/Lock Screen/LCARS-iPad V1.png"
+  },
+  {
+   "id": "lcars-093",
+   "file": "LCARS-iPad V2.png",
+   "native_size": "4732x3306",
+   "kind": "device-screen",
+   "family": "picard-era device lock screen (ship schematic)",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed device screen with a labelled schematic. Vector throughout.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Line art crisp. The label cell edge shows a faint soft fringe."
+   },
+   "details": {
+    "line_weights": "Hull outline about 14px slate; inner structure about 5px dark grey; callout leaders about 8px pale slate; red conduits about 20px.",
+    "corners": "Callout leaders turn with a quarter-round of about 60px radius and end square; nacelle cells are capsules about 32px wide.",
+    "spacing": "Nacelle capsules repeat at about 45px pitch; callout labels sit about 20px from the leader start.",
+    "type": "Condensed bold caps; callout labels about 55px pale slate; cell title about 50px white on two lines, left-aligned with a bullet.",
+    "colour": "Slate tints for frame and hull; pure red for nacelle cells and the power path; cyan for two thin bars only.",
+    "hierarchy": "Red nacelle rows first, hull outline second, callout labels third.",
+    "craft": "The leader line breaks the hull outline with a small black gap where it crosses; the red path is drawn as a darker banded line under brighter nodes."
+   },
+   "defects": [
+    "Label cell edge is slightly soft against the black."
+   ],
+   "why_it_works": "The schematic uses the frame's own greys, so only the red power path stands out, which is the thing being shown.",
+   "path": "$LCARS_REF/iPad/Lock Screen/LCARS-iPad V2.png"
+  },
+  {
+   "id": "lcars-094",
+   "file": "LCARS-iPad mini V1.png",
+   "native_size": "4266x2801",
+   "kind": "device-screen",
+   "family": "picard-era device lock screen (emblem)",
+   "exemplar": false,
+   "exemplar_reason": "The same design as lcars-092 at the iPad mini size. Clean, but a duplicate; use 092.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Flat vector fills, clean edges."
+   },
+   "details": {
+    "line_weights": "Scale widget drawn with about 12px bars; outlined control boxes about 10px red; red rail bar about 100px tall.",
+    "corners": "Same sweeping bands as 092; all cells square.",
+    "spacing": "Header cells separated by about 28px black gaps; numerals sit about 30px from the cell's right and bottom edges, the same in every cell.",
+    "type": "Condensed bold numerals about 45px white, right-aligned at the cell bottom; 'ENCRYPTING' about 70px red-orange; data lines about 36px peach, right-aligned.",
+    "colour": "Three slate tints; pure red bars and outlines; cyan emblem, centre text and one thin bar; peach data text.",
+    "hierarchy": "Cyan emblem, pale header strip, red control cluster.",
+    "craft": "Footer scale has a small red triangle pointer and one red segment; label inset is identical in every cell."
+   },
+   "defects": [],
+   "why_it_works": "Same as 092: one centred emblem against a frame held to two edges.",
+   "path": "$LCARS_REF/iPad/Lock Screen/LCARS-iPad mini V1.png"
+  },
+  {
+   "id": "lcars-095",
+   "file": "LCARS-iPad mini V2.png",
+   "native_size": "2266x1488",
+   "kind": "device-screen",
+   "family": "picard-era device lock screen (ship schematic)",
+   "exemplar": false,
+   "exemplar_reason": "The same design as lcars-093 at about half the resolution. Use 093.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Clean vector edges, but small text is only about 22px tall."
+   },
+   "details": {
+    "line_weights": "Hull outline about 7px; inner structure 2 to 3px; callout leaders about 4px; control box outline about 5px.",
+    "corners": "Leaders turn with about 30px radius; nacelle cells are capsules about 15px wide.",
+    "spacing": "Capsules at about 22px pitch; control rows about 48px tall on about 60px pitch.",
+    "type": "Condensed bold caps; callout labels about 22px; control labels about 26px.",
+    "colour": "Same as 093: slate hull, red nacelle cells and power path, cyan bars.",
+    "hierarchy": "Red nacelle rows, hull, callouts.",
+    "craft": "Leader breaks the hull line with a small gap, still visible at this size."
+   },
+   "defects": [
+    "Half the resolution of 093, so fine inner lines are close to 2px."
+   ],
+   "why_it_works": "Same as 093; the design holds at half size because line weights were chosen in clear steps.",
+   "path": "$LCARS_REF/iPad/Lock Screen/LCARS-iPad mini V2.png"
+  },
+  {
+   "id": "lcars-096",
+   "file": "preview.jpg",
+   "native_size": "5500x4000",
+   "kind": "mockup",
+   "family": "picard-era device screens shown on tablets",
+   "exemplar": false,
+   "exemplar_reason": "A promotional mockup: four screens in perspective on rendered tablets. Not a flat screen.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "Screens are sharp but skewed by perspective; small text (about 20px) is soft."
+   },
+   "details": {
+    "line_weights": "Not measurable: perspective changes every width across the screen.",
+    "corners": "Same sweeping bands as 092 and 093, skewed.",
+    "spacing": "Not measurable in perspective.",
+    "type": "The clock ('09:41', about 110px) and date are the tablet system's wide grotesque, not the condensed interface face. The two faces sit side by side.",
+    "colour": "Same slate, red and cyan as the flat screens, on a dark blue-grey studio background.",
+    "hierarchy": "The clock reads first, then the ship schematic.",
+    "craft": "Shows how the frame leaves a clear window for the system clock and for app icons."
+   },
+   "defects": [
+    "System clock typeface clashes with the condensed interface type.",
+    "Perspective makes it useless for measurement."
+   ],
+   "why_it_works": "As a context shot it shows the frames were designed around real system elements.",
+   "path": "$LCARS_REF/iPad/preview.jpg"
+  },
+  {
+   "id": "lcars-097",
+   "file": "Home Screen.png",
+   "native_size": "1170x2532",
+   "kind": "device-screen",
+   "family": "picard-era device frame (phone home)",
+   "exemplar": false,
+   "exemplar_reason": "A wallpaper frame with two empty windows. Border only.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Flat vector fills."
+   },
+   "details": {
+    "line_weights": "Frame band about 42px thick along the top, about 32px down the sides; cell gaps about 12 to 16px.",
+    "corners": "Window corners rounded at about 100px radius outside, about 75px inside; top-left of the canvas is rounded to match the phone.",
+    "spacing": "Header cells about 44px tall; mid-screen row cells about 54px tall with about 20px gaps.",
+    "type": "Condensed bold numerals about 28px; black on the pale cell and on the red cell, white on dark cells; right-aligned.",
+    "colour": "Three slate tints; red-orange and pure red small blocks; cyan thin bars; one white block.",
+    "hierarchy": "Two black windows, then the small coloured blocks.",
+    "craft": "Numeral colour flips to black on light or red cells to keep contrast."
+   },
+   "defects": [
+    "Left band thickness changes from 42px to 32px without a clean step.",
+    "Mostly empty by design."
+   ],
+   "why_it_works": "A thin frame keeps nearly the whole screen free for icons.",
+   "path": "$LCARS_REF/iPhone/iPhone 11 - 14/Home Screen.png"
+  },
+  {
+   "id": "lcars-098",
+   "file": "LCARS13 _ 12.png",
+   "native_size": "2170x4696",
+   "kind": "device-screen",
+   "family": "picard-era device lock screen (phone, emblem)",
+   "exemplar": true,
+   "exemplar_reason": "Complete composed phone screen: two windows, header strips, centred emblem, two status rows. Vector, clean.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Every edge clean at native size."
+   },
+   "details": {
+    "line_weights": "Outlined cell about 14px red-orange; emblem outer ring about 20px, inner about 10px.",
+    "corners": "Bands end in large quarter-rounds (about 280px) where they wrap the window; cells square.",
+    "spacing": "Cell gaps about 28px in both strips; thin cyan bars about 35 to 52px wide; status rows about 100px tall, about 205px apart.",
+    "type": "Condensed bold numerals about 80px in strips, about 75px in status rows; centre text about 80px cyan caps, centred, with bullet separators.",
+    "colour": "Three slate tints; cyan for emblem, text and thin bars; red-orange for one filled and one outlined cell; pure red for three small rail blocks; one white block.",
+    "hierarchy": "Emblem, centre text, the red cells, then the strips.",
+    "craft": "Filled red cell and outlined red cell show two states of the same control; numerals turn black on the red and pale cells."
+   },
+   "defects": [
+    "Two reds are used (red-orange cells, purer red rail blocks) with no clear reason."
+   ],
+   "why_it_works": "The emblem sits in the larger window with wide margins, and the accent is limited to a few small cells near the bottom.",
+   "path": "$LCARS_REF/iPhone/iPhone 11 - 14/LCARS13 _ 12.png"
+  },
+  {
+   "id": "lcars-099",
+   "file": "Home Screen 14.png",
+   "native_size": "1179x2556",
+   "kind": "device-screen",
+   "family": "picard-era device frame (phone home)",
+   "exemplar": false,
+   "exemplar_reason": "Same frame as lcars-097 for a different phone. Border only.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Flat vector fills."
+   },
+   "details": {
+    "line_weights": "Frame band about 42px on top, about 32px on the sides; gaps 12 to 16px.",
+    "corners": "Window radius about 100px outside.",
+    "spacing": "Header cells about 44px tall; row cells about 54px tall.",
+    "type": "Condensed bold numerals about 28px.",
+    "colour": "Slate tints; red-orange, pure red, cyan and white small blocks.",
+    "hierarchy": "Black windows, then small coloured blocks.",
+    "craft": "Top window has a notch cut for the phone's island."
+   },
+   "defects": [
+    "Mostly empty by design."
+   ],
+   "why_it_works": "Same as 097.",
+   "path": "$LCARS_REF/iPhone/iPhone 14 Pro_/Home Screen 14.png"
+  },
+  {
+   "id": "lcars-100",
+   "file": "LCARS14.png",
+   "native_size": "2179x4723",
+   "kind": "device-screen",
+   "family": "picard-era device lock screen (phone, emblem)",
+   "exemplar": false,
+   "exemplar_reason": "Same design as lcars-098 for a different phone. Clean, but a duplicate; use 098.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Every edge clean."
+   },
+   "details": {
+    "line_weights": "Outlined cell about 14px; emblem rings about 20px and 10px.",
+    "corners": "Canvas top-left rounded about 85px; window inner corner about 210px radius; bands wrap with matching curves.",
+    "spacing": "Cell gaps about 28px; status rows about 100px tall.",
+    "type": "Condensed bold numerals about 75 to 80px; emblem lettering is a wide rounded face set on a circle, different from the interface face.",
+    "colour": "Same as 098.",
+    "hierarchy": "Emblem, centre text, red cells.",
+    "craft": "Emblem ring text is spaced evenly on the curve; dots around the delta vary in size."
+   },
+   "defects": [
+    "Two reds, as in 098."
+   ],
+   "why_it_works": "Same as 098.",
+   "path": "$LCARS_REF/iPhone/iPhone 14 Pro_/LCARS14.png"
+  },
+  {
+   "id": "lcars-101",
+   "file": "lcars2.jpg",
+   "native_size": "1600x1200",
+   "kind": "collage",
+   "family": "fan desktop skin, first-contact-era colours (orange, peach, lilac)",
+   "exemplar": false,
+   "exemplar_reason": "A contact sheet of nine small screenshots from a fan desktop theme. Low resolution, heavy compression, and not a single screen.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "heavy",
+    "upscaled_or_soft": true,
+    "note": "Each screen is about 450x300px. Body text is not readable at native size; only headings about 14px tall can be read."
+   },
+   "details": {
+    "line_weights": "Not measurable; edges are blurred by compression.",
+    "corners": "Classic pill-ended bars and thick elbows with large outer radii; visible but fuzzy.",
+    "spacing": "Not measurable.",
+    "type": "Condensed caps headings; body text unreadable.",
+    "colour": "Orange bars, peach and salmon panels, lilac and blue cells, on black; several photos and 3D ship renders dropped in.",
+    "hierarchy": "Orange title bars first, then the photos.",
+    "craft": "None that survives at this size."
+   },
+   "defects": [
+    "Heavy JPEG blocking and ringing around all shapes.",
+    "Text unreadable.",
+    "Photos and glossy renders break the flat style.",
+    "Many hues with no clear lead."
+   ],
+   "why_it_works": "It does not, as a reference. It is useful only as an example of the older multi-colour scheme done loosely.",
+   "path": "$LCARS_REF/lcars2.jpg"
+  }
+ ]
+}

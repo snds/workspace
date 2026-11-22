@@ -54,6 +54,13 @@ same probes the calibration suite validates.
 | `vqa evidence DIR PNG...` | Assemble a harness run's evidence folder (Synapse `visual-qa.literal`): the first PNG becomes `capture.png`, its manifest plus app, build, the capture matrix and supported widths becomes `capture.json`, `--cuespec` is copied in as `cuespec.json`, `--reference` as `reference.png` (with its manifest) for c4, every capture goes to `matrix/`. Refuses a capture with no theme or a run with no app or build |
 | `vqa verify-capture IMG` | Validate a capture manifest (viewport, DPR, freeze state). Missing `renderer` / `rng_frozen` is a **warning**, not unverified |
 | `vqa perceive IMG` | Structure-independent inventory: regions, shapes, palette, background, plus ledger failure-mode detectors (banding, blowout, illegal shapes) |
+| `vqa census IMG...` | Composition census: what a screen is made of, as numbers (chromatic share, hue families, distinct colours, tone levels, density, empty space, balance, mass concentration, edge alignment; corner radii are advisory). `--profile-from -o P.json` builds a family profile from exemplar screens; `--against P.json` checks a screen against it (exit 0 within, 1 outside, each finding carries a plain fix); `--litmus M.json` runs a profile on real screens and planted copies (exit 0 holds, 1 fails, 2 unknown, which includes nothing ran); `--self-test` plants defects on a synthetic scene. Three layers: **composition** on a copy scaled to 1280 wide; **detail** on source pixels, never scaled (commonest thin stroke and small gap, how consistent each is, edge crispness, fill cleanliness); **relations** on source pixels (`scripts/relations.py`: how content fits its container, how edges line up with close neighbours and how many nearly do, whether neighbours share a size and a gap, how a run of text sits beside a shape). `--layers` picks which to check. Measures coherence with a family, never beauty, and never asks a model. Prove answers "does this match that reference"; census answers "is this composed like its family" |
+| `vqa check [--image PNG]... [--svg-source SVG]... [--profile P.json]` | **The one entry point for a design artefact.** Runs `accents`, `balance`, `field` and `rhythm` on each image, `census --against` when a profile is given, and the `pathcheck` closing guard on each source SVG. Every finding has one shape: check, rule, where, found, expected, fix. It also lists what it did not check. Exit 0 clear, 1 findings, 2 when nothing could be checked. `--self-test` runs all 71 planted and clean cases of census, accents, pathcheck, balance, rhythm and field. Registered in `09-tools/close-out-dispatch.py` for the `figma`, `ds` and `redesign` hubs; its cases are in this skill's intent lock |
+| `vqa balance IMG... [--region x0,y0,x1,y1]` | Where the visual weight sits and where nothing sits. Weight is how far a pixel stands off the ground colour, summed. Reports the lean of the whole image, rows that lean or stop short of their block's width, and empty areas closed in by content on three sides or more. It cuts content into blocks along empty gaps and sets a joining frame aside first; that cut is best effort, so use `--region` to judge one block by itself. Thresholds sit just outside the spread of 26 reference screens (17 of them clear). Exit 0 clear, 1 look. A pointer, not a verdict: a display that marks a fault on one side is lopsided on purpose. It weighs ink, so it cannot see rhythm or the scale of detail; the principles and the checks still open are in `08-knowledge/design/visual-balance-and-reference-use.md`. `--self-test` |
+| `vqa field IMG... [--region x0,y0,x1,y1] [--profile P.json]` | **Read this one first.** The surface as a field, with no knowledge of how it was built. Two maps over the frame: weight (how far a cell stands off the ground) and grain (how much edge it holds). Reports overall density, local density, grain for weight, evenness of each, equilibrium, and how alike the halves are in weight and in grain. One finding of its own, `field/mirror-grain`: halves alike in weight and unlike in grain. With a profile that carries `field_bands` it also reports `field/outside-family` per measure. `--region` reads one area as its own frame. Exit 0 clear, 1 look. Numbers describe; they are not targets. `--self-test` |
+| `vqa rhythm IMG...` | A narrow detector; `vqa field` states the same faults at the level of the surface. Two faults a weight measure cannot see. **Pair breaks:** two stacks of solid blocks side by side each carry breaks, and the breaks do not line up. **Mark sizes:** a small mark on a plain field appears in one colour and shape at two sizes that are close but not equal, which is what scaling a part does to the marks it carries. Blocks and marks are found as flat-colour regions; shapes inside a busy drawing are left alone. On 26 reference screens 18 are clear. Exit 0 clear, 1 look, 2 unknown. A pointer: a size ladder or an uneven pair chosen on purpose is fair. `--self-test` |
+| `vqa accents IMG...` | Finds a blank block of accent colour laid over fine structure: far larger than that accent's usual patch, nothing drawn inside it, fine detail on every side. That is what colour added to raise an accent share looks like. An accent is found by measurement (a hue family under 12% of the screen), so no system is named. Exit 0 clear, 1 look, 2 unknown. A pointer, not a verdict: it says where to look and to ask what the colour is attached to. `--self-test` |
+| `vqa pathcheck FILE.svg` / `--d PATHDATA` | Guards one construction mistake: closing an open source path so it can be filled, which draws a line that was never in the drawing. `--mode closing` (default) reads source paths and says, for each open one, `safe to close` or `do not close`. `--mode built` flags any long straight run that stands out in a finished path; on real artwork it fires often (4,313 of 35,655 paths in one reference file), so use it to look and never to fail. `--self-test` |
 | `vqa prove BUILD CUESPEC` | Run a cuespec, emit `*.prove.json` + `*.prove.md` with measured/attested split, altitude coverage, uncued residuals |
 | `vqa compare REF BUILD...` | Register (phase correlation), SSIM + FLIP + delta-E maps, rank candidates by closeness |
 | `vqa motion --frames DIR\|--video F` | Duplicate/stutter, flicker, trajectory smoothness, optional labeled tracks (NCC floor) + input-to-photon |
@@ -65,6 +72,49 @@ same probes the calibration suite validates.
 | `vqa planted REF CUESPEC` | The harness's c4 (`vqa.planted-defect`): the reference must pass its own cuespec (any failing cue is a false fire), then three fresh copies each get 2-4 defects (shift, colour cast, delete, soften) on label-like regions, and each defect must be covered by a failing cue. A miss names the box no cue looked at: that is the coverage gap to cue. Defects are drawn fresh at gate time and listed only after the verdict. Exit 2 when the reference has too few label-like regions to hide them. SSIM reads brightness only, so a cuespec that covers its reference pairs it with a colour probe (`flip_region`) |
 | `vqa review-captures STATES` | `visual-qa.review`'s c7 (`vqa.review-captures`, D154): every capture `states.json` lists is present beside it and verifies, matches the state's viewport and density, and no intermediate state is the same image as its triggered or default one. Plain lines only; `--json` adds the report (`vqa planted` too) |
 | `vqa calibrate` | Self-test: synthesizes a scene with planted defects + known-good variants, requires every detector to catch every defect with zero false fires |
+
+## Census profiles and litmus files
+
+A **profile** (`census-profile/1`) is a set of bands. Built from exemplars, each band is the
+exemplars' range plus a tolerance. Written by hand from a stated direction (`"source": "direction"`),
+it carries only what the direction states; a missing key is not checked and is listed as such in
+the result's `checked` field.
+
+A **litmus** (`census-litmus/1`) keeps a profile honest. It names clean screens that must sit
+within, planted copies (`hue_rotate`, `desaturate`, `light_ground`) that must be caught by a named
+rule, detail plants (`soften`, `grain`), a control (`half_size`: composition holds, detail is lost),
+and screens from other families that must sit outside. A case may name `layers` to check one layer. Image
+paths are relative to the manifest; `$VQA_TRIAL` may point at machine-local captures, and those
+cases are marked `optional`.
+
+First two: `07-projects/20-lcars-generative-interface/docs/construction/S-SYS47-01.census-litmus.json`
+(known answer) and `litmus/legion-direction.census-litmus.json` beside this file (stated direction; it lives here because the vault tracks only the Legion baton).
+
+A profile holds an aesthetic envelope. It must never turn a reference's arbitrary choice into a
+requirement, and it says nothing about what a colour means: that is a design decision recorded
+elsewhere. Build profiles from independent designs only: one file per design, cropped to the screen.
+
+**Relations know no design system.** The module sees elements, containers and neighbours, never
+bars, pills or headers. A container is read at its local thickness where the content sits, so an
+L-shaped or stepped shape is measured at the arm in use. Geometric and optical readings are
+reported side by side. Judgement is by consistency: a median says where a family puts things, a
+spread says how faithfully, so an offset used everywhere reads as intent and one used once as
+error. Relations are sharp against one reference and loose across a family of different layouts,
+so a multi-exemplar profile records relation bands but checks composition and detail by default
+(`default_layers`). Plant for real images: `band_shift`.
+
+Not measured yet: optical corrections beyond ink weight (overshoot of round shapes, gaps judged
+by the space the eye sees), rotated text, and relations inside photographs or soft captures.
+
+Limits, measured 2026-11-09: the census sees composition-level change. It does not see a small
+layout shift (that is `prove`). A layered page ground reads as one large region on app screens.
+One exemplar gives a band of tolerance only, so a profile needs several composed screens before
+its bands mean much.
+
+**Sandbox note.** Inside the Claude Code command sandbox the OCR engine cannot run, so two
+calibration cases error (63 of 65) and `intent-gate.py check` reads FAIL for this tool. Outside the
+sandbox both pass: 65 of 65 calibration cases, and the lock holds at 104 cases. Run those two
+commands outside the sandbox before trusting a red result.
 
 ## The reliability contract
 

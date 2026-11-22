@@ -1,0 +1,1972 @@
+{
+ "format": "reference-review/1",
+ "reviewed": "2026-11-09",
+ "by": "Claude Fable 5 \u00b7 Claude Code \u00b7 Personal MBP",
+ "method": "Each still viewed whole, then native-size crops. The 583 Homeworld frames and 66 galaxy frames are consecutive video frames: 24 were sampled, not all viewed.",
+ "root": "$LEGION_REF is the Legion Reference folder (on the Personal MBP desktop on 2026-11-09).",
+ "entries": [
+  {
+   "id": "frame-000",
+   "file": "interval_0001.png",
+   "native_size": [
+    1920,
+    1080
+   ],
+   "kind": "game-ui",
+   "family": "homeworld-2-remastered",
+   "layer": "ui-chrome",
+   "exemplar": true,
+   "exemplar_reason": "The only menu screen in the sample: shows the panel system without gameplay noise.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "note": "text edges clean; background nebula shows mild banding"
+   },
+   "details": {
+    "ui_chrome": "Dialog 1440x560 centred on a full-bleed nebula. Panels are near-black translucent fills with 1-2px pale lines top and bottom only, plus bracket ticks at corners; no rounded corners anywhere. Header strip 30px with a 6px white end-cap block. Scrollbar 26px wide, square arrows. Buttons 240x36 flat slate-blue; START alone is rust orange and sits apart on the right.",
+    "overlays": "none",
+    "type": "Header caps about 20px with a \"//\" suffix. List titles 19px white, status in brackets in green or red, body 17px grey. All readable.",
+    "colour": "Ground: saturated blue nebula with orange star flecks. Chrome: black + pale grey lines + slate-blue buttons. One orange button = the single primary action. Green/red = complete/incomplete.",
+    "hierarchy": "1 thumbnail image, 2 mission list, 3 orange START.",
+    "world": "Painted nebula backdrop, planet limb bottom centre."
+   },
+   "defects": [
+    "Selected row (Mission 12) is marked only by a slightly lighter fill; weak"
+   ],
+   "why_it_works": "One coloured button on a monochrome dialog makes the primary action unmissable. Status is carried by a coloured word, not an icon, so the list stays a clean text column.",
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0001.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-001",
+   "file": "interval_0037.png",
+   "native_size": [
+    1920,
+    1080
+   ],
+   "kind": "footage",
+   "family": "homeworld-2-remastered",
+   "layer": "world-3d",
+   "exemplar": true,
+   "exemplar_reason": "Best close-up of hull material and markings in the sample.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "light",
+    "note": "letterboxed cutscene (60px bars); slight softness and normal-map shimmer"
+   },
+   "details": {
+    "ui_chrome": "none (cutscene)",
+    "overlays": "none",
+    "type": "none",
+    "colour": "Slate-grey hull plates, faction red on about a third of the surface, yellow hazard stripes and a yellow/black checker band, green lit windows in a grid on the bridge tower. Ground is a blue-grey haze with an orange horizon glow.",
+    "hierarchy": "1 green-lit tower against dark, 2 red/yellow stripe diagonal, 3 plate detail.",
+    "world": "Hard key light from the left with strong normal-mapped panel lines; plates are rectangular with bevelled edges; tiny white window lights (about 8px) give scale. Paint is blocky and stencilled, not weathered."
+   },
+   "defects": [
+    "Normal-map edges look embossed rather than physically bevelled",
+    "No wear or grime, so surfaces read clean and slightly toy-like"
+   ],
+   "why_it_works": "Scale comes from small repeated lights and panel grids on a huge surface. Colour is functional livery (hazard stripes, faction red), not decoration.",
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0037.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-002",
+   "file": "interval_0073.png",
+   "native_size": [
+    1920,
+    1080
+   ],
+   "kind": "game-ui",
+   "family": "homeworld-2-remastered",
+   "layer": "tactical-map",
+   "exemplar": true,
+   "exemplar_reason": "Clean, uncluttered frame showing the full HUD layout plus formation and move-order overlays.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "note": "1080p video frame; 1px lines survive, soft ringing on thin diagonal lines"
+   },
+   "defects": [],
+   "details": {
+    "ui_chrome": "Right build panel 400px wide: outer rail is 1px grey + 2px pale cyan + 1px white, square corners with small bracket ticks. List rows 54px tall with a 1px light top border and a dark navy fill; unaffordable rows turn maroon. Tabs BUILD/RESEARCH/LAUNCH, active tab a filled slate pill. Health bar 4px solid green. Top-left: faction badge + OBJECTIVES / RECALL text buttons. Top-centre: resource counter between two 1px rules. Bottom-centre: control groups 1-10 as 26px rounded squares, unused numbers dimmed.",
+    "overlays": "Friendly squads are 1px bright green outline glyphs: stacked triangles for fighters, squares for corvettes, diamonds for frigates, chevrons for capitals. Selected ship has a 1px white circle (108px) with a 1px white leader line to the build panel. Move orders are 1px yellow lines.",
+    "type": "One geometric sans throughout. Labels about 18px (cap height 13px), caps for headers (BUILD, FIGHTER (Alt+F)), title case for items. Costs in yellow, right-aligned under the name. All legible at native size.",
+    "colour": "Near-black panel on a dark plum-black space ground. White text. Yellow = cost. Orange = in production (queue bar, built modules on the blueprint). Cyan = blueprint outline. Green = friendly and healthy. Red = enemy and over cap.",
+    "hierarchy": "1 lit capital ship, 2 green squad glyphs, 3 the panel.",
+    "world": "Very dark plum starfield, sparse 1-2px stars; ships lit by their own blue-white engine and bay lights."
+   },
+   "why_it_works": "Unit class is a shape and allegiance is a colour, so a fleet reads at a glance at any zoom. The panel stays in one fixed column and never covers the action.",
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0073.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-003",
+   "file": "interval_0109.png",
+   "native_size": [
+    1920,
+    1080
+   ],
+   "kind": "game-ui",
+   "family": "homeworld-2-remastered",
+   "layer": "tactical-map",
+   "exemplar": true,
+   "exemplar_reason": "Shows friend (green) and enemy (red) glyph sets side by side, and the unaffordable/over-cap row state.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "note": "1080p video frame; 1px lines survive, soft ringing on thin diagonal lines"
+   },
+   "defects": [
+    "Maroon disabled rows are close in value to the navy enabled rows; the state relies on hue"
+   ],
+   "details": {
+    "ui_chrome": "Right build panel 400px wide: outer rail is 1px grey + 2px pale cyan + 1px white, square corners with small bracket ticks. List rows 54px tall with a 1px light top border and a dark navy fill; unaffordable rows turn maroon. Tabs BUILD/RESEARCH/LAUNCH, active tab a filled slate pill. Health bar 4px solid green. Rows for Scout, Interceptor, Bomber are maroon with no price because the fighter cap is full; the cap counter shows 70 in red beside / 70 in white.",
+    "overlays": "Enemy units use the same glyph shapes in 1px red (hexagons, diamonds). Friendly parallelogram bases under frigate squads. Selection circle 114px, 1px white, with leader line.",
+    "type": "One geometric sans throughout. Labels about 18px (cap height 13px), caps for headers (BUILD, FIGHTER (Alt+F)), title case for items. Costs in yellow, right-aligned under the name. All legible at native size. Disabled label \"Fighter Facility\" drops to about 35% grey.",
+    "colour": "Near-black panel on a dark plum-black space ground. White text. Yellow = cost. Orange = in production (queue bar, built modules on the blueprint). Cyan = blueprint outline. Green = friendly and healthy. Red = enemy and over cap.",
+    "hierarchy": "1 white engine glow of the carrier, 2 red cluster against green, 3 panel.",
+    "world": "Faint warm brown nebula top, plum-black elsewhere."
+   },
+   "why_it_works": "The same shape language in two colours makes the front line readable instantly. A red number on the cap counter explains why the rows are disabled.",
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0109.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-004",
+   "file": "interval_0145.png",
+   "native_size": [
+    1920,
+    1080
+   ],
+   "kind": "game-ui",
+   "family": "homeworld-2-remastered",
+   "layer": "tactical-map",
+   "exemplar": true,
+   "exemplar_reason": "Fullest HUD state: unit cards bottom-left, order grid bottom-right, health bars and tooltip in the world.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "note": "1080p video frame; 1px lines survive, soft ringing on thin diagonal lines"
+   },
+   "defects": [
+    "The long selection leader line crosses the whole view and competes with beams"
+   ],
+   "details": {
+    "ui_chrome": "Right build panel 400px wide: outer rail is 1px grey + 2px pale cyan + 1px white, square corners with small bracket ticks. List rows 54px tall with a 1px light top border and a dark navy fill; unaffordable rows turn maroon. Tabs BUILD/RESEARCH/LAUNCH, active tab a filled slate pill. Health bar 4px solid green. Bottom-left: selected-unit cards 140x44 with a blueprint icon and a 3px green health bar under each; a row of 10 formation/tactic buttons 28px square below. Bottom-right: 5x2 order grid, 48px cells, 1px cyan cell lines, active order has a pale fill.",
+    "overlays": "World health bars are 5px solid green, about 220px long, joined to the ship by a 1px angled leader. Ion beams are 2px blue lines. Hover tooltip is plain text: name in white, owner in red beneath, no box.",
+    "type": "One geometric sans throughout. Labels about 18px (cap height 13px), caps for headers (BUILD, FIGHTER (Alt+F)), title case for items. Costs in yellow, right-aligned under the name. All legible at native size.",
+    "colour": "Near-black panel on a dark plum-black space ground. White text. Yellow = cost. Orange = in production (queue bar, built modules on the blueprint). Cyan = blueprint outline. Green = friendly and healthy. Red = enemy and over cap. Order icons are colour-coded: blue = move/guard, orange-red = attack, green = formation.",
+    "hierarchy": "1 two green health bars, 2 explosion, 3 selection circle.",
+    "world": "Capital ships trail thin curved engine streaks; debris field centre."
+   },
+   "why_it_works": "Health sits next to the thing it describes, at a fixed thickness, so damage is read without opening a panel.",
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0145.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-005",
+   "file": "interval_0181.png",
+   "native_size": [
+    1920,
+    1080
+   ],
+   "kind": "game-ui",
+   "family": "homeworld-2-remastered",
+   "layer": "world-3d",
+   "exemplar": true,
+   "exemplar_reason": "Best in-game view of a capital ship under fire with missile trails; shows hull livery at gameplay distance.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "note": "1080p video frame; 1px lines survive, soft ringing on thin diagonal lines"
+   },
+   "defects": [
+    "Explosion bloom clips to pure white and hides hull detail"
+   ],
+   "details": {
+    "ui_chrome": "Right build panel 400px wide: outer rail is 1px grey + 2px pale cyan + 1px white, square corners with small bracket ticks. List rows 54px tall with a 1px light top border and a dark navy fill; unaffordable rows turn maroon. Tabs BUILD/RESEARCH/LAUNCH, active tab a filled slate pill. Health bar 4px solid green. Built modules show as greyed name + BUILT, with a blue pill icon.",
+    "overlays": "Only a small green/red square cluster top-centre. Missile trails are 1px white curved lines fanning from a launcher.",
+    "type": "One geometric sans throughout. Labels about 18px (cap height 13px), caps for headers (BUILD, FIGHTER (Alt+F)), title case for items. Costs in yellow, right-aligned under the name. All legible at native size.",
+    "colour": "Near-black panel on a dark plum-black space ground. White text. Yellow = cost. Orange = in production (queue bar, built modules on the blueprint). Cyan = blueprint outline. Green = friendly and healthy. Red = enemy and over cap. Hull: grey plates with red and yellow livery blocks.",
+    "hierarchy": "1 white-orange explosion on the hull, 2 the ship, 3 missile fan.",
+    "world": "Bloom on explosions blows out to white; ship about 520px long with lit windows and stripe livery; asteroids top-left are rough brown."
+   },
+   "why_it_works": "With overlays almost off, the ship still explains itself: livery colour gives the faction and the light grid gives the size.",
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0181.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-006",
+   "file": "interval_0217.png",
+   "native_size": [
+    1920,
+    1080
+   ],
+   "kind": "game-ui",
+   "family": "homeworld-2-remastered",
+   "layer": "tactical-map",
+   "exemplar": true,
+   "exemplar_reason": "Shows the production queue bar in use and unit cards with counts.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "note": "1080p video frame; 1px lines survive, soft ringing on thin diagonal lines"
+   },
+   "defects": [
+    "The world health bar runs under the build panel edge"
+   ],
+   "details": {
+    "ui_chrome": "Right build panel 400px wide: outer rail is 1px grey + 2px pale cyan + 1px white, square corners with small bracket ticks. List rows 54px tall with a 1px light top border and a dark navy fill; unaffordable rows turn maroon. Tabs BUILD/RESEARCH/LAUNCH, active tab a filled slate pill. Health bar 4px solid green. Queue row: orange-red pause button 30px, a progress bar that fills orange behind the label (\"Ion Cannon Frigate x3\"), an orange X to cancel, +/- at the right edge. Unit cards show \"3/5\" and \"x3\" in 22px white beside the blueprint icon.",
+    "overlays": "Green squad glyphs with 1px trails; a control-group number \"2\" drawn in white over a selected squad; red diamonds for distant enemies.",
+    "type": "One geometric sans throughout. Labels about 18px (cap height 13px), caps for headers (BUILD, FIGHTER (Alt+F)), title case for items. Costs in yellow, right-aligned under the name. All legible at native size.",
+    "colour": "Near-black panel on a dark plum-black space ground. White text. Yellow = cost. Orange = in production (queue bar, built modules on the blueprint). Cyan = blueprint outline. Green = friendly and healthy. Red = enemy and over cap.",
+    "hierarchy": "1 orange queue bar, 2 green health bar top-right, 3 squads.",
+    "world": "Sparse; ships are 40-80px and read mainly through their glyphs."
+   },
+   "why_it_works": "Progress is the fill of the label itself, so one row shows what is being built, how many, and how far along.",
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0217.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-007",
+   "file": "interval_0253.png",
+   "native_size": [
+    1920,
+    1080
+   ],
+   "kind": "footage",
+   "family": "homeworld-2-remastered",
+   "layer": "world-3d",
+   "exemplar": false,
+   "exemplar_reason": "Cutscene with a translucent green hyperspace plane; striking but not typical.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "light",
+    "note": "letterboxed; soft"
+   },
+   "details": {
+    "ui_chrome": "none",
+    "overlays": "A flat translucent green rectangle (hyperspace gate) about 370x480px with a brighter 2px edge; a second small one in the distance.",
+    "type": "none",
+    "colour": "Blue-grey sky gradient, orange horizon band with bloom, dark brown-grey hull, green plane.",
+    "hierarchy": "1 orange horizon streak, 2 green plane, 3 ship.",
+    "world": "Ship seen from below-rear, low-poly silhouette with blocky panel texture and rows of small white lights. Stars are 1-3px, a few orange."
+   },
+   "defects": [
+    "Hull texture resolution is visibly low at this distance"
+   ],
+   "why_it_works": "A single flat coloured plane against a detailed hull makes an abstract event (a jump) readable as an object.",
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0253.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-008",
+   "file": "interval_0289.png",
+   "native_size": [
+    1920,
+    1080
+   ],
+   "kind": "game-ui",
+   "family": "homeworld-2-remastered",
+   "layer": "tactical-map",
+   "exemplar": true,
+   "exemplar_reason": "Clearest view of attack lines and the multi-squad card grid.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "note": "1080p video frame; 1px lines survive, soft ringing on thin diagonal lines"
+   },
+   "defects": [
+    "Six near-parallel 1px red lines are hard to tell apart"
+   ],
+   "details": {
+    "ui_chrome": "Right build panel 400px wide: outer rail is 1px grey + 2px pale cyan + 1px white, square corners with small bracket ticks. List rows 54px tall with a 1px light top border and a dark navy fill; unaffordable rows turn maroon. Tabs BUILD/RESEARCH/LAUNCH, active tab a filled slate pill. Health bar 4px solid green. Bottom-left card grid holds 8 squads in a 3-column grid, each with a count (4/5, 2/5) and a 2px health bar that turns yellow then red as it drops.",
+    "overlays": "Incoming enemy fire is drawn as 1px red lines converging on a 20px red ring on the target hull. Squad numbers float in white next to units.",
+    "type": "One geometric sans throughout. Labels about 18px (cap height 13px), caps for headers (BUILD, FIGHTER (Alt+F)), title case for items. Costs in yellow, right-aligned under the name. All legible at native size.",
+    "colour": "Near-black panel on a dark plum-black space ground. White text. Yellow = cost. Orange = in production (queue bar, built modules on the blueprint). Cyan = blueprint outline. Green = friendly and healthy. Red = enemy and over cap.",
+    "hierarchy": "1 red line fan, 2 white explosion, 3 card grid.",
+    "world": "Dark, the battlecruiser is lit from the engine side with red livery."
+   },
+   "why_it_works": "Threat is drawn as geometry: every line ends on the ship that is being hit, so focus fire is obvious.",
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0289.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-009",
+   "file": "interval_0325.png",
+   "native_size": [
+    1920,
+    1080
+   ],
+   "kind": "game-ui",
+   "family": "homeworld-2-remastered",
+   "layer": "tactical-map",
+   "exemplar": false,
+   "exemplar_reason": "Useful but the huge hull at the top covers the resource counter.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "note": "1080p video frame; 1px lines survive, soft ringing on thin diagonal lines"
+   },
+   "defects": [
+    "Resource counter text is unreadable where the bright hull passes behind it; the HUD has no backing plate there"
+   ],
+   "details": {
+    "ui_chrome": "Right build panel 400px wide: outer rail is 1px grey + 2px pale cyan + 1px white, square corners with small bracket ticks. List rows 54px tall with a 1px light top border and a dark navy fill; unaffordable rows turn maroon. Tabs BUILD/RESEARCH/LAUNCH, active tab a filled slate pill. Health bar 4px solid green. Queue shows \"Bomber x6\" with the orange fill about 60% across.",
+    "overlays": "Green and red diamond glyphs mixed under the hull; a filled red arrow glyph for a lone enemy; selection circle with leader line top-right.",
+    "type": "One geometric sans throughout. Labels about 18px (cap height 13px), caps for headers (BUILD, FIGHTER (Alt+F)), title case for items. Costs in yellow, right-aligned under the name. All legible at native size.",
+    "colour": "Near-black panel on a dark plum-black space ground. White text. Yellow = cost. Orange = in production (queue bar, built modules on the blueprint). Cyan = blueprint outline. Green = friendly and healthy. Red = enemy and over cap.",
+    "hierarchy": "1 lit hull top, 2 red glyph cluster, 3 panel.",
+    "world": "Close pass under a carrier: grey plates, yellow docking bay, white floodlights."
+   },
+   "why_it_works": "Shows the limit of text-on-world HUD: it works on dark space and fails on a bright hull.",
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0325.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-010",
+   "file": "interval_0361.png",
+   "native_size": [
+    1920,
+    1080
+   ],
+   "kind": "game-ui",
+   "family": "homeworld-2-remastered",
+   "layer": "tactical-map",
+   "exemplar": true,
+   "exemplar_reason": "Best single frame for overlays: range sphere, distance readout, move line and a full unit stat card.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "note": "1080p video frame; 1px lines survive, soft ringing on thin diagonal lines"
+   },
+   "defects": [
+    "The red disc tints everything under it and lowers contrast of red enemy markers"
+   ],
+   "details": {
+    "ui_chrome": "Right build panel 400px wide: outer rail is 1px grey + 2px pale cyan + 1px white, square corners with small bracket ticks. List rows 54px tall with a 1px light top border and a dark navy fill; unaffordable rows turn maroon. Tabs BUILD/RESEARCH/LAUNCH, active tab a filled slate pill. Health bar 4px solid green. Bottom-left stat card: name in white 20px above a 7px green health bar, class text in orange, then three icon + number rows in green (speed 223), red (attack 50), blue (armour 25200).",
+    "overlays": "Weapon range is a translucent red disc with a 1px red rim and 1px red spokes to targets. Move order: 1px yellow line from the ship to a small yellow ellipse, with the distance \"6900m\" in red 20px text above the cursor. Enemy positions are orange ellipses on 1px stalks showing height above the plane.",
+    "type": "One geometric sans throughout. Labels about 18px (cap height 13px), caps for headers (BUILD, FIGHTER (Alt+F)), title case for items. Costs in yellow, right-aligned under the name. All legible at native size.",
+    "colour": "Near-black panel on a dark plum-black space ground. White text. Yellow = cost. Orange = in production (queue bar, built modules on the blueprint). Cyan = blueprint outline. Green = friendly and healthy. Red = enemy and over cap.",
+    "hierarchy": "1 red range disc, 2 selection circle, 3 distance readout.",
+    "world": "Ship under the disc is tinted red."
+   },
+   "why_it_works": "Position in 3D is solved with a stalk and a ground ellipse per unit. Every number has its own colour and icon, so the stat card needs no labels.",
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0361.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-011",
+   "file": "interval_0397.png",
+   "native_size": [
+    1920,
+    1080
+   ],
+   "kind": "game-ui",
+   "family": "homeworld-2-remastered",
+   "layer": "tactical-map",
+   "exemplar": true,
+   "exemplar_reason": "Sensors-manager view: the abstract map mode with region fills and contour lines.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "note": "1080p video frame; 1px lines survive, soft ringing on thin diagonal lines"
+   },
+   "defects": [
+    "Scanline texture moir\u00e9s with video compression",
+    "Amber fill is heavy and muddy"
+   ],
+   "details": {
+    "ui_chrome": "Right build panel 400px wide: outer rail is 1px grey + 2px pale cyan + 1px white, square corners with small bracket ticks. List rows 54px tall with a 1px light top border and a dark navy fill; unaffordable rows turn maroon. Tabs BUILD/RESEARCH/LAUNCH, active tab a filled slate pill. Health bar 4px solid green. Black bars 60px top and bottom mark the map mode; HUD stays in place.",
+    "overlays": "Regions are flat translucent fills: amber for dust, blue-violet for nebula, each with a 1px contour outline. A fine horizontal scanline texture covers the map. Units shrink to 20px green and red glyphs. Selected sphere is a 1px grey circle 600px wide.",
+    "type": "One geometric sans throughout. Labels about 18px (cap height 13px), caps for headers (BUILD, FIGHTER (Alt+F)), title case for items. Costs in yellow, right-aligned under the name. All legible at native size.",
+    "colour": "Amber and violet region fills at low saturation; green friend, red foe; orange 1px axis line with tick marks.",
+    "hierarchy": "1 the amber/violet boundary, 2 glyph cluster, 3 lit ship.",
+    "world": "One ship still rendered in 3D for scale."
+   },
+   "why_it_works": "Switching to flat fills and outlines turns the scene into a chart without changing the glyph language.",
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0397.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-012",
+   "file": "interval_0433.png",
+   "native_size": [
+    1920,
+    1080
+   ],
+   "kind": "game-ui",
+   "family": "homeworld-2-remastered",
+   "layer": "tactical-map",
+   "exemplar": true,
+   "exemplar_reason": "Sensors-manager with objective markers; strongest example of the map language.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "note": "1080p video frame; 1px lines survive, soft ringing on thin diagonal lines"
+   },
+   "defects": [
+    "Scanline moir\u00e9",
+    "Orange grid over amber fill has low contrast"
+   ],
+   "details": {
+    "ui_chrome": "Right build panel 400px wide: outer rail is 1px grey + 2px pale cyan + 1px white, square corners with small bracket ticks. List rows 54px tall with a 1px light top border and a dark navy fill; unaffordable rows turn maroon. Tabs BUILD/RESEARCH/LAUNCH, active tab a filled slate pill. Health bar 4px solid green.",
+    "overlays": "Objective markers are cyan: a 2px rounded capsule outline about 64x34px with a solid tapered pointer above and below. A deep-blue filled ellipse marks a zone, with an orange 1px arc rim. Orange 1px grid axes with tick marks cross the map. Movement stalks are 1px violet lines ending in a small ring.",
+    "type": "One geometric sans throughout. Labels about 18px (cap height 13px), caps for headers (BUILD, FIGHTER (Alt+F)), title case for items. Costs in yellow, right-aligned under the name. All legible at native size.",
+    "colour": "Cyan is reserved for objectives and appears nowhere else on the map. Green friend, red foe, orange for the map grid, amber/violet for regions.",
+    "hierarchy": "1 blue zone ellipse, 2 cyan markers, 3 glyph line.",
+    "world": "none beyond tinted ships"
+   },
+   "why_it_works": "One colour is kept for the thing the player must do. It is the brightest, thickest mark on the screen.",
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0433.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-013",
+   "file": "interval_0469.png",
+   "native_size": [
+    1920,
+    1080
+   ],
+   "kind": "game-ui",
+   "family": "homeworld-2-remastered",
+   "layer": "world-3d",
+   "exemplar": true,
+   "exemplar_reason": "Best beauty shot with HUD on: engine trails, formation and scale.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "note": "1080p video frame; 1px lines survive, soft ringing on thin diagonal lines"
+   },
+   "defects": [
+    "Tooltip text collides and is unreadable",
+    "Plumes bloom to pure white"
+   ],
+   "details": {
+    "ui_chrome": "Right build panel 400px wide: outer rail is 1px grey + 2px pale cyan + 1px white, square corners with small bracket ticks. List rows 54px tall with a 1px light top border and a dark navy fill; unaffordable rows turn maroon. Tabs BUILD/RESEARCH/LAUNCH, active tab a filled slate pill. Health bar 4px solid green. A row that cannot be built at all is ghosted to about 20% (Shipyard 3200).",
+    "overlays": "Hover tooltip text overlaps itself (\"Assault Craft / Vaygr Fleet\") in white and red. Small red brackets mark enemy fighters. Blue 1px ion beam.",
+    "type": "One geometric sans throughout. Labels about 18px (cap height 13px), caps for headers (BUILD, FIGHTER (Alt+F)), title case for items. Costs in yellow, right-aligned under the name. All legible at native size.",
+    "colour": "Near-black panel on a dark plum-black space ground. White text. Yellow = cost. Orange = in production (queue bar, built modules on the blueprint). Cyan = blueprint outline. Green = friendly and healthy. Red = enemy and over cap. World: white-blue engine plumes, orange nebula glow left, orange livery on grey hulls.",
+    "hierarchy": "1 engine plumes, 2 lead frigate, 3 carrier.",
+    "world": "Engine trails are long tapered white cones with heavy bloom, converging to a vanishing point top-left, which gives speed and depth. Hulls are grey with orange panels and visible panel lines."
+   },
+   "why_it_works": "Trails act as perspective lines, so formation and direction read before any ship does.",
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0469.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-014",
+   "file": "interval_0505.png",
+   "native_size": [
+    1920,
+    1080
+   ],
+   "kind": "game-ui",
+   "family": "homeworld-2-remastered",
+   "layer": "tactical-map",
+   "exemplar": true,
+   "exemplar_reason": "Clear formation geometry: a strike group drawn as glyphs with stalks to a ground plane.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "note": "1080p video frame; 1px lines survive, soft ringing on thin diagonal lines"
+   },
+   "defects": [],
+   "details": {
+    "ui_chrome": "Right build panel 400px wide: outer rail is 1px grey + 2px pale cyan + 1px white, square corners with small bracket ticks. List rows 54px tall with a 1px light top border and a dark navy fill; unaffordable rows turn maroon. Tabs BUILD/RESEARCH/LAUNCH, active tab a filled slate pill. Health bar 4px solid green.",
+    "overlays": "A green formation: five diamonds at height, each joined by a 1px green line to a 24px green ellipse on the reference plane, forming a fan. Enemy group left in red diamonds and filled red arrows around a capital ship.",
+    "type": "One geometric sans throughout. Labels about 18px (cap height 13px), caps for headers (BUILD, FIGHTER (Alt+F)), title case for items. Costs in yellow, right-aligned under the name. All legible at native size.",
+    "colour": "Near-black panel on a dark plum-black space ground. White text. Yellow = cost. Orange = in production (queue bar, built modules on the blueprint). Cyan = blueprint outline. Green = friendly and healthy. Red = enemy and over cap.",
+    "hierarchy": "1 red cluster on the lit enemy ship, 2 green fan, 3 friendly frigates.",
+    "world": "Dark; enemy carrier lit yellow and white along its top edge."
+   },
+   "why_it_works": "The stalk-and-ellipse device shows altitude in a 3D space on a flat screen with only 1px lines.",
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0505.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-015",
+   "file": "interval_0541.png",
+   "native_size": [
+    1920,
+    1080
+   ],
+   "kind": "footage",
+   "family": "homeworld-2-remastered",
+   "layer": "tactical-map",
+   "exemplar": false,
+   "exemplar_reason": "Cinematic camera with overlays but no HUD; a good overlay-only study, not a full frame.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "light",
+    "note": "letterboxed; small glyphs slightly soft"
+   },
+   "details": {
+    "ui_chrome": "none (HUD hidden, letterbox bars)",
+    "overlays": "Green and red squad glyphs about 24px, 1px lines; a red double-chevron marks an enemy capital; two 1px blue beams.",
+    "type": "none",
+    "colour": "Plum-black space, orange horizon band top-left, green/red glyphs.",
+    "hierarchy": "1 orange horizon, 2 glyph cluster, 3 beams.",
+    "world": "Battle occupies about 15% of the frame, centred high; the rest is empty starfield with 1-3px stars, a few blue."
+   },
+   "defects": [
+    "Subject is small in frame"
+   ],
+   "why_it_works": "Shows that the glyph layer alone carries the battle state when the chrome is removed.",
+   "path": "$LEGION_REF/Legion-Reference-Media/Video/Homeworld 2 \uff5c Campaign \uff5c Ep 11_frames/interval_0541.png",
+   "contexts": [
+    "foreground-units",
+    "interface",
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-016",
+   "file": "Stunning_New_Universe_Fly-Thro_t001.jpg",
+   "native_size": [
+    960,
+    540
+   ],
+   "kind": "footage",
+   "family": "esa-universe-flythrough",
+   "layer": "none",
+   "exemplar": false,
+   "exemplar_reason": "Ground-level farmland; the start of a zoom-out, not a space reference.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "heavy",
+    "note": "960x540 JPEG; trees and field edges smeared"
+   },
+   "details": {
+    "ui_chrome": "none",
+    "overlays": "none",
+    "type": "none",
+    "colour": "Sky blue gradient, green and yellow fields.",
+    "hierarchy": "1 yellow field, 2 road diagonal, 3 horizon.",
+    "world": "Photogrammetry-style terrain, flat daylight, low-poly trees."
+   },
+   "defects": [
+    "Not relevant to Legion except as the first step of a scale sequence"
+   ],
+   "why_it_works": "Only useful as the anchor for a powers-of-ten zoom.",
+   "path": "$LEGION_REF/galaxy videos/frames/Stunning_New_Universe_Fly-Thro_t001.jpg",
+   "contexts": [
+    "background-sky",
+    "background-body",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-017",
+   "file": "Stunning_New_Universe_Fly-Thro_t009.jpg",
+   "native_size": [
+    960,
+    540
+   ],
+   "kind": "footage",
+   "family": "esa-universe-flythrough",
+   "layer": "backdrop",
+   "exemplar": true,
+   "exemplar_reason": "Clean planet-against-stars composition with believable star density.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "note": "960x540; planet edge clean, faint blocking in the dark"
+   },
+   "details": {
+    "ui_chrome": "none",
+    "overlays": "none",
+    "type": "none",
+    "colour": "True-colour Earth (blue, white cloud, tan desert) on near-black; stars mostly white with some blue and a few orange.",
+    "hierarchy": "1 planet, 2 bright blue stars, 3 faint Milky Way band.",
+    "world": "Planet about 315px across, fully lit, thin pale-blue atmosphere rim 3-4px. Stars: roughly 150 visible, sizes 1-4px, the brightest with soft glow; a dim brown dust band crosses behind."
+   },
+   "defects": [
+    "Planet is evenly lit with no terminator, so it looks flat"
+   ],
+   "why_it_works": "Star colours vary and sizes follow brightness, which reads as real sky rather than white noise.",
+   "path": "$LEGION_REF/galaxy videos/frames/Stunning_New_Universe_Fly-Thro_t009.jpg",
+   "contexts": [
+    "background-sky",
+    "background-body",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-018",
+   "file": "Stunning_New_Universe_Fly-Thro_t017.jpg",
+   "native_size": [
+    960,
+    540
+   ],
+   "kind": "footage",
+   "family": "esa-universe-flythrough",
+   "layer": "backdrop",
+   "exemplar": true,
+   "exemplar_reason": "Good reference for a Milky Way band with dust lanes as a backdrop.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "note": "960x540; fine stars partly lost to compression"
+   },
+   "details": {
+    "ui_chrome": "none",
+    "overlays": "none",
+    "type": "none",
+    "colour": "Near-black ground, warm tan-brown galactic band, blue-white and a few orange stars.",
+    "hierarchy": "1 brightest white star bottom-right, 2 dust band diagonal, 3 star scatter.",
+    "world": "Band is a soft glow about 120px thick with a darker dust lane through the middle. Star density is higher inside the band. Bright stars have a 6-10px halo."
+   },
+   "why_it_works": "Density changes across the frame, so the sky has structure and a direction.",
+   "path": "$LEGION_REF/galaxy videos/frames/Stunning_New_Universe_Fly-Thro_t017.jpg",
+   "contexts": [
+    "background-sky",
+    "background-body",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-019",
+   "file": "Stunning_New_Universe_Fly-Thro_t025.jpg",
+   "native_size": [
+    960,
+    540
+   ],
+   "kind": "footage",
+   "family": "esa-universe-flythrough",
+   "layer": "backdrop",
+   "exemplar": false,
+   "exemplar_reason": "Galactic core seen from inside the disc; soft and low in detail.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "heavy",
+    "note": "960x540; dust clouds are blurred blobs"
+   },
+   "details": {
+    "ui_chrome": "none",
+    "overlays": "none",
+    "type": "none",
+    "colour": "Grey-blue haze, brown dust, cream core, black lower half.",
+    "hierarchy": "1 cream core, 2 curved dark horizon, 3 dust.",
+    "world": "Volumetric disc with a strong curved edge against black; no individual stars resolve."
+   },
+   "defects": [
+    "Too soft to take detail from"
+   ],
+   "why_it_works": "The curved disc edge gives a sense of being inside a huge object.",
+   "path": "$LEGION_REF/galaxy videos/frames/Stunning_New_Universe_Fly-Thro_t025.jpg",
+   "contexts": [
+    "background-sky",
+    "background-body",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-020",
+   "file": "Stunning_New_Universe_Fly-Thro_t033.jpg",
+   "native_size": [
+    960,
+    540
+   ],
+   "kind": "footage",
+   "family": "esa-universe-flythrough",
+   "layer": "backdrop",
+   "exemplar": false,
+   "exemplar_reason": "Motion-streaked stars; a speed effect, not a still reference.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "note": "960x540"
+   },
+   "details": {
+    "ui_chrome": "none",
+    "overlays": "none",
+    "type": "none",
+    "colour": "Black with white and pale yellow streaks.",
+    "hierarchy": "1 radial streak pattern, 2 denser centre.",
+    "world": "About a thousand stars drawn as 4-20px streaks pointing away from a centre; streak length grows with distance from the centre."
+   },
+   "why_it_works": "Streak length tied to radius gives a clear sense of forward speed.",
+   "path": "$LEGION_REF/galaxy videos/frames/Stunning_New_Universe_Fly-Thro_t033.jpg",
+   "contexts": [
+    "background-sky",
+    "background-body",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-021",
+   "file": "The_best_Milky_Way_animation,__t007.jpg",
+   "native_size": [
+    960,
+    540
+   ],
+   "kind": "footage",
+   "family": "esa-milky-way-animation",
+   "layer": "backdrop",
+   "exemplar": true,
+   "exemplar_reason": "Clean edge-on galaxy; a strong scale image.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "note": "960x540; caption and logo burned in"
+   },
+   "details": {
+    "ui_chrome": "ESA logo top-left, white caption \"Moving further out...\" bottom-centre, bold sans about 22px.",
+    "overlays": "none",
+    "type": "caption only",
+    "colour": "Black ground, pale blue-grey disc, warm cream core, thin dark red-brown dust lane.",
+    "hierarchy": "1 core glow, 2 disc line, 3 caption.",
+    "world": "Galaxy is a thin lens about 900px wide and 60px thick at the centre, with a broad soft halo. No stars elsewhere."
+   },
+   "defects": [
+    "Burned-in caption and logo"
+   ],
+   "why_it_works": "A single object on pure black with a soft halo; emptiness does the work of scale.",
+   "path": "$LEGION_REF/galaxy videos/frames/The_best_Milky_Way_animation,__t007.jpg",
+   "contexts": [
+    "background-sky",
+    "photography",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-022",
+   "file": "The_most_accurate_3D_map_of_st_t002.jpg",
+   "native_size": [
+    960,
+    540
+   ],
+   "kind": "footage",
+   "family": "esa-3d-star-map",
+   "layer": "backdrop",
+   "exemplar": true,
+   "exemplar_reason": "Best nebula colour reference in the sample.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "note": "960x540; dense star grain holds up"
+   },
+   "details": {
+    "ui_chrome": "ESA logo top-left",
+    "overlays": "A 1px white circle about 500px across marks a region.",
+    "type": "none",
+    "colour": "Grey-violet star grain as the ground, hot pink-red emission nebulae in wisps and knots, dark brown dust.",
+    "hierarchy": "1 pink nebula knots, 2 the circle, 3 star grain.",
+    "world": "Thousands of sub-pixel stars form a texture; nebulae are filaments with bright cores, not smooth clouds."
+   },
+   "defects": [
+    "Logo burned in"
+   ],
+   "why_it_works": "One saturated hue against a neutral grain. The thin circle shows an annotation can sit on a busy image if it is 1px and white.",
+   "path": "$LEGION_REF/galaxy videos/frames/The_most_accurate_3D_map_of_st_t002.jpg",
+   "contexts": [
+    "background-sky",
+    "interface",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "frame-023",
+   "file": "The_most_accurate_3D_map_of_st_t010.jpg",
+   "native_size": [
+    960,
+    540
+   ],
+   "kind": "footage",
+   "family": "esa-3d-star-map",
+   "layer": "backdrop",
+   "exemplar": false,
+   "exemplar_reason": "Transitional frame, dim and motion-blurred.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "heavy",
+    "note": "960x540; blur and blocking in the dark red areas"
+   },
+   "details": {
+    "ui_chrome": "ESA logo top-left",
+    "overlays": "A tiny grey label (\"W 40\") near a nebula, not readable at native size.",
+    "type": "label unreadable",
+    "colour": "Black, dull red nebula, tan galactic band.",
+    "hierarchy": "1 tan band, 2 red nebula, 3 streaked stars.",
+    "world": "Milky Way band horizontal with a dark dust lane; stars streaked by motion."
+   },
+   "defects": [
+    "Label unreadable",
+    "Low contrast"
+   ],
+   "why_it_works": "Weak; kept only as the horizontal-band variant of frame-018.",
+   "path": "$LEGION_REF/galaxy videos/frames/The_most_accurate_3D_map_of_st_t010.jpg",
+   "contexts": [
+    "background-sky",
+    "interface",
+    "motion"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-000",
+   "file": "0af28dec7dbf5c86af655183ddfa6843.jpg",
+   "native_size": "1200x1200",
+   "kind": "fui",
+   "family": "monochrome-grid-panel-fui",
+   "layer": "ui-chrome",
+   "exemplar": true,
+   "exemplar_reason": "Complete, flat, readable at native size; every part is measurable.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "JPEG ringing only around small type."
+   },
+   "details": {
+    "line_weights": "Cell dividers 1px dark grey (about 25-40 on a ground of 13). Button outlines 1px near-white. Progress ticks 3px wide on a 6px pitch. Radial ticks about 3px. All consistent.",
+    "corners": "Square everywhere, no radius, no brackets. One 16px ring as the only curve.",
+    "spacing": "2x3 cell grid, 815x418px. Cell padding about 23px. Buttons 216x38px with 7px gaps. Labels sit on a shared top line.",
+    "type": "One monospace, all caps, open tracking. Labels about 10px cap height, key values about 20px. Left aligned; button labels centred.",
+    "colour": "Ground #0C0C0C, white ink, one dim grey for dividers and unfilled ticks. No accent at all.",
+    "hierarchy": "Size only: large values first, labels second, 9px detail third. Filled vs dim ticks carry state.",
+    "craft": "Two-level white (ink vs dim) does all state work; values pinned to cell bottoms, labels to tops."
+   },
+   "defects": [],
+   "pillar_fit": "Strong on function over ornament and colour discipline (no hue). Low information density: half the square is empty ground.",
+   "why_it_works": "One typeface, one stroke weight and one grid do everything, so state changes (filled ticks) are the only thing that moves the eye.",
+   "path": "$LEGION_REF/0af28dec7dbf5c86af655183ddfa6843.jpg",
+   "contexts": [
+    "interface"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-001",
+   "file": "0d5399bd03c41e3ddb35d8d55aabcaef.jpg",
+   "native_size": "800x600",
+   "kind": "fui",
+   "family": "monochrome-linework-fui-photographed",
+   "layer": "tactical-map",
+   "exemplar": false,
+   "exemplar_reason": "Shot in perspective with depth-of-field blur and screen glow; labels are unreadable, so it cannot be measured.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": true,
+    "note": "Deliberate lens blur at edges; only the centre band is in focus."
+   },
+   "details": {
+    "line_weights": "Data line about 2px white; grid lines sub-pixel dotted; red arcs dotted about 1px. Not measurable precisely because of perspective.",
+    "corners": "Markers are nested diamonds (three concentric squares rotated 45 degrees) and small plus signs about 7px.",
+    "spacing": "Dot grid at a regular pitch (about 20px in the focused band); axis ticks evenly spaced.",
+    "type": "Small condensed caps, not readable at native size. Red numerals (0.5, 1.1, 2.1) about 9px are legible.",
+    "colour": "Warm near-black ground, white ink, one red accent spent only on threshold arcs and their values.",
+    "hierarchy": "White polyline first, diamond markers second, red arcs third, dot grid last.",
+    "craft": "Plus-sign scatter and dotted arcs give texture without fills; bloom on bright ticks."
+   },
+   "defects": [
+    "Text illegible",
+    "Perspective and blur hide true stroke weights"
+   ],
+   "pillar_fit": "Fits colour discipline (neutral plus one accent) but the accent is red, not the pillars' blue or orange. The blur and glow are ornament.",
+   "why_it_works": "Red is reserved for limits, so the one coloured thing on screen is the thing to watch.",
+   "path": "$LEGION_REF/0d5399bd03c41e3ddb35d8d55aabcaef.jpg",
+   "contexts": [
+    "interface"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-002",
+   "file": "1024full-homeworld-2-screenshot.jpg",
+   "native_size": "1024x640",
+   "kind": "game-ui",
+   "family": "homeworld-game-ui",
+   "layer": "ui-chrome",
+   "exemplar": true,
+   "exemplar_reason": "Full Homeworld 2 HUD with build menu, command grid and sensors view, readable at native size.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "Gamespot watermark over the bottom-right ship card."
+   },
+   "details": {
+    "line_weights": "Panel outlines 2px cyan-blue; yellow section rules 2px; selected-item outline 1-2px. Consistent per role.",
+    "corners": "Small 45-degree chamfers on tabs and panel ends; number tabs are parallelograms; icon buttons are square with a 1px inner bevel.",
+    "spacing": "Icon grid of 40px buttons with 4px gaps; list rows about 33px; right panel fixed at 275px wide.",
+    "type": "Bold sans, title case in lists, caps in headers; about 9-10px in rows, 14px for BUILD MENU. Values right aligned in yellow.",
+    "colour": "Black panels, saturated blue lead, yellow accent on headers, costs and the active tab, green and red for state icons. Sensor sphere is a flat saturated blue fill.",
+    "hierarchy": "Yellow headers and costs first, blue ship schematic second, white labels third.",
+    "craft": "Schematic ship thumbnails drawn as blue line art with red module blocks; yellow tab shape points at the active number."
+   },
+   "defects": [
+    "Watermark covers part of the HUD",
+    "Bevels and glows date it"
+   ],
+   "pillar_fit": "High information density and function-coded colour. Contradicts colour discipline: fully saturated blue and yellow chrome, not neutral greys.",
+   "why_it_works": "Colour is a strict code (yellow = cost and header, blue = structure, red = module), so a dense panel still scans.",
+   "path": "$LEGION_REF/1024full-homeworld-2-screenshot.jpg",
+   "contexts": [
+    "interface",
+    "foreground-units"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-003",
+   "file": "12bdf3af32757154b878e5031976bbb0.jpg",
+   "native_size": "480x960",
+   "kind": "render",
+   "family": "hard-surface-render-poster",
+   "layer": "world-3d",
+   "exemplar": false,
+   "exemplar_reason": "Only 480px wide; truss and panel detail breaks into JPEG blocks at native size.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "heavy",
+    "upscaled_or_soft": false,
+    "note": "Too small to judge surface detail."
+   },
+   "details": {
+    "line_weights": "Truss members about 1-2px, aliasing visible.",
+    "corners": "Not applicable. Forms: disc cap, lattice truss, ribbed cylindrical tanks, faceted geodesic spheres, long keel plates.",
+    "spacing": "Modules stack on one vertical axis with repeated sphere pairs (3 rows).",
+    "type": "Thin wide-tracked caps title (OUREA) set vertically; hull markings in orange and blue about 8px, barely legible.",
+    "colour": "Greyscale ship on a streaked silver ground; tiny orange and blue hull markings are the only hue.",
+    "hierarchy": "Silhouette first, sphere cluster second, markings third.",
+    "craft": "Faceted spheres and ribbed tanks read as real tankage; hull decals in two colours only."
+   },
+   "defects": [
+    "Heavy JPEG blocking",
+    "Resolution too low for material study"
+   ],
+   "pillar_fit": "Direct fit: function over ornament, industrial scale, neutral greys with blue and orange markings.",
+   "why_it_works": "Every shape is a recognisable engineering part, and the only colour is small livery, which is exactly the stated palette.",
+   "path": "$LEGION_REF/12bdf3af32757154b878e5031976bbb0.jpg",
+   "contexts": [
+    "foreground-units",
+    "photography"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-004",
+   "file": "16cd4835c34c16f2d96d0ec1b9e3e38a.jpg",
+   "native_size": "1200x675",
+   "kind": "render",
+   "family": "hard-surface-render",
+   "layer": "world-3d",
+   "exemplar": true,
+   "exemplar_reason": "Clean three-quarter view on black; panel tiling, decals and lights are legible at native size.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "Slight softness from render bloom, not from scaling."
+   },
+   "details": {
+    "line_weights": "Panel seams about 1px; red and orange hazard stripes 2-3px.",
+    "corners": "Cylinders with tiled white panels, octagonal cargo frame of square-section beams, lattice collar, folded radiator stacks.",
+    "spacing": "Hull tiles on a regular grid a few pixels square; cargo frame bays repeat three times.",
+    "type": "Stencil-style hull number 'A 5598' about 14px tall, EU-style flag and round agency badge as decals.",
+    "colour": "Black ground, white-grey hull, red-orange spent on hazard edging and lit strips, a small blue flag. Under 3 percent of the frame is coloured.",
+    "hierarchy": "Lit white cylinder first, red-lit radiator strip second, dark cargo frame third.",
+    "craft": "Emissive strips bloom onto nearby hull; decals sit at believable sizes; tiles break up large surfaces."
+   },
+   "defects": [
+    "Bloom hides some panel detail near the lit strip"
+   ],
+   "pillar_fit": "Strong fit on material honesty, industrial scale and colour discipline. Accent is red-orange, close to the pillars' orange.",
+   "why_it_works": "It looks buildable: modules, trusses and radiators are distinct, and colour appears only where a real craft would paint warnings.",
+   "path": "$LEGION_REF/16cd4835c34c16f2d96d0ec1b9e3e38a.jpg",
+   "contexts": [
+    "foreground-units",
+    "photography",
+    "background-body"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-005",
+   "file": "2b9f3f82-7c82-46b7-9925-d90a0b2a2379.jpg",
+   "native_size": "1024x768",
+   "kind": "game-ui",
+   "family": "homeworld-game-ui",
+   "layer": "ui-chrome",
+   "exemplar": true,
+   "exemplar_reason": "Clean Homeworld 2 capture with no watermark: build list, class tabs, queue, fleet list and sensors manager all visible.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "Small labels in the 3D view are soft; HUD is crisp."
+   },
+   "details": {
+    "line_weights": "Panel and row outlines 2px blue; yellow header bars about 18px tall; schematic strokes 1px.",
+    "corners": "Chamfered tab ends, parallelogram number tabs, square icon buttons. Class tabs are 26px squares holding outline glyphs (triangle, square, diamond, hexagon).",
+    "spacing": "Build rows about 38px on a fixed pitch; right panel 274px; class tabs on a 31px pitch; scroll rail 20px.",
+    "type": "Bold wide sans. Caps headers about 13px (BUILD MENU), title-case rows about 9px, costs in yellow right aligned.",
+    "colour": "Black panels, saturated blue structure, yellow for headers, costs and the selected class tab, green for launch and health, red for a blocked row. Nebula fills the 3D view with red and blue.",
+    "hierarchy": "Yellow header first, selected diamond tab second, ship thumbnails third, text last.",
+    "craft": "Each ship is a tiny two-colour schematic (blue hull, orange modules); the unbuildable row is tinted red, not greyed."
+   },
+   "defects": [
+    "Top-left fleet list overlaps the 3D view with no panel behind it",
+    "Heavy saturation everywhere competes with the scene"
+   ],
+   "pillar_fit": "Best fit for information density and function-coded colour. Breaks colour discipline: chrome is saturated blue and yellow, and the backdrop is red.",
+   "why_it_works": "Shape tabs plus schematic thumbnails let you pick a ship class without reading.",
+   "path": "$LEGION_REF/2b9f3f82-7c82-46b7-9925-d90a0b2a2379.jpg",
+   "contexts": [
+    "interface",
+    "foreground-units"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-006",
+   "file": "373a524b31e145f11c0a631bc010ea11.jpg",
+   "native_size": "1083x808",
+   "kind": "map",
+   "family": "faction-map",
+   "layer": "strategic-map",
+   "exemplar": false,
+   "exemplar_reason": "Good structure, but at 1083px the body text and minor labels are unreadable; needs a larger copy.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "heavy",
+    "upscaled_or_soft": true,
+    "note": "Downscaled poster; small type is mush."
+   },
+   "details": {
+    "line_weights": "Territory outlines about 1px lighter tint of the fill; hyperspace routes 1px white with ring nodes about 6px; range circles dotted 1px.",
+    "corners": "Organic territory blobs with stepped, chamfered edges; emblems are flat one or two colour marks.",
+    "spacing": "Legend emblems on an even grid about 43px apart along the bottom; key box bottom-centre with two columns.",
+    "type": "Bold wide sans caps for nations (about 16px for the big three), small caps for systems (not readable). Title in blue outline-style caps about 28px.",
+    "colour": "Black ground. Flat muted fills per faction: blue (Hiigaran), red (Vaygr), dark green, olive, brown, slate. Dots inside each territory repeat its hue brighter.",
+    "hierarchy": "Territory colour first, white nation names second, emblems third, routes fourth.",
+    "craft": "Each faction has fill, brighter dots and an emblem in one hue family; inset galaxy thumbnail and spiral diagram anchor the corners."
+   },
+   "defects": [
+    "Small text illegible at this size",
+    "JPEG blocking in dark fills"
+   ],
+   "pillar_fit": "Fits information density and coded colour per faction. Uses six hues, far past neutral plus blue and orange.",
+   "why_it_works": "One flat hue per faction on black makes ownership readable from across the room.",
+   "path": "$LEGION_REF/373a524b31e145f11c0a631bc010ea11.jpg",
+   "contexts": [
+    "strategic-map"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-007",
+   "file": "3914dea80a5b0303af2c0254222cda65.jpg",
+   "native_size": "575x1080",
+   "kind": "fui",
+   "family": "oblivion-style-feed-panel-fui",
+   "layer": "tactical-map",
+   "exemplar": true,
+   "exemplar_reason": "Flat, in focus, complete side panel plus map; this is the Oblivion film interface style the pillars name.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "Narrow crop of a wider design; smallest captions about 4px are not readable."
+   },
+   "details": {
+    "line_weights": "Rules 1px pale blue-grey, doubled as a 1px line over a 2px bar for section ends. Map grid 1px pale yellow. Contours 1px.",
+    "corners": "Square. Grid crossings carry small open-square registration marks about 8px. Map edge is notched in square steps. Buttons are filled rectangles with 2px radius at most.",
+    "spacing": "Map grid about 100px pitch with a finer dot grid about 25px. Right panel 130px wide; sections separated by about 30px with a rule pair.",
+    "type": "Thin geometric caps for the title (FEEDS, about 30px, hairline strokes), medium caps about 11px for labels, tracked wide. Numerals in a dark filled chip.",
+    "colour": "Ground #0B0B0B. Lead is desaturated blue-grey ink. Pale yellow for grid and title. One orange-red accent on the active tab, online dot, hazard hatch and alert glyph.",
+    "hierarchy": "Orange active tab and red hatch first, map image second, yellow title third, grey labels last.",
+    "craft": "Active state is a filled orange chip against dim grey chips; diagonal 4px hatch marks the exclusion zone; tiny status dots under every rule."
+   },
+   "defects": [
+    "Micro captions unreadable",
+    "Left edge is cut mid-map"
+   ],
+   "pillar_fit": "Closest UI match to the pillars: neutral ground, blue-grey ink, orange as the single action colour, dense but ordered.",
+   "why_it_works": "Three inks with fixed jobs (blue-grey = structure, yellow = measurement, orange = active or danger) keep a dense panel calm.",
+   "path": "$LEGION_REF/3914dea80a5b0303af2c0254222cda65.jpg",
+   "contexts": [
+    "interface",
+    "tactical-map"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-008",
+   "file": "3d9b9655db81d7b2de94dd2ace8beb5b.jpg",
+   "native_size": "720x1440",
+   "kind": "fui",
+   "family": "monochrome-instrument-fui",
+   "layer": "ui-chrome",
+   "exemplar": true,
+   "exemplar_reason": "Pure white on black, flat, sharp; a full kit of instrument parts (scales, dials, chips, readouts).",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "Mild JPEG haze around text."
+   },
+   "details": {
+    "line_weights": "Two weights only: 1-2px for ticks, boxes and leaders; 3px for the selected box (TRG, FLM) and the main bracket line.",
+    "corners": "Square boxes, no radius. Readout tags are notched plus-shapes (a centre box with smaller boxes above and below). Pointers are solid or outline triangles.",
+    "spacing": "Button boxes about 70x45px on a 52px vertical pitch with an 18px column gap. Vertical scale: minor ticks every 8px, labelled every 80px.",
+    "type": "Bold squared sans caps. Button codes about 20px, readout labels 12px, scale numerals 9px. Three-letter codes throughout.",
+    "colour": "Black ground, white only. Selection shown by a thicker outline, not colour.",
+    "hierarchy": "Weight and size only: thick-outlined box first, large codes second, scales third.",
+    "craft": "A diagonal leader ties the dial to the scale; a dot-matrix waveform is built from 2px dots; brackets around SYSTEM STABILITY are open square brackets."
+   },
+   "defects": [],
+   "pillar_fit": "Function over ornament and colour discipline at the extreme (no hue). Medium density.",
+   "why_it_works": "With colour removed, state is carried by stroke weight alone, which proves the layout holds without it.",
+   "path": "$LEGION_REF/3d9b9655db81d7b2de94dd2ace8beb5b.jpg",
+   "contexts": [
+    "interface"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-009",
+   "file": "3e49e2f1608f0e8f193b0668d9bf35d4.jpg",
+   "native_size": "1080x1500",
+   "kind": "fui",
+   "family": "node-grid-fui-photographed",
+   "layer": "ui-chrome",
+   "exemplar": false,
+   "exemplar_reason": "Heavy depth-of-field blur, film grain and chromatic fringing; only the middle third is in focus and labels cannot be read.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": true,
+    "note": "Added grain and RGB fringing are part of the render."
+   },
+   "details": {
+    "line_weights": "Connector lines about 2px grey in the focused band; node outlines about 2px.",
+    "corners": "Square nodes, each split into a solid half and an outlined half holding a rotated label. Connectors turn at right angles with small square joints.",
+    "spacing": "Nodes sit on a diagonal lattice roughly 110px apart in the focused band (perspective changes it).",
+    "type": "Tiny rotated caps inside each node, not readable.",
+    "colour": "Black ground, off-white node fills, teal for a few nodes, one orange-red node. Teal and orange together under 10 percent of the frame.",
+    "hierarchy": "The single orange node first, teal nodes second, white field third.",
+    "craft": "Half-filled node gives every item an on-off read; brackets group nodes into nested sets."
+   },
+   "defects": [
+    "Blur, grain and fringing hide the actual design",
+    "No readable type"
+   ],
+   "pillar_fit": "Fits colour discipline in spirit (neutral plus two signal colours) but teal is not in the stated palette. The lens effects are ornament.",
+   "why_it_works": "One odd-coloured node in a field of identical white ones is found instantly.",
+   "path": "$LEGION_REF/3e49e2f1608f0e8f193b0668d9bf35d4.jpg",
+   "contexts": [
+    "interface"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-010",
+   "file": "4395175ea8e538d746588278cb70bdc4.jpg",
+   "native_size": "1200x697",
+   "kind": "fui",
+   "family": "teal-block-fui-photographed",
+   "layer": "ui-chrome",
+   "exemplar": false,
+   "exemplar_reason": "A browser screenshot of a motion still (site chrome at top, credits at bottom), in perspective with blur; only the central tiles are readable.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": true,
+    "note": "Web page bar visible along the top edge; soft everywhere except the tile cluster."
+   },
+   "details": {
+    "line_weights": "Frame lines about 1px dim grey; teal progress bars about 8px thick; tile outlines none (filled).",
+    "corners": "Tiles are filled rectangles with one clipped corner; a fine square grid strip hangs under the tile row; small bracket ticks beside tiles.",
+    "spacing": "Tiles butt together with about 2px seams in two rows; pitch about 75px in the focused area (perspective).",
+    "type": "Small bold caps, about 8-9px, dark on teal and white on grey; labels stacked three lines (NANO / REF / EXECUTE).",
+    "colour": "Near-black ground, one saturated teal-mint as lead fill, pale mint for a highlighted tile, dark grey for idle tiles. No second hue.",
+    "hierarchy": "Teal tiles first, long teal bars second, grey tiles third, hairline frame last.",
+    "craft": "Three tile states from one hue (dark grey idle, teal active, pale mint selected); a drone glyph inside tiles."
+   },
+   "defects": [
+    "Browser chrome and credit line in frame",
+    "Blur hides most of the layout"
+   ],
+   "pillar_fit": "One signal colour on neutral fits the discipline, but the colour is teal, outside the stated blue and orange.",
+   "why_it_works": "State is a brightness ladder of a single hue, so selected, active and idle are ranked without extra colours.",
+   "path": "$LEGION_REF/4395175ea8e538d746588278cb70bdc4.jpg",
+   "contexts": [
+    "interface"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-011",
+   "file": "48105235875ce7c7c336140a4fad82d2.jpg",
+   "native_size": "1200x675",
+   "kind": "fui",
+   "family": "monochrome-linework-fui",
+   "layer": "tactical-map",
+   "exemplar": true,
+   "exemplar_reason": "Flat, complete, in focus: contour map, reticle and data windows in one frame.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": true,
+    "note": "Video still; table text inside the windows is soft and unreadable. Studio watermark bottom-right."
+   },
+   "details": {
+    "line_weights": "Contours in two weights: 1px thin and about 3px for index lines. Reticle rings 1px, crossbar 2px. Window frames 1px.",
+    "corners": "Square windows with a filled title strip; reticle has a solid triangle pointer, quarter tick marks and a bracketed crossbar; checkboxes are 16px squares with a diagonal cross.",
+    "spacing": "Right column 250px wide, windows stacked with about 20px gaps; faint dot grid about 100px pitch over the map.",
+    "type": "Thin wide-tracked caps. 'A5' about 40px light weight; labels about 9px; table rows about 7px (not readable).",
+    "colour": "Black ground, white and mid-grey ink. A few 1px cyan plus marks are the only hue, well under 1 percent.",
+    "hierarchy": "Thick contour and large A5 first, reticle second, data windows third, grid last.",
+    "craft": "Index contours thicker than the rest, like a real topographic sheet; cyan reserved for cursor crosses only."
+   },
+   "defects": [
+    "Table text unreadable",
+    "Watermark"
+   ],
+   "pillar_fit": "Strong on function and colour discipline (grey scale, a trace of blue). Dense on the right, sparse on the left.",
+   "why_it_works": "Two line weights give the map depth without any fill, leaving the tiny cyan crosses free to mark points.",
+   "path": "$LEGION_REF/48105235875ce7c7c336140a4fad82d2.jpg",
+   "contexts": [
+    "interface"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-012",
+   "file": "4971bcc24360ecc156f010bd8e3bd468.jpg",
+   "native_size": "936x684",
+   "kind": "screen",
+   "family": "lcars-classic-astrometrics",
+   "layer": "strategic-map",
+   "exemplar": true,
+   "exemplar_reason": "Clean vector artwork, sharp at native size; frame, inset and 3D sector grid are all legible.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "Vector-derived; small code numbers about 5px are just readable."
+   },
+   "details": {
+    "line_weights": "Sector cube wireframe 2px lavender; route arcs 2px orange; frame bars 22-80px solid blocks.",
+    "corners": "Classic LCARS elbow top-left (outer radius about 40px, inner about 20px); bars end square; bottom tray ends in angled 45-degree legs; target brackets are four corner Ls.",
+    "spacing": "Frame segments separated by 4-6px black gaps; bottom scale numbered 000-007 at about 98px pitch with checker ticks between.",
+    "type": "Condensed caps throughout. Title about 26px orange; sector names about 8px; segment codes about 5px right aligned inside blocks.",
+    "colour": "Black ground. Orange, periwinkle blue and lavender blocks in near-equal weight, pale peach for the galaxy scatter. Orange also marks routes and targets.",
+    "hierarchy": "Orange title and frame first, white galaxy scatter second, lavender grid third, labels last.",
+    "craft": "Inset map repeats the frame language at small scale; checker scale under the tray; galaxy drawn as dot scatter, not a photo."
+   },
+   "defects": [
+    "Three near-equal hues compete; accent is not rationed"
+   ],
+   "pillar_fit": "High information density. Contradicts colour discipline: pastel orange, blue and lavender in large fills.",
+   "why_it_works": "A 3D grid of labelled sector boxes turns a star field into addressable territory.",
+   "path": "$LEGION_REF/4971bcc24360ecc156f010bd8e3bd468.jpg",
+   "contexts": [
+    "strategic-map",
+    "interface"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-013",
+   "file": "4a5d49fc8dec152ee01f36c7f1608e9d.jpg",
+   "native_size": "992x1513",
+   "kind": "poster",
+   "family": "two-ink-infographic-poster",
+   "layer": "none",
+   "exemplar": false,
+   "exemplar_reason": "Soft, low-quality copy; the mission table and labels are blurred beyond reading.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "heavy",
+    "upscaled_or_soft": true,
+    "note": "Looks upscaled from a smaller image."
+   },
+   "details": {
+    "line_weights": "Orbit lines about 2px gold, evenly spaced about 9px apart, ten or more in parallel; dotted return paths 1px.",
+    "corners": "Concentric circles joined by straight tangents into a figure eight; numbered ring markers about 12px on the lines.",
+    "spacing": "Lines hold constant spacing through the curves; table columns about 75px apart along the bottom.",
+    "type": "Wide geometric caps. 'APOLLO' about 34px gold; labels about 6px, not readable.",
+    "colour": "Deep aubergine ground, one gold ink, greyscale Moon and Earth photos. Nothing else.",
+    "hierarchy": "Figure eight first, the two bodies second, title third, tables last.",
+    "craft": "One continuous line bundle encodes every mission; photos are the only non-vector element."
+   },
+   "defects": [
+    "Blurred text",
+    "JPEG smearing in the ground"
+   ],
+   "pillar_fit": "Two-ink restraint fits the discipline in method. Purple and gold are outside the stated palette; it is a print piece, not UI.",
+   "why_it_works": "A single repeated stroke at fixed spacing carries the whole data set, so the picture and the chart are the same thing.",
+   "path": "$LEGION_REF/4a5d49fc8dec152ee01f36c7f1608e9d.jpg",
+   "contexts": [
+    "other"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-014",
+   "file": "4f0acacd709795a384cf33419ef44346.jpg",
+   "native_size": "675x1199",
+   "kind": "other",
+   "family": "generative-line-art",
+   "layer": "backdrop",
+   "exemplar": false,
+   "exemplar_reason": "Abstract data art with no interface parts; useful only as texture or a loading motif.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "Lines merge into solid white near the focal point."
+   },
+   "details": {
+    "line_weights": "All lines 1px white; dots about 3px.",
+    "corners": "Not applicable. Every line runs from a dot on a loose grid to one shared point at about (345, 895).",
+    "spacing": "Dots sit in columns about 19px apart and rows about 12px apart, in two side fields with a clear centre.",
+    "type": "None.",
+    "colour": "Pure black and white.",
+    "hierarchy": "The convergence point first, the fan second, the dot fields third.",
+    "craft": "Density alone makes tone: overlapping 1px lines build from grey to white."
+   },
+   "defects": [
+    "No readable information"
+   ],
+   "pillar_fit": "Colour discipline yes. Function over ornament no: it is ornament.",
+   "why_it_works": "One rule (every point connects to one origin) produces a strong shape with no drawing.",
+   "path": "$LEGION_REF/4f0acacd709795a384cf33419ef44346.jpg",
+   "contexts": [
+    "other"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-015",
+   "file": "74f645ce5d74225c64dc880bab80a09c.jpg",
+   "native_size": "950x950",
+   "kind": "fui",
+   "family": "monochrome-linework-fui-photographed",
+   "layer": "ui-chrome",
+   "exemplar": false,
+   "exemplar_reason": "Shot at a steep angle with shallow focus; most text is blurred and nothing can be measured square-on.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": true,
+    "note": "Only a narrow band around '0019' and '003.92' is in focus."
+   },
+   "details": {
+    "line_weights": "Panel rules about 2px light grey where in focus; ring about 4px.",
+    "corners": "Square panels with a small diagonal notch on tab corners; selected value shown as inverted chip (dark text on white box); triangle pointers.",
+    "spacing": "Narrow vertical strip of stacked cells between two wide panels; not measurable in perspective.",
+    "type": "Monospace caps and numerals, about 14-22px in the focused band (003.92, 03, IPS).",
+    "colour": "Black ground, white and grey only. No hue.",
+    "hierarchy": "The white ring and inverted chips first, numerals second, blurred headers last.",
+    "craft": "Inverted chips mark the live value; dot columns act as level meters."
+   },
+   "defects": [
+    "Blur makes the design unreadable outside one band"
+   ],
+   "pillar_fit": "Colour discipline yes. The cinematic blur is mood, not function.",
+   "why_it_works": "Inverting a single value to white-on-black is enough to mark it live with no colour.",
+   "path": "$LEGION_REF/74f645ce5d74225c64dc880bab80a09c.jpg",
+   "contexts": [
+    "interface"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-016",
+   "file": "837d0f3dc46afb36a6cee63376f34c4a.jpg",
+   "native_size": "1080x1022",
+   "kind": "map",
+   "family": "faction-map",
+   "layer": "strategic-map",
+   "exemplar": true,
+   "exemplar_reason": "Readable at native size: territories, glow borders, grid and two label tiers are all clear.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "Smallest system names (about 6px) are soft but mostly legible."
+   },
+   "details": {
+    "line_weights": "Territory borders about 2px bright line with a soft glow about 10px wide in the same hue; grid 1px pale grey.",
+    "corners": "Organic coastlines; the central power's reach is drawn as perfect circles and arcs clipped by neighbours.",
+    "spacing": "Square grid about 150px pitch labelled with Greek letters along the top.",
+    "type": "Serif caps for nations about 14-16px, white, centred in territory; tiny sans caps about 6px for systems, tinted to the territory hue. Each system has a 3px dot.",
+    "colour": "Charcoal #343434 ground, dark saturated fills: navy, green, dark red, purple, orange, teal, magenta. Border glow is the fill hue brightened.",
+    "hierarchy": "Fill colour first, white nation names second, border glow third, system dots last.",
+    "craft": "Labels inside a territory take that territory's tint, so they sink back; glow edges separate touching regions without black gaps."
+   },
+   "defects": [
+    "Seven saturated hues; red and green large areas vibrate against each other",
+    "Serif labels clash with the technical grid"
+   ],
+   "pillar_fit": "Good information density and clear ownership coding. Contradicts colour discipline outright: about two thirds of the frame is saturated fill.",
+   "why_it_works": "Dark fills with bright same-hue edges keep huge colour areas from glaring while borders stay crisp.",
+   "path": "$LEGION_REF/837d0f3dc46afb36a6cee63376f34c4a.jpg",
+   "contexts": [
+    "strategic-map"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-017",
+   "file": "9232bca2cb529cc674267db0b6eab453.jpg",
+   "native_size": "1000x562",
+   "kind": "fui",
+   "family": "monochrome-linework-fui-photographed",
+   "layer": "ui-chrome",
+   "exemplar": false,
+   "exemplar_reason": "Tilted plane with grain and focus fall-off; elements are tiny (labels about 5px) and not measurable.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": true,
+    "note": "Film grain overlay; a faint red vignette at the edges."
+   },
+   "details": {
+    "line_weights": "Leaders and rules about 1px; icon chip outlines about 1px.",
+    "corners": "Rounded-square icon chips (radius about 6px) holding a ring; small square icon buttons in a 3x2 cluster; list selection is an inverted white bar.",
+    "spacing": "Loose clusters separated by large empty areas; no visible shared grid.",
+    "type": "Condensed monospace caps about 5-7px, wide tracking; codes like L48 about 16px.",
+    "colour": "Near-black ground, white and grey ink. No hue apart from the vignette.",
+    "hierarchy": "White filled chips first, large codes second, lists third.",
+    "craft": "Callout codes sit on a thin vertical bar with a leader; inverted bars mark the selected list row."
+   },
+   "defects": [
+    "Text too small and soft to read",
+    "Scattered layout has no clear reading order"
+   ],
+   "pillar_fit": "Colour discipline yes. Low information density and decorative emptiness work against function.",
+   "why_it_works": "Small white-filled chips act as anchors that give a sparse screen a few clear landing points.",
+   "path": "$LEGION_REF/9232bca2cb529cc674267db0b6eab453.jpg",
+   "contexts": [
+    "interface"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-018",
+   "file": "ab5b1f92db41c1c00f8472184469a292.jpg",
+   "native_size": "1200x675",
+   "kind": "fui",
+   "family": "monochrome-orbital-diagram",
+   "layer": "tactical-map",
+   "exemplar": true,
+   "exemplar_reason": "Flat, sharp and complete; the cleanest model for an orbit or system view.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Fine noise in the ground is deliberate."
+   },
+   "details": {
+    "line_weights": "Orbits 1px; the outer orbit thickens to about 2px on its near side; axis lines 1px at lower opacity; linked-ring glyphs about 2px.",
+    "corners": "No boxes. Bodies are solid dots 4-8px; the star is a 44px disc split into a light and a shaded half; markers are paired overlapping rings.",
+    "spacing": "Everything hangs on one horizontal and one vertical axis through the star; end points of lines carry grey dots.",
+    "type": "None, apart from a dash-dot-dash scale mark bottom-right.",
+    "colour": "Blue-black ground #131217, white ink at three opacities (full, about 50 percent, about 20 percent). No hue.",
+    "hierarchy": "Star first, bright outer orbit second, dots third, faint axes and background circles last.",
+    "craft": "Opacity steps stand in for depth; the inner orbit is drawn as a broken arc; cropped giant circles at the frame edge imply scale."
+   },
+   "defects": [
+    "No labels, so it carries no data as shown"
+   ],
+   "pillar_fit": "Function over ornament and colour discipline, with a real sense of scale from the cropped circles. Low density.",
+   "why_it_works": "Three opacities of one white give foreground, midground and background with no colour and no fills.",
+   "path": "$LEGION_REF/ab5b1f92db41c1c00f8472184469a292.jpg",
+   "contexts": [
+    "tactical-map",
+    "interface"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-019",
+   "file": "b04c6418d57bc17bb15311978e7a1e34.jpg",
+   "native_size": "936x684",
+   "kind": "screen",
+   "family": "lcars-classic-astrometrics",
+   "layer": "strategic-map",
+   "exemplar": true,
+   "exemplar_reason": "Sharp vector artwork; frame, side scales, map tints and callouts all readable.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "Codes about 5px are at the edge of legibility."
+   },
+   "details": {
+    "line_weights": "Map grid 1px pale; contour-like curves 1px blue; callout leaders 1px lavender; the corridor route about 5px yellow with a gradient.",
+    "corners": "LCARS elbows top-left and bottom-left (outer radius about 40px); map window has rounded 10px corners with coloured end caps; target brackets are paired square brackets about 24px.",
+    "spacing": "Grid about 72px pitch; frame segments split by 4-6px gaps; side scales are comb ticks about 4px pitch with triangle pointers.",
+    "type": "Condensed caps. Title about 16px orange; callouts about 9px in pale yellow; data columns about 8px in orange and lavender.",
+    "colour": "Black frame ground, orange, periwinkle and lavender frame blocks. Map regions are dark tints (navy, green, rust) under faction emblems; yellow dots for systems.",
+    "hierarchy": "Orange frame and title first, map tints second, yellow system dots and callouts third.",
+    "craft": "Faction emblems drawn as line art in the territory's own hue; region tints are dark enough that labels stay readable."
+   },
+   "defects": [
+    "Frame colours are louder than the map they hold"
+   ],
+   "pillar_fit": "Dense and functional as a map. The pastel three-hue frame contradicts neutral colour discipline.",
+   "why_it_works": "Territories are quiet dark tints, so the small bright dots and callouts on top are what you read.",
+   "path": "$LEGION_REF/b04c6418d57bc17bb15311978e7a1e34.jpg",
+   "contexts": [
+    "strategic-map",
+    "interface"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-020",
+   "file": "b62314d40c3f8f5996f671c988a35a29.jpg",
+   "native_size": "1200x2978",
+   "kind": "collage",
+   "family": "monochrome-orbital-diagram",
+   "layer": "tactical-map",
+   "exemplar": true,
+   "exemplar_reason": "A case-study board of seven related orbital screens; the large bottom panel is clean and complete. Use the panels singly, not the sheet.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "Captions about 4-5px are below reading size at this export; median pixel is 22 of 255, so the whole sheet is very dark."
+   },
+   "details": {
+    "line_weights": "Orbit path 1px grey, rising to about 3px white on the active arc. Selection rings 1px. Corner dashes about 2px by 20-45px.",
+    "corners": "No boxes. Each panel is marked only by short dashes in its corners and a column of seven small dashes down the left edge. Bodies are solid discs 4-16px with 1px halo rings up to about 90px.",
+    "spacing": "Seven panels on a two-column grid with 6px gutters; the bottom panel spans both. Dot markers follow the orbit at even steps.",
+    "type": "Tiny monospace caps about 5px, pale grey; one larger code (A2) about 12px. Mostly unreadable here.",
+    "colour": "Charcoal #161616 panels on near-black, white ink in about three opacities. No hue at all.",
+    "hierarchy": "The bright thick arc first, the disc cluster second, dot trail third, captions last.",
+    "craft": "The active part of an orbit is simply the same line made thicker and brighter; halos scale with body size."
+   },
+   "defects": [
+    "Text unreadable at this size",
+    "Extremely low contrast outside the active arc; would fail on a bright display"
+   ],
+   "pillar_fit": "Function over ornament and colour discipline, with real scale from the huge empty circle. Very low information density.",
+   "why_it_works": "Only the stretch of orbit that matters is lit, so a nearly empty screen still tells you where to look.",
+   "path": "$LEGION_REF/b62314d40c3f8f5996f671c988a35a29.jpg",
+   "contexts": [
+    "tactical-map",
+    "interface"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-021",
+   "file": "b89faec614382ffc41b9904b037bf91b.jpg",
+   "native_size": "838x1490",
+   "kind": "render",
+   "family": "hard-surface-concept-painting",
+   "layer": "world-3d",
+   "exemplar": true,
+   "exemplar_reason": "Clear fleet composition with readable hull greebling, engine trails and a planet limb; good for scale and palette.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "Painted, so small detail is suggestion, not geometry."
+   },
+   "details": {
+    "line_weights": "Engine trails are straight tapered streaks about 2-12px wide, warm grey at low opacity.",
+    "corners": "Hulls are long slabs with a flat lit deck and a cluttered stern of stacked boxes; rows of 1-2px window lights along edges.",
+    "spacing": "Ships recede on one diagonal; trails run parallel, giving a shared heading.",
+    "type": "None.",
+    "colour": "Warm charcoal ground, hulls in grey with a pale cream lit face, planet limb in sand and off-white. No saturated hue anywhere.",
+    "hierarchy": "Lit deck of the lead ship first, planet limb second, trailing ships third.",
+    "craft": "One light direction gives every hull a bright plane and a black plane; smaller ships repeat the lead ship's silhouette."
+   },
+   "defects": [],
+   "pillar_fit": "Direct fit: industrial scale, neutral greys, material read from light alone. No blue or orange is needed.",
+   "why_it_works": "Scale comes from repeating one hull shape at five sizes along a single line of travel.",
+   "path": "$LEGION_REF/b89faec614382ffc41b9904b037bf91b.jpg",
+   "contexts": [
+    "foreground-units",
+    "photography",
+    "background-sky"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-022",
+   "file": "c6b6da3134e970afe943a862b1236120.jpg",
+   "native_size": "1200x732",
+   "kind": "render",
+   "family": "ink-concept-sketch",
+   "layer": "world-3d",
+   "exemplar": false,
+   "exemplar_reason": "A loose black-and-white sketch of a wrecked ship; good for damage storytelling, not for material or finish.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "White paint drips into the frame at bottom-left."
+   },
+   "details": {
+    "line_weights": "Hand ink line about 2-3px, uneven by design.",
+    "corners": "Cylindrical hull sections, a blown-out midsection with exposed ribs and ducts, debris as flat white shards.",
+    "spacing": "Debris spreads outward from the breach, larger pieces nearer.",
+    "type": "Signature only.",
+    "colour": "Charcoal ground, white and two greys. No hue.",
+    "hierarchy": "The black breach first, hull silhouette second, debris third.",
+    "craft": "Three flat tones model the whole form; the hole is the darkest shape on the page."
+   },
+   "defects": [
+    "Sketch quality; no surface detail to reference"
+   ],
+   "pillar_fit": "Fits neutral palette and 'wear tells a story'. Too loose for material honesty.",
+   "why_it_works": "The damage reads instantly because the breach is the only place the ground colour cuts into the hull.",
+   "path": "$LEGION_REF/c6b6da3134e970afe943a862b1236120.jpg",
+   "contexts": [
+    "foreground-units"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-023",
+   "file": "c8ab59754fa48c9fe30a802b661cf203.jpg",
+   "native_size": "1200x750",
+   "kind": "map",
+   "family": "faction-map-with-fui-frame",
+   "layer": "strategic-map",
+   "exemplar": true,
+   "exemplar_reason": "Sharp, complete and designed as one piece: legend, map, callouts, emblems and scale. Best single model for a strategic map screen.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "A print-style grain texture is baked into the fills."
+   },
+   "details": {
+    "line_weights": "Frame brackets 2px pale cyan with a soft glow; callout leaders 1px white; range rings 1px, 2px and one 5px arc; territory outlines about 3px darker than the fill.",
+    "corners": "Open corner brackets instead of full frames; legend boxes have one cut corner; callout tags are small boxes with a coloured corner wedge; plus-sign registration marks on a grid.",
+    "spacing": "Left column 350px for text, map on the right; plus marks on a pitch of about 55px; legend rows 22px apart.",
+    "type": "Wide-tracked monospace-like sans. Title about 26px caps, section heads 11px caps, list items 10px mixed case, callouts about 5px caps.",
+    "colour": "Black ground. Territories in muted blue, red, ochre, purple and green, each with fine 45-degree hatching. Frame ink is pale cyan-white. Emblems repeat their territory hue.",
+    "hierarchy": "Coloured territories first, title second, white callouts and rings third, legend last.",
+    "craft": "Diagonal hatching knocks each fill back about a third so white overlays stay readable; legend dots use the same hatch fills."
+   },
+   "defects": [
+    "Callout tag text about 5px is barely readable",
+    "Five hues at full area"
+   ],
+   "pillar_fit": "High information density with clear function. Colour count contradicts the neutral-plus-two rule, though hatching mutes it.",
+   "why_it_works": "Hatched, slightly dull fills let a neutral white instrument layer sit on top of five colours without a fight.",
+   "path": "$LEGION_REF/c8ab59754fa48c9fe30a802b661cf203.jpg",
+   "contexts": [
+    "strategic-map",
+    "interface"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-024",
+   "file": "ca8ff748a9efa6412b058d4553308c4a.jpg",
+   "native_size": "1199x640",
+   "kind": "screen",
+   "family": "expanse-nav-panel",
+   "layer": "tactical-map",
+   "exemplar": true,
+   "exemplar_reason": "A frame from The Expanse, a named Legion reference: full navigation panel with side data columns, readable at native size.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": true,
+    "note": "Video frame; side-panel table text about 5px is soft. Slight screen glow."
+   },
+   "details": {
+    "line_weights": "Red grid 1px; range rings 1px; course arc about 3px bright red; moon orbits 2px dashed pale blue.",
+    "corners": "Side panels are dark rounded rectangles (radius about 6px) with a 1px edge; row items are tabs with a triangle bullet and a red underline; the ship marker is a small plus inside four corner ticks.",
+    "spacing": "Grid about 40px pitch under concentric rings about 70px apart; side columns about 105px wide; list rows about 16px.",
+    "type": "Rounded squared caps. Title about 13px white on a red bar; body labels 8-10px; table text about 5px. Moon names follow their orbit curves.",
+    "colour": "Near-black blue ground. The plot area is all red (grid, rings, course). Side panels are pale cyan-white. Amber only on the ship marker. Red covers about 12 percent of the frame.",
+    "hierarchy": "Bright course arc and ship marker first, Jupiter system second, side lists third, grid last.",
+    "craft": "Two colour zones with separate jobs: red for the plot, cyan for readouts; the destination orbit is dashed so it cannot be mistaken for the course."
+   },
+   "defects": [
+    "Small table text unreadable",
+    "Red grid is heavy for a background"
+   ],
+   "pillar_fit": "Functional and dense. Red as the dominant field is outside the stated blue and orange, and far more than an accent.",
+   "why_it_works": "The course is the only thick, bright line on a field of thin dim ones, so the plan is readable in one glance.",
+   "path": "$LEGION_REF/ca8ff748a9efa6412b058d4553308c4a.jpg",
+   "contexts": [
+    "interface",
+    "tactical-map"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-025",
+   "file": "ced0aeb8b77f7bc0a77a913928391073.jpg",
+   "native_size": "1200x1697",
+   "kind": "poster",
+   "family": "monochrome-planetary-poster",
+   "layer": "backdrop",
+   "exemplar": true,
+   "exemplar_reason": "Sharp and complete; a clean model for a planet-and-ring backdrop and for restrained caption placement.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Soft edges on the limb and moon are intended."
+   },
+   "details": {
+    "line_weights": "Ring is a stack of thin black bands about 55px tall in total; the glyph ring is 2px.",
+    "corners": "No boxes. One huge planet limb as a curved edge, one 155px moon disc with a soft terminator, one small orbit glyph (30px disc inside a 62px ring with two satellite dots).",
+    "spacing": "Ring sits at about 40 percent height; caption block and glyph both sit about 150px above the bottom edge.",
+    "type": "Light geometric caps about 15px, set vertically in three lines, wide tracking; two CJK characters about 34px.",
+    "colour": "White-to-grey gradient planet, pure black space. Greys only.",
+    "hierarchy": "Black moon on white first, the ring bar second, the limb edge third, caption last.",
+    "craft": "The ring continues across the black side as a faint ghost; the moon has a soft lit rim, so it reads as a sphere, not a dot."
+   },
+   "defects": [],
+   "pillar_fit": "Scale and colour discipline at their purest. No information density; it is atmosphere.",
+   "why_it_works": "Three shapes at wildly different sizes are enough to state planetary scale.",
+   "path": "$LEGION_REF/ced0aeb8b77f7bc0a77a913928391073.jpg",
+   "contexts": [
+    "background-body",
+    "photography"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-026",
+   "file": "dc57432a85f49f3da73806572679675c.jpg",
+   "native_size": "600x1140",
+   "kind": "poster",
+   "family": "three-ink-flight-path-infographic",
+   "layer": "tactical-map",
+   "exemplar": true,
+   "exemplar_reason": "Sharp vector artwork; the best model here for showing routes, phases and hand-off points with line style alone.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "none",
+    "upscaled_or_soft": false,
+    "note": "Body paragraph about 5px is not readable at this size."
+   },
+   "details": {
+    "line_weights": "Primary route 2px solid white; secondary routes 1px dotted in white, blue or red; markers on a 1px leader.",
+    "corners": "Racetrack paths: straight runs joined by perfect half circles. Aircraft are small white plan-view icons about 14px. Events are white pin discs about 8px on triangular leaders. Named places are dark rounded bars about 12px tall set at 45 degrees.",
+    "spacing": "Nested loops share one centre line; parallel runs sit about 20px apart.",
+    "type": "Condensed bold caps. Title about 11px; phase labels about 5px wide-tracked; body about 5px.",
+    "colour": "Blue-black ground #0B1419. White for the main mission, steel blue for one support wave, red-orange for another. Each hue under 2 percent of the frame.",
+    "hierarchy": "Solid white loop first, aircraft icons second, coloured dotted loops third, text last.",
+    "craft": "Solid versus dotted separates flown from planned; every icon sits exactly on the shared centre line."
+   },
+   "defects": [
+    "Text unreadable at 600px wide"
+   ],
+   "pillar_fit": "Closest non-film match to the stated palette: neutral ground, white, blue and orange-red, each with one job. Function over ornament throughout.",
+   "why_it_works": "Line style and three inks encode who, when and which leg, so the diagram needs almost no labels.",
+   "path": "$LEGION_REF/dc57432a85f49f3da73806572679675c.jpg",
+   "contexts": [
+    "tactical-map"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-027",
+   "file": "e1a4fa2674383a44ae270f52379c02a8.jpg",
+   "native_size": "736x418",
+   "kind": "render",
+   "family": "hard-surface-render",
+   "layer": "world-3d",
+   "exemplar": false,
+   "exemplar_reason": "Only 736px wide and smeared by compression; the ship's detail cannot be studied.",
+   "source_quality": {
+    "sharp": false,
+    "compression_artifacts": "heavy",
+    "upscaled_or_soft": true,
+    "note": "Thumbnail-grade copy."
+   },
+   "details": {
+    "line_weights": "Not applicable.",
+    "corners": "Spine-and-ring ship: a long truss spine, a large rotating ring, clustered spherical tanks at the stern, antenna masts at the bow.",
+    "spacing": "Ship crosses the frame on a diagonal against ring bands running the other diagonal.",
+    "type": "Small logo bottom-left, unreadable.",
+    "colour": "Amber and gold planetary rings fill about 60 percent of the frame; ship is dark steel with small white specular hits; space is black.",
+    "hierarchy": "Bright ring bands first, the ship's ring silhouette second, small moons third.",
+    "craft": "Backlighting turns the hull into a dark shape with bright edge glints; ring bands give a sense of enormous distance."
+   },
+   "defects": [
+    "Heavy JPEG smearing",
+    "Too small"
+   ],
+   "pillar_fit": "Industrial scale and material read fit well. The frame is dominated by warm amber, far beyond an orange accent.",
+   "why_it_works": "A dark engineered silhouette against a huge lit natural surface sells scale without showing detail.",
+   "path": "$LEGION_REF/e1a4fa2674383a44ae270f52379c02a8.jpg",
+   "contexts": [
+    "foreground-units",
+    "photography",
+    "background-body"
+   ],
+   "rating": null
+  },
+  {
+   "id": "legion-028",
+   "file": "e781c4fe546fdd04e51af5320b9b05f4.jpg",
+   "native_size": "1000x851",
+   "kind": "map",
+   "family": "faction-map-polar-grid",
+   "layer": "strategic-map",
+   "exemplar": false,
+   "exemplar_reason": "Useful for the polar sector idea, but the execution is crude: primary-colour fills, yellow on red text and overlapping labels.",
+   "source_quality": {
+    "sharp": true,
+    "compression_artifacts": "light",
+    "upscaled_or_soft": false,
+    "note": "Labels about 4-5px are unreadable."
+   },
+   "details": {
+    "line_weights": "Polar grid 1px white over everything; sector borders 2px in a lighter tint of the fill; frame border 2px blue.",
+    "corners": "Sectors are wedges of a polar grid with stepped outer edges that follow grid cells; systems are 4px yellow dots; special sites are blurred orange or magenta glows about 25px.",
+    "spacing": "Rings about 22px apart, spokes every 10 degrees.",
+    "type": "Small sans caps about 5px in yellow for systems; sector names about 9px bold in the sector's own bright hue.",
+    "colour": "Black ground with flat pure red, green, blue and mid-grey sectors; yellow dots and labels on all of them; magenta and orange glows.",
+    "hierarchy": "Sector fills first, bright glows second, sector names third, dot labels last.",
+    "craft": "Stepping sector edges to the grid makes territory feel surveyed, not drawn."
+   },
+   "defects": [
+    "Red sector name on red fill is nearly invisible",
+    "Yellow labels collide",
+    "Full-strength primaries glare"
+   ],
+   "pillar_fit": "Dense, but breaks colour discipline hardest of the set. A lesson in what to avoid.",
+   "why_it_works": "The polar grid gives every system a bearing and distance from the capital at a glance.",
+   "path": "$LEGION_REF/e781c4fe546fdd04e51af5320b9b05f4.jpg",
+   "contexts": [
+    "strategic-map"
+   ],
+   "rating": null
+  }
+ ],
+ "contexts_note": "Added 2026-11-10 after Sean's ruling N-3. `contexts` lists every context an image serves; one image can serve several, and each is judged separately. Assigned by family as a first pass, not image by image. `rating` is Sean's to fill: 0 not a guide, 1 useful, 2 strong, 3 lead for its context."
+}

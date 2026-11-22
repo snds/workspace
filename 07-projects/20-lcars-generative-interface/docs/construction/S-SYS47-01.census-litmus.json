@@ -1,0 +1,114 @@
+{
+  "format": "census-litmus/1",
+  "name": "lcars-sys47",
+  "profile": "S-SYS47-01.census-profile.json",
+  "purpose": "Known-answer litmus for the composition census on a non-default aesthetic. Clean LCARS must sit within; composition-level defects planted in it must be caught by the named rule; screens from other families must sit outside.",
+  "cases": [
+    {
+      "id": "clean/reference",
+      "image": "captures/S-SYS47-01.png",
+      "expect": "within"
+    },
+    {
+      "id": "clean/reference-half-size-composition",
+      "image": "captures/S-SYS47-01.png",
+      "plant": "half_size",
+      "expect": "within",
+      "layers": [
+        "composition"
+      ]
+    },
+    {
+      "id": "clean/same-frame-t30s",
+      "image": "captures/S-SYS47-01_t30s.png",
+      "expect": "within"
+    },
+    {
+      "id": "planted/hue-rotate",
+      "image": "captures/S-SYS47-01.png",
+      "plant": "hue_rotate",
+      "expect": "outside",
+      "must_fire": [
+        "census/foreign_hue"
+      ]
+    },
+    {
+      "id": "planted/desaturate",
+      "image": "captures/S-SYS47-01.png",
+      "plant": "desaturate",
+      "expect": "outside",
+      "must_fire": [
+        "census/chromatic_fraction"
+      ]
+    },
+    {
+      "id": "planted/soften",
+      "image": "captures/S-SYS47-01.png",
+      "plant": "soften",
+      "expect": "outside",
+      "note": "Caught through stroke and gap consistency, not edge_sharpness. This reference is a video capture and already soft (0.43 against 0.48-0.68 for the vector screens in the reference library), so further blur stays inside its sharpness band."
+    },
+    {
+      "id": "planted/grain",
+      "image": "captures/S-SYS47-01.png",
+      "plant": "grain",
+      "expect": "outside",
+      "must_fire": [
+        "census/fill_noise"
+      ]
+    },
+    {
+      "id": "planted/band-shift",
+      "image": "captures/S-SYS47-01.png",
+      "plant": "band_shift",
+      "expect": "outside",
+      "layers": [
+        "relations"
+      ],
+      "must_fire": [
+        "census/near_miss_share"
+      ]
+    },
+    {
+      "id": "planted/half-size-loses-detail",
+      "image": "captures/S-SYS47-01.png",
+      "plant": "half_size",
+      "expect": "outside",
+      "layers": [
+        "detail"
+      ]
+    },
+    {
+      "id": "planted/light-ground",
+      "image": "captures/S-SYS47-01.png",
+      "plant": "light_ground",
+      "expect": "outside",
+      "must_fire": [
+        "census/background_tone"
+      ]
+    },
+    {
+      "id": "other-family/boot-frame-t2s",
+      "image": "captures/S-SYS47-01_t2s.png",
+      "expect": "outside"
+    },
+    {
+      "id": "other-family/unicron-playground",
+      "image": "$VQA_TRIAL/U1/capture.png",
+      "expect": "outside",
+      "optional": true
+    },
+    {
+      "id": "other-family/synapse",
+      "image": "$VQA_TRIAL/U3/capture.png",
+      "expect": "outside",
+      "optional": true
+    },
+    {
+      "id": "other-family/legion",
+      "image": "$VQA_TRIAL/L3/capture.png",
+      "expect": "outside",
+      "optional": true
+    }
+  ]
+}
