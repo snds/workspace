@@ -80,6 +80,7 @@ Keep entries concise. This is a handoff log, not a journal.
 
 
 
+
 SessionID: 2026-10-28-mbp-696ee2-plan13
 
 ## 2026-10-28 — Plan 13 and W0–W2 merged · Claude Opus 5.5 / Claude Code / Work MBP
@@ -222,6 +223,32 @@ SessionID: windows-harness-honest-2026-11-06
 
 
 
+
+
+### 2026-11-22 — Vale: demo app for Mac, Mac icons, rail, settings page
+
+SessionID: 2026-11-22-cloud-v4le2a
+HostSession: session_0144yFcMoSfdF3X1gnyuaC76
+--- SESSION BLOCK ---
+Date: 2026-11-22
+Machine: Cloud container
+Surface: Claude Code (web)
+Project(s): 24-vale
+Summary: Built the Vale Demo app for Mac and shipped four UI rounds from Sean's feedback; every PR merged on his word.
+Done:
+  - snds/Vale #69 demo app for Mac (ADR-0072) + #70 its release-notes step (macOS bash 3.2 heredoc); demo-mac release live.
+  - #71 rail opens to labels / closes to icons, floating context-sensitive "new" (ADR-0073).
+  - #72 unicron 0.9 → 0.16: the Mac icon fix is unicron's own left-edge anchor; Vale's code-point stand-in removed; ADR-0073's cause corrected (ADR-0074).
+  - #73 settings as a page with sections by name, area kept mounted, `?` keyboard shortcuts list, rail Commands removed (ADR-0075).
+  - Fixed phase2b date test; re-rendered status-page reference docs; status page v29 → v35.
+Decisions:
+  - Sean: no code-point map in unicron (its 0.13.1 fix already covers WebKit); Vale tracks unicron releases instead.
+  - Sean: settings sections listed by name only; context goes in the description under each section's header.
+Next:
+  - Nothing in flight from this session. Still Sean's: trademark search, Google OAuth client, Microsoft Entra app, menu-bar check, device spike (see the Vale status page "Waiting on you").
+Evidence:
+  - #69–#73 merged with green CI on their heads @ github.com/snds/Vale pulls — verified (read back 2026-11-22: all closed+merged; no open PRs from this session; no branch phase-2b-calendar exists — its PR #6 merged long ago).
+--- END BLOCK ---
 
 ### 2026-11-22 — Synapse floorplan (code map) built and pointed to for every agent
 
@@ -565,27 +592,4 @@ Next actions:
   - Not tested: Windows, Linux, a full `tauri build` bundle; CI skips the model tests until it fetches the model.
 Evidence:
   - PR merged with green checks @ snds/synapse#243 (merge 91b04f30, merged 2026-11-21; Checks (Linux) and image SUCCESS) — verified
---- END BLOCK ---
-
-### 2026-11-22 — Synapse: D276 built; routing suite in Health's one scan; preferences dialog reworked
-
-SessionID: 2026-11-22-voyager-d276b
-HostSession: e0042225-cb10-4b26-ad02-66f1f6e8f038
---- SESSION BLOCK ---
-Date: 2026-11-20 to 2026-11-22
-Machine: Personal MacBook Pro
-Surface: Claude Code (desktop app, side session)
-Agent: Claude Opus 5.5
-Project(s): 26-synapse
-Summary:
-  - D276 (1) built: batons are a narrow LS7 exception. The clean-up scan's baton fix may write a project's SESSION-STATE.md, history/YYYY-MM.md and history/README.md only, and only when the text moves word for word (sy_write::baton_fix::moves_only). Checked at save and at apply (snds/synapse#241).
-  - D276 (6) built: Health runs the full routing suite on demand and nightly, with metric 21; a workspace's CI runs `sy routing test --no-directions` (plan 11 §10) (snds/synapse#242). D276 status set to built (snds/synapse#244).
-  - Sean (2026-11-21): the routing suite belongs in Health's single scan, with decisions surfaced CleanMyMac-style. "Check again" now runs it; routing failures are `decide` issues, never agent edits (snds/synapse#245).
-  - Sean (2026-11-21): the preferences dialog read as if accepting would switch the app to German, couldn't be closed, and couldn't be set per setting. Reworked: per-setting switches start off, the button names what it does, Esc/close keeps the app's settings, and `prefs_choose` takes {choice:"pick", take} (snds/synapse#246). The a11y walk was updated to the new button.
-Decisions:
-  - Handoff writes stay unfenced: a person's reviewed click via baton::set_fields, not Synapse's own write (own-harness.md).
-Next:
-  - Health has no visible progress while the routing suite runs (~16 s debug on Sean's workspace); consider a "Checking routing…" state.
-Evidence:
-  - #241, #242, #244, #245, #246 merged with Checks (Linux) pass @ snds/synapse — verified
 --- END BLOCK ---
