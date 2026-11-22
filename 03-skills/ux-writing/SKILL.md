@@ -14,6 +14,7 @@ aliases: [ux-writing]
 tier: spoke
 domain: design
 prerequisites: [lead-ux-designer]
+related: [lead-content-designer, content-disclosure, content-inclusive-global]
 spec_version: "2.0"
 triggers: [empty state copy, microcopy, error message copy, button label copy, ux copy]
 ---
@@ -542,3 +543,5 @@ or documentation — not a tooltip that disappears after 2 seconds.
 
 ## Related
 - hub → [[lead-ux-designer]]
+- peer ↔ [[lead-content-designer]] (framework #20: the cut, context map and `content-check.py --profile ui`)
+- peer ↔ [[content-disclosure]] (what stays in the UI and what moves to help)

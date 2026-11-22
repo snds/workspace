@@ -122,6 +122,16 @@ HUB_DETECTORS: dict[str, tuple[Step, ...]] = {
             "research-check.py <finding.md> on the finding itself before review.",
         ),
     ),
+    # Content (framework #20). The measurable half of parsability is measured; whether a reader
+    # understands it is the cold read (#20 §5), so that half stays a named skip.
+    "lead-content-designer": (
+        _cli("content-check.py", "--self-test"),
+        _skip(
+            "content-cold-read",
+            "Judged: a reader with no context says what it means, what they'd do next, and which "
+            "phrases made them stop (#20 §5). Run content-check.py <file> --profile <p> on the copy itself.",
+        ),
+    ),
     "ds": (
         _cli("validate-integrity.py"),
         _skip(

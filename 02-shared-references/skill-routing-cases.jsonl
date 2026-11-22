@@ -149,3 +149,13 @@
 {"id": "browser-forbid-git-fork", "utterance": "Fork the repo and open a pull request with the fix.", "forbid_skills": ["lead-browser-engineer", "browser-fork-maintenance"], "why": "a git fork is not a Chromium fork"}
 {"id": "browser-forbid-privacy-policy", "utterance": "Write the privacy policy page for the marketing site.", "forbid_skills": ["browser-privacy-engineering", "lead-browser-engineer"], "why": "privacy copy is not browser privacy engineering"}
 {"id": "browser-forbid-tabs-ui", "utterance": "Design a tabs component with keyboard support for the design system.", "forbid_skills": ["browser-ui-shells", "lead-browser-engineer"], "why": "a UI tabs component is not the browser frame"}
+{"id": "content-hub-overexplaining", "utterance": "We're over-explaining the UI. What should this say instead?", "expect_skills": ["lead-content-designer", "content-disclosure"], "why": "over-explaining routes to the content hub and the disclosure spoke"}
+{"id": "content-help-article", "utterance": "Write a help article for changing the billing email.", "expect_skills": ["content-help-docs"], "why": "help article routes to the docs spoke"}
+{"id": "content-email", "utterance": "Draft an email to the team about the migration slipping.", "expect_skills": ["content-workplace-comms"], "why": "email drafting routes to workplace comms"}
+{"id": "content-landing", "utterance": "Write the landing page hero and the pricing page copy.", "expect_skills": ["content-persuasive"], "why": "landing page copy routes to persuasive"}
+{"id": "content-governance", "utterance": "Run a content audit and then set up a style guide.", "expect_skills": ["content-strategy-governance"], "why": "audit and style guide route to governance"}
+{"id": "content-global", "utterance": "Will this translate well? Check the reading level too.", "expect_skills": ["content-inclusive-global"], "why": "translation and reading level route to inclusive-global"}
+{"id": "content-chat", "utterance": "Write the chatbot copy for when the assistant can't help.", "expect_skills": ["content-conversational"], "why": "chatbot copy routes to conversational"}
+{"id": "content-longform", "utterance": "Write a blog post about the redesign.", "expect_skills": ["content-longform"], "why": "blog post routes to long-form"}
+{"id": "content-forbid-release", "utterance": "The release went out and the tests pass.", "forbid_skills": ["content-workplace-comms", "content-persuasive"], "why": "the bare word release must not load comms"}
+{"id": "content-forbid-clear", "utterance": "Is this clear enough to merge?", "forbid_skills": ["lead-content-designer"], "why": "everyday 'is this clear' must not load the content hub"}

@@ -37,6 +37,7 @@ on:
       - "09-tools/*.tool.json"
       - "09-tools/build-registry.py"
       - "09-tools/research-check.py"
+      - "09-tools/content-check.py"
       - "09-tools/workspace-harness.py"
       - "09-tools/fixtures/intent_run/**"
       - "09-tools/ws_hook.py"
@@ -95,6 +96,7 @@ on:
       - "09-tools/*.tool.json"
       - "09-tools/build-registry.py"
       - "09-tools/research-check.py"
+      - "09-tools/content-check.py"
       - "09-tools/workspace-harness.py"
       - "09-tools/fixtures/intent_run/**"
       - "09-tools/ws_hook.py"
@@ -143,6 +145,8 @@ jobs:
         run: python3 09-tools/session-status.py --self-test
       - name: check-secrets self-test
         run: python3 09-tools/check-secrets.py --self-test
+      - name: content-check self-test
+        run: python3 09-tools/content-check.py --self-test
       - name: Intent gate self-test (a weakened, removed or unexplained case is caught)
         run: python3 09-tools/intent-gate.py --self-test
       # The checkers in 09-tools that decide harness checks: each replays its planted cases

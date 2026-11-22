@@ -1128,6 +1128,21 @@ class TestCloseOutDispatch(unittest.TestCase):
             gl._PR = None
 
 
+class TestBuildRelated(unittest.TestCase):
+    """A `## Related` inside a fenced example is not the skill's Related block (2026-11-16)."""
+
+    def test_fenced_related_example_preserved(self):
+        br = load("build-related")
+        src = ("# X\n\n```markdown\n## Related\n- [example]\n```\n\nBody.\n\n"
+               "## Related\n- old\n- peer ↔ [[p]]\n")
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "SKILL.md"
+            f.write_text(src, encoding="utf-8")
+            out, _ = br.apply_block(f, ["- hub → [[h]]"])
+        self.assertIn("## Related\n- [example]\n```", out)
+        self.assertTrue(out.rstrip().endswith("## Related\n- hub → [[h]]\n- peer ↔ [[p]]"))
+
+
 class TestCheckSecrets(unittest.TestCase):
     def test_planted_aws_key_fails(self):
         cs = load("check-secrets")

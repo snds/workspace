@@ -10,12 +10,12 @@
     "cross-cutting": 3
   },
   "counts": {
-    "total": 323,
+    "total": 333,
     "by_tier": {
       "cross-cutting": 55,
-      "foundation": 23,
-      "hub": 42,
-      "spoke": 203
+      "foundation": 24,
+      "hub": 43,
+      "spoke": 211
     }
   },
   "skills": {
@@ -311,7 +311,9 @@
       "prerequisites": [],
       "related": [],
       "governed_by": [],
-      "governs": [],
+      "governs": [
+        "lead-content-designer"
+      ],
       "triggers": [
         "cognitive accessibility",
         "cognitive load",
@@ -328,7 +330,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:c2093f3e5cbf06659ea647231c35bbbedf2126982a001abff3f2d9a1cb6ba4f2"
+      "hash": "sha256:fbcec00169e32619d51905d8660d03c520f0528e34d8afad2bbf13bf30d708ee"
     },
     "a11y-legal-compliance": {
       "path": "03-skills/a11y-legal-compliance/SKILL.md",
@@ -1396,7 +1398,9 @@
         "ds"
       ],
       "related": [
-        "design-engineer"
+        "design-engineer",
+        "content-help-docs",
+        "lead-content-designer"
       ],
       "governed_by": [],
       "governs": [],
@@ -1421,7 +1425,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:c522d39719883a01d91cfb663f922cf48f35057d1a358644b2e3fa3c687cef37"
+      "hash": "sha256:2cda20595d11cec8af2224d33d43b231f8f292ae62620c3bc5c3b898469cb0c9"
     },
     "career-ops-job-search": {
       "path": "03-skills/career-ops-job-search/SKILL.md",
@@ -1555,6 +1559,321 @@
       "defers_to": [],
       "rigor_role": null,
       "hash": "sha256:e1390d7bf08178177bbfd069bf5bae1878dd1c12ce4bddf55ce6f7b5042be2d5"
+    },
+    "content-conversational": {
+      "path": "03-skills/content-conversational/SKILL.md",
+      "tier": "spoke",
+      "domain": "content",
+      "hub": "lead-content-designer",
+      "prerequisites": [
+        "lead-content-designer"
+      ],
+      "related": [
+        "ux-ai-product-design",
+        "dsci-prompt-engineering",
+        "ux-writing"
+      ],
+      "governed_by": [],
+      "governs": [],
+      "triggers": [
+        "conversation design",
+        "chatbot copy",
+        "assistant replies",
+        "bot replies",
+        "ai assistant voice",
+        "agent status messages",
+        "voice ui script",
+        "clarifying question copy",
+        "refusal copy"
+      ],
+      "surfaces": [
+        "*"
+      ],
+      "requires": [],
+      "defers_to": [],
+      "rigor_role": null,
+      "hash": "sha256:824ff68824948af5c38b38b210e7bf189477d184d5831aa94cc9a897a2189fdd"
+    },
+    "content-disclosure": {
+      "path": "03-skills/content-disclosure/SKILL.md",
+      "tier": "spoke",
+      "domain": "content",
+      "hub": "lead-content-designer",
+      "prerequisites": [
+        "lead-content-designer"
+      ],
+      "related": [
+        "ux-writing",
+        "content-help-docs",
+        "ux-interaction-design"
+      ],
+      "governed_by": [],
+      "governs": [],
+      "triggers": [
+        "over-explaining the ui",
+        "explains too much",
+        "tooltip or inline",
+        "what goes in the ui",
+        "helper text",
+        "progressive disclosure copy",
+        "maker's why",
+        "design rationale in ui",
+        "help center or ui"
+      ],
+      "surfaces": [
+        "*"
+      ],
+      "requires": [],
+      "defers_to": [],
+      "rigor_role": null,
+      "hash": "sha256:50a9f9272d956ec2ad39001dd51e1d3f785267753347071cf6242a35a18e7991"
+    },
+    "content-foundations": {
+      "path": "03-skills/content-foundations/SKILL.md",
+      "tier": "foundation",
+      "domain": "content",
+      "hub": null,
+      "prerequisites": [],
+      "related": [
+        "design-foundations",
+        "research-foundations",
+        "product-foundations"
+      ],
+      "governed_by": [],
+      "governs": [],
+      "triggers": [
+        "content principles",
+        "writing principles",
+        "plain language principles",
+        "parsability",
+        "readability principles"
+      ],
+      "surfaces": [
+        "*"
+      ],
+      "requires": [],
+      "defers_to": [],
+      "rigor_role": null,
+      "hash": "sha256:4399d8f1a5692456c8dc43225a60802e07b38c3efbe4e64f7d4624405d75acb6"
+    },
+    "content-help-docs": {
+      "path": "03-skills/content-help-docs/SKILL.md",
+      "tier": "spoke",
+      "domain": "content",
+      "hub": "lead-content-designer",
+      "prerequisites": [
+        "lead-content-designer"
+      ],
+      "related": [
+        "canonical-docs-voice",
+        "content-disclosure",
+        "ux-writing"
+      ],
+      "governed_by": [],
+      "governs": [],
+      "triggers": [
+        "help article",
+        "help center article",
+        "help centre article",
+        "write the readme",
+        "technical writing",
+        "how-to guide",
+        "document this feature",
+        "api reference docs",
+        "tutorial writing",
+        "diataxis"
+      ],
+      "surfaces": [
+        "*"
+      ],
+      "requires": [],
+      "defers_to": [
+        "canonical-docs-voice"
+      ],
+      "rigor_role": null,
+      "hash": "sha256:f956799506e7d001d4bf1f043aa07b0dc9224de5b10d36c4c8ab9e6926f8c1f2"
+    },
+    "content-inclusive-global": {
+      "path": "03-skills/content-inclusive-global/SKILL.md",
+      "tier": "spoke",
+      "domain": "content",
+      "hub": "lead-content-designer",
+      "prerequisites": [
+        "lead-content-designer"
+      ],
+      "related": [
+        "a11y-cognitive",
+        "a11y-neurodiversity",
+        "fe-i18n",
+        "a11y-visual"
+      ],
+      "governed_by": [],
+      "governs": [],
+      "triggers": [
+        "inclusive language",
+        "global english",
+        "will this translate",
+        "translation-ready copy",
+        "reading level",
+        "write alt text",
+        "link text",
+        "gender-neutral wording",
+        "cognitive load in copy"
+      ],
+      "surfaces": [
+        "*"
+      ],
+      "requires": [],
+      "defers_to": [],
+      "rigor_role": null,
+      "hash": "sha256:c01d3ef07c0bf39ff90c0bf7c13b33c20716bb5ac736da7ca4f94af45b2d404c"
+    },
+    "content-longform": {
+      "path": "03-skills/content-longform/SKILL.md",
+      "tier": "spoke",
+      "domain": "content",
+      "hub": "lead-content-designer",
+      "prerequisites": [
+        "lead-content-designer"
+      ],
+      "related": [
+        "content-workplace-comms",
+        "dsci-executive-storytelling",
+        "infod-narrative-design",
+        "lead-research"
+      ],
+      "governed_by": [],
+      "governs": [],
+      "triggers": [
+        "long-form",
+        "longform",
+        "write an article",
+        "blog post",
+        "write a blog post",
+        "case study",
+        "white paper",
+        "essay draft",
+        "newsletter",
+        "report write-up",
+        "make this scannable"
+      ],
+      "surfaces": [
+        "*"
+      ],
+      "requires": [],
+      "defers_to": [],
+      "rigor_role": null,
+      "hash": "sha256:9d5de08c00290c978a00f24c93c6009379186bce98edc6e44f4ea9b880b8b7be"
+    },
+    "content-persuasive": {
+      "path": "03-skills/content-persuasive/SKILL.md",
+      "tier": "spoke",
+      "domain": "content",
+      "hub": "lead-content-designer",
+      "prerequisites": [
+        "lead-content-designer"
+      ],
+      "related": [
+        "gd-brand-identity",
+        "pm-enterprise-gtm",
+        "ux-writing"
+      ],
+      "governed_by": [],
+      "governs": [],
+      "triggers": [
+        "landing page copy",
+        "write the landing page",
+        "marketing copy",
+        "pricing page copy",
+        "hero copy",
+        "value proposition",
+        "upgrade prompt",
+        "paywall copy",
+        "cta copy",
+        "call to action copy",
+        "sales page"
+      ],
+      "surfaces": [
+        "*"
+      ],
+      "requires": [],
+      "defers_to": [],
+      "rigor_role": null,
+      "hash": "sha256:b92616b90ed77c4597a75ac67f196423e504a3577aa6d78a6cb1b0c0d5cc048d"
+    },
+    "content-strategy-governance": {
+      "path": "03-skills/content-strategy-governance/SKILL.md",
+      "tier": "spoke",
+      "domain": "content",
+      "hub": "lead-content-designer",
+      "prerequisites": [
+        "lead-content-designer"
+      ],
+      "related": [
+        "ia-content-strategy",
+        "ia-taxonomy-classification",
+        "gd-brand-identity",
+        "design-system-ops"
+      ],
+      "governed_by": [],
+      "governs": [],
+      "triggers": [
+        "content audit",
+        "content inventory",
+        "style guide",
+        "voice and tone guide",
+        "voice and tone",
+        "content governance",
+        "content lifecycle",
+        "terminology control",
+        "content ownership",
+        "set up content.md"
+      ],
+      "surfaces": [
+        "*"
+      ],
+      "requires": [],
+      "defers_to": [],
+      "rigor_role": null,
+      "hash": "sha256:a5f296f774c779bc3480683289e3e0cb4ceb699c9484fa179a18fc0ea71a7232"
+    },
+    "content-workplace-comms": {
+      "path": "03-skills/content-workplace-comms/SKILL.md",
+      "tier": "spoke",
+      "domain": "content",
+      "hub": "lead-content-designer",
+      "prerequisites": [
+        "lead-content-designer"
+      ],
+      "related": [
+        "pm-stakeholder-comms",
+        "content-longform",
+        "content-help-docs"
+      ],
+      "governed_by": [],
+      "governs": [],
+      "triggers": [
+        "draft an email",
+        "write an email",
+        "write a status update",
+        "write release notes",
+        "release notes",
+        "changelog entry",
+        "pr description",
+        "decision memo",
+        "incident update",
+        "outage update",
+        "announcement email",
+        "write the announcement",
+        "bottom line up front"
+      ],
+      "surfaces": [
+        "*"
+      ],
+      "requires": [],
+      "defers_to": [],
+      "rigor_role": null,
+      "hash": "sha256:b0679d827b1842887a329f5f3e4575657887b79cf0cfd36a65791e1426f5872d"
     },
     "data-foundations": {
       "path": "03-skills/data-foundations/SKILL.md",
@@ -4537,7 +4856,10 @@
       "prerequisites": [
         "lead-information-architect"
       ],
-      "related": [],
+      "related": [
+        "lead-content-designer",
+        "content-strategy-governance"
+      ],
       "governed_by": [],
       "governs": [],
       "triggers": [
@@ -4552,7 +4874,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:e0023a191da14d1a09cde87e8d8aae5a64bd11a1ed4a80d43cd6c6582cc8147f"
+      "hash": "sha256:8f026c2c05498d86b8ab5b70e260014a9d81a4a57d6c3ed916e05447c64d7f86"
     },
     "ia-enterprise-complexity": {
       "path": "03-skills/ia-enterprise-complexity/SKILL.md",
@@ -5531,6 +5853,55 @@
       "rigor_role": "command-hub",
       "hash": "sha256:41b2335b92a58e560551350a1dbfb4fa74d7d1927b7b4fd0c86657294c94efc5",
       "area": "browser"
+    },
+    "lead-content-designer": {
+      "path": "03-skills/lead-content-designer/SKILL.md",
+      "tier": "hub",
+      "domain": "content",
+      "hub": null,
+      "prerequisites": [
+        "content-foundations"
+      ],
+      "related": [
+        "ux-writing",
+        "ia-content-strategy",
+        "canonical-docs-voice",
+        "lead-ux-designer",
+        "a11y-cognitive",
+        "fe-i18n",
+        "pm-stakeholder-comms",
+        "dsci-executive-storytelling",
+        "infod-narrative-design"
+      ],
+      "governed_by": [
+        "qa",
+        "a11y-cognitive"
+      ],
+      "governs": [],
+      "triggers": [
+        "content design",
+        "content designer",
+        "what should this say",
+        "rewrite this copy",
+        "copy edit",
+        "too wordy",
+        "over-explaining",
+        "overexplaining",
+        "content review",
+        "content harness",
+        "copywriting"
+      ],
+      "surfaces": [
+        "*"
+      ],
+      "requires": [],
+      "defers_to": [
+        "framework-20",
+        "framework-06"
+      ],
+      "rigor_role": "command-hub",
+      "hash": "sha256:beacd98618f51373e43c39846744ad81120f7bc39cab83eb118e723beab533bb",
+      "area": "content"
     },
     "lead-data-scientist": {
       "path": "03-skills/lead-data-scientist/SKILL.md",
@@ -7694,6 +8065,7 @@
         "ds-generation-pipeline",
         "eng",
         "figma",
+        "lead-content-designer",
         "lead-frontend-engineer",
         "lead-graphic-designer",
         "lead-information-designer",
@@ -7718,7 +8090,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:9013a6349e52948f7a7ba4af6d2147e2012ab1e1ea161b4c19ad39069c92514b"
+      "hash": "sha256:024560c1a381c3197ae05f84f72da97e06ac45da2c045ebd865c1143dc4318a0"
     },
     "realtime-render-performance": {
       "path": "03-skills/realtime-render-performance/SKILL.md",
@@ -9768,7 +10140,11 @@
       "prerequisites": [
         "lead-ux-designer"
       ],
-      "related": [],
+      "related": [
+        "lead-content-designer",
+        "content-disclosure",
+        "content-inclusive-global"
+      ],
       "governed_by": [],
       "governs": [],
       "triggers": [
@@ -9784,7 +10160,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:fd6cfdb76f09c7d769513794484fc71e48b926e7d2c07ae8187c1e51b0202167"
+      "hash": "sha256:f79010c9ac371dc5b4677d2a31114d9b795b77021af8f26e0fbcec3780fa7f87"
     },
     "variable-icon-font-architect": {
       "path": "03-skills/variable-icon-font-architect/SKILL.md",
@@ -11112,6 +11488,49 @@
     "close-out": [
       "close-out"
     ],
+    "content-conversational": [
+      "content-foundations",
+      "lead-content-designer",
+      "content-conversational"
+    ],
+    "content-disclosure": [
+      "content-foundations",
+      "lead-content-designer",
+      "content-disclosure"
+    ],
+    "content-foundations": [
+      "content-foundations"
+    ],
+    "content-help-docs": [
+      "content-foundations",
+      "lead-content-designer",
+      "content-help-docs"
+    ],
+    "content-inclusive-global": [
+      "content-foundations",
+      "lead-content-designer",
+      "content-inclusive-global"
+    ],
+    "content-longform": [
+      "content-foundations",
+      "lead-content-designer",
+      "content-longform"
+    ],
+    "content-persuasive": [
+      "content-foundations",
+      "lead-content-designer",
+      "content-persuasive"
+    ],
+    "content-strategy-governance": [
+      "content-foundations",
+      "lead-content-designer",
+      "content-strategy-governance"
+    ],
+    "content-workplace-comms": [
+      "content-foundations",
+      "lead-content-designer",
+      "content-workplace-comms"
+    ],
     "data-foundations": [
       "data-foundations"
     ],
@@ -11703,6 +12122,10 @@
     "lead-browser-engineer": [
       "eng-foundations",
       "lead-browser-engineer"
+    ],
+    "lead-content-designer": [
+      "content-foundations",
+      "lead-content-designer"
     ],
     "lead-data-scientist": [
       "data-foundations",
