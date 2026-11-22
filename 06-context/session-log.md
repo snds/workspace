@@ -78,6 +78,7 @@ Keep entries concise. This is a handoff log, not a journal.
 
 
 
+
 SessionID: 2026-10-28-mbp-696ee2-plan13
 
 ## 2026-10-28 — Plan 13 and W0–W2 merged · Claude Opus 5.5 / Claude Code / Work MBP
@@ -217,6 +218,54 @@ SessionID: windows-harness-honest-2026-11-06
 
 
 
+
+
+### 2026-11-22 — Synapse: build fix for Strip.tsx / strip.ts name clash (late close-out)
+
+SessionID: 2026-11-22-personal-mbp-mcp-cf3896
+--- SESSION BLOCK ---
+Date: 2026-11-22
+Machine: Personal MacBook Pro
+Surface: local-agent-mode-workspace-mcp 1.0.0 via workspace-mcp (claude-code)
+Agent: Claude Opus 5.5 · Claude Code desktop · Personal MacBook Pro · claude-code · Personal MacBook Pro
+Project(s): 26-synapse
+Summary: 2026-11-15: the app rebuild failed in tsc (TS1261/TS1149/TS2305). The cause was that app/src/shell/phone had both Strip.tsx and strip.ts. macOS doesn't tell capital and lowercase letters apart in file names, so "./Strip" could resolve to the wrong file. The fix renamed strip.ts (and its test) to stripWords.ts, which is a pure rename plus two import lines. Build and tests passed (310 tests, 0 failing). Shipped as [snds/synapse#113](https://github.com/snds/synapse/pull/113). Its commit a155abb is now on origin/main (merged). Lesson: never keep two files in one folder whose names differ only in capital letters.
+Next: Nothing left from this session. The branch fix/strip-file-case can be deleted whenever Sean likes; it was not deleted here.
+--- END BLOCK ---
+
+### 2026-11-22 — gen-verse review: six harness changes built (close-out of a 2026-11-12 session)
+
+SessionID: 2026-11-22-personal-mbp-genv-7k2q
+HostSession: bde353ed-73d2-4f58-97ff-85d8393c6ffc
+--- SESSION BLOCK ---
+Date: 2026-11-22 (work done 2026-11-12 to 2026-11-15; closed out late, at the archive sweep's request)
+Machine: Personal MacBook Pro
+Surface: Claude Code
+Agent: Claude Fable 5.2
+Project(s): 19-workspace-brain (workspace harness)
+Summary: Reviewed all 27 repos at github.com/gen-verse for ideas the harness could use (13 read in depth, 14 by README; the 14 are model-training code and carry nothing over). Twelve proposals came out; Sean had six built. All six are on `main`.
+Built:
+  - Change ledger: `change-ledger.py find <words>` (look up past fixes before a mint) and `mints` (recent skills, tools and knowledge entries with no ledger row); the count shows on the session card and in the harness note. `4893016e`
+  - self-improve skill: "Name the cause first" table and the `find` lookup before minting. `106a243d`
+  - Harness `skill-commands` check: every `python3 09-tools/<x>.py --flag` in a SKILL.md or the contract must name a real script and flag. `4893016e`
+  - Token budgets gate on bytes/4 on every machine; the exact tiktoken count is shown, never gated. This is what had the web pack budget red on this Mac. `ebb64fb1`
+  - Harness stamp records verdict, lanes, skipped gates, an input hash and a dirty count; new `--stale` flag. `18fae144`
+  - `check-secrets.py --class machine-path` with a shrink-only baseline (`02-shared-references/machine-path-baseline.json`, 17 hits in 13 files at the time), in the quality lane and CI. `18fae144`
+Not built (proposals 7–12, recorded here because they lived only in the chat):
+  - 7: drop one trigger or route at a time in memory and re-run the routing cases; each unnoticed break is a coverage hole. A report, not a gate. (ScienceInfra)
+  - 8: run the routing cases with curated routes emptied and flag cases that still pass; flag cases whose sentence holds the expected skill's name; tag cases near/far and report the ratio. (ScienceInfra, PAST-Bench)
+  - 9: optional `expires:` on `06-context/memory/` entries, flagged by `vault-health.py` when past due. (PAST-Bench)
+  - 10: when minting a route, record a paraphrase of the missed sentence as the ledger test, not the sentence itself. (ScienceBuddy)
+  - 11: list skills the route log never reached in N months as archive candidates; the log is per device. (Recuris)
+  - 12: `/new-project` scaffolds a project contract of about eight "never" lines. (DFM-Bench)
+Considered and left out: a model-judged audit of citation claims (ties a check to one vendor's CLI), mining session logs for corrections (employer content risk), whole-repo hash manifests and decision-event schemas (already covered).
+Notes for the next agent:
+  - `compact-sessions.py` has no `--help`: any invocation runs it for real. This session ran it by mistake mid-merge and had to remove three duplicated archive blocks.
+  - The full harness cannot finish inside the Claude Code sandbox on this Mac: the employer project folders are read-blocked, so `check-secrets.py` (default scan), `vault-health.py` and the connections lane stop with a permission error. That is the sandbox, not a red gate.
+  - The web pack budget sat at 98% of its ceiling in bytes/4 on 2026-11-12; a few more routes will trip it for real.
+  - Open on 2026-11-22: `check-secrets.py --class machine-path --baseline-check` fails on `.claude/launch.json` line 7 (1 hit, baseline 0). Not from this session, and not fixed here: this was a close-out only.
+Baton: 19-workspace-brain Live handoff left as it is; this session did not own it and the builds above need no handoff.
+--- END BLOCK ---
 
 ### 2026-11-22 — Workspace MCP drift report: built, declared, pinned on the Personal MBP (#109, #115)
 
@@ -534,50 +583,3 @@ Next:
   - Send the CDS prompt after the licence check
   - Demos were read as code, not watched; watch the Core picks before fixing token values
 --- END BLOCK ---
-
-### 2026-11-12 — V-Zero assessed; a grounding pilot for judged visual findings
-
-SessionID: 2026-11-12-voyager-vz7k
-HostSession: f0d60e00-e2bc-4470-8696-ee440c30a645
---- SESSION BLOCK ---
-Date: 2026-11-12
-Machine: Personal MacBook Pro
-Surface: Claude Code
-Agent: Claude Fable 5.2
-Project(s): 26-synapse (visual QA trial); workspace git reconcile
-Summary:
-  - Sean asked whether [V-Zero](https://github.com/eVI-group-SCU/V-Zero) can be used in the harness. It cannot: it is a GPU training recipe for vision models, not a tool. Its one transferable idea is the contrastive check: a claim should hold on the relevant crop and fail on an irrelevant one.
-  - That idea fits one gap: findings a model judges by eye (step 4 of the context-bound review), which nothing tests for being tied to the region they name.
-  - Ran a pilot on round 3's five evidence folders: 33 localised visual findings, four blind crops each, 131 judgments by eight fresh agents. Controls held (0 of 33 swapped claims confirmed). 26 grounded, 5 not judgeable from one crop, 1 band that continues past its region, 1 wrong region (PL1 `F14`), none invented.
-  - Reconciled local `main` with `origin/main` after they diverged (four conflicts resolved in this worktree; another session finished the pull in the main checkout with an identical result).
-Artifacts:
-  - 07-projects/26-synapse/visual-qa-trial.md — §15, the grounding pilot: method, controls, results, limits, verdict
-Decisions:
-  - No `vqa ground` command and no new `visual-qa.review` check for now: the check is sound, and round 3 did not need it (the test was set before the run).
-  - A black image is no control for an absence claim; use the same region where the element is present.
-Pending added:
-  - `visual-qa.review` does not check that a finding's region contains what the finding describes (PL1 `F14`); a candidate for a later gate version, Sean's call.
-Next:
-  - Re-run the grounding pilot only if a later calibration round shows findings Sean judges to be invented; use two model families and paired crops for the one-in-six a single crop cannot carry.
-  - The Synapse baton was left as it is (11.9 KB, at the 12 KB limit, and its Live handoff belongs to plan 16); §15 of the trial document is the record.
-  - Open Engine: nothing filed; the personal lane is not registered on this machine and the Linear server did not connect.
---- END BLOCK ---
-
-### 2026-11-12 — Unicron design direction: Industrial Spec, app identities, floating mobile chrome
-
-SessionID: 2026-11-12-cloud-unicron-design-direction
---- SESSION BLOCK ---
-Date: 2026-11-12
-Machine: Cloud or remote container
-Surface: Claude Code (cloud session)
-Agent: Claude Opus 5.5
-Project(s): 29-unicron (with 24-vale, 26-synapse, 28-lockdown, 32-warpcore)
-Summary:
-- **Asked:** a new visual direction for Unicron, then app identities, Figma variables, components, mobile chrome, gestures, and a full screen refactor of all four apps.
-- **Decided (Sean):** Industrial Spec look; real data in UI; one color system tinted by each app's primary; Carbon icons at 20/16; Apple's floating tab bar UX without Liquid Glass; icon-only mobile tabs with search left and create right; every floating control 48 tall; letter placeholder for app marks; a Warpcore chat workspace with a collapsible context panel.
-- **Built:** Figma variables (theme with 8 modes, space, size), 23 type roles, 27 components, 51 icons, 138 graphite screens on per-app pages. Record: `07-projects/29-unicron/design-direction-2026-11.md`.
-- **Also built:** stone (light) copies of all 138 screens; a `surface/scrim` role for full-screen scrims.
-- **Tested:** run 01 of the visual validation plan on all 276 screens. Results and 14 ranked fixes are in the plan's "Run 01" tab. Opaque scrims fixed during the run.
-- **Run 02:** List Row now on the 4 px grid, and selected rows are soft. Baselines are still off because of type-role metrics, so Sean decides between options A, B and C.
-- **Run 03:** all fixes made, with option A taken. Signal and aesthetic pass; structure at 88% against a 98% bar.
-- **Next:** the off-grid text tail (Nav Item, desktop Field Row, Chat Message), 3 focal-tie screens, and Sean's call on the proposed plan changes.
