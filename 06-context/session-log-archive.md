@@ -4,6 +4,119 @@ _Older session blocks, moved out of session-log.md to keep the live log token-ch
 
 ## Session Entries
 
+### 2026-11-10 — Cloud sessions get one agent-neutral path to the full harness
+
+SessionID: 2026-11-10-cloud-session-readiness
+--- SESSION BLOCK ---
+Date: 2026-11-10
+Machine: Cloud or remote container
+Surface: Claude Code (cloud session)
+Agent: Claude
+Project(s): workspace tooling (19-workspace-brain)
+Summary:
+- **Asked (Sean):** make sure cloud sessions, whatever the agent, model or surface, can get OpenSSH
+  installed as part of using the harness, through a trigger path that gives guidance, approvals
+  and tooling.
+- **Built:** `00-bootstrap/cloud/` holds a needs table (`needs.json`), a tool (`cloud_ready.py`)
+  and a guide (`README.md`). The tool reports what a container lacks. With `--apply` it does the
+  standing fixes only. It never runs a command taken from the table.
+- **Trigger:** the session-start card. In a cloud container with an unmet need its first line names
+  the command. On an unknown device it says only Sean sets the cloud marker. A declared device
+  sees nothing. No always-loaded file grew: `AGENTS.md` was 48 bytes under its ceiling.
+- **Approvals:** three tiers, `standing`, `ask` and `human-only`. Standing so far: OpenSSH (Sean
+  named it) and the full git history (the agent's reading of his brief; he confirmed it when he
+  approved the pull request).
+  Record: [[decision-cloud-session-readiness]].
+- **Proved here:** with OpenSSH removed and a shallow copy of the clone, `--apply` ran
+  `git fetch --unshallow origin`, `apt-get update -q` and `apt-get install -y -q openssh-client`,
+  and both needs were met afterwards.
+- **Not proved:** Cursor cloud agents and Codex cloud. The newer git was not tested either: this
+  session may not run downloaded code, so that row stays an `ask`.
+- **Wired in:** the harness quality chain, the `hooks` diff class and `TestCloudReady`.
+- **Same as before on this container:** the harness still shows three checks that need git 2.54.
+- **Approved after the build:** Sean approved a setup script on his Default Claude cloud environment.
+  It installs OpenSSH when a container is built. It is unproven until a fresh session starts there.
+- **Next (Sean's calls):** the same script on any other Claude environment he uses; the setup
+  command, with `WS_CLOUD_SESSION=1`, in Cursor's and Codex's environment settings; git 2.54.
+--- END BLOCK ---
+
+
+### 2026-11-10 — H25 false alarm in a cloud session: a signed override the machine could not verify
+
+SessionID: 2026-11-10-cloud-h25-unverified-override
+--- SESSION BLOCK ---
+Date: 2026-11-10
+Machine: Cloud or remote container
+Surface: Claude Code (cloud session)
+Agent: Claude
+Project(s): workspace tooling (19-workspace-brain), 29-unicron (read only)
+Summary:
+- **Asked:** the employer-substance baseline check (H25) failed on `main` at `6f1a9e0` in a cloud
+  session. The task was to rewrite four flagged spots in the 29-unicron DSA comparison report.
+- **Found:** `main` was not broken, and the report was not edited. Sean's signed override of
+  2026-10-29 (`ovr-20261029-d6e759`) names exactly those four hits. The container had no
+  `ssh-keygen`, so no ledger line could be verified, so the override allowed nothing. The check then
+  said "Remove the employer content", which was the wrong instruction.
+- **Proof:** after `apt-get update && apt-get install -y openssh-client`, unchanged `main` passed
+  `gate_override.py check`, the baseline check, `validate-integrity.py` and `validate-links.py`.
+- **Decided (Sean, 2026-11-10):** keep the report and fix the message. The gate still fails closed.
+- **Did:** `gate_override.unverifiable()` lists the counts a line names when `ssh-keygen` is missing.
+  `check-secrets.py --baseline-check` marks those counts, says the signature could not be checked
+  here, and says to install OpenSSH before removing anything. Exit code stays 1. New content, a
+  count above what a line names, and a line with no signature keep the old message. The live-tree
+  test in `test-validators.py` names the same cause when it fails.
+- **Still true on a cloud container:** the harness cannot go green there. Without `ssh-keygen`,
+  H25 and `gate_override.py --self-test` fail by design. With git older than 2.54, `git_lanes.py`,
+  `profile_resolve.py` and `test_stub_ancestor_chain` do not run to the end. Same result on `main`.
+- **Next (Sean's call):** add OpenSSH to the cloud environment's setup script, so cloud sessions
+  can verify overrides. Both changed tools are pinned, so each device picks them up at its next pin.
+--- END BLOCK ---
+
+### 2026-11-06 — Plan 16, the change evaluator: approved and built through step 6a
+
+SessionID: 2026-11-06-cloud-f64320
+HostSession: 8595f747-1fb2-5139-b032-867892d31812
+--- SESSION BLOCK ---
+Date: 2026-11-06
+Machine: Cloud container (remote session)
+Surface: Claude Code
+Project(s): 07-projects/26-synapse (snds/synapse), workspace (snds/workspace)
+Summary: Started from Sean's question on recursive self-improvement in agentic workflows. Sketched an evaluator for workspace changes (guess, test, window, verdict), landed it as Synapse plan 16, and built it through step 6a on Sean's go at each step. The workspace's change ledger, the prompt router's per-device route log and the exact route test are live. Synapse has the change-effect schema, sy check's ledger check, Create's ledger and self-improve skill, sy changes with the service's daily tick, sy import changes, T3 planted changes with metrics 22-23, and task replay before the agent bridge. Trimmed the session floor under budget by moving the reasons behind each preference to user-preferences-why.md.
+Artifacts:
+  - snds/synapse docs/plan/16-change-evaluator.md — plan 16, approved as D182-D190
+  - 09-tools/change-ledger.py — the workspace's change ledger (guess, test, verdict)
+  - 04-preferences/user-preferences-why.md — the reasons behind each preference rule, moved word for word
+  - 08-knowledge/research/change-evaluation-for-self-improving-workspaces.md — what building the evaluator taught
+Decisions:
+  - Plan 16 proposals V1-V9 approved by Sean as D182-D190 ("merge 68, v1-9 all approved")
+  - Step 6 built as 6a (task replay prepared by the engine, run by the owner) before Stage 5's bridge, on Sean's go
+Evidence:
+  - snds/synapse#68, #70, #71, #72, #73, #74 merged, each after green Checks (Linux) on its head @ GitHub — verified
+  - snds/workspace#83, #84, #86, #88 merged, each after green CI on its head @ GitHub — verified
+  - review refresh and hook pin after the merges @ Sean's Mac (launchd timer) — unverified (not reachable from a cloud session)
+Pending added:
+  - Plan 16 6b: the app starts replay sessions and an isolated session grades them; waits on Stage 5's agent bridge
+  - Optional: batch a first import's verdict review by area (Sean's workspace is 332 rows whose windows end together)
+  - Decide whether to pool route logs across devices (they carry session ids)
+Pending resolved:
+  - Session floor over budget (17,327 against 17,000), now 16,824 (snds/workspace#84)
+Next:
+  - Watch the first real ledger verdicts once self-improve records changes
+  - Session floor headroom is 176 tokens; a new preference past that needs a trim or a budget change
+--- END BLOCK ---
+
+### 2026-11-04 — Media player: core bindings and server media spikes
+
+SessionID: 2026-11-04-mbp-0d58f3
+--- SESSION BLOCK ---
+Date: 2026-11-04
+Machine: Personal MacBook Pro
+Surface: Claude Code (Mac desktop app)
+Project(s): 07-projects/30-media-player (snds/media-player)
+Summary: Ran the Phase 0 spikes this Mac allows. CORE-002 passed on simulators and emulators. SRV-001 to SRV-003 closed no gate: the query, remux and P7 conversion path work, and the gates need an N100, real TV devices and legal P7 samples. Sean allowed dovi_tool and mkvmerge as test-only tools (DR-51). Real hardware (DR-48) is now the shared blocker. Results: spikes/core-bindings/RESULT.md and spikes/server-media/RESULT.md in the media-player repo, pushed to main at 738a8fd.
+--- END BLOCK ---
+
+
 ### 2026-10-31 — Browser engineering skills cluster (for Picard)
 
 SessionID: 2026-10-31-cloud-browser-skills

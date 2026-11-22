@@ -75,6 +75,7 @@ Keep entries concise. This is a handoff log, not a journal.
 
 
 
+
 SessionID: 2026-10-28-mbp-696ee2-plan13
 
 ## 2026-10-28 — Plan 13 and W0–W2 merged · Claude Opus 5.5 / Claude Code / Work MBP
@@ -211,6 +212,28 @@ SessionID: windows-harness-honest-2026-11-06
 
 
 
+
+
+### 2026-11-18…20 — Synapse signed rebuild: pin unblocked, Admin carry, launch-agent restart
+
+SessionID: 2026-11-22-voyager-rr230s
+HostSession: fbcc3405-699e-4f26-98ea-b4f5da7883cd
+--- SESSION BLOCK ---
+Date: 2026-11-18 to 2026-11-20 (closed 2026-11-22)
+Machine: Personal MacBook Pro
+Surface: Claude Code (side session of Synapse agent integration and harness management)
+Agent: Claude Opus 5.5
+Project(s): 26-synapse; workspace review-refresh
+Summary:
+- Why the post-merge rebuild never signed or staged Synapse: the hook's pinned review-refresh was stuck on the Nov 6 recipe. The pin refused to move because `review-refresh.py --self-test` failed on every Mac (a /tmp vs /private/tmp path comparison). Fixed in `93e506d2`.
+- Recipe: the restart step now carries the installed Synapse Access.app's Admin registration forward with `--next` before replacing it (`d56654ba`).
+- snds/synapse#230 merged (`af0225b`): `sy-access autostart on` waits for the bootout, retries the bootstrap up to 5 times, and logs which try loaded it (fixes "Bootstrap failed: 5").
+- Pin moved on Sean's OK to `37be0a36`. Rebuild at af0225b verified on the Mac (2026-11-20 19:03): signed, Ui and Admin carried, launchd reloaded on the first try, app staged.
+Open:
+- Sean presses Restart to update in Synapse (⌘K) to take the staged build; then check it runs from ~/Applications. Not confirmed in this session.
+- The access bundle's provisioning profile expires 2026-11-24; renew it in Xcode or the signed access bundle stops building.
+- The post-merge rebuild skips the Synapse checkout whenever it isn't on main ("left alone").
+--- END BLOCK ---
 
 ### 2026-11-21 — Synapse L6.13: agent sign-in paths built (merged #247)
 
@@ -634,40 +657,4 @@ Evidence:
   - Legion Pages deploy run 188 @ GitHub Actions, build and deploy jobs green — verified
 Next:
   - `se-planet` sign-off: same-pose SE Earth plates, then a cuespec scouted from them, then `vqa prove`.
---- END BLOCK ---
-
-### 2026-11-10 — Cloud sessions get one agent-neutral path to the full harness
-
-SessionID: 2026-11-10-cloud-session-readiness
---- SESSION BLOCK ---
-Date: 2026-11-10
-Machine: Cloud or remote container
-Surface: Claude Code (cloud session)
-Agent: Claude
-Project(s): workspace tooling (19-workspace-brain)
-Summary:
-- **Asked (Sean):** make sure cloud sessions, whatever the agent, model or surface, can get OpenSSH
-  installed as part of using the harness, through a trigger path that gives guidance, approvals
-  and tooling.
-- **Built:** `00-bootstrap/cloud/` holds a needs table (`needs.json`), a tool (`cloud_ready.py`)
-  and a guide (`README.md`). The tool reports what a container lacks. With `--apply` it does the
-  standing fixes only. It never runs a command taken from the table.
-- **Trigger:** the session-start card. In a cloud container with an unmet need its first line names
-  the command. On an unknown device it says only Sean sets the cloud marker. A declared device
-  sees nothing. No always-loaded file grew: `AGENTS.md` was 48 bytes under its ceiling.
-- **Approvals:** three tiers, `standing`, `ask` and `human-only`. Standing so far: OpenSSH (Sean
-  named it) and the full git history (the agent's reading of his brief; he confirmed it when he
-  approved the pull request).
-  Record: [[decision-cloud-session-readiness]].
-- **Proved here:** with OpenSSH removed and a shallow copy of the clone, `--apply` ran
-  `git fetch --unshallow origin`, `apt-get update -q` and `apt-get install -y -q openssh-client`,
-  and both needs were met afterwards.
-- **Not proved:** Cursor cloud agents and Codex cloud. The newer git was not tested either: this
-  session may not run downloaded code, so that row stays an `ask`.
-- **Wired in:** the harness quality chain, the `hooks` diff class and `TestCloudReady`.
-- **Same as before on this container:** the harness still shows three checks that need git 2.54.
-- **Approved after the build:** Sean approved a setup script on his Default Claude cloud environment.
-  It installs OpenSSH when a container is built. It is unproven until a fresh session starts there.
-- **Next (Sean's calls):** the same script on any other Claude environment he uses; the setup
-  command, with `WS_CLOUD_SESSION=1`, in Cursor's and Codex's environment settings; git 2.54.
 --- END BLOCK ---
