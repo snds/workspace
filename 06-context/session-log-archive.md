@@ -4,6 +4,44 @@ _Older session blocks, moved out of session-log.md to keep the live log token-ch
 
 ## Session Entries
 
+### 2026-10-31 — Browser engineering skills cluster (for Picard)
+
+SessionID: 2026-10-31-cloud-browser-skills
+--- SESSION BLOCK ---
+Date: 2026-10-31
+Machine: cloud container (vm)
+Surface: Claude Code (cloud session)
+Agent: Claude Opus 5.5
+Project(s): 31-browser; workspace skills
+Summary: Merged PR #76 (31-browser project). Added a new browser-engineering domain per framework #13:
+- hub `lead-browser-engineer`, with an execution protocol, done-gates, bans and evidence
+- four spokes: `browser-fork-maintenance`, `browser-privacy-engineering`, `browser-extension-platform`, `browser-ui-shells`
+- L3 tool `09-tools/browser-check.py` (`netlog-audit`, `patch-lag`, `--self-test`), registered in HUB_DETECTORS and the harness quality chain
+- a #13 instantiation-map row
+- three knowledge entries (`browser-platform-constraints-2026`, `chromium-hidden-vendor-calls`, `privacy-browser-market-2026`) with index lines and hints
+- reciprocal peer links in 15 existing skills
+- 8 routing cases (5 positive, 3 forbid)
+
+Routing: 151/151 cases pass. Integrity, links, Related, registry, close-out --check and vault-health are all clean. The harness shows the same 5 failures as main (test-validators, rule-of-three, 3 skipped self-tests).
+Next: Picard Phase 0 needs a build machine large enough for Chromium. Sean picks where builds run.
+--- END BLOCK ---
+
+### 2026-10-30 — Browser: competitive analysis and phased feature plan
+
+SessionID: 2026-10-30-cloud-browser
+--- SESSION BLOCK ---
+Date: 2026-10-30
+Machine: cloud container (vm)
+Surface: Claude Code (cloud session)
+Agent: Claude Opus 5.5
+Project(s): 31-browser (new)
+Summary: New project. Created the private repo snds/browser. Ran three research passes: a 24-browser feature inventory with user counts, issue-backlog mining across 15 products (29 themes), and platform and security constraints (iOS WebKit rule, MV2 removal, Widevine and Safe Browsing, Chromium patch cadence, Lockdown security and pairing, Unicron scope). Wrote the product brief (decisions D-01 to D-13) and a 119-feature phased list generated from features.json (P0 68, P1 33, P2 12, P3 6). Scaffolded 07-projects/31-browser and registered it.
+Later the same session (to 2026-10-31): Sean named it Picard and answered all 13 decisions in two rounds; the repo was renamed to snds/picard; the roadmap, engineering plan and 362-ticket backlog were written and their 13 conflicts reconciled (aa7d864).
+Next: Sean confirms the team size and an early Arc move, then the CP-0.1 asks to Google, castLabs and trademark.
+Notes: The workspace harness has 5 failing checks, the same 5 on the base branch, so this session did not cause them.
+--- END BLOCK ---
+
+
 ### 2026-10-28/29 — Plan 14 A0–A2, the review refresh after merges, and the automatic re-pin
 
 SessionID: 2026-10-29-mbp-696ee2-asks-refresh

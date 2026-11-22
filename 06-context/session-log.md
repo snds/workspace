@@ -73,6 +73,7 @@ Keep entries concise. This is a handoff log, not a journal.
 
 
 
+
 SessionID: 2026-10-28-mbp-696ee2-plan13
 
 ## 2026-10-28 — Plan 13 and W0–W2 merged · Claude Opus 5.5 / Claude Code / Work MBP
@@ -207,6 +208,28 @@ SessionID: windows-harness-honest-2026-11-06
 
 
 
+
+
+### 2026-11-20 — Synapse L6.12 PR2: the bundled matching model (merged #243)
+
+SessionID: 2026-11-20-voyager-l612e
+HostSession: b33ef873-5ed3-48a7-b4dc-9136412f11b0
+--- SESSION BLOCK ---
+Date: 2026-11-20 (closed 2026-11-22)
+Machine: Personal MacBook Pro
+Surface: Claude Code (desktop app; side session of the L6.11 designs session)
+Agent: Claude Opus 5.5
+Project(s): 26-synapse
+Summary: Built PR 2 of Stage L item L6.12 in snds/synapse: the bundled matching model (D273 §1, D274 §4). New crate `crates/sy-embed` runs all-MiniLM-L6-v2 through candle (mean pooling, length one, f16 weights about 45 MB). The files are not in git: `sy-embed-fetch` downloads them from one pinned address (for now Hugging Face at commit 1110a243, not yet a snds/synapse release asset), checks each SHA-256 and writes them to the user cache; the app's build copies them into its resources. The interview's step now carries `suggested` (SY-92 "Suggested so far"): Synapse's own defaults only (D252), ranked by the model, else by the script's keywords; `interview_next` takes the answer being typed as `draft`. Tested with the model present and absent; clippy clean. Later the same PR got current main merged in and the name ledger refreshed (it failed CI on new prose mentions of the app's name).
+Decisions: none new (built to D273 and D274 as approved).
+Next actions:
+  - Move the model's download address to a release asset in snds/synapse (only `SOURCE_BASE` and `SOURCE` in `crates/sy-embed/src/pin.rs` change).
+  - Add the model's Apache-2.0 notice to the app's third-party notices.
+  - Later L6.12 PRs: overlap's embedding signal moves to `sy_embed::shared()`; the SY-92 screen shows the list.
+  - Not tested: Windows, Linux, a full `tauri build` bundle; CI skips the model tests until it fetches the model.
+Evidence:
+  - PR merged with green checks @ snds/synapse#243 (merge 91b04f30, merged 2026-11-21; Checks (Linux) and image SUCCESS) — verified
+--- END BLOCK ---
 
 ### 2026-11-22 — Synapse: D276 built; routing suite in Health's one scan; preferences dialog reworked
 
@@ -653,41 +676,4 @@ Machine: Personal MacBook Pro
 Surface: Claude Code (Mac desktop app)
 Project(s): 07-projects/30-media-player (snds/media-player)
 Summary: Ran the Phase 0 spikes this Mac allows. CORE-002 passed on simulators and emulators. SRV-001 to SRV-003 closed no gate: the query, remux and P7 conversion path work, and the gates need an N100, real TV devices and legal P7 samples. Sean allowed dovi_tool and mkvmerge as test-only tools (DR-51). Real hardware (DR-48) is now the shared blocker. Results: spikes/core-bindings/RESULT.md and spikes/server-media/RESULT.md in the media-player repo, pushed to main at 738a8fd.
---- END BLOCK ---
-
-### 2026-10-31 — Browser engineering skills cluster (for Picard)
-
-SessionID: 2026-10-31-cloud-browser-skills
---- SESSION BLOCK ---
-Date: 2026-10-31
-Machine: cloud container (vm)
-Surface: Claude Code (cloud session)
-Agent: Claude Opus 5.5
-Project(s): 31-browser; workspace skills
-Summary: Merged PR #76 (31-browser project). Added a new browser-engineering domain per framework #13:
-- hub `lead-browser-engineer`, with an execution protocol, done-gates, bans and evidence
-- four spokes: `browser-fork-maintenance`, `browser-privacy-engineering`, `browser-extension-platform`, `browser-ui-shells`
-- L3 tool `09-tools/browser-check.py` (`netlog-audit`, `patch-lag`, `--self-test`), registered in HUB_DETECTORS and the harness quality chain
-- a #13 instantiation-map row
-- three knowledge entries (`browser-platform-constraints-2026`, `chromium-hidden-vendor-calls`, `privacy-browser-market-2026`) with index lines and hints
-- reciprocal peer links in 15 existing skills
-- 8 routing cases (5 positive, 3 forbid)
-
-Routing: 151/151 cases pass. Integrity, links, Related, registry, close-out --check and vault-health are all clean. The harness shows the same 5 failures as main (test-validators, rule-of-three, 3 skipped self-tests).
-Next: Picard Phase 0 needs a build machine large enough for Chromium. Sean picks where builds run.
---- END BLOCK ---
-
-### 2026-10-30 — Browser: competitive analysis and phased feature plan
-
-SessionID: 2026-10-30-cloud-browser
---- SESSION BLOCK ---
-Date: 2026-10-30
-Machine: cloud container (vm)
-Surface: Claude Code (cloud session)
-Agent: Claude Opus 5.5
-Project(s): 31-browser (new)
-Summary: New project. Created the private repo snds/browser. Ran three research passes: a 24-browser feature inventory with user counts, issue-backlog mining across 15 products (29 themes), and platform and security constraints (iOS WebKit rule, MV2 removal, Widevine and Safe Browsing, Chromium patch cadence, Lockdown security and pairing, Unicron scope). Wrote the product brief (decisions D-01 to D-13) and a 119-feature phased list generated from features.json (P0 68, P1 33, P2 12, P3 6). Scaffolded 07-projects/31-browser and registered it.
-Later the same session (to 2026-10-31): Sean named it Picard and answered all 13 decisions in two rounds; the repo was renamed to snds/picard; the roadmap, engineering plan and 362-ticket backlog were written and their 13 conflicts reconciled (aa7d864).
-Next: Sean confirms the team size and an early Arc move, then the CP-0.1 asks to Google, castLabs and trademark.
-Notes: The workspace harness has 5 failing checks, the same 5 on the base branch, so this session did not cause them.
 --- END BLOCK ---
