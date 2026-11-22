@@ -74,6 +74,7 @@ Keep entries concise. This is a handoff log, not a journal.
 
 
 
+
 SessionID: 2026-10-28-mbp-696ee2-plan13
 
 ## 2026-10-28 — Plan 13 and W0–W2 merged · Claude Opus 5.5 / Claude Code / Work MBP
@@ -209,6 +210,74 @@ SessionID: windows-harness-honest-2026-11-06
 
 
 
+
+
+### 2026-11-21 — Synapse L6.13: agent sign-in paths built (merged #247)
+
+SessionID: 2026-11-22-voyager-l613s
+HostSession: 5a0b10b5-efa5-4389-a4ba-0400500a871b
+--- SESSION BLOCK ---
+Date: 2026-11-21 (closed 2026-11-22)
+Machine: Personal MacBook Pro
+Surface: Claude Code (desktop app; side session of the L6.11 designs session)
+Agent: Claude Opus 5.5
+Project(s): 26-synapse
+Summary: Built the agent sign-in paths (D274, L6.13; designs SY-96 to SY-99, SY-105 to SY-107) in snds/synapse#247. New bridge kinds: Cursor CLI (program `agent`, old name `cursor-agent`), Gemini CLI, Copilot CLI, each with fixture and LS9 canary tests. `bridge::signin` runs the four steps. The account is saved only after a real headless test run writes a suggestion. Not installed shows the install command; a failure saves nothing. Writer-order hook: `signin::writers` / `signin::choose` and `bridge_writers`. App: four-step Connect dialog, Settings › Connections › Agent sign-ins, and Sign in on the first-run agents step.
+Decisions: none new. Differences from the designs, from vendor docs:
+  - Cursor's program is now `agent`, and it has no documented sign-in folder.
+  - Gemini CLI has no scriptable sign-in (the person runs `gemini` in a terminal), and its Google sign-in moved to Antigravity CLI for free and Pro users in June 2026.
+  - Copilot CLI has no status command.
+Next actions:
+  - Capture one real run of Cursor CLI, Gemini CLI and Copilot CLI, and pin each fixture to it. The current fixtures follow the docs; Copilot's output isn't documented at all.
+  - Check on a real install whether two Copilot accounts share one keychain entry.
+  - Look at the dialog in the app; it wasn't viewed during the build.
+Evidence:
+  - PR merged @ snds/synapse#247 — verified (gh pr view: MERGED)
+--- END BLOCK ---
+
+### 2026-11-22 — Synapse L6.11 designs, L6.13 sign-in paths, Unicron F19/F20, L6.12 plan and merges
+
+SessionID: 2026-11-22-voyager-l611x
+HostSession: 41f7b622-89de-46fa-a9db-dd77709d2ce6
+--- SESSION BLOCK ---
+Date: 2026-11-20 to 2026-11-22
+Machine: Personal MacBook Pro
+Surface: Claude Code (Mac desktop app)
+Agent: Claude Opus 5.5
+Project(s): 26-synapse, 29-unicron
+Summary:
+  - L6.11 (D273) designs drawn and signed off by Sean (2026-11-20): SY-89 writing-model offer, SY-92 downloading/ready, SY-93 Your apps on a small Mac (folded into SY-81), SY-94 Set up your agents, SY-95 removal notice; Stage L Figma `jXXqmUoZj53qcoYZEqMdrz` page 08, graphite + stone, notes. Docs: snds/synapse#232 (merged).
+  - Sean's answers recorded as D274 (snds/synapse#235, merged): writers = local model → any connected agent app via its own sign-in → matching only; blank/personas stay in /start (SY-94 built); L6.12 plan approved; new item L6.13.
+  - L6.13 sign-in paths drawn and signed off (2026-11-20): page `08b Agent sign-in paths`, SY-96 Claude Code, SY-97 Codex, SY-98 Cursor, SY-99 Gemini CLI, SY-105 Copilot CLI (4 steps each), SY-106 not installed, SY-107 sign-in failed; 22 local dialog bodies on page 01.
+  - Unicron library `nmLJwY8cugquuZqs8xyZr9`: F19 List Row Show status/badge/action (message rows: action beside body), F20 Icon/information as Banner Info's icon, new `size/icon` (20) bound on all 77 Carbon icons. Sean published; SY-93/94/95 now use them. Code already matched; snds/unicron#105 (test pinning trailing order) merged.
+  - Workspace: `09-tools/figma-bind-probe.py` accepts a system's `size/*` height tokens (337bfa2a).
+  - L6.12 build via side sessions, all merged: snds/synapse#238 (sy-models: download, pin, lifecycle), #243 (bundled matching model), #247 (agent sign-in paths; merged by the parent session).
+  - Mistake: #238 was merged before its Linux check finished (`gh pr merge --auto` merges at once when the repo has auto-merge off); its check passed afterwards, main fine. Rule kept: watch the run, then merge.
+Pending:
+  - L6.12 remaining: local writing model (llama.cpp, needs the `models-v1` release asset and real SHA-256), interview screens SY-89/92/93/94/95 in the app, overlap moved onto the model, CI tests with model present/absent on macOS/Windows/Linux.
+  - Cursor/Gemini/Copilot sign-in steps were drawn from vendor docs; confirm against the real CLIs.
+Evidence:
+  - #232, #235, #238, #243, #247 merged @ github.com/snds/synapse — verified (gh pr view); #238 CI green after merge (run 44925796461) — verified
+  - Unicron F19/F20 published and used on SY-93/94/95 @ Figma jXXqmUoZj53qcoYZEqMdrz — verified (screenshots)
+--- END BLOCK ---
+
+### 2026-11-20 — Synapse L6.12 PR1: sy-models, the local model files (merged #238)
+
+SessionID: 2026-11-20-voyager-l612a
+HostSession: 66b872fd-5f00-4991-acdb-1d809d5c4e86
+--- SESSION BLOCK ---
+Date: 2026-11-20 (closed 2026-11-22)
+Machine: Personal MacBook Pro
+Surface: Claude Code (desktop app; side session of the L6.11 designs session)
+Agent: Claude Opus 5.5
+Project(s): 26-synapse
+Summary: Built PR 1 of Stage L item L6.12 in snds/synapse: new crate `crates/sy-models` owns the opt-in writing model's file (D273 §2/§4, D274 §4). It has a resource check (offered at 8 GB memory and the model's size plus 2 GB free disk), `models/` in the app data folder with `state.json`, a pinned download (https only, resumed with Range, SHA-256 checked, renamed into place; a wrong hash deletes the file), and the removal rules (interview done and an agent app ran a session, or 30 days unused) with the SY-95 notice text. 24 tests against a local server, no network; added to CI's checks job. A follow-up commit renamed a test that had the product name in it and refreshed the name ledger.
+Decisions: none new (built to D273 and D274 as approved).
+Next actions:
+  - Publish the `models-v1` release asset and set `WRITER_SHA256` and `WRITER_SIZE` in `crates/sy-models/src/spec.rs`; until then the download refuses the writer.
+Evidence:
+  - PR merged @ snds/synapse#238 (merged 2026-11-21) — verified
+--- END BLOCK ---
 
 ### 2026-11-20 — Synapse L6.12 PR2: the bundled matching model (merged #243)
 
@@ -601,79 +670,4 @@ Summary:
   It installs OpenSSH when a container is built. It is unproven until a fresh session starts there.
 - **Next (Sean's calls):** the same script on any other Claude environment he uses; the setup
   command, with `WS_CLOUD_SESSION=1`, in Cursor's and Codex's environment settings; git 2.54.
---- END BLOCK ---
-
-### 2026-11-10 — H25 false alarm in a cloud session: a signed override the machine could not verify
-
-SessionID: 2026-11-10-cloud-h25-unverified-override
---- SESSION BLOCK ---
-Date: 2026-11-10
-Machine: Cloud or remote container
-Surface: Claude Code (cloud session)
-Agent: Claude
-Project(s): workspace tooling (19-workspace-brain), 29-unicron (read only)
-Summary:
-- **Asked:** the employer-substance baseline check (H25) failed on `main` at `6f1a9e0` in a cloud
-  session. The task was to rewrite four flagged spots in the 29-unicron DSA comparison report.
-- **Found:** `main` was not broken, and the report was not edited. Sean's signed override of
-  2026-10-29 (`ovr-20261029-d6e759`) names exactly those four hits. The container had no
-  `ssh-keygen`, so no ledger line could be verified, so the override allowed nothing. The check then
-  said "Remove the employer content", which was the wrong instruction.
-- **Proof:** after `apt-get update && apt-get install -y openssh-client`, unchanged `main` passed
-  `gate_override.py check`, the baseline check, `validate-integrity.py` and `validate-links.py`.
-- **Decided (Sean, 2026-11-10):** keep the report and fix the message. The gate still fails closed.
-- **Did:** `gate_override.unverifiable()` lists the counts a line names when `ssh-keygen` is missing.
-  `check-secrets.py --baseline-check` marks those counts, says the signature could not be checked
-  here, and says to install OpenSSH before removing anything. Exit code stays 1. New content, a
-  count above what a line names, and a line with no signature keep the old message. The live-tree
-  test in `test-validators.py` names the same cause when it fails.
-- **Still true on a cloud container:** the harness cannot go green there. Without `ssh-keygen`,
-  H25 and `gate_override.py --self-test` fail by design. With git older than 2.54, `git_lanes.py`,
-  `profile_resolve.py` and `test_stub_ancestor_chain` do not run to the end. Same result on `main`.
-- **Next (Sean's call):** add OpenSSH to the cloud environment's setup script, so cloud sessions
-  can verify overrides. Both changed tools are pinned, so each device picks them up at its next pin.
---- END BLOCK ---
-
-### 2026-11-06 — Plan 16, the change evaluator: approved and built through step 6a
-
-SessionID: 2026-11-06-cloud-f64320
-HostSession: 8595f747-1fb2-5139-b032-867892d31812
---- SESSION BLOCK ---
-Date: 2026-11-06
-Machine: Cloud container (remote session)
-Surface: Claude Code
-Project(s): 07-projects/26-synapse (snds/synapse), workspace (snds/workspace)
-Summary: Started from Sean's question on recursive self-improvement in agentic workflows. Sketched an evaluator for workspace changes (guess, test, window, verdict), landed it as Synapse plan 16, and built it through step 6a on Sean's go at each step. The workspace's change ledger, the prompt router's per-device route log and the exact route test are live. Synapse has the change-effect schema, sy check's ledger check, Create's ledger and self-improve skill, sy changes with the service's daily tick, sy import changes, T3 planted changes with metrics 22-23, and task replay before the agent bridge. Trimmed the session floor under budget by moving the reasons behind each preference to user-preferences-why.md.
-Artifacts:
-  - snds/synapse docs/plan/16-change-evaluator.md — plan 16, approved as D182-D190
-  - 09-tools/change-ledger.py — the workspace's change ledger (guess, test, verdict)
-  - 04-preferences/user-preferences-why.md — the reasons behind each preference rule, moved word for word
-  - 08-knowledge/research/change-evaluation-for-self-improving-workspaces.md — what building the evaluator taught
-Decisions:
-  - Plan 16 proposals V1-V9 approved by Sean as D182-D190 ("merge 68, v1-9 all approved")
-  - Step 6 built as 6a (task replay prepared by the engine, run by the owner) before Stage 5's bridge, on Sean's go
-Evidence:
-  - snds/synapse#68, #70, #71, #72, #73, #74 merged, each after green Checks (Linux) on its head @ GitHub — verified
-  - snds/workspace#83, #84, #86, #88 merged, each after green CI on its head @ GitHub — verified
-  - review refresh and hook pin after the merges @ Sean's Mac (launchd timer) — unverified (not reachable from a cloud session)
-Pending added:
-  - Plan 16 6b: the app starts replay sessions and an isolated session grades them; waits on Stage 5's agent bridge
-  - Optional: batch a first import's verdict review by area (Sean's workspace is 332 rows whose windows end together)
-  - Decide whether to pool route logs across devices (they carry session ids)
-Pending resolved:
-  - Session floor over budget (17,327 against 17,000), now 16,824 (snds/workspace#84)
-Next:
-  - Watch the first real ledger verdicts once self-improve records changes
-  - Session floor headroom is 176 tokens; a new preference past that needs a trim or a budget change
---- END BLOCK ---
-
-### 2026-11-04 — Media player: core bindings and server media spikes
-
-SessionID: 2026-11-04-mbp-0d58f3
---- SESSION BLOCK ---
-Date: 2026-11-04
-Machine: Personal MacBook Pro
-Surface: Claude Code (Mac desktop app)
-Project(s): 07-projects/30-media-player (snds/media-player)
-Summary: Ran the Phase 0 spikes this Mac allows. CORE-002 passed on simulators and emulators. SRV-001 to SRV-003 closed no gate: the query, remux and P7 conversion path work, and the gates need an N100, real TV devices and legal P7 samples. Sean allowed dovi_tool and mkvmerge as test-only tools (DR-51). Real hardware (DR-48) is now the shared blocker. Results: spikes/core-bindings/RESULT.md and spikes/server-media/RESULT.md in the media-player repo, pushed to main at 738a8fd.
 --- END BLOCK ---
