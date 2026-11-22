@@ -4,6 +4,356 @@ _Older session blocks, moved out of session-log.md to keep the live log token-ch
 
 ## Session Entries
 
+### 2026-11-12 — V-Zero assessed; a grounding pilot for judged visual findings
+
+SessionID: 2026-11-12-voyager-vz7k
+HostSession: f0d60e00-e2bc-4470-8696-ee440c30a645
+--- SESSION BLOCK ---
+Date: 2026-11-12
+Machine: Personal MacBook Pro
+Surface: Claude Code
+Agent: Claude Fable 5.2
+Project(s): 26-synapse (visual QA trial); workspace git reconcile
+Summary:
+  - Sean asked whether [V-Zero](https://github.com/eVI-group-SCU/V-Zero) can be used in the harness. It cannot: it is a GPU training recipe for vision models, not a tool. Its one transferable idea is the contrastive check: a claim should hold on the relevant crop and fail on an irrelevant one.
+  - That idea fits one gap: findings a model judges by eye (step 4 of the context-bound review), which nothing tests for being tied to the region they name.
+  - Ran a pilot on round 3's five evidence folders: 33 localised visual findings, four blind crops each, 131 judgments by eight fresh agents. Controls held (0 of 33 swapped claims confirmed). 26 grounded, 5 not judgeable from one crop, 1 band that continues past its region, 1 wrong region (PL1 `F14`), none invented.
+  - Reconciled local `main` with `origin/main` after they diverged (four conflicts resolved in this worktree; another session finished the pull in the main checkout with an identical result).
+Artifacts:
+  - 07-projects/26-synapse/visual-qa-trial.md — §15, the grounding pilot: method, controls, results, limits, verdict
+Decisions:
+  - No `vqa ground` command and no new `visual-qa.review` check for now: the check is sound, and round 3 did not need it (the test was set before the run).
+  - A black image is no control for an absence claim; use the same region where the element is present.
+Pending added:
+  - `visual-qa.review` does not check that a finding's region contains what the finding describes (PL1 `F14`); a candidate for a later gate version, Sean's call.
+Next:
+  - Re-run the grounding pilot only if a later calibration round shows findings Sean judges to be invented; use two model families and paired crops for the one-in-six a single crop cannot carry.
+  - The Synapse baton was left as it is (11.9 KB, at the 12 KB limit, and its Live handoff belongs to plan 16); §15 of the trial document is the record.
+  - Open Engine: nothing filed; the personal lane is not registered on this machine and the Linear server did not connect.
+--- END BLOCK ---
+
+### 2026-11-12 — Unicron design direction: Industrial Spec, app identities, floating mobile chrome
+
+SessionID: 2026-11-12-cloud-unicron-design-direction
+--- SESSION BLOCK ---
+Date: 2026-11-12
+Machine: Cloud or remote container
+Surface: Claude Code (cloud session)
+Agent: Claude Opus 5.5
+Project(s): 29-unicron (with 24-vale, 26-synapse, 28-lockdown, 32-warpcore)
+Summary:
+- **Asked:** a new visual direction for Unicron, then app identities, Figma variables, components, mobile chrome, gestures, and a full screen refactor of all four apps.
+- **Decided (Sean):** Industrial Spec look; real data in UI; one color system tinted by each app's primary; Carbon icons at 20/16; Apple's floating tab bar UX without Liquid Glass; icon-only mobile tabs with search left and create right; every floating control 48 tall; letter placeholder for app marks; a Warpcore chat workspace with a collapsible context panel.
+- **Built:** Figma variables (theme with 8 modes, space, size), 23 type roles, 27 components, 51 icons, 138 graphite screens on per-app pages. Record: `07-projects/29-unicron/design-direction-2026-11.md`.
+- **Also built:** stone (light) copies of all 138 screens; a `surface/scrim` role for full-screen scrims.
+- **Tested:** run 01 of the visual validation plan on all 276 screens. Results and 14 ranked fixes are in the plan's "Run 01" tab. Opaque scrims fixed during the run.
+- **Run 02:** List Row now on the 4 px grid, and selected rows are soft. Baselines are still off because of type-role metrics, so Sean decides between options A, B and C.
+- **Run 03:** all fixes made, with option A taken. Signal and aesthetic pass; structure at 88% against a 98% bar.
+- **Next:** the off-grid text tail (Nav Item, desktop Field Row, Chat Message), 3 focal-tie screens, and Sean's call on the proposed plan changes.
+
+
+### 2026-11-11 — Visual QA `visual_diff` is calibrated on planted defects and says what a quiet result means
+
+SessionID: 2026-11-11-cloud-visual-diff-calibrated
+--- SESSION BLOCK ---
+Date: 2026-11-11
+Machine: Cloud or remote container
+Surface: Claude Code (cloud session)
+Agent: Claude
+Project(s): workspace tooling (19-workspace-brain)
+Summary:
+- **Asked:** make `visual_diff` in `03-skills/visual-qa-toolkit/` honest. Either calibrate it
+  against planted defects, or relabel it so "no findings" cannot be read as "matches". Sibling of
+  the `reference_match` fix ([snds/workspace#105](https://github.com/snds/workspace/pull/105)).
+- **Reproduced first:** the brief's table matched exactly on the prove engine's calibration
+  scene. The old rule raised 22 findings on the harmless noise frame and none on two planted
+  defects (the header fill shift and the banding).
+- **Chose: calibrate.** New script `scripts/calibrate_visual_diff.py` renders the engine's scene
+  and fails when a planted defect yields no diff region or a noise frame yields one. It runs every
+  shipped config, takes `--config` for a project config, and runs in CI
+  (`validator-fixtures.yml`, new job `visual-diff-calibration`).
+- **The rule now has two tests that share one threshold.** Local average: a blurred average of a
+  color channel moves by more than the threshold. Single pixel: a pixel moves by more than the
+  threshold and by more than half the local contrast. Anti-aliasing passes neither.
+- **Why two tests (the lesson):** a first rule with only the single-pixel test passed the scene
+  with no misses and no false fires. On a real browser page it then missed a page-wide text
+  color change (`#333` to `#555`) that the old rule had caught. The scene has no text. The
+  local-average test closes that. Each test now has a planted case that only it catches, so
+  neither can be removed unnoticed. Recorded as claim 7 in
+  `08-knowledge/cross-domain/measured-visual-verdicts.md`.
+- **Measured after the change:** all eight planted defects listed and four noise frames quiet,
+  under all three shipped configs. On the real page (24 planted design changes): 19 listed, where
+  the old rule listed 13. The five not listed are all under the stated floor: a 5-level card
+  tint, a 3-level page background change, a card radius going 8 px to 4 px, a faint shadow, and
+  small text changing by 8 levels.
+- **Config keys:** `ssim_threshold` retired (global SSIM stays as a number; a config that still
+  sets it gets a low-severity note). `pixel_diff_threshold` now means levels on the worst color
+  channel, and its shipped values dropped (default 25 to 8, centric 20 to 6, legion 30 to 10).
+  New keys `edge_tolerance` and `local_average_px`.
+- **Behavior change to know:** every listed region is now high severity, so a suite run with a
+  reference exits 1 when any region is listed. Before, severity came from local SSIM, which reads
+  a flat color shift as about 1.0. Exit 0 means no region above the floor, not "matches". The
+  report summary says so on every run and points to `vqa prove`.
+- **Docs:** `SKILL.md` (description, check table, new calibration section, exit codes, honest
+  limits, file layout) and `README.md` (check table, calibration section with one evidence image,
+  exit codes, limits).
+- **Open for Sean:** `min_region_area` (200 by default) was a noise filter for the old rule. The
+  noise frames now produce zero pixels at any area, so it could drop. At 100 the 8 px to 4 px
+  radius change is listed. I left it alone: one page is not a basis for a shipped value.
+- **Found beside it, not changed:** `state_comparison` also rests on pairwise SSIM and has no
+  calibration. Four other skills describe `visual_diff` as "SSIM + pixel diff" in one-line tables
+  (`lead-visual-qa`, `visual-qa-ui-design`, `visual-qa-usability`, `visual-qa-type`). The Omni
+  context file points at `02-skills/visual-qa-toolkit/`, a path that no longer exists.
+--- END BLOCK ---
+
+### 2026-11-11 — Render QA `reference_match` stops printing "Match OK": it reports distances only
+
+SessionID: 2026-11-11-cloud-reference-match-distances
+--- SESSION BLOCK ---
+Date: 2026-11-11
+Machine: Cloud or remote container
+Surface: Claude Code (cloud session)
+Agent: Claude
+Project(s): workspace tooling (19-workspace-brain), 13-legion (read only)
+Summary:
+- **Asked:** make `reference_match` in `03-skills/render-qa-toolkit/` honest. Either calibrate it
+  against planted defects, or stop it printing a pass or fail verdict.
+- **Reproduced first:** on the prove engine's calibration scene, the unchanged check printed
+  "Match OK" for the clean frame, the noise-only frame and all eight planted defects. The numbers
+  matched the brief (for example blowout SSIM 0.964, RGB MAD 7.75). `vqa.py calibrate` passed
+  63 of 63 cases in the same container, so `vqa prove` catches all eight.
+- **Chose: relabel, not calibrate.** The check keeps its numbers and its three diff images. It no
+  longer prints a verdict. One info line says "Distances only, no verdict" and points to
+  `vqa prove`. The two verdict thresholds (`ssim_threshold`, `rgb_mad_threshold`) are gone from the
+  script and from both shipped configs. A config that still sets one gets a low-severity note.
+- **Behaviour change to know:** a frame far from its reference no longer makes the suite exit 1.
+  Before, SSIM under 0.8 raised a high finding. Now exit 0 from this check means "measured", not
+  "matches". A size mismatch is still critical (exit 2), because nothing could be measured.
+- **Why not calibrate (my reasoning, for Sean to overrule):** a probe showed a region rule does
+  separate the fixture (worst-channel difference, opened by 3 px, largest blob: 0 px for noise, 83
+  to 28,000 px for the eight defects). That fixture is flat UI with one-pixel edge noise. A render
+  against a northstar is never pixel-aligned, so the same rule would fail every real Legion
+  comparison, and its false-fire rate on GPU noise is unmeasured. That would be a second verdict
+  engine beside `vqa prove`, trusted on evidence that does not transfer.
+- **Docs:** `SKILL.md` (description, gate A row, check table, config note, exit codes, honest
+  limits) and `README.md` now say the same thing.
+- **Checks:** `nightly.py --phases rebuild` passed (registry hash only). `workspace-harness.py`:
+  54 of 57 quality gates passed, all connection checks passed, token budgets inside their
+  ceilings. The 3 red gates are the known git 2.43 < 2.54 container limit (`git_lanes.py`,
+  `profile_resolve.py`, `test_stub_ancestor_chain`), the same as on `main`.
+- **Found beside it, not changed:** `visual_diff` in `03-skills/visual-qa-toolkit/` has the same
+  kind of blind spot on the same scene. It raised 22 findings on the harmless noise frame and none
+  on two planted defects (the header colour shift and the banding).
+- **Next (Sean's call):** Legion's `NORTHSTAR.md` and `docs/render-acceptance-harness.md` still
+  describe `reference_match` as the step that signs a match. They should name `vqa prove` for the
+  verdict.
+--- END BLOCK ---
+
+
+### 2026-11-11 — Legion docs name `vqa prove` as the match verdict; the `reference_match` relabel is confirmed and merged
+
+SessionID: 2026-11-11-cloud-legion-prove-verdict-docs
+HostSession: session_01LyeGNhiqVEWdTFZZBnNwR9
+--- SESSION BLOCK ---
+Date: 2026-11-11
+Machine: Cloud or remote container
+Surface: Claude Code (cloud session)
+Agent: Claude
+Project(s): 13-legion, workspace tooling (19-workspace-brain)
+Summary:
+- **Asked:** update Legion's docs so they stop describing `render-qa-toolkit` `reference_match`
+  as the step that decides or signs a northstar match. The brief gated the work on
+  [snds/workspace#105](https://github.com/snds/workspace/pull/105) merging first.
+- **Held at the gate first.** #105 was still open when the session started, so nothing in Legion
+  changed. The read-only checks were done while waiting.
+- **Sean's instruction (2026-11-11):** "confirm the relabel choice then merge". I read that as his
+  confirmation of relabel over calibrate, including the removal of the two verdict thresholds. It
+  is recorded in a comment on #105 and in its merge commit. I did not re-run the measurements. All
+  six CI checks were green on the head commit I had read.
+- **#105 merged** as a squash (`9fba38d`).
+- **Legion docs changed** in [snds/legion#187](https://github.com/snds/legion/pull/187), merged on
+  Sean's word as a squash (`152aa63`). Four files, 21 lines added, 5 removed, no render code.
+  - `NORTHSTAR.md`: "How to use" step 2, the `se-planet` row, and "do not mark signed" item 4 name
+    `vqa prove` with a cuespec scouted from the reference as the match verdict. `reference_match`
+    is supporting evidence: distances and diff images.
+  - `docs/render-acceptance-harness.md`: the same wording under the smoke example and on the
+    optional SE plates line. The 2026-08-03 fixture-smoke row is kept, with a dated row under it
+    that says "green" there meant "the check ran".
+  - `docs/superpowers/specs/2026-08-06-continuum-fidelity-qa-notes.md` and
+    `docs/canvases/continuum-fidelity-qa.canvas.tsx`: text kept, one dated note each.
+- **Confirmed, no change needed:** `scripts/legion-accept.mjs` runs `qa-suite.py` with
+  `configs/legion.yaml` for `native_grid` and `histogram_hdr` only. It does not read the report
+  text, and it only warns on a non-zero exit.
+- **Baton:** `07-projects/13-legion/SESSION-STATE.md` has a new last action, a new agent-thread
+  entry and a current "last recorded commit". The 2026-10-18 tail of "Last action" moved word for
+  word to `history/2026-10.md` to keep the baton under 12 KB.
+- **Gaps:** the session-start card did not run, because the session's permission check blocked
+  `session-status.py` at the start. No Legion check covers the changed docs (`npm test` and
+  `npm run build` read `src/` only). The canvas file was not parse-checked, because TypeScript is
+  not installed in the container.
+- **Record written 2026-11-13**, two days after the work, at Sean's request.
+Decisions:
+  - `reference_match`: relabel, not calibrate. Confirmed by Sean on 2026-11-11 (snds/workspace#105).
+Evidence:
+  - snds/workspace#105 merged @ GitHub, squash `9fba38d` on `main` — verified
+  - snds/legion#187 merged @ GitHub, squash `152aa63` on `main` — verified
+  - Legion Pages deploy run 188 @ GitHub Actions, build and deploy jobs green — verified
+Next:
+  - `se-planet` sign-off: same-pose SE Earth plates, then a cuespec scouted from them, then `vqa prove`.
+--- END BLOCK ---
+
+
+### 2026-11-10 — Cloud sessions get one agent-neutral path to the full harness
+
+SessionID: 2026-11-10-cloud-session-readiness
+--- SESSION BLOCK ---
+Date: 2026-11-10
+Machine: Cloud or remote container
+Surface: Claude Code (cloud session)
+Agent: Claude
+Project(s): workspace tooling (19-workspace-brain)
+Summary:
+- **Asked (Sean):** make sure cloud sessions, whatever the agent, model or surface, can get OpenSSH
+  installed as part of using the harness, through a trigger path that gives guidance, approvals
+  and tooling.
+- **Built:** `00-bootstrap/cloud/` holds a needs table (`needs.json`), a tool (`cloud_ready.py`)
+  and a guide (`README.md`). The tool reports what a container lacks. With `--apply` it does the
+  standing fixes only. It never runs a command taken from the table.
+- **Trigger:** the session-start card. In a cloud container with an unmet need its first line names
+  the command. On an unknown device it says only Sean sets the cloud marker. A declared device
+  sees nothing. No always-loaded file grew: `AGENTS.md` was 48 bytes under its ceiling.
+- **Approvals:** three tiers, `standing`, `ask` and `human-only`. Standing so far: OpenSSH (Sean
+  named it) and the full git history (the agent's reading of his brief; he confirmed it when he
+  approved the pull request).
+  Record: [[decision-cloud-session-readiness]].
+- **Proved here:** with OpenSSH removed and a shallow copy of the clone, `--apply` ran
+  `git fetch --unshallow origin`, `apt-get update -q` and `apt-get install -y -q openssh-client`,
+  and both needs were met afterwards.
+- **Not proved:** Cursor cloud agents and Codex cloud. The newer git was not tested either: this
+  session may not run downloaded code, so that row stays an `ask`.
+- **Wired in:** the harness quality chain, the `hooks` diff class and `TestCloudReady`.
+- **Same as before on this container:** the harness still shows three checks that need git 2.54.
+- **Approved after the build:** Sean approved a setup script on his Default Claude cloud environment.
+  It installs OpenSSH when a container is built. It is unproven until a fresh session starts there.
+- **Next (Sean's calls):** the same script on any other Claude environment he uses; the setup
+  command, with `WS_CLOUD_SESSION=1`, in Cursor's and Codex's environment settings; git 2.54.
+--- END BLOCK ---
+
+
+### 2026-11-10 — H25 false alarm in a cloud session: a signed override the machine could not verify
+
+SessionID: 2026-11-10-cloud-h25-unverified-override
+--- SESSION BLOCK ---
+Date: 2026-11-10
+Machine: Cloud or remote container
+Surface: Claude Code (cloud session)
+Agent: Claude
+Project(s): workspace tooling (19-workspace-brain), 29-unicron (read only)
+Summary:
+- **Asked:** the employer-substance baseline check (H25) failed on `main` at `6f1a9e0` in a cloud
+  session. The task was to rewrite four flagged spots in the 29-unicron DSA comparison report.
+- **Found:** `main` was not broken, and the report was not edited. Sean's signed override of
+  2026-10-29 (`ovr-20261029-d6e759`) names exactly those four hits. The container had no
+  `ssh-keygen`, so no ledger line could be verified, so the override allowed nothing. The check then
+  said "Remove the employer content", which was the wrong instruction.
+- **Proof:** after `apt-get update && apt-get install -y openssh-client`, unchanged `main` passed
+  `gate_override.py check`, the baseline check, `validate-integrity.py` and `validate-links.py`.
+- **Decided (Sean, 2026-11-10):** keep the report and fix the message. The gate still fails closed.
+- **Did:** `gate_override.unverifiable()` lists the counts a line names when `ssh-keygen` is missing.
+  `check-secrets.py --baseline-check` marks those counts, says the signature could not be checked
+  here, and says to install OpenSSH before removing anything. Exit code stays 1. New content, a
+  count above what a line names, and a line with no signature keep the old message. The live-tree
+  test in `test-validators.py` names the same cause when it fails.
+- **Still true on a cloud container:** the harness cannot go green there. Without `ssh-keygen`,
+  H25 and `gate_override.py --self-test` fail by design. With git older than 2.54, `git_lanes.py`,
+  `profile_resolve.py` and `test_stub_ancestor_chain` do not run to the end. Same result on `main`.
+- **Next (Sean's call):** add OpenSSH to the cloud environment's setup script, so cloud sessions
+  can verify overrides. Both changed tools are pinned, so each device picks them up at its next pin.
+--- END BLOCK ---
+
+### 2026-11-06 — Plan 16, the change evaluator: approved and built through step 6a
+
+SessionID: 2026-11-06-cloud-f64320
+HostSession: 8595f747-1fb2-5139-b032-867892d31812
+--- SESSION BLOCK ---
+Date: 2026-11-06
+Machine: Cloud container (remote session)
+Surface: Claude Code
+Project(s): 07-projects/26-synapse (snds/synapse), workspace (snds/workspace)
+Summary: Started from Sean's question on recursive self-improvement in agentic workflows. Sketched an evaluator for workspace changes (guess, test, window, verdict), landed it as Synapse plan 16, and built it through step 6a on Sean's go at each step. The workspace's change ledger, the prompt router's per-device route log and the exact route test are live. Synapse has the change-effect schema, sy check's ledger check, Create's ledger and self-improve skill, sy changes with the service's daily tick, sy import changes, T3 planted changes with metrics 22-23, and task replay before the agent bridge. Trimmed the session floor under budget by moving the reasons behind each preference to user-preferences-why.md.
+Artifacts:
+  - snds/synapse docs/plan/16-change-evaluator.md — plan 16, approved as D182-D190
+  - 09-tools/change-ledger.py — the workspace's change ledger (guess, test, verdict)
+  - 04-preferences/user-preferences-why.md — the reasons behind each preference rule, moved word for word
+  - 08-knowledge/research/change-evaluation-for-self-improving-workspaces.md — what building the evaluator taught
+Decisions:
+  - Plan 16 proposals V1-V9 approved by Sean as D182-D190 ("merge 68, v1-9 all approved")
+  - Step 6 built as 6a (task replay prepared by the engine, run by the owner) before Stage 5's bridge, on Sean's go
+Evidence:
+  - snds/synapse#68, #70, #71, #72, #73, #74 merged, each after green Checks (Linux) on its head @ GitHub — verified
+  - snds/workspace#83, #84, #86, #88 merged, each after green CI on its head @ GitHub — verified
+  - review refresh and hook pin after the merges @ Sean's Mac (launchd timer) — unverified (not reachable from a cloud session)
+Pending added:
+  - Plan 16 6b: the app starts replay sessions and an isolated session grades them; waits on Stage 5's agent bridge
+  - Optional: batch a first import's verdict review by area (Sean's workspace is 332 rows whose windows end together)
+  - Decide whether to pool route logs across devices (they carry session ids)
+Pending resolved:
+  - Session floor over budget (17,327 against 17,000), now 16,824 (snds/workspace#84)
+Next:
+  - Watch the first real ledger verdicts once self-improve records changes
+  - Session floor headroom is 176 tokens; a new preference past that needs a trim or a budget change
+--- END BLOCK ---
+
+### 2026-11-04 — Media player: core bindings and server media spikes
+
+SessionID: 2026-11-04-mbp-0d58f3
+--- SESSION BLOCK ---
+Date: 2026-11-04
+Machine: Personal MacBook Pro
+Surface: Claude Code (Mac desktop app)
+Project(s): 07-projects/30-media-player (snds/media-player)
+Summary: Ran the Phase 0 spikes this Mac allows. CORE-002 passed on simulators and emulators. SRV-001 to SRV-003 closed no gate: the query, remux and P7 conversion path work, and the gates need an N100, real TV devices and legal P7 samples. Sean allowed dovi_tool and mkvmerge as test-only tools (DR-51). Real hardware (DR-48) is now the shared blocker. Results: spikes/core-bindings/RESULT.md and spikes/server-media/RESULT.md in the media-player repo, pushed to main at 738a8fd.
+--- END BLOCK ---
+
+
+### 2026-10-31 — Browser engineering skills cluster (for Picard)
+
+SessionID: 2026-10-31-cloud-browser-skills
+--- SESSION BLOCK ---
+Date: 2026-10-31
+Machine: cloud container (vm)
+Surface: Claude Code (cloud session)
+Agent: Claude Opus 5.5
+Project(s): 31-browser; workspace skills
+Summary: Merged PR #76 (31-browser project). Added a new browser-engineering domain per framework #13:
+- hub `lead-browser-engineer`, with an execution protocol, done-gates, bans and evidence
+- four spokes: `browser-fork-maintenance`, `browser-privacy-engineering`, `browser-extension-platform`, `browser-ui-shells`
+- L3 tool `09-tools/browser-check.py` (`netlog-audit`, `patch-lag`, `--self-test`), registered in HUB_DETECTORS and the harness quality chain
+- a #13 instantiation-map row
+- three knowledge entries (`browser-platform-constraints-2026`, `chromium-hidden-vendor-calls`, `privacy-browser-market-2026`) with index lines and hints
+- reciprocal peer links in 15 existing skills
+- 8 routing cases (5 positive, 3 forbid)
+
+Routing: 151/151 cases pass. Integrity, links, Related, registry, close-out --check and vault-health are all clean. The harness shows the same 5 failures as main (test-validators, rule-of-three, 3 skipped self-tests).
+Next: Picard Phase 0 needs a build machine large enough for Chromium. Sean picks where builds run.
+--- END BLOCK ---
+
+### 2026-10-30 — Browser: competitive analysis and phased feature plan
+
+SessionID: 2026-10-30-cloud-browser
+--- SESSION BLOCK ---
+Date: 2026-10-30
+Machine: cloud container (vm)
+Surface: Claude Code (cloud session)
+Agent: Claude Opus 5.5
+Project(s): 31-browser (new)
+Summary: New project. Created the private repo snds/browser. Ran three research passes: a 24-browser feature inventory with user counts, issue-backlog mining across 15 products (29 themes), and platform and security constraints (iOS WebKit rule, MV2 removal, Widevine and Safe Browsing, Chromium patch cadence, Lockdown security and pairing, Unicron scope). Wrote the product brief (decisions D-01 to D-13) and a 119-feature phased list generated from features.json (P0 68, P1 33, P2 12, P3 6). Scaffolded 07-projects/31-browser and registered it.
+Later the same session (to 2026-10-31): Sean named it Picard and answered all 13 decisions in two rounds; the repo was renamed to snds/picard; the roadmap, engineering plan and 362-ticket backlog were written and their 13 conflicts reconciled (aa7d864).
+Next: Sean confirms the team size and an early Arc move, then the CP-0.1 asks to Google, castLabs and trademark.
+Notes: The workspace harness has 5 failing checks, the same 5 on the base branch, so this session did not cause them.
+--- END BLOCK ---
+
+
 ### 2026-10-28/29 — Plan 14 A0–A2, the review refresh after merges, and the automatic re-pin
 
 SessionID: 2026-10-29-mbp-696ee2-asks-refresh

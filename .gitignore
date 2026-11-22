@@ -330,6 +330,7 @@ copilot/memory/
 
 # Per-user permission grants (machine-local; never share)
 .claude/settings.local.json
+.claude/launch.json
 **/settings.local.json
 
 # Claude Code transient
