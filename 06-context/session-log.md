@@ -207,6 +207,30 @@ SessionID: windows-harness-honest-2026-11-06
 
 
 
+
+### 2026-11-22 — Synapse: D276 built; routing suite in Health's one scan; preferences dialog reworked
+
+SessionID: 2026-11-22-voyager-d276b
+HostSession: e0042225-cb10-4b26-ad02-66f1f6e8f038
+--- SESSION BLOCK ---
+Date: 2026-11-20 to 2026-11-22
+Machine: Personal MacBook Pro
+Surface: Claude Code (desktop app, side session)
+Agent: Claude Opus 5.5
+Project(s): 26-synapse
+Summary:
+  - D276 (1) built: batons are a narrow LS7 exception. The clean-up scan's baton fix may write a project's SESSION-STATE.md, history/YYYY-MM.md and history/README.md only, and only when the text moves word for word (sy_write::baton_fix::moves_only). Checked at save and at apply (snds/synapse#241).
+  - D276 (6) built: Health runs the full routing suite on demand and nightly, with metric 21; a workspace's CI runs `sy routing test --no-directions` (plan 11 §10) (snds/synapse#242). D276 status set to built (snds/synapse#244).
+  - Sean (2026-11-21): the routing suite belongs in Health's single scan, with decisions surfaced CleanMyMac-style. "Check again" now runs it; routing failures are `decide` issues, never agent edits (snds/synapse#245).
+  - Sean (2026-11-21): the preferences dialog read as if accepting would switch the app to German, couldn't be closed, and couldn't be set per setting. Reworked: per-setting switches start off, the button names what it does, Esc/close keeps the app's settings, and `prefs_choose` takes {choice:"pick", take} (snds/synapse#246). The a11y walk was updated to the new button.
+Decisions:
+  - Handoff writes stay unfenced: a person's reviewed click via baton::set_fields, not Synapse's own write (own-harness.md).
+Next:
+  - Health has no visible progress while the routing suite runs (~16 s debug on Sean's workspace); consider a "Checking routing…" state.
+Evidence:
+  - #241, #242, #244, #245, #246 merged with Checks (Linux) pass @ snds/synapse — verified
+--- END BLOCK ---
+
 ### 2026-11-21 — Warpcore: agent surfaces teardown and direction
 
 SessionID: 2026-11-21-personal-mbp-mcp-f6cadd
