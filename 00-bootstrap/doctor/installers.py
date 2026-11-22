@@ -21,7 +21,10 @@ the hooks-only settings keys (with the `ws-hook env-file` SessionStart entry tha
 Claude Code's session env file), the git includes and the Claude gh config. It never removes an
 overlay env block already in ~/.claude/settings.json: claude-overlay-retire-env does that, separately,
 and only once this device's claude-code probe record shows WS_OVERLAY_CHANNEL from a live Claude shell.
-The Codex beacon (~/.codex/AGENTS.md) is a whole-file output of `shims=codex`.
+The Codex beacon (~/.codex/AGENTS.md) is a whole-file output of `shims=codex`. A whole-file
+Markdown install keeps any `<!-- sy:begin … -->` … `<!-- sy:end … -->` block already in the target
+(Synapse's `sy setup codex` writes one at the end), and a whole-file JSON install keeps the hook
+entries `sy setup` added (`sy prime …`, `sy sessions hook …`); the doctor's drift check ignores both.
 
 Common contract (every name, both actions):
   1. refuse (exit 4, `installer refused: <reasons>`) unless fds 0 and 1 are TTYs and the
@@ -116,6 +119,7 @@ HOOK_SCRIPT_RE = re.compile(r"(?:\$HOME|~)/\.claude/hooks/([A-Za-z0-9._-]+\.sh)"
 RENDER_TIMEOUT = 30
 # H21: hosts that take the workspace MCP registration (render_shims outputs with install_mode mcp-servers).
 MCP_HOSTS = ("claude-chat-desktop", "claude-code", "codex")
+STABLE_PYTHON = "/usr/bin/python3"
 MCP_MODE = "mcp-servers"
 # A lower layer taken out from under another installer's layer (probe hooks under the shims).
 REMOVE_LAYER = "remove-layer"
@@ -628,6 +632,50 @@ def _file_state(data: bytes, mode: int):
     return ("file", data, mode)
 
 
+_SY_BLOCK = re.compile(r"<!-- sy:begin [^\n]*?-->\n.*?<!-- sy:end [^\n]*?-->\n?", re.S)
+
+
+def keep_sy_blocks(new: bytes, old: bytes | None) -> bytes:
+    """`new` with the Synapse blocks in `old` added after it, as `sy setup` places them."""
+    if not old:
+        return new
+    blocks = _SY_BLOCK.findall(old.decode("utf-8", "replace"))
+    if not blocks:
+        return new
+    text = new.decode("utf-8")
+    for b in blocks:
+        b = b if b.endswith("\n") else b + "\n"
+        text = (text if text.endswith("\n") else text + "\n") + "\n" + b
+    return text.encode("utf-8")
+
+
+_SY_HOOK = re.compile(r"(^|/)sy (prime|sessions hook) ")
+
+
+def _is_sy_hook(entry) -> bool:
+    """A hook entry Synapse's `sy setup` wrote (Cursor's flat shape or Codex/Claude's nested one)."""
+    if not isinstance(entry, dict):
+        return False
+    cmds = [entry.get("command")] + [h.get("command") for h in entry.get("hooks") or [] if isinstance(h, dict)]
+    return any(isinstance(c, str) and _SY_HOOK.search(c) for c in cmds)
+
+
+def keep_sy_hooks(new_obj, old: bytes | None):
+    """`new_obj` with the Synapse hook entries in `old` kept after its own, event by event."""
+    try:
+        old_hooks = json.loads(old or b"{}").get("hooks") or {}
+    except (ValueError, AttributeError):
+        return new_obj
+    if not isinstance(old_hooks, dict) or not isinstance(new_obj, dict):
+        return new_obj
+    for event, entries in old_hooks.items():
+        mine = [e for e in entries or [] if _is_sy_hook(e)]
+        if mine:
+            hooks = new_obj.setdefault("hooks", {})
+            hooks[event] = [e for e in hooks.get(event) or [] if e not in mine] + mine
+    return new_obj
+
+
 def _render_target(ctx: Ctx, out: dict, *, keys=None):
     """(install path, desired state) for one render_shims output, or None if tracked."""
     mode = out.get("install_mode")
@@ -640,8 +688,14 @@ def _render_target(ctx: Ctx, out: dict, *, keys=None):
         data = src.read_bytes()
         if src.suffix == ".json":
             obj, changed = merge_settings.expand_home_strings(json.loads(data), ctx.home)
+            if old and old[0] == "file" and isinstance(obj, dict):
+                kept = keep_sy_hooks(json.loads(json.dumps(obj)), old[1])
+                if kept != obj:
+                    obj, changed = kept, True
             if changed:
                 data = merge_settings.dump(obj).encode("utf-8")
+        elif src.suffix == ".md" and old and old[0] == "file":
+            data = keep_sy_blocks(data, old[1])
         return dst, _file_state(data, 0o755 if os.access(src, os.X_OK) else 0o644)
     if mode == "claude-settings-keys":
         frag = merge_settings.expand_env_home(json.loads(src.read_text(encoding="utf-8")), ctx.home)
@@ -660,7 +714,8 @@ def _render_target(ctx: Ctx, out: dict, *, keys=None):
                                                      ctx.home)
         tgt = _json_load(dst, missing={})
         try:
-            new = merge_settings.merge_hook_entries(tgt, frag)
+            new = merge_settings.merge_hook_entries(tgt, frag, retire=out.get("retires") or (),
+                                                    home=ctx.home)
         except ValueError as e:
             raise InstallerError(f"{dst}: {e} (fix by hand)") from e
         return dst, _file_state(merge_settings.dump(new).encode("utf-8"),
@@ -739,12 +794,23 @@ def _splice_toml_tables(dst: Path, cur: str, body: str, begin: str, end: str) ->
             continue
         start = headers[table] + 1
         stop = next((j for j in range(start, len(lines)) if _TOML_HEADER_RE.match(lines[j].rstrip("\n"))), len(lines))
-        existing = {m.group(1) for ln in lines[start:stop] for m in [_TOML_KEY_RE.match(ln)] if m}
-        clash = [k for ln in keys for m in [_TOML_KEY_RE.match(ln)] if m and m.group(1) in existing for k in [m.group(1)]]
+        existing = {m.group(1): j for j in range(start, stop) for m in [_TOML_KEY_RE.match(lines[j])] if m}
+        same = lambda a, b: a.split("#", 1)[0].strip() == b.split("#", 1)[0].strip()
+        clash, fresh = [], []
+        for ln in keys:
+            m = _TOML_KEY_RE.match(ln)
+            j = existing.get(m.group(1)) if m else None
+            if j is None:
+                fresh.append(ln)
+            elif same(lines[j], ln):
+                # The same key and value already there by hand: adopt that line (tag it) rather than refuse.
+                lines[j] = lines[j].rstrip("\n") + "  " + SPLICE_TAG + "\n"
+            else:
+                clash.append(m.group(1))
         if clash:
             raise InstallerError(f"{dst}: [{table}] already sets {', '.join(sorted(set(clash)))} outside the managed "
-                                 "block; remove it there or rename it, then re-run (fix by hand)")
-        inserts[start] = [ln.rstrip("\n") + "  " + SPLICE_TAG + "\n" for ln in keys]
+                                 "block to a different value; remove it there or rename it, then re-run (fix by hand)")
+        inserts[start] = [ln.rstrip("\n") + "  " + SPLICE_TAG + "\n" for ln in fresh]
     if not inserts:
         return "".join(lines), body
     for at in sorted(inserts, reverse=True):
@@ -1625,7 +1691,11 @@ def _mcp_entry(ctx: Ctx, out: dict) -> tuple:
     """(server key, the rendered entry text with {vault} and python3 resolved for this machine)."""
     src = _src(ctx, out.get("path") or "").read_text(encoding="utf-8")
     vault = str(ctx.repo.resolve())
-    py = ctx.which("python3") or "python3"
+    # The entry is started by an app with its own PATH, so it needs a full path that stays put.
+    # The first python3 on a person's PATH is often a package manager's link, which goes away
+    # when that package changes (2026-11: Homebrew dropped /opt/homebrew/bin/python3 and both
+    # registrations on the Personal MBP stopped starting). Prefer the system one when it exists.
+    py = STABLE_PYTHON if os.access(STABLE_PYTHON, os.X_OK) else (ctx.which("python3") or "python3")
     text = src.replace("{vault}", vault.replace("\\", "\\\\").replace('"', '\\"'))
     text = text.replace('"command": "python3"', f'"command": {json.dumps(py)}')
     text = text.replace('command = "python3"', f"command = {json.dumps(py)}")
@@ -2221,6 +2291,38 @@ def self_test() -> int:
             self.assertEqual(rc, 0, out + err)
             self.assertEqual(tgt.read_text(), "old beacon\n")
 
+        def test_codex_beacon_keeps_synapse_block(self):
+            src = self.repo / "00-bootstrap/dist/codex-AGENTS.md"
+            src.write_text("<!-- WORKSPACE-BEACON v3 · codex -->\nfixture\n")
+            render = {"outputs": [{"id": "beacon-codex", "path": "00-bootstrap/dist/codex-AGENTS.md",
+                                   "install_path": "~/.codex/AGENTS.md", "install_mode": "whole-file",
+                                   "surface": "codex", "probe": False, "keys": ["whole-file"]}]}
+            self.install_pin()
+            tgt = self.home / ".codex" / "AGENTS.md"
+            tgt.parent.mkdir(parents=True, exist_ok=True)
+            block = "<!-- sy:begin workspace (x) -->\nread it\n<!-- sy:end workspace -->\n"
+            tgt.write_text("old beacon\n\n" + block)
+            rc, out, err = self.run_inst("shims=codex", render_list=render)
+            self.assertEqual(rc, 0, out + err)
+            self.assertEqual(tgt.read_text(), src.read_text() + "\n" + block)
+            self.assertEqual(self.run_inst("shims=codex", render_list=render)[0], 3)  # idempotent
+
+        def test_keep_sy_hooks_keeps_only_synapse_entries(self):
+            ours = {"version": 1, "hooks": {"sessionStart": [{"command": "a.sh"}]}}
+            old = json.dumps({"version": 1, "hooks": {
+                "sessionStart": [{"command": "old.sh"}, {"command": "/x/bin/sy prime cursor /w --hook"}],
+                "stop": [{"command": "/x/bin/sy sessions hook stop --surface cursor"}]}}).encode()
+            got = keep_sy_hooks(json.loads(json.dumps(ours)), old)
+            self.assertEqual(got["hooks"]["sessionStart"],
+                             [{"command": "a.sh"}, {"command": "/x/bin/sy prime cursor /w --hook"}])
+            self.assertEqual(got["hooks"]["stop"], [{"command": "/x/bin/sy sessions hook stop --surface cursor"}])
+            self.assertEqual(keep_sy_hooks(json.loads(json.dumps(got)), json.dumps(got).encode()), got)  # idempotent
+            self.assertEqual(keep_sy_hooks(json.loads(json.dumps(ours)), b'{"hooks": {"x": [{"command": "busy sy"}]}}'), ours)
+
+        def test_keep_sy_blocks_without_a_block_is_unchanged(self):
+            self.assertEqual(keep_sy_blocks(b"a\n", b"plain\n"), b"a\n")
+            self.assertEqual(keep_sy_blocks(b"a\n", None), b"a\n")
+
         def test_declined_writes_nothing(self):
             self.plugin_target().parent.mkdir(parents=True)
             rc, out, _e = self.run_inst("plugin", answer="n")
@@ -2302,6 +2404,40 @@ def self_test() -> int:
             self.assertEqual(hooks.read_bytes(), original)
             self.assertFalse(script.exists())
             self.assertEqual(retired.read_text(), "#!/bin/sh\n", "uninstall is a pure rollback")
+
+        def test_shims_codex_retires_listed_entries_and_keeps_the_rest(self):
+            # 2026-11-18: the orphan ~/.codex/hooks/workspace-sessionstart.sh printed `[ws-bootstrap...]`,
+            # which Codex parses as JSON and drops. The table's `retires` list takes it (and the superseded
+            # sweep entry) out of hooks.json; Sean's own entry and Synapse's stay; uninstall is byte-exact.
+            hooks = self._codex_probe_world(existing=False)
+            sweep = "$HOME/.config/snds-workspace/bin/ws-hook sweep --host codex"
+            orphan = f"'{self.home}/.codex/hooks/workspace-sessionstart.sh'"
+            sy = "/usr/local/bin/sy prime codex /x --hook"
+            hooks.parent.mkdir(parents=True)
+            hooks.write_text(merge_settings.dump({"hooks": {
+                "SessionStart": [{"hooks": [{"type": "command", "command": orphan, "timeout": 15}]},
+                                 {"hooks": [{"type": "command", "command": sweep, "timeout": 10}]},
+                                 {"hooks": [{"type": "command", "command": "my-own-start", "timeout": 9}]},
+                                 {"hooks": [{"command": sy, "timeout": 30, "type": "command"}]}],
+                "UserPromptSubmit": [{"hooks": [{"type": "command",
+                                                 "command": f"'{self.home}/.codex/hooks/workspace-reassert.sh'"}]}]}}))
+            original = hooks.read_bytes()
+            self.render["outputs"][0]["retires"] = ["~/.codex/hooks/workspace-sessionstart.sh",
+                                                    "~/.codex/hooks/workspace-reassert.sh", sweep]
+            rc, out, err = self.run_inst("shims=codex")
+            self.assertEqual(rc, 0, out + err)
+            got = json.loads(hooks.read_text())["hooks"]
+            starts = [h["command"] for e in got["SessionStart"] for h in e["hooks"]]
+            self.assertNotIn(orphan, starts)
+            self.assertNotIn(sweep, starts)
+            self.assertIn("my-own-start", starts)
+            self.assertIn(sy, starts)
+            self.assertIn("$HOME/.config/snds-workspace/bin/ws-hook --host codex --event session-start", starts)
+            self.assertNotIn("UserPromptSubmit", got, "an event left empty by a retirement goes too")
+            self.assertEqual(self.run_inst("shims=codex")[0], 3, "a second install is a no-op")
+            rc, out, err = self.run_inst("shims=codex", "uninstall")
+            self.assertEqual(rc, 0, out + err)
+            self.assertEqual(hooks.read_bytes(), original)
 
         def _codex_probe_world(self, *, existing=True):
             """The Codex shims + probe outputs merged into one ~/.codex/hooks.json (the Work MBP case)."""
@@ -2559,6 +2695,15 @@ def self_test() -> int:
             with self.assertRaises(InstallerError) as cm:                                   # a real clash refuses
                 _render_target(ctx, out)
             self.assertIn("WS_SURFACE_FAMILY", str(cm.exception))
+            hand = user.replace('APP_KEY = "app"', 'WS_SURFACE_FAMILY = "codex"\nAPP_KEY = "app"')
+            cfg.write_text(hand)                                                            # same value by hand: adopted
+            _dst, adopt = _render_target(ctx, out)
+            text = adopt[1].decode("utf-8")
+            self.assertEqual(tomllib.loads(text)["shell_environment_policy"]["set"]["APP_KEY"], "app")
+            self.assertEqual(text.count("WS_SURFACE_FAMILY"), 1)
+            self.assertTrue(any(ln.endswith(SPLICE_TAG) for ln in text.splitlines() if "WS_SURFACE_FAMILY" in ln))
+            cfg.write_text(text)
+            self.assertEqual(_render_target(ctx, out)[1][1].decode("utf-8"), text)
 
         def test_overlay_replace_end_to_end(self):
             self._seed_overlay_ready()

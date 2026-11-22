@@ -978,7 +978,7 @@ In both shared and not-shared states, one caption: "Teammates get the text, not 
 | 4 | ENDS | the same | Desktop: STARTS and ENDS side by side, four fields on one line. Phone: STARTS on one line, ENDS under it. Moving the start keeps the length |
 | 5 | — | a text button "FIND A TIME" under the ENDS line | Not for an all-day event or when you are a guest |
 | 6 | LOCATION | Text Field | Trailing slot: the text button "ADD VIDEO CALL" (a Jitsi room, as today). When a call link is found in the location or notes, the helper "{Service} call. Join shows on the event." |
-| 7 | INVITE | recipient field (M6) | Helper, one of three real cases: "Your calendar server sends the invitations." · "Invitations go out from {account} when you save." · "Invitations need a calendar on a mail account." |
+| 7 | GUESTS (INVITE until Vale 36) | recipient field (M6) | Helper, one of three real cases: "Your calendar server sends the invitations." · "Invitations go out from {account} when you save." · "Invitations need a calendar on a mail account." |
 | 8 | `SectionHeader` MORE | | |
 | 9 | REPEAT | Field Row · "Does not repeat" · CHANGE | A menu: Does not repeat · Every day · Every week · Every month · Every year. "Custom (kept as is)" for a rule Vale does not edit |
 | 10 | ALERT | Field Row · a `Chip` per alert, each with remove · ADD | A menu of `REMINDER_PRESETS` |
@@ -995,10 +995,10 @@ Footer, as drawn: "CANCEL", primary "SAVE EVENT". On a phone the primary is the 
 
 | When | Text |
 |---|---|
-| One event of a series | "Changes apply to this event only." (REPEAT, CALENDAR and INVITE are hidden) |
+| One event of a series | "Changes apply to this event only." (REPEAT, CALENDAR and GUESTS are hidden) |
 | This and following | "Changes apply to this and following events." |
 | The whole series | "Changes apply to every event in this series." |
-| Someone else organizes it | "{Name} organizes this event. Your changes stay on your calendar." (INVITE is hidden) |
+| Someone else organizes it | "{Name} organizes this event. Your changes stay on your calendar." (GUESTS is hidden) |
 
 **States.** Saving: the primary's loading state. No title: the TITLE error, "Give the event a title." No writable calendar: compact critical Banner "No calendar you can write to." · "OPEN ACCOUNTS". The server refuses: its words in a compact critical Banner. After save: toast "Added {title}" or "Updated {title}". Closing with changes asks (X6).
 

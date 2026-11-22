@@ -3545,6 +3545,66 @@ class TestVocabClosed(unittest.TestCase):
                 self.assertEqual(vv.check(root)[0], [], status)
 
 
+class TestProjectDocsCheck(unittest.TestCase):
+    """Doc-pack gates (02-shared-references/doc-pack-standard.md)."""
+
+    def setUp(self):
+        self.m = load("project-docs-check")
+        self.fx = TOOLS / "fixtures" / "project_docs"
+
+    def test_complete_reaches_g4(self):
+        rep = self.m.check(self.fx / "complete")
+        self.assertEqual(rep.reached(), "G4", rep.findings)
+
+    def test_out_of_order_phase_blocks_g3(self):
+        rep = self.m.check(self.fx / "out-of-order")
+        self.assertEqual(rep.reached(), "G2")
+        self.assertTrue(any("not done" in f["msg"] for f in rep.findings if f["gate"] == "G3"))
+
+    def test_fresh_init_is_nondestructive_and_stops_at_g0(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            (d / "TRD.md").write_text("# mine\n", encoding="utf-8")
+            a = argparse_namespace(dir=td, kind="app", flags="ui,ai", readiness_only=False, allow_employer=True)
+            self.assertEqual(self.m.cmd_init(a), 0)
+            self.assertEqual((d / "TRD.md").read_text(encoding="utf-8"), "# mine\n")
+            self.assertTrue((d / "APP_FLOW.md").exists())
+            (d / "PROJECT.md").write_text("## Project intent\n", encoding="utf-8")
+            self.assertEqual(self.m.check(d).reached(), "G0")
+
+    def test_stage_tables_derive_status_and_deps(self):
+        rep = self.m.check(self.fx / "staged")
+        ph = {p["id"]: p for p in rep.facts["phases"]}
+        self.assertTrue(ph["S1"]["status"].startswith("done"))
+        self.assertTrue(ph["S2"]["status"].startswith("active"))
+        self.assertTrue(ph["S3"]["status"].startswith("planned"))
+        self.assertEqual(ph["S3"]["deps"], ["S2"])
+        self.assertTrue(any("asks:" in f["msg"] for f in rep.findings))
+        self.assertEqual(rep.reached(), "G4", rep.findings)
+
+    def test_adopt_baseline_ratchet(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td) / "proj"
+            shutil.copytree(self.fx / "out-of-order", d)
+            (d / "DOC-PACK.md").unlink()
+            a = argparse_namespace(dir=str(d), kind="service", flags="accounts,deployed", from_map=None,
+                                   map_key=None, phase_pattern=None, allow_employer=True)
+            self.assertEqual(self.m.cmd_adopt(a), 0)
+            g = dict(dir=str(d), require=None, json=False, infer=False, ratchet=True, update_baseline=False)
+            self.assertEqual(self.m.cmd_gate(argparse_namespace(**g)), 0)  # old gaps are debt
+            plan = d / "IMPLEMENTATION_PLAN.md"
+            plan.write_text(plan.read_text(encoding="utf-8").replace(
+                "## Out of scope", "## Phase 2 — New work\nStatus: planned\n\n## Out of scope"), encoding="utf-8")
+            self.assertEqual(self.m.cmd_gate(argparse_namespace(**g)), 1)  # new phase without exits fails
+
+    def test_catalog_ids_unique_and_blockers_marked(self):
+        items = self.m.load_catalog()["items"]
+        ids = [i["id"] for i in items]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue({i["id"]: i for i in items}["PR-SEC-03"]["blocker"])
+
+
 def argparse_namespace(**kw):
     import argparse
     return argparse.Namespace(**kw)

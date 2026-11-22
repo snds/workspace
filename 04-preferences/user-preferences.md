@@ -246,6 +246,13 @@ defaults, applied without being re-asked._
   what is true and what the person can do. Rationale goes in design notes and, later, a help
   centre. Sean: "You do not need to explain every decision to the user in the UI … fodder for a
   help center."
+- **Concepts people can latch onto (2026-11-21).** Applies to every interface, whatever the app or
+  its purpose. People think in a few concrete ideas, not in mechanisms. Build the interface on those
+  ideas (a project, a worker, "waiting on you", done). The machinery (coordinators, swarms,
+  isolated workers, locks, engines) works out of sight and delivers what the person expects. The
+  system works the way people think, never the way it is built. System terms appear only behind a
+  details step, for experts. Sean: "The system needs to work like users need to think and not work
+  like the system thinks."
 
 ## Side Detours — Injection Handback
 When a conversation branches into a **side-chat or "by the way" detour** (a tangent off the main

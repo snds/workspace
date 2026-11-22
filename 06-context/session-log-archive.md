@@ -4,6 +4,100 @@ _Older session blocks, moved out of session-log.md to keep the live log token-ch
 
 ## Session Entries
 
+### 2026-10-28/29 — Plan 14 A0–A2, the review refresh after merges, and the automatic re-pin
+
+SessionID: 2026-10-29-mbp-696ee2-asks-refresh
+--- SESSION BLOCK ---
+Date: 2026-10-28 to 2026-10-29
+Machine: Work MacBook Pro
+Surface: Claude Code (Mac desktop app)
+Project(s): 26-synapse, workspace harness
+Summary:
+- **Asked:** propose plan 14 (open decisions as asks, not tickets), then build A0–A2, each on its own branch; make every merge end with the project pulled, built and running for review; make re-pinning the hooks autonomous.
+- **Done (Synapse):** plan 14 ([snds/synapse#29](https://github.com/snds/synapse/pull/29)); A0, the asks file and `sy asks` ([#30](https://github.com/snds/synapse/pull/30)); A1, the baton's open-asks view ([#31](https://github.com/snds/synapse/pull/31), [snds/workspace#58](https://github.com/snds/workspace/pull/58)); A2, asks in Projects, answering in the app, a decide answer drafting a decisions.md row ([#32](https://github.com/snds/synapse/pull/32), [snds/workspace#59](https://github.com/snds/workspace/pull/59)).
+- **Done (workspace):**
+  - `09-tools/review-refresh.py` and `02-shared-references/review-recipes.json`: pull, build what changed, reopen the app or restart the server ([#61](https://github.com/snds/workspace/pull/61)).
+  - A workspace merge that touched pinned files moves the hook pin through the pinned `pin_lib.py agent-pin`, the merge as Sean's OK ([#63](https://github.com/snds/workspace/pull/63)).
+  - Fixed what #61 broke: the session floor over budget and the pin-count test ([#64](https://github.com/snds/workspace/pull/64)); the hook's real entry never started the refresh ([#65](https://github.com/snds/workspace/pull/65)).
+  - Pin moved e8ff0ee → 8f555c9 → 84eadfa → f9cc1e4, each by `agent-pin` with Sean's words. Synapse then refreshed on its own after #39 and #40.
+- **Lessons:**
+  - Wait for CI to finish before merging; #63 was merged in the same command as its checks and went in red.
+  - Test the entry point hosts actually run (`_hook_main`), not only the inner function; the self-tests passed while no merge ever started a refresh.
+  - The old pin decides which files the new pin copies, so a file newly added to `PINNED_PATHS` joins one pin later.
+  - Re-pin with `agent-pin` and Sean's words, never hand him `--install-pin`; it needs the sandbox off, because three profile checks use `ps`.
+  - Every session loads user-preferences.md in full, so a new rule there must fit the session floor budget.
+- **Next:** a merge made on the GitHub site or another device still needs an agent to run the refresh. Main's employer-substance scan was failing on 2026-10-29; it didn't come from this session.
+--- END BLOCK ---
+
+SessionID: 2026-10-28-cloud-w6fan1-y
+
+
+## 2026-10-28 — The intent gate; round 3 compared; v4, personas and the Harnesses screen · Claude Opus 5.5 / Claude Code / cloud (remote session)
+
+- **Asked:**
+  - Always give the rebuild command (or do the rebuild).
+  - The rebuild command didn't open the app.
+  - Harnesses-screen notes for round 3, held out; personas.
+  - "Anything merged should be trusted", plus an intent gate on every change to a gate or checker.
+  - Round 3 done: compare with the notes. c5 agreed. Memory is fine in normal use; isolation only for calibration rounds, monthly by default. Go on personas, v4 and the screen.
+- **Done:**
+  - Preferences: a merge that changes an app ends with its rebuild (snds/workspace#56). `scripts/rebuild-mac.sh` names the step that stops and checks the app runs (snds/synapse#27).
+  - The intent gate: harness changes sorted by what they do to the gate, loosenings need an amendment; checkers carry `intent.lock.json`, replayed twice; a merged version whose lock holds is trusted by its merge (snds/synapse#33, snds/workspace#60). `main` went green again (name ledger).
+  - Round 3: five transcripts read by readers that never saw the notes; compared with the notes here; comparison sealed. c5 passes for all five.
+  - The trial doc's round-2 agreement and lessons sealed out of reach; §14 records round 3 without the answer key. lead-visual-qa: normal use reads memory and earlier sessions; calibration rounds don't.
+  - snds/synapse#34: personas, plan 15 (C1–C5), `visual-qa.review` v4 (audience; the harness's first amendment), the Harnesses screen in four tabs.
+- **Learned:** a review that judges a screen against its own change's goals calls everything met; give it an audience and a journey. A memory plugin carries earlier rounds into a fresh session.
+- **Next:** Sean reviews #34 and the workspace PR, rebuilds, runs `sy harness intent --record`; harness asks into plan 14's per-project asks; intent cases for the other eight checkers.
+
+
+### 2026-10-25 — Visual QA trial X1: engine false pass found and fixed
+
+SessionID: 2026-10-25-cloud-x1vqa
+HostSession: session_01DJqj1guUu9bLpax7KrKUbA
+--- SESSION BLOCK ---
+Date: 2026-10-25
+Machine: Cloud or remote container
+Surface: Claude Code (remote session) · Claude Opus 5.5
+Project(s): 26-synapse (visual QA trial), 20-lcars-generative-interface, workspace
+Artifacts:
+  - 03-skills/visual-prove-engine — strict fails on uncued residuals; crash exits 2; OCR preprocessing; SSIM-floor scouting rule; calibration 52/52
+  - 07-projects/20-lcars-generative-interface/docs/construction/S-SYS47-01.cuespec.json — v2: cues 20–37 for the four former residuals; cue 12 floor 0.8
+  - .github/workflows — tesseract in vqa-calibration with a no-skip guard; checkout@v5, setup-python@v6, ruff via pip (Node 24)
+  - 04-preferences/user-preferences.md — commands take the home folder from devices.json
+  - 02-shared-references/devices.json — Personal MBP workspace folder is Projects/workspace
+Decisions:
+  - Sean: commands for him take home folders from devices.json (Personal /Users/snds, Work /Users/sean.sands; no /Users/sean)
+  - Sean: the Personal MBP's workspace folder is lowercase `Projects/workspace`
+  - The agent did not trust vqa in the cloud container: trust is Sean's provisional approval (D144)
+Evidence:
+  - snds/workspace#41, #42, #44 merged on Sean's word with all CI checks green @ GitHub — verified
+  - CI runs both OCR calibration cases (`ocr {'cases': 2, 'ok': 2}`) @ vqa-calibration job log — verified
+Pending resolved:
+  - LCARS: measure the four uncued residuals on S-SYS47-01 (now cues 20–37)
+Next:
+  - Sean: joint review of X1 (first run: engine false pass on v4 → cuespec + engine fixes); log it in visual-qa-trial.md §8
+  - Sean: re-file harness proposal c7 (no uncued zone) from the Mac if wanted; it lives only in the cloud container's sy store
+  - LCARS: build v4 toward cuespec v2, left rail first (cues 20–24)
+--- END BLOCK ---
+
+SessionID: 2026-10-23-cloud-w6fan1-r
+
+## 2026-10-23 — Remote sessions serve both kinds of work · Claude Opus 5.5 / Claude Code / cloud (remote session)
+
+- **Asked:** "merge and continue"; then: remote and cloud sessions in Claude, Cursor and Codex should allow both employer and personal work.
+- **Answers (four questions):** the repos attached decide; a mixed session is allowed; employer work may read the vault; either account when the work is marked.
+- **Done:** merged snds/synapse#14 and snds/workspace#38.
+  - A `cloud` device, recognised from platform markers. A declared hostname always wins.
+  - P37–P39 give Centric repos the Work MBP's conduct in the cloud. IR5–IR6 set the identity.
+  - The wall guard counts the cloud as the work device.
+  - The wall's wording changed in the beacon, the rendered rules and CRITICAL_FACTS.
+  - New decision note: decision-remote-sessions-both-contexts.
+  - Synapse: D145 and Stage 4 exit test A13.
+  - The visual QA trial's §7 now has CDS prompts C1–C4, run in a Centric repo's session.
+- **Checks:** test-validators: 234 tests OK; the profile_resolve self-test and the 128-case wall_guard self-test pass.
+- **Next:** Sean re-pastes BEACON.md, re-pins each Mac, sets `WS_CLOUD_SESSION=1` in Cursor and Codex cloud environments, and gives cloud environments a GitHub connection to Centric's org.
+
+
 ### 2026-10-22 — Synapse: the harness compiler (Stage H items 18–20)
 
 SessionID: 2026-10-22-cloud-w6fan1

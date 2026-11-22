@@ -591,9 +591,25 @@ BATON_LIMIT = 12 * 1024
 BATON_SKIP = {".claude", ".git", "node_modules", "history", "_archive", ".smart-env"}
 
 
-def big_batons(projects_dir: Path | None = None) -> list[tuple[str, int]]:
-    """(path under 07-projects, bytes) for each baton over 12 KB, scoped ones too (D98)."""
+def baton_allowances() -> dict[str, dict]:
+    """Named room past the baton limit (limit "baton-size", item = the path under 07-projects).
+    Fail-open: a broken allowances file grants nothing; its own --check reports it."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from limit_allowances import for_limit
+        return for_limit("baton-size")
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def big_batons(projects_dir: Path | None = None,
+               allowances: dict[str, dict] | None = None) -> list[tuple[str, int]]:
+    """(path under 07-projects, bytes) for each baton over 12 KB, scoped ones too (D98).
+    A baton with a named allowance may grow by what was granted (Sean, 2026-11-21: complex
+    projects' batons may go over)."""
     base = projects_dir or (ROOT / "07-projects")
+    if allowances is None:
+        allowances = baton_allowances() if projects_dir is None else {}
     if not base.is_dir():
         return []
     out = []
@@ -610,8 +626,10 @@ def big_batons(projects_dir: Path | None = None) -> list[tuple[str, int]]:
             size = b.stat().st_size
         except OSError:
             continue
-        if size > BATON_LIMIT:
-            out.append(("/".join(parts[:-1]), size))
+        name = "/".join(parts[:-1])
+        room = allowances.get(name.lower(), {}).get("granted", 0)
+        if size > BATON_LIMIT + room:
+            out.append((name, size))
     return sorted(out, key=lambda x: -x[1])
 
 
@@ -1340,6 +1358,9 @@ def self_test() -> int:
         check("baton size: project and scoped batons over 12 KB; copies skipped",
               got == ["a", "a/docs/lab"], repr(got))
         check("baton size: none over → none", big_batons(projects / "b") == [])
+        got = sorted(n for n, _ in big_batons(projects, {"a": {"granted": 4096}}))
+        check("baton size: an allowance gives that baton room, and only that one",
+              got == ["a/docs/lab"], repr(got))
         # A project folder the process may not read (Claude Code's sandbox denying one) is skipped,
         # not a crash: before Python 3.14, Path.is_dir raises PermissionError for it.
         real_is_dir = Path.is_dir

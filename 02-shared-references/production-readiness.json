@@ -1,0 +1,1133 @@
+{
+ "$comment": "Production-readiness catalog for the project doc pack. Standard: doc-pack-standard.md. Edit here; never hand-edit a project's PRODUCTION_READINESS.md item list (regenerate with project-docs-check.py init --readiness-only). Ids are never reused.",
+ "catalog_version": "1.0",
+ "kinds": [
+  "app",
+  "service",
+  "library",
+  "tool",
+  "plugin",
+  "game",
+  "content",
+  "research"
+ ],
+ "flags": [
+  "ui",
+  "accounts",
+  "ai",
+  "public-web",
+  "email",
+  "data-store",
+  "payments",
+  "deployed",
+  "desktop",
+  "mobile"
+ ],
+ "flag_keywords": {
+  "accounts": [
+   "sign-up",
+   "signup",
+   "password reset",
+   "oauth",
+   "auth0",
+   "supabase auth",
+   "clerk",
+   "user accounts"
+  ],
+  "ai": [
+   "openai",
+   "anthropic api",
+   "claude api",
+   "llm",
+   "model api",
+   "gemini api",
+   "ollama",
+   "litellm"
+  ],
+  "data-store": [
+   "postgres",
+   "sqlite",
+   "database",
+   "supabase",
+   "mongodb",
+   "redis",
+   "dynamodb"
+  ],
+  "email": [
+   "smtp",
+   "sendgrid",
+   "resend",
+   "postmark",
+   "mailgun",
+   "send email"
+  ],
+  "payments": [
+   "stripe",
+   "payment",
+   "billing",
+   "subscription",
+   "paddle"
+  ],
+  "public-web": [
+   "landing page",
+   "seo",
+   "public url",
+   "marketing site",
+   "custom domain"
+  ],
+  "desktop": [
+   "tauri",
+   "electron",
+   "installer",
+   "notariz",
+   "msi",
+   "dmg"
+  ]
+ },
+ "items": [
+  {
+   "id": "PR-DEL-01",
+   "title": "Add CI/CD",
+   "section": "delivery",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ]
+   },
+   "blocker": false,
+   "refs": [
+    "framework-14"
+   ],
+   "evidence_hint": "CI workflow path and a green run"
+  },
+  {
+   "id": "PR-DEL-02",
+   "title": "Add unit tests",
+   "section": "delivery",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ]
+   },
+   "blocker": false,
+   "refs": [
+    "framework-14"
+   ],
+   "evidence_hint": "test command and count"
+  },
+  {
+   "id": "PR-DEL-03",
+   "title": "Add smoke tests",
+   "section": "delivery",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "plugin",
+     "game",
+     "tool"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "post-deploy or post-build smoke command"
+  },
+  {
+   "id": "PR-DEL-04",
+   "title": "Add regression tests",
+   "section": "delivery",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "suite that guards fixed bugs"
+  },
+  {
+   "id": "PR-DEL-05",
+   "title": "Create a staging environment",
+   "section": "delivery",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service"
+    ],
+    "all": [
+     "deployed"
+    ]
+   },
+   "blocker": false,
+   "refs": [
+    "framework-14"
+   ],
+   "evidence_hint": "staging URL or environment name"
+  },
+  {
+   "id": "PR-DEL-06",
+   "title": "Have a rollback plan for bad deploys",
+   "section": "delivery",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "plugin",
+     "game",
+     "library"
+    ],
+    "all": [
+     "deployed"
+    ]
+   },
+   "blocker": true,
+   "refs": [
+    "framework-14"
+   ],
+   "evidence_hint": "written rollback steps, tested once"
+  },
+  {
+   "id": "PR-SEC-01",
+   "title": "Check auth on every endpoint",
+   "section": "security",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "plugin"
+    ],
+    "any": [
+     "accounts",
+     "public-web"
+    ]
+   },
+   "blocker": true,
+   "refs": [
+    "framework-16"
+   ],
+   "evidence_hint": "route inventory with auth check per route"
+  },
+  {
+   "id": "PR-SEC-02",
+   "title": "Run a dependency audit",
+   "section": "security",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ]
+   },
+   "blocker": false,
+   "refs": [
+    "framework-16"
+   ],
+   "evidence_hint": "audit command output with no high/critical"
+  },
+  {
+   "id": "PR-SEC-03",
+   "title": "Keep secrets out of the repo",
+   "section": "security",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ]
+   },
+   "blocker": true,
+   "refs": [
+    "framework-16"
+   ],
+   "evidence_hint": "secret scan (e.g. 09-tools/check-secrets.py) clean"
+  },
+  {
+   "id": "PR-SEC-04",
+   "title": "Rotate any keys that leaked",
+   "section": "security",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ]
+   },
+   "blocker": true,
+   "refs": [
+    "framework-16"
+   ],
+   "evidence_hint": "rotation log, or 'none leaked' with the scan as evidence"
+  },
+  {
+   "id": "PR-SEC-05",
+   "title": "Add rate limiting",
+   "section": "security",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service"
+    ],
+    "any": [
+     "public-web",
+     "accounts",
+     "ai"
+    ]
+   },
+   "blocker": false,
+   "refs": [
+    "framework-16"
+   ],
+   "evidence_hint": "limit config and a test that hits it"
+  },
+  {
+   "id": "PR-SEC-06",
+   "title": "Validate input on the server",
+   "section": "security",
+   "source": "guide",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "plugin"
+    ],
+    "any": [
+     "accounts",
+     "public-web",
+     "data-store"
+    ]
+   },
+   "blocker": true,
+   "refs": [
+    "framework-16"
+   ],
+   "evidence_hint": "validation layer and a bad-input test"
+  },
+  {
+   "id": "PR-SEC-07",
+   "title": "User A cannot read or change User B's data",
+   "section": "security",
+   "source": "guide",
+   "applies": {
+    "kinds": [
+     "app",
+     "service"
+    ],
+    "all": [
+     "accounts"
+    ]
+   },
+   "blocker": true,
+   "refs": [
+    "framework-16"
+   ],
+   "evidence_hint": "two-account test result"
+  },
+  {
+   "id": "PR-SEC-08",
+   "title": "Configure email auth (SPF, DKIM, DMARC)",
+   "section": "security",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "email"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "DNS records checked by a validator"
+  },
+  {
+   "id": "PR-SEC-09",
+   "title": "A threat review is written and current for this release",
+   "section": "security",
+   "source": "synapse",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "any": [
+     "accounts",
+     "ai",
+     "data-store",
+     "payments",
+     "public-web",
+     "desktop"
+    ]
+   },
+   "blocker": true,
+   "refs": [
+    "framework-16"
+   ],
+   "evidence_hint": "threats role file with a dated review covering this release's changes (Synapse: docs/stage-l/security-review.md)"
+  },
+  {
+   "id": "PR-OPS-01",
+   "title": "Add alerting",
+   "section": "operations",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "deployed"
+    ]
+   },
+   "blocker": false,
+   "refs": [
+    "framework-14"
+   ],
+   "evidence_hint": "alert rule and where it pages"
+  },
+  {
+   "id": "PR-OPS-02",
+   "title": "Include performance monitoring",
+   "section": "operations",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "deployed"
+    ]
+   },
+   "blocker": false,
+   "refs": [
+    "framework-14"
+   ],
+   "evidence_hint": "dashboard or metric name"
+  },
+  {
+   "id": "PR-OPS-03",
+   "title": "Add error tracking",
+   "section": "operations",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "plugin",
+     "game",
+     "tool"
+    ],
+    "all": [
+     "deployed"
+    ]
+   },
+   "blocker": false,
+   "refs": [
+    "framework-14"
+   ],
+   "evidence_hint": "tracker project and a test error seen"
+  },
+  {
+   "id": "PR-OPS-04",
+   "title": "Add logging",
+   "section": "operations",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "plugin",
+     "game",
+     "tool"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "log destination and level policy"
+  },
+  {
+   "id": "PR-OPS-05",
+   "title": "Set up uptime monitoring",
+   "section": "operations",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service"
+    ],
+    "all": [
+     "deployed"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "monitor URL and check interval"
+  },
+  {
+   "id": "PR-OPS-06",
+   "title": "Create analytics",
+   "section": "operations",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "deployed"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "events defined and visible in the tool"
+  },
+  {
+   "id": "PR-DAT-01",
+   "title": "Back up your database",
+   "section": "data",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "data-store"
+    ]
+   },
+   "blocker": true,
+   "refs": [
+    "framework-14"
+   ],
+   "evidence_hint": "backup schedule and location"
+  },
+  {
+   "id": "PR-DAT-02",
+   "title": "Actually test a restore",
+   "section": "data",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "data-store"
+    ]
+   },
+   "blocker": true,
+   "refs": [
+    "framework-14"
+   ],
+   "evidence_hint": "date of last restore drill and result"
+  },
+  {
+   "id": "PR-DAT-03",
+   "title": "Set up caching",
+   "section": "data",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service"
+    ],
+    "all": [
+     "deployed"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "cache layer and invalidation rule"
+  },
+  {
+   "id": "PR-CST-01",
+   "title": "Set spend caps and billing alerts",
+   "section": "cost",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "plugin",
+     "game",
+     "tool"
+    ],
+    "any": [
+     "deployed",
+     "ai"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "cap and alert per paid service"
+  },
+  {
+   "id": "PR-WEB-01",
+   "title": "Validate SEO and AEO (sitemap, robots.txt, structured data)",
+   "section": "web",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "public-web"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "validator output"
+  },
+  {
+   "id": "PR-WEB-02",
+   "title": "Set up the custom domain and SSL",
+   "section": "web",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "public-web",
+     "deployed"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "domain and certificate expiry"
+  },
+  {
+   "id": "PR-WEB-03",
+   "title": "Add OG images and a favicon",
+   "section": "web",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "public-web"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "share preview checked"
+  },
+  {
+   "id": "PR-WEB-04",
+   "title": "Optimize images",
+   "section": "web",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "plugin",
+     "game"
+    ],
+    "any": [
+     "public-web",
+     "ui"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "format and size budget met"
+  },
+  {
+   "id": "PR-WEB-05",
+   "title": "Test on slow networks",
+   "section": "web",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "plugin",
+     "game"
+    ],
+    "any": [
+     "public-web",
+     "deployed"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "throttled run result"
+  },
+  {
+   "id": "PR-ACC-01",
+   "title": "Make sure password reset works",
+   "section": "accounts",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "accounts"
+    ]
+   },
+   "blocker": true,
+   "refs": [],
+   "evidence_hint": "end-to-end test"
+  },
+  {
+   "id": "PR-ACC-02",
+   "title": "Make sure email verification works",
+   "section": "accounts",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "accounts",
+     "email"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "end-to-end test"
+  },
+  {
+   "id": "PR-ACC-03",
+   "title": "Let users delete their account and data",
+   "section": "accounts",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "accounts"
+    ]
+   },
+   "blocker": true,
+   "refs": [],
+   "evidence_hint": "deletion flow and what data it removes"
+  },
+  {
+   "id": "PR-ACC-04",
+   "title": "Add a privacy policy and terms",
+   "section": "accounts",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "plugin",
+     "game"
+    ],
+    "any": [
+     "accounts",
+     "public-web"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "published URLs"
+  },
+  {
+   "id": "PR-ACC-05",
+   "title": "Add cookie consent",
+   "section": "accounts",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "plugin"
+    ],
+    "all": [
+     "public-web"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "banner, or n/a when no non-essential cookies"
+  },
+  {
+   "id": "PR-AI-01",
+   "title": "Write evals",
+   "section": "ai",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "ai"
+    ]
+   },
+   "blocker": false,
+   "refs": [
+    "framework-06"
+   ],
+   "evidence_hint": "eval set and last score"
+  },
+  {
+   "id": "PR-AI-02",
+   "title": "Test for prompt injection",
+   "section": "ai",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "ai"
+    ]
+   },
+   "blocker": true,
+   "refs": [
+    "framework-16"
+   ],
+   "evidence_hint": "injection cases and results"
+  },
+  {
+   "id": "PR-AI-03",
+   "title": "Add a fallback for when the model API goes down",
+   "section": "ai",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "ai"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "fallback behavior and a forced-failure test"
+  },
+  {
+   "id": "PR-AI-04",
+   "title": "Handle token limits and context overflow",
+   "section": "ai",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "ai"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "limit handling and an oversized-input test"
+  },
+  {
+   "id": "PR-UX-01",
+   "title": "Build real 404, 500, empty, and loading states",
+   "section": "experience",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "ui"
+    ]
+   },
+   "blocker": false,
+   "refs": [
+    "framework-02"
+   ],
+   "evidence_hint": "state inventory per screen from APP_FLOW"
+  },
+  {
+   "id": "PR-UX-02",
+   "title": "Make it accessible",
+   "section": "experience",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "ui"
+    ]
+   },
+   "blocker": false,
+   "refs": [
+    "framework-06"
+   ],
+   "evidence_hint": "axe or manual a11y pass result"
+  },
+  {
+   "id": "PR-UX-03",
+   "title": "Test on multiple devices",
+   "section": "experience",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "ui"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "device list and results"
+  },
+  {
+   "id": "PR-DSK-01",
+   "title": "Sign and notarize installers",
+   "section": "desktop",
+   "source": "workspace",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "desktop"
+    ]
+   },
+   "blocker": true,
+   "refs": [
+    "framework-16"
+   ],
+   "evidence_hint": "signing identity and a verified installer"
+  },
+  {
+   "id": "PR-DSK-02",
+   "title": "Updates verify signatures before installing",
+   "section": "desktop",
+   "source": "workspace",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "desktop",
+     "deployed"
+    ]
+   },
+   "blocker": true,
+   "refs": [
+    "framework-16"
+   ],
+   "evidence_hint": "update path test (snds/app-updates)"
+  },
+  {
+   "id": "PR-DSK-03",
+   "title": "Install, upgrade, and uninstall leave a clean machine",
+   "section": "desktop",
+   "source": "workspace",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "desktop"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "test on a clean VM"
+  },
+  {
+   "id": "PR-PAY-01",
+   "title": "Payment webhooks are signature-checked and tested in the provider test mode",
+   "section": "payments",
+   "source": "workspace",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ],
+    "all": [
+     "payments"
+    ]
+   },
+   "blocker": true,
+   "refs": [
+    "framework-16"
+   ],
+   "evidence_hint": "test-mode run and webhook signature test"
+  },
+  {
+   "id": "PR-DOC-01",
+   "title": "Write a README so future you knows how it works",
+   "section": "docs",
+   "source": "paige",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game",
+     "content",
+     "research"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "README covers run, test, deploy"
+  },
+  {
+   "id": "PR-DOC-02",
+   "title": "A fresh clone runs with the documented commands",
+   "section": "docs",
+   "source": "guide",
+   "applies": {
+    "kinds": [
+     "app",
+     "service",
+     "library",
+     "tool",
+     "plugin",
+     "game"
+    ]
+   },
+   "blocker": false,
+   "refs": [],
+   "evidence_hint": "clean-checkout run log"
+  }
+ ]
+}

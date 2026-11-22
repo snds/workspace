@@ -54,12 +54,12 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
 ```json
 {
   "spec_version": "1.0",
-  "mcp_ignore": [],
+  "mcp_ignore": ["computer-use", "node_repl"],
   "capabilities": {
     "figma-mcp": {
       "kind": "mcp",
       "config_names": ["*figma*"],
-      "expect": {"personal-mbp": ["claude-code", "codex"]},
+      "expect": {"*": ["claude-code", "cursor", "codex"]},
       "provides": "Figma Dev Mode access — read the current selection, variables/tokens, screenshots, and code-connect mappings.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*figma*" },
       "_detect_note": "Match anywhere in the tool name, not just the server segment: Claude Code mounts this server under a UUID (mcp__<uuid>__use_figma), so the old mcp__*figma*__* pattern reported the capability ABSENT while it was live (2026-09-15).",
@@ -92,8 +92,8 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "linear-mcp": {
       "kind": "mcp",
-      "config_names": ["linear*"],
-      "expect": {"personal-mbp": ["claude-code", "cursor", "codex"]},
+      "config_names": ["linear-personal", "linear-c8"],
+      "expect": {"*": ["claude-code", "cursor", "codex"]},
       "provides": "Read and write a Linear workspace — list/create issues, move statuses, apply labels, and comment. The transport for the Open Agent Engine queue, ledger, and receipts.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*linear*__*" },
       "install": {
@@ -324,7 +324,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     "designparser-mcp": {
       "kind": "mcp",
       "config_names": ["*designparser*", "*design-parser*"],
-      "expect": {"personal-mbp": ["cursor", "codex"]},
+      "expect": {"*": ["claude-code", "cursor", "codex"]},
       "provides": "DesignParser — 77 evidence-backed design rules as read-only MCP tools (suggest_rules_for_context, evaluate_design, get_rule, search, list).",
       "detect": { "method": "mcp-tool-present", "match": "*suggest_rules_for_context*" },
       "install": {
@@ -339,7 +339,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     "vgpu-mcp": {
       "kind": "mcp",
       "config_names": ["*vgpu*"],
-      "expect": {"personal-mbp": ["cursor", "codex"]},
+      "expect": {"*": ["claude-code", "cursor", "codex"]},
       "provides": "vgpu.sh hosted MCP — search/read WebGPU library docs and verified examples (tools docs + examples). Read-only; no auth.",
       "detect": { "method": "mcp-tool-present", "match": "*vgpu*" },
       "install": {
@@ -466,7 +466,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     "workspace-mcp": {
       "kind": "mcp",
       "config_names": ["workspace-mcp"],
-      "expect": {"personal-mbp": ["claude-chat-desktop", "codex"]},
+      "expect": {"*": ["claude-code", "claude-chat-desktop", "cursor", "codex"]},
       "provides": "The workspace's own MCP server (H21, 09-tools/workspace_mcp.py): the session card, routing, load sets and the resolver's answers, vault-only reads, and guarded, attributed vault writes and session fragments for MCP-only hosts. Replaces the generic filesystem server (workspace-fs).",
       "detect": { "method": "mcp-tool-present", "match": "mcp__workspace-mcp__*" },
       "install": {
@@ -492,6 +492,18 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
       },
       "fallback": "degrade",
       "fallback_note": "Without the server, run the same commands as a CLI: `python3 09-tools/externals.py exec rea -- <command>` (output is identical; see `externals.py verify rea`). Without Node.js, REA is unavailable: say so.",
+      "powers": []
+    },
+    "synapse-gateway": {
+      "kind": "mcp",
+      "config_names": ["*-sy"],
+      "provides": "Synapse's gateway entries in each agent app: one server per service its policy routes (`linear-sy`, `jira-sy`, `github-sy`), each running `sy mcp <service>`. Synapse writes and watches them itself.",
+      "detect": { "method": "mcp-tool-present", "match": "mcp__*-sy__*" },
+      "install": {
+        "any": "In the Synapse repo, a person runs `sy access surfaces` to see the plan and `sy access surfaces --apply` to write it. `--uninstall` puts every file back. An agent never applies it."
+      },
+      "fallback": "degrade",
+      "fallback_note": "Without the gateway entry, use the service's own server where one is declared (for Linear, the Open Engine lane server). Say that the call did not go through Synapse.",
       "powers": []
     },
     "blender-headless": {
@@ -610,6 +622,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "hf-mcp": {
       "kind": "mcp",
+      "config_names": ["hf-mcp*", "huggingface*"],
       "status": "adopted",
       "provides": "Hugging Face's official MCP server: search the Hub and call MCP-enabled Spaces, including hosted image and 3D generators on shared GPUs.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*hub_repo_search*" },
@@ -636,6 +649,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "chrome-devtools-mcp": {
       "kind": "mcp",
+      "config_names": ["chrome-devtools*"],
       "status": "adopted",
       "provides": "Chrome DevTools MCP: main-thread performance traces, heap snapshots, console and network for a page in a real Chrome. It does not see GPU passes.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*performance_start_trace*" },
@@ -649,6 +663,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "blender-lab-mcp": {
       "kind": "mcp",
+      "config_names": ["blender-lab*"],
       "status": "pilot",
       "provides": "The official Blender Lab MCP server: run Python in a live Blender, inspect .blend files in the background, search the bundled API docs.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*search_api_docs*" },
@@ -662,6 +677,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "fxhoudinimcp": {
       "kind": "mcp",
+      "config_names": ["*houdini*"],
       "status": "pilot",
       "provides": "A community MCP server for SideFX Houdini: build node networks, set up pyro and particle simulations, inspect USD stages, render.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*houdini*" },
@@ -675,6 +691,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "janction-render": {
       "kind": "mcp",
+      "config_names": ["janction-render*"],
       "status": "pilot",
       "provides": "JANCTION Render: a hosted service that renders Blender scenes on cloud GPUs and returns frames or an MP4.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*render_estimate*" },
@@ -701,6 +718,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "webgpu-inspector": {
       "kind": "mcp",
+      "config_names": ["*webgpu-inspector*"],
       "status": "pilot",
       "provides": "WebGPU Inspector's Claude Code plugin: capture a WebGPU frame, rank passes by GPU time, read generated shaders. WebGPU pages only.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*webgpu*inspector*" },
@@ -815,6 +833,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "fal": {
       "kind": "mcp",
+      "config_names": ["fal", "fal-*"],
       "status": "pilot",
       "provides": "fal: a hosted catalogue of image, video and 3D generators, paid per run, behind one MCP server and one API.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*fal*__*" },
@@ -853,6 +872,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "meshy": {
       "kind": "mcp",
+      "config_names": ["meshy*"],
       "status": "pilot",
       "provides": "Meshy: hosted text-to-3D and image-to-3D with remesh, UV, rig and animate, through an MCP server and a CLI.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*meshy*" },
@@ -891,6 +911,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "build123d-mcp": {
       "kind": "mcp",
+      "config_names": ["*build123d*"],
       "status": "pilot",
       "provides": "An MCP server that runs build123d code in a persistent session and returns previews, measurements and exports.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*build123d*" },
@@ -916,6 +937,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "freecad-mcp": {
       "kind": "mcp",
+      "config_names": ["*freecad*"],
       "status": "pilot",
       "provides": "A community MCP server for a running FreeCAD: create and edit objects, run Python, take screenshots.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*freecad*" },
@@ -929,6 +951,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "kicad-mcp-pro": {
       "kind": "mcp",
+      "config_names": ["kicad-mcp-pro*"],
       "status": "pilot",
       "provides": "An MCP server for KiCad review: ERC and DRC, manufacturing checks, BOM analysis, exports. Starts read-only.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*kicad*" },
@@ -954,6 +977,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "mcp-3d-printer-server": {
       "kind": "mcp",
+      "config_names": ["3dprint*", "*3d-printer*"],
       "status": "pilot",
       "provides": "An MCP server that talks to a 3D printer on the local network (Bambu, OctoPrint, Klipper, PrusaLink and others).",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*3d*print*" },
@@ -967,6 +991,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "mcp-server-kicad": {
       "kind": "mcp",
+      "config_names": ["kicad", "mcp-server-kicad*"],
       "status": "pilot",
       "provides": "An MCP server with tools across KiCad schematic capture, board layout, checks and exports. Most tools parse files without KiCad running.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*kicad*" },
@@ -1047,6 +1072,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "rhinoai": {
       "kind": "mcp",
+      "config_names": ["*rhino*"],
       "status": "pilot",
       "provides": "McNeel's own MCP plugin for Rhino and Grasshopper: see the document, create geometry, run commands.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*rhino*" },
@@ -1060,6 +1086,7 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
     },
     "sweet-home-3d-mcp": {
       "kind": "mcp",
+      "config_names": ["*sweet-home*", "sh3d*"],
       "status": "pilot",
       "provides": "A plugin that puts an MCP server inside Sweet Home 3D, a free interior design app: walls, rooms, furniture, and a ray-traced photo.",
       "detect": { "method": "mcp-tool-present", "match": "mcp__*sweet*home*" },
@@ -1137,6 +1164,10 @@ inside the app bundle, so a missing `codex` on PATH is not a missing install.
   procedural path is the default, so absence degrades to fBm/curl-noise generation. The many *generic*
   Blender mentions across `3d-*` / `imaging-*` skills are theory/reference (Blender as an industry DCC),
   not MCP-driving, and correctly carry no `requires`.
+- **synapse-gateway** — not a workspace dependency: no skill requires it. It is here so the MCP
+  report knows the `*-sy` servers (`linear-sy` and the like) that the Synapse app writes into every
+  agent app it finds. Synapse plans, applies, undoes and watches those entries itself
+  (`sy access surfaces`), so the workspace sets no `expect` for it and never installs it.
 - **linear-mcp** — powers [[open-agent-engine]] (the queue, ledger, and receipts). **One connection = one
   Linear workspace:** per Linear's docs, "reconnecting alone does not switch the workspace within an existing
   auth session, [so] each workspace needs its own separate authentication context." That constraint is the
@@ -1239,22 +1270,37 @@ Read by `00-bootstrap/doctor/mcp-drift.py`, a report-only check of which MCP ser
 has. It reads server names from each tool's config file and nothing else. It installs nothing.
 
 - **`config_names`** (an `mcp` capability; optional) — the names this server may be registered under in a
-  tool's config file, as patterns (`*` matches anything; case is ignored). `linear*` covers
-  `linear-personal` and `linear-c8`.
+  tool's config file, as patterns (`*` matches anything; case is ignored). Use exact names
+  where a wide pattern would swallow a neighbour: `linear-mcp` lists its two lane servers, so
+  Synapse's `linear-sy` belongs to `synapse-gateway` and not to it.
 - **`expect`** (an `mcp` capability; optional, needs `config_names`) — which devices should have it, and in which tools:
   `{"personal-mbp": ["claude-code", "cursor"]}`. Device ids come from `devices.json`. Tool ids are
   the `surfaces.json` rows that carry `mcp_config`. Empty means nothing is expected anywhere, so
   the report can never call it missing. Sean declares these; an agent does not guess them.
-  The `personal-mbp` entries were seeded on 2026-11-12 from what that Mac had that day, on Sean's
-  word. They are a baseline for noticing a loss, not a statement of what it ought to have.
+  A device key of `*` means every declared device; a host that is not in `devices.json` (a cloud
+  session) expects nothing. Since 2026-11-17 the five servers in daily use (`figma-mcp`,
+  `linear-mcp`, `designparser-mcp`, `vgpu-mcp`, `workspace-mcp`) are expected in Claude Code, Cursor
+  and Codex on every device, on Sean's word: "all MCPs consistent and available across surfaces,
+  devices, platforms (where possible)". `workspace-mcp` is also expected in Claude Desktop. Claude
+  Desktop gets its other servers as claude.ai connectors, which no file shows, and phones and web
+  chats have no MCP file at all, so neither can be checked. This replaces the 2026-11-12 seed.
 - **`mcp_ignore`** (top level of the block) — name patterns for servers that are fine to leave
-  undeclared. The report stops listing them.
+  undeclared. The report stops listing them. Since 2026-11-17, on Sean's word: `computer-use` and `node_repl`, which
+  OpenAI's ChatGPT and Codex apps write into Codex's config themselves (the first is Codex's
+  computer-use feature, off by default; the second runs a program inside the ChatGPT app). The
+  workspace never relies on either.
 
 A name in a config file proves a server is registered. It does not prove it connects or which
 account is behind it. `mcp-tool-present` at the moment of use is still the only live check.
 
 An entry with neither field is valid. Nothing can match it, so a server registered under its name
-shows as "not declared" until `config_names` is added. The trial entries below start that way.
+shows as "not declared" until `config_names` is added. The 15 trial entries got theirs on
+2026-11-17 and have no `expect`: a trial is never expected anywhere. Where an entry's install step
+names the server (`claude mcp add <name>`, or a key in `mcp.json`), the pattern is that name. For
+`fxhoudinimcp`, `build123d-mcp`, `freecad-mcp`, `rhinoai` and `sweet-home-3d-mcp` the install step
+leaves the name to the person, so the pattern is the product's name and may need widening.
+`webgpu-inspector` and `mcp-server-kicad` arrive as Claude Code plugins, which the report does
+not read. `blender-lab` also matches the older `blender-mcp` entry, whose pattern is `*blender*`.
 
 ## Capability trials
 

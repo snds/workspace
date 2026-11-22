@@ -70,6 +70,9 @@ Keep entries concise. This is a handoff log, not a journal.
 
 
 
+
+
+
 SessionID: 2026-10-28-mbp-696ee2-plan13
 
 ## 2026-10-28 — Plan 13 and W0–W2 merged · Claude Opus 5.5 / Claude Code / Work MBP
@@ -200,6 +203,72 @@ SessionID: windows-harness-honest-2026-11-06
 - **Next:** Developer Mode on this PC would unlock the symlink gates; expect new honest failures behind them. Running one tool's `--self-test` alone on Windows is still outside the sandbox; use the harness or `test-validators.py`.
 
 
+
+
+
+
+### 2026-11-21 — Warpcore: agent surfaces teardown and direction
+
+SessionID: 2026-11-21-personal-mbp-mcp-f6cadd
+--- SESSION BLOCK ---
+Date: 2026-11-21
+Machine: Personal MacBook Pro
+Surface: local-agent-mode-workspace-mcp 1.0.0 via workspace-mcp (claude-code)
+Agent: Claude Opus 5.5 · Claude Code desktop · Personal MBP · claude-code · Personal MacBook Pro
+Project(s): 32-warpcore, 26-synapse
+Summary: Tore down 39 agent chat surfaces with REA (static analysis of shipped apps), plus source and docs. Built a 264-feature map, 36 persona journeys (P1–P3 × 12), the design core, the Synapse boundary spec, architecture option F, a plugin and extensibility model, and Linear-mirror project tracking. Published as a private artifact (https://claude.ai/artifact/BMizX9h9tcCQcbPJmkDhHF) with visual summaries per tab. Files are in warpcore docs/research/2026-11-21-agent-surfaces/ (PR pending). Sean set four directions: Warpcore coordinates and Synapse is the headless brain; the project is the hub, and projects can be linked; conversations live outside projects, and the system suggests moving project-like ones into a project, hands the context to the project chat, and archives the original; modularity, with plugins as their own layer. Added the standing preference "Concepts people can latch onto". Fixed a latent leak: Obsidian Copilot chats and memory are now git-ignored in the public workspace repo.
+Next: Sean decides K1–K4 (coordinator/brain split, Warpcore D1 flip, context claims, Synapse.app screens). Then: fix the sy-access registration for linear-sy; split sy-hub (M1); first five build items (projects as the root, states and recaps, conversations with sources, Workers view and import, Linear mirror v1). Update Synapse plan 18 §2 and the competitive review once K1 is confirmed.
+--- END BLOCK ---
+
+### 2026-11-20 — Codex start hook reaches the model (Codex chats open LOADED)
+
+SessionID: 2026-11-20-voyager-cx7h2q
+HostSession: 92755378-f94f-48b3-8e17-a081eee6b112
+--- SESSION BLOCK ---
+Date: 2026-11-20
+Machine: Personal MacBook Pro
+Surface: Claude Code
+Project(s): 19-workspace-brain (doctor / shims), side session of the 2026-11-18 Synapse device check
+Summary: Codex chats opened [workspace: UNREACHABLE] because Codex 0.170.0 parses hook stdout that starts with [ or { as JSON and drops it on failure; the orphan ~/.codex/hooks/workspace-sessionstart.sh printed "[ws-bootstrap:…]". Fixed through the doctor and verified live.
+Artifacts:
+  - 02-shared-references/surfaces.json — codex dialect is hookSpecificOutput JSON (format codex-hooks); ws-boot-codex start hook replaces the sweep-only entry; codex-user output retires the orphan start/reassert entries and the old sweep; snds-plugin no longer lists codex
+  - 00-bootstrap/doctor/merge_settings.py + installers.py — merge-hook-entries honours an output's retires list (Synapse and hand-added entries stay; uninstall byte-exact); new installer test
+  - 00-bootstrap/doctor/render_shims.py — --list forwards retires (caught by an install --plan dry run)
+  - 09-tools/ws_hook.py + codex golden — render takes the event name from the dialect's format; a card starting with [ must be valid JSON
+  - 08-knowledge/engineering/claude-code-hooks-contract.md — rule #7: the Codex [/{ rule and how to debug (codex debug app-server send-message-v2, hook/completed)
+Decisions:
+  - Codex gets JSON additionalContext, never bare text: the card's first line can be [workspace: …] on a quiet day
+  - Claude's dist/workspace-sessionstart.sh left unchanged; the plugin/Codex overlap is resolved in the table (snds-plugin not loaded by Codex: absent from its plugin cache and hook runs)
+Evidence:
+  - cause @ Codex app-server hook/completed (session-start:2:~/.codex/hooks.json Failed, "hook returned invalid session start JSON output") — verified
+  - fix @ commits 88fddd09, 250e6b61 on origin/main — verified
+  - live @ new Codex desktop chat in a scratch folder after Sean's --install-pin and --install-shims=codex — verified (Sean, 2026-11-20)
+  - workspace-harness.py @ 2 failing gates (externals.py npm cases; one wall-guard HOME-cache case run outside the sandbox) — unverified as environmental, not caused by this change
+Next:
+  - ~/.codex/hooks/workspace-audit.sh (Codex SessionEnd) is still an orphan the doctor does not manage; decide whether to bring it under surfaces.json or retire it
+  - Look into externals.py's 6 failing npm self-test cases
+--- END BLOCK ---
+
+### 2026-11-12 — Spacebot and Spacedrive review; checkpoints and compactor approved
+
+SessionID: 2026-11-12-voyager-sb7k2q
+HostSession: e6343bf5-7b94-499f-be5c-6473e0e5cb4c
+--- SESSION BLOCK ---
+Date: 2026-11-12 (closed 2026-11-17)
+Machine: Personal MacBook Pro
+Surface: Claude Code (Mac desktop app)
+Agent: Claude Fable 5.2
+Project(s): 26-synapse, 32-warpcore
+Summary: Sean asked how to fit Spacebot and Spacedrive (both spacedriveapp, read on the web, not run) into Synapse and Warpcore. Answer: take Spacebot's ideas, not its code (its FSL licence bars use in a product like Synapse; it doesn't drive Claude Code or Codex); park Spacedrive (pre-beta, no iPhone app, sync faults, and it cuts across "git is the sync layer"). Review: 07-projects/26-synapse/notes/spacebot-spacedrive-review_2026-11-12.md.
+Decisions: Synapse D212–D215, session checkpoints around compaction, approved ("Approve C1–C4") and merged into plan 13 by snds/synapse#111. Warpcore D13, a chat compactor, a task outcome rule and a status block, approved ("go with your suggestions for Q1–Q4"), recorded in 07-projects/32-warpcore/README.md.
+Evidence:
+  - Plan 13 checkpoints merged @ snds/synapse#111 (state merged, 1 check passing; commit a1e42da on origin/main) — verified
+  - Workspace commits c2d3932d, 04986354, abd460a9 @ origin/main of snds/workspace — verified
+Not built: both are plans only. D13 was written from Warpcore's baton, not its code (no checkout on this Mac); Warpcore's own session checks it against apps/api/src/engines/ first. Its tracker page and Linear were not updated (linear-sy failed to connect).
+Open: asks a-spacedrive-recheck (wait) and a-spacebot-pilot (decide) in 07-projects/26-synapse/asks.md.
+Learned: a new git worktree of a personal repo is blocked by ws-lanes / ws-claude-wall until Sean runs profile_resolve.py scan in macOS Terminal. scripts/name-ledger.py --vault --write pulls every workspace mention into the repo's ledger; use the repo-only form for a repo-only change. workspace-harness.py and check-secrets.py can't run in a sandboxed session that is denied the employer project folders.
+Next: Synapse session builds the checkpoint file format and facts half in Stage W1. Warpcore session checks D13 against the engine code, then adds tracker items.
+--- END BLOCK ---
 
 ### 2026-11-14 — Unicron 1.0 built from the 2026-11 direction; four app rebuilds started, then stopped on the spend limit
 
@@ -598,94 +667,3 @@ Later the same session (to 2026-10-31): Sean named it Picard and answered all 13
 Next: Sean confirms the team size and an early Arc move, then the CP-0.1 asks to Google, castLabs and trademark.
 Notes: The workspace harness has 5 failing checks, the same 5 on the base branch, so this session did not cause them.
 --- END BLOCK ---
-
-### 2026-10-28/29 — Plan 14 A0–A2, the review refresh after merges, and the automatic re-pin
-
-SessionID: 2026-10-29-mbp-696ee2-asks-refresh
---- SESSION BLOCK ---
-Date: 2026-10-28 to 2026-10-29
-Machine: Work MacBook Pro
-Surface: Claude Code (Mac desktop app)
-Project(s): 26-synapse, workspace harness
-Summary:
-- **Asked:** propose plan 14 (open decisions as asks, not tickets), then build A0–A2, each on its own branch; make every merge end with the project pulled, built and running for review; make re-pinning the hooks autonomous.
-- **Done (Synapse):** plan 14 ([snds/synapse#29](https://github.com/snds/synapse/pull/29)); A0, the asks file and `sy asks` ([#30](https://github.com/snds/synapse/pull/30)); A1, the baton's open-asks view ([#31](https://github.com/snds/synapse/pull/31), [snds/workspace#58](https://github.com/snds/workspace/pull/58)); A2, asks in Projects, answering in the app, a decide answer drafting a decisions.md row ([#32](https://github.com/snds/synapse/pull/32), [snds/workspace#59](https://github.com/snds/workspace/pull/59)).
-- **Done (workspace):**
-  - `09-tools/review-refresh.py` and `02-shared-references/review-recipes.json`: pull, build what changed, reopen the app or restart the server ([#61](https://github.com/snds/workspace/pull/61)).
-  - A workspace merge that touched pinned files moves the hook pin through the pinned `pin_lib.py agent-pin`, the merge as Sean's OK ([#63](https://github.com/snds/workspace/pull/63)).
-  - Fixed what #61 broke: the session floor over budget and the pin-count test ([#64](https://github.com/snds/workspace/pull/64)); the hook's real entry never started the refresh ([#65](https://github.com/snds/workspace/pull/65)).
-  - Pin moved e8ff0ee → 8f555c9 → 84eadfa → f9cc1e4, each by `agent-pin` with Sean's words. Synapse then refreshed on its own after #39 and #40.
-- **Lessons:**
-  - Wait for CI to finish before merging; #63 was merged in the same command as its checks and went in red.
-  - Test the entry point hosts actually run (`_hook_main`), not only the inner function; the self-tests passed while no merge ever started a refresh.
-  - The old pin decides which files the new pin copies, so a file newly added to `PINNED_PATHS` joins one pin later.
-  - Re-pin with `agent-pin` and Sean's words, never hand him `--install-pin`; it needs the sandbox off, because three profile checks use `ps`.
-  - Every session loads user-preferences.md in full, so a new rule there must fit the session floor budget.
-- **Next:** a merge made on the GitHub site or another device still needs an agent to run the refresh. Main's employer-substance scan was failing on 2026-10-29; it didn't come from this session.
---- END BLOCK ---
-
-SessionID: 2026-10-28-cloud-w6fan1-y
-
-## 2026-10-28 — The intent gate; round 3 compared; v4, personas and the Harnesses screen · Claude Opus 5.5 / Claude Code / cloud (remote session)
-
-- **Asked:**
-  - Always give the rebuild command (or do the rebuild).
-  - The rebuild command didn't open the app.
-  - Harnesses-screen notes for round 3, held out; personas.
-  - "Anything merged should be trusted", plus an intent gate on every change to a gate or checker.
-  - Round 3 done: compare with the notes. c5 agreed. Memory is fine in normal use; isolation only for calibration rounds, monthly by default. Go on personas, v4 and the screen.
-- **Done:**
-  - Preferences: a merge that changes an app ends with its rebuild (snds/workspace#56). `scripts/rebuild-mac.sh` names the step that stops and checks the app runs (snds/synapse#27).
-  - The intent gate: harness changes sorted by what they do to the gate, loosenings need an amendment; checkers carry `intent.lock.json`, replayed twice; a merged version whose lock holds is trusted by its merge (snds/synapse#33, snds/workspace#60). `main` went green again (name ledger).
-  - Round 3: five transcripts read by readers that never saw the notes; compared with the notes here; comparison sealed. c5 passes for all five.
-  - The trial doc's round-2 agreement and lessons sealed out of reach; §14 records round 3 without the answer key. lead-visual-qa: normal use reads memory and earlier sessions; calibration rounds don't.
-  - snds/synapse#34: personas, plan 15 (C1–C5), `visual-qa.review` v4 (audience; the harness's first amendment), the Harnesses screen in four tabs.
-- **Learned:** a review that judges a screen against its own change's goals calls everything met; give it an audience and a journey. A memory plugin carries earlier rounds into a fresh session.
-- **Next:** Sean reviews #34 and the workspace PR, rebuilds, runs `sy harness intent --record`; harness asks into plan 14's per-project asks; intent cases for the other eight checkers.
-
-### 2026-10-25 — Visual QA trial X1: engine false pass found and fixed
-
-SessionID: 2026-10-25-cloud-x1vqa
-HostSession: session_01DJqj1guUu9bLpax7KrKUbA
---- SESSION BLOCK ---
-Date: 2026-10-25
-Machine: Cloud or remote container
-Surface: Claude Code (remote session) · Claude Opus 5.5
-Project(s): 26-synapse (visual QA trial), 20-lcars-generative-interface, workspace
-Artifacts:
-  - 03-skills/visual-prove-engine — strict fails on uncued residuals; crash exits 2; OCR preprocessing; SSIM-floor scouting rule; calibration 52/52
-  - 07-projects/20-lcars-generative-interface/docs/construction/S-SYS47-01.cuespec.json — v2: cues 20–37 for the four former residuals; cue 12 floor 0.8
-  - .github/workflows — tesseract in vqa-calibration with a no-skip guard; checkout@v5, setup-python@v6, ruff via pip (Node 24)
-  - 04-preferences/user-preferences.md — commands take the home folder from devices.json
-  - 02-shared-references/devices.json — Personal MBP workspace folder is Projects/workspace
-Decisions:
-  - Sean: commands for him take home folders from devices.json (Personal /Users/snds, Work /Users/sean.sands; no /Users/sean)
-  - Sean: the Personal MBP's workspace folder is lowercase `Projects/workspace`
-  - The agent did not trust vqa in the cloud container: trust is Sean's provisional approval (D144)
-Evidence:
-  - snds/workspace#41, #42, #44 merged on Sean's word with all CI checks green @ GitHub — verified
-  - CI runs both OCR calibration cases (`ocr {'cases': 2, 'ok': 2}`) @ vqa-calibration job log — verified
-Pending resolved:
-  - LCARS: measure the four uncued residuals on S-SYS47-01 (now cues 20–37)
-Next:
-  - Sean: joint review of X1 (first run: engine false pass on v4 → cuespec + engine fixes); log it in visual-qa-trial.md §8
-  - Sean: re-file harness proposal c7 (no uncued zone) from the Mac if wanted; it lives only in the cloud container's sy store
-  - LCARS: build v4 toward cuespec v2, left rail first (cues 20–24)
---- END BLOCK ---
-
-SessionID: 2026-10-23-cloud-w6fan1-r
-
-## 2026-10-23 — Remote sessions serve both kinds of work · Claude Opus 5.5 / Claude Code / cloud (remote session)
-
-- **Asked:** "merge and continue"; then: remote and cloud sessions in Claude, Cursor and Codex should allow both employer and personal work.
-- **Answers (four questions):** the repos attached decide; a mixed session is allowed; employer work may read the vault; either account when the work is marked.
-- **Done:** merged snds/synapse#14 and snds/workspace#38.
-  - A `cloud` device, recognised from platform markers. A declared hostname always wins.
-  - P37–P39 give Centric repos the Work MBP's conduct in the cloud. IR5–IR6 set the identity.
-  - The wall guard counts the cloud as the work device.
-  - The wall's wording changed in the beacon, the rendered rules and CRITICAL_FACTS.
-  - New decision note: decision-remote-sessions-both-contexts.
-  - Synapse: D145 and Stage 4 exit test A13.
-  - The visual QA trial's §7 now has CDS prompts C1–C4, run in a Centric repo's session.
-- **Checks:** test-validators: 234 tests OK; the profile_resolve self-test and the 128-case wall_guard self-test pass.
-- **Next:** Sean re-pastes BEACON.md, re-pins each Mac, sets `WS_CLOUD_SESSION=1` in Cursor and Codex cloud environments, and gives cloud environments a GitHub connection to Centric's org.

@@ -14,7 +14,7 @@ aliases: [close-out]
 triggers: [close-out, self-police, prove-gate, human visual qa, named detector, llm qa, capability mint]
 tier: cross-cutting
 domain: workspace
-related: [qa, plan-ahead, mission-fit, eng, figma, failure-mode-premortem, visual-prove-engine, vision-foundations, visual-qa-toolkit, native-visual-eval, self-improve, artifact-ingest]
+related: [qa, plan-ahead, mission-fit, eng, figma, failure-mode-premortem, visual-prove-engine, vision-foundations, visual-qa-toolkit, native-visual-eval, self-improve, artifact-ingest, project-doc-pack]
 surfaces: ["*"]
 spec_version: "2.5"
 ---
@@ -159,3 +159,4 @@ Loop until pass or interrupt:
 
 ## Related
 - peer ↔ [[qa]] · [[plan-ahead]] · [[mission-fit]] · [[eng]] · [[figma]] · [[self-improve]] · [[artifact-ingest]]
+- peer ↔ [[project-doc-pack]]
