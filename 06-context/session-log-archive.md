@@ -4,6 +4,54 @@ _Older session blocks, moved out of session-log.md to keep the live log token-ch
 
 ## Session Entries
 
+### 2026-11-12 — V-Zero assessed; a grounding pilot for judged visual findings
+
+SessionID: 2026-11-12-voyager-vz7k
+HostSession: f0d60e00-e2bc-4470-8696-ee440c30a645
+--- SESSION BLOCK ---
+Date: 2026-11-12
+Machine: Personal MacBook Pro
+Surface: Claude Code
+Agent: Claude Fable 5.2
+Project(s): 26-synapse (visual QA trial); workspace git reconcile
+Summary:
+  - Sean asked whether [V-Zero](https://github.com/eVI-group-SCU/V-Zero) can be used in the harness. It cannot: it is a GPU training recipe for vision models, not a tool. Its one transferable idea is the contrastive check: a claim should hold on the relevant crop and fail on an irrelevant one.
+  - That idea fits one gap: findings a model judges by eye (step 4 of the context-bound review), which nothing tests for being tied to the region they name.
+  - Ran a pilot on round 3's five evidence folders: 33 localised visual findings, four blind crops each, 131 judgments by eight fresh agents. Controls held (0 of 33 swapped claims confirmed). 26 grounded, 5 not judgeable from one crop, 1 band that continues past its region, 1 wrong region (PL1 `F14`), none invented.
+  - Reconciled local `main` with `origin/main` after they diverged (four conflicts resolved in this worktree; another session finished the pull in the main checkout with an identical result).
+Artifacts:
+  - 07-projects/26-synapse/visual-qa-trial.md — §15, the grounding pilot: method, controls, results, limits, verdict
+Decisions:
+  - No `vqa ground` command and no new `visual-qa.review` check for now: the check is sound, and round 3 did not need it (the test was set before the run).
+  - A black image is no control for an absence claim; use the same region where the element is present.
+Pending added:
+  - `visual-qa.review` does not check that a finding's region contains what the finding describes (PL1 `F14`); a candidate for a later gate version, Sean's call.
+Next:
+  - Re-run the grounding pilot only if a later calibration round shows findings Sean judges to be invented; use two model families and paired crops for the one-in-six a single crop cannot carry.
+  - The Synapse baton was left as it is (11.9 KB, at the 12 KB limit, and its Live handoff belongs to plan 16); §15 of the trial document is the record.
+  - Open Engine: nothing filed; the personal lane is not registered on this machine and the Linear server did not connect.
+--- END BLOCK ---
+
+### 2026-11-12 — Unicron design direction: Industrial Spec, app identities, floating mobile chrome
+
+SessionID: 2026-11-12-cloud-unicron-design-direction
+--- SESSION BLOCK ---
+Date: 2026-11-12
+Machine: Cloud or remote container
+Surface: Claude Code (cloud session)
+Agent: Claude Opus 5.5
+Project(s): 29-unicron (with 24-vale, 26-synapse, 28-lockdown, 32-warpcore)
+Summary:
+- **Asked:** a new visual direction for Unicron, then app identities, Figma variables, components, mobile chrome, gestures, and a full screen refactor of all four apps.
+- **Decided (Sean):** Industrial Spec look; real data in UI; one color system tinted by each app's primary; Carbon icons at 20/16; Apple's floating tab bar UX without Liquid Glass; icon-only mobile tabs with search left and create right; every floating control 48 tall; letter placeholder for app marks; a Warpcore chat workspace with a collapsible context panel.
+- **Built:** Figma variables (theme with 8 modes, space, size), 23 type roles, 27 components, 51 icons, 138 graphite screens on per-app pages. Record: `07-projects/29-unicron/design-direction-2026-11.md`.
+- **Also built:** stone (light) copies of all 138 screens; a `surface/scrim` role for full-screen scrims.
+- **Tested:** run 01 of the visual validation plan on all 276 screens. Results and 14 ranked fixes are in the plan's "Run 01" tab. Opaque scrims fixed during the run.
+- **Run 02:** List Row now on the 4 px grid, and selected rows are soft. Baselines are still off because of type-role metrics, so Sean decides between options A, B and C.
+- **Run 03:** all fixes made, with option A taken. Signal and aesthetic pass; structure at 88% against a 98% bar.
+- **Next:** the off-grid text tail (Nav Item, desktop Field Row, Chat Message), 3 focal-tie screens, and Sean's call on the proposed plan changes.
+
+
 ### 2026-11-11 — Visual QA `visual_diff` is calibrated on planted defects and says what a quiet result means
 
 SessionID: 2026-11-11-cloud-visual-diff-calibrated
