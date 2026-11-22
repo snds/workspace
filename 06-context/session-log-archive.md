@@ -4,6 +4,157 @@ _Older session blocks, moved out of session-log.md to keep the live log token-ch
 
 ## Session Entries
 
+### 2026-11-11 — Visual QA `visual_diff` is calibrated on planted defects and says what a quiet result means
+
+SessionID: 2026-11-11-cloud-visual-diff-calibrated
+--- SESSION BLOCK ---
+Date: 2026-11-11
+Machine: Cloud or remote container
+Surface: Claude Code (cloud session)
+Agent: Claude
+Project(s): workspace tooling (19-workspace-brain)
+Summary:
+- **Asked:** make `visual_diff` in `03-skills/visual-qa-toolkit/` honest. Either calibrate it
+  against planted defects, or relabel it so "no findings" cannot be read as "matches". Sibling of
+  the `reference_match` fix ([snds/workspace#105](https://github.com/snds/workspace/pull/105)).
+- **Reproduced first:** the brief's table matched exactly on the prove engine's calibration
+  scene. The old rule raised 22 findings on the harmless noise frame and none on two planted
+  defects (the header fill shift and the banding).
+- **Chose: calibrate.** New script `scripts/calibrate_visual_diff.py` renders the engine's scene
+  and fails when a planted defect yields no diff region or a noise frame yields one. It runs every
+  shipped config, takes `--config` for a project config, and runs in CI
+  (`validator-fixtures.yml`, new job `visual-diff-calibration`).
+- **The rule now has two tests that share one threshold.** Local average: a blurred average of a
+  color channel moves by more than the threshold. Single pixel: a pixel moves by more than the
+  threshold and by more than half the local contrast. Anti-aliasing passes neither.
+- **Why two tests (the lesson):** a first rule with only the single-pixel test passed the scene
+  with no misses and no false fires. On a real browser page it then missed a page-wide text
+  color change (`#333` to `#555`) that the old rule had caught. The scene has no text. The
+  local-average test closes that. Each test now has a planted case that only it catches, so
+  neither can be removed unnoticed. Recorded as claim 7 in
+  `08-knowledge/cross-domain/measured-visual-verdicts.md`.
+- **Measured after the change:** all eight planted defects listed and four noise frames quiet,
+  under all three shipped configs. On the real page (24 planted design changes): 19 listed, where
+  the old rule listed 13. The five not listed are all under the stated floor: a 5-level card
+  tint, a 3-level page background change, a card radius going 8 px to 4 px, a faint shadow, and
+  small text changing by 8 levels.
+- **Config keys:** `ssim_threshold` retired (global SSIM stays as a number; a config that still
+  sets it gets a low-severity note). `pixel_diff_threshold` now means levels on the worst color
+  channel, and its shipped values dropped (default 25 to 8, centric 20 to 6, legion 30 to 10).
+  New keys `edge_tolerance` and `local_average_px`.
+- **Behavior change to know:** every listed region is now high severity, so a suite run with a
+  reference exits 1 when any region is listed. Before, severity came from local SSIM, which reads
+  a flat color shift as about 1.0. Exit 0 means no region above the floor, not "matches". The
+  report summary says so on every run and points to `vqa prove`.
+- **Docs:** `SKILL.md` (description, check table, new calibration section, exit codes, honest
+  limits, file layout) and `README.md` (check table, calibration section with one evidence image,
+  exit codes, limits).
+- **Open for Sean:** `min_region_area` (200 by default) was a noise filter for the old rule. The
+  noise frames now produce zero pixels at any area, so it could drop. At 100 the 8 px to 4 px
+  radius change is listed. I left it alone: one page is not a basis for a shipped value.
+- **Found beside it, not changed:** `state_comparison` also rests on pairwise SSIM and has no
+  calibration. Four other skills describe `visual_diff` as "SSIM + pixel diff" in one-line tables
+  (`lead-visual-qa`, `visual-qa-ui-design`, `visual-qa-usability`, `visual-qa-type`). The Omni
+  context file points at `02-skills/visual-qa-toolkit/`, a path that no longer exists.
+--- END BLOCK ---
+
+### 2026-11-11 — Render QA `reference_match` stops printing "Match OK": it reports distances only
+
+SessionID: 2026-11-11-cloud-reference-match-distances
+--- SESSION BLOCK ---
+Date: 2026-11-11
+Machine: Cloud or remote container
+Surface: Claude Code (cloud session)
+Agent: Claude
+Project(s): workspace tooling (19-workspace-brain), 13-legion (read only)
+Summary:
+- **Asked:** make `reference_match` in `03-skills/render-qa-toolkit/` honest. Either calibrate it
+  against planted defects, or stop it printing a pass or fail verdict.
+- **Reproduced first:** on the prove engine's calibration scene, the unchanged check printed
+  "Match OK" for the clean frame, the noise-only frame and all eight planted defects. The numbers
+  matched the brief (for example blowout SSIM 0.964, RGB MAD 7.75). `vqa.py calibrate` passed
+  63 of 63 cases in the same container, so `vqa prove` catches all eight.
+- **Chose: relabel, not calibrate.** The check keeps its numbers and its three diff images. It no
+  longer prints a verdict. One info line says "Distances only, no verdict" and points to
+  `vqa prove`. The two verdict thresholds (`ssim_threshold`, `rgb_mad_threshold`) are gone from the
+  script and from both shipped configs. A config that still sets one gets a low-severity note.
+- **Behaviour change to know:** a frame far from its reference no longer makes the suite exit 1.
+  Before, SSIM under 0.8 raised a high finding. Now exit 0 from this check means "measured", not
+  "matches". A size mismatch is still critical (exit 2), because nothing could be measured.
+- **Why not calibrate (my reasoning, for Sean to overrule):** a probe showed a region rule does
+  separate the fixture (worst-channel difference, opened by 3 px, largest blob: 0 px for noise, 83
+  to 28,000 px for the eight defects). That fixture is flat UI with one-pixel edge noise. A render
+  against a northstar is never pixel-aligned, so the same rule would fail every real Legion
+  comparison, and its false-fire rate on GPU noise is unmeasured. That would be a second verdict
+  engine beside `vqa prove`, trusted on evidence that does not transfer.
+- **Docs:** `SKILL.md` (description, gate A row, check table, config note, exit codes, honest
+  limits) and `README.md` now say the same thing.
+- **Checks:** `nightly.py --phases rebuild` passed (registry hash only). `workspace-harness.py`:
+  54 of 57 quality gates passed, all connection checks passed, token budgets inside their
+  ceilings. The 3 red gates are the known git 2.43 < 2.54 container limit (`git_lanes.py`,
+  `profile_resolve.py`, `test_stub_ancestor_chain`), the same as on `main`.
+- **Found beside it, not changed:** `visual_diff` in `03-skills/visual-qa-toolkit/` has the same
+  kind of blind spot on the same scene. It raised 22 findings on the harmless noise frame and none
+  on two planted defects (the header colour shift and the banding).
+- **Next (Sean's call):** Legion's `NORTHSTAR.md` and `docs/render-acceptance-harness.md` still
+  describe `reference_match` as the step that signs a match. They should name `vqa prove` for the
+  verdict.
+--- END BLOCK ---
+
+
+### 2026-11-11 — Legion docs name `vqa prove` as the match verdict; the `reference_match` relabel is confirmed and merged
+
+SessionID: 2026-11-11-cloud-legion-prove-verdict-docs
+HostSession: session_01LyeGNhiqVEWdTFZZBnNwR9
+--- SESSION BLOCK ---
+Date: 2026-11-11
+Machine: Cloud or remote container
+Surface: Claude Code (cloud session)
+Agent: Claude
+Project(s): 13-legion, workspace tooling (19-workspace-brain)
+Summary:
+- **Asked:** update Legion's docs so they stop describing `render-qa-toolkit` `reference_match`
+  as the step that decides or signs a northstar match. The brief gated the work on
+  [snds/workspace#105](https://github.com/snds/workspace/pull/105) merging first.
+- **Held at the gate first.** #105 was still open when the session started, so nothing in Legion
+  changed. The read-only checks were done while waiting.
+- **Sean's instruction (2026-11-11):** "confirm the relabel choice then merge". I read that as his
+  confirmation of relabel over calibrate, including the removal of the two verdict thresholds. It
+  is recorded in a comment on #105 and in its merge commit. I did not re-run the measurements. All
+  six CI checks were green on the head commit I had read.
+- **#105 merged** as a squash (`9fba38d`).
+- **Legion docs changed** in [snds/legion#187](https://github.com/snds/legion/pull/187), merged on
+  Sean's word as a squash (`152aa63`). Four files, 21 lines added, 5 removed, no render code.
+  - `NORTHSTAR.md`: "How to use" step 2, the `se-planet` row, and "do not mark signed" item 4 name
+    `vqa prove` with a cuespec scouted from the reference as the match verdict. `reference_match`
+    is supporting evidence: distances and diff images.
+  - `docs/render-acceptance-harness.md`: the same wording under the smoke example and on the
+    optional SE plates line. The 2026-08-03 fixture-smoke row is kept, with a dated row under it
+    that says "green" there meant "the check ran".
+  - `docs/superpowers/specs/2026-08-06-continuum-fidelity-qa-notes.md` and
+    `docs/canvases/continuum-fidelity-qa.canvas.tsx`: text kept, one dated note each.
+- **Confirmed, no change needed:** `scripts/legion-accept.mjs` runs `qa-suite.py` with
+  `configs/legion.yaml` for `native_grid` and `histogram_hdr` only. It does not read the report
+  text, and it only warns on a non-zero exit.
+- **Baton:** `07-projects/13-legion/SESSION-STATE.md` has a new last action, a new agent-thread
+  entry and a current "last recorded commit". The 2026-10-18 tail of "Last action" moved word for
+  word to `history/2026-10.md` to keep the baton under 12 KB.
+- **Gaps:** the session-start card did not run, because the session's permission check blocked
+  `session-status.py` at the start. No Legion check covers the changed docs (`npm test` and
+  `npm run build` read `src/` only). The canvas file was not parse-checked, because TypeScript is
+  not installed in the container.
+- **Record written 2026-11-13**, two days after the work, at Sean's request.
+Decisions:
+  - `reference_match`: relabel, not calibrate. Confirmed by Sean on 2026-11-11 (snds/workspace#105).
+Evidence:
+  - snds/workspace#105 merged @ GitHub, squash `9fba38d` on `main` — verified
+  - snds/legion#187 merged @ GitHub, squash `152aa63` on `main` — verified
+  - Legion Pages deploy run 188 @ GitHub Actions, build and deploy jobs green — verified
+Next:
+  - `se-planet` sign-off: same-pose SE Earth plates, then a cuespec scouted from them, then `vqa prove`.
+--- END BLOCK ---
+
+
 ### 2026-11-10 — Cloud sessions get one agent-neutral path to the full harness
 
 SessionID: 2026-11-10-cloud-session-readiness

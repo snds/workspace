@@ -77,6 +77,7 @@ Keep entries concise. This is a handoff log, not a journal.
 
 
 
+
 SessionID: 2026-10-28-mbp-696ee2-plan13
 
 ## 2026-10-28 — Plan 13 and W0–W2 merged · Claude Opus 5.5 / Claude Code / Work MBP
@@ -215,6 +216,60 @@ SessionID: windows-harness-honest-2026-11-06
 
 
 
+
+
+### 2026-11-22 — Workspace MCP drift report: built, declared, pinned on the Personal MBP (#109, #115)
+
+SessionID: 2026-11-22-personal-mbp-mcpdrift-a06ea3
+HostSession: a06ea387-e217-4b45-8105-2574e35e0c49
+--- SESSION BLOCK ---
+Date: 2026-11-22 (late close-out for work done 2026-11-12 to 2026-11-20)
+Machine: Personal MacBook Pro
+Surface: Claude Code (desktop)
+Agent: Claude Fable 5.2, then Claude Opus 5.5 · Claude Code · Personal MacBook Pro
+Project(s): 19-workspace-brain
+Summary: Only what is still true and not already recorded. The Synapse side (#213, #214, D272, the `linear-sy` refusal) is in fragment 2026-11-22-personal-mbp-mcp-da2675.
+
+Done, merged and pushed:
+- [snds/workspace#109](https://github.com/snds/workspace/pull/109): `00-bootstrap/doctor/mcp-drift.py`, a report-only check of which MCP servers each tool on a device has against the capability registry. Names only, no network, installs nothing. `mcp_config` on four `surfaces.json` rows; `config_names`/`expect`/`mcp_ignore` in the registry; one line on the session card and in `workspace-doctor.sh --check`; the script joined the pinned set (30 paths) on Sean's word. Idea from comparing the harness with getgaal/gaal; none of its code.
+- [snds/workspace#115](https://github.com/snds/workspace/pull/115): one expected set for every device (`expect` device `*`: figma, linear, designparser, vgpu, workspace-mcp in Claude Code, Cursor and Codex; workspace-mcp also in Claude Desktop); `synapse-gateway` owns the `*-sy` names; `linear-mcp` lists its two lane servers exactly; the 15 trial entries got name patterns; a "cannot start" verdict; the installer writes `/usr/bin/python3` (Homebrew removed `/opt/homebrew/bin/python3`, which broke the Workspace MCP in Claude Desktop and Codex); `computer-use` and `node_repl` ignored.
+- Personal MBP: two agent re-pins on Sean's word, pin now `781ca2d`, 0 behind on 2026-11-20. Main pushed (`781ca2d4`). On 2026-11-20 every expected server was present in all four tools, so the card and doctor carry no MCP line here.
+- Outside the repo, by Sean's hand or on his word: Codex and Claude Desktop Workspace MCP entries moved to `/usr/bin/python3`; Claude Code got designparser, vgpu, linear-personal and workspace-mcp; Cursor got figma-desktop and workspace-mcp (backup `~/.cursor/mcp.json.bak-2026-11-20`).
+
+Facts worth keeping:
+- `claude mcp add -e KEY=VALUE <name>` treats the name as a second env value (variadic flag). Use `claude mcp add-json --scope user <name> '<json>'` for an entry with env.
+- The report sees that a server is registered and that its program exists, not whether it is let in once started (Synapse's helper refusal looks healthy to it).
+
+Next: Work MacBook Pro and Enterprise PC each need two agent re-pins (`pin_lib.py agent-pin`, from the pinned lib, on Sean's word) and a first `python3 00-bootstrap/doctor/mcp-drift.py` run to list their gaps. The `19-workspace-brain` baton is over 12 KB (15.7 KB), not moved here.
+--- END BLOCK ---
+
+### 2026-11-22 — Synapse: sy mcp refusals reach the agent app; the Mac app carries its own sy (#213, #214, D272)
+
+SessionID: 2026-11-22-personal-mbp-mcp-da2675
+--- SESSION BLOCK ---
+Date: 2026-11-22
+Machine: Personal MacBook Pro
+Surface: local-agent-mode-workspace-mcp 1.0.0 via workspace-mcp (claude-code)
+Agent: Claude Fable 5.2 · Claude Code (desktop) · Personal MacBook Pro · claude-code · Personal MacBook Pro
+Project(s): 26-synapse
+Summary: Late close-out, written 2026-11-22 for work done 2026-11-17. Only what is still true and was not yet recorded.
+
+Done, both merged 2026-11-20:
+- [snds/synapse#213](https://github.com/snds/synapse/pull/213): a refused `sy mcp <service>` answers the agent app's `initialize` with a JSON-RPC error (-32000) that carries the fix first, then the reason ("refused. Fix: … Reason: …"), and still writes it to stderr. Watch (`watch.surfaces`) reports an entry whose `sy` was rebuilt since it was registered (`rebuilt-sy`).
+- [snds/synapse#214](https://github.com/snds/synapse/pull/214): the Mac app ships `sy` beside the service (`<Name> Service.app/Contents/MacOS/sy`); `scripts/sign-mac.py` signs it before the helper; `scripts/rebuild-mac.sh` carries the installed `sy` forward with `sy-access register helper <installed> --next <new>`. Decision [D272](https://github.com/snds/synapse/blob/main/docs/plan/decisions.md#d272), approved by Sean ("Yes, build it").
+
+Seen on 2026-11-22, not fixed by this session: `linear-sy` is still refused in Claude Code, now with the new message. It names the installed `sy` inside `~/Applications/Synapse.app` and the `sy-access` inside `Synapse Access.app`, so the entries already run the installed copy; that copy is either not registered yet or was changed by an install that was not carried forward.
+
+Facts worth keeping (found by live runs on 2026-11-17):
+- Claude Code gives its model only about the first 200 characters of a failed MCP server's error, and shows the service name as `[redacted]`. Codex CLI shows a failed server only on its interactive screen (ctrl+t), not in `codex exec`, and prints a JSON-RPC error's `data` after the message. Cursor was not checked.
+- The agent Bash sandbox blocks binding a Unix socket even in a temp folder, so sy-access tests that start an access process run outside it.
+- Two sy-access `install_tests` fail inside an agent session because the session injects its git identity; the wall guard (R6) blocks unsetting it. CI is the clean run.
+
+Never run by this session: `sy-access register`, `sy access surfaces --apply`, `scripts/rebuild-mac.sh`, signing with the real identity.
+Next: For Sean, in a plain terminal: run the `register helper` command the `linear-sy` error shows (it is cut off in Claude Code; `scripts/rebuild-mac.sh` prints it whole in its last step), then reconnect `linear-sy`. Later rebuilds should keep it accepted (D272); if one does not, that is a bug in the rebuild's carry-forward step, which was never run end to end before merge.
+Open bug, no PR or ask found for it: Codex rewrote `~/.codex/config.toml` without Synapse's marker comments, so `surfaces::plan` in `crates/sy-access/src/surfaces.rs` treats its own `linear-sy` there as someone else's and `sy access surfaces --apply` skips Codex. Fix idea: recognise an unmarked table as Synapse's only when `surfaces.json` records exactly that entry. Until then, remove that entry from Codex's config by hand before applying.
+Not built: Windows `sy mcp` still exits without answering `initialize`; Windows and Linux packaging do not ship `sy` beside the service.
+--- END BLOCK ---
 
 ### 2026-11-20 — Synapse X15e prep: Warpcore server key, signed channel, registry sign-in
 
@@ -526,100 +581,3 @@ Summary:
 - **Run 02:** List Row now on the 4 px grid, and selected rows are soft. Baselines are still off because of type-role metrics, so Sean decides between options A, B and C.
 - **Run 03:** all fixes made, with option A taken. Signal and aesthetic pass; structure at 88% against a 98% bar.
 - **Next:** the off-grid text tail (Nav Item, desktop Field Row, Chat Message), 3 focal-tie screens, and Sean's call on the proposed plan changes.
-
-### 2026-11-11 — Visual QA `visual_diff` is calibrated on planted defects and says what a quiet result means
-
-SessionID: 2026-11-11-cloud-visual-diff-calibrated
---- SESSION BLOCK ---
-Date: 2026-11-11
-Machine: Cloud or remote container
-Surface: Claude Code (cloud session)
-Agent: Claude
-Project(s): workspace tooling (19-workspace-brain)
-Summary:
-- **Asked:** make `visual_diff` in `03-skills/visual-qa-toolkit/` honest. Either calibrate it
-  against planted defects, or relabel it so "no findings" cannot be read as "matches". Sibling of
-  the `reference_match` fix ([snds/workspace#105](https://github.com/snds/workspace/pull/105)).
-- **Reproduced first:** the brief's table matched exactly on the prove engine's calibration
-  scene. The old rule raised 22 findings on the harmless noise frame and none on two planted
-  defects (the header fill shift and the banding).
-- **Chose: calibrate.** New script `scripts/calibrate_visual_diff.py` renders the engine's scene
-  and fails when a planted defect yields no diff region or a noise frame yields one. It runs every
-  shipped config, takes `--config` for a project config, and runs in CI
-  (`validator-fixtures.yml`, new job `visual-diff-calibration`).
-- **The rule now has two tests that share one threshold.** Local average: a blurred average of a
-  color channel moves by more than the threshold. Single pixel: a pixel moves by more than the
-  threshold and by more than half the local contrast. Anti-aliasing passes neither.
-- **Why two tests (the lesson):** a first rule with only the single-pixel test passed the scene
-  with no misses and no false fires. On a real browser page it then missed a page-wide text
-  color change (`#333` to `#555`) that the old rule had caught. The scene has no text. The
-  local-average test closes that. Each test now has a planted case that only it catches, so
-  neither can be removed unnoticed. Recorded as claim 7 in
-  `08-knowledge/cross-domain/measured-visual-verdicts.md`.
-- **Measured after the change:** all eight planted defects listed and four noise frames quiet,
-  under all three shipped configs. On the real page (24 planted design changes): 19 listed, where
-  the old rule listed 13. The five not listed are all under the stated floor: a 5-level card
-  tint, a 3-level page background change, a card radius going 8 px to 4 px, a faint shadow, and
-  small text changing by 8 levels.
-- **Config keys:** `ssim_threshold` retired (global SSIM stays as a number; a config that still
-  sets it gets a low-severity note). `pixel_diff_threshold` now means levels on the worst color
-  channel, and its shipped values dropped (default 25 to 8, centric 20 to 6, legion 30 to 10).
-  New keys `edge_tolerance` and `local_average_px`.
-- **Behavior change to know:** every listed region is now high severity, so a suite run with a
-  reference exits 1 when any region is listed. Before, severity came from local SSIM, which reads
-  a flat color shift as about 1.0. Exit 0 means no region above the floor, not "matches". The
-  report summary says so on every run and points to `vqa prove`.
-- **Docs:** `SKILL.md` (description, check table, new calibration section, exit codes, honest
-  limits, file layout) and `README.md` (check table, calibration section with one evidence image,
-  exit codes, limits).
-- **Open for Sean:** `min_region_area` (200 by default) was a noise filter for the old rule. The
-  noise frames now produce zero pixels at any area, so it could drop. At 100 the 8 px to 4 px
-  radius change is listed. I left it alone: one page is not a basis for a shipped value.
-- **Found beside it, not changed:** `state_comparison` also rests on pairwise SSIM and has no
-  calibration. Four other skills describe `visual_diff` as "SSIM + pixel diff" in one-line tables
-  (`lead-visual-qa`, `visual-qa-ui-design`, `visual-qa-usability`, `visual-qa-type`). The Omni
-  context file points at `02-skills/visual-qa-toolkit/`, a path that no longer exists.
---- END BLOCK ---
-
-### 2026-11-11 — Render QA `reference_match` stops printing "Match OK": it reports distances only
-
-SessionID: 2026-11-11-cloud-reference-match-distances
---- SESSION BLOCK ---
-Date: 2026-11-11
-Machine: Cloud or remote container
-Surface: Claude Code (cloud session)
-Agent: Claude
-Project(s): workspace tooling (19-workspace-brain), 13-legion (read only)
-Summary:
-- **Asked:** make `reference_match` in `03-skills/render-qa-toolkit/` honest. Either calibrate it
-  against planted defects, or stop it printing a pass or fail verdict.
-- **Reproduced first:** on the prove engine's calibration scene, the unchanged check printed
-  "Match OK" for the clean frame, the noise-only frame and all eight planted defects. The numbers
-  matched the brief (for example blowout SSIM 0.964, RGB MAD 7.75). `vqa.py calibrate` passed
-  63 of 63 cases in the same container, so `vqa prove` catches all eight.
-- **Chose: relabel, not calibrate.** The check keeps its numbers and its three diff images. It no
-  longer prints a verdict. One info line says "Distances only, no verdict" and points to
-  `vqa prove`. The two verdict thresholds (`ssim_threshold`, `rgb_mad_threshold`) are gone from the
-  script and from both shipped configs. A config that still sets one gets a low-severity note.
-- **Behaviour change to know:** a frame far from its reference no longer makes the suite exit 1.
-  Before, SSIM under 0.8 raised a high finding. Now exit 0 from this check means "measured", not
-  "matches". A size mismatch is still critical (exit 2), because nothing could be measured.
-- **Why not calibrate (my reasoning, for Sean to overrule):** a probe showed a region rule does
-  separate the fixture (worst-channel difference, opened by 3 px, largest blob: 0 px for noise, 83
-  to 28,000 px for the eight defects). That fixture is flat UI with one-pixel edge noise. A render
-  against a northstar is never pixel-aligned, so the same rule would fail every real Legion
-  comparison, and its false-fire rate on GPU noise is unmeasured. That would be a second verdict
-  engine beside `vqa prove`, trusted on evidence that does not transfer.
-- **Docs:** `SKILL.md` (description, gate A row, check table, config note, exit codes, honest
-  limits) and `README.md` now say the same thing.
-- **Checks:** `nightly.py --phases rebuild` passed (registry hash only). `workspace-harness.py`:
-  54 of 57 quality gates passed, all connection checks passed, token budgets inside their
-  ceilings. The 3 red gates are the known git 2.43 < 2.54 container limit (`git_lanes.py`,
-  `profile_resolve.py`, `test_stub_ancestor_chain`), the same as on `main`.
-- **Found beside it, not changed:** `visual_diff` in `03-skills/visual-qa-toolkit/` has the same
-  kind of blind spot on the same scene. It raised 22 findings on the harmless noise frame and none
-  on two planted defects (the header colour shift and the banding).
-- **Next (Sean's call):** Legion's `NORTHSTAR.md` and `docs/render-acceptance-harness.md` still
-  describe `reference_match` as the step that signs a match. They should name `vqa prove` for the
-  verdict.
---- END BLOCK ---
