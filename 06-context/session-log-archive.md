@@ -4,6 +4,124 @@ _Older session blocks, moved out of session-log.md to keep the live log token-ch
 
 ## Session Entries
 
+### 2026-11-21 — Warpcore: agent surfaces teardown and direction
+
+SessionID: 2026-11-21-personal-mbp-mcp-f6cadd
+--- SESSION BLOCK ---
+Date: 2026-11-21
+Machine: Personal MacBook Pro
+Surface: local-agent-mode-workspace-mcp 1.0.0 via workspace-mcp (claude-code)
+Agent: Claude Opus 5.5 · Claude Code desktop · Personal MBP · claude-code · Personal MacBook Pro
+Project(s): 32-warpcore, 26-synapse
+Summary: Tore down 39 agent chat surfaces with REA (static analysis of shipped apps), plus source and docs. Built a 264-feature map, 36 persona journeys (P1–P3 × 12), the design core, the Synapse boundary spec, architecture option F, a plugin and extensibility model, and Linear-mirror project tracking. Published as a private artifact (https://claude.ai/artifact/BMizX9h9tcCQcbPJmkDhHF) with visual summaries per tab. Files are in warpcore docs/research/2026-11-21-agent-surfaces/ (PR pending). Sean set four directions: Warpcore coordinates and Synapse is the headless brain; the project is the hub, and projects can be linked; conversations live outside projects, and the system suggests moving project-like ones into a project, hands the context to the project chat, and archives the original; modularity, with plugins as their own layer. Added the standing preference "Concepts people can latch onto". Fixed a latent leak: Obsidian Copilot chats and memory are now git-ignored in the public workspace repo.
+Next: Sean decides K1–K4 (coordinator/brain split, Warpcore D1 flip, context claims, Synapse.app screens). Then: fix the sy-access registration for linear-sy; split sy-hub (M1); first five build items (projects as the root, states and recaps, conversations with sources, Workers view and import, Linear mirror v1). Update Synapse plan 18 §2 and the competitive review once K1 is confirmed.
+--- END BLOCK ---
+
+### 2026-11-20 — Codex start hook reaches the model (Codex chats open LOADED)
+
+SessionID: 2026-11-20-voyager-cx7h2q
+HostSession: 92755378-f94f-48b3-8e17-a081eee6b112
+--- SESSION BLOCK ---
+Date: 2026-11-20
+Machine: Personal MacBook Pro
+Surface: Claude Code
+Project(s): 19-workspace-brain (doctor / shims), side session of the 2026-11-18 Synapse device check
+Summary: Codex chats opened [workspace: UNREACHABLE] because Codex 0.170.0 parses hook stdout that starts with [ or { as JSON and drops it on failure; the orphan ~/.codex/hooks/workspace-sessionstart.sh printed "[ws-bootstrap:…]". Fixed through the doctor and verified live.
+Artifacts:
+  - 02-shared-references/surfaces.json — codex dialect is hookSpecificOutput JSON (format codex-hooks); ws-boot-codex start hook replaces the sweep-only entry; codex-user output retires the orphan start/reassert entries and the old sweep; snds-plugin no longer lists codex
+  - 00-bootstrap/doctor/merge_settings.py + installers.py — merge-hook-entries honours an output's retires list (Synapse and hand-added entries stay; uninstall byte-exact); new installer test
+  - 00-bootstrap/doctor/render_shims.py — --list forwards retires (caught by an install --plan dry run)
+  - 09-tools/ws_hook.py + codex golden — render takes the event name from the dialect's format; a card starting with [ must be valid JSON
+  - 08-knowledge/engineering/claude-code-hooks-contract.md — rule #7: the Codex [/{ rule and how to debug (codex debug app-server send-message-v2, hook/completed)
+Decisions:
+  - Codex gets JSON additionalContext, never bare text: the card's first line can be [workspace: …] on a quiet day
+  - Claude's dist/workspace-sessionstart.sh left unchanged; the plugin/Codex overlap is resolved in the table (snds-plugin not loaded by Codex: absent from its plugin cache and hook runs)
+Evidence:
+  - cause @ Codex app-server hook/completed (session-start:2:~/.codex/hooks.json Failed, "hook returned invalid session start JSON output") — verified
+  - fix @ commits 88fddd09, 250e6b61 on origin/main — verified
+  - live @ new Codex desktop chat in a scratch folder after Sean's --install-pin and --install-shims=codex — verified (Sean, 2026-11-20)
+  - workspace-harness.py @ 2 failing gates (externals.py npm cases; one wall-guard HOME-cache case run outside the sandbox) — unverified as environmental, not caused by this change
+Next:
+  - ~/.codex/hooks/workspace-audit.sh (Codex SessionEnd) is still an orphan the doctor does not manage; decide whether to bring it under surfaces.json or retire it
+  - Look into externals.py's 6 failing npm self-test cases
+--- END BLOCK ---
+
+### 2026-11-12 — Spacebot and Spacedrive review; checkpoints and compactor approved
+
+SessionID: 2026-11-12-voyager-sb7k2q
+HostSession: e6343bf5-7b94-499f-be5c-6473e0e5cb4c
+--- SESSION BLOCK ---
+Date: 2026-11-12 (closed 2026-11-17)
+Machine: Personal MacBook Pro
+Surface: Claude Code (Mac desktop app)
+Agent: Claude Fable 5.2
+Project(s): 26-synapse, 32-warpcore
+Summary: Sean asked how to fit Spacebot and Spacedrive (both spacedriveapp, read on the web, not run) into Synapse and Warpcore. Answer: take Spacebot's ideas, not its code (its FSL licence bars use in a product like Synapse; it doesn't drive Claude Code or Codex); park Spacedrive (pre-beta, no iPhone app, sync faults, and it cuts across "git is the sync layer"). Review: 07-projects/26-synapse/notes/spacebot-spacedrive-review_2026-11-12.md.
+Decisions: Synapse D212–D215, session checkpoints around compaction, approved ("Approve C1–C4") and merged into plan 13 by snds/synapse#111. Warpcore D13, a chat compactor, a task outcome rule and a status block, approved ("go with your suggestions for Q1–Q4"), recorded in 07-projects/32-warpcore/README.md.
+Evidence:
+  - Plan 13 checkpoints merged @ snds/synapse#111 (state merged, 1 check passing; commit a1e42da on origin/main) — verified
+  - Workspace commits c2d3932d, 04986354, abd460a9 @ origin/main of snds/workspace — verified
+Not built: both are plans only. D13 was written from Warpcore's baton, not its code (no checkout on this Mac); Warpcore's own session checks it against apps/api/src/engines/ first. Its tracker page and Linear were not updated (linear-sy failed to connect).
+Open: asks a-spacedrive-recheck (wait) and a-spacebot-pilot (decide) in 07-projects/26-synapse/asks.md.
+Learned: a new git worktree of a personal repo is blocked by ws-lanes / ws-claude-wall until Sean runs profile_resolve.py scan in macOS Terminal. scripts/name-ledger.py --vault --write pulls every workspace mention into the repo's ledger; use the repo-only form for a repo-only change. workspace-harness.py and check-secrets.py can't run in a sandboxed session that is denied the employer project folders.
+Next: Synapse session builds the checkpoint file format and facts half in Stage W1. Warpcore session checks D13 against the engine code, then adds tracker items.
+--- END BLOCK ---
+
+### 2026-11-14 — Unicron 1.0 built from the 2026-11 direction; four app rebuilds started, then stopped on the spend limit
+
+SessionID: 2026-11-13-cloud-keen-ritchie-q2hgb2
+--- SESSION BLOCK ---
+Date: 2026-11-13 to 2026-11-14 (UTC)
+Agent: Claude Fable 5.2 (part of the run on Claude Opus 5.5) · Claude Code (cloud) · cloud VM
+Machine: cloud VM
+Surface: Claude Code (cloud), started from the iPhone app
+Project(s): 29-unicron, 24-vale, 26-synapse, 28-lockdown, 32-warpcore
+Summary: Sean asked for every change from the 2026-11 design exercise to be made in Unicron, and for
+Vale, Warpcore, Synapse and Lockdown to be rebuilt on it (drawn and undrawn areas, phone and desktop,
+graphite and stone), autonomously. Done: discovery of Figma and the five codebases; two build
+contracts and a cross-app decisions file; undrawn-area briefs for all four apps, critiqued and
+revised; Unicron 1.0 in two rounds plus 20 late parts, six independent reviewers (24 must-fix and 43
+should-fix, all fixed), docs, migration guide, changeset, a clean-copy consumer test; pre-release 2.
+snds/unicron#96 is green and ready for review. App groundwork and plans for all four; Vale and
+Synapse moved onto Unicron 1.0 (old layouts). Not done: every redesigned app screen. The account's
+monthly spend limit stopped all four app runs at about 11:50 UTC on 2026-11-14 (session cost about
+$1,582); Warpcore and Lockdown were cut off mid-step and their partial work is saved as patches.
+Decisions: the orchestrator settled 27 cross-app conflicts (cross-app-decisions.md) and did not
+switch models after the spend limit, because that is Sean's money.
+Open for Sean: how to pay for the rest; Lockdown's SQLite advisory (RUSTSEC-2026-0459, lockdown#62);
+115 Unicron questions (unicron-questions-for-sean.md); the questions in each app brief.
+Pointers: 07-projects/29-unicron/impl-2026-11/STATUS.md (state and how to resume), orchestration/
+(scripts, plans, hand-offs, patches). PRs: unicron#96, warpcore#2, Vale#79, lockdown#62, synapse#112.
+--- END BLOCK ---
+
+### 2026-11-12 — Motion pack digested for Unicron and CDS
+
+SessionID: 2026-11-12-voyager-m7k2qd
+HostSession: d0f44114-cbc5-4c6c-9fe9-485b880c92a1
+--- SESSION BLOCK ---
+Date: 2026-11-12
+Machine: Personal MacBook Pro
+Surface: Claude Code (Mac desktop app)
+Agent: Claude Fable 5.2
+Project(s): 29-unicron, CDS (plan prompt only), workspace knowledge
+Summary: Read Sean's purchased UI motion pack (75 sets, 450 animations, 3 screen recipes) and reduced it to a design-system vocabulary: tokens, thirteen primitives, component motion contracts, flow patterns. Wrote plan prompts for the Unicron and CDS sessions.
+Artifacts:
+  - 08-knowledge/design/ui-motion-pack-for-design-systems.md — synthesis: measured easing, duration, spring, stagger values; Core / Expressive / Showcase split; component map; gaps; fit; licence rules
+  - 07-projects/29-unicron/motion-plan-prompts-2026-11-12.md — plan prompts for Unicron and CDS
+Decisions:
+  - Pack text and demo code never enter a repo (licence; snds/unicron is public); only derived values and our own wording
+  - Pack's common spring (about 20% overshoot) is expressive only; system defaults use the settle or firm families
+  - CDS prompt is self-contained and names no pack files (employer boundary)
+Pending added:
+  - Sean: confirm on the Gumroad receipt whether the licence covers employer use before sending the CDS prompt
+  - Harness reds seen on Personal MBP, not from this session's files: web_pack 4,939 over 4,700 budget; externals.py self-test (6 npm cases, sandbox likely); test-validators.py (2 failures, 1 error, not traced)
+Next:
+  - Merge branch claude/motion-design-library-review-d3a546, then send the Unicron prompt (it reads the synthesis by path)
+  - Send the CDS prompt after the licence check
+  - Demos were read as code, not watched; watch the Core picks before fixing token values
+--- END BLOCK ---
+
+
 ### 2026-11-12 — V-Zero assessed; a grounding pilot for judged visual findings
 
 SessionID: 2026-11-12-voyager-vz7k
