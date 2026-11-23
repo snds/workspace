@@ -155,6 +155,7 @@ copilot/memory/
 !09-tools/validate-layer0-schema.py
 !09-tools/session-status.py
 !09-tools/review-refresh.py
+!09-tools/upkeep.py
 !09-tools/externals.py
 !09-tools/generate-display-svg.py
 !09-tools/workspace-harness.py

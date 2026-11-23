@@ -1,0 +1,24 @@
+{
+  "id": "n-u9kq2m7w",
+  "name": "upkeep",
+  "description": "The nightly upkeep with no agent: fold and rebuild, the harness, read-only drift runs, stale batons, and a fast-forward-only push. Problems become session-start card lines.",
+  "language": "python",
+  "entry": "upkeep.py",
+  "runtime": "python>=3.9",
+  "safety": "writes-workspace",
+  "network": true,
+  "run": {
+    "default": ["run"],
+    "local": {
+      "args": ["run", "--no-push", "--json"],
+      "output": "json",
+      "timeout_s": 900,
+      "description": "Everything except the push"
+    },
+    "self-test": {
+      "args": ["--self-test"],
+      "safety": "read-only",
+      "output": "exit-code"
+    }
+  }
+}

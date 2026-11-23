@@ -41,6 +41,21 @@ python3 09-tools/review-refresh.py --all --timed            # what the timer run
 python3 09-tools/review-refresh.py --self-test
 ```
 
+## upkeep.py
+
+The nightly upkeep, with no agent: fold and rebuild (`nightly.py --phases fold,rebuild,commit`),
+the harness, read-only `drift` runs from the tool manifests, a stale-baton scan, and a
+fast-forward-only push. Problems become session-start card lines through
+`~/.config/snds-workspace/telemetry/upkeep.json`. A launchd timer runs the pinned copy at 03:30
+(`00-bootstrap/dist/upkeep.plist`, installed by `workspace-doctor.sh --install-launchd`). It retires
+once Synapse's scheduler covers it. Doctrine: `02-shared-references/nightly-maintenance-recipe.md`.
+
+```
+python3 09-tools/upkeep.py run --no-push      # by hand, commit locally only
+python3 09-tools/upkeep.py run --json
+python3 09-tools/upkeep.py --self-test
+```
+
 ## validate-links.py
 
 Validates the typed `## Related` wikilink graph across skills: no dangling links, typed

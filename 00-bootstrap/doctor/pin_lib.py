@@ -55,6 +55,7 @@ PINNED_PATHS = [
     "09-tools/intent_scope.py",  # H9: the report-only pre-write scope step runs in the pre-tool hook
     "09-tools/gh_route.py",      # 2026-10-13: bin/gh and bin/git-credential-ws pick the account by repo owner
     "09-tools/review-refresh.py",  # 2026-10-28: ws_hook starts it after an agent's `gh pr merge`
+    "09-tools/upkeep.py",          # 2026-11-22: the nightly upkeep timer runs the pinned copy
     "09-tools/gate_override.py",   # 2026-10-29: Sean's gate override (prompt hook, guard, apply, git lanes)
     "09-tools/check-secrets.py",   # gate_override's apply scans H25 with the pinned rules, not the checkout's
     "02-shared-references/surfaces.json",
@@ -405,6 +406,7 @@ AGENT_PIN_CHECKS = (
     ("09-tools/pr-desk.py", "--self-test"),
     ("09-tools/gh_route.py", "--self-test"),
     ("09-tools/review-refresh.py", "--self-test"),
+    ("09-tools/upkeep.py", "--self-test"),
 )
 
 

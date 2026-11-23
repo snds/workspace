@@ -71,6 +71,7 @@ DOCTOR_STATE = Path.home() / ".claude" / "ws-state"
 # H23: the session-start sweeper's notices (09-tools/closure.py), one per dead session with
 # substantive uncommitted work. Machine-local; read only.
 CLOSURE_NOTICES = Path.home() / ".config" / "snds-workspace" / "telemetry" / "closure-notices.json"
+UPKEEP_NOTICES = Path.home() / ".config" / "snds-workspace" / "telemetry" / "upkeep.json"  # 09-tools/upkeep.py
 # H11: one conditional line when HEAD's last gate is red or did not verify (git_lanes.gate_notice reads the
 # gitignored .workspace/state/last-gate.json). 1.5 s budget; a timeout says so instead of staying silent.
 GATE_NOTICE_BUDGET_S = 1.5
@@ -523,6 +524,15 @@ def closure_notices() -> list[str]:
         return []
 
 
+def upkeep_notices() -> list[str]:
+    """The nightly upkeep timer's problems (09-tools/upkeep.py). Each run replaces the file."""
+    try:
+        obj = json.loads(UPKEEP_NOTICES.read_text(encoding="utf-8"))
+        return [str(n["text"]) for n in obj.get("notices") or [] if isinstance(n, dict) and n.get("text")][:5]
+    except (OSError, ValueError, AttributeError, KeyError, TypeError):
+        return []
+
+
 def gate_notices(root: Optional[Path] = None, budget: float = GATE_NOTICE_BUDGET_S) -> list[str]:
     """H11: git_lanes.gate_notice for this checkout, at most one line. Fail-open."""
     box: dict = {}
@@ -666,6 +676,7 @@ def _notices() -> list[str]:
     out: list[str] = []
     out += cloud_notices()
     out += closure_notices()
+    out += upkeep_notices()
     due = allowance_notice()
     if due:
         out.append(due)
@@ -938,6 +949,9 @@ def _pinned(mods: list, consts: dict, doctor: Path, label: str):
         if hasattr(mod, "CLOSURE_NOTICES"):
             keep["CLOSURE_NOTICES"] = mod.CLOSURE_NOTICES
             mod.CLOSURE_NOTICES = doctor / "closure-notices.json"
+        if hasattr(mod, "UPKEEP_NOTICES"):
+            keep["UPKEEP_NOTICES"] = mod.UPKEEP_NOTICES
+            mod.UPKEEP_NOTICES = doctor / "upkeep.json"
         if hasattr(mod, "gate_notices"):
             # The H11 gate line reads machine-local gate state; its own cases run below.
             keep["gate_notices"] = mod.gate_notices

@@ -14,13 +14,14 @@ bootstrap-generator feedback pass (2026-07-23)._
 ## For future agent
 - **TL;DR:** an optional cron/routine that folds sessions, heals the graph, rebuilds indexes, and
   commits — so a fresh morning session opens on a clean, current vault.
-- **As of:** 2026-09 · **Status:** current (opt-in; not enabled by default)
+- **As of:** 2026-11-22 · **Status:** current. The Mac timer below runs it nightly once installed
+  (`workspace-doctor.sh --install-launchd`).
 
 ## What it does (in order)
 
 **Executable form: `python3 09-tools/nightly.py`** (`--dry-run` to see the plan, `--commit` to
 commit mechanical updates). The steps below are the doctrine that entrypoint implements —
-read them to change the recipe, run the CLI to execute it. Still nothing scheduled.
+read them to change the recipe, run the CLI to execute it. Scheduled by the upkeep timer (below).
 
 **Regeneration is one command:** `python3 09-tools/nightly.py --phases rebuild`. It runs the
 generator fixpoint in order — build-registry → build-related → build-registry again (skipped
@@ -58,6 +59,30 @@ budgeted accelerator (≤ 55 s total); CI stays the backstop for every surface.
    `python3 09-tools/check-secrets.py`. Report; do not invent skills.
 4. **Commit + sync** — if clean, commit the mechanical updates and push (the session/auto-commit model
    already does this; the routine just guarantees a daily floor).
+
+## The upkeep timer (2026-11-22)
+
+Sean, 2026-11-22: folding session notes, rerunning the harness and keeping batons fresh "should be
+automated and completed irrespective of sessions". He chose "Timer now, Synapse later".
+
+- **What runs:** `09-tools/upkeep.py run`, from the pinned copy, at 03:30 each night on each Mac
+  (`00-bootstrap/dist/upkeep.plist`, label `design.snds.workspace-upkeep`). It installs with the
+  doctor's other timers: `workspace-doctor.sh --install-launchd`. Every Mac needs its own timer,
+  because session fragments are local files that git doesn't track.
+- **What it does:** fold and rebuild with `nightly.py --phases fold,rebuild,commit`; the harness;
+  every manifest run named `drift` whose safety is read-only; a stale-baton scan (21 days, skipping
+  paused, done and archived projects); then a push, only when it is a fast-forward of `origin/main`.
+- **What it won't do:** start an agent ([[decision-no-unattended-runner]] stands), fix a failing
+  gate, rewrite a baton, pull, or force-push. Each of those becomes a line on the session-start card,
+  read from `~/.config/snds-workspace/telemetry/upkeep.json`. The next agent or Sean settles it.
+- **Registering a check:** add a `drift` run with `"safety": "read-only"` to the tool's
+  `*.tool.json`. Exit 0 means clean, 1 means drift. The timer finds it; nothing else changes.
+- **Retires when:** Synapse's scheduler (sy-service `schedule`, D80) runs the same steps from the
+  manifests on each Mac, with the commit-and-push step and the stale-baton check. Then uninstall the
+  timer and archive `upkeep.py` with an `ARCHIVE-LOG.md` entry. Tracked as the Synapse ask
+  [a-upkeep-handover](../07-projects/26-synapse/asks.md#a-upkeep-handover).
+- **Windows:** not covered yet. The `Enterprise` PC needs a Task Scheduler entry for the same
+  command before its fragments fold on their own.
 
 ## How to enable
 
