@@ -81,6 +81,7 @@ Keep entries concise. This is a handoff log, not a journal.
 
 
 
+
 SessionID: 2026-10-28-mbp-696ee2-plan13
 
 ## 2026-10-28 — Plan 13 and W0–W2 merged · Claude Opus 5.5 / Claude Code / Work MBP
@@ -595,25 +596,4 @@ Next actions:
   - Publish the `models-v1` release asset and set `WRITER_SHA256` and `WRITER_SIZE` in `crates/sy-models/src/spec.rs`; until then the download refuses the writer.
 Evidence:
   - PR merged @ snds/synapse#238 (merged 2026-11-21) — verified
---- END BLOCK ---
-
-### 2026-11-20 — Synapse L6.12 PR2: the bundled matching model (merged #243)
-
-SessionID: 2026-11-20-voyager-l612e
-HostSession: b33ef873-5ed3-48a7-b4dc-9136412f11b0
---- SESSION BLOCK ---
-Date: 2026-11-20 (closed 2026-11-22)
-Machine: Personal MacBook Pro
-Surface: Claude Code (desktop app; side session of the L6.11 designs session)
-Agent: Claude Opus 5.5
-Project(s): 26-synapse
-Summary: Built PR 2 of Stage L item L6.12 in snds/synapse: the bundled matching model (D273 §1, D274 §4). New crate `crates/sy-embed` runs all-MiniLM-L6-v2 through candle (mean pooling, length one, f16 weights about 45 MB). The files are not in git: `sy-embed-fetch` downloads them from one pinned address (for now Hugging Face at commit 1110a243, not yet a snds/synapse release asset), checks each SHA-256 and writes them to the user cache; the app's build copies them into its resources. The interview's step now carries `suggested` (SY-92 "Suggested so far"): Synapse's own defaults only (D252), ranked by the model, else by the script's keywords; `interview_next` takes the answer being typed as `draft`. Tested with the model present and absent; clippy clean. Later the same PR got current main merged in and the name ledger refreshed (it failed CI on new prose mentions of the app's name).
-Decisions: none new (built to D273 and D274 as approved).
-Next actions:
-  - Move the model's download address to a release asset in snds/synapse (only `SOURCE_BASE` and `SOURCE` in `crates/sy-embed/src/pin.rs` change).
-  - Add the model's Apache-2.0 notice to the app's third-party notices.
-  - Later L6.12 PRs: overlap's embedding signal moves to `sy_embed::shared()`; the SY-92 screen shows the list.
-  - Not tested: Windows, Linux, a full `tauri build` bundle; CI skips the model tests until it fetches the model.
-Evidence:
-  - PR merged with green checks @ snds/synapse#243 (merge 91b04f30, merged 2026-11-21; Checks (Linux) and image SUCCESS) — verified
 --- END BLOCK ---
