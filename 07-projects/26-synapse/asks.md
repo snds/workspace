@@ -3,6 +3,12 @@
 
 _Open questions waiting on a person ([plan 14](https://github.com/snds/synapse/blob/main/docs/plan/14-open-decisions.md)). Moved from the baton's Open decisions field on 2026-10-28, on Sean's confirmation; the field as it stood is in [history/2026-10.md](history/2026-10.md#2026-10-28-the-open-decisions-field-as-it-stood). `since` is the date the question was first raised where the baton or plan records it, else 2026-10-28. `decide_by` is the date a question should be settled by; asks over 14 days old got 2026-12-05 on 2026-11-21 (doc-pack adoption)._
 
+- [ ] Create the Linear "Warpcore" OAuth app (client credentials on) and run `sy-access signin linear-app --linear-app <client id>` ([L8.11](https://github.com/snds/synapse/blob/main/docs/stage-l/linear-app-token.md)) <a name="a-linear-app"></a>
+  <!-- sy:ask id=a-linear-app kind=do who=sean since=2026-11-22 decide_by=2026-12-05 -->
+- [ ] Obsidian Copilot's agent can write files on its own, which skips review: turn off its write tools, or keep it? ([L8.14](https://github.com/snds/synapse/blob/main/docs/stage-l/obsidian-side-by-side.md)) <a name="a-copilot-agent"></a>
+  <!-- sy:ask id=a-copilot-agent kind=decide who=sean since=2026-11-22 decide_by=2026-12-05
+       options="turn off its write tools | turn off the agent | keep it as it is"
+       rec="turn off its write tools and start coding agents from Warpcore, so changes go through review and sessions are visible" -->
 - [x] K4 · Synapse.app's screens: fold the brain screens into Warpcore ("What the project knows" and Settings), keep Synapse.app until Warpcore matches them, and retire its Coordination and Devices places? Depends on Warpcore's [K1](https://github.com/snds/warpcore/blob/claude/warpcore-agent-chat-analysis-1219f8/ASKS.md#k1) (decide by 2026-11-28) (written as [D277](https://github.com/snds/synapse/blob/docs/doc-pack-adopt/docs/plan/decisions.md#d277)) <a name="a-k4-synapse-app-screens"></a>
   <!-- sy:ask id=a-k4-synapse-app-screens kind=decide who=sean since=2026-11-21 answered=2026-11-21
        answer="Synapse.app stays as the brain's management app and tray service; only its Coordination and Devices places move to Warpcore" by=sean via=session
