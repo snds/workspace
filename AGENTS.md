@@ -70,10 +70,11 @@ The workspace is both a knowledge base and an execution environment.
   truth for the skill graph; `03-skills/skills.registry.json` is generated from it, never hand-edited.
 - Favor idempotent updates, deterministic naming, and reviewable diffs.
 - **Token frugality is a #1 priority.** This brain must never cost more tokens than the value it adds.
-  Read the **head** of a log, never a whole growing file (`session-log.md` is bounded by archival; older
-  history is in `session-log-archive.md`, read only on demand). Load a skill only when its trigger fires;
-  prefer the smallest sufficient context. When editing an **auto-loaded** file (this contract, `CLAUDE.md`,
+  Read the **head** of a log, never a whole growing file (archives: see Memory tiers). Load a skill only
+  when its trigger fires; prefer the smallest sufficient context. When editing an **auto-loaded** file (this contract, `CLAUDE.md`,
   a `.cursor` rule), keep additions terse — every line there is a recurring per-session cost.
+- **Ask why before you adopt** a reference's structure (or keep yours): whose reason, does it
+  hold for us? `03-skills/why-check/SKILL.md`.
 - **Order of operations before executing.** Multi-step / dual-repo / consume work prints a numbered
   sequence and the first later-breaker before writing. Skill: `03-skills/plan-ahead/SKILL.md`.
 - Before writing anything, consult the routing map in [workspace-ontology.md](02-shared-references/workspace-ontology.md).
@@ -153,7 +154,7 @@ The ABI line `[workspace: LOADED · …]` is frozen (SessionEnd audit). The card
 - `09-tools/` — scripts, generators, validators, automation
 - `_archive/` — retired files, each with provenance in `ARCHIVE-LOG.md`
 
-Root helper files (`_HOME.md`, `_SKILLS.md`, …) and per-domain MOCs are Obsidian navigation for humans (their Dataview blocks render nothing outside Obsidian), not replacements for the canonical registry/manifests.
+Root helper files (`_HOME.md`, `_SKILLS.md`, …) and per-domain MOCs are Obsidian navigation for humans (Dataview renders them only in Obsidian), not replacements for the canonical registry/manifests.
 
 ---
 

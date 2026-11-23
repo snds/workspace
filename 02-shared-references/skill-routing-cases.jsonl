@@ -159,3 +159,6 @@
 {"id": "content-longform", "utterance": "Write a blog post about the redesign.", "expect_skills": ["content-longform"], "why": "blog post routes to long-form"}
 {"id": "content-forbid-release", "utterance": "The release went out and the tests pass.", "forbid_skills": ["content-workplace-comms", "content-persuasive"], "why": "the bare word release must not load comms"}
 {"id": "content-forbid-clear", "utterance": "Is this clear enough to merge?", "forbid_skills": ["lead-content-designer"], "why": "everyday 'is this clear' must not load the content hub"}
+{"id": "why-check-reference", "utterance": "I used this settings page as a reference, build ours based on this reference.", "expect_skills": ["why-check"], "why": "adopting a reference's structure fires the why check"}
+{"id": "why-check-sean-asks", "utterance": "Why is this grouped under OpenRouter? Claude is its own agent.", "expect_skills": ["why-check"], "why": "Sean's 'why is this grouped' correction fires the why check"}
+{"id": "why-check-plain-why", "utterance": "Why did the build fail on CI last night?", "forbid_skills": ["why-check"], "why": "an everyday 'why' question is not a reference adoption"}

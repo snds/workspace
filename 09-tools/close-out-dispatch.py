@@ -132,6 +132,16 @@ HUB_DETECTORS: dict[str, tuple[Step, ...]] = {
             "phrases made them stop (#20 §5). Run content-check.py <file> --profile <p> on the copy itself.",
         ),
     ),
+    # Ask why before you adopt a reference. The shape of the why table is measured; whether each
+    # verdict follows from the user job is a cold read by someone who has not seen the reference.
+    "why-check": (
+        _cli("why-check.py", "--self-test"),
+        _skip(
+            "why-check-cold-read",
+            "Judged: a reader who has not seen the reference says, from the user job alone, whether "
+            "each verdict follows. Run why-check.py <file> on the note, spec or PR body that holds the table.",
+        ),
+    ),
     "ds": (
         _cli("validate-integrity.py"),
         _skip(
