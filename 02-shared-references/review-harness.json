@@ -25,13 +25,13 @@
           "file": "gitleaks_{version}_linux_x64.tar.gz",
           "archive": "tar.gz",
           "member": "gitleaks",
-          "sha256": ""
+          "sha256": "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
         },
         "darwin-arm64": {
           "file": "gitleaks_{version}_darwin_arm64.tar.gz",
           "archive": "tar.gz",
           "member": "gitleaks",
-          "sha256": ""
+          "sha256": "b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5"
         }
       }
     },
@@ -47,12 +47,12 @@
         "linux-x64": {
           "file": "opengrep_manylinux_x86",
           "archive": "none",
-          "sha256": ""
+          "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808"
         },
         "darwin-arm64": {
           "file": "opengrep_osx_arm64",
           "archive": "none",
-          "sha256": ""
+          "sha256": "a17c1881bb40e3214266a7a291cf4f2ae3bc56c1715628b5712d2ec816bc3e2d"
         }
       }
     },
@@ -68,12 +68,12 @@
         "linux-x64": {
           "file": "osv-scanner_linux_amd64",
           "archive": "none",
-          "sha256": ""
+          "sha256": "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8"
         },
         "darwin-arm64": {
           "file": "osv-scanner_darwin_arm64",
           "archive": "none",
-          "sha256": ""
+          "sha256": "b22c02877a811c8f78956e8643efa554932b7378f590d13f8e97d4e9448a29f3"
         }
       }
     },
