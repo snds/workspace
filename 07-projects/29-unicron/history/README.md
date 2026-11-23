@@ -2,7 +2,7 @@
 
 _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once it passed 12 KB. Generated; don't edit by hand. Newest month first._
 
-## [2026-10](2026-10.md) — 20 entries
+## [2026-10](2026-10.md) — 21 entries
 
 - 2026-10-17 — 0.4.0 shipped
 - 2026-10-17 — 0.6.0 → 0.7.0 / tokens 0.4.0 (2026-10-17 20:18–20:33 UTC).
@@ -24,3 +24,4 @@ _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once 
 - 2026-10-30 — 2026-10-30 · Element review renderings ([snds/dsa#21](https://github.com/snds/dsa/pull/21), merged on Sean's OK after CI passed)
 - 2026-10-28 — Merged 2026-10-28 · VQA findings 1–11 + pressed states → [snds/unicron#61](https://github.com/snds/unicron/pull/61)
 - 2026-10-28 — Merged 2026-10-28 · the four Synapse asks below → [snds/unicron#60](https://github.com/snds/unicron/pull/60)
+- 2026-10-30 — Baton fields: releases 0.8.0 → 0.12.0, held-out round 2, DSA status and Lockdown's gap lists
