@@ -5,8 +5,9 @@ _Open questions waiting on a person ([plan 14](https://github.com/snds/synapse/b
 
 - [ ] Create the Linear "Warpcore" OAuth app (client credentials on) and run `sy-access signin linear-app --linear-app <client id>` ([L8.11](https://github.com/snds/synapse/blob/main/docs/stage-l/linear-app-token.md)) <a name="a-linear-app"></a>
   <!-- sy:ask id=a-linear-app kind=do who=sean since=2026-11-22 decide_by=2026-12-05 -->
-- [ ] Obsidian Copilot's agent can write files on its own, which skips review: turn off its write tools, or keep it? ([L8.14](https://github.com/snds/synapse/blob/main/docs/stage-l/obsidian-side-by-side.md)) <a name="a-copilot-agent"></a>
-  <!-- sy:ask id=a-copilot-agent kind=decide who=sean since=2026-11-22 decide_by=2026-12-05
+- [x] Obsidian Copilot's agent can write files on its own, which skips review: turn off its write tools, or keep it? ([L8.14](https://github.com/snds/synapse/blob/main/docs/stage-l/obsidian-side-by-side.md)) <a name="a-copilot-agent"></a>
+  <!-- sy:ask id=a-copilot-agent kind=decide who=sean since=2026-11-22 decide_by=2026-12-05 answered=2026-11-23
+       answer="turned off its write tools (writeFile, editFile, updateMemory); obsidian.agent-runner's Medium finding cleared, saved memory (Low) left on" by=sean via=session
        options="turn off its write tools | turn off the agent | keep it as it is"
        rec="turn off its write tools and start coding agents from Warpcore, so changes go through review and sessions are visible" -->
 - [x] K4 · Synapse.app's screens: fold the brain screens into Warpcore ("What the project knows" and Settings), keep Synapse.app until Warpcore matches them, and retire its Coordination and Devices places? Depends on Warpcore's [K1](https://github.com/snds/warpcore/blob/claude/warpcore-agent-chat-analysis-1219f8/ASKS.md#k1) (decide by 2026-11-28) (written as [D277](https://github.com/snds/synapse/blob/docs/doc-pack-adopt/docs/plan/decisions.md#d277)) <a name="a-k4-synapse-app-screens"></a>
