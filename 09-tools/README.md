@@ -22,7 +22,7 @@ python3 09-tools/build-registry.py --check    # CI: fail on drift or invalid gra
 The one review and security harness for every engineering project (framework 16, Scan in CI).
 Policy lives in `02-shared-references/review-harness.json`: four free, rule-based tools (gitleaks
 for secrets, zizmor for GitHub Actions workflows, opengrep with a pinned opengrep-rules commit for
-SAST, osv-scanner for dependencies), each pinned by version and SHA-256 digest, plus which checks
+SAST, security rules only and no audit rules, osv-scanner for dependencies), each pinned by version and SHA-256 digest, plus which checks
 run at each trigger. Tools install into the user cache only after their digest matches; an empty or
 mismatched digest refuses. Triggers: the git lanes run `run --mode staged` in workspace and personal
 repos at pre-commit (a staged secret blocks [RH1]; missing tools or a broken tool allow, and CI

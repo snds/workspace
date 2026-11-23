@@ -314,7 +314,25 @@ def install_tool(name: str, t: dict, plat: str, fetch=_download) -> Path:
 
 def rules_dir(m: dict) -> Path:
     r = (m.get("rules") or {}).get("opengrep") or {}
-    return cache_root() / "rules" / str(r.get("repo", "")).replace("/", "__") / str(r.get("commit"))
+    keep = hashlib.sha256(json.dumps(r.get("keep") or {}, sort_keys=True).encode()).hexdigest()[:8]
+    return cache_root() / "rules" / str(r.get("repo", "")).replace("/", "__") / f"{r.get('commit')}-{keep}"
+
+
+def filter_rules(d: Path, keep: dict) -> int:
+    """Drop every rule file the manifest's `keep` policy leaves out. Returns how many stay."""
+    need = str(keep.get("require_part") or "")
+    drop = set(keep.get("exclude_parts") or [])
+    kept = 0
+    for f in sorted(d.rglob("*")):
+        if not f.is_file() or f.name == ".complete":
+            continue
+        parts = set(f.relative_to(d).parts[:-1])
+        is_rule = f.suffix in (".yaml", ".yml")
+        if not is_rule or (need and need not in parts) or (parts & drop):
+            f.unlink()
+        else:
+            kept += 1
+    return kept
 
 
 def install_rules(m: dict) -> Path:
@@ -335,6 +353,8 @@ def install_rules(m: dict) -> Path:
     if head != r["commit"]:
         raise HarnessError(f"rules checkout is {head[:12]}, manifest pins {str(r['commit'])[:12]}")
     shutil.rmtree(d / ".git", ignore_errors=True)
+    if filter_rules(d, r.get("keep") or {}) == 0:
+        raise HarnessError("the rules keep policy left no rule files")
     (d / ".complete").write_text(str(r["commit"]) + "\n", encoding="utf-8")
     return d
 
@@ -811,6 +831,14 @@ def _self_test() -> int:
             info.size = len(body)
             tf.addfile(info, io.BytesIO(body))
         ok(_extract(tgz.getvalue(), {"archive": "tar.gz", "member": "gl"}, t) == body, "a tar.gz member is extracted")
+        rd = tmp / "rules-filter"
+        for rel in ("python/lang/security/injection/a.yaml", "python/lang/security/audit/b.yaml",
+                    "python/lang/best-practice/c.yaml", "python/lang/security/injection/a.py"):
+            (rd / rel).parent.mkdir(parents=True, exist_ok=True)
+            (rd / rel).write_text("x", encoding="utf-8")
+        n_kept = filter_rules(rd, m["rules"]["opengrep"]["keep"])
+        ok(n_kept == 1 and (rd / "python/lang/security/injection/a.yaml").is_file(),
+           "rules: only security rules outside audit are kept")
 
         # run: a scratch repo with stub tools standing in for the real ones
         repo = tmp / "repo"

@@ -110,6 +110,13 @@
       "severity": [
         "ERROR"
       ],
+      "keep": {
+        "$comment": "Blocking SAST runs only high-signal security rules: a rule file is kept when its path has a 'security' folder and no 'audit' folder. Audit, best-practice and correctness rules are advisory by design and flag every subprocess call; run them by hand with `opengrep scan --config` when wanted.",
+        "require_part": "security",
+        "exclude_parts": [
+          "audit"
+        ]
+      },
       "languages": {
         "python": {
           "extensions": [
