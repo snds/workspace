@@ -186,6 +186,8 @@ QUALITY_CHAIN = [
     ("check-secrets.py", ["--self-test"]),
     ("check-secrets.py", ["--class", "employer-substance", "--report"]),
     ("check-secrets.py", ["--class", "machine-path", "--baseline-check"]),
+    ("review-harness.py", ["check"]),
+    ("review-harness.py", ["--self-test"]),
     ("nightly.py", ["--self-test"]),
     ("../.claude/hooks/dispatcher.py", ["--self-test"]),
     ("win_compat.py", ["--self-test"]),

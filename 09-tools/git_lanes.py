@@ -47,7 +47,12 @@ The lane is chosen by the repo profile (profile_resolve):
              report-only here, under H15's rollout. Nothing is ever written into an employer repo.
   workspace  identity as for personal, plus the H25 employer-substance scan over the staged files
              (blocks above its baseline) and the H1 heal lane (`nightly.py --lane pre-commit`).
-  personal   the device-mismatch flag (a notice, never a block).
+  personal   the device-mismatch flag (a notice, never a block), plus the review harness's
+             commit-time checks (below).
+The review harness (`review-harness.py run --mode staged`, its policy in
+02-shared-references/review-harness.json) runs first in the workspace and personal lanes at
+pre-commit: a secret in the staged change blocks [RH1]. Tools not installed, a broken tool or a
+timeout allow (CI runs the same checks); WS_REVIEW_LANE=off switches it off for one command.
   unknown    agents WARN, humans are allowed.
 A Claude chain (the most restrictive family anywhere in the chain; env markers only ever tighten)
 first gets the Claude floor's own decision. An infrastructure error, a missing table or a timeout
@@ -97,6 +102,7 @@ GITCONFIG_END = "# END snds-workspace git lanes"
 LANE_BUDGET_S = 10.0
 HEAL_TIMEOUT_S = 120.0
 EMP_TIMEOUT_S = 30.0
+REVIEW_TIMEOUT_S = 6.0                  # inside LANE_BUDGET_S: the review lane runs first
 GIT_TIMEOUT_S = 10
 TAG = "ws-lanes"
 AGENT_FAMILIES_R2 = ("cursor", "codex", "copilot", "gemini", "unknown-agent")
@@ -395,6 +401,41 @@ def _emp_lane(base: dict, top: Path, e: dict) -> dict:
     if r.returncode != 0:
         base["notices"].append(f"H25 employer-substance scan exited {r.returncode}; CI re-checks")
     return base
+
+
+def _review_lane(base: dict, top: Path, e: dict, ws: Optional[Path]) -> dict:
+    """RH1: the shared review harness's commit-time checks (secrets in the staged change, staged
+    workflow files), run from the workspace checkout over the repo being committed. Exit 1 blocks;
+    anything else allows (missing tools are the harness's own SKIP; CI runs the same checks)."""
+    if str(e.get("WS_REVIEW_LANE") or "").lower() == "off" or ws is None:
+        return base
+    script = ws / "09-tools" / "review-harness.py"
+    if not script.is_file():
+        return base
+    try:
+        r = subprocess.run([sys.executable, str(script), "run", "--mode", "staged", "--repo", str(top),
+                            "--caller", "lane"], cwd=str(top), env=e, capture_output=True, text=True,
+                           timeout=REVIEW_TIMEOUT_S)
+    except (OSError, subprocess.SubprocessError) as exc:
+        base["notices"].append(f"RH1 review harness could not run ({exc.__class__.__name__}); CI re-checks")
+        return base
+    if r.returncode == 1:
+        # gitleaks runs with --redact: the report names the file, line and rule, never the value.
+        lines = [ln.strip() for ln in (r.stdout or "").splitlines() if ln.strip()]
+        return _block(base, "RH1", "; ".join(ln for ln in lines if ln.startswith("review-harness:"))[-400:]
+                      or "the review harness found a secret in the staged change", base.get("lane") or "personal")
+    if r.returncode not in (0, 1):
+        base["notices"].append(f"RH1 review harness exited {r.returncode}; CI re-checks")
+    return base
+
+
+def _review_root(pr, top: Path, lane: str, root: Optional[Path], home: Optional[Path]) -> Optional[Path]:
+    if lane == "workspace":
+        return top
+    try:
+        return Path(pr._workspace_checkout(home, root))
+    except Exception:  # noqa: BLE001 - no workspace checkout: the lane allows
+        return None
 
 
 # --------------------------------------------------------------------------- H11 gate
@@ -846,7 +887,8 @@ def gate_notice(top: Path, *, env: Optional[dict] = None, git: str = "git") -> O
 def lane_decide(event: str, hook_args: Optional[list] = None, stdin_lines: Optional[list] = None, *,
                 env: Optional[dict] = None, ancestry: Optional[list] = None, root: Optional[Path] = None,
                 home: Optional[Path] = None, cwd: Optional[Any] = None, hostname: Optional[str] = None,
-                git: str = "git", heal: bool = True, gate: bool = True, gate_runner=None) -> dict:
+                git: str = "git", heal: bool = True, gate: bool = True, gate_runner=None,
+                review: bool = True) -> dict:
     """{decision: allow|block, rule, reason, notices[], lane, family, repo_class}. Only the workspace
     pre-push gate writes (its own gitignored state)."""
     pr = _pr()
@@ -916,6 +958,10 @@ def lane_decide(event: str, hook_args: Optional[list] = None, stdin_lines: Optio
                 base["notices"].append(f"flag: {idn['flag']}")
         except Exception as exc:  # noqa: BLE001 - a flag is advisory; never block on its failure
             base["notices"].append(f"identity flag unavailable ({exc.__class__.__name__})")
+        if base["lane"] in ("workspace", "personal") and review:
+            base = _review_lane(base, top, e, _review_root(pr, top, base["lane"], root, home))
+            if base.get("decision") == "block":
+                return base
         if base["lane"] == "workspace" and heal:
             base = _emp_lane(base, top, e)
             if base.get("decision") == "block":
@@ -1454,6 +1500,27 @@ def self_test() -> int:
     err = io.StringIO()
     rc = run_hook("pre-commit", [], [], err=err, decide=lambda *_a: __import__("time").sleep(2), budget=0.2)
     ok(rc == 0 and "timed out" in err.getvalue(), "run_hook: a timeout allows with a notice")
+    # RH1 review lane: exit 1 blocks with the rule; any other exit, a missing script, off, or no
+    # workspace allows. A stand-in review-harness.py answers with the exit code it is told to.
+    with tempfile.TemporaryDirectory() as td:
+        ws = Path(td) / "ws"
+        (ws / "09-tools").mkdir(parents=True)
+        (ws / "09-tools" / "review-harness.py").write_text(
+            "import os, sys\nprint('review-harness: secrets FAIL (gitleaks found issues)')\n"
+            "sys.exit(int(os.environ.get('RH_FIXTURE_EXIT', '0')))\n", encoding="utf-8")
+        e0 = _clean_env({"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": td})
+        for label, extra, lane, want in (
+                ("a found secret blocks [RH1]", {"RH_FIXTURE_EXIT": "1"}, "personal", "block"),
+                ("a clean change allows", {"RH_FIXTURE_EXIT": "0"}, "personal", "allow"),
+                ("a broken harness allows with a notice", {"RH_FIXTURE_EXIT": "2"}, "workspace", "allow"),
+                ("WS_REVIEW_LANE=off allows", {"RH_FIXTURE_EXIT": "1", "WS_REVIEW_LANE": "off"}, "personal", "allow")):
+            v = _review_lane(_allow(lane=lane), Path(td), dict(e0, **extra), ws)
+            ok(v.get("decision") == want and (want != "block" or v.get("rule") == "RH1"),
+               f"review lane: {label} ({v.get('decision')} {v.get('rule')})")
+        v = _review_lane(_allow(lane="personal"), Path(td), dict(e0, RH_FIXTURE_EXIT="1"), Path(td) / "absent")
+        ok(v.get("decision") == "allow", "review lane: no review-harness.py in the workspace allows")
+        ok(_review_lane(_allow(lane="personal"), Path(td), e0, None).get("decision") == "allow",
+           "review lane: no workspace checkout allows")
     # H10 trailer lane: always exit 0; writes only on write=True; an error or a timeout writes nothing.
     with tempfile.TemporaryDirectory() as td:
         m = Path(td) / "MSG"

@@ -1,0 +1,66 @@
+{
+  "id": "n-lldpx5i4",
+  "name": "review-harness",
+  "description": "The one review and security harness for every engineering project: gitleaks, zizmor, opengrep and osv-scanner, pinned by digest in 02-shared-references/review-harness.json, run by the git lanes on commit and by the shared GitHub Action in CI.",
+  "language": "python",
+  "entry": "review-harness.py",
+  "runtime": "python>=3.9",
+  "safety": "read-only",
+  "network": false,
+  "run": {
+    "check": {
+      "args": [
+        "check"
+      ],
+      "description": "The manifest is valid"
+    },
+    "drift": {
+      "args": [
+        "drift"
+      ],
+      "description": "Read-only upkeep: exit 1 on an invalid manifest, an unpinned digest, or a wired repo whose pin predates the last harness change"
+    },
+    "status": {
+      "args": [
+        "status"
+      ],
+      "description": "Each wired repo and the state of its local wiring"
+    },
+    "self-test": {
+      "args": [
+        "--self-test"
+      ],
+      "description": "Writes only to a temporary folder"
+    },
+    "staged": {
+      "args": [
+        "run",
+        "--mode",
+        "staged",
+        "--caller",
+        "lane"
+      ],
+      "description": "The pre-commit checks over the staged change (what the git lanes run)"
+    },
+    "install-tools": {
+      "args": [
+        "tools",
+        "--install"
+      ],
+      "safety": "writes-cache",
+      "network": true,
+      "description": "Downloads and digest-verifies the pinned tools into the user cache"
+    },
+    "pin-verify": {
+      "args": [
+        "pin",
+        "--all",
+        "--verify"
+      ],
+      "network": true,
+      "description": "Every published asset still matches its pinned digest"
+    }
+  },
+  "output": "exit-code",
+  "timeout_s": 120
+}

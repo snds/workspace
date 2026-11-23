@@ -1,0 +1,29 @@
+name: review-harness-pins
+
+# Every pinned tool asset must still match its digest in 02-shared-references/review-harness.json.
+# A release whose files were swapped after publication (the March 2026 Trivy attack re-pointed tags
+# the same way) fails here before any repo installs it. Runs when the manifest or tool changes and
+# weekly. Re-pinning is a reviewed edit: `python3 09-tools/review-harness.py pin <tool> --write`.
+
+on:
+  pull_request:
+    paths:
+      - "02-shared-references/review-harness.json"
+      - "09-tools/review-harness.py"
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-pins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Published assets match the pinned digests
+        run: python3 09-tools/review-harness.py pin --all --verify

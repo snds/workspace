@@ -11,6 +11,8 @@
 !.gitignore
 !.gitattributes
 !ruff.toml
+# Gitleaks false-positive allowlist for the review harness (09-tools/review-harness.py)
+!.gitleaks.toml
 
 # Universal agent contract + per-tool adapters (portable, LLM-agnostic layer).
 !AGENTS.md
@@ -102,6 +104,7 @@ copilot/memory/
 # track the cross-machine, portable utilities so they're version-controlled.
 !09-tools/
 !09-tools/README.md
+!09-tools/review-harness.py
 !09-tools/build-registry.py
 !09-tools/build-gateway-config.py
 !09-tools/build-related.py

@@ -1,0 +1,28 @@
+name: review-harness
+
+# The workspace runs the shared review harness on itself, from its own tree, so a change to the
+# harness is tested by the harness before any project repo pins it. Project repos run the same
+# action through the caller workflow that `09-tools/review-harness.py wire` renders.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  review-harness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Manifest and self-test
+        run: |
+          python3 09-tools/review-harness.py check
+          python3 09-tools/review-harness.py --self-test
+      - uses: ./.github/actions/review-harness
