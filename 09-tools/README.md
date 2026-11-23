@@ -17,6 +17,31 @@ python3 09-tools/build-registry.py            # regenerate
 python3 09-tools/build-registry.py --check    # CI: fail on drift or invalid graph
 ```
 
+## review-harness.py
+
+The one review and security harness for every engineering project (framework 16, Scan in CI).
+Policy lives in `02-shared-references/review-harness.json`: four free, rule-based tools (gitleaks
+for secrets, zizmor for GitHub Actions workflows, opengrep with a pinned opengrep-rules commit for
+SAST, osv-scanner for dependencies), each pinned by version and SHA-256 digest, plus which checks
+run at each trigger. Tools install into the user cache only after their digest matches; an empty or
+mismatched digest refuses. Triggers: the git lanes run `run --mode staged` in workspace and personal
+repos at pre-commit (a staged secret blocks [RH1]; missing tools or a broken tool allow, and CI
+re-checks); `.github/actions/review-harness` runs `run --mode ci` on the change since the base in
+CI; `run --mode full` scans everything on demand. `wire <repo> [--write|--check]` renders a personal
+repo's thin caller workflow, pinned to a workspace commit and `actions/checkout` by full SHA (employer
+and unknown repos are refused), and records the repo in `wiring.wired_repos`. `drift` is the
+read-only upkeep run (invalid manifest, unpinned digest, a commit-time tool not installed here, a
+wired repo pinned before the last harness change). `pin <tool>|--all [--write|--verify]` hashes the
+published assets; `review-harness-pins.yml` runs `--verify` weekly. `--self-test` uses stub tools in
+a temp folder. AI review is declared, not run: `agent_review` jobs say what a model should
+review and return, in agent-neutral words (the validator refuses vendor names); Warpcore's task
+picker chooses the agent and model, and a job never blocks a merge.
+
+```
+python3 09-tools/review-harness.py tools --install
+python3 09-tools/review-harness.py wire <project checkout> --write
+```
+
 ## review-refresh.py
 
 Brings a repository up for Sean's review after a merge: a safe fast-forward pull of its main

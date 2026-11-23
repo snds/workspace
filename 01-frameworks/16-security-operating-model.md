@@ -89,6 +89,8 @@ threat-model-at-design  →  secure-build  →  scan-in-CI  →  monitor / respo
 
 **Required artifacts.** **Scanner results** (secret scan, SAST, dependency scan, container/IaC where applicable) with tool/version/ruleset, the SBOM, and the exception register with owners and dates.
 
+**In this workspace.** Stage 3's secret, SAST, dependency and workflow scans are one shared harness: the policy is [review-harness.json](../02-shared-references/review-harness.json), the tool is `09-tools/review-harness.py`. The git lanes run its commit-time checks in every workspace and personal repo, and each project repo's CI calls the shared action through a caller workflow that `review-harness.py wire` renders. Tool versions, digests and rule sets change in that one manifest, by reviewed PR. Container/IaC scanning and SBOMs are not in it yet.
+
 ### Stage 4: Monitor and respond
 
 **Activity.** Assume the controls will be probed and eventually one will fail. Ship the detection and the recovery path with the feature, not after the first incident.

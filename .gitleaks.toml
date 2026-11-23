@@ -1,0 +1,18 @@
+# Gitleaks config for the workspace (read by 09-tools/review-harness.py through gitleaks itself).
+# It keeps every default rule and only names false positives found by a full-history scan on
+# 2026-11-23. Add an entry here only for a value that is not a credential, and say why.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Figma file keys are document ids that appear in URLs, not credentials"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+regexes = ['''file[_ ]key''']
+
+[[allowlists]]
+description = "Prose about token consumption and key bindings that the generic rule misreads"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+regexes = ['''token consumption''', '''long-press keys''']

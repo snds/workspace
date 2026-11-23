@@ -291,6 +291,12 @@ DIFF_CLASSES: dict[str, dict] = {
         "owns": [TOOL_OWN, "test-validators.py"],
         "tree": [],
     },
+    # The shared review and security harness: its policy manifest, gitleaks allowlist and composite action.
+    "review-harness": {
+        "globs": ["02-shared-references/review-harness.json", ".gitleaks.toml", ".github/actions/review-harness/**"],
+        "owns": ["review-harness.py check", "review-harness.py --self-test"],
+        "tree": [],
+    },
     "hooks": {
         "globs": [".claude/hooks/**", "00-bootstrap/**"],
         "owns": ["../00-bootstrap/doctor/render_shims.py --check", "../.claude/hooks/dispatcher.py --self-test",
