@@ -4846,7 +4846,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:746b4bb0b3c9ebc6eaf68229f7a151eb5a0760a0159941d9fcf8a9261cc288f5"
+      "hash": "sha256:dcf036eccb326b5a4c8c99f0e132d7f64fc75835293dfb80a776ac4346ed52c0"
     },
     "ia-content-strategy": {
       "path": "03-skills/ia-content-strategy/SKILL.md",

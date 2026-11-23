@@ -75,9 +75,9 @@ from the skill `## Related` graph) connected and trustworthy. Full spec:
   `refutes` / `exemplifies`) on knowledge/decision notes. `refutes` is how a superseded claim gets
   *marked* superseded, not silently left live. (Skills keep their own richer `## Related` graph — don't cross them.)
 - **Freshness** — every durable claim is *timeless* / *dated* (`as of YYYY-MM`) / *pointer*; past-horizon
-  or unverifiable → `#stale`.
+  contradicted or unverifiable → `#stale` (age alone never is).
 - **Retrieval preamble** — durable notes open with a `## For future agent` block (TL;DR + key claims + as-of).
-- **Check it:** [[health]] (`/health` → `09-tools/vault-health.py`) reports orphans, `#stale`/aging claims, and
+- **Check it:** [[health]] (`/health` → `09-tools/vault-health.py`) reports orphans, `#stale` claims, and
   dangling typed edges. Run it periodically and inside [[optimize]] (`/optimize`); it can be automated via the
   opt-in [[nightly-maintenance-recipe]].
 

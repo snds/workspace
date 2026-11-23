@@ -46,6 +46,21 @@
    ],
    "n": 1,
    "why": "Origin: vault-health's intent as merged on 2026-10-29, the planted cases in 09-tools/intent-cases/vault-health.py for the checks it implements (Sean: \"go ahead with 1\")"
+  },
+  {
+   "at": "2026-11-23",
+   "changes": [
+    {
+     "case": "freshness.stale/aging",
+     "kind": "gone"
+    },
+    {
+     "case": "freshness.stale/dated",
+     "kind": "added"
+    }
+   ],
+   "n": 2,
+   "why": "Sean, 2026-11-23: knowledge stays valid until new evidence contradicts it, so age alone never marks a note stale. The aging-claim rule (as of over 12 months = warning) is removed; an as-of date is counted and shown as information. #stale tags, orphans and dangling relations are unchanged."
   }
  ],
  "cases": {
@@ -59,9 +74,9 @@
    "observed": "exit=0; \u2713 health clean: 0 error(s), 0 warning(s) across 3 scoped note(s).",
    "ok": true
   },
-  "freshness.stale/aging": {
-   "expect": "an `as of` date over 12 months old is a warning",
-   "observed": "exit=0; \u26a0 1 aging claim(s) \u2014 `as of` older than 12mo:; health report: 0 error(s), 1 warning(s) across 2 scoped note(s).",
+  "freshness.stale/dated": {
+   "expect": "an old `as of` date is shown, never a warning: age alone doesn't make knowledge stale",
+   "observed": "exit=0; \u2139 1 note(s) carry an `as of` date; age alone never flags a note (only a #stale tag or a refuting note does).; \u2713 health clean: 0 error(s), 0 warning(s) across 2 scoped note(s).",
    "ok": true
   },
   "freshness.stale/strict": {
