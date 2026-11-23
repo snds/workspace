@@ -98,6 +98,7 @@ LAUNCHD_LABEL = "design.snds.workspace-doctor"
 # The review refresh's 5-minute timer (2026-10-29): merges made off an agent shell are pulled, built
 # and reopened for review. Installed and removed with the doctor's timer, as one component.
 REFRESH_LAUNCHD_LABEL = "design.snds.review-refresh"
+UPKEEP_LAUNCHD_LABEL = "design.snds.workspace-upkeep"  # nightly upkeep (09-tools/upkeep.py), 2026-11-22
 OVERLAY_OUTPUT_ID = "claude-user-fragment"
 # D-W1-4: the overlay itself is the env-file output, installed here and copied into Claude Code's
 # session env file by the `ws-hook env-file` SessionStart registration.
@@ -1076,7 +1077,8 @@ def _launchctl(ctx: Ctx, verb: str, plist: Path) -> None:
 
 def do_launchd(ctx: Ctx) -> int:
     agents = ctx.home / "Library" / "LaunchAgents"
-    plists = [agents / f"{LAUNCHD_LABEL}.plist", agents / f"{REFRESH_LAUNCHD_LABEL}.plist"]
+    plists = [agents / f"{LAUNCHD_LABEL}.plist", agents / f"{REFRESH_LAUNCHD_LABEL}.plist",
+              agents / f"{UPKEEP_LAUNCHD_LABEL}.plist"]
 
     def each(verb, only_present=False):
         for pl in plists:
@@ -1084,7 +1086,8 @@ def do_launchd(ctx: Ctx) -> int:
                 _launchctl(ctx, verb, pl)
     if ctx.action == "uninstall":
         return _uninstall(ctx, before=lambda: each("unload"), after=lambda: each("load", only_present=True))
-    srcs = [_src(ctx, "00-bootstrap/dist/launchd.plist"), _src(ctx, "00-bootstrap/dist/review-refresh.plist")]
+    srcs = [_src(ctx, "00-bootstrap/dist/launchd.plist"), _src(ctx, "00-bootstrap/dist/review-refresh.plist"),
+            _src(ctx, "00-bootstrap/dist/upkeep.plist")]
 
     def reload():
         each("unload")
@@ -2341,15 +2344,18 @@ def self_test() -> int:
         def test_launchd_created_then_removed_and_no_stub_called(self):
             plist = self.home / "Library" / "LaunchAgents" / f"{LAUNCHD_LABEL}.plist"
             timer = self.home / "Library" / "LaunchAgents" / f"{REFRESH_LAUNCHD_LABEL}.plist"
+            upkeep = self.home / "Library" / "LaunchAgents" / f"{UPKEEP_LAUNCHD_LABEL}.plist"
             rc, out, err = self.run_inst("launchd", which=shutil.which)
             self.assertEqual(rc, 0, out + err)
             self.assertEqual(plist.read_bytes(), (self.repo / "00-bootstrap/dist/launchd.plist").read_bytes())
             self.assertEqual(timer.read_bytes(), (self.repo / "00-bootstrap/dist/review-refresh.plist").read_bytes())
+            self.assertEqual(upkeep.read_bytes(), (self.repo / "00-bootstrap/dist/upkeep.plist").read_bytes())
             self.assertIsNone(self.log()[0]["backup"])
             rc, out, err = self.run_inst("launchd", "uninstall", which=shutil.which)
             self.assertEqual(rc, 0, out + err)
             self.assertFalse(plist.exists())
             self.assertFalse(timer.exists())
+            self.assertFalse(upkeep.exists())
             self.assertEqual(self.stub_calls(), "")
 
         def test_pin_install_and_uninstall_guard(self):

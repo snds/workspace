@@ -54,3 +54,5 @@ _Open questions waiting on a person ([plan 14](https://github.com/snds/synapse/b
 - [ ] Run Spacebot on Unraid as a test only, to watch its compactor and status block before building ours? <a name="a-spacebot-pilot"></a>
   <!-- sy:ask id=a-spacebot-pilot kind=decide who=sean since=2026-11-12
        options="skip it | run the pilot behind Cloudflare Access" rec="skip it; the designs are already written down" -->
+- [ ] Take over nightly upkeep from the workspace timer: schedule `nightly` (fold, rebuild) and the harness on each Mac, add a commit and fast-forward push step, add a stale-baton check to project checks, and run manifest `drift` runs. Then the workspace retires `09-tools/upkeep.py` ([the recipe](../../02-shared-references/nightly-maintenance-recipe.md#the-upkeep-timer-2026-11-22)) <a name="a-upkeep-handover"></a>
+  <!-- sy:ask id=a-upkeep-handover kind=do who=synapse since=2026-11-22 decide_by=2027-01-31 -->

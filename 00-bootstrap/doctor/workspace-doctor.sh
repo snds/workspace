@@ -230,6 +230,16 @@ if [ -f "$RPL" ]; then
 else
   note "review-refresh timer not installed — merges made on the GitHub site aren't refreshed; run workspace-doctor.sh --install-launchd"
 fi
+# The nightly upkeep timer (fold, rebuild, harness, stale batons, fast-forward push), installed with the above.
+UPL="$HOME/Library/LaunchAgents/design.snds.workspace-upkeep.plist"
+if [ -f "$UPL" ]; then
+  report_file "$DIST/upkeep.plist" "$UPL" "--install-launchd"
+  if [ "$NOLC" -eq 0 ] && ! launchctl list 2>/dev/null | grep -q 'design\.snds\.workspace-upkeep'; then
+    note "upkeep timer not loaded — session notes and the harness won't run nightly; run workspace-doctor.sh --install-launchd"
+  fi
+else
+  note "upkeep timer not installed — session notes and the harness won't run nightly; run workspace-doctor.sh --install-launchd"
+fi
 
 # 2. settings.json registrations and the Claude overlay (REPORT; installed only by
 #    --install-claude-overlay and retired from settings env only by --install-claude-overlay-retire-env).
