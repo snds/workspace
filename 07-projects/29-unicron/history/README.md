@@ -2,6 +2,16 @@
 
 _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once it passed 12 KB. Generated; don't edit by hand. Newest month first._
 
+## [2026-11](2026-11.md) — 7 entries
+
+- 2026-11-09 — 2026-11-09 · Review redesign, steps 1–2 merged
+- 2026-11-09 — 2026-11-09 · DSA #50 merged
+- 2026-11-09 — 2026-11-09 · Review redesign done: steps 3–5 merged
+- 2026-11-12 — 2026-11-12 · cds live deploy
+- 2026-11-16 — 2026-11-16 · DSA published page, GitHub-only
+- 2026-11-16 — 2026-11-16 · cds live on the new DSA
+- 2026-11-16 — 2026-11-16 · cds on the new DSA; PR comments next
+
 ## [2026-10](2026-10.md) — 21 entries
 
 - 2026-10-17 — 0.4.0 shipped

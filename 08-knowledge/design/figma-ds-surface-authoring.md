@@ -300,7 +300,9 @@ the component gains the missing prop.
     historically ignored at render (tints must live in the COLOR token — Radix A-steps /
     `interaction/*`). As of 2026-09-03 the **UI** can bind a number var to that paint opacity
     without detaching the color; MCP/`use_figma` still cannot ([[figma-opacity-variables]]).
-    Until write support ships, do not rely on unbound paint opacity on a bound fill. (d) **Test the override before filing a library ask**: nested text accepts
+    Until write support ships, do not rely on unbound paint opacity on a bound fill. Node-level
+    `opacity` bound to a FLOAT variable reads the value as a **percent (0–100)**, not 0–1: a
+    token of `0.5` renders at 0.5% (seen 2026-11-16, DSA redesign file). (d) **Test the override before filing a library ask**: nested text accepts
     `textAutoResize`/`layoutSizing FILL`/`textTruncation` overrides, and nested frames accept
     alignment-enum overrides — two assumed-locked walls broke under direct probes. (e) Verification
     bar for any mode/state surface: machine-vision permutation testing on rendered pixels (a
