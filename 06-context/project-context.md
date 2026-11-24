@@ -1,7 +1,7 @@
 # Project Context — Sean Sands
 _Authoritative source: this file (06-context/project-context.md)_
 _Written by any agent — the git checkout is the source of truth._
-_Last updated: 2026-10-15_
+_Last updated: 2026-11-24_
 
 > **Platform note (2026-06-16):** the workspace itself was refactored to be portable, git-native, and
 > LLM/surface/device-agnostic, then consolidated onto `main` at `github.com/snds/workspace` (16-PR stack,
@@ -84,6 +84,7 @@ _Triaged 2026-04-27 into three buckets: **Active** (next actions), **Deferred** 
 - [ ] **Save PlanetCompiler phase-6 work (data-loss risk).** (Added 2026-10-14, Sean approved.) Sean-side, on the Personal MBP: `python3 09-tools/profile_resolve.py owners set PlanetCompiler personal` (project ownership blocks commits until then), commit the phase-6 increment, and consider a private remote (`09-tools/backup-projects.py`). The work has sat uncommitted for 2+ weeks with no remote. Baton: [independent planet handoff](../07-projects/13-legion/docs/planet-lab-independent/SESSION-STATE.md). ^pc-52
 - [ ] **Set up the machine layer on Enterprise (Windows desktop).** (Added 2026-10-14.) Sean confirmed 2026-10-14 that Enterprise, his personal Windows desktop, is back in use; it had been marked retired on 2026-09-15. `devices.json` already registers it (`eae4eb1`, identity rule IR4). The shims and the doctor are bash, so it needs a Windows install route first (Git Bash or WSL), then `--install-pin` and the rest. Record the checkout path in [[fact-machine-layer-installs]]. This reopens harness-map Rec 13's Windows half. ^pc-53
 - [ ] **Decide DSDS 0.20 → 0.22.** (Added 2026-10-14.) The 2026-10-14 `ds-source-watch` re-fetch found upstream DSDS at 0.22.0, a breaking release and the last planned one before 1.0 (`purpose`/`metadata.context` fold into `description`; `uses` replaces `composes`/`depends-on`/`part-of`/`implements`; `related` → `alternatives`; 23 `rel` values → 14). `02-shared-references/dsds/workspace-ds-constitution.dsds.yaml` pins 0.20.0 and stays valid against that frozen schema. Sean's call: stay pinned, or migrate (upstream ships `migrate-to-0.22.js`; dsds-mcp 0.5.0 reads 0.22 only). Snapshot: `07-projects/19-workspace-brain/reports/ds-source-watch/latest.json`. ^pc-54
+- [ ] **Land the Spectacular specs work.** (Added 2026-11-24.) The 2026-11-06 session's 21 uncommitted files (the `spectacular-specs` skill, the readiness audit report, the knowledge note `spectacular-specs-ecosystem`, `09-tools/specs-conform.mjs`, `specs-windows-shim.cjs`, `figma-specs-readiness.js`, and route, registry and capability edits) were rebased onto `main` on 2026-11-24 and are open as [snds/workspace#128](https://github.com/snds/workspace/pull/128) (branch `claude/spectacular-specs`). Review and merge it. Still waiting on Sean: the plugin license and CLI Bridge, keys in a gitignored `.env`, how mode-driven axes appear in the contract (recommended: code-only props, piloted on `Button`), and whether the personal Pro license may be used on Centric's library. ^pc-59
 
 ### Deferred (resurface on context match)
 

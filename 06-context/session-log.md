@@ -18,6 +18,9 @@ Keep entries concise. This is a handoff log, not a journal.
 
 ## Session Entries
 
+> _Older entries archived to [session-log-archive.md](session-log-archive.md) to keep this file cheap to read. Ask to see it only if you need history._
+
+
 ## 2026-11-24 — Warpcore project-first redesign closed out · Claude Opus 5.5 / Claude Code / Personal MBP
 
 - Canvas https://claude.ai/artifact/1WceFzYJgeibDy5mUxVvzd is final at version 55. Sean approved all five redesigns.
@@ -232,6 +235,77 @@ SessionID: windows-harness-honest-2026-11-06
 
 
 
+
+
+### 2026-11-24 — Synapse agent integration: one-click asks, all PRs merged
+
+SessionID: 2026-11-24-personal-mbp-snds1c
+HostSession: 506f5264-00a4-4528-bb1a-18617d77543b
+--- SESSION BLOCK ---
+Date: 2026-11-24
+Machine: Personal MBP
+Surface: Claude Code (desktop app, SNDS Apps project thread)
+Project(s): 26-synapse, workspace tools
+Summary: Wrote plan 21, one-click asks (choices plus a recommended choice, Reply in <app>, answer routes for any agent app: warpcore, mcp, hook, file; undo with a 10-second hold and 24 hours after). Sean approved it with every §8 recommendation (D285–D287). Changed vault-health so age alone never flags a note (workspace #125). After Sean raised the Actions budget, fixed the failing checks (name ledger, health skill wrappers, merge conflicts) and merged every open PR on his "merge when green". Coding order per Sean: Warpcore first, then Synapse.
+Decisions: D285–D287 approved (one-click asks); knowledge stays fresh unless new evidence (vault-health).
+Pending: Sean creates the Linear "Warpcore" OAuth app; Sean's L5d device checks; L8.13 waits on its SY-01 design.
+Evidence:
+  - Merged with green CI @ snds/synapse #256–#261, #262 (merged by Sean), #263; snds/workspace #125 — verified (gh pr view: MERGED; gh pr checks: pass)
+--- END BLOCK ---
+
+### 2026-11-06 — Spectacular specs readiness, Windows harness PR, Lockdown anchor fix
+
+SessionID: 2026-11-24-enterprise-spx7k2
+HostSession: 0d1d2d2a-10c5-4969-8989-66451c99089c
+--- SESSION BLOCK ---
+Date: 2026-11-24 (work 2026-11-06 to 11-07; closed out 11-24)
+Machine: Windows Desktop
+Surface: Claude Code
+Project(s): 19-workspace-brain, 28-lockdown
+Summary: Learned the Spectacular (Specs 2 / Anova) CLI and schema; built a readiness probe, a conformance validator and a Windows shim; audited the Centric SaaS PLM library read-only. Merged PR 91 (Windows harness) and fixed the Lockdown roadmap's broken D121 anchor.
+Decisions:
+  - Four conformance levels for specs: 0 Ready, 1 Valid, 2 Complete, 3 Round trip; report each separately.
+  - Centric spec workspaces live in a Centric repo under centric-engineering, never in this vault.
+  - No `specs render --overwrite` or `generate --remove` on a live library without Sean's word.
+Evidence:
+  - PR 91 squash-merged as 676fe7fe; all 4 CI checks green on it @ snds/workspace main — verified
+  - Lockdown D121 link fix 67ef5acf; validate-status-anchors 0 errors @ workspace main — verified
+  - Centric SaaS PLM Figma file: no writes (read-only audit) — verified
+  - Close-out harness on Windows: FAIL, 4 tool self-tests (capability-trial, cloud_ready, review-harness, test-validators); this close-out changed only context markdown and rebuild outputs — unverified as pre-existing
+Pending added:
+  - ^pc-59 Land the Spectacular specs work: rebased and open as snds/workspace#128 (https://github.com/snds/workspace/pull/128)
+Next:
+  - Review and merge snds/workspace#128 (https://github.com/snds/workspace/pull/128) (^pc-59)
+  - Sean: plugin license + CLI Bridge, keys in a gitignored .env, mode-axis decision, Centric license question
+  - Republish the Lockdown roadmap artifact so it carries the D121 fix
+--- END BLOCK ---
+
+### 2026-11-24 — Warpcore coordinator: D12 Update button and free model providers
+
+SessionID: 2026-11-24-enterprise-b31061
+HostSession: 8ad29723-1d03-4117-98f8-9fccc6f9a0cf
+--- SESSION BLOCK ---
+Date: 2026-11-24
+Machine: Windows Desktop
+Surface: Claude Code
+Project(s): Warpcore, Synapse, Unicron
+Summary: Coordinator for the autonomous lanes (work ran 2026-11-08 to 11-10; closed out 11-24).
+Decisions:
+  - D12 one-click updates recorded in the Warpcore README; publish only after CI passes.
+  - Free-tier providers: trusted first-party only (Groq, Cloudflare, OpenRouter, Gemini; DeepInfra paid); no resellers, no key pooling; tasks never use providers that may train. FreeLLMAPI used as reference data only.
+  - The gateway generator no longer writes providers.json; Warpcore owns its provider catalog.
+Evidence:
+  - 3baf446 (Update button) deployed, self-test passed @ Unraid — verified
+  - 6758234 + 1f79d9a (free and BYO providers) deployed, gateway restarted, live task-key call ok @ Unraid — verified
+  - latest.json published @ snds/releases warpcore-main — verified
+  - Generator fix 15e7f8c @ workspace main — verified
+Pending resolved:
+  - RELEASES_TOKEN 403 (warpcore secret held a different value; re-set by Sean)
+  - Merged Unicron #76-#90, Synapse #87 #102 #103 #105-#107; remote context live on voyager
+Next:
+  - Update button stays off until the helper is set up: read:packages token, helper install, key in deploy/.env (tracker w7-05)
+  - Connect free providers in Settings; check Groq/Gemini limits; OpenRouter training opt-out (inf-14)
+--- END BLOCK ---
 
 ### 2026-11-22 — Synapse L8 agent-only work (moved from the old Synapse session into the SNDS Apps project)
 
@@ -535,71 +609,4 @@ Open:
 - Sean presses Restart to update in Synapse (⌘K) to take the staged build; then check it runs from ~/Applications. Not confirmed in this session.
 - The access bundle's provisioning profile expires 2026-11-24; renew it in Xcode or the signed access bundle stops building.
 - The post-merge rebuild skips the Synapse checkout whenever it isn't on main ("left alone").
---- END BLOCK ---
-
-### 2026-11-21 — Synapse L6.13: agent sign-in paths built (merged #247)
-
-SessionID: 2026-11-22-voyager-l613s
-HostSession: 5a0b10b5-efa5-4389-a4ba-0400500a871b
---- SESSION BLOCK ---
-Date: 2026-11-21 (closed 2026-11-22)
-Machine: Personal MacBook Pro
-Surface: Claude Code (desktop app; side session of the L6.11 designs session)
-Agent: Claude Opus 5.5
-Project(s): 26-synapse
-Summary: Built the agent sign-in paths (D274, L6.13; designs SY-96 to SY-99, SY-105 to SY-107) in snds/synapse#247. New bridge kinds: Cursor CLI (program `agent`, old name `cursor-agent`), Gemini CLI, Copilot CLI, each with fixture and LS9 canary tests. `bridge::signin` runs the four steps. The account is saved only after a real headless test run writes a suggestion. Not installed shows the install command; a failure saves nothing. Writer-order hook: `signin::writers` / `signin::choose` and `bridge_writers`. App: four-step Connect dialog, Settings › Connections › Agent sign-ins, and Sign in on the first-run agents step.
-Decisions: none new. Differences from the designs, from vendor docs:
-  - Cursor's program is now `agent`, and it has no documented sign-in folder.
-  - Gemini CLI has no scriptable sign-in (the person runs `gemini` in a terminal), and its Google sign-in moved to Antigravity CLI for free and Pro users in June 2026.
-  - Copilot CLI has no status command.
-Next actions:
-  - Capture one real run of Cursor CLI, Gemini CLI and Copilot CLI, and pin each fixture to it. The current fixtures follow the docs; Copilot's output isn't documented at all.
-  - Check on a real install whether two Copilot accounts share one keychain entry.
-  - Look at the dialog in the app; it wasn't viewed during the build.
-Evidence:
-  - PR merged @ snds/synapse#247 — verified (gh pr view: MERGED)
---- END BLOCK ---
-
-### 2026-11-22 — Synapse L6.11 designs, L6.13 sign-in paths, Unicron F19/F20, L6.12 plan and merges
-
-SessionID: 2026-11-22-voyager-l611x
-HostSession: 41f7b622-89de-46fa-a9db-dd77709d2ce6
---- SESSION BLOCK ---
-Date: 2026-11-20 to 2026-11-22
-Machine: Personal MacBook Pro
-Surface: Claude Code (Mac desktop app)
-Agent: Claude Opus 5.5
-Project(s): 26-synapse, 29-unicron
-Summary:
-  - L6.11 (D273) designs drawn and signed off by Sean (2026-11-20): SY-89 writing-model offer, SY-92 downloading/ready, SY-93 Your apps on a small Mac (folded into SY-81), SY-94 Set up your agents, SY-95 removal notice; Stage L Figma `jXXqmUoZj53qcoYZEqMdrz` page 08, graphite + stone, notes. Docs: snds/synapse#232 (merged).
-  - Sean's answers recorded as D274 (snds/synapse#235, merged): writers = local model → any connected agent app via its own sign-in → matching only; blank/personas stay in /start (SY-94 built); L6.12 plan approved; new item L6.13.
-  - L6.13 sign-in paths drawn and signed off (2026-11-20): page `08b Agent sign-in paths`, SY-96 Claude Code, SY-97 Codex, SY-98 Cursor, SY-99 Gemini CLI, SY-105 Copilot CLI (4 steps each), SY-106 not installed, SY-107 sign-in failed; 22 local dialog bodies on page 01.
-  - Unicron library `nmLJwY8cugquuZqs8xyZr9`: F19 List Row Show status/badge/action (message rows: action beside body), F20 Icon/information as Banner Info's icon, new `size/icon` (20) bound on all 77 Carbon icons. Sean published; SY-93/94/95 now use them. Code already matched; snds/unicron#105 (test pinning trailing order) merged.
-  - Workspace: `09-tools/figma-bind-probe.py` accepts a system's `size/*` height tokens (337bfa2a).
-  - L6.12 build via side sessions, all merged: snds/synapse#238 (sy-models: download, pin, lifecycle), #243 (bundled matching model), #247 (agent sign-in paths; merged by the parent session).
-  - Mistake: #238 was merged before its Linux check finished (`gh pr merge --auto` merges at once when the repo has auto-merge off); its check passed afterwards, main fine. Rule kept: watch the run, then merge.
-Pending:
-  - L6.12 remaining: local writing model (llama.cpp, needs the `models-v1` release asset and real SHA-256), interview screens SY-89/92/93/94/95 in the app, overlap moved onto the model, CI tests with model present/absent on macOS/Windows/Linux.
-  - Cursor/Gemini/Copilot sign-in steps were drawn from vendor docs; confirm against the real CLIs.
-Evidence:
-  - #232, #235, #238, #243, #247 merged @ github.com/snds/synapse — verified (gh pr view); #238 CI green after merge (run 44925796461) — verified
-  - Unicron F19/F20 published and used on SY-93/94/95 @ Figma jXXqmUoZj53qcoYZEqMdrz — verified (screenshots)
---- END BLOCK ---
-
-### 2026-11-20 — Synapse L6.12 PR1: sy-models, the local model files (merged #238)
-
-SessionID: 2026-11-20-voyager-l612a
-HostSession: 66b872fd-5f00-4991-acdb-1d809d5c4e86
---- SESSION BLOCK ---
-Date: 2026-11-20 (closed 2026-11-22)
-Machine: Personal MacBook Pro
-Surface: Claude Code (desktop app; side session of the L6.11 designs session)
-Agent: Claude Opus 5.5
-Project(s): 26-synapse
-Summary: Built PR 1 of Stage L item L6.12 in snds/synapse: new crate `crates/sy-models` owns the opt-in writing model's file (D273 §2/§4, D274 §4). It has a resource check (offered at 8 GB memory and the model's size plus 2 GB free disk), `models/` in the app data folder with `state.json`, a pinned download (https only, resumed with Range, SHA-256 checked, renamed into place; a wrong hash deletes the file), and the removal rules (interview done and an agent app ran a session, or 30 days unused) with the SY-95 notice text. 24 tests against a local server, no network; added to CI's checks job. A follow-up commit renamed a test that had the product name in it and refreshed the name ledger.
-Decisions: none new (built to D273 and D274 as approved).
-Next actions:
-  - Publish the `models-v1` release asset and set `WRITER_SHA256` and `WRITER_SIZE` in `crates/sy-models/src/spec.rs`; until then the download refuses the writer.
-Evidence:
-  - PR merged @ snds/synapse#238 (merged 2026-11-21) — verified
 --- END BLOCK ---
