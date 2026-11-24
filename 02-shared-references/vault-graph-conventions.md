@@ -62,7 +62,7 @@ with a short block written **for the next agent's retrieval**, not for human rea
 ## For future agent
 - **TL;DR:** one line — what this note is and its current bottom line.
 - **Key claims:** the load-bearing facts (each timeless / dated / pointer per §2 of epistemic-standards).
-- **As of:** YYYY-MM · **Status:** current | aging | stale
+- **As of:** YYYY-MM · **Status:** current | stale
 ```
 
 Token-frugal by design (the workspace's #1 priority): an agent reads this block, then decides
@@ -85,7 +85,7 @@ projection of these stamps is [[dsds-constitution]] for design-systems and
 
 `/health` (workspace) and `wsx health` (generated workspaces) flag **orphan notes** (nothing
 links to them), **dangling typed edges** (`relations:` pointing at a missing note), and **stale
-claims** (`#stale` tags or `as of` dates past horizon). Run it as part of `/optimize`.
+claims** (`#stale` tags; an `as of` date is shown, never flagged by age). Run it as part of `/optimize`.
 
 ## Retrieving it
 
