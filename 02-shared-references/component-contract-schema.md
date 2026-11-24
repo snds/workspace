@@ -581,7 +581,7 @@ occupies prevents adopting the wrong one:
 | Format | Layer | Models | Maturity |
 |---|---|---|---|
 | **DTCG** (designtokens.org) | values | tokens — `$value`/`$type`/aliasing/`$extensions` | stable spec (v2025.10); broad tool adoption |
-| **Specs** (EightShapes / Curtis) | **component decisions** — the contract layer | anatomy · props · default + variant deltas · styles · subcomponents · examples | ~60 ADRs, versioned schema, CLI |
+| **Spectacular**, formerly Specs (Curtis / Directed Edges) | **component decisions** — the contract layer | anatomy · props · default + variant deltas · styles · subcomponents · examples | 100+ ADRs, schema 0.39, CLI 0.36 (2026-11). **Use this for real specs; this file is our reading of it** ([[spectacular-specs-ecosystem]]) |
 | **DS Contracts** (Southleft) | **component decisions** + reconciliation | contract as the neutral third artifact; three-way differ; generates Figma *and* code | 51 contracts, 282 tokens, published A/B evidence |
 | **DSDS** (PJ Onori) | **documentation** — docs as data | 6 entity types (components, tokens, themes, foundations, patterns, guides) × 17 typed `kind` blocks (anatomy, api, states, variants, interactions, accessibility, content, guidelines, motion, principles, use-cases…) | draft v0.15.2 (2026-07) |
 

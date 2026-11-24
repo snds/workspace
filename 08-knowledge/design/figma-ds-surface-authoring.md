@@ -208,6 +208,13 @@ the component gains the missing prop.
     as physical variants — an intent×state Button is 7 state-variants × N intent-modes, NOT 42
     physical variants. Modes also give free light/dark/brand theming. If a collection needs more
     modes than allowed (Enterprise=40), split components into separate library files.
+    **Open conflict (2026-11-06):** Spectacular records properties, not modes, so a mode-driven axis
+    is missing from the spec. The rule stands until Sean decides ([[spectacular-specs-ecosystem]]).
+
+12a. **Spec-readable layer names (2026-11-06).** Spectacular identifies elements by layer name.
+    Same-named siblings collapse into one spec element (verified), so number repeats (`Item 1`) or
+    use a slot. Name text layers for their role (`Title`), never after their copy. Keep each layer's
+    name the same across variants. Check a page with `09-tools/figma-specs-readiness.js`.
 
 13. **TOTAL tokenization — bind every bindable value, including zeros and blanks.** No raw
     literals: fills, strokes, stroke-weight, corner radius, padding, gap/item-spacing, font

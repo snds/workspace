@@ -10,12 +10,12 @@
     "cross-cutting": 3
   },
   "counts": {
-    "total": 333,
+    "total": 334,
     "by_tier": {
       "cross-cutting": 55,
       "foundation": 24,
       "hub": 43,
-      "spoke": 211
+      "spoke": 212
     }
   },
   "skills": {
@@ -3316,7 +3316,7 @@
         "design-engineer"
       ],
       "rigor_role": "command-hub",
-      "hash": "sha256:cfde84e206742a1ac6dc5920688bbe7801a3d38b94863e13992f752452c98ca2",
+      "hash": "sha256:79ebd53dd54212d027706b3d5550a33bbb4d066aea6ea3e63690988649e33b2a",
       "area": "figma-authoring"
     },
     "figma-api-router": {
@@ -3643,7 +3643,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:0bb803bda7c27af42cead486153775e66b30dbefcab761f9528c007059dde7a2"
+      "hash": "sha256:ae6d321889f3595ce8c268fa8d30b6b3976ea1f9c9015a5981ad88c29da08af1"
     },
     "figma-plugin": {
       "path": "03-skills/figma-plugin/SKILL.md",
@@ -9335,6 +9335,46 @@
       "rigor_role": null,
       "hash": "sha256:76b9a5409cf5a3a89676f6872890539425e011cbb966e6b50325a313610df3a9"
     },
+    "spectacular-specs": {
+      "path": "03-skills/spectacular-specs/SKILL.md",
+      "tier": "spoke",
+      "domain": "design",
+      "hub": "figma",
+      "prerequisites": [
+        "figma"
+      ],
+      "related": [
+        "ds-advisor",
+        "figma-modes-for-variants",
+        "figma-source-audit",
+        "figma-design-specs"
+      ],
+      "governed_by": [],
+      "governs": [],
+      "triggers": [
+        "spectacular",
+        "specs cli",
+        "specs 2",
+        "specs plugin",
+        "anova",
+        "specs schema",
+        "spec readiness",
+        "specs-from-figma"
+      ],
+      "surfaces": [
+        "*"
+      ],
+      "requires": [
+        "figma-mcp",
+        "specs-cli"
+      ],
+      "defers_to": [
+        "ds-advisor",
+        "figma"
+      ],
+      "rigor_role": "measurement",
+      "hash": "sha256:9d3bf23f466899a6bac85f9b932ebdff0b6a50cab3d9cf533294ef91f8b1ff2f"
+    },
     "stellar-and-relativistic-hero-bodies": {
       "path": "03-skills/stellar-and-relativistic-hero-bodies/SKILL.md",
       "tier": "spoke",
@@ -12564,6 +12604,11 @@
     ],
     "skill-placement": [
       "skill-placement"
+    ],
+    "spectacular-specs": [
+      "design-foundations",
+      "figma",
+      "spectacular-specs"
     ],
     "stellar-and-relativistic-hero-bodies": [
       "game-foundations",
