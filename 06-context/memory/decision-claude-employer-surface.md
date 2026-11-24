@@ -196,3 +196,15 @@ None of them depends on which vendor's model is typing.
   rules there (P37–P39, IR5–IR6), a mixed session is allowed, and employer work may read the workspace
   but never writes employer content into it. Remote Control follows the machine it drives, as before.
   Full record: [[decision-remote-sessions-both-contexts]].
+
+- **Amendment 2026-11-24 (Sean: "I'd like you to merge going forward with my ok").** Claude may merge a
+  PR in any employer repo, not only the two repos pr-desk names, once Sean gives an explicit OK for
+  that PR in chat. It never merges on its own initiative.
+  - **Route unchanged:** only `pr-desk merge --approved "<Sean's words>"` (P29). The merge gate still
+    needs Sean's words in the receipt, an open non-draft PR GitHub calls mergeable, every check passed
+    or skipped, base on the default branch, and no `--admin`. Every other merge stays denied (P30).
+  - **Scope:** merge now acts in any checkout whose owner resolves to employer. Push and create keep
+    the two-repo scope. No new repo name is written into the workspace.
+  - **Walls unchanged:** no commit or push on the default branch (P31), the cloud still never merges
+    employer PRs (P37), and the personal-content, identity and credential walls stand.
+  - Takes effect after a human or agent pin of the new sha.

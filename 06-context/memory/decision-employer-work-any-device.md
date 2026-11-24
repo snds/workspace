@@ -30,7 +30,8 @@ done; the repo's owner decides the rules, not the machine.
    `enterprise-pc`). The cloud keeps P37–P39.
 2. **Same conduct everywhere.** `centric-engineering` binds every agent in an employer repo on every
    device: branch → PR → human review; merge is human-only (P29's vetted merge after Sean's review
-   included); no commit or push on the default branch.
+   included; since 2026-11-24 Claude runs that merge in any employer repo on Sean's explicit OK,
+   see [[decision-claude-employer-surface]]); no commit or push on the default branch.
 3. **Identity follows the repo on every device.** IR7 (Personal MBP) and IR8 (enterprise PC) make an
    employer repo commit as Centric. I1 still blocks a personal identity on any employer commit.
 4. **"Work device" now means "declared device".** The wall guard's R1 checks for employer vault

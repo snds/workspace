@@ -83,7 +83,8 @@ auto-commits are expected behavior, not exceptions.
 **`centric-engineering`.** Claude's output is an *input to someone else's review*, which
 changes everything: the work must be legible to engineers on their terms (tests, small diffs,
 conventional PR hygiene), and Claude never performs the merge-side of review (no self-merge,
-no bypassing checks). The Proofboard still gets built — it serves Sean's own validation before
+no bypassing checks). Claude merges only after Sean has reviewed and given an explicit OK for that
+PR, and only through the vetted `pr-desk` script (P29); never on its own initiative. The Proofboard still gets built — it serves Sean's own validation before
 the PR opens — but it never substitutes for the evidence engineers require.
 
 **`centric-design`.** The deliverable's readers are design leaders who will read it out to

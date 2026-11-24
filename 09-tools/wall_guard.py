@@ -6,7 +6,8 @@ Hosts differ only in how a payload arrives and how a decision is rendered; the r
 
   R1  a Claude-family process in the chain: every action-policy denial, enforced. Since 2026-10-06
       Claude is an employer-approved surface (decision-claude-employer-surface): on the work device it
-      meets P30-P32 like Cursor and Codex (branch -> PR -> human review, merge is human-only); off it,
+      meets P30-P32 like Cursor and Codex (branch -> PR -> human review, merge is human-only
+      except pr-desk on Sean's explicit OK, P29); off it,
       the not-positively-personal rules refuse. Employer vault folders, employer MCP channels
       and employer browser hosts are refused for Claude only off a work device. Since 2026-10-23 a
       cloud session counts as a work device here, and meets P37-P39 (decision-remote-sessions-both-contexts).
