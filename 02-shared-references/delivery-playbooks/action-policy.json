@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "doc": "Action-class policy, DECISIONS-2 item 9 (binding, confirmed 2026-09-22; P19/P21/P22/P40 set by Sean 2026-09-23; Claude joined the employer-approved surfaces 2026-10-06, decision-claude-employer-surface: P11-P14 retired, P30-P33 cover claude; 2026-10-12: P34-P36 give an undeclared owner under projects_root on the Work MBP the same centric-engineering conduct). 2026-10-12: P29 lets Claude merge through the vetted pr-desk script after Sean's review. First matching rule wins. 2026-10-13 (Sean: build the allowed-unless-blocked fix): file writes are class `edit`, never branch-checked, so editing a file on an employer default branch is allowed; committing and pushing there stay denied (P31). 2026-10-24 (decision-employer-work-any-device): P40 is retired; P10 and P29-P32 cover every declared device, so employer work runs under the same centric-engineering conduct on the Personal MBP and the enterprise PC; an unknown device stays denied.",
+  "doc": "Action-class policy, DECISIONS-2 item 9 (binding, confirmed 2026-09-22; P19/P21/P22/P40 set by Sean 2026-09-23; Claude joined the employer-approved surfaces 2026-10-06, decision-claude-employer-surface: P11-P14 retired, P30-P33 cover claude; 2026-10-12: P34-P36 give an undeclared owner under projects_root on the Work MBP the same centric-engineering conduct). 2026-10-12: P29 lets Claude merge through the vetted pr-desk script after Sean's review. 2026-11-24 (Sean: \"I'd like you to merge going forward with my ok\"): pr-desk merges in any employer repo, still only on Sean's explicit OK for that PR and never on Claude's own initiative; push and create keep their two-repo scope, and P30 still denies every merge that does not go through pr-desk. First matching rule wins. 2026-10-13 (Sean: build the allowed-unless-blocked fix): file writes are class `edit`, never branch-checked, so editing a file on an employer default branch is allowed; committing and pushing there stay denied (P31). 2026-10-24 (decision-employer-work-any-device): P40 is retired; P10 and P29-P32 cover every declared device, so employer work runs under the same centric-engineering conduct on the Personal MBP and the enterprise PC; an unknown device stays denied.",
   "action_classes": [
     "meta",
     "housekeeping",
@@ -222,7 +222,7 @@
       },
       "outcome": "allow",
       "receipt": true,
-      "note": "Sean 2026-10-12: Claude merges a PR after Sean's review, only through the vetted pr-desk script (open, mergeable, every check green, his approval recorded in the receipt); every other merge stays human-only (P30)"
+      "note": "Sean 2026-10-12: Claude merges a PR after Sean's review, only through the vetted pr-desk script (open, mergeable, every check green, his approval recorded in the receipt); every other merge stays human-only (P30). Sean 2026-11-24: any employer repo, on his explicit OK for that PR, never on Claude's own initiative; the gate is in pr-desk, not a repo list"
     },
     {
       "id": "P30-cc-work-employer-merge",
@@ -245,7 +245,7 @@
         ]
       },
       "outcome": "deny",
-      "reason": "merge is human-only"
+      "reason": "merge is human-only; Claude merges only through pr-desk on Sean's explicit OK (P29)"
     },
     {
       "id": "P31-cc-work-employer-default",

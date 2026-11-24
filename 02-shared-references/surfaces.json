@@ -398,7 +398,7 @@
         },
         "H22": {
           "mode": "enforced-partial",
-          "rules": "Claude, Cursor and Codex meet the same employer rows (P30-P32; Claude since 2026-10-06): branch -> PR -> human review, merge is human-only, on every declared device since 2026-10-24 (P40 retired, decision-employer-work-any-device); vetted housekeeping still runs through vetted_context (pinned blob check, policy via=vetted, receipts, P10); composed local git reaches the floor only at commit, merge-commit and push (H17-R11); each registered action runs only its declared argv shapes; the vetted remote deletion needs a readable process table (a ps-denying sandbox blocks it)",
+          "rules": "Claude, Cursor and Codex meet the same employer rows (P30-P32; Claude since 2026-10-06): branch -> PR -> human review, merge is human-only except Claude's pr-desk merge on Sean's explicit OK (P29), on every declared device since 2026-10-24 (P40 retired, decision-employer-work-any-device); vetted housekeeping still runs through vetted_context (pinned blob check, policy via=vetted, receipts, P10); composed local git reaches the floor only at commit, merge-commit and push (H17-R11); each registered action runs only its declared argv shapes; the vetted remote deletion needs a readable process table (a ps-denying sandbox blocks it)",
           "decision": "Sean 2026-09-23: keep blocking when ps is denied; the vetted prune runs with the sandbox off for that one command",
           "verified_by": [
             "fixture:TestActionPolicy",

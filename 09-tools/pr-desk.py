@@ -26,10 +26,13 @@ Actions (one per subcommand):
               - every check passed, was skipped, or is neutral (none failing, none still running);
               - its base is the repo's default branch and its head is not.
             Merge is human-only for every agent except through this script (action policy P29, Sean
-            2026-10-12: "I would be the engineer that would be reviewing this").
+            2026-10-12: "I would be the engineer that would be reviewing this"). Claude runs it only
+            after Sean's explicit OK for that PR, never on its own initiative.
 
-Scope: push, create and merge work only in the repos prune-our-branches names (DEFAULT_SLUGS, read from
-that file, so no new repo name is written here); the read actions work on any employer checkout.
+Scope: push and create work only in the repos prune-our-branches names (DEFAULT_SLUGS, read from that
+file, so no new repo name is written here). Merge works in any employer checkout (Sean 2026-11-24: "I'd
+like you to merge going forward with my ok"); the gate above, not a repo list, is what protects it. The
+read actions work on any employer checkout.
 
 Usage:
   python3 09-tools/pr-desk.py status   --repo /path/to/checkout --pr 87
@@ -117,6 +120,15 @@ def scope_slugs() -> set:
     except (OSError, SyntaxError, ValueError):
         pass
     return set()
+
+
+def in_scope(action: str, slug: str, owner_class: Any) -> bool:
+    """Where a write may act. Reads go anywhere; push/create only in scope_slugs(); merge in any employer repo."""
+    if action in ("push", "create"):
+        return slug in scope_slugs()
+    if action == "merge":
+        return owner_class == "employer" or slug in scope_slugs()
+    return True
 
 
 def argv_for(action: str, *, pr: Optional[int] = None, run: Optional[str] = None, method: str = "squash",
@@ -228,10 +240,10 @@ def run(action: str, repo: Path, *, pr: Optional[int], run_id: Optional[str], me
             p = ctx.run(argv, act, refs=refs, needs_employer_gh=employer_gh, timeout=NETWORK_TIMEOUT_S)
             return p.returncode, p.stdout or "", p.stderr or ""
 
-        writes = action in ("push", "create", "merge")
         slug = str(ctx.slug or "").casefold()
-        if writes and slug not in scope_slugs():
-            out(f"pr-desk: {action} works only in the repos in scope ({', '.join(sorted(scope_slugs())) or 'none found'}); this is {slug or 'an unknown repo'}")
+        if not in_scope(action, slug, res.get("owner_class")):
+            where = "employer repos" if action == "merge" else f"the repos in scope ({', '.join(sorted(scope_slugs())) or 'none found'})"
+            out(f"pr-desk: {action} works only in {where}; this is {slug or 'an unknown repo'}")
             return 4
         if action in ("push", "create"):
             p = ctx.query(["git", "symbolic-ref", "--short", "HEAD"])
@@ -310,6 +322,12 @@ def self_test() -> int:
         ok(not any(vault.argv_matches_shape(["git", *GH_CREDENTIAL, "push", "--force", "-u", "origin", "feat/x"], s) for s in (row.get("argv") or {}).get("push", [])), "--force is not a push shape")
         ok(not any(vault.argv_matches_shape(["git", *GH_CREDENTIAL, "push", "-u", "origin", "feat/x:main"], s) for s in (row.get("argv") or {}).get("push", [])), "a refspec onto another branch is not a push shape")
         ok(len(scope_slugs()) == 2, "the scope is the two repos prune-our-branches names")
+        ok(in_scope("merge", "acme/any-employer-repo", "employer"), "merge works in any employer repo")
+        ok(not in_scope("merge", "acme/some-repo", "third-party"), "merge refuses a third-party repo")
+        ok(not in_scope("merge", "", None), "merge refuses an unresolved repo")
+        ok(not in_scope("push", "acme/any-employer-repo", "employer"), "push stays in the two named repos")
+        ok(not in_scope("create", "acme/any-employer-repo", "employer"), "create stays in the two named repos")
+        ok(all(in_scope(a, s, "employer") for s in scope_slugs() for a in ("push", "create", "merge")), "the two named repos keep push, create and merge")
         ok(all(row["actions"][a] == "content-read" for a in ("status", "checks", "logs", "comments", "review-comments", "alerts")), "reads are content-read")
         ok(not vault.argv_matches_shape(["gh", "pr", "merge", "87", "--admin"], (row.get("argv") or {}).get("merge", [[]])[0]), "--admin is not a merge shape")
         ok(not any(vault.argv_matches_shape(["gh", "pr", "merge", "87", "--squash", "--admin"], s) for s in (row.get("argv") or {}).get("merge", [])), "no extra merge flags")
