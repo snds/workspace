@@ -467,6 +467,7 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `visual-qa-usability` | cross-cutting | `task completion paths`, `error prevention through visual design`, `learnability of interface patterns`, `efficiency of interaction flows`, `cognitive load assessment`, `visual feedback clarity` (+2) | `design-foundations` → `lead-visual-qa` → `visual-qa-usability` |
 | `visual-qa-ux-design` | cross-cutting | `user flows`, `navigation patterns`, `information architecture as expressed visually`, `low-to-high fidelity prototypes`, `journey maps`, `screen sequences` (+2) | `design-foundations` → `lead-visual-qa` → `visual-qa-ux-design` |
 | `web-automation` | cross-cutting | `browser automation`, `scrape`, `web scraping`, `headless browser`, `agent-browser`, `cdp` (+8) | `web-automation` |
+| `why-check` | cross-cutting | `ask why`, `why check`, `why was this designed`, `why is this grouped`, `why is this grouped`, `based on this reference` (+11) | `why-check` |
 | `workspace-bootstrap` | cross-cutting | `workspace-bootstrap`, `reload the workspace`, `run the handshake`, `ritual missing`, `load context`, `reconcile sessions` (+1) | `workspace-bootstrap` |
 
-_Curated routes: 325 · Registry rows: 121_
+_Curated routes: 325 · Registry rows: 122_

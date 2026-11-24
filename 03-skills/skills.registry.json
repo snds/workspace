@@ -10,9 +10,9 @@
     "cross-cutting": 3
   },
   "counts": {
-    "total": 334,
+    "total": 335,
     "by_tier": {
-      "cross-cutting": 55,
+      "cross-cutting": 56,
       "foundation": 24,
       "hub": 43,
       "spoke": 212
@@ -2925,7 +2925,8 @@
         "interactive-capture-eval",
         "realtime-visual-craft",
         "plan-ahead",
-        "self-improve"
+        "self-improve",
+        "why-check"
       ],
       "governed_by": [],
       "governs": [],
@@ -2959,7 +2960,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:4df1507743c51b74c6b0d33a5e93da5e607460a27029912ed1a15a192b9660ba"
+      "hash": "sha256:97b98c8556fe66ea7c7c199a765c7c9795e30a88e4f69e4deebf56e99d4a770e"
     },
     "fe-accessibility": {
       "path": "03-skills/fe-accessibility/SKILL.md",
@@ -6594,7 +6595,9 @@
       "prerequisites": [
         "design-foundations"
       ],
-      "related": [],
+      "related": [
+        "why-check"
+      ],
       "governed_by": [],
       "governs": [],
       "triggers": [
@@ -6626,7 +6629,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:3338e2df801c43a21399b8e38f9b94bf0d994f9525b7463a6c01d930a99ed207",
+      "hash": "sha256:869f84f0190967ff5011a76faf8bb6772b7c64896d4f520acdc1c2ce245efd93",
       "area": "ux"
     },
     "lead-vector-designer": {
@@ -11143,7 +11146,8 @@
         "design-engineer",
         "realtime-visual-craft",
         "visual-prove-engine",
-        "gd-generation-tooling"
+        "gd-generation-tooling",
+        "why-check"
       ],
       "governed_by": [],
       "governs": [],
@@ -11169,7 +11173,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:6d4482959b54e74f7810a520f580e855270e920effb660ce7cfd99112e5399fa"
+      "hash": "sha256:c68e462e5111d726d78bacadf5c997f77b050ed013957f535e7726825c1f87fb"
     },
     "web-3d-extensions": {
       "path": "03-skills/web-3d-extensions/SKILL.md",
@@ -11288,6 +11292,50 @@
       "defers_to": [],
       "rigor_role": null,
       "hash": "sha256:3f76a8d1b317e5b6791a0fe39c93b2911f2791d49c37d476969c53dc3ec0cfb1"
+    },
+    "why-check": {
+      "path": "03-skills/why-check/SKILL.md",
+      "tier": "cross-cutting",
+      "domain": "quality",
+      "hub": null,
+      "prerequisites": [],
+      "related": [
+        "lead-ux-designer",
+        "failure-mode-premortem",
+        "close-out",
+        "plan-ahead",
+        "visual-reference-replication",
+        "self-improve",
+        "lead-research"
+      ],
+      "governed_by": [],
+      "governs": [],
+      "triggers": [
+        "ask why",
+        "why check",
+        "why was this designed",
+        "why is this grouped",
+        "why is this grouped",
+        "based on this reference",
+        "used as a reference",
+        "as inspiration",
+        "inspired by this",
+        "modeled on",
+        "model it on",
+        "copy the structure",
+        "follow this example",
+        "port this pattern",
+        "reference trap",
+        "rationale check",
+        "chesterton's fence"
+      ],
+      "surfaces": [
+        "*"
+      ],
+      "requires": [],
+      "defers_to": [],
+      "rigor_role": "command-hub",
+      "hash": "sha256:0dc897f0a3d14e55b9c4ea40fe06b117a0742386f861879511cf3207ff508e9c"
     },
     "workspace-bootstrap": {
       "path": "03-skills/workspace-bootstrap/SKILL.md",
@@ -12913,6 +12961,9 @@
       "science-foundations",
       "lead-game-developer",
       "webgpu-advanced-rendering"
+    ],
+    "why-check": [
+      "why-check"
     ],
     "workspace-bootstrap": [
       "workspace-bootstrap"

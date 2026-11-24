@@ -16,6 +16,7 @@ tier: hub
 domain: design
 area: ux
 prerequisites: [design-foundations]
+related: [why-check]
 spec_version: "2.1"
 
 ---
@@ -282,3 +283,4 @@ causes real errors with real consequences.
 ## Related
 - foundation → [[design-foundations]]
 - spoke → [[ux-ai-product-design]] · [[ux-component-library]] · [[ux-interaction-design]] · [[ux-performance-perception]] · [[ux-research-synthesis]] · [[ux-service-design]] · [[ux-writing]]
+- peer ↔ [[why-check]]

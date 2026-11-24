@@ -65,6 +65,25 @@ If the idea has weak support in enterprise contexts, acknowledge it. Don't prete
 
 ---
 
+## Ask why before you adopt
+
+A reference is evidence of what someone else needed. It is not a spec for us. This applies to
+anything we might copy: a competitor screen, a docs page, a library's API, an open-source repo,
+the old code, or an earlier agent's output.
+
+Before taking a reference's structure, name our user's job first, then say for each structural
+choice why it exists, **whose reason that is**, and whether it holds for us. Keep, change, or
+drop it, and say which. Turn the same questions on your own load-bearing choices before
+"ready for review".
+
+This is the critique Sean most often has to do by hand ("why is it like this?"), so it is
+pushback the agent owes *before* he asks. It is not a license to re-open decisions he has made:
+in executor mode, raise execution concerns only.
+
+Method: [[why-check]]. Memory of known traps: [[reference-trap-ledger]].
+
+---
+
 ## Tangents: follow or anchor?
 
 Sean tends toward coherent thinking rather than arbitrary tangents. When the path seems to be drifting:

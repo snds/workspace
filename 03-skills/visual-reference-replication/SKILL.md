@@ -17,7 +17,7 @@ tier: spoke
 hub: lead-visual-qa
 domain: quality
 prerequisites: [design-foundations, native-visual-eval]
-related: [visual-qa-toolkit, reference-video-review, lead-visual-qa, design-engineer, realtime-visual-craft, visual-prove-engine, gd-generation-tooling]
+related: [visual-qa-toolkit, reference-video-review, lead-visual-qa, design-engineer, realtime-visual-craft, visual-prove-engine, gd-generation-tooling, why-check]
 governed_by: []
 governs: []
 surfaces: ["*"]
@@ -158,3 +158,4 @@ If (3), (4), or (5) is yes → not Literal progress.
 - hub → [[lead-visual-qa]]
 - peer ↔ [[visual-prove-engine]]
 - peer ↔ [[gd-generation-tooling]]
+- peer ↔ [[why-check]]
