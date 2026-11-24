@@ -148,6 +148,7 @@ copilot/memory/
 !09-tools/*.intent.lock.json
 # research-check.py's manifest has been tracked since f278851; the script itself never was.
 !09-tools/research-check.py
+!09-tools/why-check.py
 !09-tools/content-check.py
 !09-tools/browser-check.py
 !09-tools/intent_scope.py
