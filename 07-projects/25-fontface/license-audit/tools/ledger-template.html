@@ -1,0 +1,336 @@
+<title>Font License Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: filter rail + ledger list; a license panel slides over from the right. Cool slate neutrals, ink-blue accent, semantic confidence colours. */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --sunk: #eceef2; --line: #d9dde4; --fg: #1b2230; --muted: #5d6676; --faint: #8a93a3;
+  --accent: #2a4dd0; --accent-soft: #e4e9fb; --accent-fg: #ffffff;
+  --ok: #1f7a4d; --ok-soft: #dff2e8; --teal: #0f6f7a; --teal-soft: #dcf0f2; --warn: #9a5b00; --warn-soft: #fbecd2;
+  --none: #6b7280; --none-soft: #eceef2; --bad: #b42335; --bad-soft: #fbe3e6;
+  --shadow: 0 10px 40px rgba(20, 28, 48, .18);
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f131b; --surface: #161b25; --sunk: #1d2330; --line: #2a3242; --fg: #e6e9ef; --muted: #a3acbc; --faint: #737d8f;
+  --accent: #8ea7ff; --accent-soft: #212b4d; --accent-fg: #0f131b;
+  --ok: #6fd3a0; --ok-soft: #173327; --teal: #6cc9d3; --teal-soft: #153137; --warn: #f0b75e; --warn-soft: #3a2c12;
+  --none: #9aa3b2; --none-soft: #222837; --bad: #ff8b98; --bad-soft: #3a1a20; --shadow: 0 10px 40px rgba(0,0,0,.5); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f131b; --surface: #161b25; --sunk: #1d2330; --line: #2a3242; --fg: #e6e9ef; --muted: #a3acbc; --faint: #737d8f;
+  --accent: #8ea7ff; --accent-soft: #212b4d; --accent-fg: #0f131b;
+  --ok: #6fd3a0; --ok-soft: #173327; --teal: #6cc9d3; --teal-soft: #153137; --warn: #f0b75e; --warn-soft: #3a2c12;
+  --none: #9aa3b2; --none-soft: #222837; --bad: #ff8b98; --bad-soft: #3a1a20; --shadow: 0 10px 40px rgba(0,0,0,.5); color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 14px/1.5 var(--f-body); }
+.wrap { max-width: 1320px; margin: 0 auto; padding-inline: 20px; padding-block: 24px 48px; display: grid; gap: 20px }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; letter-spacing: -.01em }
+h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 700 }
+.lede { color: var(--muted); max-width: 70ch; margin: 4px 0 0 }
+.mono { font-family: var(--f-mono); font-size: 12.5px }
+.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); font-weight: 600 }
+button { font: inherit; color: inherit }
+a { color: var(--accent) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px }
+
+/* summary bar: share of families by license group, clickable */
+.summary { display: grid; gap: 10px }
+.bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--sunk) }
+.bar span { display: block; height: 100% }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px }
+.legend button { background: none; border: 0; padding: 2px 0; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; color: var(--muted) }
+.legend button[aria-pressed="true"] { color: var(--fg); font-weight: 600 }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block }
+.legend b { font-variant-numeric: tabular-nums; color: var(--fg); font-weight: 600 }
+
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px; align-items: start }
+@media (max-width: 820px) { .layout { grid-template-columns: minmax(0, 1fr) } }
+.rail { display: grid; gap: 18px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px) }
+@media (max-width: 820px) { .rail { position: static } }
+.rail fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px }
+.rail legend { padding: 0; margin-bottom: 4px }
+.chk { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--fg); padding: 2px 0 }
+.chk input { accent-color: var(--accent); margin: 0 }
+.chk .n { margin-left: auto; color: var(--faint); font-variant-numeric: tabular-nums; font-size: 12px }
+.search { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--fg); font: inherit }
+.search:focus { border-color: var(--accent); outline: none }
+.reset { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; cursor: pointer; color: var(--muted) }
+.reset:hover { color: var(--fg); border-color: var(--faint) }
+
+.listhead { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; margin-bottom: 8px }
+.listhead select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg) }
+.count { color: var(--muted) } .count b { color: var(--fg); font-variant-numeric: tabular-nums }
+.ledger { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden }
+.row { display: grid; grid-template-columns: 6px minmax(0, 1.6fr) minmax(0, 1.4fr) 110px 54px; gap: 14px; align-items: center;
+  padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); cursor: pointer; width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; text-align: left }
+.row:last-child { border-bottom: 0 }
+.row:hover { background: var(--sunk) }
+.row .stripe { align-self: stretch; border-radius: 0 3px 3px 0 }
+.row .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.row .sub { color: var(--faint); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.row .lic { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted) }
+.row .files { text-align: right; color: var(--faint); font-variant-numeric: tabular-nums; font-size: 12px }
+@media (max-width: 640px) { .row { grid-template-columns: 6px minmax(0, 1fr) auto; } .row .lic, .row .files { display: none } }
+.pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 500; white-space: nowrap }
+.c0 { background: var(--ok-soft); color: var(--ok) } .c1 { background: var(--teal-soft); color: var(--teal) }
+.c2 { background: var(--warn-soft); color: var(--warn) } .c3 { background: var(--none-soft); color: var(--none) }
+.s0 { background: var(--ok) } .s1 { background: var(--teal) } .s2 { background: var(--warn) } .s3 { background: var(--line) }
+.flag { background: var(--bad-soft); color: var(--bad) }
+.tagflag { background: var(--sunk); color: var(--muted) }
+.more { display: block; width: 100%; padding: 12px; background: var(--sunk); border: 0; cursor: pointer; color: var(--accent); font-weight: 500 }
+.empty { padding: 40px 20px; text-align: center; color: var(--muted) }
+
+/* attention list */
+.attn { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 10px }
+.attn ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--muted) }
+.attn li b { color: var(--fg); font-weight: 600 }
+.attn button.link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; font: inherit }
+
+/* license panel */
+.scrim { position: fixed; inset: 0; background: rgba(10, 14, 24, .35); z-index: 10 }
+.panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(680px, 100%); background: var(--surface); z-index: 11; box-shadow: var(--shadow);
+  display: grid; grid-template-rows: auto minmax(0, 1fr); padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px) }
+.panel header { padding: 18px 20px 14px; border-bottom: 1px solid var(--line); display: grid; gap: 8px }
+.panel .top { display: flex; gap: 12px; align-items: start; justify-content: space-between }
+.panel h2 { font-size: 24px; overflow-wrap: anywhere }
+.close { background: var(--sunk); border: 0; border-radius: 8px; width: 34px; height: 34px; cursor: pointer; font-size: 18px; line-height: 1; flex: none }
+.panel .body { overflow-y: auto; padding: 16px 20px 28px; display: grid; gap: 18px; align-content: start }
+.kv { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px 14px }
+.kv dt { color: var(--faint); font-size: 12.5px } .kv dd { margin: 0; overflow-wrap: anywhere }
+@media (max-width: 520px) { .kv { grid-template-columns: minmax(0, 1fr) } .kv dt { margin-top: 6px } }
+.evidence { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none }
+.evidence li { background: var(--sunk); border-radius: 8px; padding: 8px 10px; overflow-wrap: anywhere }
+.note { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 8px 12px; border-radius: 0 8px 8px 0; color: var(--fg) }
+.ftable { width: 100%; border-collapse: collapse; font-size: 13px }
+.ftable th { text-align: left; font-weight: 600; color: var(--faint); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; padding: 6px 8px; border-bottom: 1px solid var(--line) }
+.ftable td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top }
+.ftable td.p { overflow-wrap: anywhere; min-width: 160px }
+.tablewrap { overflow-x: auto }
+.copy { background: none; border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; cursor: pointer; color: var(--muted); font-size: 12px }
+.foot { color: var(--faint); font-size: 12.5px; max-width: 80ch }
+@media (prefers-reduced-motion: no-preference) { .panel { animation: slide .18s ease-out } @keyframes slide { from { transform: translateX(24px); opacity: .6 } } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">04-Creative / 05-Fonts · registry of 13 Oct 2026</div>
+    <h1>Font License Ledger</h1>
+    <p class="lede">Every family in the font library with the license it falls under and the proof behind it. Select a family to open its license panel.</p>
+  </header>
+
+  <section class="summary" aria-label="Families by license">
+    <div class="bar" id="bar"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="attn" aria-labelledby="attn-h">
+    <h3 id="attn-h" style="font-size:17px">Needs your attention</h3>
+    <ul id="attn"></ul>
+  </section>
+
+  <div class="layout">
+    <aside class="rail" aria-label="Filters">
+      <input class="search" id="q" type="search" placeholder="Family, PostScript name, foundry…" aria-label="Search families">
+      <fieldset id="f-conf"><legend class="eyebrow">Confidence</legend></fieldset>
+      <fieldset id="f-group"><legend class="eyebrow">License</legend></fieldset>
+      <fieldset id="f-flag"><legend class="eyebrow">Flags</legend></fieldset>
+      <button class="reset" id="reset" type="button">Clear filters</button>
+    </aside>
+
+    <main style="min-width:0">
+      <div class="listhead">
+        <div class="count" id="count"></div>
+        <label class="count">Sort
+          <select id="sort">
+            <option value="name">Name</option>
+            <option value="conf">Confidence</option>
+            <option value="files">Most files</option>
+            <option value="type">License type</option>
+          </select>
+        </label>
+      </div>
+      <div class="ledger" id="ledger" role="list"></div>
+    </main>
+  </div>
+
+  <p class="foot">Confidence: <b>confirmed</b> means a receipt, order folder or license file was found. <b>Strong</b> means the license text is built into the font. <b>Inferred</b> means the foundry or an EULA link is known but no proof of purchase was found. <b>Unknown</b> means nothing was found in the font library, the rest of Google Drive or Gmail receipts. Source files: <span class="mono">05-Fonts/00-Licensing/license-registry.csv</span> and <span class="mono">license-by-file.csv</span>.</p>
+</div>
+
+<div id="scrim" class="scrim" hidden></div>
+<aside id="panel" class="panel" hidden role="dialog" aria-modal="true" aria-labelledby="p-title"></aside>
+
+<script>
+const D = __DATA__;
+
+const GROUP_COLOR = { "Purchased": "var(--ok)", "Open source": "var(--teal)", "Free license": "#6b8f3a", "Personal use only": "var(--bad)", "Web only": "#4f7cac",
+  "Trial / demo": "#b0479e", "Restricted": "#7a4ad0", "Commercial, unverified": "var(--warn)", "Unknown": "var(--line)" };
+const CONF_LABEL = ["Confirmed", "Strong", "Inferred", "Unknown"];
+const FLAG_LABEL = { "no embedding": "No embedding", "personal use only": "Personal use only", "possibly employer/client-licensed": "Employer or client license", "web file": "Has web files", "bundled with an OS/Office (licensed with that software)": "Bundled with OS/Office", "YWFT house font (not in YWFT account)": "YWFT house font, unlicensed" };
+const NOTES = {
+  "berkeley-mono": "The 2023 Berkeley Graphics license is a 1-seat personal license. Check it before client or commercial work. Web files are covered by the 2026 U.S. Graphics web-font purchase.",
+  "berkeley-mono-variable": "Same 2023 personal 1-seat license as berkeley-mono.",
+  "BerkeleyMono": "Web fonts bought from U.S. Graphics Co. on 12 Feb 2026. Desktop use falls under the 2023 personal license.",
+  "American Captain 01": "The MyFonts receipt names Branden Thompson, probably a client, as the license owner.",
+  "FontBase": "This folder mixes about 1,100 fonts from many sources. Open it to see the license file by file. The American Captain purchase also covers Patrius, Patrius 01/02 and Eternal. The Korataki files here are older than the v3.000 files in your 2012 Linotype order.",
+  "Crossover": "One of 32 YWFT house families (Crossover, Unisect, Pakt and others). YouWorkForThem has no license for them in your account.",  "Ardela Edge X03": "The web/ TTF says desktop use is prohibited. The desktop license comes from the YWFT order and covers the OTFs.",
+  "BB Strata Pro TX": "The web/ TTF says desktop use is prohibited. The desktop license comes from the YWFT order and covers the OTFs.",
+  "Rouben": "The web/ TTF says desktop use is prohibited. The desktop license comes from the YWFT order and covers the OTFs.",
+  "Avenir LT Std": "The 5-computer Adobe EULA came from a backup of a work computer. Confirm it was bought personally and not by an employer.",
+  "AvenirNext forINTUIT": "A custom Avenir Next cut made for Intuit. It is almost certainly licensed to Intuit, not to you.",
+  "Avenir Next LT W01": "fonts.com web fonts (W01). Linotype's terms limit these to web use.",
+  "Avenir Next W01": "fonts.com web fonts (W01). Linotype's terms limit these to web use.",
+  "TransducerTRIAL": "Trial version. JTD's trial license does not allow production work.",
+  "Amazon Ember": "Amazon's brand typeface. Its guidelines limit use to Amazon-related work.",
+  "MonoLisa": "Bought in 2022 (Plus tier). Version 3 is a paid upgrade, so these files are v1 or v2."
+};
+const MISSING = [];
+
+const groupOf = t => D.groups[t];
+const fams = D.fams.map((f, i) => {
+  const ps = f.f.map(x => x[1]).join(" ");
+  return { ...f, i, g: groupOf(f.t), hay: (f.n + " " + f.fam.join(" ") + " " + f.fo + " " + ps).toLowerCase() };
+});
+
+const S = { q: "", conf: new Set(), group: new Set(), flag: new Set(), sort: "name", limit: 200 };
+try { const s = JSON.parse(localStorage.getItem("ledger-filters") || "null"); if (s) { S.q = s.q || ""; S.sort = s.sort || "name"; ["conf","group","flag"].forEach(k => (s[k] || []).forEach(v => S[k].add(v))) } } catch (e) {}
+const save = () => { try { localStorage.setItem("ledger-filters", JSON.stringify({ q: S.q, sort: S.sort, conf: [...S.conf], group: [...S.group], flag: [...S.flag] })) } catch (e) {} };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const confPill = c => `<span class="pill c${c}">${CONF_LABEL[c]}</span>`;
+const driveUrl = id => "https://drive.google.com/file/d/" + encodeURIComponent(id) + "/view";
+
+function matches(f) {
+  if (S.q && !f.hay.includes(S.q)) return false;
+  if (S.conf.size && !S.conf.has(f.c)) return false;
+  if (S.group.size && !(S.group.has(f.g) || f.f.some(x => S.group.has(groupOf(x[2]))))) return false;
+  if (S.flag.size && ![...S.flag].every(fl => f.fl.includes(fl) || (fl === -1 && NOTES[f.n]))) return false;
+  return true;
+}
+
+function buildFilters() {
+  const counts = (fn) => { const m = new Map(); fams.forEach(f => fn(f).forEach(k => m.set(k, (m.get(k) || 0) + 1))); return m };
+  const cc = counts(f => [f.c]), gc = counts(f => [...new Set([f.g, ...f.f.map(x => groupOf(x[2]))])]), fc = counts(f => f.fl.concat(NOTES[f.n] ? [-1] : []));
+  $("f-conf").insertAdjacentHTML("beforeend", D.conf.map((c, i) =>
+    `<label class="chk"><input type="checkbox" id="conf-${i}" data-k="conf" data-v="${i}"><span class="pill c${i}">${CONF_LABEL[i]}</span><span class="n">${cc.get(i) || 0}</span></label>`).join(""));
+  $("f-group").insertAdjacentHTML("beforeend", D.groupOrder.map((g, i) =>
+    `<label class="chk"><input type="checkbox" id="grp-${i}" data-k="group" data-v="${esc(g)}"><i style="width:10px;height:10px;border-radius:3px;background:${GROUP_COLOR[g]}"></i>${esc(g)}<span class="n">${gc.get(g) || 0}</span></label>`).join(""));
+  $("f-flag").insertAdjacentHTML("beforeend", [[-1, "Has a note"]].concat(D.flags.map((f, i) => [i, FLAG_LABEL[f] || f])).map(([v, l]) =>
+    `<label class="chk"><input type="checkbox" id="flag-${v}" data-k="flag" data-v="${v}">${esc(l)}<span class="n">${fc.get(v) || 0}</span></label>`).join(""));
+  document.querySelectorAll(".rail input[type=checkbox]").forEach(cb => {
+    const k = cb.dataset.k, v = k === "group" ? cb.dataset.v : +cb.dataset.v;
+    cb.checked = S[k].has(v);
+    cb.addEventListener("change", () => { cb.checked ? S[k].add(v) : S[k].delete(v); S.limit = 200; render() });
+  });
+}
+
+function buildSummary() {
+  const total = fams.length, by = new Map();
+  fams.forEach(f => by.set(f.g, (by.get(f.g) || 0) + 1));
+  $("bar").innerHTML = D.groupOrder.map(g => by.get(g) ? `<span title="${esc(g)}: ${by.get(g)}" style="width:${by.get(g) / total * 100}%;background:${GROUP_COLOR[g]}"></span>` : "").join("");
+  $("legend").innerHTML = D.groupOrder.filter(g => by.get(g)).map(g =>
+    `<button type="button" data-g="${esc(g)}" aria-pressed="${S.group.has(g)}"><i style="background:${GROUP_COLOR[g]}"></i>${esc(g)} <b>${by.get(g).toLocaleString()}</b></button>`).join("");
+  $("legend").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const g = b.dataset.g; S.group.has(g) ? S.group.delete(g) : S.group.add(g);
+    document.querySelectorAll('#f-group input').forEach(cb => cb.checked = S.group.has(cb.dataset.v)); S.limit = 200; render();
+  }));
+}
+
+function buildAttention() {
+  const items = Object.keys(NOTES).filter(n => fams.some(f => f.n === n)).slice(0, 7).map(n =>
+    `<li><button class="link" type="button" data-open="${esc(n)}">${esc(n)}</button>: ${esc(NOTES[n])}</li>`);
+  if (MISSING.length) items.push(`<li><b>Bought but not in the library:</b> ${MISSING.map(m => esc(m[0])).join(", ")}.</li>`);
+  items.push(`<li><b>YWFT house fonts:</b> 32 families by YouWorkForThem itself (Crossover, Unisect, Pakt and others) have no license in your YWFT account. Filter by the "YWFT house font" flag to see them.</li>`);
+  items.push(`<li><b>Corporate Std Normal</b> (MyFonts, 2016): the download link is broken on Monotype's side. Your library already has CorporateURW-Reg.</li>`);
+  items.push(`<li><b>The Merry Christmas Font Bundle</b> (fontbundles.net, now Design Bundles, 24 Dec 2015, Premium license): the invoice is in <span class="mono">00-Licensing/DesignBundles</span>, but the font list could not be recovered. The original download email went to ssands@sndsportfolio.com.</li>`);
+  items.push(`<li><b>Envato Elements and other old purchases:</b> checked in October 2026; the accounts no longer hold the purchases, invoices or license certificates.</li>`);
+  $("attn").innerHTML = items.join("");
+  $("attn").querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => openPanel(fams.find(f => f.n === b.dataset.open))));
+}
+
+function sorted(list) {
+  const by = { name: (a, b) => a.n.localeCompare(b.n, undefined, { sensitivity: "base" }), conf: (a, b) => a.c - b.c || a.n.localeCompare(b.n),
+    files: (a, b) => b.f.length - a.f.length || a.n.localeCompare(b.n), type: (a, b) => D.types[a.t].localeCompare(D.types[b.t]) || a.n.localeCompare(b.n) };
+  return list.slice().sort(by[S.sort]);
+}
+
+function render() {
+  save();
+  $("legend").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", S.group.has(b.dataset.g)));
+  const list = sorted(fams.filter(matches));
+  const nf = list.reduce((s, f) => s + f.f.length, 0);
+  $("count").innerHTML = `<b>${list.length.toLocaleString()}</b> families · <b>${nf.toLocaleString()}</b> files`;
+  if (!list.length) { $("ledger").innerHTML = `<div class="empty">No families match. Clear a filter or try a shorter search.</div>`; return }
+  $("ledger").innerHTML = list.slice(0, S.limit).map(f => `
+    <button class="row" type="button" role="listitem" data-i="${f.i}">
+      <span class="stripe s${f.c}"></span>
+      <span style="min-width:0"><div class="name">${esc(f.n)}</div><div class="sub">${esc(f.fo || f.fam.join(", ") || "—")}</div></span>
+      <span class="lic">${esc(D.types[f.t])}${NOTES[f.n] ? ' <span class="pill flag">note</span>' : ""}</span>
+      ${confPill(f.c)}
+      <span class="files">${f.f.length} file${f.f.length === 1 ? "" : "s"}</span>
+    </button>`).join("") + (list.length > S.limit ? `<button class="more" type="button" id="more">Show ${Math.min(400, list.length - S.limit)} more of ${(list.length - S.limit).toLocaleString()} remaining</button>` : "");
+  $("ledger").querySelectorAll(".row").forEach(r => r.addEventListener("click", () => openPanel(fams[+r.dataset.i])));
+  const m = $("more"); if (m) m.addEventListener("click", () => { S.limit += 400; render() });
+}
+
+let lastFocus = null;
+function openPanel(f) {
+  if (!f) return;
+  lastFocus = document.activeElement;
+  const ev = f.e.split(" | ").filter(Boolean);
+  const types = [...new Set(f.f.map(x => x[2]))];
+  const urlLink = f.u ? (/^https?:/i.test(f.u) ? `<a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.u)}</a>` : esc(f.u)) : "";
+  const isOFL = /OFL/.test(D.types[f.t]);
+  $("panel").innerHTML = `
+    <header>
+      <div class="top"><div style="min-width:0"><div class="eyebrow">License panel</div><h2 id="p-title">${esc(f.n)}</h2></div>
+        <button class="close" type="button" id="close" aria-label="Close license panel">×</button></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${confPill(f.c)}<span class="pill" style="background:var(--accent-soft);color:var(--accent)">${esc(D.types[f.t])}</span>
+        ${f.fl.map(i => `<span class="pill ${D.flags[i] === "web file" ? "tagflag" : "flag"}">${esc(FLAG_LABEL[D.flags[i]] || D.flags[i])}</span>`).join("")}</div>
+    </header>
+    <div class="body">
+      ${NOTES[f.n] ? `<div class="note">${esc(NOTES[f.n])}</div>` : ""}
+      <dl class="kv">
+        <dt>Family names</dt><dd>${esc(f.fam.join(", ") || "—")}</dd>
+        <dt>Foundry</dt><dd>${esc(f.fo || "Not identified")}</dd>
+        <dt>License link</dt><dd>${urlLink || (isOFL ? `<a href="https://openfontlicense.org/open-font-license-official-text/" target="_blank" rel="noopener">SIL Open Font License 1.1 (official text)</a>` : "None embedded in the fonts")}</dd>
+        <dt>Copyright</dt><dd>${esc(f.cp || "—")}</dd>
+        ${types.length > 1 ? `<dt>Mixed licenses</dt><dd>${types.map(t => esc(D.types[t])).join("<br>")}</dd>` : ""}
+      </dl>
+      <div><div class="eyebrow" style="margin-bottom:6px">Evidence</div>
+        <ul class="evidence">${ev.map(e => `<li>${esc(e)}</li>`).join("") || "<li>No license evidence found.</li>"}</ul></div>
+      ${f.d.length ? `<div><div class="eyebrow" style="margin-bottom:6px">License documents in this folder</div><ul class="evidence">${f.d.map(d => `<li class="mono">${esc(d)}</li>`).join("")}</ul></div>` : ""}
+      <div><div class="eyebrow" style="margin-bottom:6px">Files (${f.f.length})</div>
+        <div class="tablewrap"><table class="ftable"><thead><tr><th>File</th><th>PostScript name</th><th>License</th><th>Embedding</th></tr></thead><tbody>
+        ${f.f.map(x => `<tr><td class="p"><a href="${driveUrl(x[5])}" target="_blank" rel="noopener">${esc(x[0])}</a></td>
+          <td class="mono">${esc(x[1] || "—")}${x[1] ? ` <button class="copy" type="button" data-copy="${esc(x[1])}" aria-label="Copy PostScript name">Copy</button>` : ""}</td>
+          <td>${x[2] === f.t ? '<span style="color:var(--faint)">Same</span>' : esc(D.types[x[2]])} ${x[3] !== f.c ? confPill(x[3]) : ""}</td>
+          <td>${esc(x[6] || "—")}</td></tr>`).join("")}
+        </tbody></table></div></div>
+    </div>`;
+  $("panel").hidden = false; $("scrim").hidden = false;
+  $("close").addEventListener("click", closePanel);
+  $("panel").querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
+    const t = b.dataset.copy;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { b.textContent = "Copied" }).catch(() => {
+      const r = document.createRange(); r.selectNodeContents(b.previousSibling || b); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Selected";
+    });
+  }));
+  $("close").focus();
+}
+function closePanel() { $("panel").hidden = true; $("scrim").hidden = true; if (lastFocus) lastFocus.focus() }
+$("scrim").addEventListener("click", closePanel);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("panel").hidden) closePanel() });
+
+$("q").value = S.q; $("sort").value = S.sort;
+let t; $("q").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => { S.q = e.target.value.trim().toLowerCase(); S.limit = 200; render() }, 120) });
+$("sort").addEventListener("change", e => { S.sort = e.target.value; render() });
+$("reset").addEventListener("click", () => { S.q = ""; $("q").value = ""; ["conf", "group", "flag"].forEach(k => S[k].clear());
+  document.querySelectorAll(".rail input[type=checkbox]").forEach(cb => cb.checked = false); S.limit = 200; render() });
+
+buildSummary(); buildFilters(); buildAttention(); render();
+</script>
