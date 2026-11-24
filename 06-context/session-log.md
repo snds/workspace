@@ -91,6 +91,7 @@ Keep entries concise. This is a handoff log, not a journal.
 
 
 
+
 SessionID: 2026-10-28-mbp-696ee2-plan13
 
 ## 2026-10-28 — Plan 13 and W0–W2 merged · Claude Opus 5.5 / Claude Code / Work MBP
@@ -210,6 +211,17 @@ SessionID: 2026-10-26-cloud-w6fan1-s
 
 
 
+
+## Session Block — 2026-11-06 · Claude Opus 5.5 / Claude Code / Enterprise PC
+SessionID: windows-harness-honest-2026-11-06
+
+- **Did:** made `workspace-harness.py` safe and truthful on Windows. New `09-tools/win_compat.py` runs the gate chain in a throwaway home with no `gh` login and makes fixture stubs really intercept. A gate that cannot run says why and shows as SKIPPED; off Windows exit 3 stays a failure.
+- **Real bugs fixed:** `profile_resolve._is_under` never matched on Windows, which switched off the employer path walls (seen in `backup-projects`). `pin_lib` needed `pwd`; its real-home guard now asks the OS, not an env var. `externals` sent Ctrl+C-class `os.kill(pid, 0)` risk is gone and it reads tracked-symlink placeholders. `nightly`'s pre-commit lane skipped itself on an export path error.
+- **Incident:** before the sandbox existed, a self-test ignored its fake HOME and rebuilt the real `~/.claude/local-plugins/snds-local` with paths into a temporary worktree. Rebuilt from the main checkout with `build-local-skill-plugin.py --plugin`; no other real-home change found.
+- **State:** verdict on the Enterprise PC is FAIL for one real defect (`07-projects/28-lockdown/roadmap.html` links `#d121`, which has no id; also on main, unrelated to Windows), with 15 gates named as not verified there. `core.longpaths` set in the main checkout's `.git/config` and in `bootstrap.ps1`.
+- **Next:** Developer Mode on this PC would unlock the symlink gates; expect new honest failures behind them. Running one tool's `--self-test` alone on Windows is still outside the sandbox; use the harness or `test-validators.py`.
+
+### 2026-11-06 — Plan 16, the change evaluator: approved and built through step 6a
 
 ## Session Block — 2026-11-06 · Claude Opus 5.5 / Claude Code / Enterprise PC
 SessionID: windows-harness-honest-2026-11-06
@@ -609,4 +621,53 @@ Open:
 - Sean presses Restart to update in Synapse (⌘K) to take the staged build; then check it runs from ~/Applications. Not confirmed in this session.
 - The access bundle's provisioning profile expires 2026-11-24; renew it in Xcode or the signed access bundle stops building.
 - The post-merge rebuild skips the Synapse checkout whenever it isn't on main ("left alone").
+Date: 2026-10-15
+Machine: cloud VM (Claude Code on the web)
+Surface: Claude Code (cloud session)
+Agent: Claude Opus 5.5, then Claude Fable 5.1 after a mid-session model switch
+Project(s): 28-lockdown (new)
+Summary: Sean asked for a feature-for-feature replication plan for 1Password, Bitwarden, Proton Pass, and Vaultwarden, plus Apple Passwords and other ecosystems, with the extra idea of signing in through vendors' own systems (Steam QR, Adobe, Battle.net). Ran four parallel research agents, then a verify-and-synthesise workflow: three gap sweeps (missed competitors, novel features, more login bridges), eight skeptical fact-checkers over 45 claims, a 201-feature matrix across 9 products, an 11,600-word brief, and a critic pass that reconciled both against the fact-check. Built a report page with a filterable matrix and published it (https://claude.ai/artifact/PT8FzNxTVLzrUr3AdVWHry). Pushed the research as the first commit on snds/lockdown main (e6d9248; the repo was empty, so no PR). Scaffolded 07-projects/28-lockdown (28 because 27 is the machine-local unraidTheme) and registered it in project-context, project-registry, _PROJECTS, and .gitignore.
+Key findings: being an OS passkey provider gives cross-device QR sign-in for free on iOS (Apple staff confirmed) and on Android 14+; Steam QR approval is feasible via a tolerated reverse-engineered protocol and only authenticator removal costs the 15-day hold; Battle.net and Adobe should use passkeys; TV device-code activation (RFC 8628) is the legitimate generalisation; the security bar is the ETH Zurich hostile-server model.
+Corrections from the fact-check: Proton Pass SSH agent has shipped; Apple's AI password change slipped past iOS 27.0; 1Password Mac AutoFill is GA since 2026-08-11; Windows passkey plug-ins were announced for 1Password and Bitwarden the same day.
+Open: Sean's three decisions (positioning, Steam bridge, team size). close-out-dispatch found no command hub for this prompt (SKIP, not verified).
+--- END BLOCK ---
+
+### 2026-10-14 — Doctor fixes, /optimize audit applied, trigger review
+
+SessionID: 2026-10-14-work-optrev
+HostSession: 3931acbb-a691-4c1f-b44a-eab73c9a54ee
+--- SESSION BLOCK ---
+Date: 2026-10-14
+Machine: Work MacBook Pro
+Surface: Claude Code
+Agent: Claude Opus 5.5
+Project(s): 19-workspace-brain (workspace infrastructure); pending lines for 13-legion, 24-vale, 25-fontface
+Summary: Verified Sean's pin / git-hooks / overlay v6 install, fixed two doctor gaps, ran /optimize (53 findings), applied every fix through five parallel passes, then narrowed 22 bare-word triggers. Enterprise is active again.
+Artifacts:
+  - d3c4788 — doctor: the session-start hook heals from workspace sessions; `--check` splits no-login / API-unreachable / refused-token
+  - a799ef7 + 0e02416 — routing: filler-phrase lint in every source; 25 bare-word triggers narrowed; 119/119 routing cases
+  - 2e655db — /optimize audit-log entry (P0 4 · P1 22 · P2 27)
+  - d47c37f, 28d0e7b, 2f149d9, af219b4, 1108a00 — all audit fixes (routing + skill merges, contract shrink, maps, tools, context)
+  - 06-context/memory/fact-claude-code-sandbox-limits.md — sandbox blocks api.github.com, ps, xcrun cache
+  - 07-projects/19-workspace-brain/notes/zero-vector-rollout-checklist.md — exported from the claude.ai artifact
+Decisions:
+  - Enterprise (Sean's personal Windows desktop) is back in use; every Windows / Enterprise mention stays (Sean).
+  - Merging the two mechanization branches stays Sean's call (^pc-51).
+  - MEMORY.md stays on-demand; adding it to the start read breaks the 17,000 session-floor budget.
+  - The employer-substance baseline pools session-log.md + session-log-archive.md, so compaction cannot trip H25.
+Evidence:
+  - Install round + re-pin `1108a00` + doctor heal @ ~/.config/snds-workspace and ~/.claude (`workspace-doctor.sh --check`) — verified
+  - Full harness @ `workspace-harness.py` outside the sandbox — verified (PASS, 0 failing)
+  - Workspace pushes @ github.com/snds/workspace (main...origin/main; pre-push gate green) — verified
+Pending added:
+  - ^pc-51 merge the mechanization branches; ^pc-52 save PlanetCompiler phase 6; ^pc-53 Enterprise machine layer; ^pc-54 DSDS 0.20 → 0.22
+Pending resolved:
+  - ^pc-16 superseded; ^pc-04 pruned (SEA-11 closed); ^pc-12(d) Meridian collapse
+Project status changes:
+  - Enterprise PC: retired → active (machine layer not installed)
+  - 04-unraidTheme → 27-unraidTheme (machine-local)
+Next:
+  - Sean: rebase + merge `worktree-b-fixes-b1-b10` and merge `claude/kind-diffie-41820e`, then re-pin (^pc-51)
+  - Sean: one Centric push from Claude closes ^pc-50 + ^pc-09; DSDS decision (^pc-54); Enterprise install route (^pc-53)
+  - Open Agent Engine filing skipped: the personal Linear lane MCP did not connect this session; ^pc-51–^pc-54 have no issues yet
 --- END BLOCK ---
