@@ -2809,7 +2809,49 @@ def _may_read_repo_files(path: Path, det: dict, root: Optional[Path], home: Opti
     pr = projects_root(root=root, home=home)
     if not _is_under(path, pr):
         return True
-    return _cache_lookup(_real(path), _load_cache(None, home)) is not None
+    cache = _load_cache(None, home)
+    if _cache_lookup(_real(path), cache) is not None:
+        return True
+    # 2026-11-24 (Sean: let Claude commit on claude/* branches in a fresh worktree): a linked worktree of
+    # a cached checkout is read the way scan-worktrees would cache it, so its HEAD decides the branch rule
+    # at once. Without this, a new worktree's branch was "unknown" and P31 denied every commit there.
+    return _worktree_of_cached(_real(path), cache, pr) is not None
+
+
+def _worktree_of_cached(path: Path, cache: Optional[dict], pr: Path) -> Optional[dict]:
+    """The cached repo/bare checkout that owns the linked worktree holding `path`, else None.
+
+    Same proof as scan_worktrees: the worktree's .git file names <common>/worktrees/<name>, that
+    directory's gitdir file points back at the worktree's .git, and <common> belongs to a checkout a
+    human scan already cached. An uncached repo, or a planted .git that the cached repo does not list
+    as its worktree, never matches. Reads files only; no git subprocess."""
+    if not cache or not _is_under(path, pr):
+        return None
+    top = _find_top(path)
+    if top is None:
+        return None
+    dotgit = top / ".git"
+    try:
+        if not dotgit.is_file():
+            return None
+        first = dotgit.read_text(encoding="utf-8", errors="replace").splitlines()[0].strip()
+        if not first.startswith("gitdir:"):
+            return None
+        wtd = Path(first[len("gitdir:"):].strip())
+        wtd = _real(wtd if wtd.is_absolute() else top / wtd)
+        back = Path((wtd / "gitdir").read_text(encoding="utf-8").strip())
+    except (OSError, IndexError):
+        return None
+    if wtd.parent.name != "worktrees" or _cf(_real(back)) != _cf(_real(dotgit)):
+        return None
+    common = _cf(_real(wtd.parent.parent))
+    for c in cache.get("checkouts") or []:
+        if not isinstance(c, dict) or c.get("kind") not in ("repo", "bare") or not isinstance(c.get("path"), str):
+            continue
+        base = Path(c["path"])
+        if _cf(_real(base if c.get("kind") == "bare" else base / ".git")) == common:
+            return c
+    return None
 
 
 def _abs_hint(cwd: Optional[Any], hint: Optional[str]) -> Optional[str]:
@@ -4891,6 +4933,32 @@ def _t7_self_test(tmp: Path, ok: Callable[[Any, str], None]) -> None:
     ok(wt in paths and paths[wt]["owner_class"] == "employer" and paths[wt]["kind"] == "linked-worktree", "scan-worktrees adds a cached repo's worktree with its owner")
     ok(str(_real(projects / "stranger-wt")) not in paths and str(_real(stranger)) not in paths, "scan-worktrees never registers an uncached repo or its worktree")
     ok(str(gone) not in paths and sw["dropped"] == [str(gone)], "scan-worktrees drops a worktree that is gone")
+
+    # ---- 2026-11-24: a fresh worktree of a cached checkout gets its HEAD read before any scan-worktrees run,
+    # so a commit on its feature branch is non-default (P31 no longer denies it) and one on main stays default
+    _write_json_atomic(cache, {"schema_version": 1, "checkouts": [
+        {"path": str(_real(known)), "kind": "repo", "remotes": [{"name": "origin", "slug": "acme-corp/known"}], "owner_class": "employer", "default_branch": None},
+        {"path": str(_real(stranger)), "kind": "repo", "remotes": [], "owner_class": "employer", "default_branch": None}]})
+    g("-C", str(known), "worktree", "add", "-q", "-b", "claude/fresh", str(projects / "known-fresh"))
+    g("-C", str(known), "branch", "-q", "side")
+    g("-C", str(known), "checkout", "-q", "side")
+    g("-C", str(known), "worktree", "add", "-q", str(projects / "known-main"), "main")
+    c0 = json.loads(cache.read_text(encoding="utf-8"))
+    fresh, onmain = _real(projects / "known-fresh"), _real(projects / "known-main")
+    ok(_worktree_of_cached(fresh, c0, _real(projects)) is not None, "fresh worktree of a cached checkout is recognised")
+    ok(_worktree_of_cached(fresh / "sub", c0, _real(projects)) is not None, "a path inside the fresh worktree is recognised")
+    ok(_worktree_of_cached(_real(projects / "stranger-wt"), {"schema_version": 1, "checkouts": [c0["checkouts"][0]]}, _real(projects)) is None,
+       "a worktree of an uncached repo is not recognised")
+    planted = projects / "planted"
+    planted.mkdir(parents=True, exist_ok=True)
+    (planted / ".git").write_text("gitdir: " + str(_real(known) / ".git" / "worktrees" / "known-fresh") + "\n", encoding="utf-8")
+    ok(_worktree_of_cached(_real(planted), c0, _real(projects)) is None, "a planted .git the cached repo does not point back to is refused")
+    restricted_det = {"family_for_walls": "claude"}
+    def cr(path: Path) -> str:
+        return classify_command("git commit -m x", cwd=str(path), root=root, home=home, detection=restricted_det)[0]["target_ref"]
+    ok(cr(fresh) == "non-default", "commit in a fresh claude/* worktree is non-default (P31 no longer fires)")
+    ok(cr(onmain) == "default", "commit in a fresh worktree on main stays default (P31 still denies)")
+    ok(cr(_real(planted)) == "unknown", "commit under a planted .git stays unknown (P31 still denies)")
 
     # ---- argv shapes: <n> inside an API path matches digits only; other embedded placeholders never match
     api = ["gh", "api", "repos/{owner}/{repo}/pulls/<n>/comments"]
