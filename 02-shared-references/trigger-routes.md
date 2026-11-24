@@ -126,6 +126,10 @@ Claude Code also injects curated matches via `.claude/hooks/dispatcher.py` (load
 | `end side chat` | 03-skills/side-chat-handback/SKILL.md — end side chat; write the gitignored parent inbox for pickup |
 | `close side chat` | 03-skills/side-chat-handback/SKILL.md — end side chat; write the gitignored parent inbox for pickup |
 | `hand this back` | 03-skills/side-chat-handback/SKILL.md — end side chat; write the gitignored parent inbox for pickup |
+| `spectacular` | 03-skills/spectacular-specs/SKILL.md — spec readiness, generation, validation; read 08-knowledge/design/spectacular-specs-ecosystem.md first |
+| `specs cli` | 03-skills/spectacular-specs/SKILL.md |
+| `specs 2` | 03-skills/spectacular-specs/SKILL.md |
+| `specs plugin` | 03-skills/spectacular-specs/SKILL.md |
 | `figma plugin` | 03-skills/figma-plugin-dev/SKILL.md |
 | `figma` | BEFORE vendor plugin skills (figma-use / figma-generate-library / figma-generate-design): load 03-skills/figma/SKILL.md (hub; plugins = mechanics only) → 03-skills/design-engine… |
 | `design system` | 01-frameworks/18-design-systems-ai-operating-model.md + 03-skills/ds-advisor/SKILL.md + 08-knowledge/design/ds-parent-owns-shared-defects.md. AI generating/inspecting/adopting U… |
@@ -466,4 +470,4 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `why-check` | cross-cutting | `ask why`, `why check`, `why was this designed`, `why is this grouped`, `why is this grouped`, `based on this reference` (+11) | `why-check` |
 | `workspace-bootstrap` | cross-cutting | `workspace-bootstrap`, `reload the workspace`, `run the handshake`, `ritual missing`, `load context`, `reconcile sessions` (+1) | `workspace-bootstrap` |
 
-_Curated routes: 321 · Registry rows: 122_
+_Curated routes: 325 · Registry rows: 122_

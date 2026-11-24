@@ -69,13 +69,15 @@ should be *written* as that state, so its shelf life is legible at a glance:
 
 - **Timeless** — a decision, principle, or definition that doesn't expire. No date needed.
 - **Dated** — a volatile or empirical fact (a version, a benchmark, a team convention, a
-  "currently X"). Mark it `as of YYYY-MM` (+ source). It carries its own expiry.
+  "currently X"). Mark it `as of YYYY-MM` (+ source), so a reader knows when it was checked.
 - **Pointer** — defer to a live source via a link; **don't restate** it (the source is the
   truth; a copy just rots out of sync).
 
-A dated claim past its horizon (or one that can no longer be verified) gets the **`#stale`**
-tag → re-check, refute, or archive. This is what stops the vault quietly rotting into
-confidently-wrong facts. `/health` surfaces `#stale` tags and aging `as of` dates; the typed-edge
+Age alone never makes a claim stale: knowledge stays valid until new evidence contradicts it
+(Sean, 2026-11-23). A claim gets the **`#stale`** tag when evidence disagrees with it or it can
+no longer be verified → re-check, refute, or archive. This is what stops the vault quietly
+rotting into confidently-wrong facts. `/health` surfaces `#stale` tags and shows how many claims
+carry an `as of` date, without flagging them; the typed-edge
 `refutes` relation (see [vault-graph-conventions](vault-graph-conventions.md)) is how a
 superseded claim is *marked* superseded rather than left to mislead.
 

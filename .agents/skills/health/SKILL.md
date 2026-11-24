@@ -1,6 +1,6 @@
 ---
 name: health
-description: "Graph hygiene for the vault. Runs the deterministic validators (vault-health.py for the epistemic/freshness layer, validate-links.py for the skill graph) and reports orphan notes, #stale + aging claims, and dangling typed edges. Faster and narrower than /optimize (which is the full brain audit). Invoked as /health or triggered by \"check the graph\", \"vault health\", \"find orphans\", \"find stale notes\"."
+description: "Graph hygiene for the vault. Runs the deterministic validators (vault-health.py for the epistemic/freshness layer, validate-links.py for the skill graph) and reports orphan notes, #stale claims, and dangling typed edges. Faster and narrower than /optimize (which is the full brain audit). Invoked as /health or triggered by \"check the graph\", \"vault health\", \"find orphans\", \"find stale notes\"."
 ---
 
 Canonical: ../../../03-skills/health/SKILL.md (from the workspace root: 03-skills/health/SKILL.md) — read and follow it.

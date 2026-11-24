@@ -2,6 +2,9 @@
   "spec_version": "1.0",
   "description": "Curated topic-keyword → 08-knowledge path map. Shared by Claude dispatcher UserPromptSubmit and Cursor beforeSubmitPrompt (09-tools/prompt_route.py). Insertion order is emission priority within the knowledge-hint tier.",
   "hints": {
+    "spectacular": "08-knowledge/design/spectacular-specs-ecosystem.md",
+    "specs cli": "08-knowledge/design/spectacular-specs-ecosystem.md",
+    "specs 2": "08-knowledge/design/spectacular-specs-ecosystem.md",
     "chromium fork": "08-knowledge/engineering/browser-platform-constraints-2026.md · 08-knowledge/engineering/chromium-hidden-vendor-calls.md",
     "de-googled chromium": "08-knowledge/engineering/chromium-hidden-vendor-calls.md",
     "ungoogled chromium": "08-knowledge/engineering/chromium-hidden-vendor-calls.md",

@@ -6,7 +6,7 @@ status: validated
 confidence: high
 sources:
   - "Nathan Curtis — *Component Contracts and Schemas* (nathanacurtis.substack.com, 2026-07-28)"
-  - "EightShapes **Specs** schema + its ~60-ADR corpus (specsplugin.com/schema, github.com/DirectedEdges/specs)"
+  - "**Spectacular** schema, formerly EightShapes Specs, + its ADR corpus (spectacular.systems/schema, github.com/DirectedEdges/spectacular). Current state: [[spectacular-specs-ecosystem]]"
   - "Christine Vallaure — *Design system contracts: the component lives in neither Figma nor code*"
   - "Christian Morales Achiardi — *Design systems are contracts, not libraries* (giorris.dev)"
   - "TJ Pitre / Southleft — *Use AI to Need Less AI*"
@@ -571,6 +571,7 @@ growth, whenever it arrives. Ship narrow; keep the shape wide.
 - [[radix-derived-color-system]] · [[figma-tailwind-token-pipeline]] — token-layer precedent for
   "one theme-control point" (Gate 2 applied to tokens)
 - [[adversarial-verify-label-volatility]] — why verification design matters more than verifier volume
+- [[spectacular-specs-ecosystem]] — the Specs schema as it stands now (renamed Spectacular): CLI, plugin, verified behavior
 - [[agentic-ds-context-model]] — 2026-09-01 remap onto DSDS 0.20 + agentic harness specs; three-graph rule
 - [[dsds-constitution]] — project-independent DSDS 0.20 view (combos + `for:` stamps)
 - [[idempotent-design-decisions]] — standing methods; not a contract and not style values

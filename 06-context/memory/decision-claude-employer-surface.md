@@ -159,6 +159,13 @@ None of them depends on which vendor's model is typing.
   human scan already cached (their remotes and owner class copied), and drops cached worktrees that
   are gone. The full `scan` stays human-only, so the set of repos an agent may read never grows
   without Sean.
+- **Amendment 2026-11-24 (Sean: "Let's fix this", on letting Claude commit on `claude/*` branches
+  itself).** A new worktree did not need a scan to be safe, but it was not read until one ran, so its
+  branch came out "unknown" and P31 denied every commit on it. The branch-rule read
+  (`_may_read_repo_files`) now also accepts a linked worktree of a cached checkout, using the same
+  proof as `scan-worktrees` (its `.git` names `<common>/worktrees/<name>`, that entry points back,
+  and `<common>` is cached). Commits on a feature branch there now pass. P30 (merge is human-only) and
+  P31 (no commit or push on the default branch, or on a branch the guard cannot read) did not change.
 - **WALL-C1 narrows.** The employer connector is no longer limited to movement-only use for Claude,
   so H15's "deny the employer connector to Claude" is retired as a goal.
 - **Amendment 2026-10-13 (Sean: "I need to be able to push both Centric and Personal work from my work

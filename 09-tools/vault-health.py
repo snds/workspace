@@ -7,7 +7,9 @@ Complements the existing validators (which cover the SKILL graph):
   - validate-integrity.py → structural integrity
 This script covers the FRESHNESS + EPISTEMIC-EDGE layer that /health owns:
 
-  1. STALE       — notes tagged `#stale`, or `as of YYYY-MM` dates older than 12 months. [warn]
+  1. STALE       — notes tagged `#stale`. [warn] An `as of YYYY-MM` date is counted and shown,
+                   never flagged: knowledge holds until new evidence contradicts it, so age
+                   alone never marks a note stale (Sean, 2026-11-23).
   2. DANGLING    — `relations:` typed edges (builds-on/refutes/…) pointing at a missing note. [error]
   3. ORPHAN      — knowledge/memory entries with no inbound wikilink (unreachable). [warn]
 
@@ -20,7 +22,6 @@ Usage:
 """
 import re
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,7 +36,6 @@ WIKILINK = re.compile(r"\[\[([^\]|#]+?)(?:[#|][^\]]*)?\]\]")
 MDLINK = re.compile(r"\[[^\]]*\]\(([^)]+\.md)[^)]*\)")
 STALE = re.compile(r"(^|\s)#stale(\s|$)")
 ASOF = re.compile(r"as of (\d{4})-(\d{2})", re.IGNORECASE)
-STALE_MONTHS = 12
 EXEMPT = {"MEMORY.md", "_template.md", "_INDEX.md", "_README.md", "CRITICAL_FACTS.md"}
 
 
@@ -107,8 +107,7 @@ def main():
             if t in inbound:
                 inbound[t] += 1
 
-    stale, aging, dangling, orphans = [], [], [], []
-    now = datetime.now(timezone.utc)
+    stale, dated, dangling, orphans = [], [], [], []
     scope_files = list(md_files(SCOPE))
     for p in scope_files:
         rel = p.relative_to(ROOT)
@@ -120,12 +119,8 @@ def main():
             continue
         if STALE.search(text):
             stale.append(rel)
-        m = ASOF.search(text)
-        if m:
-            y, mo = int(m.group(1)), int(m.group(2))
-            months = (now.year - y) * 12 + (now.month - mo)
-            if months >= STALE_MONTHS:
-                aging.append((rel, f"{y:04d}-{mo:02d}", months))
+        if ASOF.search(text):
+            dated.append(rel)
         for name in dangling_relations(text, by_name):
             dangling.append((rel, name))
         if inbound.get(p.resolve(), 0) == 0:
@@ -146,18 +141,17 @@ def main():
         print(f"  ⚠ {len(stale)} note(s) tagged #stale — re-check, refute, or archive:")
         for rel in stale:
             print(f"      · {rel}")
-    if aging:
-        print(f"  ⚠ {len(aging)} aging claim(s) — `as of` older than {STALE_MONTHS}mo:")
-        for rel, when, months in aging:
-            print(f"      · {rel}  (as of {when}, ~{months}mo)")
     if orphans:
         print(f"  ⚠ {len(orphans)} orphan note(s) — no inbound wikilink (link them or archive):")
         for rel in orphans:
             print(f"      · {rel}")
-    if not (stale or aging or orphans):
-        print("  ✓ no #stale tags, no aging claims, no orphans in scope.")
+    if not (stale or orphans):
+        print("  ✓ no #stale tags, no orphans in scope.")
+    if dated:
+        print(f"  ℹ {len(dated)} note(s) carry an `as of` date; age alone never flags a note"
+              " (only a #stale tag or a refuting note does).")
 
-    warns = len(stale) + len(aging) + len(orphans)
+    warns = len(stale) + len(orphans)
     print(f"\n{'✓ health clean' if errors == 0 and warns == 0 else 'health report'}: "
           f"{errors} error(s), {warns} warning(s) across {len(scope_files)} scoped note(s).")
     return 1 if errors or (strict and warns) else 0
