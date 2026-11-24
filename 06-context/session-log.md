@@ -223,15 +223,6 @@ SessionID: windows-harness-honest-2026-11-06
 
 ### 2026-11-06 — Plan 16, the change evaluator: approved and built through step 6a
 
-## Session Block — 2026-11-06 · Claude Opus 5.5 / Claude Code / Enterprise PC
-SessionID: windows-harness-honest-2026-11-06
-
-- **Did:** made `workspace-harness.py` safe and truthful on Windows. New `09-tools/win_compat.py` runs the gate chain in a throwaway home with no `gh` login and makes fixture stubs really intercept. A gate that cannot run says why and shows as SKIPPED; off Windows exit 3 stays a failure.
-- **Real bugs fixed:** `profile_resolve._is_under` never matched on Windows, which switched off the employer path walls (seen in `backup-projects`). `pin_lib` needed `pwd`; its real-home guard now asks the OS, not an env var. `externals` sent Ctrl+C-class `os.kill(pid, 0)` risk is gone and it reads tracked-symlink placeholders. `nightly`'s pre-commit lane skipped itself on an export path error.
-- **Incident:** before the sandbox existed, a self-test ignored its fake HOME and rebuilt the real `~/.claude/local-plugins/snds-local` with paths into a temporary worktree. Rebuilt from the main checkout with `build-local-skill-plugin.py --plugin`; no other real-home change found.
-- **State:** verdict on the Enterprise PC is FAIL for one real defect (`07-projects/28-lockdown/roadmap.html` links `#d121`, which has no id; also on main, unrelated to Windows), with 15 gates named as not verified there. `core.longpaths` set in the main checkout's `.git/config` and in `bootstrap.ps1`.
-- **Next:** Developer Mode on this PC would unlock the symlink gates; expect new honest failures behind them. Running one tool's `--self-test` alone on Windows is still outside the sandbox; use the harness or `test-validators.py`.
-
 
 
 
