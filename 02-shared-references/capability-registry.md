@@ -74,7 +74,16 @@ every id in the JSON is documented and that `powers` + `route` targets are real 
       },
       "fallback": "degrade",
       "fallback_note": "Proceed without live Figma data: ask the user to paste the frame/spec or export assets, and work from those instead of the canvas.",
-      "powers": ["figma-canvas-designer", "figma-design-to-code", "figma-code-connect", "figma-design-specs", "figma-diagramming", "figma-mcp-tool-usage", "figma-source-audit"]
+      "powers": ["figma-canvas-designer", "figma-design-to-code", "figma-code-connect", "figma-design-specs", "figma-diagramming", "figma-mcp-tool-usage", "figma-source-audit", "spectacular-specs"]
+    },
+    "specs-cli": {
+      "kind": "cli",
+      "provides": "Spectacular CLI — deterministic Figma to schema-valid component specs, spec to React and Web Components, render to Figma through a local bridge.",
+      "detect": { "method": "shell", "probe": "npx --no-install specs --version" },
+      "install": { "any": "npm i -D @directededges/specs-cli ajv@8 ajv-formats@3 yaml  # inside the design system's own repo" },
+      "fallback": "degrade",
+      "fallback_note": "Level 0 readiness still runs through figma-mcp with 09-tools/figma-specs-readiness.js. Generation and validation have no fallback, so say which levels did not run.",
+      "powers": ["spectacular-specs"]
     },
     "blender-mcp": {
       "kind": "mcp",
@@ -1182,6 +1191,9 @@ inside the app bundle, so a missing `codex` on PATH is not a missing install.
   key to avoid an install. The portability floor below both is a human running the loop in the web UI.
 - **agent-browser** — powers [[web-automation]]. The CLI ships its own usage docs (`agent-browser
   skills get core`); the workspace skill is the *when/why*, the CLI is the *how*.
+- **specs-cli** — powers [[spectacular-specs]]. Installed per spec workspace, not globally, so each
+  system pins its own version. Pro features need `SPECS_LICENSE_KEY`, kept in a gitignored `.env`. The
+  bridge needs the plugin open in Figma, so `render` cannot run headless.
 - **ffmpeg / yt-dlp** — power [[reference-video-review]] and [[render-qa-toolkit]] (`qa_video_extract`),
   plus [[visual-prove-engine]]'s `vqa motion --video` decode path. ffmpeg is the hard dependency
   (frames); yt-dlp is only needed to fetch remote video (reference-video-review). render-qa-toolkit

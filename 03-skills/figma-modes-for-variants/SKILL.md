@@ -20,6 +20,10 @@ triggers: [boolean property, variant or boolean, variants vs modes, variant prop
 
 # Modes for Variants — Collapsing Component Sets via Variable Modes
 
+> **Known cost (2026-11-06):** a mode-driven axis is not a component property, so it does not appear
+> in a Spectacular spec. How to record these axes in the contract is an open decision. See
+> [[spectacular-specs-ecosystem]] before adding a new mode-driven axis to a library that needs specs.
+
 ## When to use this skill
 
 When you have a multi-axis component (e.g. shadcn Button with `variant` × `size`) and

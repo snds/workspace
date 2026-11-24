@@ -58,6 +58,8 @@ Shells run `python3 09-tools/skill-loadset.py "<request>"` instead. Never ingest
 - maintenance loop → `08-knowledge/cross-domain/nate-jones-harness-enrichments.md` + `03-skills/optimize/SKILL.md`
 - skill one-job → `08-knowledge/cross-domain/nate-jones-harness-enrichments.md`
 - handback, /handback, end side chat, close side chat, hand this back → `03-skills/side-chat-handback/SKILL.md`
+- spectacular → `03-skills/spectacular-specs/SKILL.md` + `08-knowledge/design/spectacular-specs-ecosystem.md`
+- specs cli, specs 2, specs plugin → `03-skills/spectacular-specs/SKILL.md`
 - figma plugin → `03-skills/figma-plugin-dev/SKILL.md`
 - figma, in figma, build in figma, component set, library file, stickersheet → `03-skills/figma/SKILL.md` + `03-skills/design-engineer/SKILL.md` + `03-skills/figma-component-generation/SKILL.md` + `03-skills/figma-canvas-designer/SKILL.md` + `08-knowledge/design/figma-ds-surface-authoring.md` + `09-tools/figma-bind-probe.py`
 - design system → `01-frameworks/18-design-systems-ai-operating-model.md` + `03-skills/ds-advisor/SKILL.md` + `08-knowledge/design/ds-parent-owns-shared-defects.md` + `03-skills/ai-design-systems/SKILL.md`
@@ -129,4 +131,4 @@ Shells run `python3 09-tools/skill-loadset.py "<request>"` instead. Never ingest
 - subatomic course → `07-projects/23-subatomic-design-tokens-course/` + `08-knowledge/design/design-token-architecture.md` + `03-skills/token-architecture/SKILL.md`
 - doc pack, production ready, ready to ship, implementation plan, app flow, trd.md → `03-skills/project-doc-pack/SKILL.md` + `09-tools/project-docs-check.py`
 
-_Routes: 321 · targets: 121_
+_Routes: 325 · targets: 123_
