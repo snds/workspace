@@ -1,0 +1,29 @@
+source_pfb,new_otf,result,detail
+Cuty/Cuty-Normal.pfb,,error,"ive hint (reversed) <Scaron>
+WARNING: unhinted <multiply>
+WARNING: unhinted <less>
+WARNING: unhinted <greater>
+WARNING: unhinted <asciicircum>
+WARNING: unhinted <aacute>
+WARNING: There are 321 additional reports of 'negative hint (reversed)'.
+
+WARNING: There are 1 additional reports of 'unhinted'.
+
+"
+CochinArchaic/CochinArchaic.pfb,CochinArchaic/Cochin-Archaic.otf,converted,family='Cochin Archaic' style='Regular' typo=None/None full='Cochin Archaic' glyphs=98 kern=none
+Klavika/KlavikaBold-Italic.pfb,Klavika/KlavikaBold-Italic.otf,converted,family='Klavika' style='Bold Italic' typo=None/None full='Klavika Bold Italic' glyphs=259 kern=none
+FontBase/Full Font List/MetaSerifSc-Book.pfb,FontBase/Full Font List/MetaSerifSc-Book.otf,converted,family='Meta Serif SC Book' style='Regular' typo='Meta Serif SC'/'Book' full='Meta Serif SC Book' glyphs=233 kern=charset 0 pairs in pfm: 6756 written: 6323
+FontBase/Full Font List/MetaSerifSc-Bold.pfb,FontBase/Full Font List/MetaSerifSc-Bold.otf,converted,family='Meta Serif SC' style='Bold' typo=None/None full='Meta Serif SC Bold' glyphs=233 kern=charset 0 pairs in pfm: 7149 written: 6747
+FontBase/Full Font List/MetaSerif-Book.pfb,FontBase/Full Font List/MetaSerif-Book.otf,converted,family='Meta Serif Book' style='Regular' typo='Meta Serif'/'Book' full='Meta Serif Book' glyphs=233 kern=charset 0 pairs in pfm: 7446 written: 6974
+FontBase/Full Font List/MetaSerif-Bold.pfb,FontBase/Full Font List/MetaSerif-Bold.otf,converted,family='Meta Serif' style='Bold' typo=None/None full='Meta Serif Bold' glyphs=233 kern=charset 0 pairs in pfm: 8296 written: 7803
+FontBase/Full Font List/MetaCondMedium-Roman.pfb,FontBase/Full Font List/MetaCondMedium-Roman.otf,converted,family='Meta Cond Medium' style='Regular' typo='Meta Cond'/'Medium' full='Meta Cond Medium' glyphs=229 kern=charset 0 pairs in pfm: 1754 written: 1754
+FontBase/Full Font List/MetaCondMediumLF-Roman.pfb,FontBase/Full Font List/MetaCondMediumLF-Roman.otf,converted,family='Meta Cond LF Medium' style='Regular' typo='Meta Cond LF'/'Medium' full='Meta Cond LF Medium' glyphs=229 kern=charset 0 pairs in pfm: 1656 written: 1656
+FontBase/Full Font List/MetaCondBook-Roman.pfb,FontBase/Full Font List/MetaCondBook-Roman.otf,converted,family='Meta Cond Book' style='Regular' typo='Meta Cond'/'Book' full='Meta Cond Book' glyphs=229 kern=charset 0 pairs in pfm: 1754 written: 1754
+FontBase/Full Font List/MetaCondExtraBold-Roman.pfb,FontBase/Full Font List/MetaCondExtraBold-Roman.otf,converted,family='Meta Cond ExtraBold' style='Regular' typo='Meta Cond'/'ExtraBold' full='Meta Cond ExtraBold' glyphs=229 kern=charset 0 pairs in pfm: 1754 written: 1754
+FontBase/Full Font List/MetaCondBoldLF-Roman.pfb,FontBase/Full Font List/MetaCondBoldLF-Roman.otf,converted,family='Meta Cond LF' style='Bold' typo=None/None full='Meta Cond LF Bold' glyphs=229 kern=charset 0 pairs in pfm: 1656 written: 1656
+FontBase/Full Font List/MetaCondExtraBoldLF-Roman.pfb,FontBase/Full Font List/MetaCondExtraBoldLF-Roman.otf,converted,family='Meta Cond LF ExtraBold' style='Regular' typo='Meta Cond LF'/'ExtraBold' full='Meta Cond LF ExtraBold' glyphs=229 kern=charset 0 pairs in pfm: 1656 written: 1656
+FontBase/Full Font List/MetaCondBookLF-Roman.pfb,FontBase/Full Font List/MetaCondBookLF-Roman.otf,converted,family='Meta Cond LF Book' style='Regular' typo='Meta Cond LF'/'Book' full='Meta Cond LF Book' glyphs=229 kern=charset 0 pairs in pfm: 1656 written: 1656
+FontBase/Full Font List/MetaCondBold-Roman.pfb,FontBase/Full Font List/MetaCondBold-Roman.otf,converted,family='Meta Cond' style='Bold' typo=None/None full='Meta Cond Bold' glyphs=229 kern=charset 0 pairs in pfm: 1754 written: 1754
+FontBase/Full Font List/MetaCondBlackLF-Roman.pfb,FontBase/Full Font List/MetaCondBlackLF-Roman.otf,converted,family='Meta Cond LF Black' style='Regular' typo='Meta Cond LF'/'Black' full='Meta Cond LF Black' glyphs=229 kern=charset 0 pairs in pfm: 1656 written: 1656
+FontBase/Full Font List/MetaCondBlack-Roman.pfb,FontBase/Full Font List/MetaCondBlack-Roman.otf,converted,family='Meta Cond Black' style='Regular' typo='Meta Cond'/'Black' full='Meta Cond Black' glyphs=229 kern=charset 0 pairs in pfm: 1754 written: 1754
+Magdelena/Magdelena.pfb,Magdelena/Magdelena.otf,converted,family='Magdelena' style='Regular' typo=None/None full='Magdelena' glyphs=101 kern=none

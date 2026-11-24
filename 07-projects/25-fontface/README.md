@@ -18,6 +18,8 @@ Typeface keeps some actions behind its paid Pro tier (a one-time purchase, not a
 - **Baton:** [[07-projects/25-fontface/SESSION-STATE|SESSION-STATE]]. Registry: `06-context/project-registry.md`.
 - **Notes:** [[07-projects/25-fontface/notes/license-recovery-learnings_2026-10-13|License recovery learnings]] (YWFT and Monotype vendor findings, reconcile rules, EULA pitfalls, the proposed license registry and vendor adapters, and how each maps onto Fontface today).
 - **Notes:** [[07-projects/25-fontface/notes/typeface-app-analysis_2026-10-19|Typeface app analysis]] (what Typeface 4.5.1 does inside: auto-activation, importers, formats, classification, Google sync, and a suggested backlog for Fontface).
+- **License audit:** [[07-projects/25-fontface/license-audit/README|license-audit/]]: the 2026-10-17 license registry, ledger data, vendor comparisons and fix scripts from the Drive reorg's font work.
+- **Notes:** `notes/fontface-learnings_2026-10-13.md` and `notes/fontface-prompt_2026-10-13.md`: the original Fontface learnings and build prompt from the Drive reorg session.
 
 ## Project intent
 

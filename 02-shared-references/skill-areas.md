@@ -161,6 +161,7 @@ Hub: `figma` (design) · `03-skills/figma/SKILL.md`
 | `figma-source-audit` | `audit figma file`, `audit components`, `review figma against source`, `grade figma library` (+3) |
 | `figma-style-binding` | `bind variables to styles`, `readonlyarray fills`, `clone-modify-reassign` |
 | `figma-variable-creation` | `create figma variables`, `variable collections`, `figma variable modes` |
+| `spectacular-specs` | `spectacular`, `specs cli`, `specs 2`, `specs plugin` (+4) |
 
 Lenses after output: `a11y-visual`, `qa`
 

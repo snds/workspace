@@ -1,0 +1,17 @@
+[
+ {"src":"font/font.woff",   "dst":"Bender/web/Bender-Bold.woff",        "ok":true, "names":{"1":"Bender","2":"Bold"}},
+ {"src":"font/font_1.woff", "dst":"Bender/web/Bender-Light.woff",       "ok":true, "names":{"1":"Bender Light","2":"Regular","16":"Bender","17":"Light"}},
+ {"src":"font/font_2.woff", "dst":"Bender/web/Bender-Italic.woff",      "ok":true, "names":{"1":"Bender","2":"Italic"}},
+ {"src":"font/font_3.woff", "dst":"Bender/web/Bender-Black.woff",       "ok":true, "names":{"1":"Bender Black","2":"Regular","16":"Bender","17":"Black"}},
+ {"src":"font/font_4.woff", "dst":"Bender/web/Bender-BoldItalic.woff",  "ok":true, "names":{"1":"Bender","2":"Bold Italic"}},
+ {"src":"font/font_5.woff", "dst":"Bender/web/Bender-BlackItalic.woff", "ok":true, "names":{"1":"Bender Black","2":"Italic","16":"Bender","17":"Black Italic"}},
+ {"src":"font/font_6.woff", "dst":"Bender/web/Bender-Regular.woff",     "ok":true, "names":{"1":"Bender","2":"Regular"}},
+ {"src":"font/font_7.woff", "dst":"Bender/web/Bender-LightItalic.woff", "ok":true, "names":{"1":"Bender Light","2":"Italic","16":"Bender","17":"Light Italic"}},
+ {"src":"font/font.woff2",  "dst":"Novecento sans/web/Novecentosanswide-Bold.woff2", "ok":false, "names":{"1":"Novecento sans wide Book"}},
+ {"src":"46cf1067-688d-4aab-b0f7-bd942af6efd8/46cf1067-688d-4aab-b0f7-bd942af6efd8.ttf", "dst":"Avenir Next LT W01/web/AvenirNextLTW01-Regular.ttf", "ok":false, "names":{"1":"Avenir Next LT W01","2":"Regular"}},
+ {"src":"63a74598-733c-4d0c-bd91-b01bffcd6e69/63a74598-733c-4d0c-bd91-b01bffcd6e69.ttf", "dst":"Avenir Next LT W01/web/AvenirNextLTW01-Medium.ttf",  "ok":false, "names":{"1":"Avenir Next LT W01 Medium","2":"Regular","16":"Avenir Next LT W01","17":"Medium"}},
+ {"src":"276fe25e-e430-4376-b33c-705dd77b3dba/276fe25e-e430-4376-b33c-705dd77b3dba.ttf", "dst":"Avenir Next W01/web/AvenirNextW01-Light.ttf",        "ok":false, "names":{"1":"Avenir Next W01 Light","2":"Regular","16":"Avenir Next W01","17":"Light"}},
+ {"src":"ø/ardela-edge-x03-regular-italic.ttf", "dst":"Ardela Edge X03/web/Ardela-Edge-X03-Regular-Italic.ttf", "ok":false, "names":{"1":"Ardela Edge X03","2":"Italic","3":"Ardela Edge X03 Regular Italic Web","4":"Ardela Edge X03 Regular Italic","6":"ArdelaEdgeX03-RegularItalic","17":"Regular Italic"}},
+ {"src":"ø/bb-strata-pro-tx-regular.ttf",       "dst":"BB Strata Pro TX/web/BB-Strata-Pro-TX-Regular.ttf",      "ok":false, "names":{"1":"BB Strata Pro TX","2":"Regular","3":"BB Strata Pro TX Regular Web","4":"BB Strata Pro TX Regular","6":"BBStrataProTX-Regular"}},
+ {"src":"Rouben/rouben-bold.ttf",               "dst":"Rouben/web/Rouben-Bold.ttf",                             "ok":false, "names":{"1":"Rouben Bold","2":"Bold","3":"Rouben Bold Web","4":"Rouben-Bold","6":"Rouben-Bold","16":"Rouben"}}
+]
