@@ -18,6 +18,12 @@ Keep entries concise. This is a handoff log, not a journal.
 
 ## Session Entries
 
+## 2026-11-24 — Warpcore project-first redesign closed out · Claude Opus 5.5 / Claude Code / Personal MBP
+
+- Canvas https://claude.ai/artifact/1WceFzYJgeibDy5mUxVvzd is final at version 55. Sean approved all five redesigns.
+- [PR 30](https://github.com/snds/warpcore/pull/30) was merged by Sean with its `check` and `backup` CI checks failing (likely the `sy-service` test timeouts). The new Warpcore coding thread should look at both.
+- Details: [07-projects/32-warpcore/SESSION-STATE.md](../07-projects/32-warpcore/SESSION-STATE.md).
+
 > _Older entries archived to [session-log-archive.md](session-log-archive.md) to keep this file cheap to read. Ask to see it only if you need history._
 
 
