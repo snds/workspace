@@ -2,7 +2,7 @@
 
 _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once it passed 12 KB. Generated; don't edit by hand. Newest month first._
 
-## [2026-11](2026-11.md) — 45 entries
+## [2026-11](2026-11.md) — 47 entries
 
 - 2026-11-06 — W2: live canvases
 - 2026-11-06 — My browser tests locked Sean's Windows account
@@ -49,3 +49,5 @@ _The long-term tier of [the baton](../SESSION-STATE.md): what it moved out once 
 - 2026-11-06 — D7: what belongs to a conversation
 - 2026-11-21 — The plan now lives in the repo (2026-11-21)
 - 2026-11-21 — The plan now lives in the repo (2026-11-21)
+- 2026-11-21 — Next action (older, partly done above)
+- 2026-11-07 — Tasks run on the GPU
