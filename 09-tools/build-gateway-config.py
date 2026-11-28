@@ -7,7 +7,8 @@ a registry where an alias has no fallback or no spend cap. Clients ask for alias
 expands each one into a deployment, so swapping a physical model changes nothing downstream.
 
 The config lives where it deploys from, in the snds/warpcore repo. It holds no secrets: keys and
-addresses are os.environ references, filled from the server's deploy/gateway/.env.
+addresses are os.environ references, filled from the server's deploy/gateway/.env. Claude's key isn't one:
+it's connected in Warpcore's Settings, so its models aren't written here.
 
 Usage:
     python 09-tools/build-gateway-config.py --out <warpcore>/deploy/gateway/litellm.yaml
@@ -28,7 +29,9 @@ BACKENDS = {
     # A desktop that's off or gaming refuses or times out, and the alias moves to its fallback.
     # A cold model can take a while to load, so the first chunk gets 2 minutes.
     "desktop": {"api_base": "os.environ/OLLAMA_API_BASE", "stream_timeout": 120, "input_cost_per_token": 0, "output_cost_per_token": 0},
-    "anthropic": {"api_key": "os.environ/ANTHROPIC_API_KEY"},
+    # Claude's key is pasted in Warpcore's Settings, not kept in the server's .env: its provider-admin
+    # puts these deployments in the gateway's database, so connect and disconnect are the app's to do.
+    "anthropic": None,
 }
 
 
@@ -70,8 +73,10 @@ def validate(registry: dict) -> list[str]:
     return errors
 
 
-def deployment(name: str, physical: dict, label: str) -> dict:
+def deployment(name: str, physical: dict, label: str) -> dict | None:
     entry = physical[name]
+    if BACKENDS[entry["backend"]] is None:
+        return None
     return {
         "model_name": label,
         # `params` belongs to this one physical model, so the alias's fallbacks don't inherit it.
@@ -89,6 +94,10 @@ def build(registry: dict) -> str:
         models.append(deployment(alias["route"], physical, name))
         if alias["fallback"] != alias["route"]:
             models.append(deployment(alias["fallback"], physical, f"{name}-fallback"))
+    # Settings-managed models (Claude) have no entry here; their group fills when they're connected.
+    models = [m for m in models if m is not None]
+    for name, alias in aliases.items():
+        if alias["fallback"] != alias["route"]:
             # {name}-hosted holds whatever's connected in Warpcore's settings, kept in the gateway's
             # database. LiteLLM skips an empty group, so with nothing connected this goes to Claude.
             hosted = [f"{name}-hosted"] if physical[alias["route"]]["backend"] == "desktop" else []
