@@ -76,7 +76,7 @@ CHECK_NAMES = ("secrets", "workflows", "sast", "dependencies", "agent-setup", "n
 MODES = ("staged", "ci", "full")
 PROFILE_KEYS = ("workspace", "personal", "employer", "unknown")
 SOURCES = ("github-release", "pypi-wheel", "workspace")
-ARCHIVES = ("none", "tar.gz", "wheel")
+ARCHIVES = ("none", "tar.gz", "zip", "wheel")
 ZERO_SHA = "0" * 40
 # Agent review jobs say what to review, never who reviews: these names belong to the runner.
 VENDOR_WORDS = ("claude", "anthropic", "openai", "codex", "gpt", "gemini", "copilot", "cursor", "ollama",
@@ -147,7 +147,7 @@ def validate_manifest(m: dict) -> List[str]:
                 continue
             if a.get("archive") not in ARCHIVES:
                 errs.append(f"{where}.assets.{p}.archive must be one of {', '.join(ARCHIVES)}")
-            if a.get("archive") in ("tar.gz", "wheel") and not a.get("member"):
+            if a.get("archive") in ("tar.gz", "zip", "wheel") and not a.get("member"):
                 errs.append(f"{where}.assets.{p}.member is required for an archive")
             if t.get("source") == "pypi-wheel" and not str(a.get("url") or "").startswith("https://"):
                 errs.append(f"{where}.assets.{p}.url must be an https URL")
@@ -226,7 +226,17 @@ def platform_key() -> Optional[str]:
         return "linux-x64"
     if sysname == "darwin" and mach in ("arm64", "aarch64"):
         return "darwin-arm64"
+    if sysname == "windows" and mach in ("amd64", "x86_64"):
+        return "windows-x64"
     return None
+
+
+def bin_name(t: dict, plat: Optional[str]) -> str:
+    """The cached binary's file name. Windows only runs programs that end in .exe."""
+    b = str(t["bin"])
+    if plat and plat.startswith("windows") and not b.lower().endswith(".exe"):
+        return b + ".exe"
+    return b
 
 
 def cache_root() -> Path:
@@ -260,7 +270,7 @@ def installed_bin(name: str, t: dict, plat: Optional[str]) -> Optional[Path]:
     a = (t.get("assets") or {}).get(plat) or {}
     want = str(a.get("sha256") or "")
     d = tool_dir(name, t, plat)
-    b = d / str(t["bin"])
+    b = d / bin_name(t, plat)
     try:
         got = (d / ".sha256").read_text(encoding="utf-8").strip()
     except OSError:
@@ -293,7 +303,7 @@ def _extract(data: bytes, a: dict, t: dict) -> bytes:
                     f = tf.extractfile(info)
                     if f is not None:
                         return f.read()
-    elif kind == "wheel":
+    elif kind in ("zip", "wheel"):
         with zipfile.ZipFile(io.BytesIO(data)) as zf:
             if member in zf.namelist():
                 return zf.read(member)
@@ -323,7 +333,7 @@ def install_tool(name: str, t: dict, plat: str, fetch=_download) -> Path:
     body = _extract(data, a, t)
     d = tool_dir(name, t, plat)
     d.mkdir(parents=True, exist_ok=True)
-    b = d / str(t["bin"])
+    b = d / bin_name(t, plat)
     tmp = d / (b.name + ".tmp")
     tmp.write_bytes(body)
     tmp.chmod(tmp.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
@@ -355,6 +365,20 @@ def filter_rules(d: Path, keep: dict) -> int:
     return kept
 
 
+def _rmtree(path: Path) -> None:
+    """Remove a tree. On Windows git marks its object files read-only, so clear that bit and retry."""
+    def again(func, p, *_):
+        try:
+            os.chmod(p, stat.S_IWRITE)
+            func(p)
+        except OSError:
+            pass
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=again)
+    else:
+        shutil.rmtree(path, onerror=again)  # pylint: disable=deprecated-argument
+
+
 def install_rules(m: dict) -> Path:
     r = (m.get("rules") or {}).get("opengrep") or {}
     d = rules_dir(m)
@@ -372,7 +396,7 @@ def install_rules(m: dict) -> Path:
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(d), capture_output=True, text=True).stdout.strip()
     if head != r["commit"]:
         raise HarnessError(f"rules checkout is {head[:12]}, manifest pins {str(r['commit'])[:12]}")
-    shutil.rmtree(d / ".git", ignore_errors=True)
+    _rmtree(d / ".git")
     if filter_rules(d, r.get("keep") or {}) == 0:
         raise HarnessError("the rules keep policy left no rule files")
     (d / ".complete").write_text(str(r["commit"]) + "\n", encoding="utf-8")
@@ -873,6 +897,24 @@ def _self_test() -> int:
             info.size = len(body)
             tf.addfile(info, io.BytesIO(body))
         ok(_extract(tgz.getvalue(), {"archive": "tar.gz", "member": "gl"}, t) == body, "a tar.gz member is extracted")
+        zbuf = io.BytesIO()
+        with zipfile.ZipFile(zbuf, "w") as zf:
+            zf.writestr("gl.exe", body)
+        ok(_extract(zbuf.getvalue(), {"archive": "zip", "member": "gl.exe"}, t) == body, "a zip member is extracted")
+        ok(bin_name(t, "windows-x64") == "fake.exe" and bin_name(t, "linux-x64") == "fake",
+           "a Windows binary is cached with .exe; other platforms keep the plain name")
+        t["assets"]["windows-x64"] = {"file": "fake.exe", "archive": "none", "sha256": _sha256(body)}
+        wb = install_tool("fake", t, "windows-x64", fetch=lambda u: body)
+        ok(wb.name == "fake.exe" and installed_bin("fake", t, "windows-x64") == wb,
+           "a Windows build installs as an .exe and is found again")
+        real_sys, real_mach = platform.system, platform.machine
+        try:
+            platform.system, platform.machine = (lambda: "Windows"), (lambda: "AMD64")
+            ok(platform_key() == "windows-x64", "Windows AMD64 maps to windows-x64")
+            platform.machine = lambda: "ARM64"
+            ok(platform_key() is None, "Windows on ARM has no pinned build and says so")
+        finally:
+            platform.system, platform.machine = real_sys, real_mach
         rd = tmp / "rules-filter"
         for rel in ("python/lang/security/injection/a.yaml", "python/lang/security/audit/b.yaml",
                     "python/lang/best-practice/c.yaml", "python/lang/security/injection/a.py"):
