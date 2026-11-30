@@ -4,7 +4,7 @@
 # The runner downloads the whole workspace tree at the pinned commit, so the tool and manifest
 # below are the exact reviewed versions; nothing is fetched from the workspace's live branch.
 name: review-harness
-description: Secrets (gitleaks), workflows (zizmor), SAST (opengrep) and dependencies (osv-scanner), pinned by digest in the workspace manifest.
+description: Secrets (gitleaks), workflows (zizmor), SAST (opengrep), dependencies (osv-scanner) pinned by digest in the workspace manifest, plus the in-tree agent-setup and new-deps checks.
 inputs:
   mode:
     description: ci (the change since the base) or full (the whole tree and all history)

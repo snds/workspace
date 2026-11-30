@@ -304,7 +304,8 @@ DIFF_CLASSES: dict[str, dict] = {
     # The shared review and security harness: its policy manifest, gitleaks allowlist and composite action.
     "review-harness": {
         "globs": ["02-shared-references/review-harness.json", ".gitleaks.toml", ".github/actions/review-harness/**"],
-        "owns": ["review-harness.py check", "review-harness.py --self-test"],
+        "owns": ["review-harness.py check", "review-harness.py --self-test", "agent-setup-scan.py --self-test",
+                 "new-deps-check.py --self-test"],
         "tree": [],
     },
     "hooks": {
@@ -325,7 +326,8 @@ DIFF_CLASSES: dict[str, dict] = {
         "owns": ["../00-bootstrap/doctor/render_shims.py --check", "build-local-skill-plugin.py --check",
                  "externals.py check"],
         "tree": ["../00-bootstrap/doctor/render_shims.py --self-test", "build-local-skill-plugin.py --self-test",
-                 "evaluate-surface-trajectories.py --check", "ws_hook.py --self-test"],
+                 "evaluate-surface-trajectories.py --check", "ws_hook.py --self-test",
+                 "agent-setup-scan.py --repo ..", "python_gate.py --self-test"],
     },
     # Other people's repos and packages: the manifest and the tracked wiring externals.py writes from it.
     "externals": {

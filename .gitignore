@@ -105,6 +105,10 @@ copilot/memory/
 !09-tools/
 !09-tools/README.md
 !09-tools/review-harness.py
+!09-tools/agent-setup-scan.py
+!09-tools/new-deps-check.py
+!09-tools/sec_waivers.py
+!09-tools/python_gate.py
 !09-tools/build-registry.py
 !09-tools/build-gateway-config.py
 !09-tools/build-related.py

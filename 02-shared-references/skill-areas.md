@@ -392,6 +392,7 @@ Hub: `lead-security-architect` (security) · `03-skills/lead-security-architect/
 
 | Spoke | Reached by |
 |---|---|
+| `sec-agent-code` | `agent security`, `agent-written code`, `ai generated code`, `slopsquatting` (+13) |
 | `sec-appsec-owasp` | `owasp`, `injection`, `sql injection`, `xss` (+14) |
 | `sec-authn-authz` | `authentication`, `authorization`, `oauth`, `oidc` (+16) |
 | `sec-supply-chain` | `supply chain`, `dependency`, `sbom`, `provenance` (+14) |

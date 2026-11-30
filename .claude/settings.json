@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "_comment": "Hooks dispatch to .claude/hooks/dispatcher.py. Python 3.8+ required. Uses python3 (macOS/Linux); Windows install creates a python3 shim.",
+  "_comment": "Hooks dispatch to .claude/hooks/dispatcher.py. Python 3.8+ required. Uses python3 (macOS/Linux); Windows install creates a python3 shim. Python is not pre-approved: the Bash PreToolUse hook runs 09-tools/python_gate.py, which allows committed workspace scripts on declared machines and asks for anything else.",
   "hooks": {
     "SessionStart": [
       {
@@ -15,7 +15,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "mcp__.*use_figma.*",
+        "matcher": "mcp__.*use_figma.*|Bash",
         "hooks": [
           {
             "type": "command",
@@ -82,9 +82,7 @@
       "Bash(git pull:*)",
       "Bash(hostname)",
       "Bash(uname:*)",
-      "Bash(ls:*)",
-      "Bash(python:*)",
-      "Bash(python3:*)"
+      "Bash(ls:*)"
     ]
   },
   "env": {

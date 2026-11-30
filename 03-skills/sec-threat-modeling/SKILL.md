@@ -14,7 +14,7 @@ triggers: [threat model, stride model, stride analysis, pasta methodology, pasta
 tier: cross-cutting
 hub: lead-security-architect
 prerequisites: [lead-security-architect]
-related: [be-security-posture, sec-authn-authz, sec-appsec-owasp, sec-supply-chain]
+related: [be-security-posture, sec-authn-authz, sec-appsec-owasp, sec-supply-chain, sec-agent-code]
 domain: security
 surfaces: ["*"]
 defers_to: [framework-16]
@@ -300,4 +300,4 @@ The practice fails in predictable ways. Watch for these in your own output:
 
 ## Related
 - hub → [[lead-security-architect]]
-- peer ↔ [[sec-authn-authz]] · [[sec-appsec-owasp]] · [[sec-supply-chain]] · [[browser-fork-maintenance]] · [[browser-privacy-engineering]] · [[browser-extension-platform]]
+- peer ↔ [[sec-authn-authz]] · [[sec-appsec-owasp]] · [[sec-supply-chain]] · [[browser-fork-maintenance]] · [[browser-privacy-engineering]] · [[browser-extension-platform]] · [[sec-agent-code]]

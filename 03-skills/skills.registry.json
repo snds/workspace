@@ -10,9 +10,9 @@
     "cross-cutting": 3
   },
   "counts": {
-    "total": 335,
+    "total": 336,
     "by_tier": {
-      "cross-cutting": 56,
+      "cross-cutting": 57,
       "foundation": 24,
       "hub": 43,
       "spoke": 212
@@ -6450,7 +6450,7 @@
         "framework-13"
       ],
       "rigor_role": "command-hub",
-      "hash": "sha256:89f09ea91b7b01e291c559d183be01de02c22c94ebb42adc1eee6d6af827c7d0",
+      "hash": "sha256:83eccbcf49ae810f15e764bf27359b6af7eac546900d44812ba7fe3a13a936f8",
       "area": "security"
     },
     "lead-technical-digital-artist": {
@@ -8976,6 +8976,53 @@
       "rigor_role": null,
       "hash": "sha256:77d28a45e2e6e8caa3e09f0631ccaa7843d03d1fc8da6f2a64bc9c5c30a037a9"
     },
+    "sec-agent-code": {
+      "path": "03-skills/sec-agent-code/SKILL.md",
+      "tier": "cross-cutting",
+      "domain": "security",
+      "hub": "lead-security-architect",
+      "prerequisites": [
+        "lead-security-architect"
+      ],
+      "related": [
+        "sec-supply-chain",
+        "sec-appsec-owasp",
+        "sec-threat-modeling",
+        "sec-authn-authz",
+        "why-check",
+        "devops-ci-cd"
+      ],
+      "governed_by": [],
+      "governs": [],
+      "triggers": [
+        "agent security",
+        "agent-written code",
+        "ai generated code",
+        "slopsquatting",
+        "hallucinated package",
+        "prompt injection",
+        "mcp server security",
+        "agent permissions",
+        "bypass permissions",
+        "invisible unicode",
+        "agentic top 10",
+        "llm top 10",
+        "vet a repo",
+        "vet a skill",
+        "install a plugin",
+        "agent setup scan",
+        "security harness"
+      ],
+      "surfaces": [
+        "*"
+      ],
+      "requires": [],
+      "defers_to": [
+        "framework-16"
+      ],
+      "rigor_role": "measurement",
+      "hash": "sha256:acb017c172f66b4ec366b27c3cddb5a50bb86f231f4043e734c161438f5419bf"
+    },
     "sec-appsec-owasp": {
       "path": "03-skills/sec-appsec-owasp/SKILL.md",
       "tier": "cross-cutting",
@@ -8990,7 +9037,8 @@
         "fe-api-integration",
         "sec-threat-modeling",
         "sec-authn-authz",
-        "sec-supply-chain"
+        "sec-supply-chain",
+        "sec-agent-code"
       ],
       "governed_by": [],
       "governs": [
@@ -9027,7 +9075,7 @@
         "framework-16"
       ],
       "rigor_role": "load-chain",
-      "hash": "sha256:1186453b3a9731908df741844b662a8cc9c6ec984ece70f51cf21ed50b4d18b0"
+      "hash": "sha256:b0964777f4e58b837bcc9bdbdd6210e5194e73b56fcff4085b1d2d1c4ef00b24"
     },
     "sec-authn-authz": {
       "path": "03-skills/sec-authn-authz/SKILL.md",
@@ -9042,7 +9090,8 @@
         "be-security-posture",
         "sec-threat-modeling",
         "sec-appsec-owasp",
-        "sec-supply-chain"
+        "sec-supply-chain",
+        "sec-agent-code"
       ],
       "governed_by": [],
       "governs": [
@@ -9078,7 +9127,7 @@
         "framework-16"
       ],
       "rigor_role": "load-chain",
-      "hash": "sha256:88895ec52c5baced6bf365b93d4b5b4918d7c7d7fee3ee0414f44382e0f3683e"
+      "hash": "sha256:083c8d743eabf0cac723725de192c319bdf9653b70863a3d4d9b8224dddcd694"
     },
     "sec-supply-chain": {
       "path": "03-skills/sec-supply-chain/SKILL.md",
@@ -9094,7 +9143,8 @@
         "devops-release-engineering",
         "sec-threat-modeling",
         "sec-authn-authz",
-        "sec-appsec-owasp"
+        "sec-appsec-owasp",
+        "sec-agent-code"
       ],
       "governed_by": [],
       "governs": [
@@ -9131,7 +9181,7 @@
         "framework-16"
       ],
       "rigor_role": "load-chain",
-      "hash": "sha256:750a8e5af68cfbdd7120fe6bee1e53c7200d69703dae5214f5d62a3ac6036b83"
+      "hash": "sha256:4968131db818db6e90a7668e9e32d0fc2ce16823165312551316dc765c200b72"
     },
     "sec-threat-modeling": {
       "path": "03-skills/sec-threat-modeling/SKILL.md",
@@ -9145,7 +9195,8 @@
         "be-security-posture",
         "sec-authn-authz",
         "sec-appsec-owasp",
-        "sec-supply-chain"
+        "sec-supply-chain",
+        "sec-agent-code"
       ],
       "governed_by": [],
       "governs": [],
@@ -9175,7 +9226,7 @@
         "framework-16"
       ],
       "rigor_role": "measurement",
-      "hash": "sha256:eeecfd14c633f6841a06644bd17e3baf0c2a1723d509312f6f8aa809e1fc26d1"
+      "hash": "sha256:938e00b143e15b4c6efcbe59e5fc514db03ed637bef13d829142f7875159a419"
     },
     "self-improve": {
       "path": "03-skills/self-improve/SKILL.md",
@@ -12616,6 +12667,11 @@
     ],
     "science-foundations": [
       "science-foundations"
+    ],
+    "sec-agent-code": [
+      "eng-foundations",
+      "lead-security-architect",
+      "sec-agent-code"
     ],
     "sec-appsec-owasp": [
       "eng-foundations",

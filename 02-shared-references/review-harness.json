@@ -1,5 +1,5 @@
 {
-  "$comment": "The one review and security harness for every engineering project (framework 16, Scan in CI). Edit here, then run `python3 09-tools/review-harness.py check`. Project repos carry only the thin caller workflow that `review-harness.py wire` renders; every tool, version, digest, rule set, trigger and policy lives in this file. Digests are pinned with `review-harness.py pin <tool>`; a tool with an empty digest refuses to install. Personal and workspace repos only: employer repos never get wiring or a lane.",
+  "$comment": "The one review and security harness for every engineering project (framework 16, Scan in CI). Edit here, then run `python3 09-tools/review-harness.py check`. Project repos carry only the thin caller workflow that `review-harness.py wire` renders; every tool, version, digest, rule set, trigger and policy lives in this file. Digests are pinned with `review-harness.py pin <tool>`; a tool with an empty digest refuses to install. Personal and workspace repos only: employer repos never get wiring or a lane. Tools with source \"workspace\" are this repo's own stdlib scripts in 09-tools: versioned by the workspace commit, so they carry no download or digest.",
   "schema_version": 1,
   "profiles": {
     "workspace": true,
@@ -100,6 +100,22 @@
           "sha256": "eaaeb5c4c4947fe4a29d69e90f45cd31bd68a7cb99f3171e4d32199761cb8aba"
         }
       }
+    },
+    "agent-setup-scan": {
+      "provides": "agent setup audit: MCP server lists, agent settings, hooks, skills and instruction files",
+      "license": "workspace",
+      "source": "workspace",
+      "script": "agent-setup-scan.py",
+      "version": "in-tree",
+      "bin": "agent-setup-scan.py"
+    },
+    "new-deps-check": {
+      "provides": "new-dependency guard: a package the change adds must exist on its registry and be at least 30 days old",
+      "license": "workspace",
+      "source": "workspace",
+      "script": "new-deps-check.py",
+      "version": "in-tree",
+      "bin": "new-deps-check.py"
     }
   },
   "rules": {
@@ -225,6 +241,24 @@
       ],
       "blocking": true,
       "why": "A change that adds or bumps a dependency must not bring a known vulnerability in."
+    },
+    "agent-setup": {
+      "tool": "agent-setup-scan",
+      "scope": "touched-files",
+      "blocking": true,
+      "why": "Agent settings, MCP servers, hooks and skills run with your permissions; a bypass switch, an unpinned server or a hidden instruction is as dangerous as a leaked key."
+    },
+    "new-deps": {
+      "tool": "new-deps-check",
+      "scope": "manifests-when-touched",
+      "paths": [
+        "package.json",
+        "requirements*.txt",
+        "pyproject.toml"
+      ],
+      "min_age_days": 30,
+      "blocking": true,
+      "why": "Agents invent package names and attackers register them; a name that does not exist, or was born this month, is refused before it is installed anywhere."
     }
   },
   "triggers": {
@@ -232,7 +266,8 @@
       "how": "the git lanes (git_lanes.py, workspace and personal lanes) run `review-harness.py run --mode staged` on every commit",
       "checks": [
         "secrets",
-        "workflows"
+        "workflows",
+        "agent-setup"
       ],
       "missing_tool": "notice"
     },
@@ -242,7 +277,9 @@
         "secrets",
         "workflows",
         "sast",
-        "dependencies"
+        "dependencies",
+        "agent-setup",
+        "new-deps"
       ],
       "missing_tool": "fail"
     },
@@ -252,7 +289,9 @@
         "secrets",
         "workflows",
         "sast",
-        "dependencies"
+        "dependencies",
+        "agent-setup",
+        "new-deps"
       ],
       "missing_tool": "fail"
     }

@@ -1200,6 +1200,14 @@ def _prune_gate_markers() -> None:
 
 def handle_pre_tool(payload: dict) -> None:
     tool = payload.get("tool_name") or ""
+    if tool == "Bash":
+        # python gate (09-tools/python_gate.py): reviewed workspace scripts run on known machines;
+        # everything else asks. On any failure it prints nothing and Claude Code asks as usual.
+        gate = _vault_module("python_gate")
+        out = gate.hook_output(payload) if gate is not None else None
+        if out:
+            print(json.dumps(out))
+        return
     if not FIGMA_WRITE_TOOL_PATTERN.search(tool):
         return  # no output = proceed normally
     session = payload.get("session_id") or datetime.now(timezone.utc).strftime("%Y-%m-%d")

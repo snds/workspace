@@ -16,7 +16,7 @@ triggers: [authentication, authorization, oauth, oidc, jwt, session management, 
 tier: cross-cutting
 hub: lead-security-architect
 prerequisites: [lead-security-architect]
-related: [be-auth-patterns, be-security-posture, sec-threat-modeling, sec-appsec-owasp, sec-supply-chain]
+related: [be-auth-patterns, be-security-posture, sec-threat-modeling, sec-appsec-owasp, sec-supply-chain, sec-agent-code]
 domain: security
 surfaces: ["*"]
 defers_to: [framework-16]
@@ -357,4 +357,4 @@ Before identity or permission work is ready for review, all of the following are
 ## Related
 - hub → [[lead-security-architect]]
 - governs → [[be-api-design]]
-- peer ↔ [[sec-threat-modeling]] · [[sec-appsec-owasp]] · [[sec-supply-chain]]
+- peer ↔ [[sec-threat-modeling]] · [[sec-appsec-owasp]] · [[sec-supply-chain]] · [[sec-agent-code]]

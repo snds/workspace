@@ -17,7 +17,7 @@ triggers: [owasp, injection, sql injection, xss, csrf, ssrf, input validation, o
 tier: cross-cutting
 hub: lead-security-architect
 prerequisites: [lead-security-architect]
-related: [be-security-posture, be-api-design, fe-api-integration, sec-threat-modeling, sec-authn-authz, sec-supply-chain]
+related: [be-security-posture, be-api-design, fe-api-integration, sec-threat-modeling, sec-authn-authz, sec-supply-chain, sec-agent-code]
 domain: security
 surfaces: ["*"]
 requires: [semgrep]
@@ -331,4 +331,4 @@ Before application-security work is ready for review:
 ## Related
 - hub → [[lead-security-architect]]
 - governs → [[be-api-design]] · [[fe-api-integration]]
-- peer ↔ [[sec-threat-modeling]] · [[sec-authn-authz]] · [[sec-supply-chain]]
+- peer ↔ [[sec-threat-modeling]] · [[sec-authn-authz]] · [[sec-supply-chain]] · [[sec-agent-code]]

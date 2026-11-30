@@ -24,6 +24,8 @@ Operational surface: `lead-security-architect` (the L2 execution protocol and ro
 
 Security is applied **sideways**, the same posture as accessibility. It is a dimension of every discipline's work, not a stage that follows them.
 
+**Agent-written code is untrusted input.** Every stage below applies to code an agent writes exactly as to code a person writes, plus the threats an agent adds: invented package names, instructions hidden in content it reads, and agent settings that widen its own power. Those are owned by `sec-agent-code`, and two harness checks enforce them. The writing agent's own claim that its code is safe is tier 4 evidence (section 4).
+
 ---
 
 ## 1. Asset and adversary contract (before design)
@@ -89,7 +91,7 @@ threat-model-at-design  →  secure-build  →  scan-in-CI  →  monitor / respo
 
 **Required artifacts.** **Scanner results** (secret scan, SAST, dependency scan, container/IaC where applicable) with tool/version/ruleset, the SBOM, and the exception register with owners and dates.
 
-**In this workspace.** Stage 3's secret, SAST, dependency and workflow scans are one shared harness: the policy is [review-harness.json](../02-shared-references/review-harness.json), the tool is `09-tools/review-harness.py`. The git lanes run its commit-time checks in every workspace and personal repo, and each project repo's CI calls the shared action through a caller workflow that `review-harness.py wire` renders. Tool versions, digests and rule sets change in that one manifest, by reviewed PR. Container/IaC scanning and SBOMs are not in it yet.
+**In this workspace.** Stage 3's secret, SAST, dependency and workflow scans are one shared harness: the policy is [review-harness.json](../02-shared-references/review-harness.json), the tool is `09-tools/review-harness.py`. The git lanes run its commit-time checks in every workspace and personal repo, and each project repo's CI calls the shared action through a caller workflow that `review-harness.py wire` renders. Tool versions, digests and rule sets change in that one manifest, by reviewed PR. Two of its checks are the workspace's own scripts, for the risks agents add: `agent-setup` (agent settings, MCP servers, hooks and skills) and `new-deps` (a package the change adds must exist and be 30+ days old). Waivers live in each repo's `.security-waivers.json` with an owner and an expiry of at most 180 days. Where each gate runs and what to do when one fails, in plain words: [security-harness-guide](../02-shared-references/security-harness-guide.md). Container/IaC scanning, DAST and SBOMs are not in it yet.
 
 ### Stage 4: Monitor and respond
 
@@ -191,7 +193,7 @@ Two different jobs; both are needed, and the distinction is what keeps the clust
 
 Routing rule: **enter through the hub, descend to the spoke.** Whether a control is required, which threat it answers, or whether the work is done routes to `lead-security-architect` and this framework. The exact CSP directive, bcrypt cost factor, token-bucket parameters, or SOC 2 evidence artifact routes to `be-security-posture`. When they disagree, the hub and this framework win; the spoke's depth is technique, not doctrine.
 
-The four `sec-*` spokes sit between them: discipline-level depth (threat modeling, identity, OWASP classes, supply chain) that applies at any layer, not only the backend.
+The five `sec-*` spokes sit between them: discipline-level depth (threat modeling, identity, OWASP classes, supply chain, agent-written code) that applies at any layer, not only the backend.
 
 ---
 
@@ -203,6 +205,7 @@ The four `sec-*` spokes sit between them: discipline-level depth (threat modelin
 | `sec-authn-authz` | Identity and permission models: OAuth/OIDC/JWT, sessions vs tokens, RBAC/ABAC/ReBAC, SSO/SAML/SCIM, the auth decision table |
 | `sec-appsec-owasp` | Common exploit classes and SDLC checks: OWASP Top 10 + API Top 10, validate-at-entry vs encode-at-exit |
 | `sec-supply-chain` | Dependencies, SBOM and provenance, signing, secrets, CI identity and token hygiene |
+| `sec-agent-code` | Agent-written code and agent setups: slopsquatting, prompt injection, agent permissions, MCP pinning, third-party skill and plugin intake, the OWASP LLM and Agentic Top 10 mapping |
 
 ---
 
@@ -227,6 +230,7 @@ The four `sec-*` spokes sit between them: discipline-level depth (threat modelin
 - `sec-authn-authz`: identity, tokens, sessions, RBAC/ABAC/ReBAC, enterprise SSO
 - `sec-appsec-owasp`: the vulnerability classes and their fixes, secure SDLC checkpoints
 - `sec-supply-chain`: dependencies, SBOM, provenance, secrets, CI/CD hygiene, signing
+- `sec-agent-code`: agent-written code, agent setups, and third-party agent tooling intake
 - `be-security-posture`: backend implementation depth
 - `review-security` (plugin): the evaluate half; detection over a diff, subordinate to this doctrine
 

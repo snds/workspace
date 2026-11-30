@@ -445,6 +445,7 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `reconcile` | cross-cutting | `/reconcile`, `end of day sync`, `merge sessions`, `consolidate sessions` | `reconcile` |
 | `render-qa-toolkit` | cross-cutting | `render qa`, `perfcapture`, `frame budget`, `pass attribution`, `native grid`, `false color exposure` (+7) | `realtime-visual-craft` → `render-qa-toolkit` |
 | `rendering-guild` | cross-cutting | `rendering guild`, `convene guild`, `render guild`, `light td`, `material td`, `shadow td` (+4) | `rendering-guild` |
+| `sec-agent-code` | cross-cutting | `agent security`, `agent-written code`, `ai generated code`, `slopsquatting`, `hallucinated package`, `prompt injection` (+11) | `eng-foundations` → `lead-security-architect` → `sec-agent-code` |
 | `sec-appsec-owasp` | cross-cutting | `owasp`, `injection`, `sql injection`, `xss`, `csrf`, `ssrf` (+12) | `eng-foundations` → `lead-security-architect` → `sec-appsec-owasp` |
 | `sec-authn-authz` | cross-cutting | `authentication`, `authorization`, `oauth`, `oidc`, `jwt`, `session management` (+14) | `eng-foundations` → `lead-security-architect` → `sec-authn-authz` |
 | `sec-supply-chain` | cross-cutting | `supply chain`, `dependency`, `sbom`, `provenance`, `slsa`, `sigstore` (+12) | `eng-foundations` → `lead-security-architect` → `sec-supply-chain` |
@@ -470,4 +471,4 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `why-check` | cross-cutting | `ask why`, `why check`, `why was this designed`, `why is this grouped`, `why is this grouped`, `based on this reference` (+11) | `why-check` |
 | `workspace-bootstrap` | cross-cutting | `workspace-bootstrap`, `reload the workspace`, `run the handshake`, `ritual missing`, `load context`, `reconcile sessions` (+1) | `workspace-bootstrap` |
 
-_Curated routes: 325 · Registry rows: 122_
+_Curated routes: 325 · Registry rows: 123_
