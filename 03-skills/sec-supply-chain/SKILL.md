@@ -17,7 +17,7 @@ triggers: [supply chain, dependency, sbom, provenance, slsa, sigstore, lockfile,
 tier: cross-cutting
 hub: lead-security-architect
 prerequisites: [lead-security-architect]
-related: [devops-ci-cd, be-security-posture, devops-release-engineering, sec-threat-modeling, sec-authn-authz, sec-appsec-owasp]
+related: [devops-ci-cd, be-security-posture, devops-release-engineering, sec-threat-modeling, sec-authn-authz, sec-appsec-owasp, sec-agent-code]
 domain: security
 surfaces: ["*"]
 requires: [gitleaks, syft]
@@ -343,4 +343,4 @@ Before supply-chain or credential work is ready for review:
 ## Related
 - hub → [[lead-security-architect]]
 - governs → [[devops-ci-cd]]
-- peer ↔ [[sec-threat-modeling]] · [[sec-authn-authz]] · [[sec-appsec-owasp]] · [[lead-browser-engineer]] · [[browser-fork-maintenance]] · [[browser-extension-platform]]
+- peer ↔ [[sec-threat-modeling]] · [[sec-authn-authz]] · [[sec-appsec-owasp]] · [[lead-browser-engineer]] · [[browser-fork-maintenance]] · [[browser-extension-platform]] · [[sec-agent-code]]

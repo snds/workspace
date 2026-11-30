@@ -9037,7 +9037,8 @@
         "fe-api-integration",
         "sec-threat-modeling",
         "sec-authn-authz",
-        "sec-supply-chain"
+        "sec-supply-chain",
+        "sec-agent-code"
       ],
       "governed_by": [],
       "governs": [
@@ -9074,7 +9075,7 @@
         "framework-16"
       ],
       "rigor_role": "load-chain",
-      "hash": "sha256:1186453b3a9731908df741844b662a8cc9c6ec984ece70f51cf21ed50b4d18b0"
+      "hash": "sha256:b0964777f4e58b837bcc9bdbdd6210e5194e73b56fcff4085b1d2d1c4ef00b24"
     },
     "sec-authn-authz": {
       "path": "03-skills/sec-authn-authz/SKILL.md",
@@ -9089,7 +9090,8 @@
         "be-security-posture",
         "sec-threat-modeling",
         "sec-appsec-owasp",
-        "sec-supply-chain"
+        "sec-supply-chain",
+        "sec-agent-code"
       ],
       "governed_by": [],
       "governs": [
@@ -9125,7 +9127,7 @@
         "framework-16"
       ],
       "rigor_role": "load-chain",
-      "hash": "sha256:88895ec52c5baced6bf365b93d4b5b4918d7c7d7fee3ee0414f44382e0f3683e"
+      "hash": "sha256:083c8d743eabf0cac723725de192c319bdf9653b70863a3d4d9b8224dddcd694"
     },
     "sec-supply-chain": {
       "path": "03-skills/sec-supply-chain/SKILL.md",
@@ -9141,7 +9143,8 @@
         "devops-release-engineering",
         "sec-threat-modeling",
         "sec-authn-authz",
-        "sec-appsec-owasp"
+        "sec-appsec-owasp",
+        "sec-agent-code"
       ],
       "governed_by": [],
       "governs": [
@@ -9178,7 +9181,7 @@
         "framework-16"
       ],
       "rigor_role": "load-chain",
-      "hash": "sha256:750a8e5af68cfbdd7120fe6bee1e53c7200d69703dae5214f5d62a3ac6036b83"
+      "hash": "sha256:4968131db818db6e90a7668e9e32d0fc2ce16823165312551316dc765c200b72"
     },
     "sec-threat-modeling": {
       "path": "03-skills/sec-threat-modeling/SKILL.md",
@@ -9192,7 +9195,8 @@
         "be-security-posture",
         "sec-authn-authz",
         "sec-appsec-owasp",
-        "sec-supply-chain"
+        "sec-supply-chain",
+        "sec-agent-code"
       ],
       "governed_by": [],
       "governs": [],
@@ -9222,7 +9226,7 @@
         "framework-16"
       ],
       "rigor_role": "measurement",
-      "hash": "sha256:eeecfd14c633f6841a06644bd17e3baf0c2a1723d509312f6f8aa809e1fc26d1"
+      "hash": "sha256:938e00b143e15b4c6efcbe59e5fc514db03ed637bef13d829142f7875159a419"
     },
     "self-improve": {
       "path": "03-skills/self-improve/SKILL.md",

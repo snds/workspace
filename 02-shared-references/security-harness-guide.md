@@ -5,7 +5,7 @@ tags: [security, review-harness, agents, runbook]
 created: 2026-11-30
 updated: 2026-11-30
 relations:
-  relates-to: ["[[16-security-operating-model]]", "[[lead-security-architect]]", "[[sec-agent-code]]", "[[review-harness]]"]
+  relates-to: ["[[16-security-operating-model]]", "[[lead-security-architect]]", "[[sec-agent-code]]"]
   builds-on: ["[[decision-security-harness-agent-code]]"]
 ---
 
@@ -81,7 +81,7 @@ tools. *Pinned* means fixed to one exact version, so nobody can swap it later.
 Run them yourself at any time:
 
 ```bash
-cd /Users/snds/Projects/Workspace && python3 09-tools/review-harness.py run --mode full --repo /Users/snds/Projects/Workspace
+cd <workspace folder> && python3 09-tools/review-harness.py run --mode full --repo <workspace folder>
 ```
 
 ---
