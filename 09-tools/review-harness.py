@@ -13,6 +13,11 @@ Checks (each one is a free, open-source, rule-based tool; none spends tokens):
   workflows     zizmor over touched GitHub Actions workflows and composite actions
   sast          opengrep over touched source files, with the pinned opengrep-rules commit
   dependencies  osv-scanner over the whole repo, when a change touches a manifest or lockfile
+  agent-setup   agent-setup-scan.py (in-tree) over touched agent settings, MCP lists, hooks and skills
+  new-deps      new-deps-check.py (in-tree): a dependency the change adds must exist and be 30+ days old
+
+In-tree tools (manifest source "workspace") are stdlib scripts in 09-tools: they ship with the
+workspace commit, so there is nothing to download or pin.
 
 AI review is declared, not run, here: the manifest's `agent_review` jobs say what a model should
 review and what it returns, in agent-neutral terms. Which agent and model run them is the runner's
@@ -67,10 +72,10 @@ sys.dont_write_bytecode = True
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 MANIFEST = ROOT / "02-shared-references" / "review-harness.json"
-CHECK_NAMES = ("secrets", "workflows", "sast", "dependencies")
+CHECK_NAMES = ("secrets", "workflows", "sast", "dependencies", "agent-setup", "new-deps")
 MODES = ("staged", "ci", "full")
 PROFILE_KEYS = ("workspace", "personal", "employer", "unknown")
-SOURCES = ("github-release", "pypi-wheel")
+SOURCES = ("github-release", "pypi-wheel", "workspace")
 ARCHIVES = ("none", "tar.gz", "wheel")
 ZERO_SHA = "0" * 40
 # Agent review jobs say what to review, never who reviews: these names belong to the runner.
@@ -127,6 +132,13 @@ def validate_manifest(m: dict) -> List[str]:
             errs.append(f"{where}.bin is empty")
         if t.get("source") == "github-release" and "/" not in str(t.get("repo") or ""):
             errs.append(f"{where}.repo must be owner/name")
+        if t.get("source") == "workspace":
+            script = str(t.get("script") or "")
+            if "/" in script or not (TOOLS / script).is_file():
+                errs.append(f"{where}.script must name a file in 09-tools")
+            if t.get("assets"):
+                errs.append(f"{where}: an in-tree tool has no assets to download")
+            continue
         assets = t.get("assets") or {}
         for p in plats:
             a = assets.get(p)
@@ -240,6 +252,9 @@ def tool_dir(name: str, t: dict, plat: str) -> Path:
 
 def installed_bin(name: str, t: dict, plat: Optional[str]) -> Optional[Path]:
     """The cached binary, only when its stamp matches the manifest digest (a bump forces a reinstall)."""
+    if t.get("source") == "workspace":  # in-tree: the reviewed script itself, on every platform
+        b = TOOLS / str(t.get("script") or "")
+        return b if b.is_file() else None
     if plat is None:
         return None
     a = (t.get("assets") or {}).get(plat) or {}
@@ -286,6 +301,11 @@ def _extract(data: bytes, a: dict, t: dict) -> bytes:
 
 
 def install_tool(name: str, t: dict, plat: str, fetch=_download) -> Path:
+    if t.get("source") == "workspace":
+        b = installed_bin(name, t, plat)
+        if b is None:
+            raise HarnessError(f"{name}: in-tree script {t.get('script')} is missing")
+        return b
     a = (t.get("assets") or {}).get(plat)
     if not a:
         raise HarnessError(f"{name} has no asset for {plat}")
@@ -376,9 +396,11 @@ def _pypi_digest(t: dict, plat: str) -> Tuple[str, str]:
 def pin_tool(m: dict, name: str, version: Optional[str] = None, fetch=_download) -> Dict[str, str]:
     """Download every platform asset, hash it, and set the manifest digests in memory. Returns {plat: sha}."""
     t = m["tools"][name]
+    out: Dict[str, str] = {}
+    if t.get("source") == "workspace":
+        return out  # in-tree: pinned by the workspace commit, not a digest
     if version:
         t["version"] = version
-    out: Dict[str, str] = {}
     for plat in m["platforms"]:
         a = t["assets"][plat]
         if t.get("source") == "pypi-wheel":
@@ -495,6 +517,24 @@ def plan_check(name: str, m: dict, mode: str, repo: Path, rng: Optional[str], to
         if mode != "full" and not any(_match(f, c.get("paths") or []) for f in touched):
             return None, "no manifest or lockfile in the change", label
         return [str(b), "scan", "source", "-r", "."], "", label
+    run_b = [sys.executable, str(b)] if b.suffix == ".py" else [str(b)]
+    if name == "agent-setup":
+        if mode == "full":
+            return [*run_b, "--repo", "."], "", label
+        spec = importlib.util.spec_from_file_location("agent_setup_scan_rh", TOOLS / "agent-setup-scan.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)  # type: ignore[union-attr]
+        files = [f for f in touched if mod.classify(f)]
+        if not files:
+            return None, "no agent settings, MCP list, hook or skill in the change", label
+        return [*run_b, "--repo", ".", *files], "", label
+    if name == "new-deps":
+        age = ["--min-age-days", str(int(c.get("min_age_days", 30)))]
+        if mode == "full" or rng is None:
+            return [*run_b, "--repo", ".", "--all", *age], "", label
+        if not any(_match(f, c.get("paths") or []) for f in touched):
+            return None, "no package manifest in the change", label
+        return [*run_b, "--repo", ".", "--base", rng.split("..", 1)[0], *age], "", label
     raise HarnessError(f"unknown check {name}")
 
 
@@ -552,6 +592,8 @@ def run(m: dict, mode: str, repo: Path, base: Optional[str] = None, out=None,
         blocking = bool(m["checks"][n].get("blocking"))
         if verdict is False:
             print(f"review-harness: {n} PASS ({label})", file=out)
+            if text and " finding(s)" in text and not text.endswith(" 0 finding(s)"):
+                print(text, file=out)  # below-the-bar findings (medium) are shown, never blocking
             continue
         if verdict is True:
             print(f"review-harness: {n} {'FAIL' if blocking else 'WARN'} ({label} found issues)", file=out)
@@ -867,7 +909,8 @@ def _self_test() -> int:
         rules = tmp / "rules"
         (rules / "python").mkdir(parents=True)
         clean = {"gitleaks": stub("gitleaks", 0), "zizmor": stub("zizmor", 0), "opengrep": stub("opengrep", 0),
-                 "osv-scanner": stub("osv-scanner", 128)}
+                 "osv-scanner": stub("osv-scanner", 128), "agent-setup-scan": stub("agent-setup-scan", 0),
+                 "new-deps-check": stub("new-deps-check", 0)}
         buf = io.StringIO()
         ok(run(m, "staged", repo, out=buf, bins=clean, rules=rules) == 0, "staged: an empty change passes")
         ok("workflows SKIP" in buf.getvalue(), "staged: zizmor skips when no workflow is touched")
@@ -901,6 +944,35 @@ def _self_test() -> int:
            "ci: a vulnerable dependency or a risky workflow fails")
         ok("dependencies FAIL" in buf.getvalue() and "workflows FAIL" in buf.getvalue(),
            "ci: both findings are named")
+        (tmp / "calls").write_text("", encoding="utf-8")
+        (repo / "package.json").write_text('{"dependencies": {"left-padd": "1.0.0"}}\n', encoding="utf-8")
+        (repo / ".mcp.json").write_text('{"mcpServers": {}}\n', encoding="utf-8")
+        _git(repo, "add", ".")
+        _git(repo, "commit", "-q", "-m", "agent")
+        risky = dict(clean, **{"agent-setup-scan": stub("agent-setup-hit", 1), "new-deps-check": stub("new-deps-hit", 1)})
+        buf = io.StringIO()
+        ok(run(m, "ci", repo, base="HEAD~1", out=buf, bins=risky, rules=rules) == 1
+           and "agent-setup FAIL" in buf.getvalue() and "new-deps FAIL" in buf.getvalue(),
+           "ci: a risky agent setup and an invented or brand-new package both fail")
+        c = calls_of()
+        ok("agent-setup-hit --repo . .mcp.json" in c and "package.json" not in c.split("agent-setup-hit", 1)[-1].split("\n")[0],
+           "ci: agent-setup is handed only the agent files the change touched")
+        ok("new-deps-hit --repo . --base " in c, "ci: new-deps compares against the change's base")
+        (repo / "notes.md").write_text("x\n", encoding="utf-8")
+        _git(repo, "add", "notes.md")
+        buf = io.StringIO()
+        run(m, "staged", repo, out=buf, bins=clean, rules=rules)
+        ok("agent-setup SKIP" in buf.getvalue() and "new-deps" not in buf.getvalue(),
+           "staged: agent-setup skips with no agent file; new-deps (network) never runs at commit time")
+        _git(repo, "commit", "-q", "-m", "notes")
+        live = load_manifest()
+        ok(installed_bin("agent-setup-scan", live["tools"]["agent-setup-scan"], None) == TOOLS / "agent-setup-scan.py",
+           "an in-tree tool is found on any platform without a download")
+        bad2 = json.loads(json.dumps(live))
+        bad2["tools"]["agent-setup-scan"]["script"] = "no-such-script.py"
+        ok(any("script must name a file" in e for e in validate_manifest(bad2)), "an in-tree tool whose script is missing is refused")
+        ok(pin_tool(json.loads(json.dumps(live)), "new-deps-check", fetch=lambda u: 1 / 0) == {},
+           "pin never downloads an in-tree tool")
 
         # wire: personal renders pinned SHAs, employer and unknown are refused, check sees drift
         class Stub:
@@ -930,7 +1002,7 @@ def _self_test() -> int:
         ok(wired_ref(render_wiring(m, ref, "main"), m["wiring"]["action"]) == ref, "drift: the wired pin is read back")
         pinned = json.loads(json.dumps(m))
         for t2 in pinned["tools"].values():
-            for a2 in t2["assets"].values():
+            for a2 in (t2.get("assets") or {}).values():
                 a2["sha256"] = a2.get("sha256") or "f" * 64
         pinned["wiring"]["wired_repos"] = ["fixture/elsewhere"]
         ok(drift(pinned, out=io.StringIO(), checkout=lambda s: tmp / "absent", check_tools=False) == 0,
@@ -1009,6 +1081,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                 raise HarnessError(f"no pinned build for {platform.system()} {platform.machine()}")
             code = 0
             for name, t in m["tools"].items():
+                if t.get("source") == "workspace":
+                    print(f"  {name}: in-tree ({TOOLS.name}/{t.get('script')})")
+                    continue
                 if a.install:
                     try:
                         print(f"review-harness: {name} {t['version']} → {install_tool(name, t, plat)}")
@@ -1028,6 +1103,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             before = json.loads(json.dumps(m))
             changed = False
             for n in names:
+                if m["tools"][n].get("source") == "workspace":
+                    continue
                 got = pin_tool(m, n, a.version)
                 for plat, sha in got.items():
                     was = before["tools"][n]["assets"][plat].get("sha256") or ""

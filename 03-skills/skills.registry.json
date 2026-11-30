@@ -10,9 +10,9 @@
     "cross-cutting": 3
   },
   "counts": {
-    "total": 335,
+    "total": 336,
     "by_tier": {
-      "cross-cutting": 56,
+      "cross-cutting": 57,
       "foundation": 24,
       "hub": 43,
       "spoke": 212
@@ -6450,7 +6450,7 @@
         "framework-13"
       ],
       "rigor_role": "command-hub",
-      "hash": "sha256:89f09ea91b7b01e291c559d183be01de02c22c94ebb42adc1eee6d6af827c7d0",
+      "hash": "sha256:83eccbcf49ae810f15e764bf27359b6af7eac546900d44812ba7fe3a13a936f8",
       "area": "security"
     },
     "lead-technical-digital-artist": {
@@ -8975,6 +8975,53 @@
       "defers_to": [],
       "rigor_role": null,
       "hash": "sha256:77d28a45e2e6e8caa3e09f0631ccaa7843d03d1fc8da6f2a64bc9c5c30a037a9"
+    },
+    "sec-agent-code": {
+      "path": "03-skills/sec-agent-code/SKILL.md",
+      "tier": "cross-cutting",
+      "domain": "security",
+      "hub": "lead-security-architect",
+      "prerequisites": [
+        "lead-security-architect"
+      ],
+      "related": [
+        "sec-supply-chain",
+        "sec-appsec-owasp",
+        "sec-threat-modeling",
+        "sec-authn-authz",
+        "why-check",
+        "devops-ci-cd"
+      ],
+      "governed_by": [],
+      "governs": [],
+      "triggers": [
+        "agent security",
+        "agent-written code",
+        "ai generated code",
+        "slopsquatting",
+        "hallucinated package",
+        "prompt injection",
+        "mcp server security",
+        "agent permissions",
+        "bypass permissions",
+        "invisible unicode",
+        "agentic top 10",
+        "llm top 10",
+        "vet a repo",
+        "vet a skill",
+        "install a plugin",
+        "agent setup scan",
+        "security harness"
+      ],
+      "surfaces": [
+        "*"
+      ],
+      "requires": [],
+      "defers_to": [
+        "framework-16"
+      ],
+      "rigor_role": "measurement",
+      "hash": "sha256:acb017c172f66b4ec366b27c3cddb5a50bb86f231f4043e734c161438f5419bf"
     },
     "sec-appsec-owasp": {
       "path": "03-skills/sec-appsec-owasp/SKILL.md",
@@ -12616,6 +12663,11 @@
     ],
     "science-foundations": [
       "science-foundations"
+    ],
+    "sec-agent-code": [
+      "eng-foundations",
+      "lead-security-architect",
+      "sec-agent-code"
     ],
     "sec-appsec-owasp": [
       "eng-foundations",

@@ -53,10 +53,12 @@ the highest-consequence invariant in the system.
 | [[sec-authn-authz]] | Identity, sessions/tokens (OAuth/OIDC/JWT), RBAC/ABAC/ReBAC, SSO/SAML/SCIM, least privilege, the auth decision table |
 | [[sec-appsec-owasp]] | OWASP Top 10 + API Top 10, injection/XSS/CSRF/SSRF, validate-at-entry vs encode-at-exit, secure SDLC checkpoints |
 | [[sec-supply-chain]] | Dependencies/SBOM/provenance/signing, secrets management + rotation, CI/CD token hygiene |
+| [[sec-agent-code]] | Code an agent writes and the agent setup that writes it: invented packages, prompt injection, agent permissions, MCP pinning, third-party skill/plugin intake |
 
 Route by question, not by loading everything: "what could go wrong here?" to threat modeling, "who may do
 this?" to authn/authz, "how is this input or output unsafe?" to appsec, "where did this code or credential
-come from?" to supply chain. Backend implementation detail routes to [[be-security-posture]] after the
+come from?" to supply chain, "did an agent write this, or will an agent act on it?" to agent code. The
+plain-language map of every gate is [security-harness-guide](../../02-shared-references/security-harness-guide.md). Backend implementation detail routes to [[be-security-posture]] after the
 relevant spoke, never instead of it.
 
 ---
@@ -151,7 +153,8 @@ measurement path. Full list and rationale: [[16-security-operating-model]].
 ## Measurement path (L3)
 The `audit` verb requires instrumented output, not prose. Secret scanning via `gitleaks` and SBOM
 generation via `syft` are declared on [[sec-supply-chain]]; SAST via `semgrep` is declared on
-[[sec-appsec-owasp]]. Each resolves in [[capability-registry]] with its detection probe, per-surface
+[[sec-appsec-owasp]]; the in-tree `agent-setup-scan.py` and `new-deps-check.py` are declared on
+[[sec-agent-code]] and wired through `review-harness.py`. Each external tool resolves in [[capability-registry]] with its detection probe, per-surface
 install command, and fallback. Preflight before use and state plainly when a path is degraded rather than
 implying a scan ran.
 
@@ -171,7 +174,7 @@ implying a scan ran.
 
 ## Related
 - foundation → [[eng-foundations]]
-- spoke → [[sec-appsec-owasp]] · [[sec-authn-authz]] · [[sec-supply-chain]] · [[sec-threat-modeling]]
+- spoke → [[sec-agent-code]] · [[sec-appsec-owasp]] · [[sec-authn-authz]] · [[sec-supply-chain]] · [[sec-threat-modeling]]
 - peer ↔ [[eng]] · [[lead-browser-engineer]] · [[browser-privacy-engineering]]
 - peer ↔ [[arch-guild]]
 - peer ↔ [[lead-accessibility-architect]]

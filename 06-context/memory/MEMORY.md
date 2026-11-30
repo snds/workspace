@@ -76,5 +76,6 @@ New entry: copy `_template.md`, fill it in, add a line below.
 - [[decision-one-matcher-per-workspace]] — `decision` · one Layer-0 matcher (`prompt_route.py`); every surface delegates and `evaluate-surface-trajectories.py` proves each real entry point delivers the same context.
 - [[decision-reachability-is-a-detector]] — `decision` · validators prove files are well-formed; `workspace-harness.py` proves an agent can reach them and prices the traversal — reachability + token budget are CI detectors now.
 - [[decision-capability-trials]] — `decision` · 3D tools enter on trial (2026-11-10): documented claims run as probes, gain measured against a northstar row, a 30-day window in the change ledger, an ask to Sean at the end; `09-tools/capability-trial.py`.
+- [[decision-security-harness-agent-code]] — `decision` · agent-written code goes through one security harness; in-tree `agent-setup` + `new-deps` checks, dated waivers, `sec-agent-code` spoke, plain-language guide (2026-11-30); safe-anything on probation.
 - [[decision-vgpu-default-web-3d]] — `decision` · new web 3D/shader/GPU work defaults to vgpu (vgpu.sh); existing Three trees stay on the adapter; DCC unchanged.
 - [[relational-context]] — `feedback` · the working-relationship texture, in the agent's voice, carried across sessions (lives at `../relational-context.md`).
