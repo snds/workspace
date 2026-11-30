@@ -3666,6 +3666,29 @@ class TestCapabilityTrial(unittest.TestCase):
         trial = {"role": "producer", "serves": ["realtime"], "claims": [{"id": "c", "probe": {}}]}
         self.assertEqual(self.ct.evaluate(trial, [])[1], 2)  # no evidence is never a pass
 
+
+class TestGitignoreSecretFiles(unittest.TestCase):
+    """.gitignore tracks whole folders with `!dir/**`, so a key file dropped inside one is picked up
+    by the next `git add`. The deny list at the end of .gitignore must win over every allow rule
+    (security audit 2026-11-29, finding F6)."""
+
+    SECRET = ["03-skills/x/.env", "06-context/.env.local", ".claude/.env", "07-projects/03-omni/.env",
+              "03-skills/x/key.pem", "02-shared-references/id_rsa", "02-shared-references/id_ed25519",
+              "09-tools/credentials.json", "03-skills/x/cert.p12", "04-preferences/.netrc"]
+    KEPT = ["03-skills/x/.env.example", "AGENTS.md", "09-tools/check-secrets.py"]
+
+    def _ignored(self, rel: str) -> bool:
+        r = subprocess.run(["git", "-C", str(ROOT_DIR), "check-ignore", "-q", "--no-index", rel],
+                           capture_output=True)
+        return r.returncode == 0
+
+    def test_secret_files_are_ignored_in_tracked_folders(self):
+        missed = [p for p in self.SECRET if not self._ignored(p)]
+        self.assertEqual(missed, [], "secret-looking files that a `git add` would pick up")
+
+    def test_examples_and_tracked_files_are_not_ignored(self):
+        self.assertEqual([p for p in self.KEPT if self._ignored(p)], [])
+
 if __name__ == "__main__":
     _windows_test_guard()
     sys.exit(main(sys.argv[1:]))

@@ -1,9 +1,9 @@
 # visual-qa-toolkit dependencies
 # Pinned to working versions — bump with care, test against sample images.
 
-Pillow>=10.0.0
+Pillow>=13.0.0       # 13.0.0 fixes the CVEs osv-scanner reports below it (audit 2026-11-29)
 numpy>=1.24.0
-opencv-python>=4.8.0
+opencv-python>=4.8.1.78
 scikit-image>=0.22.0
 matplotlib>=3.7.0
 PyYAML>=6.0

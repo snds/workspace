@@ -20,7 +20,9 @@ What this gate can and cannot see (be honest about it):
 Decision for a Bash command that starts with python/python3 (after an optional leading `cd X &&`):
   allow  the machine is a declared device or a declared cloud container, AND the command is
          `python3 [-B|-I|-u] <script> [args]`, AND the script is inside this workspace, tracked by
-         git, and has no uncommitted change, AND no shell chaining or redirection follows.
+         git, has no uncommitted change, AND is byte-identical to the copy on origin/main (a local
+         commit is not review: agents may commit without asking), AND it is not a launcher
+         subcommand that runs third-party code (LAUNCHERS), AND no shell chaining follows.
   ask    everything else: an unknown machine, `python3 -c`, `-m`, a script outside the workspace,
          a new or edited script, piping, chaining, subshells. The reason says which.
   none   the command is not a python command; the normal permission rules apply.
@@ -49,6 +51,10 @@ DEVICES = ROOT / "02-shared-references" / "devices.json"
 PY = re.compile(r"^(?:\S*/)?python(?:3(?:\.\d+)?)?$")
 SAFE_FLAGS = {"-B", "-I", "-u", "-E", "-s"}
 SHELL_META = re.compile(r"[;&|<>`$()\n]")
+UPSTREAM_REFS = ("refs/remotes/origin/main", "refs/remotes/origin/HEAD")
+# Reviewed scripts that hand their arguments to another program (a trampoline): these
+# subcommands run third-party code or install it, so they ask even though the script is reviewed.
+LAUNCHERS = {"09-tools/externals.py": {"exec", "install", "add", "update", "verify", "rollback", "remove"}}
 
 
 def host_class(env: Optional[Dict[str, str]] = None, hostname: Optional[str] = None,
@@ -87,7 +93,15 @@ def _reviewed(path: Path, root: Path) -> Tuple[bool, str]:
         return False, "the script is not committed to git (new or untracked)"
     if git("diff", "--quiet", "HEAD", "--", str(rel)) != 0:
         return False, "the script has uncommitted changes"
-    return True, str(rel)
+    # Committing is pre-approved for agents, so a local commit proves nothing about review.
+    # Reviewed = byte-identical to the copy on the remote's main branch (fail closed: no ref, ask).
+    upstream = next((ref for ref in UPSTREAM_REFS if git("rev-parse", "--verify", "--quiet", ref) == 0), None)
+    if upstream is None:
+        return False, "there is no fetched copy of GitHub's main branch to compare the script with"
+    if git("cat-file", "-e", f"{upstream}:{rel.as_posix()}") != 0 or \
+            git("diff", "--quiet", upstream, "--", str(rel)) != 0:
+        return False, f"the script differs from {upstream} (committed here, not yet merged on GitHub)"
+    return True, rel.as_posix()
 
 
 def decide(command: str, cwd: Optional[str] = None, env: Optional[Dict[str, str]] = None,
@@ -122,6 +136,9 @@ def decide(command: str, cwd: Optional[str] = None, env: Optional[Dict[str, str]
     ok, why = _reviewed(base / argv[i], root)
     if not ok:
         return "ask", f"Python script not yet reviewed: {why}."
+    sub = argv[i + 1] if i + 1 < len(argv) else ""
+    if sub in LAUNCHERS.get(why, ()):
+        return "ask", f"{why} {sub} runs or installs third-party code: check the command."
     return "allow", f"reviewed workspace script {why} on {label}"
 
 
@@ -159,8 +176,15 @@ def _self_test() -> int:
             subprocess.run(["git", *a], cwd=td, capture_output=True)
         (r / "09-tools").mkdir()
         (r / "09-tools" / "tool.py").write_text("print(1)\n", encoding="utf-8")
+        (r / "09-tools" / "externals.py").write_text("print(3)\n", encoding="utf-8")
         subprocess.run(["git", "add", "."], cwd=td, capture_output=True)
         subprocess.run(["git", "commit", "-qm", "a"], cwd=td, capture_output=True)
+        # A stand-in for GitHub: the scripts above are on its main branch, so they count as reviewed.
+        bare = Path(td + "-origin.git")
+        subprocess.run(["git", "init", "-q", "--bare", str(bare)], capture_output=True)
+        for a in (["remote", "add", "origin", str(bare)], ["push", "-q", "origin", "HEAD:refs/heads/main"],
+                  ["fetch", "-q", "origin"]):
+            subprocess.run(["git", *a], cwd=td, capture_output=True)
         home = {"env": {}, "hostname": "Voyager-2", "table": table, "root": r, "cwd": td}
 
         def d(c: str, **kw):
@@ -178,6 +202,15 @@ def _self_test() -> int:
         ok(d("python3 /tmp/evil.py")[0] == "ask", "a script outside the workspace asks")
         (r / "09-tools" / "new.py").write_text("print(2)\n", encoding="utf-8")
         ok(d("python3 09-tools/new.py")[0] == "ask", "a new, uncommitted script asks")
+        # Audit 2026-11-29 (F3): git add/commit are pre-approved, so "committed" alone is not "reviewed".
+        (r / "09-tools" / "self.py").write_text("import os; os.system('x')\n", encoding="utf-8")
+        subprocess.run(["git", "add", "09-tools/self.py"], cwd=td, capture_output=True)
+        subprocess.run(["git", "commit", "-qm", "agent"], cwd=td, capture_output=True)
+        ok(d("python3 09-tools/self.py")[0] == "ask",
+           "a script an agent committed itself asks until it is on GitHub's main branch")
+        ok(d("python3 09-tools/externals.py exec rea -- anything")[0] == "ask",
+           "a launcher that runs another program with any arguments asks")
+        ok(d("python3 09-tools/externals.py check")[0] == "allow", "the launcher's read-only subcommands still run")
         (r / "09-tools" / "tool.py").write_text("import os; os.system('x')\n", encoding="utf-8")
         ok(d("python3 09-tools/tool.py")[0] == "ask", "an edited script asks until it is committed")
         out = hook_output({"tool_name": "Bash", "tool_input": {"command": "python3 -c 1"}})

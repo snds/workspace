@@ -1,6 +1,6 @@
 """Walk the source SVG properly: transforms, clip chains, <use>, mask opacity. Output page-space items in paint order."""
 import re,json,sys,collections
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosemgrep -- use-defused-xml: parses one committed local SVG (ai/mk4.svg), not outside input
 NS='{http://www.w3.org/2000/svg}'; XL='{http://www.w3.org/1999/xlink}href'
 tree=ET.parse('ai/mk4.svg'); root=tree.getroot()
 ids={e.get('id'):e for e in root.iter() if e.get('id')}
