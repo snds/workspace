@@ -1,8 +1,8 @@
 # render-qa-toolkit dependencies
 # Same family as visual-qa-toolkit; opencv headless (no GUI) for CI / server use.
 
-Pillow>=10.0.0
+Pillow>=13.0.0       # 13.0.0 fixes the CVEs osv-scanner reports below it (audit 2026-11-29)
 numpy>=1.24.0
-opencv-python-headless>=4.8.0
+opencv-python-headless>=4.8.1.78
 scikit-image>=0.22.0
 PyYAML>=6.0

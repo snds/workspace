@@ -156,7 +156,8 @@ The output names the rule. The usual fixes:
 ### The check itself broke (`exited 2`, `timed out`, `not installed`)
 
 - **At commit time** a broken or missing tool never blocks you; you see a notice. Run
-  `python3 09-tools/review-harness.py tools --install` once on that Mac.
+  `python3 09-tools/review-harness.py tools --install` once on that machine (`py` in place of
+  `python3` on Windows).
 - **In CI** a broken tool fails the job on purpose (fail closed: a gate that could not run did not
   pass). Re-run once; if it fails again, ask an agent to look at the log.
 
@@ -281,5 +282,6 @@ against, and where it stops.
 - **Medium `agent-setup` findings warn and do not block.** The workspace's own two
   (`Bash(python:*)` and `Bash(python3:*)`) were replaced by the [python gate](#trust-that-depends-on-where-the-session-runs).
 - **No hook can see where you are.** Location checks live at the account layer (below).
-- **Windows** is not a pinned platform for the outside tools yet.
+- **Pinned platforms** for the four outside tools are Linux x64, Apple Silicon Macs and Windows
+  x64. Windows on ARM and Intel Macs have no pinned build, and the tool says so instead of guessing.
 - **safe-anything** is on probation, not wired. See its [vetting note](../08-knowledge/security/safe-anything-vetting.md).

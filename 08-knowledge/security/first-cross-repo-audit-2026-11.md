@@ -47,6 +47,8 @@ Triggers: `security audit`, `review harness`, `wire the harness`, `zizmor fix`, 
    repo, give the one later fetch its token directly
    (`git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic …" fetch`, with
    `GH_TOKEN: ${{ github.token }}` on that step). `gh` commands use `GH_TOKEN` and are unaffected.
+   Simpler where it fits: `fetch-depth: 0` on the checkout, so no later fetch is needed (what
+   workspace `main` chose for validator-fixtures).
 4. **zizmor flags `setup-node` in release workflows even without `cache:`.** Add
    `package-manager-cache: false` in release jobs; it also documents the intent.
 5. **Pinning actions is mechanical.** `git ls-remote https://github.com/<owner>/<repo>` works from

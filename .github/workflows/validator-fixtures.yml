@@ -125,7 +125,6 @@ on:
       - "09-tools/fixtures/render_shims/**"
       - "09-tools/fixtures/vocab_closed/**"
 
-# Read-only by default; a job that needs more asks for it itself.
 permissions:
   contents: read
 
@@ -133,11 +132,11 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 (v5.1.0)
         with:
           fetch-depth: 0  # session-status self-test diffs against the 2ff02e7 card oracle
           persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6 (v6.3.0)
         with:
           python-version: "3.x"
       - name: Negative fixtures (validators must refuse planted defects)
@@ -166,10 +165,11 @@ jobs:
   vqa-calibration:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 (v5.1.0)
         with:
+          fetch-depth: 0  # the intent-gate diff below reads the PR base; no token is kept for a later fetch
           persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6 (v6.3.0)
         with:
           python-version: "3.x"
       - name: Install measurement substrate
@@ -193,11 +193,7 @@ jobs:
         run: python3 09-tools/intent-gate.py check 03-skills/visual-prove-engine/vqa.tool.json
       - name: Intent gate (every lock change since the base is in an amendment)
         if: github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          # The checkout keeps no token, so this one fetch is given it directly.
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" fetch -q --depth=1 origin "${{ github.event.pull_request.base.sha }}"
           python3 09-tools/intent-gate.py diff --base "${{ github.event.pull_request.base.sha }}"
 
   # The UI toolkit's visual_diff answers to the same contract, on the same scene: every
@@ -205,10 +201,10 @@ jobs:
   visual-diff-calibration:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 (v5.1.0)
         with:
           persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6 (v6.3.0)
         with:
           python-version: "3.x"
       - name: Install measurement substrate

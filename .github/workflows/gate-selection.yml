@@ -77,11 +77,11 @@ jobs:
   gates:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 (v5.1.0)
         with:
           fetch-depth: 0  # the range, the merge-base baseline and the session-status oracle need history
           persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6 (v6.3.0)
         with:
           python-version: "3.x"
       - name: Git >= 2.54 (config hooks; lane fixtures SKIP below it, and a SKIP is never green)

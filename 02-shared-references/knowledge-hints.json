@@ -116,6 +116,8 @@
     "safe-anything": "08-knowledge/security/safe-anything-vetting.md",
     "vet a skill": "08-knowledge/security/safe-anything-vetting.md",
     "security harness": "02-shared-references/security-harness-guide.md",
+    "security audit": "08-knowledge/security/workspace-audit-2026-11.md",
+    "python gate": "08-knowledge/security/workspace-audit-2026-11.md",
     "failure mode ledger": "08-knowledge/cross-domain/visual-failure-mode-ledger.md",
     "tool adapter": "08-knowledge/cross-domain/tool-adapter-discovery.md",
     "gemini.md": "08-knowledge/cross-domain/tool-adapter-discovery.md",

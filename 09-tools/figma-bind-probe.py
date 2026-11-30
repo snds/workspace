@@ -75,7 +75,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from xml.etree import ElementTree
+from xml.etree import ElementTree  # nosemgrep -- DTDs refused before parsing
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
@@ -615,6 +615,10 @@ INSTANCE_TAGS = {"SYMBOL", "INSTANCE", "COMPONENT", "COMPONENT_SET"}
 
 def nodes_from_metadata(xml_text: str) -> list[dict]:
     """Flatten get_metadata XML, tracking whether each node sits inside an instance."""
+    # Figma never emits a DTD; one here is hostile or broken. Refuse it before parsing so no
+    # entity is ever expanded (an empty result exits 2: nothing verified, never a pass).
+    if "<!doctype" in xml_text.lower() or "<!entity" in xml_text.lower():
+        return []
     try:
         root = ElementTree.fromstring(xml_text)
     except ElementTree.ParseError:
@@ -698,6 +702,10 @@ def self_test() -> int:
     res = evaluate(clean)
     expect("clean capture passes", not res["failures"])
     expect("clean capture has no warnings", not res["warnings"])
+    # Audit 2026-11-29 (F8): metadata is outside input; a DTD can define entities (XML bombs).
+    bomb = '<?xml version="1.0"?><!DOCTYPE f [<!ENTITY a "aaaa">]><frame id="1" name="&a;"/>'
+    expect("metadata carrying a DTD is refused, not parsed", nodes_from_metadata(bomb) == [])
+    expect("plain metadata still parses", len(nodes_from_metadata('<frame id="1" name="x"/>')) == 1)
     expect("clean capture reports which rules ran", len(res["verified"]) == 3)
 
     prim_var = json.loads(json.dumps(clean))

@@ -9,7 +9,8 @@
   },
   "platforms": [
     "linux-x64",
-    "darwin-arm64"
+    "darwin-arm64",
+    "windows-x64"
   ],
   "tools": {
     "gitleaks": {
@@ -32,6 +33,12 @@
           "archive": "tar.gz",
           "member": "gitleaks",
           "sha256": "b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5"
+        },
+        "windows-x64": {
+          "file": "gitleaks_{version}_windows_x64.zip",
+          "archive": "zip",
+          "member": "gitleaks.exe",
+          "sha256": "d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e"
         }
       }
     },
@@ -53,6 +60,11 @@
           "file": "opengrep_osx_arm64",
           "archive": "none",
           "sha256": "a17c1881bb40e3214266a7a291cf4f2ae3bc56c1715628b5712d2ec816bc3e2d"
+        },
+        "windows-x64": {
+          "file": "opengrep_windows_x86.exe",
+          "archive": "none",
+          "sha256": "132e606e071bdd3928286fddc893198a6106a90820d46e21197e0ace1a23e0c1"
         }
       }
     },
@@ -74,6 +86,11 @@
           "file": "osv-scanner_darwin_arm64",
           "archive": "none",
           "sha256": "b22c02877a811c8f78956e8643efa554932b7378f590d13f8e97d4e9448a29f3"
+        },
+        "windows-x64": {
+          "file": "osv-scanner_windows_amd64.exe",
+          "archive": "none",
+          "sha256": "7121dcf420aefbbf89a7f0050c4d3094e079ff93afd334dfc96f16b02ec85800"
         }
       }
     },
@@ -98,6 +115,13 @@
           "archive": "wheel",
           "member": "zizmor-{version}.data/scripts/zizmor",
           "sha256": "eaaeb5c4c4947fe4a29d69e90f45cd31bd68a7cb99f3171e4d32199761cb8aba"
+        },
+        "windows-x64": {
+          "file": "zizmor-{version}-py3-none-win_amd64.whl",
+          "url": "https://files.pythonhosted.org/packages/35/ee/24f1d8f12ea4df22658978dfbe3d6cdfb01b5420f17a56c1735130f6342f/zizmor-1.33.1-py3-none-win_amd64.whl",
+          "archive": "wheel",
+          "member": "zizmor-{version}.data/scripts/zizmor.exe",
+          "sha256": "1ebbb1111f5d98e6d0a3643afed1d808f880c7b7cbe671b0d08f37a26f0b7b0b"
         }
       }
     },

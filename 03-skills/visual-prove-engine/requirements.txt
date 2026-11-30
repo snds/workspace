@@ -1,10 +1,10 @@
 # Core (required): the engine refuses to run without these
 numpy>=1.24
-Pillow>=10.0
+Pillow>=13.0       # 13.0.0 fixes the CVEs osv-scanner reports below it (audit 2026-11-29)
 
 # Optional accelerators (identical results, faster connected-components)
 # scipy>=1.11
-# opencv-python-headless>=4.8
+# opencv-python-headless>=4.8.1.78
 
 # Optional (honest degrade; never required for Literal A)
 # flip-evaluator>=1.0          # nvidia-flip; else flip-lite
