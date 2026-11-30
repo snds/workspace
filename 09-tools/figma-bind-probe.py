@@ -75,7 +75,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from xml.etree import ElementTree  # nosemgrep -- use-defused-xml: input with a DTD is refused before parsing (nodes_from_metadata)
+from xml.etree import ElementTree  # nosemgrep -- DTDs refused before parsing
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent

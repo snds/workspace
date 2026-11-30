@@ -26,7 +26,7 @@ import sys
 import tempfile
 from pathlib import Path
 from typing import Any
-from xml.sax.saxutils import escape  # nosemgrep -- use-defused-xml: only escapes text for output, never parses XML
+from xml.sax.saxutils import escape  # nosemgrep -- escapes output, never parses
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "09-tools" / "fixtures" / "display-scene.hud-example.json"
