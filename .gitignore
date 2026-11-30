@@ -411,3 +411,24 @@ copilot/memory/
 # folder; they pollute git status and block `git pull --rebase` every session).
 Icon?
 **/Icon?
+
+# ---- Never track secrets (keep this block LAST: later rules win over the `!dir/**` allows above) ----
+# Security audit 2026-11-29 (F6). A key file dropped inside a tracked folder must not reach git.
+# Test: 09-tools/test-validators.py TestGitignoreSecretFiles. A real secret still needs rotating.
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.keystore
+**/*.jks
+**/id_rsa*
+**/id_dsa*
+**/id_ecdsa*
+**/id_ed25519*
+**/credentials.json
+**/service-account*.json
+**/.netrc
+**/.pypirc
