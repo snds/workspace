@@ -327,7 +327,7 @@ DIFF_CLASSES: dict[str, dict] = {
                  "externals.py check"],
         "tree": ["../00-bootstrap/doctor/render_shims.py --self-test", "build-local-skill-plugin.py --self-test",
                  "evaluate-surface-trajectories.py --check", "ws_hook.py --self-test",
-                 "agent-setup-scan.py --repo .."],
+                 "agent-setup-scan.py --repo ..", "python_gate.py --self-test"],
     },
     # Other people's repos and packages: the manifest and the tracked wiring externals.py writes from it.
     "externals": {

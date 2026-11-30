@@ -4638,7 +4638,7 @@
       "event": "pre-tool",
       "command": "dispatcher",
       "timeout": 10,
-      "matcher": "mcp__.*use_figma.*",
+      "matcher": "mcp__.*use_figma.*|Bash",
       "host_skip": [
         "cursor"
       ],

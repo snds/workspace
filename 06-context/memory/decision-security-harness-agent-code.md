@@ -44,7 +44,10 @@ lists, hooks or skills, and nothing stopped an agent from installing a package n
 - **AI review as a gate.** Model judgment never blocks a merge (agent-neutral rule, 2026-11-23).
 
 ## Consequences
-- The workspace's own `.claude/settings.json` shows two medium findings (`Bash(python:*)`,
-  `Bash(python3:*)`); Sean decides whether to narrow or waive them.
+- The workspace's own blanket `Bash(python:*)` / `Bash(python3:*)` approvals were replaced by
+  `09-tools/python_gate.py` (Sean, 2026-11-30: trust should depend on context). Committed workspace
+  scripts run without asking on declared devices and cloud containers; anything else asks. A hook
+  cannot see where the person is, so location checks stay at the account layer (Claude and GitHub
+  sign-in review, optional Tailscale device approval).
 - Every wired project repo picks up the new checks when its workspace pin moves.
 - Change-ledger rows track whether the two detectors hold, and the safe-anything probation.

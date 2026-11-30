@@ -191,6 +191,7 @@ QUALITY_CHAIN = [
     ("agent-setup-scan.py", ["--self-test"]),
     ("agent-setup-scan.py", ["--repo", ".."]),
     ("new-deps-check.py", ["--self-test"]),
+    ("python_gate.py", ["--self-test"]),
     ("nightly.py", ["--self-test"]),
     ("../.claude/hooks/dispatcher.py", ["--self-test"]),
     ("win_compat.py", ["--self-test"]),

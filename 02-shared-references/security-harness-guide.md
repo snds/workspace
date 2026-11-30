@@ -200,6 +200,45 @@ too: whose reason is this, and does it hold for us?
 
 ---
 
+## Trust that depends on where the session runs
+
+You asked for routine work to flow on your own machines and for anything unusual to stop for a
+check. Here is what is possible, and where each check has to live.
+
+**What an agent's hook can see:** which machine it is running on (its hostname, matched against
+[devices.json](devices.json)), whether it is in a vendor's cloud container (the markers declared
+there), and exactly which file a command would run and whether git has it committed.
+
+**What it cannot see:** where *you* are. A prompt typed on your phone in another country reaches
+your Mac at home, or a cloud container, the same way as one typed at your desk. No shell hook gets
+your location, so a rule like "stop if this session started from Russia" cannot be written there.
+
+**The python gate** ([python_gate.py](../09-tools/python_gate.py)) uses what *can* be seen. It
+replaces the old blanket approval of `python` and `python3` in `.claude/settings.json`:
+
+| The command | On a declared Mac or PC, or a declared cloud container | On any other machine |
+|---|---|---|
+| `python3 09-tools/<script>.py …`, script committed and unchanged | Runs without asking | Asks |
+| A new or edited script, a script outside the workspace | Asks | Asks |
+| `python3 -c …`, `python3 -m …`, pipes, `;`, `&&` after it | Asks | Asks |
+
+Why "known machine" alone is not enough: the likelier attack is not a stranger with your account,
+but a file or web page that talks an agent into running code on your own Mac, from your usual desk.
+Location would not catch that. Only "is this code reviewed?" does.
+
+**Where location checks belong, and what to switch on** (each is free):
+
+| Layer | What it catches | What to do once |
+|---|---|---|
+| Your Claude account | A sign-in from a device or place you don't know | Review active sessions in your account settings now and then; sign out any you don't recognise |
+| Your GitHub account | A new device signing in, a new token or SSH key | Keep two-factor on; read GitHub's "new sign-in" emails; review Settings, Sessions and Applications |
+| Tailscale (optional) | A device that is not approved on your private network | If you use it, turn on device approval; a later version of the gate can require the tailnet |
+| Your devices | A stolen or compromised machine | FileVault/BitLocker on, a screen lock, and Find My; you said you would take physical steps, which is right |
+
+If a machine is ever lost, sign it out of Claude and GitHub and revoke its tokens first: a gate on
+a machine you no longer control protects nothing. Then remove it from `devices.json`, so any new
+checkout on a machine with that name asks before every Python run.
+
 ## Who does what
 
 | Role | Does | Never does |
@@ -239,8 +278,8 @@ against, and where it stops.
   None of the personal repos ship containers or cloud infrastructure today.
 - **Pattern checks are not proof.** A clean run means none of the known patterns were found. Logic
   flaws, such as a missing permission check, need the threat model and a human or AI review.
-- **Medium `agent-setup` findings warn and do not block.** The workspace itself has two
-  (`Bash(python:*)` and `Bash(python3:*)` in `.claude/settings.json`); you decide whether to narrow
-  or waive them.
+- **Medium `agent-setup` findings warn and do not block.** The workspace's own two
+  (`Bash(python:*)` and `Bash(python3:*)`) were replaced by the [python gate](#trust-that-depends-on-where-the-session-runs).
+- **No hook can see where you are.** Location checks live at the account layer (below).
 - **Windows** is not a pinned platform for the outside tools yet.
 - **safe-anything** is on probation, not wired. See its [vetting note](../08-knowledge/security/safe-anything-vetting.md).
