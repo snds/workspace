@@ -1,7 +1,7 @@
 {
  "group": "photos",
  "title": "Real-app check of 967079b: fresh run, then a normal rerun",
- "status": "doing",
+ "status": "done",
  "order": 8,
- "detail": "Started 9 November; about 2 hours."
+ "detail": "9 November. 123 cards: 44 have a photo of the proposed look in the product, 57 show another look or how the app uses the component elsewhere, 22 have none (14 the app doesn't use, 6 out of time, 2 nothing to match). 81 different photos, none on more than 22 cards. CI green."
 }

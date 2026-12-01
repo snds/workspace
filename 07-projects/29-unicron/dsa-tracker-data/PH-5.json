@@ -1,9 +1,9 @@
 {
  "group": "photos",
  "title": "Keep lab pages out of the photos",
- "status": "doing",
+ "status": "done",
  "order": 5,
- "detail": "49 cards showed a lab page as product use. Fix in 9bb1503; being checked on the real app.",
+ "detail": "Checked on the real app, 9 November: no card shows a lab page as product use. 9 cards add one after the product photos, captioned \"From a lab page, not the product\".",
  "link": "https://github.com/snds/dsa/pull/50",
  "linkText": "#50"
 }

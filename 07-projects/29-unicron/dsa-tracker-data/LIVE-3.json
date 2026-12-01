@@ -1,7 +1,10 @@
 {
  "group": "live",
  "title": "Merge the DSA and design-system PRs",
- "status": "decide",
+ "status": "done",
  "order": 3,
- "owner": "sean"
+ "owner": "sean",
+ "detail": "Both merged 9 November: DSA #50 (9ef820d) and design-system PR #128 (a1c37f6, merged by Sean at 20:39 UTC).",
+ "link": "https://github.com/cpes-software/cds/pull/128",
+ "linkText": "cds#128"
 }

@@ -1,8 +1,9 @@
 {
  "group": "rel",
  "title": "Publish release tarballs so npm users don't need pnpm",
- "status": "todo",
+ "status": "done",
  "order": 2,
  "link": "https://github.com/snds/dsa/issues/1",
- "linkText": "Issue #1"
+ "linkText": "Issue #1",
+ "detail": "Tarballs ship on every release since v0.3.0; #100 adds an npm, no-pnpm install to the release smoke test. Merged 2026-11-30."
 }

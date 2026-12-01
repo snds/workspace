@@ -1,7 +1,7 @@
 {
  "group": "live",
  "title": "Design-system repo pins the new DSA, with a preview fix",
- "status": "doing",
+ "status": "done",
  "order": 1,
- "detail": "Its checks pass; not merged."
+ "detail": "Pins DSA main (9ef820d, #50 merged) since 2ce6af5 on 9 November; all three checks pass. Waiting for a person's review and merge (LIVE-3)."
 }

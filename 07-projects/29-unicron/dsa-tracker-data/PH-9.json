@@ -1,9 +1,9 @@
 {
  "group": "photos",
  "title": "Merge #50",
- "status": "decide",
+ "status": "done",
  "order": 9,
- "detail": "After the real-app check holds up.",
+ "detail": "Merged 9 November as 9ef820d, on your OK, with CI green.",
  "owner": "sean",
  "link": "https://github.com/snds/dsa/pull/50",
  "linkText": "#50"

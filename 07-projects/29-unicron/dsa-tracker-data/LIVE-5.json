@@ -1,8 +1,10 @@
 {
  "group": "live",
  "title": "Require a passing check before merging to main",
- "status": "decide",
+ "status": "done",
  "order": 5,
- "detail": "Today a merge can go in while CI is still running.",
- "owner": "sean"
+ "detail": "On Sean's yes, 9 November: snds/dsa main now has a rule that changes come by PR and the \"verify\" check must pass first. Repo admins can bypass it. Auto-merge now waits for green.",
+ "owner": "sean",
+ "link": "https://github.com/snds/dsa/rules/26890399",
+ "linkText": "the rule"
 }

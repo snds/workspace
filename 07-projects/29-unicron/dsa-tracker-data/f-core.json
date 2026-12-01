@@ -1,7 +1,7 @@
 {
  "kind": "feature",
  "key": "core",
- "label": "P0\u20134",
+ "label": "P0–4",
  "name": "Core library",
  "desc": "The scan, patterns and ratchet, the add-on packages, and release tarballs.",
  "start": "2026-10-15",
