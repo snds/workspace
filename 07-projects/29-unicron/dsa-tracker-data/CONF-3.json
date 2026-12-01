@@ -1,8 +1,8 @@
 {
  "group": "conf",
  "title": "Answer Label Review cards",
- "status": "blocked",
+ "status": "todo",
  "order": 3,
- "detail": "Held until #50 lands, so you judge with real photos. About 92\u2013108 clean labels per training fold are needed.",
+ "detail": "Ready now that #50 is in: the cards show real photos. About 92–108 clean labels per training fold are needed.",
  "owner": "sean"
 }

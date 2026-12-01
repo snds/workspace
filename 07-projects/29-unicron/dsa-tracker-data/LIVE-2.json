@@ -1,8 +1,8 @@
 {
  "group": "live",
  "title": "Replace the read token for the test app",
- "status": "blocked",
+ "status": "done",
  "order": 2,
- "detail": "PROTO_READ_TOKEN. The live page can't take fresh photos until it's replaced.",
+ "detail": "Token approved 12 November. Deploy run 43287829849 (after the deploy fix, cds #130) cloned the test app with no 403, downloaded its live build 9dfa38c, and published.",
  "owner": "sean"
 }

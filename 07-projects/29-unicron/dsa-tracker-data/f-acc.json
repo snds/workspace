@@ -3,7 +3,7 @@
  "key": "acc",
  "label": "ACC",
  "name": "Accuracy review",
- "desc": "The 22 changes from the adversarial review of 4 November, to reach 90\u201399% reliability. All landed.",
+ "desc": "The 22 changes from the adversarial review of 4 November, to reach 90–99% reliability. All landed.",
  "start": "2026-11-04",
  "end": "2026-11-07",
  "order": 5,

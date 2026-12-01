@@ -1,0 +1,264 @@
+<title>dsa 0.4.0 Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; a sticky chip bar jumps between sections; findings are compact rows with a type chip and source IDs */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --fg:#1b1f27; --muted:#5b6372; --line:#dde1e8;
+  --accent:#2f54c8; --accent-soft:#e6ecfb;
+  --visual:#7a3fb0; --visual-soft:#f1e8f9;
+  --code:#0d7a6b; --code-soft:#e2f4f0;
+  --ux:#b0570d; --ux-soft:#fbeedf;
+  --crit:#b3261e; --crit-soft:#fbe6e4;
+  --font-display:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151b; --surface:#1a1e26; --fg:#e7e9ee; --muted:#9aa2b1; --line:#2c323d;
+  --accent:#8ea8ff; --accent-soft:#232c45;
+  --visual:#c9a2ef; --visual-soft:#2e2338;
+  --code:#62d3bf; --code-soft:#16302c;
+  --ux:#f0a865; --ux-soft:#352617;
+  --crit:#ff8f86; --crit-soft:#3a1f1d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151b; --surface:#1a1e26; --fg:#e7e9ee; --muted:#9aa2b1; --line:#2c323d;
+  --accent:#8ea8ff; --accent-soft:#232c45;
+  --visual:#c9a2ef; --visual-soft:#2e2338;
+  --code:#62d3bf; --code-soft:#16302c;
+  --ux:#f0a865; --ux-soft:#352617;
+  --crit:#ff8f86; --crit-soft:#3a1f1d; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55}
+.wrap{max-width:760px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:1.65rem;font-weight:700}
+h2{font-size:1.25rem;font-weight:600}
+h3{font-size:1rem;font-weight:600;margin-top:4px}
+p{margin:0}
+code{font-family:var(--font-mono);font-size:.88em;background:var(--accent-soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lede{color:var(--muted);margin-top:8px}
+.lede b{color:var(--fg)}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav.jump{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);margin:18px 0 6px;padding-block:8px;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav.jump::-webkit-scrollbar{display:none}
+nav.jump a{flex:none;text-decoration:none;color:var(--fg);font-size:.85rem;font-weight:500;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+
+section{margin-top:30px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 60px)}
+.note{color:var(--muted);font-size:.92rem}
+
+/* score tiles */
+.scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tile .kind{font-weight:600;font-size:.9rem}
+.tile .nums{font-family:var(--font-mono);font-size:1.35rem;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.tile .nums small{font-size:.75rem;color:var(--muted)}
+.tile .sub{font-size:.82rem;color:var(--muted)}
+.tile.visual{border-top:3px solid var(--visual)} .tile.code{border-top:3px solid var(--code)} .tile.ux{border-top:3px solid var(--ux)}
+@media (max-width:520px){.scores{grid-template-columns:1fr}}
+
+/* findings */
+ol.f,ul.f{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.f>li{padding:12px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;min-width:0}
+.f>li:first-child{border-top:0}
+.f .t{font-weight:600}
+.f .d{color:var(--fg)}
+.ids{font-family:var(--font-mono);font-size:.76rem;color:var(--muted);overflow-wrap:anywhere}
+.chip{display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.03em;padding:1px 8px;border-radius:999px;vertical-align:2px;margin-left:4px}
+.chip.blocker{background:var(--crit-soft);color:var(--crit)}
+.chip.cross{background:var(--accent-soft);color:var(--accent)}
+.grouphead{display:flex;align-items:center;gap:8px;margin-top:6px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.dot.visual{background:var(--visual)} .dot.code{background:var(--code)} .dot.ux{background:var(--ux)}
+.who{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.who span{font-size:.72rem;font-weight:600;padding:1px 7px;border-radius:999px}
+.who .visual{background:var(--visual-soft);color:var(--visual)}
+.who .code{background:var(--code-soft);color:var(--code)}
+.who .ux{background:var(--ux-soft);color:var(--ux)}
+
+/* conflicts */
+.decide{border-left:3px solid var(--accent);padding-left:10px;color:var(--fg);font-size:.94rem}
+.decide b{color:var(--accent)}
+
+/* backlog */
+.tier{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.tier.now{border-color:var(--crit)}
+.tier h3{display:flex;align-items:center;gap:8px}
+.tier ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px}
+.tier ul{margin:4px 0 0;padding-left:1.1em;display:flex;flex-direction:column;gap:3px;color:var(--muted);font-size:.93rem}
+.src{font-size:.82rem;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">dsa · release 0.4.0 · commit <code>3892fbe</code></p>
+    <h1 style="margin-top:6px">Nine independent reviews, compared</h1>
+    <p class="lede">Three visual, three code and three UX reviewers each worked alone from the same brief. <b>They mostly agreed</b>: scores within a type were nearly identical, and the biggest problems repeated. Nothing on the backlog is decided yet.</p>
+  </header>
+
+  <nav class="jump" aria-label="Sections">
+    <a href="#agreement">Scores</a>
+    <a href="#backlog">Backlog</a>
+    <a href="#all-three">Found by all 3</a>
+    <a href="#across">Across types</a>
+    <a href="#decide">To decide</a>
+    <a href="#singles">Check first</a>
+  </nav>
+
+  <section id="agreement">
+    <h2>Did they agree?</h2>
+    <div class="scores">
+      <div class="tile visual">
+        <span class="kind">Visual</span>
+        <span class="nums">4 · 4 · 4 <small>/10</small></span>
+        <span class="sub">Every sub-score within 1 point. All three named the same top 5 problems.</span>
+      </div>
+      <div class="tile code">
+        <span class="kind">Code</span>
+        <span class="nums">6 · 6 · 5 <small>/10</small></span>
+        <span class="sub">Security 4/4/3. All three put the GitHub thread workflow's security first.</span>
+      </div>
+      <div class="tile ux">
+        <span class="kind">UX</span>
+        <span class="nums">5 · 5 · 5 <small>/10</small></span>
+        <span class="sub">All three named: no Dismiss, answers don't close issues, counts disagree, mixed certainty words.</span>
+      </div>
+    </div>
+    <p class="note">Where they differed was how far they dug, not what they saw. Code reviewer C found 41 issues against 22 and 22; most extras were one-offs that need checking.</p>
+  </section>
+
+  <section id="backlog">
+    <h2>Suggested backlog</h2>
+    <p class="note">A starting point to edit together, ordered by risk.</p>
+
+    <div class="tier now">
+      <h3>Fix now <span class="chip blocker">before anyone else uses 0.4.0</span></h3>
+      <ol>
+        <li><b>Thread workflow security</b>
+          <ul>
+            <li>Read-only permissions for the reply job; the checkout doesn't keep its token.</li>
+            <li>Keep secrets out of the agent's environment.</li>
+            <li>Install with the repo's own package manager; run the local <code>dsa</code>, never bare <code>npx dsa</code>.</li>
+            <li>Reply on any failed step.</li>
+            <li>Draft-fix includes new files.</li>
+            <li>Marker comments don't count toward the daily limit.</li>
+            <li>Read anchors containing spaces, <code>@</code> and <code>/</code>.</li>
+            <li>Test the workflow by running its steps, not matching its text.</li>
+          </ul>
+        </li>
+        <li><b>Settings git ref injection, and the brief file path.</b> Both verified by code C; the git ref one by code A too.</li>
+        <li><b>Inbox layout</b> at 1440 and with the side panel open, and sideways scroll on phones.</li>
+        <li><b>Focus ring and control contrast.</b></li>
+      </ol>
+    </div>
+
+    <div class="tier">
+      <h3>Next <span class="note" style="font-weight:400">the redesign isn't done without these</span></h3>
+      <ol start="5">
+        <li>Answering closes the issue, plus a Dismiss and Undo for people.</li>
+        <li>One certainty scale, and counts that agree everywhere.</li>
+        <li>Decide Figma versus the build, then close the gap.</li>
+        <li>A README quick start and a short dashboard guide. Document the labels the workflows need.</li>
+      </ol>
+    </div>
+
+    <div class="tier">
+      <h3>Later</h3>
+      <p class="note" style="color:var(--fg)">The agent sandbox leak and the Cursor provider limits, the one-reviewer findings after checking, and the nits.</p>
+    </div>
+  </section>
+
+  <section id="all-three">
+    <h2>Found by all three reviewers of a type</h2>
+
+    <div class="grouphead"><span class="dot visual"></span><h3>Visual</h3></div>
+    <ol class="f">
+      <li><span class="t">The agent side panel crushes the Inbox <span class="chip blocker">blocker ×3</span></span><span class="d">On a wide screen the issue column shrinks to a sliver and the thread card overlaps it.</span><span class="ids">A:V-02 · B:V-02 · C:V-01</span></li>
+      <li><span class="t">Review cards collapse into overlapping text</span><span class="d">At 1440 and 768, in both modes. UX reviewer A saw it too.</span><span class="ids">A:V-01 · B:V-01 · C:V-02 · UX A:U-25</span></li>
+      <li><span class="t">Phones scroll sideways</span><span class="d">Inbox, Components and Settings at 375 wide.</span><span class="ids">A:V-03 · B:V-03 · C:V-03</span></li>
+      <li><span class="t">Focus ring nearly invisible</span><span class="d">About 1.55:1 contrast, where 3:1 is needed.</span><span class="ids">A:V-06 · B:V-04 · C:V-05</span></li>
+      <li><span class="t">The build doesn't follow the Figma file</span><span class="d">Top tabs instead of the sidebar; no separate issue page, no "Your call" bar, no approval ladder.</span><span class="ids">A:V-04/V-05 · B:V-05 · C:V-06</span></li>
+      <li><span class="t">Published Inbox keeps an empty third column</span><span class="d">When there's no thread.</span><span class="ids">A:V-07 · B:V-06 · C:V-08</span></li>
+      <li><span class="t">Control borders and status dots under 3:1</span><span class="ids">A:V-08 · B:V-09 · C:V-04</span></li>
+      <li><span class="t">"Needs a person" badge is 4.35:1</span><span class="d">Just under the 4.5:1 text needs.</span><span class="ids">A:V-09 · B:V-08 · C:V-10</span></li>
+      <li><span class="t">Same colours and shapes mean different things</span><span class="d">In different columns.</span><span class="ids">A:V-10 · B:V-11 · C:V-09</span></li>
+      <li><span class="t">A bare "?" in the header <span class="chip cross">6 of 9</span></span><span class="d">"Checkout ?, not checked against production". All three UX reviewers reported it too.</span><span class="ids">A:V-12 · B:V-12 · C:V-15</span></li>
+      <li><span class="t">Thread card ends mid-page</span><span class="d">A dead gap above the composer.</span><span class="ids">A:V-26 · B:V-19 · C:V-21</span></li>
+      <li><span class="t">Progress bars change colour</span><span class="d">Grey when served, orange when published, with no legend.</span><span class="ids">A:V-27 · B:V-24 · C:V-14</span></li>
+    </ol>
+
+    <div class="grouphead"><span class="dot code"></span><h3>Code</h3></div>
+    <ol class="f">
+      <li><span class="t">Anyone who comments can steer the thread agent <span class="chip blocker">blocker ×2</span></span><span class="d">It reads issue text while holding a write token and the API key, then posts publicly. A crafted comment could make it print a secret.</span><span class="ids">A:C-01 major · B:C-01 · C:C-01</span></li>
+      <li><span class="t">A failure before the agent step leaves the thread silent</span><span class="d"><code>npm ci</code>, <code>dsa run</code>, or <code>dsa brief</code> on a stale anchor. #73 only covered the agent step.</span><span class="ids">A:C-07 · B:C-03 · C:C-10</span></li>
+      <li><span class="t"><code>/dsa draft-fix</code> ignores new files</span><span class="d"><code>git diff --quiet</code> and <code>commit -a</code> skip untracked files, so an add-only fix opens no PR. Two UX reviewers found it too.</span><span class="ids">A:C-08 · B:C-07 · C:C-16</span></li>
+      <li><span class="t">Anyone can use up the daily reply limit</span><span class="d">By posting comments that contain the reply marker.</span><span class="ids">A:C-11 · B:C-08 · C:C-15</span></li>
+      <li><span class="t">The agent's sandbox leaks</span><span class="d"><code>node_modules</code> and linked folders are symlinks into the real checkout, so edits there change the real repo and don't show in the diff.</span><span class="ids">A:C-10 · B:C-06 · C:C-07</span></li>
+      <li><span class="t">The Cursor provider runs unrestricted</span><span class="d">No tool limits; "try" mode passes <code>--force</code>; a message starting with <code>-</code> is read as a flag.</span><span class="ids">A:C-09 · B:C-10 · C:C-09</span></li>
+      <li><span class="t">One malformed cookie breaks every relay request</span><span class="d">Returns 502.</span><span class="ids">A:C-19 · B:C-14 · C:C-19</span></li>
+      <li><span class="t">Workflow tests only match text</span><span class="d">They pass on the broken behaviour above.</span><span class="ids">A (untested) · B:C-19 · C:C-33</span></li>
+    </ol>
+
+    <div class="grouphead"><span class="dot ux"></span><h3>UX</h3></div>
+    <ol class="f">
+      <li><span class="t">A person can't dismiss an issue</span><span class="d">Only an agent proposal can, and nothing in the UI undoes a dismissal.</span><span class="ids">A:U-01 · B:U-03 · C:U-02</span></li>
+      <li><span class="t">Answering doesn't close the issue</span><span class="d">A confirmed component stays "open · Needs a person".</span><span class="ids">A:U-02 · B:U-02 · C:U-08</span></li>
+      <li><span class="t">The counts disagree</span><span class="d">Across Inbox, Health, Components and the CLI: 20 issues against "10 open actions"; look-alikes shown as 0, 4, 12 and 24.</span><span class="ids">A:U-03 · B:U-05 · C:U-04</span></li>
+      <li><span class="t">No single certainty scale</span><span class="d">Measured, Estimated, "definite / to decide", "65% sure", "Needs evidence" and Serious, against decision D2. Visual B found it too.</span><span class="ids">A:U-04 · B:U-05 · C:U-05</span></li>
+      <li><span class="t">Workflows assume npm; the README requires pnpm</span><span class="d"><code>npm ci</code> fails in a pnpm repo.</span><span class="ids">A:U-08 · B:U-09 · C:U-01</span></li>
+      <li><span class="t">README is a release behind</span><span class="d">No quick start, and two contradictory install instructions.</span><span class="ids">A:U-09/U-20 · B:U-11 · C:U-15</span></li>
+      <li><span class="t">"What the agent knows" warns about expected blanks</span><span class="d">Such as "no past decisions yet", so every new thread shows a warning.</span><span class="ids">A:U-11 · B:U-16 · C:U-22</span></li>
+      <li><span class="t"><code>#apps</code> lands on the Inbox</span><span class="d">The real route is <code>#federation</code>.</span><span class="ids">A:U-23 · B:U-20 · C:U-19</span></li>
+      <li><span class="t">"Plus 0 parts (DialogTitle, MenuItem)"</span><span class="d">Names examples when the count is zero. Two visual reviewers found it too.</span><span class="ids">A:U-27 · B:U-25 · C:U-24</span></li>
+    </ol>
+  </section>
+
+  <section id="across">
+    <h2>Confirmed from another angle</h2>
+    <p class="note">The same problem, found by reviewers of different types.</p>
+    <ul class="f">
+      <li><span class="t">The anchor regex cuts names at a space, <code>@</code> or <code>/</code></span><span class="d">The agent gets the wrong subject, or none.</span><div class="who"><span class="code">code A</span><span class="code">code B</span><span class="ux">UX A</span></div></li>
+      <li><span class="t"><code>npx dsa</code> can run a stranger's package</span><span class="d">An unrelated <code>dsa</code> is on npm. Checked: it's a data-structures library.</span><div class="who"><span class="code">code A</span><span class="ux">UX ×3 (npm ci)</span></div></li>
+      <li><span class="t">The agent fails outside a git checkout</span><span class="d">Every turn fails, and the message vanishes with the thread saying "Waiting on you". UX B rated it a blocker.</span><div class="who"><span class="code">code A C-17</span><span class="ux">UX B U-01</span></div></li>
+      <li><span class="t">"Discuss on GitHub" leaks the dashboard's URL</span><span class="d">The issue body can contain a private Pages URL or a <code>file:///Users/…</code> path.</span><div class="who"><span class="code">code C C-24</span><span class="ux">UX A U-24</span></div></li>
+      <li><span class="t">The published page carries the full last answer</span><span class="d">Not a summary, despite decision D6.</span><div class="who"><span class="code">code B</span><span class="code">code C</span><span class="ux">UX C</span></div></li>
+      <li><span class="t">Confirm-component issues show no evidence</span><div class="who"><span class="ux">UX B U-14</span><span class="ux">UX C U-07</span></div></li>
+      <li><span class="t">Deleting a session mid-turn brings it back</span><div class="who"><span class="code">code A C-14</span><span class="code">code C C-26</span></div></li>
+      <li><span class="t">A git ref in Settings can run a command <span class="chip blocker">verified ×2</span></span><span class="d">It's passed to <code>git fetch</code> as an option.</span><div class="who"><span class="code">code A C-03</span><span class="code">code C C-02</span></div></li>
+    </ul>
+  </section>
+
+  <section id="decide">
+    <h2>Conflicts to decide</h2>
+    <ol class="f">
+      <li><span class="t">Follow the Figma file, or the build?</span><span class="d">All three visual reviewers marked the build down for leaving the Figma structure (sidebar, issue page, "Your call" bar, approval ladder). Visual B notes the build follows the low-fidelity wireframes instead.</span><p class="decide"><b>Your call:</b> is Figma the target, or does Figma get updated to match the build?</p></li>
+      <li><span class="t">How severe is the crushed review card?</span><span class="d">Visual A and B: blocker. C: major. They agree on what's wrong.</span><p class="decide"><b>Suggested:</b> blocker. It's the main screen at the most common width.</p></li>
+      <li><span class="t">How severe is the thread workflow's exposure?</span><span class="d">Code B and C: blocker. A: major.</span><p class="decide"><b>Suggested:</b> blocker until the job's permissions are cut, since any public repo that copies the template has it.</p></li>
+      <li><span class="t">How severe are the low-contrast borders and dots?</span><span class="d">Visual A and C: major. B: minor.</span><p class="decide"><b>Suggested:</b> major. It fails WCAG.</p></li>
+      <li><span class="t">Does the published page show threads?</span><span class="d">Visual C says no; UX C says thread history works. Visual B confirmed both appear only when a GitHub host is set up.</span><p class="decide"><b>Suggested:</b> setup, not a bug. The real gap is the empty column when no host is set.</p></li>
+      <li><span class="t">Is the first run good?</span><span class="d">UX C: 7. A and B: 6. All agree it's fast but lacks a quick start and a next step to <code>dsa serve</code>.</span></li>
+    </ol>
+  </section>
+
+  <section id="singles">
+    <h2>One reviewer each, check first</h2>
+    <p class="note">Not repeated, but most were marked verified, and they matter if true.</p>
+    <ul class="f">
+      <li><span class="t">Code C</span><span class="d">A crafted brief name writes outside the data folder (verified over HTTP). A file that fails to parse counts as zero, so the ratchet passes (verified: exit 1 became 0). Unreachable repos' findings get marked resolved and their issues closed. Decisions are read from any commenter. Before/After runs agent-edited code locally. A late reply can land under the wrong thread. Staged answers share one storage key across dashboards.</span><span class="ids">C-03 · C-04 · C-05 · C-06 · C-08 · C-11 · C-12</span></li>
+      <li><span class="t">Code A</span><span class="d">Dismissals, component checks and threads are never saved to shared history, so a CI-built dashboard drops them. Anchors lowercase names, so the brief for <code>Button</code> says it isn't in the system.</span><span class="ids">C-04 · C-06</span></li>
+      <li><span class="t">Code B</span><span class="d"><code>issue:C-…</code> and <code>issue:R-…</code> anchors brief the whole scan, and a test asserts that wrong result.</span><span class="ids">C-04</span></li>
+      <li><span class="t">UX A</span><span class="d">The Replace picker doesn't offer Select, dsa's own recommendation. "Copy command" gives <code>./bin/dsa.js</code>, which a consumer doesn't have.</span><span class="ids">U-06 · U-16</span></li>
+      <li><span class="t">UX B</span><span class="d">"Discuss on GitHub" always opens a new issue, so threads duplicate. <code>dsa init</code> misses tag prefixes, so an Angular app shows 0 uses with no warning.</span><span class="ids">U-06 · U-04</span></li>
+      <li><span class="t">UX C</span><span class="d">A deep link to a closed issue quietly shows a different one. The Settings copy block prints <code>undefined</code>. The published "Copy apply command" fails with "Missing script".</span><span class="ids">U-03 · U-13 · U-16</span></li>
+      <li><span class="t">Visual C</span><span class="d">Icon-only buttons and the tabs have no proper accessible names.</span><span class="ids">V-11 · V-16</span></li>
+    </ul>
+  </section>
+
+  <p class="src">Source: the synthesis of nine reviews of dsa 0.4.0, written by the redesign session on 17 Nov 2026. IDs like <code>A:V-02</code> point to reviewer A's finding V-02 in its own report.</p>
+</div>

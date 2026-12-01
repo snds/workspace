@@ -1,0 +1,180 @@
+<title>Conversation-forward Inbox</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: proposal column; the wireframe is a live three-column mock that stacks to one column on a phone */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --sunk:#f0f2f5; --fg:#1b1f27; --muted:#5b6372; --line:#dde1e8;
+  --accent:#2f54c8; --accent-soft:#e6ecfb;
+  --warn:#9a5b00; --warn-soft:#fdf1dc;
+  --font:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151b; --surface:#1a1e26; --sunk:#20252f; --fg:#e7e9ee; --muted:#9aa2b1; --line:#2c323d;
+  --accent:#8ea8ff; --accent-soft:#232c45; --warn:#f0b35a; --warn-soft:#352a17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151b; --surface:#1a1e26; --sunk:#20252f; --fg:#e7e9ee; --muted:#9aa2b1; --line:#2c323d;
+  --accent:#8ea8ff; --accent-soft:#232c45; --warn:#f0b35a; --warn-soft:#352a17; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance}
+h1{font-size:1.6rem} h2{font-size:1.2rem} h3{font-size:1rem}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+section{display:flex;flex-direction:column;gap:10px;max-width:760px}
+
+/* mock */
+.mock{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.88rem}
+.m-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--sunk)}
+.m-title{font-weight:700} .m-sub{color:var(--muted);text-decoration:underline dotted}
+.m-head .spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:4px 10px;font:inherit;color:var(--fg);white-space:nowrap}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 18px;padding:8px 14px;border-bottom:1px solid var(--line)}
+.tabs span{padding-bottom:4px}
+.tabs .on{font-weight:600;border-bottom:2px solid var(--fg)}
+.tabs .new{color:var(--accent);font-weight:600}
+.badge{font-size:.75rem;background:var(--sunk);border:1px solid var(--line);border-radius:999px;padding:0 7px;margin-left:4px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.25fr);gap:12px;padding:12px}
+@media (max-width:900px){.cols{grid-template-columns:1fr}}
+.col{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.col h4{margin:0;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:.8rem;white-space:nowrap}
+.chip.on{background:var(--sunk);font-weight:600}
+.row-tools{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.8rem;border-top:1px dashed var(--line);padding-top:6px}
+.grp{background:var(--sunk);border-radius:6px;padding:5px 8px;font-weight:600}
+.item{display:flex;gap:8px;align-items:flex-start;padding:4px 2px}
+.box{width:15px;height:15px;border:1.5px solid var(--muted);border-radius:3px;flex:none;margin-top:3px}
+.box.on{background:var(--accent);border-color:var(--accent)}
+.item .t{flex:1;min-width:0}
+.dot{color:var(--warn);font-size:.75rem;white-space:nowrap}
+.sel{margin-top:auto;background:var(--accent-soft);border-radius:7px;padding:6px 9px;font-size:.82rem}
+.ev-title{font-weight:700;font-size:1rem}
+.pill{display:inline-block;background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:0 8px;font-size:.75rem;font-weight:600}
+.batch{border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.place{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:.78rem}
+.conv{border:2px solid var(--accent)}
+.conv-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.about{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.about .chip{background:var(--accent-soft);border-color:transparent}
+.msg{border-radius:8px;padding:8px 10px}
+.msg.you{background:var(--sunk)} .msg.agent{border:1px solid var(--line)}
+.notice{background:var(--warn-soft);border-radius:8px;padding:7px 10px;font-size:.82rem}
+.notice b{color:var(--warn)}
+.composer{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--muted)}
+.composer span{flex:1;min-width:0}
+.caption{font-size:.82rem;color:var(--muted);padding:0 14px 12px}
+
+/* lists */
+ul.plain{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:6px}
+ol.steps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.q .rec{color:var(--accent);font-weight:600}
+.qs{display:flex;flex-direction:column;gap:10px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:8px;max-width:760px">
+    <p class="eyebrow">dsa · Sean's note 6 · proposal for approval</p>
+    <h1>A conversation-forward Inbox</h1>
+    <p class="muted">The right column becomes the conversation with the agent. It's always there, about whatever you've ticked (or the issue you have open), and every conversation is saved and findable from a new Conversations tab.</p>
+  </header>
+
+  <div>
+    <div class="mock" role="img" aria-label="Wireframe of the proposed Inbox: issue list on the left with checkboxes, evidence in the middle, and a conversation panel on the right scoped to the two ticked issues.">
+      <div class="m-head">
+        <span class="m-title">Design System Analytics · Core</span>
+        <span class="m-sub">Scanned 49 minutes ago · snapshot</span>
+        <span class="spacer"></span>
+        <span class="btn">App: billing ▾</span>
+        <span class="btn" title="Keyboard shortcuts">⌨</span>
+        <span class="btn">↻ Re-scan ▾</span>
+      </div>
+      <div class="tabs">
+        <span>⚙ Settings</span>
+        <span class="on">Inbox <span class="badge">20</span></span>
+        <span class="new">Conversations <span class="badge">6</span></span>
+        <span>Components</span><span>Apps</span><span>Health</span>
+      </div>
+      <div class="cols">
+        <div class="col">
+          <h4>Issues</h4>
+          <div class="chips"><span class="chip on">All open 20</span><span class="chip">Needs a person 8</span><span class="chip">Measured</span><span class="chip">Inferred</span><span class="chip">Done</span></div>
+          <div class="row-tools"><span>Group by Component ▾</span><span>⊞ Expand all · ⊟ Collapse all</span></div>
+          <div class="grp">▾ Button · 3 issues</div>
+          <div class="item"><span class="box on"></span><span class="t">6 controls side by side in Toolbar</span><span class="dot">● 2 msgs</span></div>
+          <div class="item"><span class="box on"></span><span class="t">3 controls side by side in Toolbar</span></div>
+          <div class="item"><span class="box"></span><span class="t">Buttons we couldn't read</span></div>
+          <div class="grp">▸ Select · 2 issues</div>
+          <div class="grp">▸ DataTable · 2 issues</div>
+          <div class="sel">2 ticked · Clear · Dismiss…</div>
+        </div>
+        <div class="col">
+          <h4>Evidence</h4>
+          <div class="ev-title">6 controls side by side in Toolbar</div>
+          <div><span class="pill">Needs a person</span> <span class="muted">· 6 places in billing</span></div>
+          <div class="row-tools" style="border:0;padding:0"><span>Button ▸ variant ghost (2 places)</span><span>Show: To decide ▾</span></div>
+          <div class="batch">
+            <div class="place"><span>“Export” · billing/src/Toolbar.tsx:5</span><span>44% · Needs evidence · Answer…</span></div>
+            <div class="place"><span>“Save invoice” · billing/src/Toolbar.tsx:4</span><span>50% · Needs evidence · Answer…</span></div>
+          </div>
+          <p class="muted" style="font-size:.8rem">One heading block; places grouped under it (notes 2 and 3).</p>
+        </div>
+        <div class="col conv">
+          <div class="conv-head"><b>Conversation</b><span class="muted">History ▾ · ⇥ hide</span></div>
+          <div class="about"><span class="muted">About:</span><span class="chip">6 controls in Toolbar ✕</span><span class="chip">3 controls in Toolbar ✕</span></div>
+          <p class="muted" style="font-size:.8rem">From the 2 ticked issues, or the open issue when none are ticked.</p>
+          <div class="msg you">You: Are these the same toolbar pattern?</div>
+          <div class="msg agent">Agent: Yes. Both rows are a Toolbar with ghost Buttons… Proposal: add ButtonGroup to Toolbar.<div style="margin-top:8px"><span class="btn primary">Review proposal</span></div></div>
+          <div class="notice"><b>Selection changed:</b> 3 ticked. Add to this · Start new</div>
+          <div class="composer"><span>Ask about these 2 issues…</span><span class="btn">Send</span></div>
+        </div>
+      </div>
+      <p class="caption">Rough wireframe at desktop width, redrawn from the redesign session's sketch. Example data, not cds's.</p>
+    </div>
+  </div>
+
+  <section>
+    <h2>How it works</h2>
+    <ul class="plain">
+      <li><b>What a conversation covers.</b> The issues you tick in the left list. With nothing ticked, the issue you have open. The "About:" chips show exactly what the agent will read, and ✕ removes one.</li>
+      <li><b>Scope stays fixed once you send.</b> Ticking more afterwards doesn't quietly change the conversation. The panel offers <b>Add to this</b> or <b>Start new</b>.</li>
+      <li><b>Saved automatically.</b> Every conversation is kept; there is no save button. The <b>Conversations</b> tab lists them with what each is about, its state (working, waiting on you, changes ready, in a PR, settled) and when it last changed. You can filter, rename, star and resume them.</li>
+      <li><b>History</b> in the right column shows the conversations about the issue you have open. Each list row shows a small badge when a conversation about it is waiting on you.</li>
+      <li><b>The right column can still be hidden</b>, leaving a slim Conversation button.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>On the published page</h2>
+    <ul class="plain">
+      <li>There's no live agent there. The right column shows each conversation as it stood when the page was published.</li>
+      <li><b>Discuss on GitHub</b> opens one issue for everything you've ticked. The agent workflow replies there with the same brief the local agent gets. The hidden marker becomes <code>dsa:thread set:F-1,F-2</code>.</li>
+      <li>The Conversations tab lists the published summaries, plus a link to all agent threads on GitHub.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Build order</h2>
+    <p class="muted">Three PRs, each one usable on its own.</p>
+    <ol class="steps">
+      <li><b>Scope and panel:</b> selection sets the scope, the About chips, Add to this / Start new, and the right column as the conversation. Local (<code>dsa serve</code>) first.</li>
+      <li><b>Conversations tab and History:</b> the list, filters, rename, star and resume. Replaces the "Earlier sessions" menu.</li>
+      <li><b>Published page:</b> the saved summaries, one GitHub issue for a selection, and the workflow reading <code>set:</code>.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Three questions for you</h2>
+    <div class="qs">
+      <div class="q"><h3>1. A top-level Conversations tab, or a drawer inside the right column?</h3><p><span class="rec">Recommended: a tab.</span> Reviewing your discussions is then one click from anywhere.</p></div>
+      <div class="q"><h3>2. With nothing ticked, should a conversation cover the open issue or the whole scan?</h3><p><span class="rec">Recommended: the open issue.</span> It matches what you're looking at, and ticking widens it.</p></div>
+      <div class="q"><h3>3. Can one conversation span issues from different apps when an App filter is set?</h3><p><span class="rec">Recommended: yes.</span> The chips show each issue's app.</p></div>
+    </div>
+  </section>
+</div>
