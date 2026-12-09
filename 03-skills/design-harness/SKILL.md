@@ -61,7 +61,7 @@ Policy: `02-shared-references/design-harness/design-harness.json`. Tool:
    since. Map a script only to checks it really tests; `partial` when it tests less.
 8. **Walkthroughs.** One browser test per brief task does the task as a person would and counts the
    steps (a click, a tap, a key that submits; typing isn't a step) against `step_target`, read from
-   the brief. Name it on the task (`walkthrough: <path>`), map its script with `"subject": "SCR-x"`
+   the brief. Name it on the task (`walkthrough: <path>`), map its script with `"subject": "SCR-x"` (or a list of screens)
    to UX-03 and UX-04, and give a platform skip its own exit code (`skip_exit`) so it never passes.
 
 ## Who fills what
