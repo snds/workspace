@@ -1,0 +1,9 @@
+# Required structure (G3), checked against Playwright's accessibility snapshot in phase 2.
+states:
+  default:
+    - heading "Items" [level=1]
+    - button "Update status"
+    - searchbox "Search items"
+  empty:
+    - heading "Items" [level=1]
+    - text "No items yet. Create the first one."

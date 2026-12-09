@@ -426,6 +426,7 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `artifact-ingest` | cross-cutting | `vendor artifact`, `llm canvas`, `chatgpt canvas`, `claude artifact`, `html artifact`, `clipboard ingest` (+2) | `artifact-ingest` |
 | `close-out` | cross-cutting | `close-out`, `self-police`, `prove-gate`, `human visual qa`, `named detector`, `llm qa` (+1) | `close-out` |
 | `design-engineer` | cross-cutting | `design engineer`, `component architecture`, `componentization`, `design system code`, `llm-safe`, `off-system` (+3) | `design-foundations` → `design-engineer` |
+| `design-harness` | cross-cutting | `design harness`, `context evaluator`, `design gates`, `screen brief`, `evaluate the design state`, `earliest unmet gate` (+4) | `design-harness` |
 | `designparser` | cross-cutting | `designparser`, `designparser rules`, `what rules apply`, `suggest_rules_for_context`, `evaluate_design` | `design-foundations` → `designparser` |
 | `failure-mode-premortem` | cross-cutting | `pre-mortem`, `premortem`, `failure mode`, `what could go wrong`, `before we build`, `red team` (+16) | `failure-mode-premortem` |
 | `framework-check` | cross-cutting | `/framework-check`, `framework check`, `run through the frameworks`, `framework critique` | `framework-check` |
@@ -471,4 +472,4 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `why-check` | cross-cutting | `ask why`, `why check`, `why was this designed`, `why is this grouped`, `why is this grouped`, `based on this reference` (+11) | `why-check` |
 | `workspace-bootstrap` | cross-cutting | `workspace-bootstrap`, `reload the workspace`, `run the handshake`, `ritual missing`, `load context`, `reconcile sessions` (+1) | `workspace-bootstrap` |
 
-_Curated routes: 325 · Registry rows: 123_
+_Curated routes: 325 · Registry rows: 124_

@@ -188,6 +188,8 @@ QUALITY_CHAIN = [
     ("check-secrets.py", ["--class", "machine-path", "--baseline-check"]),
     ("review-harness.py", ["check"]),
     ("review-harness.py", ["--self-test"]),
+    ("design-harness.py", ["check"]),
+    ("design-harness.py", ["--self-test"]),
     ("agent-setup-scan.py", ["--self-test"]),
     ("agent-setup-scan.py", ["--repo", ".."]),
     ("new-deps-check.py", ["--self-test"]),

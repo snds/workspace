@@ -10,9 +10,9 @@
     "cross-cutting": 3
   },
   "counts": {
-    "total": 336,
+    "total": 337,
     "by_tier": {
-      "cross-cutting": 57,
+      "cross-cutting": 58,
       "foundation": 24,
       "hub": 43,
       "spoke": 212
@@ -1976,6 +1976,44 @@
       "defers_to": [],
       "rigor_role": null,
       "hash": "sha256:aba23e33397e5242b5c5e4668584f2a97ed4f7e4e99160e6d73bcf4251258c4f"
+    },
+    "design-harness": {
+      "path": "03-skills/design-harness/SKILL.md",
+      "tier": "cross-cutting",
+      "domain": "design",
+      "hub": null,
+      "prerequisites": [],
+      "related": [
+        "lead-ux-designer",
+        "lead-ui-designer",
+        "design-system-ops",
+        "lead-research",
+        "lead-visual-qa",
+        "visual-prove-engine",
+        "why-check",
+        "qa"
+      ],
+      "governed_by": [],
+      "governs": [],
+      "triggers": [
+        "design harness",
+        "context evaluator",
+        "design gates",
+        "screen brief",
+        "evaluate the design state",
+        "earliest unmet gate",
+        "design ops gates",
+        "gate spine",
+        "design harness evaluate",
+        "missing screen brief"
+      ],
+      "surfaces": [
+        "*"
+      ],
+      "requires": [],
+      "defers_to": [],
+      "rigor_role": "command-hub",
+      "hash": "sha256:025878902b6a92cc8179f668a39c1cdfa4a14714e4ece2488ce5577df3b2af16"
     },
     "design-system-ops": {
       "path": "03-skills/design-system-ops/SKILL.md",
@@ -11679,6 +11717,9 @@
     ],
     "design-foundations": [
       "design-foundations"
+    ],
+    "design-harness": [
+      "design-harness"
     ],
     "design-system-ops": [
       "design-foundations",

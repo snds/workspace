@@ -1,0 +1,8 @@
+# Sitemap (IA-02, IA-10): the source of truth for routes and navigation labels.
+nav:
+  - id: NAV-home
+    route: /
+    label: Home
+    serves: JOB-01
+    parent: null
+    label_source: INS-0001

@@ -1,0 +1,8 @@
+# Jobs to be done (P2 and G0). Each job cites research or a named guess.
+jobs:
+  - id: JOB-01
+    situation: When a deadline is near
+    motivation: I want to see what is blocked
+    outcome: so I can unblock it before it slips
+    roles: [ROLE-example]
+    cites: [INS-0001]

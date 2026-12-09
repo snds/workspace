@@ -1,0 +1,1212 @@
+#!/usr/bin/env python3
+"""design-harness.py — the one design harness for every project (ux, ds, ops), phase 1.
+
+The workspace owns the policy (02-shared-references/design-harness/design-harness.json): gates
+C0, P0 to P2 and G0 to G8, every checklist ID bound to one gate, the artifact contracts, the
+cross-harness triggers and routines. A project carries only wiring. Spec:
+https://claude.ai/artifact/WoifbL27Apu9t1xHvGwjLE
+
+Phase 1 is read-only evaluation. It runs the structured checks whose policy `runner` is
+`evaluator` and reports every other check as `not-run`. Rendering, linting and walkthroughs come
+in phase 2. Enforcement is warn-only until the policy's `enforcement.until` date.
+
+Usage:
+  python3 09-tools/design-harness.py check
+  python3 09-tools/design-harness.py wire     PROJECT [--write]
+  python3 09-tools/design-harness.py context  PROJECT [--write]
+  python3 09-tools/design-harness.py census   PROJECT [--json]
+  python3 09-tools/design-harness.py evaluate PROJECT [--json] [--write]
+  python3 09-tools/design-harness.py plan     PROJECT [--json]
+  python3 09-tools/design-harness.py status   PROJECT
+  python3 09-tools/design-harness.py call HARNESS.ROUTINE --project PROJECT --subject ID
+                                        --from CHECK [--need ARTIFACT] [--blocking]
+  python3 09-tools/design-harness.py --self-test
+
+PROJECT is a folder, or a git URL (cloned read-only into the user cache).
+`--profile P` is a what-if for tests: it can only make the profile stricter.
+
+Writes happen only with --write (and `call`), and only inside the project's results folder,
+or its wiring file in a personal repo. Under an employer or unknown profile the results folder
+is added to .git/info/exclude, so nothing is ever committed there, and no workspace content is
+copied in. The harness says what each step checks, never which agent or model runs it.
+
+Exit: 0 ok (always, while warn-only) · 1 a blocking gate failed after `until`, or `check`
+failed · 2 usage or unreadable input.
+Stdlib only (PyYAML is used when present; a small YAML-subset reader otherwise).
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as _dt
+import fnmatch
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+TOOLS = Path(__file__).resolve().parent
+ROOT = TOOLS.parent
+POLICY_DIR = ROOT / "02-shared-references" / "design-harness"
+POLICY_PATH = POLICY_DIR / "design-harness.json"
+TEMPLATES = POLICY_DIR / "templates"
+SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "dist", "build", ".next", "__pycache__", ".turbo", "coverage"}
+CONTEXT_SECTIONS = ("Purpose", "Users and roles", "Jobs", "Constraints", "Decisions", "In flight", "Conflicts")
+STRICT = {"commit": 0, "local-only": 1}
+TODAY = _dt.date.today()
+
+
+# ---------------------------------------------------------------- YAML (subset) and frontmatter
+
+def _scalar(text: str) -> Any:
+    t = text.strip()
+    if t == "" or t in ("~", "null", "Null", "NULL"):
+        return None
+    if t in ("true", "True"):
+        return True
+    if t in ("false", "False"):
+        return False
+    if (t.startswith('"') and t.endswith('"')) or (t.startswith("'") and t.endswith("'")):
+        return t[1:-1]
+    if t.startswith("[") and t.endswith("]"):
+        inner = t[1:-1].strip()
+        return [] if not inner else [_scalar(p) for p in _split_flow(inner)]
+    if t.startswith("{") and t.endswith("}"):
+        out = {}
+        for p in _split_flow(t[1:-1]):
+            k, _, v = p.partition(":")
+            out[k.strip()] = _scalar(v)
+        return out
+    if re.fullmatch(r"-?\d+", t):
+        return int(t)
+    if re.fullmatch(r"-?\d+\.\d+", t):
+        return float(t)
+    return t
+
+
+def _split_flow(s: str) -> list[str]:
+    parts, depth, cur, quote = [], 0, "", ""
+    for ch in s:
+        if quote:
+            cur += ch
+            quote = "" if ch == quote else quote
+            continue
+        if ch in "\"'":
+            quote = ch
+        elif ch in "[{":
+            depth += 1
+        elif ch in "]}":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            parts.append(cur.strip())
+            cur = ""
+            continue
+        cur += ch
+    if cur.strip():
+        parts.append(cur.strip())
+    return parts
+
+
+def _strip_comment(line: str) -> str:
+    quote = ""
+    for i, ch in enumerate(line):
+        if quote:
+            quote = "" if ch == quote else quote
+        elif ch in "\"'":
+            quote = ch
+        elif ch == "#" and (i == 0 or line[i - 1] in " \t"):
+            return line[:i].rstrip()
+    return line.rstrip()
+
+
+def yaml_subset(text: str) -> Any:
+    """Block mappings, block sequences (of scalars or mappings), flow lists and maps, comments.
+    No anchors, tags or multi-line scalars: the templates never need them."""
+    lines = []
+    for raw in text.splitlines():
+        if raw.strip() in ("---", "...") and not lines:
+            continue
+        line = _strip_comment(raw)
+        if line.strip():
+            lines.append((len(line) - len(line.lstrip(" ")), line.strip()))
+    pos = 0
+
+    def block(indent: int) -> Any:
+        nonlocal pos
+        if pos >= len(lines):
+            return None
+        if lines[pos][1].startswith("- ") or lines[pos][1] == "-":
+            seq = []
+            while pos < len(lines) and lines[pos][0] == indent and (lines[pos][1].startswith("- ") or lines[pos][1] == "-"):
+                item = lines[pos][1][1:].strip()
+                pos += 1
+                if not item:
+                    seq.append(block(lines[pos][0]) if pos < len(lines) and lines[pos][0] > indent else None)
+                elif re.match(r"^[^\[{\"'][^:]*:(\s|$)", item):
+                    # A mapping that starts on the dash line: continue it at the item's own indent.
+                    lines.insert(pos, (indent + 2, item))
+                    seq.append(block(indent + 2))
+                else:
+                    seq.append(_scalar(item))
+            return seq
+        mapping: dict = {}
+        while pos < len(lines) and lines[pos][0] == indent and not lines[pos][1].startswith("- "):
+            key, _, rest = lines[pos][1].partition(":")
+            pos += 1
+            key = key.strip().strip("\"'")
+            if rest.strip():
+                mapping[key] = _scalar(rest)
+            elif pos < len(lines) and (lines[pos][0] > indent or (lines[pos][0] == indent and lines[pos][1].startswith("- "))):
+                mapping[key] = block(lines[pos][0])
+            else:
+                mapping[key] = None
+        return mapping
+
+    return block(lines[0][0]) if lines else None
+
+
+def load_yaml(text: str) -> Any:
+    try:
+        import yaml  # type: ignore
+
+        return yaml.safe_load(text)
+    except ImportError:
+        return yaml_subset(text)
+
+
+def frontmatter(text: str) -> dict | None:
+    if not text.startswith("---"):
+        return None
+    end = text.find("\n---", 3)
+    if end == -1:
+        return None
+    data = load_yaml(text[3:end])
+    return data if isinstance(data, dict) else None
+
+
+def _read_yaml(path: Path) -> Any:
+    try:
+        return load_yaml(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return {"__error__": str(exc)}
+    except Exception as exc:  # noqa: BLE001  a malformed file is a finding, not a crash
+        return {"__error__": f"unreadable YAML: {exc}"}
+
+
+def _empty(v: Any) -> bool:
+    if v is None:
+        return True
+    if isinstance(v, str):
+        return v.strip().lower() in ("", "tbd", "todo", "?", "...", "n/a")
+    if isinstance(v, (list, dict)):
+        return len(v) == 0
+    return False
+
+
+# ---------------------------------------------------------------- policy
+
+def load_policy(path: Path = POLICY_PATH) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def check_policy(policy: dict) -> list[str]:
+    errs: list[str] = []
+    harnesses = set(policy.get("harnesses", {}))
+    tags = set(policy.get("tags", {}))
+    gates = {g["id"]: g for g in policy.get("gates", [])}
+    for g in gates.values():
+        for n in g.get("needs", []):
+            if n not in gates:
+                errs.append(f"gate {g['id']} needs unknown gate {n}")
+    seen: set[str] = set()
+    for c in policy.get("checks", []):
+        for cid in [c["id"], *c.get("aliases", [])]:
+            if cid in seen:
+                errs.append(f"check id {cid} bound twice")
+            seen.add(cid)
+        if c.get("gate") not in gates:
+            errs.append(f"check {c['id']} bound to unknown gate {c.get('gate')}")
+        if c.get("harness") not in harnesses:
+            errs.append(f"check {c['id']} names unknown harness {c.get('harness')}")
+        if c.get("tag") not in tags:
+            errs.append(f"check {c['id']} has unknown tag {c.get('tag')}")
+        if c.get("runner") not in ("evaluator", "phase-2"):
+            errs.append(f"check {c['id']} has unknown runner {c.get('runner')}")
+    routines = {f"{h}.{r}" for h, rs in policy.get("routines", {}).items() for r in rs}
+    for h in policy.get("routines", {}):
+        if h not in harnesses:
+            errs.append(f"routines for unknown harness {h}")
+    artifacts = set(policy.get("artifacts", {}))
+    for t in policy.get("triggers", []):
+        if t["check"] not in seen and t["check"] not in gates and t["check"] != "SPEC":
+            errs.append(f"trigger {t['id']} names unknown check {t['check']}")
+        for call in [t["call"], *t.get("then", [])]:
+            if call not in routines:
+                errs.append(f"trigger {t['id']} calls unknown routine {call}")
+        if t["need"].split(" or ")[0] not in artifacts:
+            errs.append(f"trigger {t['id']} needs unknown artifact {t['need']}")
+    for name, pat in policy.get("id_patterns", {}).items():
+        try:
+            re.compile(pat)
+        except re.error as exc:
+            errs.append(f"id pattern {name}: {exc}")
+    mode = policy.get("enforcement", {}).get("mode")
+    if mode not in ("warn", "block"):
+        errs.append(f"enforcement.mode must be warn or block, not {mode}")
+    try:
+        _dt.date.fromisoformat(policy.get("enforcement", {}).get("until", ""))
+    except ValueError:
+        errs.append("enforcement.until must be an ISO date")
+    return errs
+
+
+def blocking_now(policy: dict, today: _dt.date = TODAY) -> bool:
+    enf = policy.get("enforcement", {})
+    if enf.get("mode") == "block":
+        return True
+    return today > _dt.date.fromisoformat(enf.get("until", "1970-01-01"))
+
+
+# ---------------------------------------------------------------- project and wiring
+
+def resolve_project(arg: str, *, clone: bool = True) -> Path:
+    if re.match(r"^(https?://|git@|ssh://)", arg):
+        if not clone:
+            raise SystemExit(2)
+        name = re.sub(r"\.git$", "", arg.rstrip("/").split("/")[-1].split(":")[-1]) or "repo"
+        cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "design-harness" / "clones" / name
+        if cache.exists():
+            subprocess.run(["git", "-C", str(cache), "fetch", "--depth", "50", "-q"], check=False)
+            subprocess.run(["git", "-C", str(cache), "reset", "--hard", "-q", "FETCH_HEAD"], check=False)
+        else:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            r = subprocess.run(["git", "clone", "--depth", "50", "-q", arg, str(cache)], check=False)
+            if r.returncode != 0:
+                print(f"design-harness: clone failed for {arg}", file=sys.stderr)
+                raise SystemExit(2)
+        return cache
+    p = Path(arg).expanduser().resolve()
+    if not p.is_dir():
+        print(f"design-harness: not a folder: {arg}", file=sys.stderr)
+        raise SystemExit(2)
+    return p
+
+
+def resolve_profile(project: Path, policy: dict, override: str | None) -> tuple[str, str]:
+    """(profile, write class). Unknown resolves to the most restrictive class."""
+    profile = "unknown"
+    try:
+        r = subprocess.run([sys.executable, str(TOOLS / "profile_resolve.py"), "repo", str(project), "--json"],
+                           capture_output=True, text=True, timeout=30, check=False)
+        if r.stdout.strip():
+            profile = json.loads(r.stdout).get("profile") or "unknown"
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        profile = "unknown"
+    classes = policy["profiles"]
+    cls = classes.get(profile, "local-only")
+    if override:
+        ocls = classes.get(override, "local-only")
+        if STRICT[ocls] >= STRICT[cls]:  # a what-if may only tighten
+            profile, cls = override, ocls
+    return profile, cls
+
+
+def load_wiring(project: Path, policy: dict) -> dict:
+    d = policy["defaults"]
+    w = {"design_dir": d["design_dir"], "results_dir": d["results_dir"],
+         "tokens": ["**/tokens/**/*.json", "**/*.tokens.json"],
+         "contracts": ["**/*.contract.json", "**/*.contract.yaml", "**/contracts/**/*.json"],
+         "stories": ["**/*.stories.*"], "routes": [], "app_url": None, "start": None, "figma": []}
+    for cand in (project / d["wiring_file"], project / d["results_dir"] / "wiring.json"):
+        if cand.is_file():
+            try:
+                w.update(json.loads(cand.read_text(encoding="utf-8")))
+                w["__source__"] = str(cand.relative_to(project))
+            except ValueError as exc:
+                w["__error__"] = f"{cand.name}: {exc}"
+            break
+    return w
+
+
+def _walk(project: Path, patterns: list[str], limit: int = 400) -> list[Path]:
+    out: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(project):
+        dirnames[:] = [x for x in dirnames if x not in SKIP_DIRS]
+        rel_dir = Path(dirpath).relative_to(project)
+        for f in filenames:
+            rel = (rel_dir / f).as_posix()
+            if any(fnmatch.fnmatch(rel, p) or fnmatch.fnmatch(rel, p.replace("**/", "")) for p in patterns):
+                out.append(Path(dirpath) / f)
+                if len(out) >= limit:
+                    return out
+    return sorted(out)
+
+
+def _exclude_locally(project: Path, results_dir: str) -> None:
+    git_dir = project / ".git"
+    if not git_dir.is_dir():
+        return
+    excl = git_dir / "info" / "exclude"
+    excl.parent.mkdir(parents=True, exist_ok=True)
+    have = excl.read_text(encoding="utf-8") if excl.exists() else ""
+    entry = f"/{results_dir.strip('/')}/"
+    if entry not in have.splitlines():
+        excl.write_text(have + ("" if have.endswith("\n") or not have else "\n") + entry + "\n" + "/.design-harness.json\n",
+                        encoding="utf-8")
+
+
+# ---------------------------------------------------------------- context (step zero, C0)
+
+def context_sources(project: Path, policy: dict) -> dict:
+    cs = policy["context_sources"]
+    found: dict[str, list[dict]] = {}
+    for group in ("repo_docs", "agent_context", "design_sources"):
+        items = []
+        for p in _walk(project, cs[group], limit=60):
+            rel = p.relative_to(project).as_posix()
+            first = ""
+            try:
+                with p.open(encoding="utf-8", errors="replace") as fh:
+                    for line in fh:
+                        s = line.strip().lstrip("#").strip()
+                        if s and not s.startswith(("---", "<!--", "{")):
+                            first = s[:100]
+                            break
+            except OSError:
+                pass
+            items.append({"path": rel, "first_line": first})
+        found[group] = items
+    found["git"] = _git_facts(project)
+    found["workspace"] = _workspace_matches(project, found["git"])
+    return found
+
+
+def _git(project: Path, *args: str) -> str:
+    try:
+        r = subprocess.run(["git", "-C", str(project), *args], capture_output=True, text=True, timeout=20, check=False)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def _git_facts(project: Path) -> dict:
+    if not (project / ".git").exists():
+        return {}
+    return {"remote": _git(project, "remote", "get-url", "origin"), "branch": _git(project, "branch", "--show-current"),
+            "recent": _git(project, "log", "--oneline", "-10").splitlines(),
+            "uncommitted": len([x for x in _git(project, "status", "--porcelain").splitlines() if x])}
+
+
+def _workspace_matches(project: Path, git: dict) -> list[str]:
+    """Workspace project folders whose baton or README names this repo (slug or folder name)."""
+    keys = {project.name.lower()}
+    m = re.search(r"[:/]([^/:]+/[^/]+?)(\.git)?$", git.get("remote") or "")
+    if m:
+        keys.add(m.group(1).lower())
+    hits = []
+    projects = ROOT / "07-projects"
+    if projects.is_dir() and project.resolve() != ROOT.resolve():
+        for d in sorted(projects.iterdir()):
+            for f in ("SESSION-STATE.md", "README.md"):
+                p = d / f
+                if p.is_file():
+                    text = p.read_text(encoding="utf-8", errors="replace").lower()
+                    if any(re.search(rf"(?<![\w-]){re.escape(k)}(?![\w-])", text) for k in keys if len(k) > 3):
+                        hits.append(p.relative_to(ROOT).as_posix())
+                        break
+    return hits
+
+
+def render_sources(found: dict) -> str:
+    out = []
+    labels = {"repo_docs": "Repo docs", "agent_context": "Agent-stored context", "design_sources": "Design sources"}
+    for group, label in labels.items():
+        out.append(f"### {label}\n")
+        items = found.get(group, [])
+        out += [f"- `{i['path']}`: {i['first_line']}" for i in items] or ["- none found"]
+        out.append("")
+    out.append("### Workspace context\n")
+    out += [f"- `{p}`" for p in found.get("workspace", [])] or ["- none found"]
+    out.append("")
+    g = found.get("git") or {}
+    out.append("### Code history\n")
+    if g:
+        out.append(f"- Branch `{g.get('branch') or '?'}`, {g.get('uncommitted', 0)} uncommitted files")
+        out += [f"- `{c}`" for c in g.get("recent", [])[:10]]
+    else:
+        out.append("- not a git checkout")
+    out.append("\n### Live visual state\n\n- Rendering runs in phase 2; list any screenshots or Figma links by hand until then.\n")
+    return "\n".join(out)
+
+
+def write_context(project: Path, results: Path, found: dict) -> Path:
+    path = results / "context.md"
+    body = render_sources(found)
+    if path.is_file():
+        text = path.read_text(encoding="utf-8")
+        head, sep, _ = text.partition("## Sources found")
+        text = (head if sep else text.rstrip() + "\n\n") + "## Sources found\n\n" + body
+    else:
+        text = (TEMPLATES / "context.md").read_text(encoding="utf-8").rstrip() + "\n\n" + body
+    results.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def _sections(md: str) -> dict[str, str]:
+    out, cur = {}, None
+    for line in md.splitlines():
+        m = re.match(r"^##\s+(.+?)\s*$", line)
+        if m:
+            cur = m.group(1)
+            out[cur] = ""
+        elif cur:
+            out[cur] += line + "\n"
+    return {k: re.sub(r"<!--.*?-->", "", v, flags=re.S).strip() for k, v in out.items()}
+
+
+# ---------------------------------------------------------------- evaluator
+
+class Eval:
+    def __init__(self, project: Path, policy: dict, wiring: dict):
+        self.project, self.policy, self.w = project, policy, wiring
+        self.design = project / wiring["design_dir"]
+        self.results_dir = project / wiring["results_dir"]
+        self.checks = {c["id"]: c for c in policy["checks"]}
+        self.ids = policy["id_patterns"]
+        self.results: list[dict] = []
+        self.insights: dict[str, dict] = {}
+        self.assumptions: dict[str, dict] = {}
+        self.briefs: dict[str, dict] = {}
+        self.flows: list[dict] = []
+
+    def r(self, check: str, subject: str, status: str, evidence: str) -> None:
+        c = self.checks[check]
+        self.results.append({"check": check, "gate": c["gate"], "harness": c["harness"], "tag": c["tag"],
+                             "subject": subject, "status": status, "evidence": evidence})
+
+    def _match(self, kind: str, value: Any) -> bool:
+        return isinstance(value, str) and re.match(self.ids[kind], value) is not None
+
+    # -- C0
+    def c0(self) -> None:
+        found = context_sources(self.project, self.policy)
+        n = len(found["repo_docs"]) + len(found["agent_context"])
+        self.r("C0-SOURCES", "project", "pass" if n else "warn",
+               f"{len(found['repo_docs'])} repo docs, {len(found['agent_context'])} agent-context files, "
+               f"{len(found['workspace'])} workspace notes" + ("" if n else "; nothing to learn the project from"))
+        digest = self.results_dir / "context.md"
+        if not digest.is_file():
+            self.r("C0-DIGEST", "project", "fail", "no .design-harness/context.md; run `context --write`, then fill it")
+            return
+        secs = _sections(digest.read_text(encoding="utf-8"))
+        empty = [s for s in CONTEXT_SECTIONS if _empty(secs.get(s))]
+        unsourced = []
+        for s in CONTEXT_SECTIONS:
+            for line in (secs.get(s) or "").splitlines():
+                t = line.strip().lstrip("-* ").strip()
+                if t and t.lower() != "none found" and not re.search(r"\[[^\]]+\]\s*\.?$", t):
+                    unsourced.append(f"{s}: {t[:60]}")
+        if empty or unsourced:
+            self.r("C0-DIGEST", "project", "fail",
+                   "; ".join(filter(None, [f"empty: {', '.join(empty)}" if empty else "",
+                                           f"{len(unsourced)} claims without a [source]" if unsourced else ""])))
+        else:
+            self.r("C0-DIGEST", "project", "pass", "every section filled, every claim sourced")
+
+    # -- P0
+    def p0(self) -> None:
+        req = self.policy["artifacts"]["insight"]["required"]
+        files = sorted((self.design / "insights").glob("INS-*.md"))
+        if not files:
+            self.r("UR-02", "project", "fail", f"no insights in {self.w['design_dir']}/insights/")
+        bad = []
+        for f in files:
+            fm = frontmatter(f.read_text(encoding="utf-8")) or {}
+            iid = fm.get("id") or f.stem
+            self.insights[iid] = fm
+            missing = [k for k in req if k not in fm or (k != "synthetic" and _empty(fm.get(k)))]
+            if not self._match("insight", iid):
+                missing.append("id pattern")
+            if not isinstance(fm.get("synthetic"), bool):
+                missing.append("synthetic true/false")
+            if missing:
+                bad.append(f"{iid} ({', '.join(missing)})")
+        if files:
+            self.r("UR-02", "project", "fail" if bad else "pass",
+                   f"{len(files)} insights" + (f"; incomplete: {'; '.join(bad)}" if bad else ", all complete"))
+        old = []
+        max_age = self.policy["defaults"]["insight_max_age_days"]
+        for iid, fm in self.insights.items():
+            d = fm.get("date")
+            try:
+                day = d if isinstance(d, _dt.date) else _dt.date.fromisoformat(str(d))
+                if (TODAY - day).days > max_age:
+                    old.append(iid)
+            except ValueError:
+                pass
+        if self.insights:
+            self.r("UR-09", "project", "warn" if old else "pass",
+                   f"older than {max_age} days: {', '.join(old)}" if old else "all within the age window")
+        a = _read_yaml(self.design / "assumptions.yaml") if (self.design / "assumptions.yaml").is_file() else {}
+        for item in (a or {}).get("assumptions", []) or []:
+            if isinstance(item, dict) and item.get("id"):
+                self.assumptions[str(item["id"])] = item
+
+    # -- P1
+    def p1(self) -> None:
+        tokens = _walk(self.project, self.w["tokens"], limit=200)
+        tokens = [t for t in tokens if self.w["results_dir"] not in t.as_posix()]
+        if not tokens:
+            self.r("DS-0.1", "project", "fail", "no token files found by the wiring's `tokens` globs")
+        else:
+            non = []
+            for t in tokens:
+                try:
+                    if '"$value"' not in t.read_text(encoding="utf-8", errors="replace"):
+                        non.append(t.relative_to(self.project).as_posix())
+                except OSError:
+                    non.append(t.name)
+            self.r("DS-0.1", "project", "fail" if non else "pass",
+                   f"{len(tokens)} token files" + (f"; not DTCG ($value missing): {', '.join(non[:5])}" if non else
+                                                   ", DTCG-shaped (tier and mode checks run in phase 2)"))
+        contracts = _walk(self.project, self.w["contracts"], limit=400)
+        self.r("DS-0.5", "project", "pass" if contracts else "fail",
+               f"{len(contracts)} component contracts (schema v0.2 validation runs in phase 2)" if contracts
+               else "no component contracts found by the wiring's `contracts` globs")
+
+    # -- P2
+    def p2(self) -> None:
+        m = self.design / "model"
+        objs = _read_yaml(m / "objects.yaml") if (m / "objects.yaml").is_file() else None
+        roles = _read_yaml(m / "roles.yaml") if (m / "roles.yaml").is_file() else None
+        problems = []
+        if not objs or not (objs.get("objects") if isinstance(objs, dict) else None):
+            problems.append("no objects.yaml objects")
+        else:
+            for o in objs["objects"]:
+                miss = [k for k in self.policy["artifacts"]["object-model"]["required"] if _empty((o or {}).get(k))]
+                if miss:
+                    problems.append(f"{(o or {}).get('id', '?')} missing {', '.join(miss)}")
+        if not roles or not (roles.get("roles") if isinstance(roles, dict) else None):
+            problems.append("no roles.yaml roles")
+        self.r("IA-01", "project", "fail" if problems else "pass", "; ".join(problems) or "object model and roles complete")
+        site = _read_yaml(m / "sitemap.yaml") if (m / "sitemap.yaml").is_file() else None
+        vocab = _read_yaml(m / "vocabulary.yaml") if (m / "vocabulary.yaml").is_file() else None
+        problems = []
+        self.nav = (site or {}).get("nav") or [] if isinstance(site, dict) else []
+        if not self.nav:
+            problems.append("no sitemap.yaml nav")
+        for n in self.nav:
+            src = (n or {}).get("label_source")
+            if not (src in self.insights or src in self.assumptions):
+                problems.append(f"{(n or {}).get('id', '?')} label_source {src!r} is not a known INS or ASM")
+        if not vocab or not (vocab.get("terms") if isinstance(vocab, dict) else None):
+            problems.append("no vocabulary.yaml terms")
+        self.r("IA-02", "project", "fail" if problems else "pass", "; ".join(problems[:6]) or "sitemap labels sourced, vocabulary present")
+
+    # -- G0, G1, specified, baselines
+    def screens(self) -> None:
+        req = self.policy["artifacts"]["screen-brief"]["required"]
+        for d in sorted((self.design / "screens").glob("SCR-*")):
+            b = d / "brief.md"
+            fm = frontmatter(b.read_text(encoding="utf-8")) if b.is_file() else None
+            sid = (fm or {}).get("id") or d.name
+            self.briefs[sid] = {"dir": d, "fm": fm}
+            if not fm:
+                self.r("UX-01", sid, "fail", "no brief.md, or it has no frontmatter")
+                continue
+            missing = [k for k in req if _empty(fm.get(k))]
+            tasks = fm.get("tasks") or []
+            if len(tasks) > 3:
+                missing.append("more than three top tasks")
+            for t in tasks:
+                if not isinstance(t, dict) or any(_empty(t.get(k)) for k in ("id", "goal", "step_target")):
+                    missing.append(f"task {t if not isinstance(t, dict) else t.get('id', '?')} needs id, goal, step_target")
+            if missing:
+                self.r("UX-01", sid, "fail", "empty or invalid: " + ", ".join(missing))
+            elif fm.get("origin") == "inferred":
+                self.r("UX-01", sid, "warn", "complete, but inferred from the built screen: a person must confirm it")
+            else:
+                self.r("UX-01", sid, "pass", "every field filled")
+            bad, asm_used = [], set()
+            for dec in fm.get("decisions") or []:
+                cites = (dec or {}).get("cites") or []
+                cites = cites if isinstance(cites, list) else [cites]
+                ok = [c for c in cites if (c in self.insights and self.insights[c].get("synthetic") is not True)
+                      or c in self.assumptions]
+                asm_used |= {c for c in cites if c in self.assumptions}
+                if not ok:
+                    bad.append((dec or {}).get("decision", "?")[:50])
+            self.r("UR-03", sid, "fail" if bad or not fm.get("decisions") else "pass",
+                   (f"uncited: {'; '.join(bad)}" if bad else "every decision cites a real INS or an ASM")
+                   if fm.get("decisions") else "no decisions listed")
+            weak = [a for a in sorted(asm_used) if any(_empty(self.assumptions[a].get(k)) for k in ("owner", "test_method", "test_by"))]
+            self.r("UR-04", sid, "warn" if weak else "pass",
+                   f"assumptions without a test plan: {', '.join(weak)}" if weak else f"{len(asm_used)} assumptions, all with a test plan")
+            states = fm.get("states") or {}
+            need = ("loading", "empty", "error", "partial", "no_permission")
+            miss = [s for s in need if s not in states]
+            self.r("UI-09", sid, "fail" if miss else "pass", f"missing states: {', '.join(miss)}" if miss else "all five states listed")
+            blank = [s for s in need if s in states and _empty(states.get(s))]
+            self.r("CD-11", sid, "fail" if blank or miss else "pass",
+                   f"no copy for: {', '.join(blank or miss)}" if blank or miss else "copy written for every state")
+            fails = [f for f in fm.get("failures") or [] if not isinstance(f, dict) or _empty(f.get("recovery"))]
+            self.r("UX-08", sid, "fail" if fails or not fm.get("failures") else "pass",
+                   "a failure without recovery" if fails else ("failures listed with recovery" if fm.get("failures") else "no failures listed"))
+            panels = [p for p in fm.get("panels") or [] if not isinstance(p, dict) or _empty(p.get("decision"))]
+            self.r("UX-12", sid, "fail" if panels else "pass", f"{len(panels)} panels name no decision" if panels else "every panel names its decision")
+        for f in sorted((self.design / "flows").glob("FLOW-*.y*ml")):
+            data = _read_yaml(f)
+            if isinstance(data, dict):
+                self.flows.append(data)
+        for sid, b in self.briefs.items():
+            fm = b["fm"]
+            if not fm:
+                continue
+            jobs = fm.get("jobs") or []
+            lost = [j for j in jobs if not any(fl.get("job") == j and any((s or {}).get("screen") == sid for s in fl.get("steps") or [])
+                                                for fl in self.flows)]
+            self.r("UX-02", sid, "fail" if lost or not jobs else "pass",
+                   f"jobs with no flow step on this screen: {', '.join(lost)}" if lost else
+                   ("no jobs" if not jobs else "every job has a flow step here (element tracing runs in phase 2)"))
+        known = set(self.briefs)
+        for fl in self.flows:
+            for s in fl.get("steps") or []:
+                scr = (s or {}).get("screen")
+                if scr and scr not in known:
+                    self.briefs[scr] = {"dir": self.design / "screens" / scr, "fm": None, "orphan": "flow"}
+                    self.r("UX-01", scr, "fail", f"named by {fl.get('id', '?')} {(s or {}).get('id', '')} but has no brief")
+                    known.add(scr)
+        routes = self.w.get("routes") or []
+        if routes and getattr(self, "nav", None) is not None:
+            site = {(n or {}).get("route") for n in self.nav}
+            extra, missing = sorted(set(routes) - site), sorted(site - set(routes))
+            self.r("IA-10", "project", "fail" if extra or missing else "pass",
+                   f"built but not in sitemap: {extra[:5]}; in sitemap but not built: {missing[:5]}" if extra or missing
+                   else "built routes match the sitemap")
+        else:
+            self.r("IA-10", "project", "skip", "no `routes` in the wiring; route crawling runs in phase 2")
+        self._baselines()
+
+    def _baselines(self) -> None:
+        base = self.design / "baselines"
+        pngs = sorted(p for p in base.rglob("*.png")) if base.is_dir() else []
+        if not pngs:
+            return
+        lock = base / "baselines.lock.json"
+        entries = json.loads(lock.read_text(encoding="utf-8")).get("baselines", {}) if lock.is_file() else {}
+        sigs = {}
+        sp = self.results_dir / "signoffs.jsonl"
+        if sp.is_file():
+            for line in sp.read_text(encoding="utf-8").splitlines():
+                try:
+                    s = json.loads(line)
+                    sigs[s.get("id")] = s
+                except ValueError:
+                    pass
+        open_ = [p.relative_to(base).as_posix() for p in pngs
+                 if not (sigs.get((entries.get(p.relative_to(base).as_posix()) or {}).get("sig")) or {}).get("signer")]
+        self.r("G7-BASELINES", "project", "human-only" if open_ else "pass",
+               f"{len(open_)} of {len(pngs)} baselines have no SIG from a named person" if open_ else f"{len(pngs)} baselines signed")
+
+    def ledger(self) -> dict:
+        out = {}
+        for sid, b in self.briefs.items():
+            res = {x["check"]: x["status"] for x in self.results if x["subject"] == sid}
+            state = "none"
+            if b.get("fm") and res.get("UX-01") in ("pass", "warn"):
+                state = "briefed"
+                if res.get("UX-02") == "pass":
+                    state = "flowed"
+                    d, tasks = b["dir"], (b["fm"].get("tasks") or [])
+                    walks = list((d / "walkthroughs").glob("*")) if (d / "walkthroughs").is_dir() else []
+                    fixtures = list((d / "fixtures").glob("*")) if (d / "fixtures").is_dir() else []
+                    b["spec_missing"] = [n for n, ok in (("aria-template", (d / "aria.yaml").is_file()),
+                                                        ("fixtures", bool(fixtures)),
+                                                        ("walkthroughs", len(walks) >= len(tasks) and bool(walks))) if not ok]
+                    if not b["spec_missing"]:
+                        state = "specified"
+            out[sid] = {"state": state, "entry_gate": self.entry_gate(sid)}
+        return out
+
+    def gate_status(self, subject: str) -> dict:
+        order = [g["id"] for g in sorted(self.policy["gates"], key=lambda g: g["order"])]
+        scope_project = {g["id"] for g in self.policy["gates"] if g["scope"] == "project"}
+        out = {}
+        for gid in order:
+            subj = "project" if gid in scope_project else subject
+            sts = [x["status"] for x in self.results if x["gate"] == gid and x["subject"] == subj]
+            if "fail" in sts:
+                out[gid] = "fail"
+            elif "human-only" in sts:
+                out[gid] = "human-only"
+            elif "warn" in sts:
+                out[gid] = "warn"
+            elif sts and all(s in ("pass", "skip") for s in sts):
+                ran = {x["check"] for x in self.results if x["gate"] == gid and x["subject"] == subj}
+                pending = [c for c in self.policy["checks"] if c["gate"] == gid and c["id"] not in ran]
+                out[gid] = "pass" if not pending else "partial"
+            else:
+                out[gid] = "not-run"
+        return out
+
+    def entry_gate(self, subject: str) -> str:
+        gs = self.gate_status(subject)
+        for gid in ("C0", "P0", "P1", "P2", "G0", "G1"):
+            if gs.get(gid) == "fail":
+                return gid
+        b = self.briefs.get(subject) or {}
+        if b.get("spec_missing"):
+            return "G3"
+        for gid, st in gs.items():
+            if gid in ("G8",):
+                continue
+            if st in ("fail", "not-run", "human-only"):
+                return gid
+        return "G8"
+
+    def run(self) -> None:
+        self.c0()
+        self.p0()
+        self.p1()
+        self.p2()
+        self.screens()
+        self.ledger_cache = self.ledger()
+
+
+# ---------------------------------------------------------------- requests, plan, readiness
+
+def _trigger_for(policy: dict, check: str) -> dict | None:
+    for t in policy["triggers"]:
+        if t["check"] == check:
+            return t
+    return None
+
+
+def derive_requests(ev: Eval) -> list[dict]:
+    reqs, seen = [], set()
+    for x in ev.results:
+        if x["status"] not in ("fail", "warn"):
+            continue
+        t = _trigger_for(ev.policy, x["check"])
+        if not t:
+            continue
+        key = (t["call"], x["subject"], x["check"])
+        if key in seen:
+            continue
+        seen.add(key)
+        reqs.append({"from_check": x["check"], "to": t["call"], "then": t.get("then", []), "need": t["need"],
+                     "subject": x["subject"], "blocking": t["blocks"] not in ("warn", "nothing"),
+                     "resume": t["resume"], "why": x["evidence"]})
+    for sid, b in ev.briefs.items():
+        if b.get("spec_missing"):
+            t = _trigger_for(ev.policy, "SPEC")
+            reqs.append({"from_check": "SPEC", "to": t["call"], "then": [], "need": ", ".join(b["spec_missing"]),
+                         "subject": sid, "blocking": True, "resume": t["resume"], "why": "write before build"})
+    return reqs
+
+
+def _rank(ev: Eval, sid: str) -> tuple:
+    fm = (ev.briefs.get(sid) or {}).get("fm") or {}
+    cost = {"high": 0, "medium": 1, "low": 2}.get(str(fm.get("cost_of_mistake")), 3)
+    freq = {"daily": 0, "weekly": 1, "monthly": 2}.get(str(fm.get("frequency")), 3)
+    shared = -sum(1 for fl in ev.flows for s in fl.get("steps") or [] if (s or {}).get("screen") == sid)
+    return (shared, cost, freq, sid)
+
+
+def build_plan(ev: Eval, reqs: list[dict]) -> list[dict]:
+    order = {g["id"]: g["order"] for g in ev.policy["gates"]}
+    steps = []
+    proj = [r for r in reqs if r["subject"] == "project"]
+    for r in sorted(proj, key=lambda r: order.get(r["resume"], 99)):
+        steps.append({"group": order.get(r["resume"], 99), **r})
+    screens = sorted({r["subject"] for r in reqs if r["subject"] != "project"}, key=lambda s: _rank(ev, s))
+    base = 10
+    for i, sid in enumerate(screens):
+        for r in sorted([r for r in reqs if r["subject"] == sid], key=lambda r: order.get(r["resume"], 99)):
+            steps.append({"group": base + i, **r})
+    for sid in sorted(ev.briefs, key=lambda s: _rank(ev, s)):
+        if (ev.ledger_cache.get(sid) or {}).get("state") == "specified":
+            steps.append({"group": 90, "from_check": "-", "to": "ops.gate", "then": [], "need": "G2 to G5 runners",
+                          "subject": sid, "blocking": False, "resume": "G2", "why": "phase 2: rendering, lint, walkthroughs"})
+    return steps
+
+
+def readiness(ev: Eval, reqs: list[dict]) -> dict:
+    out = {}
+    for h in ev.policy["harnesses"]:
+        mine = [r for r in reqs if r["to"].split(".")[0] == h]
+        failing = sorted({x["check"] for x in ev.results if x["harness"] == h and x["status"] == "fail"})
+        not_run = sum(1 for c in ev.policy["checks"] if c["harness"] == h and c["runner"] == "phase-2")
+        out[h] = {"open_requests": len(mine), "failing_checks": failing,
+                  "next": f"{mine[0]['to']} for {mine[0]['subject']}" if mine else "nothing waiting",
+                  "phase_2_checks": not_run}
+    return out
+
+
+# ---------------------------------------------------------------- results I/O
+
+def _jsonl(path: Path) -> list[dict]:
+    if not path.is_file():
+        return []
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            out.append(json.loads(line))
+        except ValueError:
+            pass
+    return out
+
+
+def append_request(results: Path, req: dict, loop_guard: int) -> dict:
+    path = results / "requests.jsonl"
+    existing = _jsonl(path)
+    key = (req["to"], req["subject"], req["from_check"])
+    same = [e for e in existing if (e.get("to"), e.get("subject"), e.get("from_check")) == key]
+    if any(e.get("status") == "open" for e in same):
+        return next(e for e in same if e.get("status") == "open")
+    n = 1 + max([int(str(e.get("id", "REQ-0"))[4:] or 0) for e in existing] or [0])
+    rec = {"id": f"REQ-{n:04d}", **{k: req[k] for k in ("from_check", "to", "need", "subject", "blocking")},
+           "then": req.get("then", []), "resume": req.get("resume"), "status": "open",
+           "escalate": len(same) + 1 >= loop_guard, "at": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")}
+    results.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(rec) + "\n")
+    return rec
+
+
+def write_results(ev: Eval, reqs: list[dict], commit: str) -> None:
+    res = ev.results_dir
+    at = _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")
+    for x in ev.results:
+        p = res / "results" / x["subject"] / f"{x['gate']}.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        data = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+        data[x["check"]] = {**x, "tool": "design-harness.py phase 1", "commit": commit, "at": at}
+        p.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    (res / "ledger.json").write_text(json.dumps(ev.ledger_cache, indent=2) + "\n", encoding="utf-8")
+    for r in reqs:
+        append_request(res, r, ev.policy["defaults"]["loop_guard"])
+
+
+# ---------------------------------------------------------------- commands
+
+def _prepare(args) -> tuple[Path, dict, dict, str, str]:
+    policy = load_policy()
+    project = resolve_project(args.project)
+    wiring = load_wiring(project, policy)
+    profile, cls = resolve_profile(project, policy, getattr(args, "profile", None))
+    return project, policy, wiring, profile, cls
+
+
+def _guard_write(project: Path, wiring: dict, cls: str) -> None:
+    if cls == "local-only":
+        _exclude_locally(project, wiring["results_dir"])
+
+
+def cmd_check(_args) -> int:
+    errs = check_policy(load_policy())
+    for f in sorted(TEMPLATES.rglob("*")):
+        if f.suffix in (".yaml", ".yml") and not isinstance(yaml_subset(f.read_text(encoding="utf-8")), dict):
+            errs.append(f"template {f.relative_to(POLICY_DIR)} does not parse as a mapping")
+    for e in errs:
+        print(f"FAIL {e}")
+    if not errs:
+        p = load_policy()
+        print(f"OK policy: {len(p['gates'])} gates, {len(p['checks'])} checks, {len(p['triggers'])} triggers, "
+              f"mode {p['enforcement']['mode']} until {p['enforcement']['until']}")
+    return 1 if errs else 0
+
+
+def cmd_wire(args) -> int:
+    project, policy, wiring, profile, cls = _prepare(args)
+    target = project / (policy["defaults"]["wiring_file"] if cls == "commit" else f"{wiring['results_dir']}/wiring.json")
+    body = {k: wiring[k] for k in ("design_dir", "results_dir", "tokens", "contracts", "stories", "routes", "app_url", "start", "figma")}
+    print(f"profile {profile} ({cls}); wiring -> {target.relative_to(project)}")
+    if not args.write:
+        print(json.dumps(body, indent=2))
+        print("dry run: add --write to create it")
+        return 0
+    _guard_write(project, wiring, cls)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if not target.exists():
+        target.write_text(json.dumps(body, indent=2) + "\n", encoding="utf-8")
+    design = project / wiring["design_dir"]
+    if cls == "commit" and not design.exists():
+        shutil.copytree(TEMPLATES, design, ignore=shutil.ignore_patterns("context.md"))
+        print(f"created {wiring['design_dir']}/ from the templates (replace the example content)")
+    elif cls != "commit":
+        print("employer or unknown profile: no design/ skeleton and no tool config written; "
+              "generic tool config goes in by a feature branch and PR only")
+    return 0
+
+
+def cmd_context(args) -> int:
+    project, policy, wiring, profile, cls = _prepare(args)
+    found = context_sources(project, policy)
+    n = {k: len(found[k]) for k in ("repo_docs", "agent_context", "design_sources", "workspace")}
+    print(f"context for {project.name} ({profile}): {n['repo_docs']} repo docs, {n['agent_context']} agent-context files, "
+          f"{n['design_sources']} design sources, {n['workspace']} workspace notes")
+    if args.write:
+        _guard_write(project, wiring, cls)
+        path = write_context(project, project / wiring["results_dir"], found)
+        print(f"wrote {path.relative_to(project)}: fill each section, ending every claim with its [source]")
+    else:
+        print(render_sources(found))
+    return 0
+
+
+def _evaluate(args) -> tuple[Eval, list[dict], str, str]:
+    project, policy, wiring, profile, cls = _prepare(args)
+    ev = Eval(project, policy, wiring)
+    ev.run()
+    reqs = derive_requests(ev)
+    return ev, reqs, profile, cls
+
+
+def cmd_census(args) -> int:
+    project, policy, wiring, profile, _cls = _prepare(args)
+    found = context_sources(project, policy)
+    design = project / wiring["design_dir"]
+    counts = {
+        "insights": len(list((design / "insights").glob("INS-*.md"))),
+        "screens": len(list((design / "screens").glob("SCR-*"))),
+        "flows": len(list((design / "flows").glob("FLOW-*"))),
+        "token_files": len(_walk(project, wiring["tokens"], 200)),
+        "contracts": len(_walk(project, wiring["contracts"], 400)),
+        "stories": len(_walk(project, wiring["stories"], 400)),
+        "routes_declared": len(wiring.get("routes") or []),
+        "baselines": len(list((design / "baselines").rglob("*.png"))) if (design / "baselines").is_dir() else 0,
+    }
+    out = {"project": project.name, "profile": profile, "context": {k: len(v) for k, v in found.items() if isinstance(v, list)},
+           "artifacts": counts, "visual": "rendering runs in phase 2"}
+    if args.json:
+        print(json.dumps(out, indent=2))
+    else:
+        print(f"census {project.name} ({profile})")
+        print("  context:   " + ", ".join(f"{k} {v}" for k, v in out["context"].items()))
+        print("  artifacts: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
+        print("  visual:    rendering runs in phase 2")
+    return 0
+
+
+def _exit(ev: Eval) -> int:
+    if not blocking_now(ev.policy):
+        return 0
+    blocking = {"C0", "P0", "P1", "P2", "G0", "G1"}
+    return 1 if any(x["status"] == "fail" and x["gate"] in blocking for x in ev.results) else 0
+
+
+def cmd_evaluate(args) -> int:
+    ev, reqs, profile, cls = _evaluate(args)
+    rd = readiness(ev, reqs)
+    if args.write:
+        _guard_write(ev.project, ev.w, cls)
+        write_results(ev, reqs, _git(ev.project, "rev-parse", "--short", "HEAD") or "-")
+        report = {"project": ev.project.name, "profile": profile, "ledger": ev.ledger_cache, "readiness": rd,
+                  "results": ev.results, "requests": reqs}
+        (ev.results_dir / "evaluation.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    if args.json:
+        print(json.dumps({"project": ev.project.name, "profile": profile, "mode": ev.policy["enforcement"]["mode"],
+                          "ledger": ev.ledger_cache, "readiness": rd, "results": ev.results, "requests": reqs}, indent=2))
+        return _exit(ev)
+    mode = "blocking" if blocking_now(ev.policy) else f"warn-only until {ev.policy['enforcement']['until']}"
+    print(f"evaluate {ev.project.name} ({profile}, {mode})")
+    for x in ev.results:
+        print(f"  {x['status'].upper():10} {x['gate']:3} {x['check']:12} {x['subject']:22} {x['evidence']}")
+    print("ledger:")
+    for sid, l in ev.ledger_cache.items():
+        print(f"  {sid:22} {l['state']:10} entry gate {l['entry_gate']}")
+    print("readiness:")
+    for h, r in rd.items():
+        print(f"  {h:4} open requests {r['open_requests']}, failing {', '.join(r['failing_checks']) or 'none'}; next: {r['next']}")
+    n2 = sum(1 for c in ev.policy["checks"] if c["runner"] == "phase-2")
+    print(f"not-run: {n2} checks need phase 2 runners (render, lint, walkthroughs, critic)")
+    return _exit(ev)
+
+
+def cmd_plan(args) -> int:
+    ev, reqs, profile, _cls = _evaluate(args)
+    steps = build_plan(ev, reqs)
+    if args.json:
+        print(json.dumps(steps, indent=2))
+        return 0
+    print(f"plan {ev.project.name} ({profile}): {len(steps)} steps; same group number = can run in parallel")
+    for i, s in enumerate(steps, 1):
+        flag = "blocking" if s["blocking"] else "advisory"
+        then = f" then {', '.join(s['then'])}" if s["then"] else ""
+        print(f"  {i:2}. [g{s['group']}] {s['to']}{then} -> {s['need']} for {s['subject']} ({flag}; resume {s['resume']})")
+    return 0
+
+
+def cmd_status(args) -> int:
+    ev, reqs, profile, _cls = _evaluate(args)
+    states: dict[str, int] = {}
+    for l in ev.ledger_cache.values():
+        states[l["state"]] = states.get(l["state"], 0) + 1
+    fails = sum(1 for x in ev.results if x["status"] == "fail")
+    print(f"design-harness {ev.project.name} ({profile}): {len(ev.ledger_cache)} screens "
+          f"[{', '.join(f'{k} {v}' for k, v in sorted(states.items())) or 'none'}], {fails} failing checks, "
+          f"{len(reqs)} requests, mode {ev.policy['enforcement']['mode']}")
+    return 0
+
+
+def cmd_call(args) -> int:
+    policy = load_policy()
+    harness, _, routine = args.routine.partition(".")
+    if routine not in policy["routines"].get(harness, []):
+        print(f"design-harness: unknown routine {args.routine}", file=sys.stderr)
+        return 2
+    project = resolve_project(args.project)
+    wiring = load_wiring(project, policy)
+    _p, cls = resolve_profile(project, policy, args.profile)
+    _guard_write(project, wiring, cls)
+    rec = append_request(project / wiring["results_dir"],
+                         {"from_check": args.from_check, "to": args.routine, "need": args.need or "-",
+                          "subject": args.subject, "blocking": bool(args.blocking), "resume": None},
+                         policy["defaults"]["loop_guard"])
+    print(json.dumps(rec))
+    if rec.get("escalate"):
+        print("loop guard: this request has opened three times for this subject; ask a person", file=sys.stderr)
+    return 0
+
+
+# ---------------------------------------------------------------- self-test
+
+def self_test() -> int:
+    fails: list[str] = []
+
+    def ok(cond: bool, name: str) -> None:
+        print(("PASS " if cond else "FAIL ") + name)
+        if not cond:
+            fails.append(name)
+
+    policy = load_policy()
+    ok(check_policy(policy) == [], "policy is internally consistent")
+    sample = "a: 1\nb:\n  - x\n  - y: 2\n    z: [p, q]\nc: {k: v}\nd: 'quoted # not a comment'  # comment\n"
+    ok(yaml_subset(sample) == {"a": 1, "b": ["x", {"y": 2, "z": ["p", "q"]}], "c": {"k": "v"},
+                               "d": "quoted # not a comment"}, "yaml subset reader")
+    try:
+        import yaml  # type: ignore
+
+        for f in sorted(TEMPLATES.rglob("*.yaml")):
+            ok(json.dumps(yaml.safe_load(f.read_text()), default=str) == json.dumps(yaml_subset(f.read_text()), default=str),
+               f"subset matches PyYAML on {f.name}")
+        brief = (TEMPLATES / "screens" / "SCR-example" / "brief.md").read_text()
+        body = brief[3:brief.find("\n---", 3)]
+        ok(yaml.safe_load(body) == yaml_subset(body), "subset matches PyYAML on the brief template")
+    except ImportError:
+        print("SKIP PyYAML not installed; subset reader tested alone")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        proj = Path(tmp) / "proj"
+        shutil.copytree(TEMPLATES, proj / "design", ignore=shutil.ignore_patterns("context.md"))
+        (proj / "README.md").write_text("# Sample\n\nA planner tool.\n")
+        (proj / "tokens").mkdir()
+        (proj / "tokens" / "color.tokens.json").write_text('{"color": {"bg": {"$value": "#fff", "$type": "color"}}}')
+        (proj / "contracts").mkdir()
+        (proj / "contracts" / "button.contract.json").write_text('{"name": "Button"}')
+        scr = proj / "design" / "screens" / "SCR-example"
+        (scr / "fixtures").mkdir()
+        (scr / "fixtures" / "typical.json").write_text("[]")
+        (scr / "walkthroughs").mkdir()
+        for i in (1, 2, 3):
+            (scr / "walkthroughs" / f"task{i}.spec.ts").write_text("// stub\n")
+        wiring = load_wiring(proj, policy)
+        ev = Eval(proj, policy, wiring)
+        ev.run()
+        st = {(x["check"], x["subject"]): x["status"] for x in ev.results}
+        for c in ("UR-02", "DS-0.1", "DS-0.5", "IA-01", "IA-02"):
+            ok(st.get((c, "project")) == "pass", f"template project passes {c}")
+        for c in ("UX-01", "UR-03", "UR-04", "UI-09", "CD-11", "UX-08", "UX-12", "UX-02"):
+            ok(st.get((c, "SCR-example")) == "pass", f"template brief passes {c}")
+        ok(st.get(("C0-DIGEST", "project")) == "fail", "missing context digest fails C0")
+        ok(ev.ledger_cache["SCR-example"]["state"] == "specified", "ledger reaches specified")
+        found = context_sources(proj, policy)
+        write_context(proj, proj / ".design-harness", found)
+        ev2 = Eval(proj, policy, wiring)
+        ev2.run()
+        ok(any(x["check"] == "C0-DIGEST" and x["status"] == "fail" and "empty" in x["evidence"] for x in ev2.results),
+           "unfilled digest names its empty sections")
+        ctx = proj / ".design-harness" / "context.md"
+        text = ctx.read_text()
+        for s in CONTEXT_SECTIONS:
+            text = text.replace(f"## {s}\n", f"## {s}\n\n- A sourced claim [README.md]\n", 1)
+        ctx.write_text(text)
+        ev3 = Eval(proj, policy, wiring)
+        ev3.run()
+        ok(any(x["check"] == "C0-DIGEST" and x["status"] == "pass" for x in ev3.results), "filled, sourced digest passes C0")
+        b = scr / "brief.md"
+        b.write_text(b.read_text().replace("    cites: [INS-0001]", "    cites: []"))
+        (proj / "design" / "flows" / "FLOW-02.yaml").write_text(
+            "id: FLOW-02\njob: JOB-01\nsteps:\n  - id: STEP-02.01\n    screen: SCR-ghost\n    action: Review\n")
+        ev4 = Eval(proj, policy, wiring)
+        ev4.run()
+        reqs = derive_requests(ev4)
+        ok(any(r["from_check"] == "UR-03" and r["to"] == "ux.find-or-assume" for r in reqs), "uncited decision requests ux.find-or-assume")
+        ok(any(r["subject"] == "SCR-ghost" and r["to"] == "ux.brief" for r in reqs), "flow screen without a brief requests ux.brief")
+        plan = build_plan(ev, derive_requests(ev))
+        ok(plan and plan[0]["subject"] == "project" and plan[0]["to"] == "ops.context", "plan puts project context first")
+        res = proj / ".design-harness"
+        recs = [append_request(res, {"from_check": "G2", "to": "ds.add-pattern", "need": "gap", "subject": "SCR-x",
+                                     "blocking": True}, 3)]
+        ok(recs[0]["id"] == "REQ-0001" and recs[0]["status"] == "open", "call writes REQ-0001")
+        ok(append_request(res, {"from_check": "G2", "to": "ds.add-pattern", "need": "gap", "subject": "SCR-x",
+                                "blocking": True}, 3)["id"] == "REQ-0001", "an open request is not duplicated")
+        lines = [json.loads(x) for x in (res / "requests.jsonl").read_text().splitlines()]
+        (res / "requests.jsonl").write_text("".join(json.dumps({**x, "status": "closed"}) + "\n" for x in lines)
+                                            + json.dumps({**lines[0], "id": "REQ-0002", "status": "closed"}) + "\n")
+        third = append_request(res, {"from_check": "G2", "to": "ds.add-pattern", "need": "gap", "subject": "SCR-x",
+                                     "blocking": True}, 3)
+        ok(third["escalate"] is True, "loop guard escalates the third time")
+        (proj / ".git" / "info").mkdir(parents=True)
+        _exclude_locally(proj, ".design-harness")
+        ok("/.design-harness/" in (proj / ".git" / "info" / "exclude").read_text(), "employer results stay untracked")
+        ok(resolve_profile(proj, policy, "personal-solo")[1] in ("local-only", "commit"), "profile what-if resolves")
+        bad = json.loads(json.dumps(policy))
+        bad["checks"].append(dict(bad["checks"][0]))
+        ok(any("bound twice" in e for e in check_policy(bad)), "check refuses a twice-bound ID")
+        late = json.loads(json.dumps(policy))
+        late["enforcement"]["until"] = "2000-01-01"
+        ok(blocking_now(late) and not blocking_now(policy, _dt.date(2026, 12, 10)), "warn-only window then blocking")
+    print(f"{'OK' if not fails else 'FAILED'}: design-harness self-test ({len(fails)} failures)")
+    return 1 if fails else 0
+
+
+def main(argv: list[str]) -> int:
+    if argv and argv[0] == "--self-test":
+        return self_test()
+    ap = argparse.ArgumentParser(prog="design-harness.py", description=__doc__.split("\n\n")[0])
+    ap.add_argument("--profile", help=argparse.SUPPRESS)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("check")
+    for name in ("wire", "context"):
+        p = sub.add_parser(name)
+        p.add_argument("project")
+        p.add_argument("--write", action="store_true")
+    for name in ("census", "evaluate", "plan", "status"):
+        p = sub.add_parser(name)
+        p.add_argument("project")
+        p.add_argument("--json", action="store_true")
+        if name == "evaluate":
+            p.add_argument("--write", action="store_true")
+    p = sub.add_parser("call")
+    p.add_argument("routine")
+    p.add_argument("--project", required=True)
+    p.add_argument("--subject", required=True)
+    p.add_argument("--from", dest="from_check", required=True)
+    p.add_argument("--need")
+    p.add_argument("--blocking", action="store_true")
+    args = ap.parse_args(argv)
+    return {"check": cmd_check, "wire": cmd_wire, "context": cmd_context, "census": cmd_census,
+            "evaluate": cmd_evaluate, "plan": cmd_plan, "status": cmd_status, "call": cmd_call}[args.cmd](args)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
