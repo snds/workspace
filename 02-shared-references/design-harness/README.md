@@ -56,6 +56,17 @@ roles, places and research quoted in words, and an overview of all screens at
 `design/screens/README.md`. Both are generated; edit `brief.md` and render again. Added after
 Sean found the Warpcore briefs hard to read (2026-12-09).
 
+## Phase 2, step 1: the project's own checks
+
+Many projects already run scripts that do a phase-2 check: a token lint, a word lint, a contrast
+check, axe in the browser tests. `.design-harness.json` maps each script to the check IDs it covers
+under `runs`, with `covers` saying what it tests and `partial: true` when that is less than the
+whole check. `run PROJECT` executes them with the project's package manager and keeps the last
+result per script in `<results>/runs.json`. `evaluate` reports each mapped check from it: pass,
+fail, or warn when partial or when the commit has moved since the run. A whole-app result counts
+toward every screen's gate. Unmapped phase-2 checks stay `not-run`. The map is a person's claim,
+reviewed in the project's PR; the tool refuses unknown IDs and the evaluator's own checks.
+
 ## Rules every harness follows
 
 Listed in the policy's `rules`. The short version: makers never approve their own work, critics

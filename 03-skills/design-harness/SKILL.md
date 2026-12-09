@@ -54,6 +54,11 @@ Policy: `02-shared-references/design-harness/design-harness.json`. Tool:
    It writes a `README.md` beside each brief, with every code turned into words, and an overview at
    `design/screens/README.md`. Briefs are for the checks; a person reads the README. Without
    `--write` it lists stale pages and exits 1. Give each role a `label` in `roles.yaml`.
+7. **Use the project's own checks.** Map package scripts that already do a phase-2 check under
+   `runs` in `.design-harness.json` (`{"lint:tokens": {"checks": ["VD-01"], "covers": "...",
+   "partial": true}}`), then `design-harness.py run <project>`. `evaluate` reports those checks from
+   the last run: pass, fail, or warn when the script covers only part of the check or the code changed
+   since. Map a script only to checks it really tests; `partial` when it tests less.
 
 ## Who fills what
 
