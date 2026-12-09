@@ -19,6 +19,7 @@ Usage:
   python3 09-tools/design-harness.py plan     PROJECT [--json]
   python3 09-tools/design-harness.py status   PROJECT
   python3 09-tools/design-harness.py render   PROJECT [--write]
+  python3 09-tools/design-harness.py run      PROJECT [--only SCRIPT...] [--timeout S]
   python3 09-tools/design-harness.py call HARNESS.ROUTINE --project PROJECT --subject ID
                                         --from CHECK [--need ARTIFACT] [--blocking]
   python3 09-tools/design-harness.py --self-test
@@ -332,7 +333,7 @@ def load_wiring(project: Path, policy: dict) -> dict:
     w = {"design_dir": d["design_dir"], "results_dir": d["results_dir"],
          "tokens": ["**/tokens/**/*.json", "**/*.tokens.json"],
          "contracts": ["**/*.contract.json", "**/*.contract.yaml", "**/contracts/**/*.json"],
-         "stories": ["**/*.stories.*"], "routes": [], "app_url": None, "start": None, "figma": [], "upstream_ds": [], "tokens_exclude": []}
+         "stories": ["**/*.stories.*"], "routes": [], "app_url": None, "start": None, "figma": [], "upstream_ds": [], "tokens_exclude": [], "runs": {}}
     for cand in (project / d["wiring_file"], project / d["results_dir"] / "wiring.json"):
         if cand.is_file():
             try:
@@ -779,6 +780,73 @@ def render_files(project: Path, design_dir: str) -> dict[Path, str]:
     return files
 
 
+# ---------------------------------------------------------------- project runners (phase 2, step 1)
+# A project's own scripts already do some phase-2 checks (lint, contrast, axe). `.design-harness.json`
+# maps each script to the check IDs it covers: {"runs": {"lint:tokens": {"checks": ["VD-01"], "covers": "...",
+# "partial": true}}}. `partial` means the script checks only part of what the check asks, so it warns, never passes.
+# That map is a person's claim, reviewed in the project's PR. `run` executes the scripts and keeps the
+# last result per script in <results>/runs.json; `evaluate` reports those checks from it, tied to the commit.
+
+RUNS_FILE = "runs.json"
+
+
+def runs_map(wiring: dict) -> dict[str, dict]:
+    out = {}
+    for script, spec in (wiring.get("runs") or {}).items():
+        spec = {"checks": spec} if isinstance(spec, list) else dict(spec or {})
+        spec["checks"] = [c for c in spec.get("checks") or [] if isinstance(c, str)]
+        out[script] = spec
+    return out
+
+
+def runs_errors(policy: dict, wiring: dict) -> list[str]:
+    checks = {c["id"]: c for c in policy["checks"]}
+    errs = []
+    for script, spec in runs_map(wiring).items():
+        if not spec["checks"]:
+            errs.append(f"runs.{script}: names no checks")
+        for cid in spec["checks"]:
+            if cid not in checks:
+                errs.append(f"runs.{script}: unknown check {cid}")
+            elif checks[cid]["runner"] != "phase-2":
+                errs.append(f"runs.{script}: {cid} is the evaluator's own check, not a runner's")
+    return errs
+
+
+def package_runner(project: Path) -> list[str]:
+    if (project / "pnpm-lock.yaml").is_file():
+        return ["pnpm", "run"]
+    if (project / "yarn.lock").is_file():
+        return ["yarn", "run"]
+    return ["npm", "run"]
+
+
+def run_script(project: Path, script: str, timeout: int) -> dict:
+    """Run one package script at the project root; keep its exit code and the end of its output."""
+    started = _dt.datetime.now(_dt.timezone.utc)
+    cmd = package_runner(project) + [script]
+    try:
+        r = subprocess.run(cmd, cwd=project, capture_output=True, text=True, timeout=timeout, check=False)
+        code, out = r.returncode, (r.stdout + r.stderr)
+    except subprocess.TimeoutExpired as exc:
+        code, out = 124, f"timed out after {timeout}s\n" + str(exc.stdout or "")[-2000:]
+    except OSError as exc:
+        code, out = 127, str(exc)
+    tail = "\n".join(re.sub(r"\x1b\[[0-9;]*m", "", out).strip().splitlines()[-15:])
+    return {"script": script, "command": " ".join(cmd), "exit": code,
+            "seconds": round((_dt.datetime.now(_dt.timezone.utc) - started).total_seconds(), 1),
+            "commit": _git(project, "rev-parse", "HEAD"), "dirty": bool(_git(project, "status", "--porcelain")),
+            "at": started.strftime("%Y-%m-%dT%H:%M:%SZ"), "tail": tail}
+
+
+def load_runs(results: Path) -> dict[str, dict]:
+    p = results / RUNS_FILE
+    try:
+        return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+    except ValueError:
+        return {}
+
+
 # ---------------------------------------------------------------- evaluator
 
 class Eval:
@@ -1081,7 +1149,9 @@ class Eval:
         out = {}
         for gid in order:
             subj = "project" if gid in scope_project else subject
-            sts = [x["status"] for x in self.results if x["gate"] == gid and x["subject"] == subj]
+            # A screen gate also counts whole-app results (a project script covers every screen).
+            subjs = {subj} if gid in scope_project else {subj, "project"}
+            sts = [x["status"] for x in self.results if x["gate"] == gid and x["subject"] in subjs]
             if "fail" in sts:
                 out[gid] = "fail"
             elif "human-only" in sts:
@@ -1089,7 +1159,7 @@ class Eval:
             elif "warn" in sts:
                 out[gid] = "warn"
             elif sts and all(s in ("pass", "skip") for s in sts):
-                ran = {x["check"] for x in self.results if x["gate"] == gid and x["subject"] == subj}
+                ran = {x["check"] for x in self.results if x["gate"] == gid and x["subject"] in subjs}
                 pending = [c for c in self.policy["checks"] if c["gate"] == gid and c["id"] not in ran]
                 out[gid] = "pass" if not pending else "partial"
             else:
@@ -1117,7 +1187,29 @@ class Eval:
         self.p1()
         self.p2()
         self.screens()
+        self.runs()
         self.ledger_cache = self.ledger()
+
+    # -- phase-2 checks the project's own scripts cover
+    def runs(self) -> None:
+        last = load_runs(self.results_dir)
+        head = _git(self.project, "rev-parse", "HEAD")
+        for script, spec in runs_map(self.w).items():
+            rec = last.get(script)
+            for cid in spec["checks"]:
+                if cid not in self.checks or rec is None:
+                    continue
+                said = f"`{rec.get('command', script)}` exited {rec.get('exit')} on {str(rec.get('commit', ''))[:7] or '?'}"
+                said += f" ({spec['covers']})" if spec.get("covers") else ""
+                if rec.get("exit") != 0:
+                    self.r(cid, "project", "fail", said)
+                elif rec.get("commit") != head or rec.get("dirty"):
+                    self.r(cid, "project", "warn", said + "; the code changed since: run again")
+                elif spec.get("partial"):
+                    # The script checks only part of what the check asks: say so, never a full pass.
+                    self.r(cid, "project", "warn", said + "; covers only part of this check")
+                else:
+                    self.r(cid, "project", "pass", said)
 
 
 # ---------------------------------------------------------------- requests, plan, readiness
@@ -1191,7 +1283,8 @@ def readiness(ev: Eval, reqs: list[dict]) -> dict:
     for h in ev.policy["harnesses"]:
         mine = [r for r in reqs if r["to"].split(".")[0] == h]
         failing = sorted({x["check"] for x in ev.results if x["harness"] == h and x["status"] == "fail"})
-        not_run = sum(1 for c in ev.policy["checks"] if c["harness"] == h and c["runner"] == "phase-2")
+        done = {x["check"] for x in ev.results}
+        not_run = sum(1 for c in ev.policy["checks"] if c["harness"] == h and c["runner"] == "phase-2" and c["id"] not in done)
         out[h] = {"open_requests": len(mine), "failing_checks": failing,
                   "next": f"{mine[0]['to']} for {mine[0]['subject']}" if mine else "nothing waiting",
                   "phase_2_checks": not_run}
@@ -1382,8 +1475,9 @@ def cmd_evaluate(args) -> int:
     print("readiness:")
     for h, r in rd.items():
         print(f"  {h:4} open requests {r['open_requests']}, failing {', '.join(r['failing_checks']) or 'none'}; next: {r['next']}")
-    n2 = sum(1 for c in ev.policy["checks"] if c["runner"] == "phase-2")
-    print(f"not-run: {n2} checks need phase 2 runners (render, lint, walkthroughs, critic)")
+    done = {x["check"] for x in ev.results}
+    n2 = sum(1 for c in ev.policy["checks"] if c["runner"] == "phase-2" and c["id"] not in done)
+    print(f"not-run: {n2} checks need phase 2 runners (lint, walkthroughs, critic); map project scripts under `runs`")
     return _exit(ev)
 
 
@@ -1434,6 +1528,38 @@ def cmd_call(args) -> int:
 
 
 # ---------------------------------------------------------------- self-test
+
+def cmd_run(args) -> int:
+    """Run the project scripts mapped under `runs`; keep each result for evaluate."""
+    project = resolve_project(args.project)
+    policy = load_policy()
+    wiring = load_wiring(project, policy)
+    errs = runs_errors(policy, wiring)
+    if errs:
+        print("\n".join(f"wiring: {e}" for e in errs))
+        return 2
+    scripts = [s for s in runs_map(wiring) if not args.only or s in args.only]
+    if not scripts:
+        print("run: no scripts mapped under `runs` in .design-harness.json")
+        return 2
+    results = project / wiring["results_dir"]
+    results.mkdir(parents=True, exist_ok=True)
+    if not (results / ".gitignore").is_file():
+        _exclude_locally(project, wiring["results_dir"])
+    last = load_runs(results)
+    worst = 0
+    for script in scripts:
+        rec = run_script(project, script, args.timeout)
+        last[script] = rec
+        checks = ", ".join(runs_map(wiring)[script]["checks"])
+        print(f"  {'PASS' if rec['exit'] == 0 else 'FAIL'} {script:20} {rec['seconds']:>7}s  covers {checks}")
+        if rec["exit"]:
+            print("    " + rec["tail"].replace("\n", "\n    "))
+            worst = 1
+    (results / RUNS_FILE).write_text(json.dumps(last, indent=2) + "\n", encoding="utf-8")
+    print(f"run: {len(scripts)} scripts; results kept in {wiring['results_dir']}/{RUNS_FILE} for evaluate")
+    return worst
+
 
 def cmd_render(args) -> int:
     """Write README.md beside each brief and an overview; without --write, list stale files (exit 1)."""
@@ -1591,6 +1717,28 @@ def self_test() -> int:
         st7 = {x["check"]: x["status"] for x in ev7.results}
         ok(st7.get("DS-0.1") == "pass", "tokens read from a vendored package tarball")
         ok(st7.get("DS-0.5") == "skip", "contracts owned upstream are a reasoned skip, not a fail")
+    with tempfile.TemporaryDirectory() as tmp:
+        rp = Path(tmp) / "runs"
+        rp.mkdir()
+        (rp / "package.json").write_text(json.dumps({"name": "r", "scripts": {"good": "node -e \"process.exit(0)\"",
+                                                                             "bad": "node -e \"process.exit(3)\""}}))
+        wire = {"runs": {"good": {"checks": ["VD-08"]}, "bad": ["CD-07"], "part": {"checks": ["VD-01"], "partial": True}}}
+        (rp / ".design-harness.json").write_text(json.dumps(wire))
+        ok(runs_errors(policy, {"runs": {"x": ["NOPE-1"], "y": ["UX-01"]}}) and not runs_errors(policy, wire),
+           "runs wiring refuses unknown and evaluator-owned checks")
+        if shutil.which("npm"):
+            recs = {s: run_script(rp, s, 120) for s in ("good", "bad")}
+            ok(recs["good"]["exit"] == 0 and recs["bad"]["exit"] == 3, "run executes package scripts and keeps exit codes")
+        else:
+            recs = {"good": {"exit": 0, "commit": ""}, "bad": {"exit": 3, "commit": ""}}
+        recs["part"] = {"exit": 0, "commit": ""}
+        res = rp / ".design-harness"
+        res.mkdir()
+        (res / RUNS_FILE).write_text(json.dumps(recs))
+        evr = Eval(rp, policy, load_wiring(rp, policy))
+        evr.runs()
+        str_ = {x["check"]: x["status"] for x in evr.results}
+        ok(str_ == {"VD-08": "pass", "CD-07": "fail", "VD-01": "warn"}, "script results become pass, fail, or partial warn")
     bad = json.loads(json.dumps(policy))
     bad["checks"].append(dict(bad["checks"][0]))
     ok(any("bound twice" in e for e in check_policy(bad)), "check refuses a twice-bound ID")
@@ -1618,6 +1766,10 @@ def main(argv: list[str]) -> int:
         p.add_argument("--json", action="store_true")
         if name == "evaluate":
             p.add_argument("--write", action="store_true")
+    p = sub.add_parser("run")
+    p.add_argument("project")
+    p.add_argument("--only", nargs="*", help="script names to run; default all mapped")
+    p.add_argument("--timeout", type=int, default=1800, help="seconds per script")
     p = sub.add_parser("call")
     p.add_argument("routine")
     p.add_argument("--project", required=True)
@@ -1627,7 +1779,7 @@ def main(argv: list[str]) -> int:
     p.add_argument("--blocking", action="store_true")
     args = ap.parse_args(argv)
     return {"check": cmd_check, "wire": cmd_wire, "context": cmd_context, "census": cmd_census,
-            "evaluate": cmd_evaluate, "plan": cmd_plan, "render": cmd_render, "status": cmd_status, "call": cmd_call}[args.cmd](args)
+            "evaluate": cmd_evaluate, "plan": cmd_plan, "render": cmd_render, "run": cmd_run, "status": cmd_status, "call": cmd_call}[args.cmd](args)
 
 
 if __name__ == "__main__":
