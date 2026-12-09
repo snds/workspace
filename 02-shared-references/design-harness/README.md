@@ -67,6 +67,13 @@ fail, or warn when partial or when the commit has moved since the run. A whole-a
 toward every screen's gate. Unmapped phase-2 checks stay `not-run`. The map is a person's claim,
 reviewed in the project's PR; the tool refuses unknown IDs and the evaluator's own checks.
 
+**Task walkthroughs (UX-03, UX-04).** A walkthrough is a browser test that does one brief task as a
+person would and counts the steps against the brief's `step_target`. It can live with the
+project's other browser tests: the task names it (`walkthrough: <path>`), which counts toward the
+spec. Its script maps with `"subject": "SCR-x"` so the result lands on that screen, and
+`"skip_exit": <code>` so a run skipped on one platform reports skip, never pass. First built for
+Warpcore's Home (2026-12-09), whose step counter reads the target from the brief itself.
+
 ## Rules every harness follows
 
 Listed in the policy's `rules`. The short version: makers never approve their own work, critics

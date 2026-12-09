@@ -12,6 +12,7 @@ tasks:
   - id: TASK-SCR-example.1
     goal: Find the item that needs attention first
     step_target: 3
+    walkthrough: design/screens/SCR-example/walkthroughs/task1.spec.ts   # optional: where its walkthrough lives
   - id: TASK-SCR-example.2
     goal: Update its status
     step_target: 2

@@ -784,6 +784,8 @@ def render_files(project: Path, design_dir: str) -> dict[Path, str]:
 # A project's own scripts already do some phase-2 checks (lint, contrast, axe). `.design-harness.json`
 # maps each script to the check IDs it covers: {"runs": {"lint:tokens": {"checks": ["VD-01"], "covers": "...",
 # "partial": true}}}. `partial` means the script checks only part of what the check asks, so it warns, never passes.
+# `subject` (default "project") puts the result on one screen, such as a screen's task walkthroughs.
+# `skip_exit` names an exit code that means "did not run here" (a platform skip): reported as skip, never pass.
 # That map is a person's claim, reviewed in the project's PR. `run` executes the scripts and keeps the
 # last result per script in <results>/runs.json; `evaluate` reports those checks from it, tied to the commit.
 
@@ -805,6 +807,8 @@ def runs_errors(policy: dict, wiring: dict) -> list[str]:
     for script, spec in runs_map(wiring).items():
         if not spec["checks"]:
             errs.append(f"runs.{script}: names no checks")
+        if spec.get("skip_exit") is not None and (not isinstance(spec["skip_exit"], int) or spec["skip_exit"] == 0):
+            errs.append(f"runs.{script}: skip_exit must be a non-zero exit code")
         for cid in spec["checks"]:
             if cid not in checks:
                 errs.append(f"runs.{script}: unknown check {cid}")
@@ -1134,6 +1138,9 @@ class Eval:
                     state = "flowed"
                     d, tasks = b["dir"], (b["fm"].get("tasks") or [])
                     walks = list((d / "walkthroughs").glob("*")) if (d / "walkthroughs").is_dir() else []
+                    # A task may name its walkthrough where the project keeps browser tests (`walkthrough:` path).
+                    walks += [t["walkthrough"] for t in tasks if isinstance(t, dict) and isinstance(t.get("walkthrough"), str)
+                              and (self.project / t["walkthrough"]).is_file()]
                     fixtures = list((d / "fixtures").glob("*")) if (d / "fixtures").is_dir() else []
                     b["spec_missing"] = [n for n, ok in (("aria-template", (d / "aria.yaml").is_file()),
                                                         ("fixtures", bool(fixtures)),
@@ -1201,15 +1208,18 @@ class Eval:
                     continue
                 said = f"`{rec.get('command', script)}` exited {rec.get('exit')} on {str(rec.get('commit', ''))[:7] or '?'}"
                 said += f" ({spec['covers']})" if spec.get("covers") else ""
-                if rec.get("exit") != 0:
-                    self.r(cid, "project", "fail", said)
+                subj = str(spec.get("subject") or "project")
+                if spec.get("skip_exit") is not None and rec.get("exit") == spec["skip_exit"]:
+                    self.r(cid, subj, "skip", said + "; the script did not run on that machine")
+                elif rec.get("exit") != 0:
+                    self.r(cid, subj, "fail", said)
                 elif rec.get("commit") != head or rec.get("dirty"):
-                    self.r(cid, "project", "warn", said + "; the code changed since: run again")
+                    self.r(cid, subj, "warn", said + "; the code changed since: run again")
                 elif spec.get("partial"):
                     # The script checks only part of what the check asks: say so, never a full pass.
-                    self.r(cid, "project", "warn", said + "; covers only part of this check")
+                    self.r(cid, subj, "warn", said + "; covers only part of this check")
                 else:
-                    self.r(cid, "project", "pass", said)
+                    self.r(cid, subj, "pass", said)
 
 
 # ---------------------------------------------------------------- requests, plan, readiness
@@ -1722,7 +1732,8 @@ def self_test() -> int:
         rp.mkdir()
         (rp / "package.json").write_text(json.dumps({"name": "r", "scripts": {"good": "node -e \"process.exit(0)\"",
                                                                              "bad": "node -e \"process.exit(3)\""}}))
-        wire = {"runs": {"good": {"checks": ["VD-08"]}, "bad": ["CD-07"], "part": {"checks": ["VD-01"], "partial": True}}}
+        wire = {"runs": {"good": {"checks": ["VD-08"]}, "bad": ["CD-07"], "part": {"checks": ["VD-01"], "partial": True},
+                         "walk": {"checks": ["UX-03"], "subject": "SCR-a", "skip_exit": 78}}}
         (rp / ".design-harness.json").write_text(json.dumps(wire))
         ok(runs_errors(policy, {"runs": {"x": ["NOPE-1"], "y": ["UX-01"]}}) and not runs_errors(policy, wire),
            "runs wiring refuses unknown and evaluator-owned checks")
@@ -1732,13 +1743,17 @@ def self_test() -> int:
         else:
             recs = {"good": {"exit": 0, "commit": ""}, "bad": {"exit": 3, "commit": ""}}
         recs["part"] = {"exit": 0, "commit": ""}
+        recs["walk"] = {"exit": 78, "commit": ""}
         res = rp / ".design-harness"
         res.mkdir()
         (res / RUNS_FILE).write_text(json.dumps(recs))
         evr = Eval(rp, policy, load_wiring(rp, policy))
         evr.runs()
         str_ = {x["check"]: x["status"] for x in evr.results}
-        ok(str_ == {"VD-08": "pass", "CD-07": "fail", "VD-01": "warn"}, "script results become pass, fail, or partial warn")
+        ok({k: str_.get(k) for k in ("VD-08", "CD-07", "VD-01")} == {"VD-08": "pass", "CD-07": "fail", "VD-01": "warn"},
+           "script results become pass, fail, or partial warn")
+        ok(any(x["check"] == "UX-03" and x["subject"] == "SCR-a" and x["status"] == "skip" for x in evr.results),
+           "a screen's walkthrough lands on that screen, and a platform skip is a skip, not a pass")
     bad = json.loads(json.dumps(policy))
     bad["checks"].append(dict(bad["checks"][0]))
     ok(any("bound twice" in e for e in check_policy(bad)), "check refuses a twice-bound ID")
