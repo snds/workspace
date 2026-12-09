@@ -1,0 +1,5 @@
+# Controlled vocabulary (CD-01). Vale and content-check read this list.
+terms:
+  - term: item
+    banned: [entry, record, thing]
+    source: INS-0001

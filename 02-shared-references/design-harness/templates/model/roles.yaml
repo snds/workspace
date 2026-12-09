@@ -1,0 +1,5 @@
+# Role matrix (IA-11): what each role can see and do.
+roles:
+  - id: ROLE-example
+    can:
+      OBJ-example: [view, update status]

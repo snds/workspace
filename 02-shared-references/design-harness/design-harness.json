@@ -1,0 +1,1683 @@
+{
+  "$comment": "The one design harness policy for every project (ux, ds, ops). Edit here, then run `python3 09-tools/design-harness.py check`. Projects carry only wiring; every gate, check binding, artifact contract, trigger and routine lives in this file. Spec: https://claude.ai/artifact/WoifbL27Apu9t1xHvGwjLE. The harness says what each step checks, never which agent runs it.",
+  "schema_version": 1,
+  "enforcement": {
+    "mode": "warn",
+    "until": "2026-12-23",
+    "note": "Warn-only for the first two weeks (Sean, 2026-12-09). After `until`, blocking gates exit 1."
+  },
+  "profiles": {
+    "personal-solo": "commit",
+    "personal": "commit",
+    "workspace": "commit",
+    "centric-engineering": "local-only",
+    "employer": "local-only",
+    "unknown": "local-only"
+  },
+  "defaults": {
+    "design_dir": "design",
+    "results_dir": ".design-harness",
+    "wiring_file": ".design-harness.json",
+    "insight_max_age_days": 548,
+    "loop_guard": 3,
+    "widths": [
+      320,
+      768,
+      1280,
+      1920
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ]
+  },
+  "harnesses": {
+    "ux": "UX, UI, content, IA, research",
+    "ds": "Design systems",
+    "ops": "Design ops: gate spine, ledger, sign-offs, triage, learning"
+  },
+  "statuses": [
+    "pass",
+    "warn",
+    "fail",
+    "human-only",
+    "skip",
+    "not-run"
+  ],
+  "tags": {
+    "M": "measured by a tool",
+    "S": "structured: a required field exists and links",
+    "J": "judged by a separate critic against the rubric",
+    "H": "only a person decides"
+  },
+  "ledger_states": [
+    "none",
+    "briefed",
+    "flowed",
+    "specified",
+    "built",
+    "gated",
+    "critiqued",
+    "signed-off",
+    "shipped"
+  ],
+  "id_patterns": {
+    "insight": "^INS-\\d{4}$",
+    "assumption": "^ASM-\\d{4}$",
+    "job": "^JOB-\\d{2,}$",
+    "task": "^TASK-[A-Za-z0-9-]+\\.\\d+$",
+    "object": "^OBJ-[a-z0-9-]+$",
+    "nav": "^NAV-[a-z0-9/-]+$",
+    "role": "^ROLE-[a-z0-9-]+$",
+    "flow": "^FLOW-\\d{2,}$",
+    "step": "^STEP-\\d{2,}\\.\\d{2}$",
+    "screen": "^SCR-[a-z0-9-]+$",
+    "component": "^CMP-[A-Za-z0-9-]+$",
+    "gap": "^GAP-\\d{4}$",
+    "finding": "^FND-\\d{4}$",
+    "signoff": "^SIG-\\d{4}$",
+    "request": "^REQ-\\d{4}$"
+  },
+  "context_sources": {
+    "repo_docs": [
+      "README.md",
+      "README",
+      "docs/**/*.md",
+      "doc/**/*.md",
+      "adr/**/*.md",
+      "docs/adr/**/*.md",
+      "CHANGELOG.md",
+      "PRD*.md",
+      "SPEC*.md",
+      "specs/**/*.md"
+    ],
+    "agent_context": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "GEMINI.md",
+      ".cursor/rules/**",
+      ".cursorrules",
+      ".windsurfrules",
+      ".clinerules",
+      ".github/copilot-instructions.md",
+      "SESSION-STATE.md",
+      "**/SESSION-STATE.md",
+      "DESIGN.md",
+      ".claude/memory/**",
+      "memory/**/*.md",
+      ".agents/**/*.md"
+    ],
+    "design_sources": [
+      "*.figma.ts",
+      "**/*.stories.*",
+      "**/tokens/**/*.json",
+      "**/*.tokens.json",
+      "design/**"
+    ],
+    "workspace": [
+      "07-projects/<match>/SESSION-STATE.md",
+      "07-projects/<match>/README.md",
+      "06-context/project-context.md",
+      "06-context/memory/",
+      "08-knowledge/ (matched)"
+    ]
+  },
+  "gates": [
+    {
+      "id": "C0",
+      "name": "Project context",
+      "scope": "project",
+      "order": 0,
+      "blocks": "nothing in warn-only; G0 once blocking",
+      "when": "First, every evaluation"
+    },
+    {
+      "id": "P0",
+      "name": "Research base",
+      "scope": "project",
+      "order": 1,
+      "needs": [
+        "C0"
+      ],
+      "blocks": "G0",
+      "when": "First, and when insights change"
+    },
+    {
+      "id": "P1",
+      "name": "System foundations",
+      "scope": "project",
+      "order": 1,
+      "needs": [
+        "C0"
+      ],
+      "blocks": "G2",
+      "when": "First, in parallel with P0; again on each DS release"
+    },
+    {
+      "id": "P2",
+      "name": "IA base",
+      "scope": "project",
+      "order": 2,
+      "needs": [
+        "P0"
+      ],
+      "blocks": "G0",
+      "when": "After P0"
+    },
+    {
+      "id": "G0",
+      "name": "Context ready",
+      "scope": "screen",
+      "order": 3,
+      "needs": [
+        "P0",
+        "P2"
+      ],
+      "blocks": "G1",
+      "when": "Before any generation"
+    },
+    {
+      "id": "G1",
+      "name": "Flow and IA",
+      "scope": "screen",
+      "order": 4,
+      "needs": [
+        "G0"
+      ],
+      "blocks": "build",
+      "when": "Before layout"
+    },
+    {
+      "id": "G2",
+      "name": "Constraints",
+      "scope": "screen",
+      "order": 5,
+      "needs": [
+        "G1",
+        "P1"
+      ],
+      "blocks": "G3",
+      "when": "In the agent loop and CI"
+    },
+    {
+      "id": "G3",
+      "name": "Structure",
+      "scope": "screen",
+      "order": 6,
+      "needs": [
+        "G2"
+      ],
+      "blocks": "G4",
+      "when": "After G2 passes"
+    },
+    {
+      "id": "G4",
+      "name": "Layout and visual",
+      "scope": "screen",
+      "order": 7,
+      "needs": [
+        "G3"
+      ],
+      "blocks": "G5",
+      "when": "After G3"
+    },
+    {
+      "id": "G5",
+      "name": "Access and task completion",
+      "scope": "screen",
+      "order": 8,
+      "needs": [
+        "G4"
+      ],
+      "blocks": "G6",
+      "when": "After G4"
+    },
+    {
+      "id": "G6",
+      "name": "Critique",
+      "scope": "screen",
+      "order": 9,
+      "needs": [
+        "G5"
+      ],
+      "blocks": "G7 on a failed task only",
+      "when": "After G2 to G5 pass"
+    },
+    {
+      "id": "G7",
+      "name": "Human sign-off",
+      "scope": "screen",
+      "order": 10,
+      "needs": [
+        "G6"
+      ],
+      "blocks": "handoff",
+      "when": "After G6"
+    },
+    {
+      "id": "G8",
+      "name": "Learn",
+      "scope": "project",
+      "order": 11,
+      "needs": [],
+      "blocks": "nothing",
+      "when": "Weekly, and on any repeat defect"
+    }
+  ],
+  "checks": [
+    {
+      "id": "UR-01",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UR-02",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator"
+    },
+    {
+      "id": "UR-07",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UR-06",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "S",
+      "also_human": true,
+      "runner": "phase-2"
+    },
+    {
+      "id": "UR-10",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "S",
+      "also_human": true,
+      "runner": "phase-2"
+    },
+    {
+      "id": "UR-09",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "evaluator"
+    },
+    {
+      "id": "UR-11",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "evaluator"
+    },
+    {
+      "id": "DS-0.1",
+      "gate": "P1",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "evaluator"
+    },
+    {
+      "id": "DS-0.2",
+      "gate": "P1",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-0.3",
+      "gate": "P1",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-0.4",
+      "gate": "P1",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-0.5",
+      "gate": "P1",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "evaluator"
+    },
+    {
+      "id": "DS-0.6",
+      "gate": "P1",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-0.7",
+      "gate": "P1",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-0.10",
+      "gate": "P1",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-0.8",
+      "gate": "P1",
+      "harness": "ds",
+      "tag": "J",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-0.9",
+      "gate": "P1",
+      "harness": "ds",
+      "tag": "H",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-R.1",
+      "gate": "P1",
+      "harness": "ds",
+      "tag": "S",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-R.2",
+      "gate": "P1",
+      "harness": "ds",
+      "tag": "S",
+      "runner": "phase-2"
+    },
+    {
+      "id": "IA-01",
+      "gate": "P2",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator"
+    },
+    {
+      "id": "IA-02",
+      "gate": "P2",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator"
+    },
+    {
+      "id": "IA-05",
+      "gate": "P2",
+      "harness": "ux",
+      "tag": "H",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UX-01",
+      "gate": "G0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator"
+    },
+    {
+      "id": "UR-03",
+      "gate": "G0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator"
+    },
+    {
+      "id": "UR-04",
+      "gate": "G0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator"
+    },
+    {
+      "id": "UI-09",
+      "gate": "G0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator"
+    },
+    {
+      "id": "UX-08",
+      "gate": "G0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator"
+    },
+    {
+      "id": "UX-12",
+      "gate": "G0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator"
+    },
+    {
+      "id": "CD-11",
+      "gate": "G0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator"
+    },
+    {
+      "id": "UX-02",
+      "gate": "G1",
+      "harness": "ux",
+      "tag": "S",
+      "also_judged": true,
+      "runner": "evaluator"
+    },
+    {
+      "id": "UX-07",
+      "gate": "G1",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "IA-04",
+      "gate": "G1",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "IA-06",
+      "gate": "G1",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "IA-09",
+      "gate": "G1",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "IA-10",
+      "gate": "G1",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "evaluator"
+    },
+    {
+      "id": "UX-13",
+      "gate": "G1",
+      "harness": "ux",
+      "tag": "M",
+      "also_judged": true,
+      "runner": "phase-2"
+    },
+    {
+      "id": "IA-03",
+      "gate": "G1",
+      "harness": "ux",
+      "tag": "M",
+      "also_judged": true,
+      "runner": "phase-2"
+    },
+    {
+      "id": "VD-01",
+      "gate": "G2",
+      "harness": "ds",
+      "tag": "M",
+      "aliases": [
+        "DS-V.1"
+      ],
+      "runner": "phase-2"
+    },
+    {
+      "id": "UI-01",
+      "gate": "G2",
+      "harness": "ds",
+      "tag": "M",
+      "aliases": [
+        "DS-UI.1"
+      ],
+      "runner": "phase-2"
+    },
+    {
+      "id": "VD-06",
+      "gate": "G2",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "VD-10",
+      "gate": "G2",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "VD-14",
+      "gate": "G2",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "VD-15",
+      "gate": "G2",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UI-12",
+      "gate": "G2",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UX-11",
+      "gate": "G2",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "CD-01",
+      "gate": "G2",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "CD-03",
+      "gate": "G2",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "CD-04",
+      "gate": "G2",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "CD-06",
+      "gate": "G2",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "CD-07",
+      "gate": "G2",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "CD-10",
+      "gate": "G2",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "CD-02",
+      "gate": "G2",
+      "harness": "ux",
+      "tag": "M",
+      "also_judged": true,
+      "runner": "phase-2"
+    },
+    {
+      "id": "CD-05",
+      "gate": "G2",
+      "harness": "ux",
+      "tag": "M",
+      "also_judged": true,
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-V.2",
+      "gate": "G2",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-V.3",
+      "gate": "G2",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-V.5",
+      "gate": "G2",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-V.8",
+      "gate": "G2",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-UI.2",
+      "gate": "G2",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-UI.3",
+      "gate": "G2",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-UI.5",
+      "gate": "G2",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-UI.6",
+      "gate": "G2",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-UX.7",
+      "gate": "G2",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-UX.6",
+      "gate": "G2",
+      "harness": "ds",
+      "tag": "S",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UI-07",
+      "gate": "G3",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UI-15",
+      "gate": "G3",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "G3-REQ",
+      "gate": "G3",
+      "harness": "ux",
+      "tag": "M",
+      "title": "Required elements from the aria-template are present",
+      "runner": "phase-2"
+    },
+    {
+      "id": "VD-02",
+      "gate": "G4",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "VD-03",
+      "gate": "G4",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "VD-04",
+      "gate": "G4",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "VD-05",
+      "gate": "G4",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "VD-11",
+      "gate": "G4",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "VD-12",
+      "gate": "G4",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "VD-13",
+      "gate": "G4",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UI-02",
+      "gate": "G4",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UI-08",
+      "gate": "G4",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UI-10",
+      "gate": "G4",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UI-11",
+      "gate": "G4",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UI-13",
+      "gate": "G4",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "CD-09",
+      "gate": "G4",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-V.6",
+      "gate": "G4",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-V.7",
+      "gate": "G4",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-UI.4",
+      "gate": "G4",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-UI.7",
+      "gate": "G4",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-UX.3",
+      "gate": "G4",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "VD-08",
+      "gate": "G5",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UI-03",
+      "gate": "G5",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UI-04",
+      "gate": "G5",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UI-05",
+      "gate": "G5",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UI-06",
+      "gate": "G5",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UI-14",
+      "gate": "G5",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UX-03",
+      "gate": "G5",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UX-04",
+      "gate": "G5",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "IA-08",
+      "gate": "G5",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "VD-09",
+      "gate": "G5",
+      "harness": "ux",
+      "tag": "M",
+      "also_judged": true,
+      "runner": "phase-2"
+    },
+    {
+      "id": "UX-06",
+      "gate": "G5",
+      "harness": "ux",
+      "tag": "M",
+      "also_judged": true,
+      "runner": "phase-2"
+    },
+    {
+      "id": "IA-11",
+      "gate": "G5",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-UI.8",
+      "gate": "G5",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "VD-07",
+      "gate": "G6",
+      "harness": "ux",
+      "tag": "J",
+      "runner": "phase-2"
+    },
+    {
+      "id": "VD-16",
+      "gate": "G6",
+      "harness": "ux",
+      "tag": "J",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UX-05",
+      "gate": "G6",
+      "harness": "ux",
+      "tag": "J",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UX-09",
+      "gate": "G6",
+      "harness": "ux",
+      "tag": "J",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UX-10",
+      "gate": "G6",
+      "harness": "ux",
+      "tag": "J",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UX-14",
+      "gate": "G6",
+      "harness": "ux",
+      "tag": "J",
+      "runner": "phase-2"
+    },
+    {
+      "id": "CD-08",
+      "gate": "G6",
+      "harness": "ux",
+      "tag": "J",
+      "runner": "phase-2"
+    },
+    {
+      "id": "CD-12",
+      "gate": "G6",
+      "harness": "ux",
+      "tag": "J",
+      "runner": "phase-2"
+    },
+    {
+      "id": "IA-07",
+      "gate": "G6",
+      "harness": "ux",
+      "tag": "J",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UR-05",
+      "gate": "G6",
+      "harness": "ux",
+      "tag": "J",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-V.4",
+      "gate": "G6",
+      "harness": "ds",
+      "tag": "J",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-UX.1",
+      "gate": "G6",
+      "harness": "ds",
+      "tag": "J",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-UX.2",
+      "gate": "G6",
+      "harness": "ds",
+      "tag": "J",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-UX.4",
+      "gate": "G6",
+      "harness": "ds",
+      "tag": "J",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-UX.5",
+      "gate": "G6",
+      "harness": "ds",
+      "tag": "J",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UX-15",
+      "gate": "G7",
+      "harness": "ops",
+      "tag": "H",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UR-08",
+      "gate": "G7",
+      "harness": "ops",
+      "tag": "H",
+      "runner": "phase-2"
+    },
+    {
+      "id": "G7-BASELINES",
+      "gate": "G7",
+      "harness": "ops",
+      "tag": "H",
+      "title": "Every captured baseline has a SIG from a named person",
+      "runner": "evaluator"
+    },
+    {
+      "id": "DS-R.3",
+      "gate": "G8",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-R.4",
+      "gate": "G8",
+      "harness": "ds",
+      "tag": "M",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-R.5",
+      "gate": "G8",
+      "harness": "ds",
+      "tag": "J",
+      "runner": "phase-2"
+    },
+    {
+      "id": "DS-R.6",
+      "gate": "G8",
+      "harness": "ds",
+      "tag": "J",
+      "runner": "phase-2"
+    },
+    {
+      "id": "UR-12",
+      "gate": "G8",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "phase-2"
+    },
+    {
+      "id": "C0-SOURCES",
+      "gate": "C0",
+      "harness": "ops",
+      "tag": "S",
+      "runner": "evaluator"
+    },
+    {
+      "id": "C0-DIGEST",
+      "gate": "C0",
+      "harness": "ops",
+      "tag": "S",
+      "runner": "evaluator"
+    }
+  ],
+  "artifacts": {
+    "context": {
+      "id": "-",
+      "path": "{results}/context.md",
+      "owner": "ops",
+      "read_by": "all",
+      "format": "markdown",
+      "required": [
+        "Purpose",
+        "Users and roles",
+        "Jobs",
+        "Constraints",
+        "Decisions",
+        "In flight",
+        "Conflicts"
+      ]
+    },
+    "insight": {
+      "id": "INS-0001",
+      "path": "{design}/insights/INS-*.md",
+      "owner": "ux.research",
+      "format": "frontmatter",
+      "required": [
+        "id",
+        "finding",
+        "evidence",
+        "method",
+        "confidence",
+        "date",
+        "segment",
+        "synthetic",
+        "consent"
+      ]
+    },
+    "assumption": {
+      "id": "ASM-0001",
+      "path": "{design}/assumptions.yaml",
+      "owner": "ux.research",
+      "format": "yaml-list",
+      "key": "assumptions",
+      "required": [
+        "id",
+        "statement",
+        "owner",
+        "test_method",
+        "test_by",
+        "status"
+      ]
+    },
+    "job": {
+      "id": "JOB-01",
+      "path": "{design}/model/jobs.yaml",
+      "owner": "ux",
+      "format": "yaml-list",
+      "key": "jobs",
+      "required": [
+        "id",
+        "situation",
+        "motivation",
+        "outcome",
+        "roles",
+        "cites"
+      ]
+    },
+    "object-model": {
+      "id": "OBJ-name",
+      "path": "{design}/model/objects.yaml",
+      "owner": "ux",
+      "format": "yaml-list",
+      "key": "objects",
+      "required": [
+        "id",
+        "attributes",
+        "relationships",
+        "actions",
+        "volume"
+      ]
+    },
+    "vocabulary": {
+      "id": "term",
+      "path": "{design}/model/vocabulary.yaml",
+      "owner": "ux",
+      "format": "yaml-list",
+      "key": "terms",
+      "required": [
+        "term",
+        "banned",
+        "source"
+      ]
+    },
+    "roles": {
+      "id": "ROLE-name",
+      "path": "{design}/model/roles.yaml",
+      "owner": "ux",
+      "format": "yaml-list",
+      "key": "roles",
+      "required": [
+        "id",
+        "can"
+      ]
+    },
+    "sitemap": {
+      "id": "NAV-path",
+      "path": "{design}/model/sitemap.yaml",
+      "owner": "ux",
+      "format": "yaml-list",
+      "key": "nav",
+      "required": [
+        "id",
+        "route",
+        "label",
+        "serves",
+        "parent",
+        "label_source"
+      ]
+    },
+    "flow": {
+      "id": "FLOW-01",
+      "path": "{design}/flows/FLOW-*.yaml",
+      "owner": "ux",
+      "format": "yaml",
+      "required": [
+        "id",
+        "job",
+        "steps"
+      ]
+    },
+    "screen-brief": {
+      "id": "SCR-name",
+      "path": "{design}/screens/SCR-*/brief.md",
+      "owner": "ux",
+      "format": "frontmatter",
+      "required": [
+        "id",
+        "origin",
+        "experience_purpose",
+        "primary_role",
+        "jobs",
+        "tasks",
+        "data",
+        "states",
+        "entry",
+        "exit",
+        "failures",
+        "cost_of_mistake",
+        "frequency",
+        "device",
+        "success_measure",
+        "out_of_scope",
+        "required_elements",
+        "panels",
+        "decisions"
+      ]
+    },
+    "aria-template": {
+      "id": "per SCR",
+      "path": "{design}/screens/SCR-*/aria.yaml",
+      "owner": "ux",
+      "format": "yaml"
+    },
+    "fixtures": {
+      "id": "per SCR",
+      "path": "{design}/screens/SCR-*/fixtures/",
+      "owner": "ux",
+      "format": "folder"
+    },
+    "walkthrough": {
+      "id": "per TASK",
+      "path": "{design}/screens/SCR-*/walkthroughs/",
+      "owner": "ux",
+      "format": "folder"
+    },
+    "baseline": {
+      "id": "per SCR/state/width/theme",
+      "path": "{design}/baselines/",
+      "lock": "{design}/baselines/baselines.lock.json",
+      "owner": "ops",
+      "format": "folder"
+    },
+    "tokens": {
+      "id": "DTCG path",
+      "path": "wiring.tokens",
+      "owner": "ds",
+      "format": "dtcg-json"
+    },
+    "component-contract": {
+      "id": "CMP-name",
+      "path": "wiring.contracts",
+      "owner": "ds",
+      "format": "component-contract-schema v0.2"
+    },
+    "ds-report": {
+      "id": "per run",
+      "path": "{results}/ds-report.json",
+      "owner": "ds",
+      "format": "json",
+      "required": [
+        "checks",
+        "drift_score",
+        "token_coverage_pct",
+        "component_coverage_pct",
+        "visual",
+        "a11y",
+        "gaps"
+      ]
+    },
+    "gap": {
+      "id": "GAP-0001",
+      "path": "{results}/gaps.jsonl",
+      "owner": "ds",
+      "format": "jsonl",
+      "required": [
+        "id",
+        "need",
+        "source_check",
+        "subject",
+        "status"
+      ]
+    },
+    "gate-result": {
+      "id": "per check per subject",
+      "path": "{results}/results/<subject>/<gate>.json",
+      "owner": "runner",
+      "format": "json",
+      "required": [
+        "check",
+        "gate",
+        "harness",
+        "subject",
+        "status",
+        "evidence",
+        "tool",
+        "commit",
+        "at"
+      ]
+    },
+    "finding": {
+      "id": "FND-0001",
+      "path": "{results}/findings.jsonl",
+      "owner": "ops",
+      "format": "jsonl",
+      "required": [
+        "id",
+        "check",
+        "subject",
+        "severity",
+        "evidence",
+        "triage",
+        "routed_to"
+      ]
+    },
+    "request": {
+      "id": "REQ-0001",
+      "path": "{results}/requests.jsonl",
+      "owner": "caller",
+      "format": "jsonl",
+      "required": [
+        "id",
+        "from_check",
+        "to",
+        "need",
+        "subject",
+        "blocking",
+        "status"
+      ]
+    },
+    "signoff": {
+      "id": "SIG-0001",
+      "path": "{results}/signoffs.jsonl",
+      "owner": "ops",
+      "format": "jsonl",
+      "required": [
+        "id",
+        "gate",
+        "subject",
+        "decision",
+        "signer",
+        "date",
+        "scope"
+      ]
+    },
+    "ledger": {
+      "id": "per SCR",
+      "path": "{results}/ledger.json",
+      "owner": "ops",
+      "format": "json"
+    }
+  },
+  "triggers": [
+    {
+      "id": "T01",
+      "check": "UR-02",
+      "when": "no insight store, or an insight lacks a required field",
+      "need": "insight",
+      "call": "ux.research-intake",
+      "blocks": "G0",
+      "resume": "P0"
+    },
+    {
+      "id": "T02",
+      "check": "UR-03",
+      "when": "a brief decision cites no INS and names no ASM",
+      "need": "insight or assumption",
+      "call": "ux.find-or-assume",
+      "blocks": "G0",
+      "resume": "G0"
+    },
+    {
+      "id": "T03",
+      "check": "UR-04",
+      "when": "an assumption has no test plan",
+      "need": "assumption",
+      "call": "ux.plan-study",
+      "blocks": "warn",
+      "resume": "G0"
+    },
+    {
+      "id": "T04",
+      "check": "DS-0.1",
+      "when": "no tokens, not DTCG, or a skipped tier",
+      "need": "tokens",
+      "call": "ds.foundations",
+      "blocks": "G2",
+      "resume": "P1"
+    },
+    {
+      "id": "T05",
+      "check": "DS-0.5",
+      "when": "a component has no contract or Figma-to-code link",
+      "need": "component-contract",
+      "call": "ds.contract",
+      "blocks": "G2",
+      "resume": "P1"
+    },
+    {
+      "id": "T06",
+      "check": "IA-01",
+      "when": "no object model, sitemap, vocabulary, or roles",
+      "need": "object-model",
+      "call": "ux.ia-model",
+      "blocks": "G0",
+      "resume": "P2"
+    },
+    {
+      "id": "T07",
+      "check": "UX-01",
+      "when": "no brief, or an empty brief field",
+      "need": "screen-brief",
+      "call": "ux.brief",
+      "blocks": "G1",
+      "resume": "G0"
+    },
+    {
+      "id": "T08",
+      "check": "UX-02",
+      "when": "a brief with no jobs or states, or a job with no flow step",
+      "need": "flow",
+      "call": "ux.flow",
+      "blocks": "build",
+      "resume": "G1"
+    },
+    {
+      "id": "T09",
+      "check": "SPEC",
+      "when": "no aria-template, fixtures, or walkthrough per task",
+      "need": "aria-template",
+      "call": "ux.spec",
+      "blocks": "G3",
+      "resume": "G3"
+    },
+    {
+      "id": "T10",
+      "check": "VD-01",
+      "when": "a raw value or a hand-built lookalike",
+      "need": "tokens",
+      "call": "ds.gate",
+      "blocks": "G3",
+      "resume": "G2"
+    },
+    {
+      "id": "T11",
+      "check": "DS-UX.6",
+      "when": "a pattern or component the system lacks",
+      "need": "gap",
+      "call": "ux.validate-need",
+      "then": [
+        "ops.approve-pattern",
+        "ds.add-pattern"
+      ],
+      "blocks": "that element",
+      "resume": "G2"
+    },
+    {
+      "id": "T12",
+      "check": "DS-UI.4",
+      "when": "a component missing a state the brief needs",
+      "need": "gap",
+      "call": "ds.add-state",
+      "blocks": "G4",
+      "resume": "G4"
+    },
+    {
+      "id": "T13",
+      "check": "CD-01",
+      "when": "a UI term not in the vocabulary",
+      "need": "vocabulary",
+      "call": "ux.ia-model",
+      "blocks": "G3",
+      "resume": "G2"
+    },
+    {
+      "id": "T14",
+      "check": "UI-13",
+      "when": "a screenshot with no approved baseline",
+      "need": "baseline",
+      "call": "ops.approve",
+      "blocks": "G7",
+      "resume": "G4"
+    },
+    {
+      "id": "T15",
+      "check": "UX-03",
+      "when": "a brief task cannot be finished",
+      "need": "flow",
+      "call": "ux.flow",
+      "blocks": "G6",
+      "resume": "G5"
+    },
+    {
+      "id": "T16",
+      "check": "G6",
+      "when": "a critic finding",
+      "need": "finding",
+      "call": "ops.triage",
+      "blocks": "warn",
+      "resume": "finding gate"
+    },
+    {
+      "id": "T17",
+      "check": "DS-0.6",
+      "when": "Figma and code disagree on a contract",
+      "need": "signoff",
+      "call": "ops.decide",
+      "blocks": "that component",
+      "resume": "P1"
+    },
+    {
+      "id": "T18",
+      "check": "DS-R.4",
+      "when": "a design system release",
+      "need": "ds-report",
+      "call": "ds.evals",
+      "blocks": "reopens G2 and G4",
+      "resume": "G2"
+    },
+    {
+      "id": "T19",
+      "check": "UR-09",
+      "when": "an insight changes or passes its age window",
+      "need": "insight",
+      "call": "ux.research-intake",
+      "blocks": "reopens G0",
+      "resume": "G0"
+    },
+    {
+      "id": "T20",
+      "check": "G7",
+      "when": "no owner or sign-off for a release",
+      "need": "signoff",
+      "call": "ops.signoff",
+      "blocks": "handoff",
+      "resume": "G7"
+    },
+    {
+      "id": "T21",
+      "check": "UR-08",
+      "when": "high cost of mistake with no real-user test",
+      "need": "insight",
+      "call": "ux.plan-study",
+      "blocks": "G7",
+      "resume": "G7"
+    },
+    {
+      "id": "T22",
+      "check": "G8",
+      "when": "the same defect recurs three times",
+      "need": "finding",
+      "call": "ops.learn",
+      "blocks": "nothing",
+      "resume": "G8"
+    },
+    {
+      "id": "T23",
+      "check": "C0-DIGEST",
+      "when": "no project context digest, or a claim without a source",
+      "need": "context",
+      "call": "ops.context",
+      "blocks": "warn",
+      "resume": "C0"
+    }
+  ],
+  "routines": {
+    "ux": [
+      "research-intake",
+      "find-or-assume",
+      "plan-study",
+      "ia-model",
+      "brief",
+      "flow",
+      "spec",
+      "validate-need",
+      "capture",
+      "critic"
+    ],
+    "ds": [
+      "foundations",
+      "contract",
+      "gate",
+      "add-pattern",
+      "add-state",
+      "snapshots",
+      "evals",
+      "report"
+    ],
+    "ops": [
+      "context",
+      "gate",
+      "ledger",
+      "approve",
+      "approve-pattern",
+      "decide",
+      "signoff",
+      "triage",
+      "learn"
+    ]
+  },
+  "rules": [
+    "A maker never approves its own work: a baseline counts only with a SIG from a named person, and an agent session never writes a SIG.",
+    "Every critic sees only the brief, the fixtures, the screenshots and the walkthrough output, never the maker's reasoning.",
+    "A rule that no tool can check is recorded as human-only, never dropped; human-only stays open until a SIG closes it.",
+    "A skip must carry a reason.",
+    "Employer repos: results and context stay in the repo's untracked results folder; nothing is copied into the workspace."
+  ]
+}

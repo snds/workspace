@@ -1,0 +1,39 @@
+{
+  "id": "n-dh7q2k9w",
+  "name": "design-harness",
+  "description": "The one design harness for every project (ux, ds, ops): gate spine C0, P0 to P2, G0 to G8, artifact contracts, cross-harness requests and the context evaluator, from 02-shared-references/design-harness/design-harness.json. Phase 1 is read-only evaluation, warn-only.",
+  "language": "python",
+  "entry": "design-harness.py",
+  "runtime": "python>=3.9",
+  "safety": "read-only",
+  "network": false,
+  "run": {
+    "check": {
+      "args": ["check"],
+      "description": "The policy is consistent and the templates parse"
+    },
+    "self-test": {
+      "args": ["--self-test"],
+      "description": "Writes only to a temporary folder"
+    },
+    "census": {
+      "args": ["census", "."],
+      "description": "Quick read of the project's context, artifacts and visual state"
+    },
+    "evaluate": {
+      "args": ["evaluate", "."],
+      "description": "Per-gate results, ledger, per-harness readiness; prints only"
+    },
+    "evaluate-write": {
+      "args": ["evaluate", ".", "--write"],
+      "safety": "writes-outside",
+      "description": "Also writes results, ledger and requests to the project's results folder (untracked in employer repos)"
+    },
+    "plan": {
+      "args": ["plan", "."],
+      "description": "Ordered steps from the evaluation; same group runs in parallel"
+    }
+  },
+  "output": "exit-code",
+  "timeout_s": 120
+}

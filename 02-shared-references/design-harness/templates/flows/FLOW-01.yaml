@@ -1,0 +1,11 @@
+# Flow (G1): every job maps to steps, every step names its screen.
+id: FLOW-01
+job: JOB-01
+steps:
+  - id: STEP-01.01
+    screen: SCR-example
+    action: Open the attention list
+  - id: STEP-01.02
+    screen: SCR-example
+    action: Change the first item's status
+    failure: network lost while saving

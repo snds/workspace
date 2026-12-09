@@ -1,0 +1,7 @@
+# Object model (IA-01): attributes, relationships, actions, volume for every object.
+objects:
+  - id: OBJ-example
+    attributes: [name, status, due_date, owner]
+    relationships: [belongs to OBJ-project]
+    actions: [create, update status, reassign, archive]
+    volume: typical 200 per project, max 10000

@@ -1,0 +1,43 @@
+---
+title: Design harness — one policy for the ux, ds, and ops harnesses
+status: canonical
+date: 2026-12-09
+tags: [design-harness, design-ops, design-systems, ux, ui, gates, evaluator]
+links:
+  - "[[component-contract-schema]]"
+  - "[[06-research-and-design-artifacts]]"
+  - "[[05-validation-harness]]"
+---
+
+# Design harness
+
+The workspace owns the design harnesses; projects only connect to them, the same pattern as the
+review harness. Three harnesses share one gate spine and one set of artifact contracts:
+
+- **ux**: UX, UI, content, IA, and research. Checks VD, UI, UX, CD, IA, UR.
+- **ds**: design systems. Checks DS-0 to DS-R.
+- **ops**: design ops. Owns the gate spine, ledger, sign-offs, triage, and learning.
+
+Spec (architecture, trigger map, evaluator): https://claude.ai/artifact/WoifbL27Apu9t1xHvGwjLE
+
+## Files
+
+| File | What it is |
+|---|---|
+| `design-harness.json` | The policy: gates C0, P0 to P2, G0 to G8; every check ID bound to one gate; artifact contracts; triggers; routines; enforcement mode |
+| `templates/` | Starting files for a project's `design/` folder and the context digest |
+| `critic-rubric.md` | What the G6 critic scores, and how |
+
+The tool is `09-tools/design-harness.py`. Run `check` after editing the policy.
+
+## Phase 1 (this release)
+
+Read-only evaluation, warn-only until the date in `enforcement.until`. The evaluator runs the
+structured checks marked `"runner": "evaluator"` and reports every other check as `not-run`
+with the phase that will run it. Rendering, linting, and walkthroughs arrive in phase 2.
+
+## Rules every harness follows
+
+Listed in the policy's `rules`. The short version: makers never approve their own work, critics
+never see the maker's reasoning, and a check no tool can run stays `human-only` until a person
+signs it off.

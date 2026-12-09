@@ -1,0 +1,74 @@
+---
+name: design-harness
+description: >
+  The one design harness for every project: ux (UX, UI, content, IA, research), ds (design
+  systems) and ops (design ops) share one gate spine (C0 project context, P0 research base, P1
+  system foundations, P2 IA base, then G0 to G8 per screen), one set of artifact contracts
+  (screen brief, insight, assumption, job, object model, sitemap, flow, aria-template, fixtures,
+  walkthrough, baseline, component contract, gap, finding, request, sign-off) and a context
+  evaluator that reads a project, finds each screen's earliest unmet gate and plans which
+  harness runs next. Use before designing or building any screen, flow, IA or design-system
+  work in any repo, to evaluate or improve existing work, or when a step or input is missing
+  (no brief, no research, no tokens, an off-system component). The measured half is
+  `09-tools/design-harness.py`; the policy is 02-shared-references/design-harness/.
+aliases: [design-harness, context-evaluator, design-gates]
+triggers: [design harness, context evaluator, design gates, screen brief, evaluate the design state, earliest unmet gate, design ops gates, gate spine, design harness evaluate, missing screen brief]
+tier: cross-cutting
+domain: design
+rigor_role: command-hub
+related: [lead-ux-designer, lead-ui-designer, design-system-ops, lead-research, lead-visual-qa, visual-prove-engine, why-check, qa]
+surfaces: ["*"]
+spec_version: "2.2"
+---
+
+# Design harness
+
+**The directive: no screen is designed, built or called done on the agent's word. The evaluator
+says what is missing, the right harness fills it, and the gates decide.**
+
+Policy: `02-shared-references/design-harness/design-harness.json`. Tool:
+`09-tools/design-harness.py`. Spec: https://claude.ai/artifact/WoifbL27Apu9t1xHvGwjLE.
+
+## Use it in this order
+
+1. **Understand the project first (C0).** `design-harness.py context <project> --write`, then
+   fill `.design-harness/context.md`: purpose, users and roles, jobs, constraints, decisions, in
+   flight, conflicts. End every claim with its `[source]`. Read the repo's agent files
+   (`AGENTS.md`, `CLAUDE.md`, batons, rules) and the workspace's notes on the project, not only
+   the design files.
+2. **Evaluate.** `design-harness.py evaluate <project>` prints each check's result, the ledger
+   state of every screen, and per-harness readiness. Add `--write` to save results and requests.
+3. **Plan.** `design-harness.py plan <project>` lists the steps in order. Same group number means
+   the steps can run in parallel.
+4. **Do the step, in the right harness.** Each step names a routine, such as `ux.brief` or
+   `ds.contract`. Use the matching template in the policy folder and the depth skill below, then
+   evaluate again.
+5. **Missing something mid-task? Request it; never invent it.** Run
+   `design-harness.py call <harness.routine> --project P --subject SCR-x --from <check>`. A
+   decision with no research becomes an ASM (named guess), not a claim.
+
+## Who fills what
+
+| Routine | Depth skills |
+|---|---|
+| `ux.research-intake`, `ux.find-or-assume`, `ux.plan-study` | `lead-research`, `research-synthesis`, `ux-research-synthesis` |
+| `ux.ia-model`, `ux.flow` | `ia-mental-models`, `ia-navigation-systems`, `ux-interaction-design`, delivery playbook 06 |
+| `ux.brief`, `ux.spec`, `ux.critic` | `lead-ux-designer`, `lead-ui-designer`, `lead-content-designer` |
+| `ds.foundations`, `ds.contract`, `ds.gate`, `ds.add-pattern` | `design-system-ops`, `ds-component-spec`, `fe-design-tokens`; contract shape is `component-contract-schema` v0.2 |
+| `ops.context`, `ops.triage`, `ops.learn` | this skill; `why-check` before adopting a reference's structure |
+| `ops.approve`, `ops.signoff`, `ops.decide` | A person only. Never write a SIG record from an agent session |
+
+## Rules
+
+- A maker never approves its own work. Baselines and sign-offs need a SIG from a named person.
+- A G6 critic sees only the brief, fixtures, screenshots and walkthrough output.
+- A check no tool can run is `human-only` until a person signs it, never skipped silently.
+- Employer repos: results stay in the untracked `.design-harness/` folder; nothing is copied into
+  the workspace. Tool config goes in only by a feature branch and PR.
+
+## Measurement
+
+`design-harness.py check` validates the policy; `--self-test` proves the evaluator on a sample
+project. Phase 1 runs the structured checks (C0, P0 to P2, G0, G1, the ledger, baseline
+sign-offs). Rendered, linted and judged checks report `not-run` until phase 2. Enforcement is
+warn-only until the policy's `enforcement.until` date.

@@ -142,6 +142,17 @@ HUB_DETECTORS: dict[str, tuple[Step, ...]] = {
             "each verdict follows. Run why-check.py <file> on the note, spec or PR body that holds the table.",
         ),
     ),
+    # Design harness (ux, ds, ops). The policy and evaluator are measured; whether a project's
+    # screens pass is measured by running the evaluator on that project, so that half is a named skip.
+    "design-harness": (
+        _cli("design-harness.py", "check"),
+        _cli("design-harness.py", "--self-test"),
+        _skip(
+            "design-harness-evaluate-target",
+            "Run `design-harness.py evaluate <project>` on the project itself (and `plan` for the next step). "
+            "The self-test above proves the evaluator, not the project.",
+        ),
+    ),
     "ds": (
         _cli("validate-integrity.py"),
         _skip(
@@ -306,6 +317,12 @@ DIFF_CLASSES: dict[str, dict] = {
         "globs": ["02-shared-references/review-harness.json", ".gitleaks.toml", ".github/actions/review-harness/**"],
         "owns": ["review-harness.py check", "review-harness.py --self-test", "agent-setup-scan.py --self-test",
                  "new-deps-check.py --self-test"],
+        "tree": [],
+    },
+    # The design harness: its policy, templates and rubric.
+    "design-harness": {
+        "globs": ["02-shared-references/design-harness/**"],
+        "owns": ["design-harness.py check", "design-harness.py --self-test"],
         "tree": [],
     },
     "hooks": {
