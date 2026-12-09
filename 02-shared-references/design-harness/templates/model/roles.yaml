@@ -1,5 +1,6 @@
 # Role matrix (IA-11): what each role can see and do.
 roles:
   - id: ROLE-example
+    label: A planner, who keeps work moving   # plain words for people; render uses it
     can:
       OBJ-example: [view, update status]

@@ -50,6 +50,10 @@ Policy: `02-shared-references/design-harness/design-harness.json`. Tool:
 5. **Missing something mid-task? Request it; never invent it.** Run
    `design-harness.py call <harness.routine> --project P --subject SCR-x --from <check>`. A
    decision with no research becomes an ASM (named guess), not a claim.
+6. **Render for people.** After any brief changes, run `design-harness.py render <project> --write`.
+   It writes a `README.md` beside each brief, with every code turned into words, and an overview at
+   `design/screens/README.md`. Briefs are for the checks; a person reads the README. Without
+   `--write` it lists stale pages and exits 1. Give each role a `label` in `roles.yaml`.
 
 ## Who fills what
 

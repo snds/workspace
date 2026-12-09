@@ -50,6 +50,12 @@ names the component packages whose contracts live in the design system's own rep
 a reasoned skip there. A built route in `routes` with no screen brief (`nav:` in the brief) fails
 UX-01, and the plan asks for an inferred brief, top-level places first.
 
+**Briefs people can read.** A brief's frontmatter is for the checks, and GitHub shows it as a
+table of codes. `render PROJECT --write` writes a `README.md` beside each brief, with jobs,
+roles, places and research quoted in words, and an overview of all screens at
+`design/screens/README.md`. Both are generated; edit `brief.md` and render again. Added after
+Sean found the Warpcore briefs hard to read (2026-12-09).
+
 ## Rules every harness follows
 
 Listed in the policy's `rules`. The short version: makers never approve their own work, critics
