@@ -353,7 +353,7 @@ const WHY=[
 ['Screenshots decide "Ready"','medium','Nothing reaches 90% without a fresh screenshot from this run (and a drawn proposal for a swap). If the screenshot step fails or the app didn\'t start, whole groups drop to 89% (just under the bar) and into "Needs a person", then come back next run.','evidence-cap.ts'],
 ['Close calls get capped','medium','If the runner-up is within 10 points, confidence is capped at 85%. If the look matches under 40% (fit gate), same. A tiny class change can flip which side of 10 points you land on.','classify.ts: close-call cap, FIT_GATE'],
 ['A 5-use house style holds everything','medium','When 5 or more elements share one style constant that looks unlike the system component, every one of them is pulled under the bar for one design decision. Add a 5th use and four "Ready" items move to "Needs a person".','elements.ts: styleKey ≥ 5 rule'],
-['Two readers, two numbers','medium','scan and ratchet read through the new system model; run and element review use the older engine. They were kept apart on purpose so old numbers didn\'t shift, but they can disagree on the same app.','docs/architecture.md: Readers'],
+['Two readers, two numbers','medium','scan and ratchet read through the new system model; run and element review use the older engine. They were kept apart on purpose so old numbers didn\'t shift, but they can disagree on the same app. Being fixed in 0.8 (one reader): one file set and one parse, so the numbers move once and then agree.','docs/architecture.md: Readers'],
 ['Edits after character 700 don\'t count','low','The fingerprint only reads the first 700 characters of an element (spaces squashed). A long element edited near its end keeps its fingerprint, so an old decision keeps applying to something that changed.','features.ts: .slice(0, 700)'],
 ];
 $('whyList').innerHTML=WHY.map(w=>`<li><b>${w[0]}</b><span class="tag ${w[1]==='high'?'slip':''}">${w[1]} impact</span><br>${w[2]} <span class="note">(${w[3]})</span></li>`).join('');
@@ -363,7 +363,7 @@ const NEXT=[
 ['Confidence receipt','Show the ledger above on every element: the starting guess, each nudge, each cap, and calibration, so "89%" always comes with its sum.'],
 ['What moved since last run','A diff per element: score before, score after, and the step that changed it (your code, a decision, a missing screenshot, a rule update).'],
 ['Softer fingerprint','Key decisions on what the element is (tag, visual classes, label, place in its parent) instead of its exact text, with the exact hash kept as a tie-breaker.'],
-['One reader','Finish the planned merge of the two readers so scan and run count the same app the same way.'],
+['One reader','In review (snds/dsa #111 to #114): scan, ratchet and run read one file set, every file is parsed once, patterns use the same parse, and dsa readers shows anything the two walks still see differently.'],
 ['Status word on the number','Label each confidence "measured" or "guessed" on the screen itself, using the calibration state the code already has.'],
 ];
 $('nextGrid').innerHTML=NEXT.map(n=>`<article class="card"><h3>${n[0]}</h3><p style="margin-top:8px">${n[1]}</p></article>`).join('');
