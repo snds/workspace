@@ -46,6 +46,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -330,7 +331,7 @@ def load_wiring(project: Path, policy: dict) -> dict:
     w = {"design_dir": d["design_dir"], "results_dir": d["results_dir"],
          "tokens": ["**/tokens/**/*.json", "**/*.tokens.json"],
          "contracts": ["**/*.contract.json", "**/*.contract.yaml", "**/contracts/**/*.json"],
-         "stories": ["**/*.stories.*"], "routes": [], "app_url": None, "start": None, "figma": []}
+         "stories": ["**/*.stories.*"], "routes": [], "app_url": None, "start": None, "figma": [], "upstream_ds": [], "tokens_exclude": []}
     for cand in (project / d["wiring_file"], project / d["results_dir"] / "wiring.json"):
         if cand.is_file():
             try:
@@ -408,6 +409,44 @@ def equivalents(project: Path, policy: dict, check: str, results_dir: str) -> li
         rx = re.compile(spec["deps"])
         found += [f"package {d}" for d in sorted(_deps(project)) if rx.search(d)]
     return found
+
+
+def package_files(project: Path, spec: str, limit: int = 400) -> list[tuple[str, str]]:
+    """Files inside a consumed package, for a wiring entry `pkg:<name>:<glob>`.
+
+    Looks in node_modules/<name>/ first, then in a vendored tarball under the project whose file
+    name is the package's npm pack name plus a version (npm pack layout, files under `package/`).
+    Returns (label, text) pairs; label is `<name>/<path in package>`."""
+    _, name, glob = spec.split(":", 2)
+    out: list[tuple[str, str]] = []
+    nm = project / "node_modules" / name
+    if nm.is_dir():
+        for f in sorted(nm.rglob("*")):
+            rel = f.relative_to(nm).as_posix()
+            if f.is_file() and (fnmatch.fnmatch(rel, glob) or fnmatch.fnmatch(rel, glob.replace("**/", ""))):
+                out.append((f"{name}/{rel}", f.read_text(encoding="utf-8", errors="replace")))
+                if len(out) >= limit:
+                    break
+        return out
+    stems = {name.lstrip("@").replace("/", "-"), name.split("/")[-1]}  # npm pack names a scoped tarball scope-name-x.y.z
+    for dirpath, dirnames, filenames in os.walk(project):
+        dirnames[:] = [x for x in dirnames if x not in SKIP_DIRS]
+        for fn in sorted(filenames):
+            if not (any(re.match(rf"{re.escape(st)}-\d", fn) for st in stems) and fn.endswith((".tgz", ".tar.gz"))):
+                continue
+            try:
+                with tarfile.open(Path(dirpath) / fn, "r:gz") as tar:
+                    for m in tar.getmembers():
+                        rel = m.name.split("/", 1)[1] if "/" in m.name else m.name
+                        if m.isfile() and (fnmatch.fnmatch(rel, glob) or fnmatch.fnmatch(rel, glob.replace("**/", ""))):
+                            fh = tar.extractfile(m)  # read in memory only; nothing is written to disk
+                            out.append((f"{name}/{rel} (in {fn})", fh.read().decode("utf-8", "replace") if fh else ""))
+                            if len(out) >= limit:
+                                return out
+            except (OSError, tarfile.TarError):
+                continue
+            return out
+    return out
 
 
 def figma_and_artifact_links(project: Path, limit: int = 20) -> list[str]:
@@ -663,24 +702,32 @@ class Eval:
 
     # -- P1
     def p1(self) -> None:
-        tokens = _walk(self.project, self.w["tokens"], limit=200)
-        tokens = [t for t in tokens if self.w["results_dir"] not in t.as_posix()]
+        local = [g for g in self.w["tokens"] if not g.startswith("pkg:")]
+        tokens = [(t.relative_to(self.project).as_posix(), t.read_text(encoding="utf-8", errors="replace"))
+                  for t in _walk(self.project, local, limit=200) if self.w["results_dir"] not in t.as_posix()]
+        for g in self.w["tokens"]:
+            if g.startswith("pkg:"):
+                tokens += package_files(self.project, g, limit=200)
+        drop = self.w.get("tokens_exclude") or []  # e.g. a Figma parity snapshot shipped beside the tokens
+        tokens = [(label, text) for label, text in tokens
+                  if not any(fnmatch.fnmatch(label.split(" (in ")[0], x) for x in drop)]
         if not tokens:
             self.missing("DS-0.1", "project", "no token files found by the wiring's `tokens` globs")
         else:
-            non = []
-            for t in tokens:
-                try:
-                    if '"$value"' not in t.read_text(encoding="utf-8", errors="replace"):
-                        non.append(t.relative_to(self.project).as_posix())
-                except OSError:
-                    non.append(t.name)
+            non = [label for label, text in tokens if '"$value"' not in text]
+            pkgs = sorted({g.split(":")[1] for g in self.w["tokens"] if g.startswith("pkg:")
+                           and any(label.startswith(g.split(":")[1] + "/") for label, _ in tokens)})
             self.r("DS-0.1", "project", "fail" if non else "pass",
-                   f"{len(tokens)} token files" + (f"; not DTCG ($value missing): {', '.join(non[:5])}" if non else
-                                                   ", DTCG-shaped (tier and mode checks run in phase 2)"))
+                   f"{len(tokens)} token files" + (f" (from {', '.join(pkgs)})" if pkgs else "")
+                   + (f"; not DTCG ($value missing): {', '.join(non[:5])}" if non else
+                      ", DTCG-shaped (tier and mode checks run in phase 2)"))
         contracts = _walk(self.project, self.w["contracts"], limit=400)
+        upstream = self.w.get("upstream_ds") or []
         if contracts:
             self.r("DS-0.5", "project", "pass", f"{len(contracts)} component contracts (schema v0.2 validation runs in phase 2)")
+        elif upstream:
+            self.r("DS-0.5", "project", "skip", f"components come from {', '.join(upstream)}; their contracts are checked "
+                   "in that system's own repo, and this project's gaps go there as GAP records")
         else:
             self.missing("DS-0.5", "project", "no component contracts found by the wiring's `contracts` globs")
 
@@ -793,6 +840,12 @@ class Eval:
                     self.briefs[scr] = {"dir": self.design / "screens" / scr, "fm": None, "orphan": "flow"}
                     self.r("UX-01", scr, "fail", f"named by {fl.get('id', '?')} {(s or {}).get('id', '')} but has no brief")
                     known.add(scr)
+        covered = {(b.get("fm") or {}).get("nav") for b in self.briefs.values()}
+        for n in getattr(self, "nav", None) or []:
+            nid, route = (n or {}).get("id"), (n or {}).get("route")
+            if nid and nid not in covered and route in (self.w.get("routes") or []):
+                self.r("UX-01", nid, "fail", f"built route {route} has no screen brief; write one with `nav: {nid}` "
+                       "and `origin: inferred` from the built screen, then have a person confirm it")
         routes = self.w.get("routes") or []
         if routes and getattr(self, "nav", None) is not None:
             site = {(n or {}).get("route") for n in self.nav}
@@ -926,6 +979,11 @@ def derive_requests(ev: Eval) -> list[dict]:
 
 
 def _rank(ev: Eval, sid: str) -> tuple:
+    if sid.startswith("NAV-"):  # a built route with no brief: top-level places first, then the busiest hubs
+        nav = getattr(ev, "nav", None) or []
+        me = next((n for n in nav if (n or {}).get("id") == sid), {}) or {}
+        kids = sum(1 for n in nav if (n or {}).get("parent") == sid)
+        return (0 if me.get("parent") in (None, "null") else 1, -kids, 9, sid)
     fm = (ev.briefs.get(sid) or {}).get("fm") or {}
     cost = {"high": 0, "medium": 1, "low": 2}.get(str(fm.get("cost_of_mistake")), 3)
     freq = {"daily": 0, "weekly": 1, "monthly": 2}.get(str(fm.get("frequency")), 3)
@@ -1040,7 +1098,8 @@ def cmd_check(_args) -> int:
 def cmd_wire(args) -> int:
     project, policy, wiring, profile, cls = _prepare(args)
     target = project / (policy["defaults"]["wiring_file"] if cls == "commit" else f"{wiring['results_dir']}/wiring.json")
-    body = {k: wiring[k] for k in ("design_dir", "results_dir", "tokens", "contracts", "stories", "routes", "app_url", "start", "figma")}
+    body = {k: wiring[k] for k in ("design_dir", "results_dir", "tokens", "tokens_exclude", "contracts", "stories", "routes",
+                                 "app_url", "start", "figma", "upstream_ds")}
     print(f"profile {profile} ({cls}); wiring -> {target.relative_to(project)}")
     if not args.write:
         print(json.dumps(body, indent=2))
@@ -1092,7 +1151,9 @@ def cmd_census(args) -> int:
         "insights": len(list((design / "insights").glob("INS-*.md"))),
         "screens": len(list((design / "screens").glob("SCR-*"))),
         "flows": len(list((design / "flows").glob("FLOW-*"))),
-        "token_files": len(_walk(project, wiring["tokens"], 200)),
+        "token_files": len(_walk(project, [g for g in wiring["tokens"] if not g.startswith("pkg:")], 200))
+        + sum(1 for g in wiring["tokens"] if g.startswith("pkg:") for label, _ in package_files(project, g, 200)
+              if not any(fnmatch.fnmatch(label.split(" (in ")[0], x) for x in wiring.get("tokens_exclude") or [])),
         "contracts": len(_walk(project, wiring["contracts"], 400)),
         "stories": len(_walk(project, wiring["stories"], 400)),
         "routes_declared": len(wiring.get("routes") or []),
@@ -1315,6 +1376,23 @@ def self_test() -> int:
         ev6 = Eval(own, policy, load_wiring(own, policy))
         ev6.run()
         ok({x["check"]: x["status"] for x in ev6.results}.get("DS-0.1") == "fail", "a tiny CSS file is not a token set")
+        vend = own / "vendor"
+        vend.mkdir()
+        pkg = Path(tmp) / "package" / "tokens"
+        pkg.mkdir(parents=True)
+        (pkg / "global.json").write_text('{"c": {"$value": "#000", "$type": "color"}}')
+        (pkg / "figma").mkdir()
+        (pkg / "figma" / "snapshot.json").write_text('{"source": "figma"}')
+        with tarfile.open(vend / "acme-tokens-1.0.0.tgz", "w:gz") as tar:
+            tar.add(Path(tmp) / "package", arcname="package")
+        (own / ".design-harness.json").write_text(json.dumps({"tokens": ["pkg:@acme/tokens:tokens/**/*.json"],
+                                                              "upstream_ds": ["@acme/ui"],
+                                                              "tokens_exclude": ["@acme/tokens/tokens/figma/*"]}))
+        ev7 = Eval(own, policy, load_wiring(own, policy))
+        ev7.run()
+        st7 = {x["check"]: x["status"] for x in ev7.results}
+        ok(st7.get("DS-0.1") == "pass", "tokens read from a vendored package tarball")
+        ok(st7.get("DS-0.5") == "skip", "contracts owned upstream are a reasoned skip, not a fail")
     bad = json.loads(json.dumps(policy))
     bad["checks"].append(dict(bad["checks"][0]))
     ok(any("bound twice" in e for e in check_policy(bad)), "check refuses a twice-bound ID")

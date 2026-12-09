@@ -2,6 +2,7 @@
 # Screen brief (G0). Every field is required; the evaluator refuses an empty one.
 # Replace each value. Lists use "- item". Keep IDs as written in the policy's id_patterns.
 id: SCR-example
+nav: NAV-home                # the sitemap entry this screen is (optional; a built route with no brief fails UX-01)
 origin: authored            # authored | inferred (inferred stays an assumption until a person confirms)
 experience_purpose: operational   # operational | evaluation | reading | <named other>
 primary_role: ROLE-example
