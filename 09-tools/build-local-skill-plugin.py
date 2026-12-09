@@ -292,7 +292,8 @@ def check(root: Path = WORKSPACE_ROOT) -> list[str]:
     allow, allow_errors = load_allowlist(root)
     errors.extend(allow_errors)
     for p in sorted(allow):
-        if p not in entries:
+        # An external's skill link is made on each device by externals.py and is never tracked.
+        if p not in entries and not allow[p].startswith("external:"):
             errors.append(f"{p}: stale allowlist entry (nothing tracked there) — drop it from {ALLOWLIST_REL}")
 
     # Every workflow wrapper must exist in every tracked root and match the render.

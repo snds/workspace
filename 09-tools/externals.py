@@ -503,7 +503,7 @@ def tracked_changes(ctx: Ctx, m: dict) -> List[dict]:
             if p.exists() and not p.is_symlink() and placeholder is None:
                 raise Refused(f"{rel} exists and is not a symlink an external owns; move it aside")
             ops.append({"op": "link", "path": rel, "tracked": True, "detail": f"-> {val}", "target": val,
-                        "before": have_link})
+                        "before": have_link, "device_local": True})
         elif have_link is not None or p.exists():
             if not p.is_symlink() and placeholder is None:
                 raise Refused(f"{rel} exists and is not a symlink an external owns; move it aside")
@@ -542,11 +542,23 @@ def check_wiring(ctx: Ctx, m: dict) -> List[str]:
         errs += validate_entry(xid, e)
     try:
         for op in tracked_changes(ctx, m):
+            # A skill link is made on each device by install, not kept in git: git can't hold a link into the
+            # per-device .externals/ folder without it pointing nowhere on every fresh clone, and GitHub's
+            # runner refuses to unpack the workspace as an action with such a link in it. So a missing link
+            # is only drift where this device has the external installed.
+            if op.get("device_local") and not (ctx.root / LINK_DIR / Path(op["target"]).parts[3]).exists():
+                continue
             if op["path"] != MANIFEST_REL:
                 errs.append(f"{op['path']}: does not match the manifest ({op['op']} {op['detail']}); "
                             "run: python3 09-tools/externals.py install --all --yes")
     except Refused as ex:
         errs.append(str(ex))
+    _, links, _ = wiring(m)
+    if links and (ctx.root / ".git").exists():
+        out = subprocess.run(["git", "-C", str(ctx.root), "ls-files", "--", *sorted(links)],
+                             capture_output=True, text=True, check=False).stdout.split()
+        errs += [f"{rel}: a skill link is made on each device by install and must not be tracked; "
+                 f"run: git rm --cached {rel} and list it in .gitignore" for rel in out]
     return errs
 
 
@@ -1423,6 +1435,21 @@ def self_test(as_json: bool = False) -> int:
         code, r = call("install", "--all", "--yes")
         code2, _ = call("check")
         ok(code == 0 and code2 == 0, "install --all repairs the wiring")
+        # skill links are per device: tracked is an error, absent with no install is not drift
+        git(["init", "--quiet", "-b", "main"], ws)
+        git(["add", "-f", ".claude/skills/demo"], ws)
+        code, r = call("check")
+        ok(code == 1 and any("must not be tracked" in x for x in r["errors"]), "check refuses a tracked skill link")
+        git(["rm", "--quiet", "--cached", ".claude/skills/demo"], ws)
+        shutil.rmtree(ws / ".git")
+        (ws / LINK_DIR / "demo").rename(ws / LINK_DIR / "demo.off")
+        for host in SKILL_HOSTS:
+            (ws / host / "demo").unlink()
+        code, r = call("check")
+        ok(code == 0, "a device without the external installed has no skill links and no drift", str(r.get("errors")))
+        (ws / LINK_DIR / "demo.off").rename(ws / LINK_DIR / "demo")
+        code, r = call("install", "--all", "--yes")
+        ok(code == 0 and (ws / ".claude/skills/demo").is_symlink(), "install makes the skill links again")
         code, r = call("remove", "demo", "--reason", "self-test", "--yes")
         m = load_manifest(ctx)
         mcp = json.loads((ws / ".mcp.json").read_text())["mcpServers"]
