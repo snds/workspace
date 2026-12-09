@@ -43,6 +43,13 @@ check warns and the plan calls `ux.adopt` or `ds.adopt` with the files found. `e
 lists the package scripts that already do a gate's job (lint, screenshots, accessibility), so
 phase 2 wires those instead of adding a second runner. First tested on Warpcore (2026-12-09).
 
+**Projects that consume a design system.** In `.design-harness.json`, a `tokens` entry of the form
+`pkg:<package>:<glob>` reads token files inside a package, from `node_modules` or a vendored
+`npm pack` tarball; `tokens_exclude` drops files such as a Figma parity snapshot. `upstream_ds`
+names the component packages whose contracts live in the design system's own repo, so DS-0.5 is
+a reasoned skip there. A built route in `routes` with no screen brief (`nav:` in the brief) fails
+UX-01, and the plan asks for an inferred brief, top-level places first.
+
 ## Rules every harness follows
 
 Listed in the policy's `rules`. The short version: makers never approve their own work, critics
