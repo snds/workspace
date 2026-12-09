@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How DSA works</title>
+<meta name="claude:search" content="A plain-language explainer of a design-system analytics tool: how it finds a design system, reads an app, counts component use, spots repeated patterns and reviews raw HTML elements. It shows the six kinds of fingerprint the tool uses, with a live lab where you edit an element and watch its fingerprint change, and lists why its results can feel unreliable. Diagrams, a confidence walkthrough, a finding lifecycle and a glossary mapping the tool's words to design-system terms, in a blue engineering datasheet style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm technical explainer, plain words, kid-simple examples
+   IDEA an engineering datasheet for a machine: one route through stations, then a part-by-part spec
+   PICTURE the pipeline: repo in, three stations, five jobs out, drawn as one route
+   COLOUR cobalt title strip, white, black, pale cobalt zones; red only for "this is where it slips"
+   TYPE Space Grotesk 600 for titles and figures, Inter for text
+   LAYOUT strip title, wide pipeline figure; below, stacked bands each with text beside its drawing; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d14,#e8ebf5);--mute:light-dark(#4a5063,#a3abc2);--zone:light-dark(#eef2ff,#141a33);--line:light-dark(#c9d2f2,#2a3463);--co:light-dark(#1240e0,#7d9bff);--red:light-dark(#c4122f,#ff6b7f);--ok:light-dark(#0b7a3e,#5fd28f);--card:light-dark(#fff,#0f1426)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:600;margin-bottom:12px}
+h3{font-size:20px;font-weight:600}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--co)}
+code{font:14px/1.4 ui-monospace,Menlo,monospace;background:var(--zone);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:#1240e0;color:#fff;padding-block:28px 24px}
+.strip p{color:#dfe6ff;font-size:17px;margin-top:12px}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;background:var(--bg)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.nav a{text-decoration:none;padding:8px 0}
+.zone{background:var(--zone)}
+figure{margin:0}
+figcaption{color:var(--mute);font-size:14px;margin-top:8px;max-width:80ch}
+.diagram{overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:720px;height:auto}
+svg text{font-family:Inter,sans-serif;fill:currentColor}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.sys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card h3{display:flex;gap:10px;align-items:baseline}
+.num{font:600 15px "Space Grotesk",sans-serif;color:var(--co);flex:none}
+.kid{font-size:17px;margin:8px 0 10px}
+dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;margin:0;font-size:15px}
+dt{color:var(--mute)}dd{margin:0}
+.slip{color:var(--red)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+.lab{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.lab{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,textarea{width:100%;font:16px ui-monospace,Menlo,monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
+textarea{min-height:120px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--co);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--co)}
+button.primary{background:var(--co);color:var(--bg);border-color:var(--co)}
+.out{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.fp{font:700 clamp(28px,4vw,40px) ui-monospace,Menlo,monospace;letter-spacing:.02em;color:var(--co);overflow-wrap:anywhere}
+.verdict{margin-top:12px;padding:12px;border-radius:8px;font-weight:500}
+.verdict.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.verdict.bad{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.ing{font-size:14px;color:var(--mute);margin-top:10px}
+.ing b{color:var(--ink);font-weight:500}
+.ledger{display:grid;gap:8px;margin-top:16px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) 4.5em;gap:12px;align-items:center}
+.bar{position:relative;height:30px;background:var(--zone);border-radius:6px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--co) 32%,transparent);border-right:3px solid var(--co);border-radius:6px}
+.bar i.down{background:color-mix(in srgb,var(--red) 28%,transparent);border-right-color:var(--red)}
+.bar span{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--ink);paint-order:stroke;-webkit-text-stroke:0}
+.bar .gate{position:absolute;top:0;bottom:0;left:90%;border-left:2px dashed var(--ink)}
+.pct{font:600 16px "Space Grotesk",sans-serif;text-align:right;white-space:nowrap}
+.legend{font-size:14px;color:var(--mute);margin-top:6px}
+ol.why{padding-left:22px;margin:16px 0 0;display:grid;gap:14px}
+ol.why li{max-width:78ch}
+ol.why b{font-family:"Space Grotesk",sans-serif}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;margin-left:6px;vertical-align:1px}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}.row{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .5s ease}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band strip"><div class="wrap">
+<h1>How DSA works, and where its fingerprints slip</h1>
+<p>DSA is a detective that reads your code. It learns what the design system looks like, then walks through the app and writes down every place the system is used, skipped or copied. Most of what feels random comes from one thing: the tool recognises an element by its exact text, so small edits make it a "new" element and past answers quietly fall off.</p>
+</div></header>
+<nav class="nav" aria-label="Sections"><a href="#map">The map</a><a href="#systems">The eight systems</a><a href="#prints">Six fingerprints</a><a href="#lab">Fingerprint lab</a><a href="#button">One button's journey</a><a href="#life">A finding's life</a><a href="#wobble">Why it wobbles</a><a href="#next">What would help</a><a href="#terms">Glossary</a></nav>
+
+<section class="band" id="map"><div class="wrap">
+<h2>The whole machine on one page</h2>
+<p>Three stations run in order. <b>Find</b> locates the design system's source in the repo. <b>Learn</b> builds an inventory of its components, with every form each one can be written in. <b>Read</b> parses the product code into composition trees and labels every element instance. Every job after that is a different query over that one record. DSA's own words (concept, realization, host) are mapped to design-system terms in the <a href="#terms">glossary</a>.</p>
+<figure class="diagram">
+<svg viewBox="0 0 1180 400" role="img" aria-label="Pipeline: the repo goes through three stations, find the system, learn the system, read the app, and feeds five jobs: count, rule-check and ratchet, spot repeats, review raw elements, and keep a diary of findings.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<rect x="10" y="160" width="130" height="80" rx="10"/>
+<rect x="190" y="150" width="190" height="100" rx="10" style="stroke:var(--co);stroke-width:2.5"/>
+<rect x="430" y="150" width="190" height="100" rx="10" style="stroke:var(--co);stroke-width:2.5"/>
+<rect x="670" y="150" width="190" height="100" rx="10" style="stroke:var(--co);stroke-width:2.5"/>
+<path d="M140 200H186M380 200H426M620 200H666" marker-end="url(#ar)"/>
+<path d="M860 200C890 200 890 40 920 40M860 200C890 200 890 120 920 120M860 200H916M860 200C890 200 890 280 920 280M860 200C890 200 890 360 920 360" marker-end="url(#ar)"/>
+<rect x="924" y="16" width="246" height="48" rx="8"/><rect x="924" y="96" width="246" height="48" rx="8"/><rect x="924" y="176" width="246" height="48" rx="8"/><rect x="924" y="256" width="246" height="48" rx="8"/><rect x="924" y="336" width="246" height="48" rx="8"/>
+</g>
+<text x="75" y="196" text-anchor="middle" font-size="15" font-weight="600">Your repo</text><text x="75" y="216" text-anchor="middle" font-size="12">code + config</text>
+<text x="285" y="186" text-anchor="middle" font-size="15" font-weight="600">1 · Find the system</text><text x="285" y="208" text-anchor="middle" font-size="12">which folders hold</text><text x="285" y="224" text-anchor="middle" font-size="12">the DS code? (sources)</text>
+<text x="525" y="186" text-anchor="middle" font-size="15" font-weight="600">2 · Learn the system</text><text x="525" y="208" text-anchor="middle" font-size="12">a card per component,</text><text x="525" y="224" text-anchor="middle" font-size="12">every way to write it (model)</text>
+<text x="765" y="186" text-anchor="middle" font-size="15" font-weight="600">3 · Read the app</text><text x="765" y="208" text-anchor="middle" font-size="12">every element as a tree,</text><text x="765" y="224" text-anchor="middle" font-size="12">labelled ds / local / html</text>
+<text x="940" y="45" font-size="14"><tspan font-weight="600">Count</tspan> · scan, adoption %</text>
+<text x="940" y="125" font-size="14"><tspan font-weight="600">Rule-check</tspan> · overrides, look-alikes, ratchet</text>
+<text x="940" y="205" font-size="14"><tspan font-weight="600">Spot repeats</tspan> · pattern candidates</text>
+<text x="940" y="285" font-size="14"><tspan font-weight="600">Review raw elements</tspan> · what to swap</text>
+<text x="940" y="365" font-size="14"><tspan font-weight="600">Diary</tspan> · run history, findings</text>
+<text x="285" y="282" text-anchor="middle" font-size="12" style="fill:var(--red)">wobble: 90% bar to auto-read</text>
+<text x="525" y="282" text-anchor="middle" font-size="12" style="fill:var(--red)">wobble: guessed from names</text>
+<text x="765" y="282" text-anchor="middle" font-size="12" style="fill:var(--red)">wobble: two readers</text>
+</svg>
+<figcaption>Every result traces back through these three stations. When a number looks wrong, the cause is usually in one of the three red notes, not in the job that printed it.</figcaption>
+</figure>
+</div></section>
+
+<section class="band zone" id="systems"><div class="wrap">
+<h2>The eight systems, one at a time</h2>
+<p>Each card gives the system's job in one sentence, its inputs and outputs, how it identifies a component, and where it slips. Unfamiliar DSA terms are in the <a href="#terms">glossary</a>.</p>
+<div class="sys" id="sysGrid"></div>
+<p class="note" style="margin-top:16px">Add-ons sit on top and don't change the counting: screenshots and Storybook measuring (review), the dashboard (serve, publish), Figma crawling, and agent threads. They feed evidence back in; the screenshot one matters for confidence (see "Why it wobbles", item 4).</p>
+</div></section>
+
+<section class="band" id="prints"><div class="wrap">
+<h2>There isn't one fingerprint. There are six.</h2>
+<p>This is a big part of the black-box feeling. "Fingerprint" means different things in different screens, and each one is made from different ingredients, so each one breaks for different reasons.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Name</th><th>Looks like</th><th>Made from</th><th>Changes when</th><th>Used for</th></tr></thead>
+<tbody id="fpRows"></tbody></table></div>
+<figure class="diagram" style="margin-top:28px">
+<svg viewBox="0 0 1100 250" role="img" aria-label="The element fingerprint recipe: app name, file path, tag, the whole element's text with spaces squashed and cut at 700 characters, and a twin number go into a SHA-1 blender; the first 12 characters are the fingerprint.">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<rect x="10" y="10" width="300" height="36" rx="6"/><rect x="10" y="56" width="300" height="36" rx="6"/><rect x="10" y="102" width="300" height="36" rx="6"/><rect x="10" y="148" width="300" height="36" rx="6" style="stroke:var(--red);stroke-width:2.5"/><rect x="10" y="194" width="300" height="36" rx="6"/>
+<path d="M310 28C400 28 420 120 470 120M310 74C400 74 420 120 470 120M310 120H470M310 166C400 166 420 120 470 120M310 212C400 212 420 120 470 120" marker-end="url(#ar2)"/>
+<path d="M480 70H660L640 180H500Z" style="stroke:var(--co);stroke-width:2.5"/>
+<path d="M660 125H760" marker-end="url(#ar2)"/>
+<rect x="770" y="95" width="310" height="60" rx="8" style="stroke:var(--co);stroke-width:2.5"/>
+</g>
+<text x="24" y="33" font-size="14">app name · "playground"</text>
+<text x="24" y="79" font-size="14">file path · src/screens/inbox.tsx</text>
+<text x="24" y="125" font-size="14">tag · button</text>
+<text x="24" y="171" font-size="14" style="fill:var(--red)">whole element text, squashed, ≤700</text>
+<text x="24" y="217" font-size="14">twin number · 0, 1, 2…</text>
+<text x="570" y="120" text-anchor="middle" font-size="15" font-weight="600">SHA-1</text><text x="570" y="140" text-anchor="middle" font-size="12">blender</text>
+<text x="925" y="132" text-anchor="middle" font-size="22" font-weight="700" style="fill:var(--co);font-family:ui-monospace,Menlo,monospace">E-3f9a1c0b7d22</text>
+</svg>
+<figcaption>The element fingerprint is a blender, not a photo. Change any ingredient by one letter and a completely different 12-character code comes out. There is no "close enough". The red ingredient is the one that changes most often in real work.</figcaption>
+</figure>
+</div></section>
+
+<section class="band zone" id="lab"><div class="wrap">
+<h2>Fingerprint lab: break it yourself</h2>
+<p>This runs the same recipe DSA uses (<code>src/engine/elements.ts</code>, <code>fingerprint()</code>), in your browser. A decision was saved against the starting element. Edit things, or press a preset, and watch whether that decision still finds its element.</p>
+<div class="lab">
+<div>
+<div class="row"><div><label for="fFile">File path</label><input id="fFile" value="src/screens/inbox.tsx"></div><div><label for="fApp">App name</label><input id="fApp" value="playground"></div></div>
+<label for="fSrc">The element, as written in the code</label>
+<textarea id="fSrc" spellcheck="false"></textarea>
+<label for="fTwin">Twin number (how many identical copies sit above it in this file)</label>
+<input id="fTwin" type="number" min="0" value="0" style="max-width:8em">
+<div class="btns" id="presets"></div>
+</div>
+<div class="out" aria-live="polite">
+<div class="note">Element fingerprint</div>
+<div class="fp" id="fpOut">…</div>
+<div class="verdict" id="fpVerdict"></div>
+<div class="note" style="margin-top:18px">Style fingerprint (styleSig), from the visual classes only</div>
+<div class="fp" style="font-size:26px" id="sigOut">…</div>
+<div class="ing" id="sigWhy"></div>
+<div class="ing" id="fpIng"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="button"><div class="wrap two">
+<div>
+<h2>One button's journey through element review</h2>
+<p>A raw <code>&lt;button&gt;</code> doesn't get a score from one formula. It starts with a guess from the rule that matched it, then picks up small plus and minus nudges, and then a few hard caps can push it down. Above the dashed 90% line it lands in "Ready". Below, it goes to "Needs a person".</p>
+<p>The nudges below are real ones from the code (<code>classify.ts</code>, <code>evidence-cap.ts</code>). The button is a made-up example; the starting 90% is that rule's real starting score.</p>
+<pre style="background:var(--zone);padding:12px;border-radius:8px;font-size:14px;white-space:pre-wrap">&lt;button className="h-8 px-3 rounded-md hover:bg-muted"
+  {...props}&gt;
+  &lt;Icon name="close" /&gt;
+&lt;/button&gt;</pre>
+<div class="btns"><button class="primary" id="walk">Play it step by step</button><button id="walkAll">Show all</button></div>
+</div>
+<div><div class="ledger" id="ledger"></div><p class="legend">Dashed line: the 90% "Ready" bar (<code>DEFAULT_THRESHOLD = 0.9</code>). Red bars went down at that step.</p></div>
+</div></section>
+
+<section class="band zone" id="life"><div class="wrap two">
+<div>
+<h2>A finding's life: why issues come back</h2>
+<p>A finding is a tracked issue about a component or app, such as "Button is overridden in 6 consumer apps." Each run re-measures it.</p>
+<p><b>Still bad?</b> The note gets updated. <b>Looks fixed?</b> It isn't torn off right away. It waits (hold) until the number is clearly past the line, so a number that bounces around the line doesn't open and close an issue every day. <b>Couldn't look?</b> If an app failed to scan, notes there are held, not closed. <b>Bad again later?</b> The same note is put back up (reopen), with its history.</p>
+<p class="note">Source: <code>src/engine/evaluate.ts</code>. Every move is written to <code>finding_events</code>, so you can always ask "when did this open, and why".</p>
+</div>
+<figure class="diagram">
+<svg viewBox="0 0 560 360" role="img" aria-label="Finding lifecycle: open, then update while still breached, hold while just inside the line, resolve once clearly fixed, reopen if it breaks again; snooze sets it aside until a date.">
+<defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<rect x="20" y="40" width="130" height="50" rx="25" style="stroke:var(--co);stroke-width:2.5"/>
+<rect x="220" y="40" width="130" height="50" rx="25"/>
+<rect x="400" y="140" width="130" height="50" rx="25"/>
+<rect x="220" y="250" width="130" height="50" rx="25" style="stroke:var(--ok);stroke-width:2.5"/>
+<rect x="20" y="250" width="130" height="50" rx="25" style="stroke:var(--red);stroke-width:2.5"/>
+<rect x="20" y="140" width="130" height="50" rx="25" stroke-dasharray="5 4"/>
+<path d="M150 65H216" marker-end="url(#ar3)"/>
+<path d="M350 65C400 65 465 90 465 136" marker-end="url(#ar3)"/>
+<path d="M465 190C465 240 400 275 354 275" marker-end="url(#ar3)"/>
+<path d="M220 275H154" marker-end="url(#ar3)"/>
+<path d="M85 250V94" marker-end="url(#ar3)"/>
+<path d="M285 40C285 0 255 0 255 36" marker-end="url(#ar3)"/>
+<path d="M150 165C185 165 200 120 240 92" marker-end="url(#ar3)" stroke-dasharray="5 4"/>
+</g>
+<text x="85" y="70" text-anchor="middle" font-size="14" font-weight="600">open</text>
+<text x="285" y="70" text-anchor="middle" font-size="14" font-weight="600">update</text>
+<text x="465" y="170" text-anchor="middle" font-size="14" font-weight="600">hold</text>
+<text x="285" y="280" text-anchor="middle" font-size="14" font-weight="600">resolve</text>
+<text x="85" y="280" text-anchor="middle" font-size="14" font-weight="600">reopen</text>
+<text x="85" y="170" text-anchor="middle" font-size="14" font-weight="600">snoozed</text>
+<text x="300" y="16" font-size="12">still bad</text>
+<text x="420" y="100" font-size="12">looks fixed</text>
+<text x="420" y="232" font-size="12">clearly fixed</text>
+<text x="160" y="268" font-size="12">bad again</text>
+<text x="92" y="226" font-size="12">back to open</text>
+<text x="160" y="140" font-size="12">date passes</text>
+</svg>
+<figcaption>Hold is the step people miss. It's why a fix you merged can still show an open issue for a run or two.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="wobble"><div class="wrap">
+<h2>Why it feels unreliable: eight real causes</h2>
+<p>None of these are bugs in the usual sense. Each is a choice in the code that makes sense alone, but nothing on screen tells you it happened. That missing "why" is the black box.</p>
+<ol class="why" id="whyList"></ol>
+</div></section>
+
+<section class="band zone" id="next"><div class="wrap">
+<h2>What would open the box (for when we build)</h2>
+<p>You said to talk through the systems first, so these are candidates, not plans. Each one shows a hidden step on screen.</p>
+<div class="sys" id="nextGrid"></div>
+<p class="note" style="margin-top:16px">Read from <code>snds/dsa</code> at <code>a9df37d</code> (release 0.6.0). File names point at the code behind each claim.</p>
+</div></section>
+
+<section class="band" id="terms"><div class="wrap">
+<h2>Glossary: design-system terms and DSA's words for them</h2>
+<p>Left: the design-system term. Middle: the word DSA uses in its code, reports or CLI output, where it differs.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Term</th><th>DSA word</th><th>Meaning</th></tr></thead><tbody><tr><td><b>Component</b></td><td><code>concept</code></td><td>A named, reusable UI unit the system ships (Button, Dialog). DSA calls each one a concept.</td></tr><tr><td><b>Realization</b></td><td><code>realization</code></td><td>One form a component can be written in: an import, a custom-element tag, an attribute selector, a CSS class block, or a template macro.</td></tr><tr><td><b>Part (sub-component)</b></td><td><code>part</code></td><td>A named piece of a parent component (DialogTitle in Dialog). Counted as use of the system, but not listed as its own component.</td></tr><tr><td><b>Primitive</b></td><td><code>ds</code></td><td>A base component the system exports directly. In DSA's element labels, any DS component instance is kind "ds".</td></tr><tr><td><b>Local component</b></td><td><code>local</code></td><td>A component defined in the product code, not the system.</td></tr><tr><td><b>Raw element</b></td><td><code>html</code></td><td>A native HTML element (button, input) written where a DS control probably belongs.</td></tr><tr><td><b>External component</b></td><td><code>external</code></td><td>From a third-party library (a router Link). Transparent in compositions: its children are lifted into the parent.</td></tr><tr><td><b>Instance (use)</b></td><td><code>use</code></td><td>One place a component is rendered in product code.</td></tr><tr><td><b>Host</b></td><td><code>host</code></td><td>The file an instance or composition sits in. Patterns need 2+ hosts.</td></tr><tr><td><b>Composition</b></td><td><code>composition</code></td><td>A subtree of components nested together, such as Card > CardHeader + CardContent.</td></tr><tr><td><b>Anatomy</b></td><td><code>anatomy</code></td><td>A composition reduced to its slot tree: which components, nested how, with which shape props (variant, size). Text and location are dropped.</td></tr><tr><td><b>Composed component</b></td><td><code>pattern</code></td><td>A recurring composition of different families with its own user job (FilterBar = Search + Chip + Toolbar). DSA tier "pattern".</td></tr><tr><td><b>Compound component</b></td><td><code>compound-component</code></td><td>A small single-family set that works as one unit (Toolbar with Buttons).</td></tr><tr><td><b>Variant</b></td><td><code>variant</code></td><td>A value on a component's axis (Button variant=ghost, size=sm). As a pattern tier: a recurring composition that is really one component's usage, not a new pattern.</td></tr><tr><td><b>Variant axis</b></td><td><code>axis</code></td><td>A prop or class family with a closed set of values (size: sm | md | lg).</td></tr><tr><td><b>Snowflake</b></td><td><code>snowflake</code></td><td>A composition below the bar (under 3 occurrences or 1 host). Left alone.</td></tr><tr><td><b>Pattern candidate</b></td><td><code>suggestion record</code></td><td>A suggested composition for a person to judge. DSA never creates the component.</td></tr><tr><td><b>Look-alike</b></td><td><code>look-alike</code></td><td>A local component that copies or wraps a DS component (PrimaryButton rendering Button), or a synonym (Modal for Dialog).</td></tr><tr><td><b>Override</b></td><td><code>correct use</code></td><td>className or style passed onto a DS component, or spread props, which can change its look outside its API.</td></tr><tr><td><b>Adoption</b></td><td><code>adoption</code></td><td>Share of element instances that are DS components. Custom ratio = (local + html) / total.</td></tr><tr><td><b>Ratchet</b></td><td><code>ratchet</code></td><td>A CI gate: correct-use counts may fall but not rise past the committed baseline.</td></tr><tr><td><b>Token tiers</b></td><td><code>tier</code></td><td>primitive (a literal value) → semantic (an alias) → component (named for one component). Read from the alias graph.</td></tr><tr><td><b>Evidence tier</b></td><td><code>tier</code></td><td>How a fact about the system was read, most trusted first: manifest, declaration, export, style, convention.</td></tr><tr><td><b>Signature</b></td><td><code>signature</code></td><td>A component's profile read from its source: tag, ARIA role, slots, and what each variant × size resolves to in tokens.</td></tr><tr><td><b>Fit</b></td><td><code>fit</code></td><td>How closely a raw element's styling matches one signature, 0 to 100%.</td></tr><tr><td><b>Confidence</b></td><td><code>confidence</code></td><td>The review's score for a recommendation. Uncalibrated until a label set exists.</td></tr><tr><td><b>Threshold</b></td><td><code>threshold</code></td><td>The "Ready" bar, 90% by default. Below it, an element needs a person.</td></tr><tr><td><b>Calibration</b></td><td><code>calibration</code></td><td>Adjusting a rule's scores by how often reviewers accepted its calls.</td></tr><tr><td><b>Decision / policy</b></td><td><code>decision</code></td><td>A recorded answer for one element (by fingerprint) or for every element matching a rule (policy).</td></tr><tr><td><b>Finding</b></td><td><code>finding</code></td><td>A tracked issue with a lifecycle: open, update, hold, resolve, reopen, snooze.</td></tr><tr><td><b>Hold (hysteresis)</b></td><td><code>hold</code></td><td>A finding near the line waits before resolving, so it doesn't flip every run.</td></tr><tr><td><b>Fingerprint (hash)</b></td><td><code>fingerprint</code></td><td>A short code computed from inputs; any change to an input gives a different code. Six kinds are listed above.</td></tr><tr><td><b>Profile</b></td><td><code>profile</code></td><td>A file in the design system's own repo telling DSA its name, roles, icons and tokens. DSA itself names no system.</td></tr><tr><td><b>Sources</b></td><td><code>sources</code></td><td>The folders DSA treats as the design system's code.</td></tr></tbody></table></div></div></section>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SYS=[
+['1','Sources finder','dsa sources','Scores every folder for signs that it holds design-system source (component declarations, exports, variants, tokens, stories) and decides which folders are the system.','Every folder in the repo','A list of DS folders, each with a confidence','Six weighted clues: declarations 35%, uses 25%, exports 15%, variants 15%, tokens 5%, stories 5%','A folder it finds itself is only read at 90% or more. At 89% it is listed, not used, so a whole set of components can go missing until you pin it.'],
+['2','System model','dsa model','Builds the component inventory: one entry per component, with every form it can be written in (Button export, &lt;acme-button&gt; tag, class="btn"), plus its parts, variant axes and token bindings.','The DS folders from step 1','Concepts (components), realizations (each way to write one), with evidence','A concept key: the name in lowercase, system prefix removed. Each nickname has a trust tier: manifest > declaration > export > style > convention','"Convention" and "style" tiers are guesses from names and CSS classes. A class-only concept becomes a "style", not a component, so it drops out of the inventory.'],
+['3','App reader','file graph','Parses each product file into composition trees: every element instance, its parent and children, and whether it is a DS component, a local component, raw HTML or a third-party component.','Every app file (JSX, Vue, Angular, HTML, Svelte…)','A tree per file. Each element is ds, local, html or external','Matches an element to a concept by import, tag, attribute, class or macro','Two readers exist. scan/ratchet use the new model; run/element review use the older engine. The same app can get slightly different counts from each.'],
+['4','Scan (adoption)','dsa scan','Measures adoption: "Of 92 element instances, 69 are DS components." Broken down by folder and by component.','The file graph','Counts by folder; custom ratio = (local + html) ÷ total','No fingerprint. It is a plain tally','DS source files are left out of the count, so whether a folder counts as "system" (step 1) changes the ratio.'],
+['5','Correct use + look-alikes','dsa scan','Flags misuse of DS components (className and style overrides, spread props) and local look-alikes: "PrimaryButton is a local wrapper of Button."','The file graph + the DS names','Overrides, spread props, raw &lt;button&gt;s, look-alikes with a score','A name-match score: exact name 1.0, name ≥85% similar, thin wrapper 0.8, small rebuild 0.7, synonym (Modal→Dialog) 0.7','Name-based. A copy called ActionThing is invisible; a real composition with "Button" in its name can be flagged.'],
+['6','Ratchet','dsa ratchet','A CI gate on the correct-use counts: each count may go down, never up, against a committed baseline.','Today\'s five correct-use counts','Pass, or fail CI if any count grew','The saved baseline file','It counts, it doesn\'t identify. Fix one override and add another: still passes. A new metric from an upgrade is shown, not checked, until --update.'],
+['7','Pattern spotter','dsa patterns','Finds repeated compositions: the same anatomy used 3+ times across 2+ host files becomes a pattern candidate, classed as pattern, compound component, variant or snowflake.','The file graph','Candidates: pattern, compound component, variant or snowflake, with a confidence','Anatomy id: SHA-256 of the shape (components, nesting, shape props), no text, no file','Very stable, but strict: one extra child or a different prop makes a different shape, so near-twins split into two groups that each miss the bar of 3.'],
+['8','Element review','dsa run · elements','For each raw HTML control (a native &lt;button&gt;), recommends a replacement ("Button, variant ghost, size sm"), a gap, or keep native, with a confidence.','Raw elements + signatures read from DS source + past decisions','A recommendation, confidence, reasons, and "Ready" or "Needs a person"','Element fingerprint (E-…) keys every decision; styleSig and styleKey group same-look elements','The most moving parts: nudges, caps, calibration and screenshots all touch the score. Decisions die when the fingerprint changes. Most of "Why it wobbles" lives here.'],
+];
+document.getElementById('sysGrid').innerHTML=SYS.map(s=>`<article class="card"><h3><span class="num">${s[0]}</span>${s[1]}</h3><div class="note"><code>${s[2]}</code></div><p class="kid">${s[3]}</p><dl><dt>In</dt><dd>${s[4]}</dd><dt>Out</dt><dd>${s[5]}</dd><dt>Recognises by</dt><dd>${s[6]}</dd><dt class="slip">Slips</dt><dd class="slip">${s[7]}</dd></dl></article>`).join('');
+
+const FPS=[
+['Element fingerprint','E-3f9a1c0b7d22 (12 chars)','App + file + tag + whole element text (spaces squashed, first 700 chars) + twin number, SHA-1','You edit the element or anything inside it, rename or move the file, rename the app, or add/remove an identical twin above it','Keying every review decision, the E- id, screenshots'],
+['Style fingerprint (styleSig)','a91c33e0 (8 chars)','The element\'s visual classes, sorted, with layout-only ones (margin, width, position) removed, SHA-1','You change a visual class (colour, padding, radius, height). Not when you change margins or text','Grouping same-looking elements; policies; finding past migrations'],
+['Style key (styleKey)','PLUS_NOUN_LINK','The name of the shared class constant the element is styled by','You rename or stop using the constant','One decision covers every element using that constant'],
+['Pattern id','50c138853f55 (12 chars)','The composition\'s anatomy: which components, nested how, with which shape props. No text, no file, SHA-256','The shape changes at all (one more child, a different variant prop)','Pattern candidates, ignore and park decisions'],
+['Component signature','Button · ghost · sm → h-8 px-3 …','Read from the DS source: tag, ARIA role, slots, every variant × size and the tokens it resolves to','The design system\'s own code changes','Scoring how closely a raw element looks like each variant (the "fit")'],
+['Concept key','button','The component\'s name, lowercased, with the system prefix removed','The component is renamed','Merging every way to write one component into one card'],
+];
+document.getElementById('fpRows').innerHTML=FPS.map(r=>`<tr><td><b>${r[0]}</b></td><td><code>${r[1]}</code></td><td>${r[2]}</td><td class="slip">${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+
+// Lab: mirrors fingerprint() and styleSigOf() in src/engine/elements.ts
+const START='<button className="h-8 px-3 rounded-md text-muted-foreground hover:bg-muted mt-2" onClick={close}>\n  Cancel\n</button>';
+const LAYOUT_ONLY=/^(-?m[trblxy]?-|w-|min-w|max-w|flex-1|shrink|grow|self-|z-|relative$|absolute$|top-|right-|bottom-|left-|truncate$|overflow-|min-w-0$)/;
+const collapse=s=>s.replace(/\s+/g,' ').trim();
+const hex=async(algo,str)=>{const b=await crypto.subtle.digest(algo,new TextEncoder().encode(str));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const $=id=>document.getElementById(id);
+const src=$('fSrc'),file=$('fFile'),app=$('fApp'),twin=$('fTwin');
+src.value=START;
+const tagOf=s=>(/^\s*<([A-Za-z][\w.-]*)/.exec(s)||[])[1]||'?';
+const classesOf=s=>{const m=/class(?:Name)?=["']([^"']*)["']/.exec(s);return m?m[1].split(/\s+/).filter(Boolean):[]};
+const fpOf=async(a,f,s,o)=>(await hex('SHA-1',[a,f,tagOf(s),collapse(s).slice(0,700),String(o)].join('\u0001'))).slice(0,12);
+let saved=null;
+const run=async()=>{
+  const fp=await fpOf(app.value,file.value,src.value,Number(twin.value)||0);
+  if(saved===null)saved=fp;
+  $('fpOut').textContent='E-'+fp;
+  const v=$('fpVerdict');
+  if(fp===saved){v.className='verdict ok';v.textContent='Same fingerprint. The saved decision ("swap for Button ghost sm") still applies.'}
+  else{v.className='verdict bad';v.textContent='New fingerprint. The saved decision for E-'+saved+' no longer matches anything. DSA does not warn: this element is back in "Needs a person" and the old answer sits unused in the decisions file.'}
+  const toks=classesOf(src.value),vis=toks.filter(t=>!LAYOUT_ONLY.test(t)).sort();
+  if(vis.length<2){$('sigOut').textContent='none';$('sigWhy').textContent='Fewer than 2 visual classes, so no style fingerprint.'}
+  else{$('sigOut').textContent=(await hex('SHA-1',vis.join(' '))).slice(0,8);const dropped=toks.filter(t=>LAYOUT_ONLY.test(t));$('sigWhy').innerHTML='Hashed: <b>'+esc(vis.join(' '))+'</b>'+(dropped.length?'. Ignored as layout: '+esc(dropped.join(' ')):'')}
+  const c=collapse(src.value);
+  $('fpIng').innerHTML='Ingredients: <b>'+esc(app.value)+'</b> · <b>'+esc(file.value)+'</b> · <b>'+esc(tagOf(src.value))+'</b> · twin <b>'+(Number(twin.value)||0)+'</b> · text '+c.length+' chars'+(c.length>700?' (<span class="slip">only the first 700 count</span>)':'');
+};
+const P=[
+['Reformat (spaces, new lines)',()=>{src.value=src.value.replace(/\n\s*/g,'\n      ').replace(/ className/,'\n  className')}],
+['Change the label',()=>{src.value=src.value.replace('Cancel','Cancel changes')}],
+['Add a margin class',()=>{src.value=src.value.replace('mt-2','mt-3')}],
+['Change a colour class',()=>{src.value=src.value.replace('text-muted-foreground','text-primary')}],
+['Rename the file',()=>{file.value='src/screens/inbox/InboxList.tsx'}],
+['Twin added above',()=>{twin.value=String((Number(twin.value)||0)+1)}],
+['Long element, edit after 700',()=>{src.value=START.replace('Cancel','Cancel'+' '.repeat(1)+'<span className="sr-only">'+'close this panel and discard '.repeat(26)+'</span> END')}],
+['Reset',()=>{src.value=START;file.value='src/screens/inbox.tsx';app.value='playground';twin.value='0'}],
+];
+$('presets').innerHTML=P.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
+  if(P[i][0].startsWith('Long')){P[i][1]();run().then(()=>{saved=null;run().then(()=>{src.value=src.value.replace(' END',' FIN');run()})});return}
+  if(P[i][0]==='Reset')saved=null;P[i][1]();run()});
+[src,file,app,twin].forEach(el=>el.addEventListener('input',run));
+run();
+
+// Button journey: deltas copied from classify.ts / evidence-cap.ts
+const STEPS=[
+['Rule "button.icon" matches: an icon-only button → Button ghost, icon size',0.90,0],
+['Spread props ({...props}): callers may pass extra settings',-0.05,1],
+['Part of the styling comes from outside (hover:bg-muted via a helper)',-0.06,1],
+['Fit: Button ghost icon is clearly closer than the runner-up',0.03,1],
+['Calibration: reviewers accepted this rule as given in 9 of 10 past decisions',0.03,1],
+['Evidence cap: no fresh screenshot from this run, so it stops just under the bar','cap',0],
+];
+const T=0.9;
+const compute=()=>{let v=0;return STEPS.map(s=>{const before=v;if(s[1]==='cap')v=Math.min(v,T-0.02);else if(s[2]===0)v=s[1];else v=v+s[1];v=Math.round(v*100)/100;return {t:s[0],v,down:v<before&&before>0}})};
+const rows=compute();
+const L=$('ledger');
+const draw=n=>{L.innerHTML=rows.slice(0,n).map(r=>`<div class="step"><div class="bar"><i class="${r.down?'down':''}" style="width:${r.v*100}%"></i><div class="gate"></div><span>${esc(r.t)}</span></div><div class="pct">${Math.round(r.v*100)}%</div></div>`).join('')+(n>=rows.length?`<p class="verdict bad">Ends at ${Math.round(rows.at(-1).v*100)}%: "Needs a person". Take the screenshot and the same button jumps back to ${Math.round(rows.at(-2).v*100)}%, "Ready", with no code change.</p>`:'')};
+let k=1,timer;draw(1);
+$('walk').addEventListener('click',()=>{clearInterval(timer);k=1;draw(1);timer=setInterval(()=>{k++;draw(k);if(k>=rows.length)clearInterval(timer)},900)});
+$('walkAll').addEventListener('click',()=>{clearInterval(timer);draw(rows.length)});
+
+const WHY=[
+['Decisions fall off silently','high','A decision is stored against the element fingerprint. Edit the button\'s label, rename its file, or add a twin above it, and the fingerprint changes. The old decision stays in the file but matches nothing, and nothing tells you. In practice: you decide a raw button should become Button ghost sm; a teammate changes its label; next run the decision no longer attaches and the element is back in the review queue.','elements.ts: byFp lookup only, no orphan check'],
+['Scores move when your code didn\'t','high','Calibration blends each rule\'s starting guess with how often reviewers agreed, once a rule has 5 or more judgments: (start × 5 + agreements) ÷ (5 + judgments). So deciding one element can lift or drop the score of other elements that used the same rule.','classify.ts: calibrate()'],
+['Confidence is a stack of nudges, not a measurement','high','Until a label set exists, "90%" is a starting guess plus hand-set nudges (−0.05, −0.06, +0.03). It reads like a probability but isn\'t one yet. Each evaluation says "uncalibrated" when that\'s the case, but the dashboard number doesn\'t look different.','labels.ts header'],
+['Screenshots decide "Ready"','medium','Nothing reaches 90% without a fresh screenshot from this run (and a drawn proposal for a swap). If the screenshot step fails or the app didn\'t start, whole groups drop to 89% (just under the bar) and into "Needs a person", then come back next run.','evidence-cap.ts'],
+['Close calls get capped','medium','If the runner-up is within 10 points, confidence is capped at 85%. If the look matches under 40% (fit gate), same. A tiny class change can flip which side of 10 points you land on.','classify.ts: close-call cap, FIT_GATE'],
+['A 5-use house style holds everything','medium','When 5 or more elements share one style constant that looks unlike the system component, every one of them is pulled under the bar for one design decision. Add a 5th use and four "Ready" items move to "Needs a person".','elements.ts: styleKey ≥ 5 rule'],
+['Two readers, two numbers','medium','scan and ratchet read through the new system model; run and element review use the older engine. They were kept apart on purpose so old numbers didn\'t shift, but they can disagree on the same app.','docs/architecture.md: Readers'],
+['Edits after character 700 don\'t count','low','The fingerprint only reads the first 700 characters of an element (spaces squashed). A long element edited near its end keeps its fingerprint, so an old decision keeps applying to something that changed.','features.ts: .slice(0, 700)'],
+];
+$('whyList').innerHTML=WHY.map(w=>`<li><b>${w[0]}</b><span class="tag ${w[1]==='high'?'slip':''}">${w[1]} impact</span><br>${w[2]} <span class="note">(${w[3]})</span></li>`).join('');
+
+const NEXT=[
+['Orphan check','After each run, list decisions whose fingerprint matched nothing, and offer the closest current element (same file + same styleSig + similar text) to re-attach them.'],
+['Confidence receipt','Show the ledger above on every element: the starting guess, each nudge, each cap, and calibration, so "89%" always comes with its sum.'],
+['What moved since last run','A diff per element: score before, score after, and the step that changed it (your code, a decision, a missing screenshot, a rule update).'],
+['Softer fingerprint','Key decisions on what the element is (tag, visual classes, label, place in its parent) instead of its exact text, with the exact hash kept as a tie-breaker.'],
+['One reader','Finish the planned merge of the two readers so scan and run count the same app the same way.'],
+['Status word on the number','Label each confidence "measured" or "guessed" on the screen itself, using the calibration state the code already has.'],
+];
+$('nextGrid').innerHTML=NEXT.map(n=>`<article class="card"><h3>${n[0]}</h3><p style="margin-top:8px">${n[1]}</p></article>`).join('');
+}
+</script>
+</body>
+</html>
