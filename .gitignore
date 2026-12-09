@@ -53,6 +53,11 @@ copilot/memory/
 !.agents/
 !.agents/skills/
 !.agents/skills/**
+# Skill links to an external's own skill are made on each device by 09-tools/externals.py install.
+# They point into the per-device .externals/ folder, so tracked they dangle on every fresh clone and
+# GitHub can't unpack the workspace as an action (Warpcore's review-harness check, 2026-12-09).
+.agents/skills/reverse-engineer-anything
+.claude/skills/reverse-engineer-anything
 
 !.cursor/
 !.cursor/**
