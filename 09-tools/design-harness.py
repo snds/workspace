@@ -784,7 +784,8 @@ def render_files(project: Path, design_dir: str) -> dict[Path, str]:
 # A project's own scripts already do some phase-2 checks (lint, contrast, axe). `.design-harness.json`
 # maps each script to the check IDs it covers: {"runs": {"lint:tokens": {"checks": ["VD-01"], "covers": "...",
 # "partial": true}}}. `partial` means the script checks only part of what the check asks, so it warns, never passes.
-# `subject` (default "project") puts the result on one screen, such as a screen's task walkthroughs.
+# `subject` (default "project") puts the result on one screen, such as a screen's task walkthroughs, or on
+# each screen of a list, when one script walks several screens.
 # `skip_exit` names an exit code that means "did not run here" (a platform skip): reported as skip, never pass.
 # That map is a person's claim, reviewed in the project's PR. `run` executes the scripts and keeps the
 # last result per script in <results>/runs.json; `evaluate` reports those checks from it, tied to the commit.
@@ -807,6 +808,9 @@ def runs_errors(policy: dict, wiring: dict) -> list[str]:
     for script, spec in runs_map(wiring).items():
         if not spec["checks"]:
             errs.append(f"runs.{script}: names no checks")
+        subj = spec.get("subject")
+        if subj is not None and not (isinstance(subj, str) or (isinstance(subj, list) and subj and all(isinstance(x, str) for x in subj))):
+            errs.append(f"runs.{script}: subject must be a screen ID or a list of them")
         if spec.get("skip_exit") is not None and (not isinstance(spec["skip_exit"], int) or spec["skip_exit"] == 0):
             errs.append(f"runs.{script}: skip_exit must be a non-zero exit code")
         for cid in spec["checks"]:
@@ -1208,18 +1212,19 @@ class Eval:
                     continue
                 said = f"`{rec.get('command', script)}` exited {rec.get('exit')} on {str(rec.get('commit', ''))[:7] or '?'}"
                 said += f" ({spec['covers']})" if spec.get("covers") else ""
-                subj = str(spec.get("subject") or "project")
-                if spec.get("skip_exit") is not None and rec.get("exit") == spec["skip_exit"]:
-                    self.r(cid, subj, "skip", said + "; the script did not run on that machine")
-                elif rec.get("exit") != 0:
-                    self.r(cid, subj, "fail", said)
-                elif rec.get("commit") != head or rec.get("dirty"):
-                    self.r(cid, subj, "warn", said + "; the code changed since: run again")
-                elif spec.get("partial"):
-                    # The script checks only part of what the check asks: say so, never a full pass.
-                    self.r(cid, subj, "warn", said + "; covers only part of this check")
-                else:
-                    self.r(cid, subj, "pass", said)
+                subjects = spec.get("subject") or "project"
+                for subj in [subjects] if isinstance(subjects, str) else [str(x) for x in subjects]:
+                    if spec.get("skip_exit") is not None and rec.get("exit") == spec["skip_exit"]:
+                        self.r(cid, subj, "skip", said + "; the script did not run on that machine")
+                    elif rec.get("exit") != 0:
+                        self.r(cid, subj, "fail", said)
+                    elif rec.get("commit") != head or rec.get("dirty"):
+                        self.r(cid, subj, "warn", said + "; the code changed since: run again")
+                    elif spec.get("partial"):
+                        # The script checks only part of what the check asks: say so, never a full pass.
+                        self.r(cid, subj, "warn", said + "; covers only part of this check")
+                    else:
+                        self.r(cid, subj, "pass", said)
 
 
 # ---------------------------------------------------------------- requests, plan, readiness
@@ -1733,9 +1738,11 @@ def self_test() -> int:
         (rp / "package.json").write_text(json.dumps({"name": "r", "scripts": {"good": "node -e \"process.exit(0)\"",
                                                                              "bad": "node -e \"process.exit(3)\""}}))
         wire = {"runs": {"good": {"checks": ["VD-08"]}, "bad": ["CD-07"], "part": {"checks": ["VD-01"], "partial": True},
-                         "walk": {"checks": ["UX-03"], "subject": "SCR-a", "skip_exit": 78}}}
+                         "walk": {"checks": ["UX-03"], "subject": "SCR-a", "skip_exit": 78},
+                         "walk:two": {"checks": ["UX-04"], "subject": ["SCR-b", "SCR-c"]}}}
         (rp / ".design-harness.json").write_text(json.dumps(wire))
-        ok(runs_errors(policy, {"runs": {"x": ["NOPE-1"], "y": ["UX-01"]}}) and not runs_errors(policy, wire),
+        ok(runs_errors(policy, {"runs": {"x": ["NOPE-1"], "y": ["UX-01"]}}) and not runs_errors(policy, wire)
+           and runs_errors(policy, {"runs": {"z": {"checks": ["UX-03"], "subject": []}}}),
            "runs wiring refuses unknown and evaluator-owned checks")
         if shutil.which("npm"):
             recs = {s: run_script(rp, s, 120) for s in ("good", "bad")}
@@ -1744,6 +1751,7 @@ def self_test() -> int:
             recs = {"good": {"exit": 0, "commit": ""}, "bad": {"exit": 3, "commit": ""}}
         recs["part"] = {"exit": 0, "commit": ""}
         recs["walk"] = {"exit": 78, "commit": ""}
+        recs["walk:two"] = {"exit": 3, "commit": ""}
         res = rp / ".design-harness"
         res.mkdir()
         (res / RUNS_FILE).write_text(json.dumps(recs))
@@ -1754,6 +1762,8 @@ def self_test() -> int:
            "script results become pass, fail, or partial warn")
         ok(any(x["check"] == "UX-03" and x["subject"] == "SCR-a" and x["status"] == "skip" for x in evr.results),
            "a screen's walkthrough lands on that screen, and a platform skip is a skip, not a pass")
+        ok({x["subject"] for x in evr.results if x["check"] == "UX-04" and x["status"] == "fail"} == {"SCR-b", "SCR-c"},
+           "a script that walks several screens lands on each of them")
     bad = json.loads(json.dumps(policy))
     bad["checks"].append(dict(bad["checks"][0]))
     ok(any("bound twice" in e for e in check_policy(bad)), "check refuses a twice-bound ID")
