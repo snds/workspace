@@ -250,6 +250,15 @@ def check_policy(policy: dict) -> list[str]:
                 errs.append(f"trigger {t['id']} calls unknown routine {call}")
         if t["need"].split(" or ")[0] not in artifacts:
             errs.append(f"trigger {t['id']} needs unknown artifact {t['need']}")
+    for cid, eq in (policy.get("equivalents") or {}).items():
+        if cid.startswith("$"):
+            continue
+        if cid not in seen:
+            errs.append(f"equivalents name unknown check {cid}")
+        if eq.get("call") not in routines:
+            errs.append(f"equivalents for {cid} call unknown routine {eq.get('call')}")
+        if eq.get("need") not in artifacts:
+            errs.append(f"equivalents for {cid} need unknown artifact {eq.get('need')}")
     for name, pat in policy.get("id_patterns", {}).items():
         try:
             re.compile(pat)
@@ -347,6 +356,78 @@ def _walk(project: Path, patterns: list[str], limit: int = 400) -> list[Path]:
     return sorted(out)
 
 
+def _package_jsons(project: Path) -> list[Path]:
+    return [p for p in _walk(project, ["package.json", "**/package.json"], limit=60)
+            if "vendor" not in p.relative_to(project).parts]
+
+
+def _deps(project: Path) -> set[str]:
+    out: set[str] = set()
+    for p in _package_jsons(project):
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for k in ("dependencies", "devDependencies", "peerDependencies"):
+            out |= set((data.get(k) or {}).keys())
+    return out
+
+
+def existing_runners(project: Path, policy: dict) -> dict[str, list[str]]:
+    """Gate -> package.json scripts that already do that gate's job (`app:script`)."""
+    pats = {g: re.compile(rf"(^|[:_\-/]|\b)({rx})", re.I) for g, rx in policy.get("existing_runners", {}).items()
+            if not g.startswith("$")}
+    out: dict[str, list[str]] = {}
+    for p in _package_jsons(project):
+        try:
+            scripts = json.loads(p.read_text(encoding="utf-8")).get("scripts") or {}
+        except (OSError, ValueError):
+            continue
+        where = p.parent.relative_to(project).as_posix()
+        for name in scripts:
+            if name in ("check", "test", "build", "dev", "preview", "typecheck"):
+                continue
+            for g, rx in pats.items():
+                if rx.search(name):
+                    out.setdefault(g, []).append(f"{'' if where == '.' else where + ':'}{name}")
+    return {g: sorted(set(v)) for g, v in sorted(out.items())}
+
+
+def equivalents(project: Path, policy: dict, check: str, results_dir: str) -> list[str]:
+    """Existing work in the project's own form that a missing harness artifact can be adopted from."""
+    spec = (policy.get("equivalents") or {}).get(check)
+    if not spec:
+        return []
+    found = [p.relative_to(project).as_posix() for p in _walk(project, spec.get("files", []), limit=200)
+             if results_dir not in p.as_posix()]
+    if spec.get("css_vars_min"):
+        found = [f for f in found if not f.endswith(".css") or
+                 len(re.findall(r"^\s*--[\w-]+\s*:", (project / f).read_text(encoding="utf-8", errors="replace"), re.M))
+                 >= spec["css_vars_min"]]
+    if spec.get("deps"):
+        rx = re.compile(spec["deps"])
+        found += [f"package {d}" for d in sorted(_deps(project)) if rx.search(d)]
+    return found
+
+
+def figma_and_artifact_links(project: Path, limit: int = 20) -> list[str]:
+    """Figma files and Claude artifact links named anywhere in the repo's docs and JSON."""
+    rx = re.compile(r"figma\.com/(?:design|file|board|proto)/([A-Za-z0-9]{10,})|\"file(?:_?[Kk]ey)?\"\s*:\s*\"([A-Za-z0-9]{22})\b|"
+                    r"(claude\.ai/artifact/[A-Za-z0-9]{10,})")
+    seen: dict[str, str] = {}
+    for p in _walk(project, ["*.md", "**/*.md", "**/*figma*.json", "*.json"], limit=400):
+        try:
+            text = p.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for m in rx.finditer(text):
+            key = f"Figma file {m.group(1) or m.group(2)}" if (m.group(1) or m.group(2)) else m.group(3)
+            seen.setdefault(key, p.relative_to(project).as_posix())
+            if len(seen) >= limit:
+                break
+    return [f"{k} (named in `{v}`)" for k, v in seen.items()]
+
+
 def _exclude_locally(project: Path, results_dir: str) -> None:
     git_dir = project / ".git"
     if not git_dir.is_dir():
@@ -381,6 +462,8 @@ def context_sources(project: Path, policy: dict) -> dict:
                 pass
             items.append({"path": rel, "first_line": first})
         found[group] = items
+    found["links"] = figma_and_artifact_links(project)
+    found["runners"] = existing_runners(project, policy)
     found["git"] = _git_facts(project)
     found["workspace"] = _workspace_matches(project, found["git"])
     return found
@@ -428,8 +511,16 @@ def render_sources(found: dict) -> str:
     for group, label in labels.items():
         out.append(f"### {label}\n")
         items = found.get(group, [])
-        out += [f"- `{i['path']}`: {i['first_line']}" for i in items] or ["- none found"]
+        out += [f"- `{i['path']}`: {i['first_line']}" for i in items]
+        if group == "design_sources":
+            out += [f"- {x}" for x in found.get("links", [])]
+        if out[-1].endswith("\n") or out[-1].startswith("###"):
+            out.append("- none found")
         out.append("")
+    out.append("### Existing gate runners\n")
+    runners = found.get("runners") or {}
+    out += [f"- {g}: {', '.join(v)}" for g, v in runners.items()] or ["- none found"]
+    out.append("")
     out.append("### Workspace context\n")
     out += [f"- `{p}`" for p in found.get("workspace", [])] or ["- none found"]
     out.append("")
@@ -440,7 +531,9 @@ def render_sources(found: dict) -> str:
         out += [f"- `{c}`" for c in g.get("recent", [])[:10]]
     else:
         out.append("- not a git checkout")
-    out.append("\n### Live visual state\n\n- Rendering runs in phase 2; list any screenshots or Figma links by hand until then.\n")
+    out.append("\n### Live visual state\n\n- Rendering runs in phase 2"
+               + ("; the project's own screenshot runner is listed under G4 above" if runners.get("G4") else "")
+               + ". List any screenshots or Figma links by hand until then.\n")
     return "\n".join(out)
 
 
@@ -490,6 +583,16 @@ class Eval:
         self.results.append({"check": check, "gate": c["gate"], "harness": c["harness"], "tag": c["tag"],
                              "subject": subject, "status": status, "evidence": evidence})
 
+    def missing(self, check: str, subject: str, evidence: str) -> None:
+        """A harness-format artifact is absent: warn and adopt when the project has its own form of it, else fail."""
+        eq = equivalents(self.project, self.policy, check, self.w["results_dir"])
+        if not eq:
+            self.r(check, subject, "fail", evidence)
+            return
+        shown = ", ".join(eq[:4]) + (f" and {len(eq) - 4} more" if len(eq) > 4 else "")
+        self.r(check, subject, "warn", f"{evidence}; the project has its own: {shown}. Adopt it, do not start over")
+        self.results[-1]["adopt"] = eq
+
     def _match(self, kind: str, value: Any) -> bool:
         return isinstance(value, str) and re.match(self.ids[kind], value) is not None
 
@@ -524,7 +627,7 @@ class Eval:
         req = self.policy["artifacts"]["insight"]["required"]
         files = sorted((self.design / "insights").glob("INS-*.md"))
         if not files:
-            self.r("UR-02", "project", "fail", f"no insights in {self.w['design_dir']}/insights/")
+            self.missing("UR-02", "project", f"no insights in {self.w['design_dir']}/insights/")
         bad = []
         for f in files:
             fm = frontmatter(f.read_text(encoding="utf-8")) or {}
@@ -563,7 +666,7 @@ class Eval:
         tokens = _walk(self.project, self.w["tokens"], limit=200)
         tokens = [t for t in tokens if self.w["results_dir"] not in t.as_posix()]
         if not tokens:
-            self.r("DS-0.1", "project", "fail", "no token files found by the wiring's `tokens` globs")
+            self.missing("DS-0.1", "project", "no token files found by the wiring's `tokens` globs")
         else:
             non = []
             for t in tokens:
@@ -576,9 +679,10 @@ class Eval:
                    f"{len(tokens)} token files" + (f"; not DTCG ($value missing): {', '.join(non[:5])}" if non else
                                                    ", DTCG-shaped (tier and mode checks run in phase 2)"))
         contracts = _walk(self.project, self.w["contracts"], limit=400)
-        self.r("DS-0.5", "project", "pass" if contracts else "fail",
-               f"{len(contracts)} component contracts (schema v0.2 validation runs in phase 2)" if contracts
-               else "no component contracts found by the wiring's `contracts` globs")
+        if contracts:
+            self.r("DS-0.5", "project", "pass", f"{len(contracts)} component contracts (schema v0.2 validation runs in phase 2)")
+        else:
+            self.missing("DS-0.5", "project", "no component contracts found by the wiring's `contracts` globs")
 
     # -- P2
     def p2(self) -> None:
@@ -595,7 +699,10 @@ class Eval:
                     problems.append(f"{(o or {}).get('id', '?')} missing {', '.join(miss)}")
         if not roles or not (roles.get("roles") if isinstance(roles, dict) else None):
             problems.append("no roles.yaml roles")
-        self.r("IA-01", "project", "fail" if problems else "pass", "; ".join(problems) or "object model and roles complete")
+        if problems and all(x.startswith("no ") for x in problems):
+            self.missing("IA-01", "project", "; ".join(problems))
+        else:
+            self.r("IA-01", "project", "fail" if problems else "pass", "; ".join(problems) or "object model and roles complete")
         site = _read_yaml(m / "sitemap.yaml") if (m / "sitemap.yaml").is_file() else None
         vocab = _read_yaml(m / "vocabulary.yaml") if (m / "vocabulary.yaml").is_file() else None
         problems = []
@@ -608,7 +715,10 @@ class Eval:
                 problems.append(f"{(n or {}).get('id', '?')} label_source {src!r} is not a known INS or ASM")
         if not vocab or not (vocab.get("terms") if isinstance(vocab, dict) else None):
             problems.append("no vocabulary.yaml terms")
-        self.r("IA-02", "project", "fail" if problems else "pass", "; ".join(problems[:6]) or "sitemap labels sourced, vocabulary present")
+        if problems and all(x.startswith("no ") for x in problems):
+            self.missing("IA-02", "project", "; ".join(problems))
+        else:
+            self.r("IA-02", "project", "fail" if problems else "pass", "; ".join(problems[:6]) or "sitemap labels sourced, vocabulary present")
 
     # -- G0, G1, specified, baselines
     def screens(self) -> None:
@@ -797,13 +907,16 @@ def derive_requests(ev: Eval) -> list[dict]:
         t = _trigger_for(ev.policy, x["check"])
         if not t:
             continue
+        if x.get("adopt"):
+            eq = ev.policy["equivalents"][x["check"]]
+            t = {**t, "call": eq["call"], "then": [], "need": eq["need"]}
         key = (t["call"], x["subject"], x["check"])
         if key in seen:
             continue
         seen.add(key)
         reqs.append({"from_check": x["check"], "to": t["call"], "then": t.get("then", []), "need": t["need"],
                      "subject": x["subject"], "blocking": t["blocks"] not in ("warn", "nothing"),
-                     "resume": t["resume"], "why": x["evidence"]})
+                     "resume": t["resume"], "why": x["evidence"], "sources": x.get("adopt", [])[:20]})
     for sid, b in ev.briefs.items():
         if b.get("spec_missing"):
             t = _trigger_for(ev.policy, "SPEC")
@@ -873,7 +986,7 @@ def append_request(results: Path, req: dict, loop_guard: int) -> dict:
         return next(e for e in same if e.get("status") == "open")
     n = 1 + max([int(str(e.get("id", "REQ-0"))[4:] or 0) for e in existing] or [0])
     rec = {"id": f"REQ-{n:04d}", **{k: req[k] for k in ("from_check", "to", "need", "subject", "blocking")},
-           "then": req.get("then", []), "resume": req.get("resume"), "status": "open",
+           "then": req.get("then", []), "resume": req.get("resume"), "sources": req.get("sources", []), "status": "open",
            "escalate": len(same) + 1 >= loop_guard, "at": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")}
     results.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as fh:
@@ -951,6 +1064,7 @@ def cmd_context(args) -> int:
     project, policy, wiring, profile, cls = _prepare(args)
     found = context_sources(project, policy)
     n = {k: len(found[k]) for k in ("repo_docs", "agent_context", "design_sources", "workspace")}
+    n["design_sources"] += len(found.get("links", []))
     print(f"context for {project.name} ({profile}): {n['repo_docs']} repo docs, {n['agent_context']} agent-context files, "
           f"{n['design_sources']} design sources, {n['workspace']} workspace notes")
     if args.write:
@@ -984,14 +1098,18 @@ def cmd_census(args) -> int:
         "routes_declared": len(wiring.get("routes") or []),
         "baselines": len(list((design / "baselines").rglob("*.png"))) if (design / "baselines").is_dir() else 0,
     }
+    adoptable = {c: equivalents(project, policy, c, wiring["results_dir"]) for c in policy.get("equivalents", {}) if not c.startswith("$")}
     out = {"project": project.name, "profile": profile, "context": {k: len(v) for k, v in found.items() if isinstance(v, list)},
-           "artifacts": counts, "visual": "rendering runs in phase 2"}
+           "artifacts": counts, "existing_work": {c: len(v) for c, v in adoptable.items()},
+           "existing_runners": found.get("runners", {}), "visual": "rendering runs in phase 2"}
     if args.json:
         print(json.dumps(out, indent=2))
     else:
         print(f"census {project.name} ({profile})")
         print("  context:   " + ", ".join(f"{k} {v}" for k, v in out["context"].items()))
         print("  artifacts: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
+        print("  existing:  " + ", ".join(f"{k} {v}" for k, v in out["existing_work"].items()) + "  (own-form work to adopt)")
+        print("  runners:   " + ("; ".join(f"{g} {', '.join(v)}" for g, v in out["existing_runners"].items()) or "none"))
         print("  visual:    rendering runs in phase 2")
     return 0
 
@@ -1169,12 +1287,40 @@ def self_test() -> int:
         _exclude_locally(proj, ".design-harness")
         ok("/.design-harness/" in (proj / ".git" / "info" / "exclude").read_text(), "employer results stay untracked")
         ok(resolve_profile(proj, policy, "personal-solo")[1] in ("local-only", "commit"), "profile what-if resolves")
-        bad = json.loads(json.dumps(policy))
-        bad["checks"].append(dict(bad["checks"][0]))
-        ok(any("bound twice" in e for e in check_policy(bad)), "check refuses a twice-bound ID")
-        late = json.loads(json.dumps(policy))
-        late["enforcement"]["until"] = "2000-01-01"
-        ok(blocking_now(late) and not blocking_now(policy, _dt.date(2026, 12, 10)), "warn-only window then blocking")
+    with tempfile.TemporaryDirectory() as tmp:
+        # A built project with its own research, theme, DS package and app-flow doc, but no harness files.
+        own = Path(tmp) / "own"
+        (own / "docs" / "research").mkdir(parents=True)
+        (own / "docs" / "research" / "interviews.md").write_text("# Interviews\n")
+        (own / "APP_FLOW.md").write_text("# App flow\n\nGo to [design](https://www.figma.com/design/AbCdEfGhIjKlMnOpQrStUv/x).\n")
+        (own / "src").mkdir()
+        (own / "src" / "app-theme.css").write_text(":root {\n" + "".join(f"  --c{i}: #000;\n" for i in range(9)) + "}\n")
+        (own / "package.json").write_text(json.dumps({"dependencies": {"@acme/ui": "1", "@acme/tokens": "1"},
+                                                      "scripts": {"a11y": "x", "shots": "y", "lint:tokens": "z"}}))
+        ev5 = Eval(own, policy, load_wiring(own, policy))
+        ev5.run()
+        st5 = {x["check"]: x["status"] for x in ev5.results if x["subject"] == "project"}
+        ok(all(st5.get(c) == "warn" for c in ("UR-02", "DS-0.1", "DS-0.5", "IA-01", "IA-02")),
+           "own-form research, tokens, DS package and app flow warn instead of failing")
+        r5 = derive_requests(ev5)
+        ok(any(r["to"] == "ux.adopt" and "docs/research/interviews.md" in r["sources"] for r in r5)
+           and any(r["to"] == "ds.adopt" and "package @acme/tokens" in r["sources"] for r in r5),
+           "plan adopts existing work instead of starting over")
+        f5 = context_sources(own, policy)
+        ok(f5["runners"] == {"G2": ["lint:tokens"], "G4": ["shots"], "G5": ["a11y"]}, "existing gate runners are found")
+        ok(any("AbCdEfGhIjKlMnOpQrStUv" in x for x in f5["links"]), "Figma links in docs become design sources")
+        (own / "src" / "app-theme.css").write_text(":root { --a: 1; }\n")
+        (own / "package.json").write_text("{}")
+        (own / "docs" / "research" / "interviews.md").unlink()
+        ev6 = Eval(own, policy, load_wiring(own, policy))
+        ev6.run()
+        ok({x["check"]: x["status"] for x in ev6.results}.get("DS-0.1") == "fail", "a tiny CSS file is not a token set")
+    bad = json.loads(json.dumps(policy))
+    bad["checks"].append(dict(bad["checks"][0]))
+    ok(any("bound twice" in e for e in check_policy(bad)), "check refuses a twice-bound ID")
+    late = json.loads(json.dumps(policy))
+    late["enforcement"]["until"] = "2000-01-01"
+    ok(blocking_now(late) and not blocking_now(policy, _dt.date(2026, 12, 10)), "warn-only window then blocking")
     print(f"{'OK' if not fails else 'FAILED'}: design-harness self-test ({len(fails)} failures)")
     return 1 if fails else 0
 

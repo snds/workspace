@@ -40,6 +40,10 @@ Policy: `02-shared-references/design-harness/design-harness.json`. Tool:
    state of every screen, and per-harness readiness. Add `--write` to save results and requests.
 3. **Plan.** `design-harness.py plan <project>` lists the steps in order. Same group number means
    the steps can run in parallel.
+   A project that already has its own research, theme, design system package or app-flow doc
+   gets `warn`, not `fail`, and the plan calls `ux.adopt` or `ds.adopt` with the files found.
+   Adopt means turning that work into the harness's records with a source on each. Never
+   redo research, tokens or IA that the project already has.
 4. **Do the step, in the right harness.** Each step names a routine, such as `ux.brief` or
    `ds.contract`. Use the matching template in the policy folder and the depth skill below, then
    evaluate again.
@@ -51,6 +55,7 @@ Policy: `02-shared-references/design-harness/design-harness.json`. Tool:
 
 | Routine | Depth skills |
 |---|---|
+| `ux.adopt`, `ds.adopt` | The same skills as the routine they stand in for; cite the adopted file on every record |
 | `ux.research-intake`, `ux.find-or-assume`, `ux.plan-study` | `lead-research`, `research-synthesis`, `ux-research-synthesis` |
 | `ux.ia-model`, `ux.flow` | `ia-mental-models`, `ia-navigation-systems`, `ux-interaction-design`, delivery playbook 06 |
 | `ux.brief`, `ux.spec`, `ux.critic` | `lead-ux-designer`, `lead-ui-designer`, `lead-content-designer` |
