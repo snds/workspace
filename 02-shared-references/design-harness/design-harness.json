@@ -89,7 +89,13 @@
       "CHANGELOG.md",
       "PRD*.md",
       "SPEC*.md",
-      "specs/**/*.md"
+      "specs/**/*.md",
+      "APP_FLOW.md",
+      "DECISIONS.md",
+      "ARCHITECTURE.md",
+      "IMPLEMENTATION_PLAN.md",
+      "ROADMAP.md",
+      "DESIGN.md"
     ],
     "agent_context": [
       "AGENTS.md",
@@ -1640,6 +1646,7 @@
   ],
   "routines": {
     "ux": [
+      "adopt",
       "research-intake",
       "find-or-assume",
       "plan-study",
@@ -1652,6 +1659,7 @@
       "critic"
     ],
     "ds": [
+      "adopt",
       "foundations",
       "contract",
       "gate",
@@ -1679,5 +1687,82 @@
     "A rule that no tool can check is recorded as human-only, never dropped; human-only stays open until a SIG closes it.",
     "A skip must carry a reason.",
     "Employer repos: results and context stay in the repo's untracked results folder; nothing is copied into the workspace."
-  ]
+  ],
+  "equivalents": {
+    "$comment": "Work a project already has in its own form. When a harness-format artifact is missing but one of these is found, the check warns instead of failing and the plan calls <harness>.adopt to bring the existing work in, instead of starting from nothing.",
+    "UR-02": {
+      "call": "ux.adopt",
+      "need": "insight",
+      "files": [
+        "docs/research/**/*.md",
+        "research/**/*.md",
+        "**/insights/**/*.md",
+        "**/interviews/**/*.md",
+        "**/*persona*.md",
+        "**/*journey*.md",
+        "**/*usability*.md"
+      ]
+    },
+    "DS-0.1": {
+      "call": "ds.adopt",
+      "need": "tokens",
+      "files": [
+        "**/*.tokens.*",
+        "**/tokens/**/*.css",
+        "**/tokens.css",
+        "**/*theme*.css",
+        "**/style-dictionary.config.*",
+        "**/terrazzo.config.*"
+      ],
+      "deps": "(^|/|-)tokens($|-)|design-tokens",
+      "css_vars_min": 8
+    },
+    "DS-0.5": {
+      "call": "ds.adopt",
+      "need": "component-contract",
+      "files": [
+        "**/*.stories.*",
+        "**/*.figma.ts",
+        "**/*.figma.tsx",
+        "dsa.config.json",
+        "**/*catalog*.md"
+      ],
+      "deps": "(^@[^/]+/ui$)|design-system|(^@[^/]+/components$)"
+    },
+    "IA-01": {
+      "call": "ux.adopt",
+      "need": "object-model",
+      "files": [
+        "APP_FLOW.md",
+        "**/APP_FLOW.md",
+        "**/*app-flow*.md",
+        "**/*domain-model*.md",
+        "**/*data-model*.md",
+        "**/*entities*.md",
+        "docs/ia/**"
+      ]
+    },
+    "IA-02": {
+      "call": "ux.adopt",
+      "need": "object-model",
+      "files": [
+        "APP_FLOW.md",
+        "**/APP_FLOW.md",
+        "**/*sitemap*",
+        "**/*navigation*.md",
+        "**/*glossary*.md",
+        "**/*vocabulary*.md",
+        "**/route.ts",
+        "**/routes.e2e.*",
+        "docs/help/**/*.md"
+      ]
+    }
+  },
+  "existing_runners": {
+    "$comment": "package.json scripts that already do a gate's job. Reported by census, context and evaluate so phase 2 wires them instead of adding a second runner.",
+    "G2": "lint|stylelint|eslint|vale|words|ratchet|dsa|drift|deslint",
+    "G3": "aria|snapshot",
+    "G4": "shots|screenshot|visual|chromatic|argos|percy|loki",
+    "G5": "a11y|axe|pa11y|contrast|e2e|playwright"
+  }
 }

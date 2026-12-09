@@ -46,6 +46,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -250,6 +251,15 @@ def check_policy(policy: dict) -> list[str]:
                 errs.append(f"trigger {t['id']} calls unknown routine {call}")
         if t["need"].split(" or ")[0] not in artifacts:
             errs.append(f"trigger {t['id']} needs unknown artifact {t['need']}")
+    for cid, eq in (policy.get("equivalents") or {}).items():
+        if cid.startswith("$"):
+            continue
+        if cid not in seen:
+            errs.append(f"equivalents name unknown check {cid}")
+        if eq.get("call") not in routines:
+            errs.append(f"equivalents for {cid} call unknown routine {eq.get('call')}")
+        if eq.get("need") not in artifacts:
+            errs.append(f"equivalents for {cid} need unknown artifact {eq.get('need')}")
     for name, pat in policy.get("id_patterns", {}).items():
         try:
             re.compile(pat)
@@ -321,7 +331,7 @@ def load_wiring(project: Path, policy: dict) -> dict:
     w = {"design_dir": d["design_dir"], "results_dir": d["results_dir"],
          "tokens": ["**/tokens/**/*.json", "**/*.tokens.json"],
          "contracts": ["**/*.contract.json", "**/*.contract.yaml", "**/contracts/**/*.json"],
-         "stories": ["**/*.stories.*"], "routes": [], "app_url": None, "start": None, "figma": []}
+         "stories": ["**/*.stories.*"], "routes": [], "app_url": None, "start": None, "figma": [], "upstream_ds": [], "tokens_exclude": []}
     for cand in (project / d["wiring_file"], project / d["results_dir"] / "wiring.json"):
         if cand.is_file():
             try:
@@ -345,6 +355,116 @@ def _walk(project: Path, patterns: list[str], limit: int = 400) -> list[Path]:
                 if len(out) >= limit:
                     return out
     return sorted(out)
+
+
+def _package_jsons(project: Path) -> list[Path]:
+    return [p for p in _walk(project, ["package.json", "**/package.json"], limit=60)
+            if "vendor" not in p.relative_to(project).parts]
+
+
+def _deps(project: Path) -> set[str]:
+    out: set[str] = set()
+    for p in _package_jsons(project):
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for k in ("dependencies", "devDependencies", "peerDependencies"):
+            out |= set((data.get(k) or {}).keys())
+    return out
+
+
+def existing_runners(project: Path, policy: dict) -> dict[str, list[str]]:
+    """Gate -> package.json scripts that already do that gate's job (`app:script`)."""
+    pats = {g: re.compile(rf"(^|[:_\-/]|\b)({rx})", re.I) for g, rx in policy.get("existing_runners", {}).items()
+            if not g.startswith("$")}
+    out: dict[str, list[str]] = {}
+    for p in _package_jsons(project):
+        try:
+            scripts = json.loads(p.read_text(encoding="utf-8")).get("scripts") or {}
+        except (OSError, ValueError):
+            continue
+        where = p.parent.relative_to(project).as_posix()
+        for name in scripts:
+            if name in ("check", "test", "build", "dev", "preview", "typecheck"):
+                continue
+            for g, rx in pats.items():
+                if rx.search(name):
+                    out.setdefault(g, []).append(f"{'' if where == '.' else where + ':'}{name}")
+    return {g: sorted(set(v)) for g, v in sorted(out.items())}
+
+
+def equivalents(project: Path, policy: dict, check: str, results_dir: str) -> list[str]:
+    """Existing work in the project's own form that a missing harness artifact can be adopted from."""
+    spec = (policy.get("equivalents") or {}).get(check)
+    if not spec:
+        return []
+    found = [p.relative_to(project).as_posix() for p in _walk(project, spec.get("files", []), limit=200)
+             if results_dir not in p.as_posix()]
+    if spec.get("css_vars_min"):
+        found = [f for f in found if not f.endswith(".css") or
+                 len(re.findall(r"^\s*--[\w-]+\s*:", (project / f).read_text(encoding="utf-8", errors="replace"), re.M))
+                 >= spec["css_vars_min"]]
+    if spec.get("deps"):
+        rx = re.compile(spec["deps"])
+        found += [f"package {d}" for d in sorted(_deps(project)) if rx.search(d)]
+    return found
+
+
+def package_files(project: Path, spec: str, limit: int = 400) -> list[tuple[str, str]]:
+    """Files inside a consumed package, for a wiring entry `pkg:<name>:<glob>`.
+
+    Looks in node_modules/<name>/ first, then in a vendored tarball under the project whose file
+    name is the package's npm pack name plus a version (npm pack layout, files under `package/`).
+    Returns (label, text) pairs; label is `<name>/<path in package>`."""
+    _, name, glob = spec.split(":", 2)
+    out: list[tuple[str, str]] = []
+    nm = project / "node_modules" / name
+    if nm.is_dir():
+        for f in sorted(nm.rglob("*")):
+            rel = f.relative_to(nm).as_posix()
+            if f.is_file() and (fnmatch.fnmatch(rel, glob) or fnmatch.fnmatch(rel, glob.replace("**/", ""))):
+                out.append((f"{name}/{rel}", f.read_text(encoding="utf-8", errors="replace")))
+                if len(out) >= limit:
+                    break
+        return out
+    stems = {name.lstrip("@").replace("/", "-"), name.split("/")[-1]}  # npm pack names a scoped tarball scope-name-x.y.z
+    for dirpath, dirnames, filenames in os.walk(project):
+        dirnames[:] = [x for x in dirnames if x not in SKIP_DIRS]
+        for fn in sorted(filenames):
+            if not (any(re.match(rf"{re.escape(st)}-\d", fn) for st in stems) and fn.endswith((".tgz", ".tar.gz"))):
+                continue
+            try:
+                with tarfile.open(Path(dirpath) / fn, "r:gz") as tar:
+                    for m in tar.getmembers():
+                        rel = m.name.split("/", 1)[1] if "/" in m.name else m.name
+                        if m.isfile() and (fnmatch.fnmatch(rel, glob) or fnmatch.fnmatch(rel, glob.replace("**/", ""))):
+                            fh = tar.extractfile(m)  # read in memory only; nothing is written to disk
+                            out.append((f"{name}/{rel} (in {fn})", fh.read().decode("utf-8", "replace") if fh else ""))
+                            if len(out) >= limit:
+                                return out
+            except (OSError, tarfile.TarError):
+                continue
+            return out
+    return out
+
+
+def figma_and_artifact_links(project: Path, limit: int = 20) -> list[str]:
+    """Figma files and Claude artifact links named anywhere in the repo's docs and JSON."""
+    rx = re.compile(r"figma\.com/(?:design|file|board|proto)/([A-Za-z0-9]{10,})|\"file(?:_?[Kk]ey)?\"\s*:\s*\"([A-Za-z0-9]{22})\b|"
+                    r"(claude\.ai/artifact/[A-Za-z0-9]{10,})")
+    seen: dict[str, str] = {}
+    for p in _walk(project, ["*.md", "**/*.md", "**/*figma*.json", "*.json"], limit=400):
+        try:
+            text = p.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for m in rx.finditer(text):
+            key = f"Figma file {m.group(1) or m.group(2)}" if (m.group(1) or m.group(2)) else m.group(3)
+            seen.setdefault(key, p.relative_to(project).as_posix())
+            if len(seen) >= limit:
+                break
+    return [f"{k} (named in `{v}`)" for k, v in seen.items()]
 
 
 def _exclude_locally(project: Path, results_dir: str) -> None:
@@ -381,6 +501,8 @@ def context_sources(project: Path, policy: dict) -> dict:
                 pass
             items.append({"path": rel, "first_line": first})
         found[group] = items
+    found["links"] = figma_and_artifact_links(project)
+    found["runners"] = existing_runners(project, policy)
     found["git"] = _git_facts(project)
     found["workspace"] = _workspace_matches(project, found["git"])
     return found
@@ -428,8 +550,16 @@ def render_sources(found: dict) -> str:
     for group, label in labels.items():
         out.append(f"### {label}\n")
         items = found.get(group, [])
-        out += [f"- `{i['path']}`: {i['first_line']}" for i in items] or ["- none found"]
+        out += [f"- `{i['path']}`: {i['first_line']}" for i in items]
+        if group == "design_sources":
+            out += [f"- {x}" for x in found.get("links", [])]
+        if out[-1].endswith("\n") or out[-1].startswith("###"):
+            out.append("- none found")
         out.append("")
+    out.append("### Existing gate runners\n")
+    runners = found.get("runners") or {}
+    out += [f"- {g}: {', '.join(v)}" for g, v in runners.items()] or ["- none found"]
+    out.append("")
     out.append("### Workspace context\n")
     out += [f"- `{p}`" for p in found.get("workspace", [])] or ["- none found"]
     out.append("")
@@ -440,7 +570,9 @@ def render_sources(found: dict) -> str:
         out += [f"- `{c}`" for c in g.get("recent", [])[:10]]
     else:
         out.append("- not a git checkout")
-    out.append("\n### Live visual state\n\n- Rendering runs in phase 2; list any screenshots or Figma links by hand until then.\n")
+    out.append("\n### Live visual state\n\n- Rendering runs in phase 2"
+               + ("; the project's own screenshot runner is listed under G4 above" if runners.get("G4") else "")
+               + ". List any screenshots or Figma links by hand until then.\n")
     return "\n".join(out)
 
 
@@ -490,6 +622,16 @@ class Eval:
         self.results.append({"check": check, "gate": c["gate"], "harness": c["harness"], "tag": c["tag"],
                              "subject": subject, "status": status, "evidence": evidence})
 
+    def missing(self, check: str, subject: str, evidence: str) -> None:
+        """A harness-format artifact is absent: warn and adopt when the project has its own form of it, else fail."""
+        eq = equivalents(self.project, self.policy, check, self.w["results_dir"])
+        if not eq:
+            self.r(check, subject, "fail", evidence)
+            return
+        shown = ", ".join(eq[:4]) + (f" and {len(eq) - 4} more" if len(eq) > 4 else "")
+        self.r(check, subject, "warn", f"{evidence}; the project has its own: {shown}. Adopt it, do not start over")
+        self.results[-1]["adopt"] = eq
+
     def _match(self, kind: str, value: Any) -> bool:
         return isinstance(value, str) and re.match(self.ids[kind], value) is not None
 
@@ -524,7 +666,7 @@ class Eval:
         req = self.policy["artifacts"]["insight"]["required"]
         files = sorted((self.design / "insights").glob("INS-*.md"))
         if not files:
-            self.r("UR-02", "project", "fail", f"no insights in {self.w['design_dir']}/insights/")
+            self.missing("UR-02", "project", f"no insights in {self.w['design_dir']}/insights/")
         bad = []
         for f in files:
             fm = frontmatter(f.read_text(encoding="utf-8")) or {}
@@ -560,25 +702,34 @@ class Eval:
 
     # -- P1
     def p1(self) -> None:
-        tokens = _walk(self.project, self.w["tokens"], limit=200)
-        tokens = [t for t in tokens if self.w["results_dir"] not in t.as_posix()]
+        local = [g for g in self.w["tokens"] if not g.startswith("pkg:")]
+        tokens = [(t.relative_to(self.project).as_posix(), t.read_text(encoding="utf-8", errors="replace"))
+                  for t in _walk(self.project, local, limit=200) if self.w["results_dir"] not in t.as_posix()]
+        for g in self.w["tokens"]:
+            if g.startswith("pkg:"):
+                tokens += package_files(self.project, g, limit=200)
+        drop = self.w.get("tokens_exclude") or []  # e.g. a Figma parity snapshot shipped beside the tokens
+        tokens = [(label, text) for label, text in tokens
+                  if not any(fnmatch.fnmatch(label.split(" (in ")[0], x) for x in drop)]
         if not tokens:
-            self.r("DS-0.1", "project", "fail", "no token files found by the wiring's `tokens` globs")
+            self.missing("DS-0.1", "project", "no token files found by the wiring's `tokens` globs")
         else:
-            non = []
-            for t in tokens:
-                try:
-                    if '"$value"' not in t.read_text(encoding="utf-8", errors="replace"):
-                        non.append(t.relative_to(self.project).as_posix())
-                except OSError:
-                    non.append(t.name)
+            non = [label for label, text in tokens if '"$value"' not in text]
+            pkgs = sorted({g.split(":")[1] for g in self.w["tokens"] if g.startswith("pkg:")
+                           and any(label.startswith(g.split(":")[1] + "/") for label, _ in tokens)})
             self.r("DS-0.1", "project", "fail" if non else "pass",
-                   f"{len(tokens)} token files" + (f"; not DTCG ($value missing): {', '.join(non[:5])}" if non else
-                                                   ", DTCG-shaped (tier and mode checks run in phase 2)"))
+                   f"{len(tokens)} token files" + (f" (from {', '.join(pkgs)})" if pkgs else "")
+                   + (f"; not DTCG ($value missing): {', '.join(non[:5])}" if non else
+                      ", DTCG-shaped (tier and mode checks run in phase 2)"))
         contracts = _walk(self.project, self.w["contracts"], limit=400)
-        self.r("DS-0.5", "project", "pass" if contracts else "fail",
-               f"{len(contracts)} component contracts (schema v0.2 validation runs in phase 2)" if contracts
-               else "no component contracts found by the wiring's `contracts` globs")
+        upstream = self.w.get("upstream_ds") or []
+        if contracts:
+            self.r("DS-0.5", "project", "pass", f"{len(contracts)} component contracts (schema v0.2 validation runs in phase 2)")
+        elif upstream:
+            self.r("DS-0.5", "project", "skip", f"components come from {', '.join(upstream)}; their contracts are checked "
+                   "in that system's own repo, and this project's gaps go there as GAP records")
+        else:
+            self.missing("DS-0.5", "project", "no component contracts found by the wiring's `contracts` globs")
 
     # -- P2
     def p2(self) -> None:
@@ -595,7 +746,10 @@ class Eval:
                     problems.append(f"{(o or {}).get('id', '?')} missing {', '.join(miss)}")
         if not roles or not (roles.get("roles") if isinstance(roles, dict) else None):
             problems.append("no roles.yaml roles")
-        self.r("IA-01", "project", "fail" if problems else "pass", "; ".join(problems) or "object model and roles complete")
+        if problems and all(x.startswith("no ") for x in problems):
+            self.missing("IA-01", "project", "; ".join(problems))
+        else:
+            self.r("IA-01", "project", "fail" if problems else "pass", "; ".join(problems) or "object model and roles complete")
         site = _read_yaml(m / "sitemap.yaml") if (m / "sitemap.yaml").is_file() else None
         vocab = _read_yaml(m / "vocabulary.yaml") if (m / "vocabulary.yaml").is_file() else None
         problems = []
@@ -608,7 +762,10 @@ class Eval:
                 problems.append(f"{(n or {}).get('id', '?')} label_source {src!r} is not a known INS or ASM")
         if not vocab or not (vocab.get("terms") if isinstance(vocab, dict) else None):
             problems.append("no vocabulary.yaml terms")
-        self.r("IA-02", "project", "fail" if problems else "pass", "; ".join(problems[:6]) or "sitemap labels sourced, vocabulary present")
+        if problems and all(x.startswith("no ") for x in problems):
+            self.missing("IA-02", "project", "; ".join(problems))
+        else:
+            self.r("IA-02", "project", "fail" if problems else "pass", "; ".join(problems[:6]) or "sitemap labels sourced, vocabulary present")
 
     # -- G0, G1, specified, baselines
     def screens(self) -> None:
@@ -683,6 +840,12 @@ class Eval:
                     self.briefs[scr] = {"dir": self.design / "screens" / scr, "fm": None, "orphan": "flow"}
                     self.r("UX-01", scr, "fail", f"named by {fl.get('id', '?')} {(s or {}).get('id', '')} but has no brief")
                     known.add(scr)
+        covered = {(b.get("fm") or {}).get("nav") for b in self.briefs.values()}
+        for n in getattr(self, "nav", None) or []:
+            nid, route = (n or {}).get("id"), (n or {}).get("route")
+            if nid and nid not in covered and route in (self.w.get("routes") or []):
+                self.r("UX-01", nid, "fail", f"built route {route} has no screen brief; write one with `nav: {nid}` "
+                       "and `origin: inferred` from the built screen, then have a person confirm it")
         routes = self.w.get("routes") or []
         if routes and getattr(self, "nav", None) is not None:
             site = {(n or {}).get("route") for n in self.nav}
@@ -797,13 +960,16 @@ def derive_requests(ev: Eval) -> list[dict]:
         t = _trigger_for(ev.policy, x["check"])
         if not t:
             continue
+        if x.get("adopt"):
+            eq = ev.policy["equivalents"][x["check"]]
+            t = {**t, "call": eq["call"], "then": [], "need": eq["need"]}
         key = (t["call"], x["subject"], x["check"])
         if key in seen:
             continue
         seen.add(key)
         reqs.append({"from_check": x["check"], "to": t["call"], "then": t.get("then", []), "need": t["need"],
                      "subject": x["subject"], "blocking": t["blocks"] not in ("warn", "nothing"),
-                     "resume": t["resume"], "why": x["evidence"]})
+                     "resume": t["resume"], "why": x["evidence"], "sources": x.get("adopt", [])[:20]})
     for sid, b in ev.briefs.items():
         if b.get("spec_missing"):
             t = _trigger_for(ev.policy, "SPEC")
@@ -813,6 +979,11 @@ def derive_requests(ev: Eval) -> list[dict]:
 
 
 def _rank(ev: Eval, sid: str) -> tuple:
+    if sid.startswith("NAV-"):  # a built route with no brief: top-level places first, then the busiest hubs
+        nav = getattr(ev, "nav", None) or []
+        me = next((n for n in nav if (n or {}).get("id") == sid), {}) or {}
+        kids = sum(1 for n in nav if (n or {}).get("parent") == sid)
+        return (0 if me.get("parent") in (None, "null") else 1, -kids, 9, sid)
     fm = (ev.briefs.get(sid) or {}).get("fm") or {}
     cost = {"high": 0, "medium": 1, "low": 2}.get(str(fm.get("cost_of_mistake")), 3)
     freq = {"daily": 0, "weekly": 1, "monthly": 2}.get(str(fm.get("frequency")), 3)
@@ -873,7 +1044,7 @@ def append_request(results: Path, req: dict, loop_guard: int) -> dict:
         return next(e for e in same if e.get("status") == "open")
     n = 1 + max([int(str(e.get("id", "REQ-0"))[4:] or 0) for e in existing] or [0])
     rec = {"id": f"REQ-{n:04d}", **{k: req[k] for k in ("from_check", "to", "need", "subject", "blocking")},
-           "then": req.get("then", []), "resume": req.get("resume"), "status": "open",
+           "then": req.get("then", []), "resume": req.get("resume"), "sources": req.get("sources", []), "status": "open",
            "escalate": len(same) + 1 >= loop_guard, "at": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")}
     results.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as fh:
@@ -927,7 +1098,8 @@ def cmd_check(_args) -> int:
 def cmd_wire(args) -> int:
     project, policy, wiring, profile, cls = _prepare(args)
     target = project / (policy["defaults"]["wiring_file"] if cls == "commit" else f"{wiring['results_dir']}/wiring.json")
-    body = {k: wiring[k] for k in ("design_dir", "results_dir", "tokens", "contracts", "stories", "routes", "app_url", "start", "figma")}
+    body = {k: wiring[k] for k in ("design_dir", "results_dir", "tokens", "tokens_exclude", "contracts", "stories", "routes",
+                                 "app_url", "start", "figma", "upstream_ds")}
     print(f"profile {profile} ({cls}); wiring -> {target.relative_to(project)}")
     if not args.write:
         print(json.dumps(body, indent=2))
@@ -951,6 +1123,7 @@ def cmd_context(args) -> int:
     project, policy, wiring, profile, cls = _prepare(args)
     found = context_sources(project, policy)
     n = {k: len(found[k]) for k in ("repo_docs", "agent_context", "design_sources", "workspace")}
+    n["design_sources"] += len(found.get("links", []))
     print(f"context for {project.name} ({profile}): {n['repo_docs']} repo docs, {n['agent_context']} agent-context files, "
           f"{n['design_sources']} design sources, {n['workspace']} workspace notes")
     if args.write:
@@ -978,20 +1151,26 @@ def cmd_census(args) -> int:
         "insights": len(list((design / "insights").glob("INS-*.md"))),
         "screens": len(list((design / "screens").glob("SCR-*"))),
         "flows": len(list((design / "flows").glob("FLOW-*"))),
-        "token_files": len(_walk(project, wiring["tokens"], 200)),
+        "token_files": len(_walk(project, [g for g in wiring["tokens"] if not g.startswith("pkg:")], 200))
+        + sum(1 for g in wiring["tokens"] if g.startswith("pkg:") for label, _ in package_files(project, g, 200)
+              if not any(fnmatch.fnmatch(label.split(" (in ")[0], x) for x in wiring.get("tokens_exclude") or [])),
         "contracts": len(_walk(project, wiring["contracts"], 400)),
         "stories": len(_walk(project, wiring["stories"], 400)),
         "routes_declared": len(wiring.get("routes") or []),
         "baselines": len(list((design / "baselines").rglob("*.png"))) if (design / "baselines").is_dir() else 0,
     }
+    adoptable = {c: equivalents(project, policy, c, wiring["results_dir"]) for c in policy.get("equivalents", {}) if not c.startswith("$")}
     out = {"project": project.name, "profile": profile, "context": {k: len(v) for k, v in found.items() if isinstance(v, list)},
-           "artifacts": counts, "visual": "rendering runs in phase 2"}
+           "artifacts": counts, "existing_work": {c: len(v) for c, v in adoptable.items()},
+           "existing_runners": found.get("runners", {}), "visual": "rendering runs in phase 2"}
     if args.json:
         print(json.dumps(out, indent=2))
     else:
         print(f"census {project.name} ({profile})")
         print("  context:   " + ", ".join(f"{k} {v}" for k, v in out["context"].items()))
         print("  artifacts: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
+        print("  existing:  " + ", ".join(f"{k} {v}" for k, v in out["existing_work"].items()) + "  (own-form work to adopt)")
+        print("  runners:   " + ("; ".join(f"{g} {', '.join(v)}" for g, v in out["existing_runners"].items()) or "none"))
         print("  visual:    rendering runs in phase 2")
     return 0
 
@@ -1169,12 +1348,57 @@ def self_test() -> int:
         _exclude_locally(proj, ".design-harness")
         ok("/.design-harness/" in (proj / ".git" / "info" / "exclude").read_text(), "employer results stay untracked")
         ok(resolve_profile(proj, policy, "personal-solo")[1] in ("local-only", "commit"), "profile what-if resolves")
-        bad = json.loads(json.dumps(policy))
-        bad["checks"].append(dict(bad["checks"][0]))
-        ok(any("bound twice" in e for e in check_policy(bad)), "check refuses a twice-bound ID")
-        late = json.loads(json.dumps(policy))
-        late["enforcement"]["until"] = "2000-01-01"
-        ok(blocking_now(late) and not blocking_now(policy, _dt.date(2026, 12, 10)), "warn-only window then blocking")
+    with tempfile.TemporaryDirectory() as tmp:
+        # A built project with its own research, theme, DS package and app-flow doc, but no harness files.
+        own = Path(tmp) / "own"
+        (own / "docs" / "research").mkdir(parents=True)
+        (own / "docs" / "research" / "interviews.md").write_text("# Interviews\n")
+        (own / "APP_FLOW.md").write_text("# App flow\n\nGo to [design](https://www.figma.com/design/AbCdEfGhIjKlMnOpQrStUv/x).\n")
+        (own / "src").mkdir()
+        (own / "src" / "app-theme.css").write_text(":root {\n" + "".join(f"  --c{i}: #000;\n" for i in range(9)) + "}\n")
+        (own / "package.json").write_text(json.dumps({"dependencies": {"@acme/ui": "1", "@acme/tokens": "1"},
+                                                      "scripts": {"a11y": "x", "shots": "y", "lint:tokens": "z"}}))
+        ev5 = Eval(own, policy, load_wiring(own, policy))
+        ev5.run()
+        st5 = {x["check"]: x["status"] for x in ev5.results if x["subject"] == "project"}
+        ok(all(st5.get(c) == "warn" for c in ("UR-02", "DS-0.1", "DS-0.5", "IA-01", "IA-02")),
+           "own-form research, tokens, DS package and app flow warn instead of failing")
+        r5 = derive_requests(ev5)
+        ok(any(r["to"] == "ux.adopt" and "docs/research/interviews.md" in r["sources"] for r in r5)
+           and any(r["to"] == "ds.adopt" and "package @acme/tokens" in r["sources"] for r in r5),
+           "plan adopts existing work instead of starting over")
+        f5 = context_sources(own, policy)
+        ok(f5["runners"] == {"G2": ["lint:tokens"], "G4": ["shots"], "G5": ["a11y"]}, "existing gate runners are found")
+        ok(any("AbCdEfGhIjKlMnOpQrStUv" in x for x in f5["links"]), "Figma links in docs become design sources")
+        (own / "src" / "app-theme.css").write_text(":root { --a: 1; }\n")
+        (own / "package.json").write_text("{}")
+        (own / "docs" / "research" / "interviews.md").unlink()
+        ev6 = Eval(own, policy, load_wiring(own, policy))
+        ev6.run()
+        ok({x["check"]: x["status"] for x in ev6.results}.get("DS-0.1") == "fail", "a tiny CSS file is not a token set")
+        vend = own / "vendor"
+        vend.mkdir()
+        pkg = Path(tmp) / "package" / "tokens"
+        pkg.mkdir(parents=True)
+        (pkg / "global.json").write_text('{"c": {"$value": "#000", "$type": "color"}}')
+        (pkg / "figma").mkdir()
+        (pkg / "figma" / "snapshot.json").write_text('{"source": "figma"}')
+        with tarfile.open(vend / "acme-tokens-1.0.0.tgz", "w:gz") as tar:
+            tar.add(Path(tmp) / "package", arcname="package")
+        (own / ".design-harness.json").write_text(json.dumps({"tokens": ["pkg:@acme/tokens:tokens/**/*.json"],
+                                                              "upstream_ds": ["@acme/ui"],
+                                                              "tokens_exclude": ["@acme/tokens/tokens/figma/*"]}))
+        ev7 = Eval(own, policy, load_wiring(own, policy))
+        ev7.run()
+        st7 = {x["check"]: x["status"] for x in ev7.results}
+        ok(st7.get("DS-0.1") == "pass", "tokens read from a vendored package tarball")
+        ok(st7.get("DS-0.5") == "skip", "contracts owned upstream are a reasoned skip, not a fail")
+    bad = json.loads(json.dumps(policy))
+    bad["checks"].append(dict(bad["checks"][0]))
+    ok(any("bound twice" in e for e in check_policy(bad)), "check refuses a twice-bound ID")
+    late = json.loads(json.dumps(policy))
+    late["enforcement"]["until"] = "2000-01-01"
+    ok(blocking_now(late) and not blocking_now(policy, _dt.date(2026, 12, 10)), "warn-only window then blocking")
     print(f"{'OK' if not fails else 'FAILED'}: design-harness self-test ({len(fails)} failures)")
     return 1 if fails else 0
 
