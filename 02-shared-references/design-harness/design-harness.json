@@ -345,7 +345,7 @@
       "runner": "evaluator",
       "pilot": true,
       "name": "Intent confirmed",
-      "fails_when": "no intent record, a part is empty, or a person has not confirmed it"
+      "fails_when": "no intent record, a part is empty (the concept needs is, kind and at least one is_not), a person has not confirmed it, or the concept changed since they did"
     },
     {
       "id": "INT-02",
@@ -355,7 +355,7 @@
       "runner": "evaluator",
       "pilot": true,
       "name": "Traceability",
-      "fails_when": "a job serves no outcome or principle in the intent, or names one that doesn't exist; a screen or flow names an unknown job"
+      "fails_when": "a job serves no outcome or principle in the intent, serves a non-goal or something the project isn't, or names one that doesn't exist; a screen or flow names an unknown job"
     },
     {
       "id": "UR-13",
@@ -1522,6 +1522,7 @@
       "format": "yaml",
       "required": [
         "origin",
+        "concept",
         "outcomes",
         "non_goals",
         "principles",

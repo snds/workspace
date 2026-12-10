@@ -64,10 +64,11 @@ Policy: `02-shared-references/design-harness/design-harness.json`. Tool:
    the brief. Name it on the task (`walkthrough: <path>`), map its script with `"subject": "SCR-x"` (or a list of screens)
    to UX-03 and UX-04, and give a platform skip its own exit code (`skip_exit`) so it never passes.
 9. **Check that it holds up, against the intent (PI, UR-13 to UR-17).** Draft `design/intent.yaml`
-   from the template and the context digest (`origin: inferred`, a source on every entry), give each
+   from the template and the context digest (`origin: inferred`, a source on every entry), starting
+   with the concept: what the project is and what it isn't. Give each
    job `serves: [INT-..]`, each insight a `strength` (E1 = the owner's own word), and each open
-   assumption a `sample` and `pass_rule`. Never set `origin: authored`, `status: confirmed` or
-   `confirmed_by`: a person does. A weak finding is a reason to propose a test or a change, not to
+   assumption a `sample` and `pass_rule`. Never set `origin: authored`, `confirmed_concept`,
+   `status: confirmed` or `confirmed_by`, and never run `confirm`: a person does. A weak finding is a reason to propose a test or a change, not to
    reword the record until it passes.
 
 ## Who fills what

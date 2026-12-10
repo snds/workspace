@@ -81,15 +81,19 @@ the project is for?" Sean asked for them after Warpcore's research and IA passed
 (2026-12-10). Proposal: https://claude.ai/artifact/EXBDy4bNT2AKFgZLKizLNo. Every validity check is
 marked `pilot`: it warns where it would fail, until Sean decides which ones block.
 
-**Intent (gate PI).** `design/intent.yaml` says what the project is for: outcomes with a measure and
-a date, principles, non-goals, limits, and the audience in order. An agent may draft it
-(`origin: inferred`); only a person confirms it (`origin: authored`) or changes it after. `render`
-writes `design/intent.md` in words, with the jobs that serve each outcome.
+**Intent (gate PI).** `design/intent.yaml` opens with the **concept**: what the project is (`is`,
+`kind`) and what it isn't (`is_not`, each with an ID). Everything else follows from it: outcomes
+with a measure and a date, principles, non-goals, limits, and the audience in order. A non-goal is a
+feature the project won't build; an `is_not` is an identity it won't take on. An agent may draft
+the intent (`origin: inferred`). Only a person confirms it, with `design-harness.py confirm
+<project>`, which records the concept's fingerprint. If the concept later changes, INT-01 warns
+until a person re-reads the rest and confirms again (Sean, 2026-12-10). `render` writes
+`design/intent.md` in words, concept first, with the jobs that serve each outcome.
 
 | Check | Gate | Warns when |
 |---|---|---|
-| INT-01 Intent confirmed | PI | No intent, a part is empty, or no person has confirmed it |
-| INT-02 Traceability | PI | A job (`serves:` in jobs.yaml) serves nothing in the intent, or a non-goal; a screen or flow names an unknown job; an outcome nothing serves |
+| INT-01 Intent confirmed | PI | No intent, a part or the concept is empty, no person has confirmed it, or the concept changed since they did |
+| INT-02 Traceability | PI | A job (`serves:` in jobs.yaml) serves nothing in the intent, a non-goal, or something the project isn't; a screen or flow names an unknown job; an outcome nothing serves |
 | UR-13 Source diversity | P0 | No insight is stronger than the owner's word, or a group the owner is not part of is described only by the owner |
 | UR-14 Overdue tests | P0 | An open assumption is past its `test_by` date |
 | UR-15 Test plan ready | P0 | An open assumption lacks a method, `sample`, `pass_rule`, date or owner |

@@ -42,6 +42,7 @@ from __future__ import annotations
 import argparse
 import datetime as _dt
 import fnmatch
+import hashlib
 import json
 import os
 import re
@@ -60,6 +61,12 @@ POLICY_PATH = POLICY_DIR / "design-harness.json"
 TEMPLATES = POLICY_DIR / "templates"
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "dist", "build", ".next", "__pycache__", ".turbo", "coverage"}
 INTENT_PARTS = ("outcomes", "principles", "non_goals", "constraints")
+
+
+def concept_print(concept: Any) -> str:
+    """A short fingerprint of the concept: what the project is and isn't. A person's confirmation records it,
+    so a later change to the concept shows the rest of the intent needs another look."""
+    return hashlib.sha256(json.dumps(concept or {}, sort_keys=True, default=str).encode()).hexdigest()[:12]
 CONTEXT_SECTIONS = ("Purpose", "Users and roles", "Jobs", "Constraints", "Decisions", "In flight", "Conflicts")
 STRICT = {"commit": 0, "local-only": 1}
 TODAY = _dt.date.today()
@@ -778,9 +785,21 @@ def render_intent(lk: dict, intent: dict) -> str:
            "# What this project is for", ""]
     if intent.get("origin") != "authored":
         out += ["> **Drafted by an agent. Not confirmed yet.** Read it, fix anything wrong in [intent.yaml](intent.yaml), "
-                "then change `origin: inferred` to `origin: authored` there. Until then the harness can only warn.", ""]
+                "then run `design-harness.py confirm <project>`. Until then the harness can only warn.", ""]
+    elif str(intent.get("confirmed_concept") or "") != concept_print(intent.get("concept")):
+        out += ["> **The concept changed since this was confirmed.** Re-read the page, then confirm it again.", ""]
+    concept = intent.get("concept") if isinstance(intent.get("concept"), dict) else {}
+    if concept:
+        out += ["## What it is", "", f"**{_md(concept.get('is', '')).rstrip('.')}.**" + (f" Kind: {_md(concept['kind'])}." if concept.get("kind") else ""), ""]
+        nots = [x for x in concept.get("is_not") or [] if isinstance(x, dict)]
+        if nots:
+            out += ["## What it isn't", ""]
+            for x in nots:
+                out.append(f"- **{_md(x.get('statement', '')).rstrip('.')}.**" + (f" Instead: {_md(x['instead'])}." if x.get("instead") else ""))
+            out.append("")
+        out += ["Everything below follows from this. If the concept changes, re-read the rest of the page.", ""]
     out += ["The harness checks the project against this page: every job should serve an outcome or a principle, "
-            "and nothing should work toward a non-goal.", ""]
+            "and nothing should work toward a non-goal or toward something the project isn't.", ""]
     serving: dict[str, list[str]] = {}
     for jid, j in lk["jobs"].items():
         for x in (j.get("serves") or []):
@@ -991,19 +1010,38 @@ class Eval:
                     bad_ids.append(str(iid))
                 else:
                     self.intent_ids[iid] = part
+        concept = self.intent.get("concept") if isinstance(self.intent.get("concept"), dict) else {}
+        is_not = [x for x in concept.get("is_not") or [] if isinstance(x, dict)]
+        for item in is_not:
+            iid = item.get("id")
+            if not self._match("intent", iid) or iid in self.intent_ids:
+                bad_ids.append(str(iid))
+            else:
+                self.intent_ids[iid] = "is_not"
+        thin = [k for k in ("is", "kind") if _empty(concept.get(k))] + ([] if is_not else ["is_not"])
+        if "concept" not in empty and thin:
+            empty.append("concept " + "/".join(thin))
         for a in self.intent.get("audience") or []:
             if isinstance(a, dict) and a.get("owner_is_one") is True and a.get("role"):
                 self.owner_roles.add(str(a["role"]))
         n = {part: len(self.intent.get(part) or []) for part in INTENT_PARTS}
-        said = f"{n['outcomes']} outcomes, {n['principles']} principles, {n['non_goals']} non-goals, {n['constraints']} constraints"
+        said = (f"a concept with {len(is_not)} things it isn't; {n['outcomes']} outcomes, {n['principles']} principles, "
+                f"{n['non_goals']} non-goals, {n['constraints']} constraints")
+        seen, now = str(self.intent.get("confirmed_concept") or ""), concept_print(concept)
         if empty or bad_ids:
             self.r("INT-01", "project", "fail", "; ".join(filter(None, [
                 f"empty: {', '.join(empty)}" if empty else "",
                 f"missing, malformed or repeated ids: {', '.join(bad_ids[:5])}" if bad_ids else ""])))
         elif self.intent.get("origin") != "authored":
-            self.r("INT-01", "project", "warn", f"{said}, drafted by an agent: a person must confirm it (origin: authored)")
+            self.r("INT-01", "project", "warn", f"{said}, drafted by an agent: a person must confirm it (`design-harness.py confirm`)")
+        elif not seen:
+            self.r("INT-01", "project", "warn", f"{said}, confirmed, but not against this concept: run "
+                   f"`design-harness.py confirm` after reading the outcomes, principles and non-goals beside it")
+        elif seen != now:
+            self.r("INT-01", "project", "warn", f"the concept changed since the intent was confirmed ({seen} -> {now}): "
+                   "re-read every outcome, principle, non-goal and limit against it, then confirm again")
         else:
-            self.r("INT-01", "project", "pass", f"{said}, confirmed")
+            self.r("INT-01", "project", "pass", f"{said}, confirmed against this concept")
 
     def trace(self) -> None:
         """INT-02: every job serves an outcome or principle; screens and flows name known jobs."""
@@ -1022,7 +1060,7 @@ class Eval:
                 part = self.intent_ids.get(str(x))
                 if part is None:
                     wrong.append(f"{jid}->{x}")
-                elif part == "non_goals":
+                elif part in ("non_goals", "is_not"):
                     against.append(f"{jid}->{x}")
                 elif part not in ("outcomes", "principles"):
                     wrong.append(f"{jid}->{x} (a {part[:-1].replace('_', '-')}, not an outcome or principle)")
@@ -1033,7 +1071,7 @@ class Eval:
         idle = [i for i, part in self.intent_ids.items() if part == "outcomes" and i not in served]
         problems = list(filter(None, [
             f"jobs that serve nothing in the intent: {', '.join(loose)}" if loose else "",
-            f"jobs that serve a non-goal: {', '.join(against)}" if against else "",
+            f"jobs that serve a non-goal or something the project isn't: {', '.join(against)}" if against else "",
             f"unknown or wrong targets: {', '.join(wrong[:5])}" if wrong else "",
             f"screens or flows naming unknown jobs: {', '.join(unknown[:5])}" if unknown else ""]))
         note = f"; outcomes no job serves: {', '.join(idle)}" if idle else ""
@@ -1821,6 +1859,27 @@ def cmd_render(args) -> int:
     return 0 if args.write or not stale else 1
 
 
+def cmd_confirm(args) -> int:
+    """For a person only: mark the intent as theirs, against the concept as it stands now."""
+    project = resolve_project(args.project)
+    wiring = load_wiring(project, load_policy())
+    path = project / wiring["design_dir"] / "intent.yaml"
+    if not path.is_file():
+        print(f"no {path.relative_to(project)}", file=sys.stderr)
+        return 1
+    text = path.read_text(encoding="utf-8")
+    data = _read_yaml(path) or {}
+    fp = concept_print(data.get("concept"))
+    if not re.search(r"(?m)^origin:", text):
+        print("intent.yaml has no origin line", file=sys.stderr)
+        return 1
+    text = re.sub(r"(?m)^confirmed_concept:.*\n", "", text)
+    text = re.sub(r"(?m)^origin:.*$", f"origin: authored\nconfirmed_concept: {fp}   # set by `confirm`; a person's step", text, count=1)
+    path.write_text(text, encoding="utf-8")
+    print(f"confirmed {path.relative_to(project)} against concept {fp}; run `render --write` to update intent.md")
+    return 0
+
+
 def self_test() -> int:
     fails: list[str] = []
 
@@ -1877,7 +1936,8 @@ def self_test() -> int:
         ok(ur17["status"] == "warn" and ur17["evidence"].startswith("1 of 2") and "ASM-0001" in ur17["evidence"],
            "a decision on an open guess is at risk; one on E2 evidence is not")
         d = proj / "design"
-        (d / "intent.yaml").write_text((d / "intent.yaml").read_text().replace("origin: inferred", "origin: authored"))
+        intent_text = (d / "intent.yaml").read_text()
+        ok(cmd_confirm(argparse.Namespace(project=str(proj))) == 0, "a person can confirm the intent")
         ins = d / "insights" / "INS-0001.md"
         ins.write_text(ins.read_text().replace("strength: E2", "strength: E1"))
         asm = d / "assumptions.yaml"
@@ -1891,6 +1951,12 @@ def self_test() -> int:
         evv.run()
         sv = {(x["check"], x["subject"]): x for x in evv.results}
         ok(sv[("INT-01", "project")]["status"] == "pass", "a confirmed intent passes INT-01")
+        (d / "intent.yaml").write_text((d / "intent.yaml").read_text().replace("A board for planning team work", "A chat app"))
+        evc = Eval(proj, policy, wiring)
+        evc.run()
+        ok("concept changed" in next(x for x in evc.results if x["check"] == "INT-01")["evidence"],
+           "a changed concept sends the intent back for review")
+        (d / "intent.yaml").write_text(intent_text)
         ok(sv[("INT-02", "project")]["status"] == "warn" and "non-goal" in sv[("INT-02", "project")]["evidence"],
            "a job serving a non-goal is caught, as a pilot warning")
         ok(sv[("UR-13", "project")]["status"] == "warn" and "ROLE-example" in sv[("UR-13", "project")]["evidence"],
@@ -2054,6 +2120,8 @@ def main(argv: list[str]) -> int:
         p = sub.add_parser(name)
         p.add_argument("project")
         p.add_argument("--write", action="store_true")
+    p = sub.add_parser("confirm", help="a person confirms the intent (agents never run this)")
+    p.add_argument("project")
     for name in ("census", "evaluate", "plan", "status"):
         p = sub.add_parser(name)
         p.add_argument("project")
@@ -2073,7 +2141,8 @@ def main(argv: list[str]) -> int:
     p.add_argument("--blocking", action="store_true")
     args = ap.parse_args(argv)
     return {"check": cmd_check, "wire": cmd_wire, "context": cmd_context, "census": cmd_census,
-            "evaluate": cmd_evaluate, "plan": cmd_plan, "render": cmd_render, "run": cmd_run, "status": cmd_status, "call": cmd_call}[args.cmd](args)
+            "evaluate": cmd_evaluate, "plan": cmd_plan, "render": cmd_render, "run": cmd_run, "status": cmd_status, "call": cmd_call,
+            "confirm": cmd_confirm}[args.cmd](args)
 
 
 if __name__ == "__main__":

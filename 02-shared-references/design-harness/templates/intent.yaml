@@ -1,8 +1,19 @@
 # What the project is for (gate PI, checks INT-01 and INT-02). The harness measures the project against this.
 # An agent may draft it from the repo and the owner's notes (origin: inferred). Only a person confirms it
 # (origin: authored), and only a person changes it after that. Every entry ends with its source.
-origin: inferred           # inferred | authored
+origin: inferred           # inferred | authored. A person confirms with `design-harness.py confirm`, never an agent
 owner: Sean
+concept:                   # what the project IS and ISN'T. Everything below follows from this; change it and the
+                           # harness asks for the rest to be read again (INT-01)
+  is: A board for planning team work, where a planner sees what is blocked and moves it
+  kind: planning board     # the kind of thing it is, in a few words
+  is_not:                  # kinds of thing it could be mistaken for or drift into. A non-goal is a feature it
+                           # won't build; an is_not is an identity it won't take on
+    - id: INT-05
+      statement: A project tracker that keeps the official record
+      instead: the tracker the team already uses
+      source: README.md
+  source: README.md
 outcomes:                  # what success is, for whom, with a measure and a date
   - id: INT-01
     statement: A planner sees what is blocked in one look
