@@ -4,6 +4,26 @@
 # `warpcore_today` in the map is the project's own column (the name comes from the first map built).
 checked: 2026-12-10
 feature_map: design/research/feature-map.json
+discovery:                       # how the field was searched (UR-18): past the popular tools, on purpose
+  sources:                       # kinds: directory (awesome lists, indexes) | code-search | community | vendor | teardown
+    - kind: directory
+      name: awesome list for this field
+      url: https://example.com/awesome-boards
+      checked: 2026-12-10
+    - kind: code-search
+      name: GitHub search for "planning board" sorted by recently updated
+      url: https://github.com/search?q=planning+board
+      checked: 2026-12-10
+  considered:                    # every candidate screened, in or out, with a reason (the policy asks for 20)
+    - name: Paid planning board
+      decision: in
+      reason: does the same job for the same people
+    - name: Open-source board
+      decision: in
+      reason: free and close in features
+    - name: Spreadsheet template
+      decision: out
+      reason: no shared live view of blocked work
 rivals:
   - id: RIV-01
     name: Paid planning board
@@ -17,6 +37,7 @@ rivals:
     name: Open-source board
     surface: free_board
     pricing: open-source
+    reach: niche                 # major | niche (small or new: under the policy's niche_stars)
     price: free, MIT licence
     status: active
     checked: 2026-12-10

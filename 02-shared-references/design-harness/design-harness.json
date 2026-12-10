@@ -55,7 +55,12 @@
         "L": 8,
         "XL": 20
       },
-      "$comment": "UR-19 turns a feature map's cells into 0-3 scores (unknown is left out of the average). A job is covered by a rival when the rival's average reaches covered_at. Effort sizes are rough person-weeks for UR-20's sums."
+      "$comment": "UR-19 turns a feature map's cells into 0-3 scores (unknown is left out of the average). A job is covered by a rival when the rival's average reaches covered_at. Effort sizes are rough person-weeks for UR-20's sums.",
+      "min_considered": 20,
+      "min_niche": 3,
+      "min_source_kinds": 2,
+      "niche_stars": 5000,
+      "$discovery": "UR-18 asks how the field was searched, not only who won: at least min_source_kinds kinds of source (one a directory or awesome list), min_considered candidates each screened in or out with a reason, and min_niche rivals marked reach: niche (small or new, under niche_stars stars). Sean, 2026-12-10: the first pass only found the popular tools."
     }
   },
   "harnesses": {
@@ -557,7 +562,7 @@
       "runner": "evaluator",
       "pilot": true,
       "name": "Competition mapped",
-      "fails_when": "no competition record; no free or open-source rival, or no paid one; a rival lacks pricing, status, a checked date or a source; or the record is older than competition_max_age_days"
+      "fails_when": "no competition record; no free or open-source rival, or no paid one; a rival lacks pricing, status, a checked date or a source; older than competition_max_age_days; or the search stayed with popular tools (too few source kinds, no directory, too few candidates screened, too few niche rivals)"
     },
     {
       "id": "UR-19",

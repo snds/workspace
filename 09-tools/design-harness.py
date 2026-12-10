@@ -873,16 +873,23 @@ def analyse_competition(project: Path, design: Path, policy: dict) -> dict:
             errors.append(f"feature_map {data['feature_map']} not found")
     surfaces = {s.get("id") for s in fmap.get("surfaces") or [] if isinstance(s, dict)}
     for rid, r in rivals.items():
-        if r.get("surface") and fmap and r["surface"] not in surfaces:
+        if r.get("surface") and fmap and r["surface"] not in surfaces and not isinstance(r.get("cells"), dict):
             unknown.append(f"{rid} names surface {r['surface']}, not in the feature map")
 
     # ours_now: {feature id: built | built-unwired | planned | absent} corrects the map's own column
     # where the project has moved on since the map was made; each entry should say where it was seen.
     now = {str(k): (v.get("v") if isinstance(v, dict) else v) for k, v in (data.get("ours_now") or {}).items()}
 
+    # a rival the map doesn't cover carries its own cells: {feature id: full | partial | flag | absent | unknown}
+    own = {str(r.get("surface") or rid): {str(k): v for k, v in (r.get("cells") or {}).items()}
+           for rid, r in rivals.items() if isinstance(r.get("cells"), dict)}
+
     def cell(f: dict, key: str | None, ours: bool = False) -> float | None:
         if ours and f.get("id") in now:
             return cfg["ours_scale"].get(now[f["id"]])
+        if not ours and key in own and f.get("id") in own[key]:
+            v = own[key][f["id"]]
+            return cfg["scale"].get(v.get("v") if isinstance(v, dict) else v)
         c = (f.get("warpcore_today") if ours else (f.get("cells") or {}).get(key)) or {}
         v = c.get("v") if isinstance(c, dict) else c
         return (cfg["ours_scale"] if ours else cfg["scale"]).get(v)
@@ -906,7 +913,7 @@ def analyse_competition(project: Path, design: Path, policy: dict) -> dict:
             kind = "free" if r.get("pricing") in ("free", "open-source") else "paid"
             if r.get("status") in ("dead", "sunsetting"):
                 continue        # a tool on its way out is no reason to stop
-            vals = [cell(f, r.get("surface")) for f in fs]
+            vals = [cell(f, r.get("surface") or rid) for f in fs]
             if 2 * sum(v is not None for v in vals) < len(fs):
                 continue        # the research is silent on most of this job's features for this tool
             sc = avg(vals)
@@ -922,7 +929,7 @@ def analyse_competition(project: Path, design: Path, policy: dict) -> dict:
             continue
         fs = [feats[x] for x in d.get("features") or [] if x in feats]
         hit = next((rid for rid, r in rivals.items() if r.get("pricing") in ("free", "open-source") and r.get("status") not in ("dead", "sunsetting")
-                    and fs and all((cell(f, r.get("surface")) or 0) >= cfg["scale"]["full"] for f in fs)), None)
+                    and fs and all((cell(f, r.get("surface") or rid) or 0) >= cfg["scale"]["full"] for f in fs)), None)
         diffs.append({**d, "matched_by": hit})
     return {"data": data, "rivals": rivals, "jobs": jobs, "all_jobs": all_jobs, "errors": errors,
             "unknown": unknown, "differentiators": diffs}
@@ -1510,9 +1517,27 @@ class Eval:
         max_age = int(self.policy["defaults"].get("competition_max_age_days", 120))
         dates = [d for d in (_as_date(data.get("checked")), *(_as_date(r.get("checked")) for r in rivals.values())) if d]
         stale = [f"checked {min(dates).isoformat()}, over {max_age} days ago"] if dates and (TODAY - min(dates)).days > max_age else []
-        bad = [m for m in comp["errors"]] + holes + stale + \
+        cfgc = self.policy["defaults"]["competition"]
+        disc = data.get("discovery") if isinstance(data.get("discovery"), dict) else {}
+        srcs = [x for x in disc.get("sources") or [] if isinstance(x, dict)]
+        kinds = {str(x.get("kind")) for x in srcs if x.get("kind")}
+        cons = [x for x in disc.get("considered") or [] if isinstance(x, dict)]
+        undecided = [str(x.get("name")) for x in cons if x.get("decision") not in ("in", "out") or _empty(x.get("reason"))]
+        niche = [rid for rid, r in rivals.items() if r.get("reach") == "niche"]
+        narrow = []
+        if len(kinds) < cfgc["min_source_kinds"] or "directory" not in kinds:
+            narrow.append(f"searched {len(srcs)} sources of {len(kinds)} kinds ({', '.join(sorted(kinds)) or 'none'}); "
+                          f"needs {cfgc['min_source_kinds']} kinds, one a directory or awesome list")
+        if len(cons) < cfgc["min_considered"]:
+            narrow.append(f"{len(cons)} candidates screened; needs {cfgc['min_considered']}, each in or out with a reason")
+        if undecided:
+            narrow.append(f"screened with no decision or reason: {', '.join(undecided[:4])}")
+        if len(niche) < cfgc["min_niche"]:
+            narrow.append(f"{len(niche)} niche rivals (reach: niche); needs {cfgc['min_niche']}: look past the popular tools")
+        bad = [m for m in comp["errors"]] + holes + stale + narrow + \
               (["no free or open-source rival"] if not free else []) + (["no paid rival"] if not paid else [])
-        said = f"{len(rivals)} rivals ({len(free)} free or open-source, {len(paid)} paid)"
+        said = (f"{len(rivals)} rivals ({len(free)} free or open-source, {len(paid)} paid, {len(niche)} niche); "
+                f"{len(cons)} candidates screened from {len(srcs)} sources")
         self.r("UR-18", "project", "fail" if bad else "pass", f"{said}; " + "; ".join(bad[:6]) if bad else said)
         # UR-19: every job scored against the best free and best paid rival
         jobs = comp["jobs"]
@@ -2458,8 +2483,25 @@ def self_test() -> int:
         ok(st.get(("C0-DIGEST", "project")) == "fail", "missing context digest fails C0")
         # Validity checks (Sean 2026-12-10): do intent, research and decisions hold up, not just exist.
         ok(st.get(("INT-01", "project")) == "warn", "an inferred intent warns until a person confirms it")
-        for c in ("INT-02", "UR-13", "UR-14", "UR-15", "UR-16", "UR-18", "UR-19", "IA-12", "IA-13", "IA-14", "IA-15", "IA-16"):
+        for c in ("INT-02", "UR-13", "UR-14", "UR-15", "UR-16", "UR-19", "IA-12", "IA-13", "IA-14", "IA-15", "IA-16"):
             ok(st.get((c, "project")) == "pass", f"template project passes {c}")
+        ur18 = next(x for x in ev.results if x["check"] == "UR-18")["evidence"]
+        ok("3 candidates screened; needs 20" in ur18 and "1 niche rivals" in ur18,
+           "a search that stays with a few popular tools is flagged")
+        loose = json.loads(json.dumps(policy))
+        loose["defaults"]["competition"].update(min_considered=3, min_niche=1)
+        ok(next(x for x in (lambda e: (e.run(), e.results)[1])(Eval(proj, loose, wiring)) if x["check"] == "UR-18")["status"] == "pass",
+           "a wide enough search passes UR-18")
+        compf = proj / "design" / "competition.yaml"
+        comp_text = compf.read_text()
+        compf.write_text(comp_text.replace("jobs:                            # each job's", "  - id: RIV-03\n    name: Small tool\n    pricing: open-source\n"
+                                           "    reach: niche\n    price: free\n    status: active\n    checked: 2026-12-10\n    source: https://example.com/small\n"
+                                           "    cells: {blocked-view: full, inline-status: full}\njobs:                            # each job's"))
+        evn = Eval(proj, policy, wiring)
+        evn.run()
+        ok("free 3.0 (RIV-03)" in next(x for x in evn.results if x["check"] == "UR-19")["evidence"],
+           "a tool the feature map lacks is scored from its own cells")
+        compf.write_text(comp_text)
         ok(st.get(("IA-17", "project")) == "warn", "an IA with no adversarial review warns")
         site = proj / "design" / "model" / "sitemap.yaml"
         site_text = site.read_text()

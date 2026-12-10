@@ -108,7 +108,10 @@ best paid tool, and flags jobs a free tool already does as well. Each job with a
 size (S, M, L, XL). Differentiators name features that only this project has, and UR-20 warns when
 a free tool matches one. The verdict (continue, narrow, adopt, stop) is drafted by an agent and
 decided only by a person (`decided_by: SIG-…`), with a review date (Sean, 2026-12-10). `render`
-writes `design/competition.md`.
+writes `design/competition.md`. The search must go past the popular tools: `discovery` lists the
+sources (at least two kinds, one a directory or awesome list), every candidate screened in or out with
+a reason (20 or more), and at least 3 rivals marked `reach: niche`. A tool the feature map lacks
+carries its own `cells`, read from its README or docs (Sean, 2026-12-10).
 
 | Check | Gate | Warns when |
 |---|---|---|
