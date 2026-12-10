@@ -10,7 +10,8 @@ Two steps, because a picture's address on the canvas is only known once it is up
       SHOTS_DIR holds `<scene>-<size>-<light|dark>.png` (what `pnpm shots` and `pnpm drift` write).
       Writes OUT_DIR/composites/<scene>.webp (light row over dark row, each size labelled) and
       OUT_DIR/manifest.json. areas.json maps a scene to its area (page); without it, every scene
-      lands on one page.
+      lands on one page. `--before OLD_SHOTS_DIR` puts the pictures from before a change above the
+      new ones on each board, which is what a pull request's Pictures section wants.
   (upload OUT_DIR/composites/*.webp to the canvas, and save {"<scene>": "/_blob/<id>", ...} as urls.json)
   shots-canvas.py write OUT_DIR urls.json --title "Warpcore screens" [--notes notes.json]
       Writes OUT_DIR/canvas/project/canvas.json and one `<scene>.dc.html` per scene, ready to publish.
@@ -40,14 +41,20 @@ def stem(scene: str) -> str:
     return s if re.match(r"[A-Za-z0-9_]", s) else "s-" + s
 
 
-def compose(shots: Path, out: Path, areas_file: Path | None) -> int:
+def compose(shots: Path, out: Path, areas_file: Path | None, before_dir: Path | None = None) -> int:
     from PIL import Image, ImageDraw, ImageFont
 
-    found: dict = {}
-    for f in sorted(shots.glob("*.png")):
-        m = NAME.match(f.name)
-        if m:
-            found.setdefault(m["scene"], {})[(m["size"], m["theme"])] = f
+    def scan(folder: Path) -> dict:
+        got: dict = {}
+        for f in sorted(folder.glob("*.png")):
+            m = NAME.match(f.name)
+            if m:
+                got.setdefault(m["scene"], {})[(m["size"], m["theme"])] = f
+        return got
+
+    found = scan(shots)
+    # With --before, each board shows the same pictures twice: before the change over after it.
+    earlier = scan(before_dir) if before_dir else {}
     areas = json.loads(areas_file.read_text()) if areas_file else {}
     font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
     try:
@@ -59,27 +66,37 @@ def compose(shots: Path, out: Path, areas_file: Path | None) -> int:
     for scene, pics in sorted(found.items()):
         sizes = [s for s in SIZES if any((s, t) in pics for t in THEMES)]
         widths = {s: max(Image.open(pics[(s, t)]).width for t in THEMES if (s, t) in pics) for s in sizes}
-        rows = [t for t in THEMES if any((s, t) in pics for s in sizes)]
-        row_h = {t: max(Image.open(pics[(s, t)]).height for s in sizes if (s, t) in pics) for t in rows}
-        W = PAD * 2 + sum(widths.values()) + GAP * (len(sizes) - 1)
-        H = PAD * 2 + sum(row_h[t] + LABEL for t in rows) + GAP * (len(rows) - 1)
+        themes = [t for t in THEMES if any((s, t) in pics for s in sizes)]
+        then = earlier.get(scene, {})
+        # A row: its label, its pictures, its theme. Before rows only where there is a before picture.
+        rows = [("before · ", then, t) for t in themes if any((s, t) in then for s in sizes)] if before_dir else []
+        rows += [("after · " if rows else "", pics, t) for t in themes]
+        row_h = {i: max(Image.open(src[(s, t)]).height for s in sizes if (s, t) in src) for i, (_, src, t) in enumerate(rows)}
+        # One size only (a phone run): the rows sit side by side instead, so a board is wide, not a tall strip.
+        flat = len(sizes) == 1
+        cells = [(label, src, t, s) for label, src, t in rows for s in sizes]
+        if flat:
+            W = PAD * 2 + sum(widths[s] for *_, s in cells) + GAP * (len(cells) - 1)
+            H = PAD * 2 + LABEL + max(row_h.values())
+        else:
+            W = PAD * 2 + sum(widths.values()) + GAP * (len(sizes) - 1)
+            H = PAD * 2 + sum(row_h[i] + LABEL for i in range(len(rows))) + GAP * (len(rows) - 1)
         canvas = Image.new("RGB", (W, H), (236, 237, 239))
         d = ImageDraw.Draw(canvas)
-        y = PAD
-        for t in rows:
-            x = PAD
-            for s in sizes:
-                if (s, t) in pics:
-                    im = Image.open(pics[(s, t)]).convert("RGB")
-                    d.text((x, y + 6), f"{s} · {t}  ({im.width}×{im.height})", fill=(60, 62, 68), font=font)
-                    canvas.paste(im, (x, y + LABEL))
-                    d.rectangle([x - 1, y + LABEL - 1, x + im.width, y + LABEL + im.height], outline=(170, 172, 178))
-                x += widths[s] + GAP
-            y += row_h[t] + LABEL + GAP
+        x, y = PAD, PAD
+        for n, (label, src, t, s) in enumerate(cells):
+            if not flat and n and n % len(sizes) == 0:
+                x, y = PAD, y + row_h[n // len(sizes) - 1] + LABEL + GAP
+            if (s, t) in src:
+                im = Image.open(src[(s, t)]).convert("RGB")
+                d.text((x, y + 6), f"{label}{s} · {t}  ({im.width}×{im.height})", fill=(60, 62, 68), font=font)
+                canvas.paste(im, (x, y + LABEL))
+                d.rectangle([x - 1, y + LABEL - 1, x + im.width, y + LABEL + im.height], outline=(170, 172, 178))
+            x += widths[s] + GAP
         dest = out / "composites" / f"{stem(scene)}.webp"
         canvas.save(dest, "WEBP", quality=88, method=4)
         manifest.append({"scene": scene, "file": dest.name, "w": W, "h": H, "area": areas.get(scene, "screens"),
-                         "sizes": sizes, "themes": rows})
+                         "sizes": sizes, "themes": themes, "before": bool(then)})
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
     print(f"composed {len(manifest)} screens into {out / 'composites'}")
     return 0
@@ -161,6 +178,7 @@ def main(argv=None) -> int:
     c.add_argument("shots", type=Path)
     c.add_argument("out", type=Path)
     c.add_argument("--areas", type=Path)
+    c.add_argument("--before", type=Path, help="pictures from before the change, same names: each board shows before over after")
     w = sub.add_parser("write")
     w.add_argument("out", type=Path)
     w.add_argument("urls", type=Path)
@@ -168,7 +186,7 @@ def main(argv=None) -> int:
     w.add_argument("--notes", type=Path)
     a = ap.parse_args(argv)
     if a.cmd == "compose":
-        return compose(a.shots, a.out, a.areas)
+        return compose(a.shots, a.out, a.areas, a.before)
     return write(a.out, a.urls, a.title, a.notes)
 
 
