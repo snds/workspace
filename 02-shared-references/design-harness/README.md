@@ -157,3 +157,8 @@ A pull request that touches one of those paths needs a `## Pictures` section in 
 images, a link to contact sheets (a workflow artifact works), or `none:` and why nothing visible
 changed. The review harness's `pictures` check (`09-tools/pictures-check.py`) blocks the PR until
 it has one, and editing the description re-runs it. Projects without a `pictures` block are not checked.
+
+Prefer a review canvas over PDF sheets: Claude's file viewer can't zoom a PDF. `09-tools/shots-canvas.py`
+lays the pictures on a Design canvas, one artboard per screen (every size, light over dark) and one page
+per area: `compose` builds the composites, upload them to the canvas, then `write` the canvas files and
+publish. Link the canvas in the `## Pictures` section.
