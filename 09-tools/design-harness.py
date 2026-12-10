@@ -2054,11 +2054,12 @@ class Eval:
         last = _latest_review(self.design, "INTENT")
         crawl = load_measured(self.results_dir).get("crawl")
         fp = intent_fingerprint(self.design, crawl)
+        briefed = sorted(s for s, b in self.briefs.items() if b.get("fm"))  # a screen a flow names with no brief is UX-01's finding
         if not self.intent:
-            for sid in sorted(self.briefs):
+            for sid in briefed:
                 self.r("UX-19", sid, "skip", "no intent yet (INT-01)")
             return
-        for sid in sorted(self.briefs):
+        for sid in briefed:
             if not last:
                 self.r("UX-19", sid, "fail", "no intent review: run `design-harness.py critic <project> --lens intent --write` "
                        "(after the measure script, so the screens as built are in it) and give it to a fresh session")
