@@ -51,3 +51,11 @@ An open high finding keeps IA-17 warning.
 
 A failed brief task (UX-03 at G5) blocks; every other G6 finding warns and goes to ops triage,
 which marks it `fix-once` or `harness-lesson`.
+
+## Cite and intent lenses (validity step 3)
+
+`critic --lens cite` and `critic --lens intent` give the critic a narrower bundle: the decision and
+the evidence it cites, or the project's intent beside the crawled screen. The rubric text travels in
+the bundle itself, so the critic needs nothing else. Verdicts and files are listed in the
+[README](README.md#validity-step-3-judged-checks-and-correction-records). Treat sample data in a
+crawl (placeholder dates, empty chats) as sample data, not as the screen's design.

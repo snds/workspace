@@ -168,6 +168,48 @@ click leads there, lists it in `jumps`.
 | UX-17 Flow walkthrough | G1 | A flow never run, failed, over its step target, opened a place by address, or skipped a step |
 | UX-18 Failure paths | G1 | A step the flow lists as able to fail has no failure walkthrough, or the person couldn't recover |
 
+## Validity, step 3: judged checks and correction records
+
+Two checks need judgment, so a fresh-context critic makes it. The critic never sees the maker's
+reasoning: `critic --lens cite|intent` writes a bundle to `<results>/critic/<lens>/bundle.md` with
+only the decision, the cited evidence (or the intent and the crawled screen) and a rubric.
+
+| Lens | Critic writes | Verdicts |
+|---|---|---|
+| `cite` | `design/reviews/CITE-<date>.yaml` | per (screen, decision, citation): `supports`, `partly`, `unrelated`, `contradicts` |
+| `intent` | `design/reviews/INTENT-<date>.yaml` | per screen: `serves`, `drifts`, `conflicts`, with `against: [INT-xx]` |
+
+Each review carries the bundle's fingerprint. When briefs, insights, intent or the crawl change,
+the fingerprint changes and the check warns "review again".
+
+| Check | Gate | Warns when |
+|---|---|---|
+| UR-21 Citation supports the decision | G0 | No current review, or a citation is `unrelated` or `contradicts` (`partly` passes with a note) |
+| UX-19 Serves the intent | G6 | No current review, or a screen `drifts` from or `conflicts` with the intent |
+| INT-03 Findings routed to an owner | G6 | A finding from a routed check has no open correction record |
+
+**Correction records.** `design-harness.py correct PROJECT --write` keeps `design/corrections.yaml`:
+one `COR-xxxx` record per finding, with the check, subject, route, owner, status (`open` or
+`resolved`), date opened and evidence. A record resolves itself when its finding is gone; nothing
+is deleted. Routes come from the policy's `corrections.routes` (first match wins):
+
+| Route | Owner | Typical findings |
+|---|---|---|
+| `build` | an agent's PR | the app doesn't match the design (sitemap, reachability, vocabulary, flows) |
+| `brief` | Sean, on a card | a brief asks for something wrong or vague; a screen drifts |
+| `research` | `ux.research` | a citation doesn't support its decision; evidence too weak |
+| `intent` | Sean only | the intent is unclear or a screen conflicts with it |
+
+Agents may fix `build` records. They never change intent, confirm a claim, or close a `brief`
+or `intent` record by editing the design to match the build.
+
+**Deliberate breaks.** `design-harness.py faults PROJECT` proves the validity checks work on a
+real project. It copies the design and measured results to a throwaway folder, breaks one thing at a
+time (an extra route, a place no click reaches, a banned word on screen, a failed flow, a deleted
+failure walk, an `unrelated` citation, an intent that no longer says what the project isn't, and
+more), and reports which check noticed. An unbroken copy runs first as a control: if anything
+changes there, a check flickers on its own. Exit 1 when a check misses its fault.
+
 ## Rules every harness follows
 
 Listed in the policy's `rules`. The short version: makers never approve their own work, critics

@@ -60,6 +60,9 @@ POLICY_DIR = ROOT / "02-shared-references" / "design-harness"
 POLICY_PATH = POLICY_DIR / "design-harness.json"
 TEMPLATES = POLICY_DIR / "templates"
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "dist", "build", ".next", "__pycache__", ".turbo", "coverage"}
+# Test data, not the project's own work: a fixture persona or sitemap must never pass for the real one.
+# A project lists more in its wiring's `ignore` (Synapse's test workspaces live in corpus/).
+FIXTURE_DIRS = {"fixtures", "__fixtures__", "testdata", "test-data", "__snapshots__"}
 INTENT_PARTS = ("outcomes", "principles", "non_goals", "constraints")
 
 
@@ -345,7 +348,7 @@ def load_wiring(project: Path, policy: dict) -> dict:
     w = {"design_dir": d["design_dir"], "results_dir": d["results_dir"],
          "tokens": ["**/tokens/**/*.json", "**/*.tokens.json"],
          "contracts": ["**/*.contract.json", "**/*.contract.yaml", "**/contracts/**/*.json"],
-         "stories": ["**/*.stories.*"], "routes": [], "app_url": None, "start": None, "figma": [], "upstream_ds": [], "tokens_exclude": [], "runs": {}}
+         "stories": ["**/*.stories.*"], "routes": [], "app_url": None, "start": None, "figma": [], "upstream_ds": [], "tokens_exclude": [], "ignore": [], "runs": {}}
     for cand in (project / d["wiring_file"], project / d["results_dir"] / "wiring.json"):
         if cand.is_file():
             try:
@@ -357,11 +360,13 @@ def load_wiring(project: Path, policy: dict) -> dict:
     return w
 
 
-def _walk(project: Path, patterns: list[str], limit: int = 400) -> list[Path]:
+def _walk(project: Path, patterns: list[str], limit: int = 400, ignore: list[str] | tuple = ()) -> list[Path]:
     out: list[Path] = []
+    drop = [str(x).strip("/").removesuffix("/**") for x in ignore]
     for dirpath, dirnames, filenames in os.walk(project):
-        dirnames[:] = [x for x in dirnames if x not in SKIP_DIRS]
         rel_dir = Path(dirpath).relative_to(project)
+        dirnames[:] = [x for x in dirnames if x not in SKIP_DIRS and x not in FIXTURE_DIRS
+                       and not any(fnmatch.fnmatch((rel_dir / x).as_posix(), d) for d in drop)]
         for f in filenames:
             rel = (rel_dir / f).as_posix()
             if any(fnmatch.fnmatch(rel, p) or fnmatch.fnmatch(rel, p.replace("**/", "")) for p in patterns):
@@ -408,12 +413,12 @@ def existing_runners(project: Path, policy: dict) -> dict[str, list[str]]:
     return {g: sorted(set(v)) for g, v in sorted(out.items())}
 
 
-def equivalents(project: Path, policy: dict, check: str, results_dir: str) -> list[str]:
+def equivalents(project: Path, policy: dict, check: str, results_dir: str, ignore: list[str] | tuple = ()) -> list[str]:
     """Existing work in the project's own form that a missing harness artifact can be adopted from."""
     spec = (policy.get("equivalents") or {}).get(check)
     if not spec:
         return []
-    found = [p.relative_to(project).as_posix() for p in _walk(project, spec.get("files", []), limit=200)
+    found = [p.relative_to(project).as_posix() for p in _walk(project, spec.get("files", []), limit=200, ignore=ignore)
              if results_dir not in p.as_posix()]
     if spec.get("css_vars_min"):
         found = [f for f in found if not f.endswith(".css") or
@@ -1391,7 +1396,7 @@ class Eval:
 
     def missing(self, check: str, subject: str, evidence: str) -> None:
         """A harness-format artifact is absent: warn and adopt when the project has its own form of it, else fail."""
-        eq = equivalents(self.project, self.policy, check, self.w["results_dir"])
+        eq = equivalents(self.project, self.policy, check, self.w["results_dir"], self.w.get("ignore") or ())
         if not eq:
             self.r(check, subject, "fail", evidence)
             return
@@ -2016,9 +2021,81 @@ class Eval:
         self.screens()
         self.ia_validity()
         self.measured()
+        self.judged()
         self.trace()
         self.runs()
+        self.corrections()
         self.ledger_cache = self.ledger()
+
+    # -- step 3 of validity: what a fresh reader judged, and where each finding goes
+    def judged(self) -> None:
+        """UR-21 (G0): does each cited insight support its decision? UX-19 (G6): does each screen serve the intent?"""
+        pairs = cite_pairs(self.design)
+        cited = sorted({p["screen"] for p in pairs})
+        last = _latest_review(self.design, "CITE")
+        fp = cite_fingerprint(self.design)
+        for sid in cited:
+            if not last:
+                self.r("UR-21", sid, "fail", "no citation review: run `design-harness.py critic <project> --lens cite --write` "
+                       "and give the bundle to a fresh session that has not seen the design work")
+                continue
+            name, rev = last
+            mine = [v for v in rev.get("verdicts") or [] if isinstance(v, dict) and str(v.get("screen")) == sid]
+            n = sum(1 for p in pairs if p["screen"] == sid)
+            bad = [f"{v.get('insight')} {v.get('verdict')}: {v.get('note', '')}".strip() for v in mine if v.get("verdict") in ("unrelated", "contradicts")]
+            part = [f"{v.get('insight')}" for v in mine if v.get("verdict") == "partly"]
+            stale = str(rev.get("bundle")) != fp
+            status = "fail" if bad else ("warn" if part or stale or len(mine) < n else "pass")
+            self.r("UR-21", sid, status, "; ".join(filter(None, [
+                f"{name}: {n - len(bad) - len(part)} of {n} citations support their decision" if mine else f"{name} has no verdict for this screen",
+                f"not a reason for the decision: {' | '.join(bad)}" if bad else "",
+                f"supports only part of it: {', '.join(part)}" if part else "",
+                f"the decisions or insights changed since ({rev.get('bundle')} -> {fp}): review again" if stale else ""])))
+        last = _latest_review(self.design, "INTENT")
+        crawl = load_measured(self.results_dir).get("crawl")
+        fp = intent_fingerprint(self.design, crawl)
+        if not self.intent:
+            for sid in sorted(self.briefs):
+                self.r("UX-19", sid, "skip", "no intent yet (INT-01)")
+            return
+        for sid in sorted(self.briefs):
+            if not last:
+                self.r("UX-19", sid, "fail", "no intent review: run `design-harness.py critic <project> --lens intent --write` "
+                       "(after the measure script, so the screens as built are in it) and give it to a fresh session")
+                continue
+            name, rev = last
+            v = next((x for x in rev.get("verdicts") or [] if isinstance(x, dict) and str(x.get("screen")) == sid), None)
+            stale = str(rev.get("bundle")) != fp
+            if not v:
+                self.r("UX-19", sid, "warn", f"{name} has no verdict for this screen")
+                continue
+            verdict = str(v.get("verdict"))
+            status = {"serves": "pass", "drifts": "warn", "conflicts": "fail"}.get(verdict, "warn")
+            if stale and status == "pass":
+                status = "warn"
+            self.r("UX-19", sid, status, "; ".join(filter(None, [
+                f"{name}: {verdict}" + (f" ({', '.join(_ids(v.get('against')))})" if v.get("against") else "") + (f": {v.get('note')}" if v.get("note") and verdict != "serves" else ""),
+                f"the intent, the brief or the screen changed since ({rev.get('bundle')} -> {fp}): review again" if stale else ""])))
+
+    def corrections(self) -> None:
+        """INT-03: every open finding has a correction record, routed to the owner who can act on it."""
+        recs = load_corrections(self.design)
+        found = finding_keys(self.results, self.policy, self.design)
+        if not found and not recs:
+            self.r("INT-03", "project", "pass", "no findings to route")
+            return
+        have = {r.get("key") for r in recs if isinstance(r, dict)}
+        unrouted = [k for k in found if k not in have]
+        open_ = [r for r in recs if isinstance(r, dict) and r.get("status", "open") == "open"]
+        gone = [r.get("id") for r in open_ if r.get("key") not in found]
+        by = {}
+        for r in open_:
+            by[r.get("route")] = by.get(r.get("route"), 0) + 1
+        self.r("INT-03", "project", "fail" if unrouted else ("warn" if gone else "pass"), "; ".join(filter(None, [
+            f"{len(unrouted)} of {len(found)} findings have no correction record: run `design-harness.py correct <project> --write`" if unrouted else
+            f"all {len(found)} findings routed",
+            ("open: " + ", ".join(f"{n} {r}" for r, n in sorted(by.items()))) if by else "",
+            f"{len(gone)} open records whose finding is gone (run `correct --write` to close them): {', '.join(map(str, gone[:5]))}" if gone else ""])))
 
     # -- step 2 of validity: the design against the built app, from what the project measured
     def _fresh(self, rec: dict | None, what: str) -> str:
@@ -2348,7 +2425,7 @@ def cmd_check(_args) -> int:
 def cmd_wire(args) -> int:
     project, policy, wiring, profile, cls = _prepare(args)
     target = project / (policy["defaults"]["wiring_file"] if cls == "commit" else f"{wiring['results_dir']}/wiring.json")
-    body = {k: wiring[k] for k in ("design_dir", "results_dir", "tokens", "tokens_exclude", "contracts", "stories", "routes",
+    body = {k: wiring[k] for k in ("design_dir", "results_dir", "tokens", "tokens_exclude", "ignore", "contracts", "stories", "routes",
                                  "app_url", "start", "figma", "upstream_ds")}
     print(f"profile {profile} ({cls}); wiring -> {target.relative_to(project)}")
     if not args.write:
@@ -2409,7 +2486,7 @@ def cmd_census(args) -> int:
         "routes_declared": len(wiring.get("routes") or []),
         "baselines": len(list((design / "baselines").rglob("*.png"))) if (design / "baselines").is_dir() else 0,
     }
-    adoptable = {c: equivalents(project, policy, c, wiring["results_dir"]) for c in policy.get("equivalents", {}) if not c.startswith("$")}
+    adoptable = {c: equivalents(project, policy, c, wiring["results_dir"], wiring.get("ignore") or ()) for c in policy.get("equivalents", {}) if not c.startswith("$")}
     out = {"project": project.name, "profile": profile, "context": {k: len(v) for k, v in found.items() if isinstance(v, list)},
            "artifacts": counts, "existing_work": {c: len(v) for c, v in adoptable.items()},
            "existing_runners": found.get("runners", {}), "visual": "rendering runs in phase 2"}
@@ -2585,13 +2662,158 @@ Write the answer as YAML in design/reviews/IA-<date>.yaml:
 """
 
 
+CITE_RUBRIC = """You are checking whether research supports the decisions that cite it. You did not make
+these decisions and you have not seen why they were made. Use only what is in this bundle.
+
+For each numbered pair, read the decision, then the insight it cites (its finding, evidence, method and
+strength). Judge only whether the insight, as written, is a reason for that decision:
+  supports: the insight is a direct reason for the decision
+  partly: it bears on the decision, but the decision goes further than the insight says
+  unrelated: the insight is about something else; the decision needs other evidence
+  contradicts: the insight argues against the decision
+Do not judge whether the decision is good. A weak insight can still support a decision; its strength is
+checked elsewhere.
+
+Write the answer as YAML in design/reviews/CITE-<date>.yaml:
+  bundle: <the fingerprint at the top of this bundle>
+  reviewer: <who or what reviewed, and that it had no other context>
+  verdicts:
+    - pair: 1
+      screen: SCR-notes
+      insight: INS-0006
+      verdict: supports | partly | unrelated | contradicts
+      note: one sentence on why
+"""
+
+INTENT_RUBRIC = """You are checking whether each screen of an app serves what the app is for. You did not design
+it and you have not seen why anything is the way it is. Use only what is in this bundle: the intent
+(what the app is, what it isn't, the outcomes it wants, its principles and non-goals), then each
+screen's purpose, tasks and what the built screen actually shows.
+
+For each screen, judge:
+  serves: it moves an outcome forward and keeps to the principles
+  drifts: it spends attention on something no outcome asks for, or a principle is bent
+  conflicts: it does something the app says it isn't, or a non-goal
+Name the intent items (INT-xx) your verdict rests on. Prefer the screen as built over its brief when
+they differ, and say so. The crawl runs on sample data: placeholder dates (1970), empty lists and
+test names are the sample, not the design. Judge what the screen is built to show, and note a
+sample that hid something instead of counting it against the screen.
+
+Write the answer as YAML in design/reviews/INTENT-<date>.yaml:
+  bundle: <the fingerprint at the top of this bundle>
+  reviewer: <who or what reviewed, and that it had no other context>
+  verdicts:
+    - screen: SCR-home
+      verdict: serves | drifts | conflicts
+      against: [INT-01, INT-05]
+      note: one or two sentences, with what on screen shows it
+"""
+
+
+def cite_pairs(design: Path) -> list[dict]:
+    """Every (screen, decision, cited insight) in the briefs, in a stable order."""
+    lk = render_lookups(design)
+    pairs = []
+    for sid, sc in sorted(lk["screens"].items()):
+        for dec in sc["fm"].get("decisions") or []:
+            if not isinstance(dec, dict):
+                continue
+            for c in _ids(dec.get("cites")):
+                if c in lk["ins"]:
+                    pairs.append({"screen": sid, "decision": str(dec.get("decision", "")), "insight": c, "ins": lk["ins"][c]})
+    return pairs
+
+
+def cite_fingerprint(design: Path) -> str:
+    """What a citation review looked at: each decision and the insight it cites."""
+    rows = [json.dumps([p["screen"], p["decision"], p["insight"], {k: p["ins"].get(k) for k in ("finding", "evidence", "method", "strength")}],
+                       sort_keys=True, default=str) for p in cite_pairs(design)]
+    return hashlib.sha256("\n".join(rows).encode()).hexdigest()[:12]
+
+
+def intent_fingerprint(design: Path, crawl: dict | None = None) -> str:
+    """What an intent review looked at: the intent, each brief's purpose and tasks, and the screens as built."""
+    f = design / "intent.yaml"
+    parts = [f.read_text(encoding="utf-8") if f.is_file() else ""]
+    for d in sorted((design / "screens").glob("SCR-*")):
+        fm = frontmatter((d / "brief.md").read_text(encoding="utf-8")) if (d / "brief.md").is_file() else None
+        if fm:
+            parts.append(json.dumps({k: fm.get(k) for k in ("id", "nav", "experience_purpose", "jobs", "tasks", "out_of_scope")}, sort_keys=True, default=str))
+    # The built screens count too, but not when they were measured: only what they show.
+    for pg in sorted((crawl or {}).get("pages") or [], key=lambda x: str(x.get("route"))):
+        if isinstance(pg, dict):
+            parts.append(str(pg.get("route")) + "\n" + str(pg.get("text") or ""))
+    return hashlib.sha256("\n".join(parts).encode()).hexdigest()[:12]
+
+
+def _latest_review(design: Path, prefix: str) -> tuple[str, dict] | None:
+    found = []
+    for f in sorted((design / "reviews").glob(f"{prefix}-*.y*ml")):
+        d = _read_yaml(f)
+        if isinstance(d, dict):
+            found.append((f.name, d))
+    return found[-1] if found else None
+
+
+def cite_bundle(design: Path) -> tuple[str, str]:
+    fp = cite_fingerprint(design)
+    out = [f"# Citation review bundle\n\nbundle: {fp}\n", CITE_RUBRIC, "## Pairs\n"]
+    for i, p in enumerate(cite_pairs(design), 1):
+        ins = p["ins"]
+        out += [f"### {i}. {p['screen']} cites {p['insight']}", "",
+                f"Decision: {p['decision']}", "",
+                f"Insight finding: {ins.get('finding')}",
+                f"Evidence: {', '.join(map(str, ins.get('evidence') or [])) if isinstance(ins.get('evidence'), list) else ins.get('evidence')}",
+                f"Method: {ins.get('method')}; strength: {ins.get('strength', 'E1')}; about: {ins.get('segment')}", ""]
+    return fp, "\n".join(out)
+
+
+def intent_bundle(design: Path, results: Path) -> tuple[str, str]:
+    crawl = load_measured(results).get("crawl")
+    fp = intent_fingerprint(design, crawl)
+    lk = render_lookups(design)
+    intent = _read_yaml(design / "intent.yaml") if (design / "intent.yaml").is_file() else {}
+    intent = intent if isinstance(intent, dict) else {}
+    concept = intent.get("concept") or {}
+    out = [f"# Intent review bundle\n\nbundle: {fp}\n", INTENT_RUBRIC, "## The intent\n",
+           f"It is: {concept.get('is')} ({concept.get('kind')})", "", "It is not:"]
+    out += [f"- {x.get('id')}: {x.get('statement')}; instead: {x.get('instead')}" for x in concept.get("is_not") or [] if isinstance(x, dict)]
+    for part, title in (("outcomes", "Outcomes"), ("principles", "Principles"), ("non_goals", "Non-goals")):
+        out += ["", f"{title}:"]
+        out += [f"- {x.get('id')}: {x.get('statement')}" for x in intent.get(part) or [] if isinstance(x, dict)]
+    pages = {route_shape(pg.get("route")): pg for pg in (crawl or {}).get("pages") or [] if isinstance(pg, dict)}
+    out += ["", "## Screens", ""]
+    for sid, sc in sorted(lk["screens"].items()):
+        fm = sc["fm"]
+        route = (lk["nav"].get(str(fm.get("nav"))) or {}).get("route")
+        pg = pages.get(route_shape(route)) if route else None
+        out += [f"### {sid} ({_screen_name(lk, fm)[0]})", "",
+                f"Purpose: {fm.get('experience_purpose')}; jobs: " + "; ".join(_job_sentence(lk, j) for j in _ids(fm.get("jobs"))),
+                "Tasks: " + "; ".join(str(t.get("goal")) for t in fm.get("tasks") or [] if isinstance(t, dict)),
+                "Out of scope: " + "; ".join(map(str, fm.get("out_of_scope") or [])), "",
+                "What the built screen shows (its visible text, from the crawl):", "",
+                "```", (str(pg.get("text") or "").strip()[:2500] if pg else "(not measured: run the project's measure script)"), "```", ""]
+    return fp, "\n".join(out)
+
+
 def cmd_critic(args) -> int:
     """Write a review bundle for a fresh-context critic: the structure only, never the maker's reasoning."""
     project = resolve_project(args.project)
     wiring = load_wiring(project, load_policy())
     design = project / wiring["design_dir"]
+    if args.lens in ("cite", "intent"):
+        fp, text = cite_bundle(design) if args.lens == "cite" else intent_bundle(design, project / wiring["results_dir"])
+        target = project / wiring["results_dir"] / "critic" / args.lens / "bundle.md"
+        if args.write:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+            print(f"wrote {target.relative_to(project)} (bundle {fp}); give it to a fresh session, then save its YAML in "
+                  f"{wiring['design_dir']}/reviews/")
+        else:
+            print(text)
+        return 0
     if args.lens != "ia":
-        print("only --lens ia is built so far", file=sys.stderr)
+        print("lenses: ia, cite, intent", file=sys.stderr)
         return 2
     ia = analyse_ia(design, list(wiring.get("routes") or []))
     lk = ia["lk"]
@@ -2628,6 +2850,302 @@ def cmd_critic(args) -> int:
     else:
         print(text)
     return 0
+
+
+def load_corrections(design: Path) -> list[dict]:
+    f = design / "corrections.yaml"
+    data = _read_yaml(f) if f.is_file() else None
+    return [r for r in (data or {}).get("corrections") or [] if isinstance(r, dict)] if isinstance(data, dict) else []
+
+
+def route_for(check: str, evidence: str, policy: dict) -> str:
+    """Which owner a finding goes to, by the policy's correction routes. A finding about intent goes to a person only."""
+    routes = (policy.get("corrections") or {}).get("routes") or {}
+    for rule in routes.get("rules") or []:
+        if check in rule.get("checks", []) and (not rule.get("when") or re.search(rule["when"], evidence)):
+            return str(rule["route"])
+    return str(routes.get("default", "brief"))
+
+
+def finding_keys(results: list[dict], policy: dict, design: Path) -> dict[str, dict]:
+    """The findings a correction record must exist for: the routed checks that didn't pass, and open review findings."""
+    routed = set((policy.get("corrections") or {}).get("checks") or [])
+    out: dict[str, dict] = {}
+    for x in results:
+        if x["check"] in routed and x["status"] in ("fail", "warn") and "measure again" not in x["evidence"] and "review again" not in x["evidence"]:
+            out[f"{x['check']} {x['subject']}"] = {"check": x["check"], "subject": x["subject"], "evidence": x["evidence"]}
+    last = _latest_review(design, "IA")
+    if last:
+        for fnd in last[1].get("findings") or []:
+            if isinstance(fnd, dict) and fnd.get("status", "open") == "open" and fnd.get("severity") in ("high", "medium"):
+                out[f"IA-17 {fnd.get('id')}"] = {"check": "IA-17", "subject": str(fnd.get("about")), "evidence": str(fnd.get("finding"))}
+    return out
+
+
+OWNER = {"build": "an agent, as a pull request", "brief": "a person, on a decision card", "research": "ux.research",
+         "intent": "the owner only; agents never change the intent"}
+
+
+def cmd_correct(args) -> int:
+    """Turn the evaluation's findings into correction records, each routed to who can act on it."""
+    project = resolve_project(args.project)
+    policy = load_policy()
+    wiring = load_wiring(project, policy)
+    ev = Eval(project, policy, wiring)
+    ev.run()
+    design = project / wiring["design_dir"]
+    recs = load_corrections(design)
+    found = finding_keys(ev.results, policy, design)
+    today = _dt.date.today().isoformat()
+    have = {r.get("key"): r for r in recs}
+    n = max([int(str(r.get("id", "COR-0"))[4:] or 0) for r in recs if str(r.get("id", "")).startswith("COR-")] + [0])
+    added, closed = 0, 0
+    for key, f in found.items():
+        if key in have:
+            have[key]["evidence"] = f["evidence"][:400]
+            continue
+        n += 1
+        route = route_for(f["check"], f["evidence"], policy)
+        recs.append({"id": f"COR-{n:04d}", "key": key, "check": f["check"], "subject": f["subject"], "route": route,
+                     "owner": OWNER.get(route, route), "status": "open", "opened": today, "evidence": f["evidence"][:400]})
+        added += 1
+    for r in recs:
+        if r.get("status", "open") == "open" and r.get("key") not in found:
+            r["status"], r["closed"] = "resolved", today
+            closed += 1
+    head = ("# Correction records (validity step 3, check INT-03). Written by `design-harness.py correct`; one per finding,\n"
+            "# routed by the policy's `corrections.routes`. A person may change a route or set status: wontfix with a reason.\n"
+            "# Records routed to intent are for the owner alone: agents never change the intent.\n")
+    # Plain YAML by hand, so no YAML library is needed: every value is a scalar, quoted as JSON (valid YAML).
+    lines = ["corrections:"]
+    for r in recs:
+        for i, (k, v) in enumerate(r.items()):
+            lines.append(f"{'  - ' if i == 0 else '    '}{k}: {json.dumps(v, ensure_ascii=False) if isinstance(v, str) else v}")
+    text = head + "\n".join(lines) + "\n"
+    if args.write:
+        (design / "corrections.yaml").write_text(text, encoding="utf-8")
+        by = {}
+        for r in recs:
+            if r.get("status") == "open":
+                by[r["route"]] = by.get(r["route"], 0) + 1
+        print(f"{added} new, {closed} resolved; open by route: " + ", ".join(f"{k} {v}" for k, v in sorted(by.items())))
+    else:
+        print(text)
+    return 0
+
+
+# -- deliberate breaks: prove each validity check catches the fault it is for
+RANK = {"pass": 0, "skip": 0, "human-only": 1, "warn": 2, "fail": 3}
+
+
+def _jload(f: Path) -> Any:
+    return json.loads(f.read_text(encoding="utf-8"))
+
+
+def _jsave(f: Path, data: Any) -> None:
+    f.write_text(json.dumps(data, indent=2, ensure_ascii=False, default=str), encoding="utf-8")  # JSON is valid YAML too
+
+
+def _fault_set(design: Path, measured: Path) -> list[tuple[str, str, Any]]:
+    """(name, target check, break(tmp_design, tmp_measured) -> what it did, or None when it doesn't apply)."""
+    def crawl(md: Path) -> tuple[Path, dict]:
+        f = md / "crawl.json"
+        return f, _jload(f)
+
+    def route_extra(_d, md):
+        f = md / "routes.json"
+        r = _jload(f)
+        r["routes"] = [*r.get("routes", []), "/harness-fault"]
+        _jsave(f, r)
+        return "the code answers /harness-fault, which no sitemap place has"
+
+    def unreachable(_d, md):
+        f, c = crawl(md)
+        pg = next((p for p in c.get("pages", [])[1:] if p.get("depth") is not None), None)
+        if not pg:
+            return None
+        pg["depth"] = None
+        _jsave(f, c)
+        return f"{pg.get('route')} no longer reachable by clicking"
+
+    def no_way_back(_d, md):
+        f, c = crawl(md)
+        pg = next((p for p in c.get("pages", [])[1:] if p.get("way_back")), None)
+        if not pg:
+            return None
+        pg["way_back"] = False
+        _jsave(f, c)
+        return f"{pg.get('route')} lost its way back"
+
+    def banned_word(d, md):
+        terms = (_read_yaml(d / "model" / "vocabulary.yaml") or {}).get("terms") or []
+        word = next((str(b) for t in terms if isinstance(t, dict) for b in t.get("banned") or []), None)
+        if not word:
+            return None
+        f, c = crawl(md)
+        c["pages"][0]["text"] = f"{c['pages'][0].get('text', '')} {word}"
+        _jsave(f, c)
+        return f"banned word \"{word}\" shown on {c['pages'][0].get('route')}"
+
+    def element_gone(_d, md):
+        f, c = crawl(md)
+        for pg in c.get("pages", []):
+            pg["text"], pg["names"] = "", []
+        _jsave(f, c)
+        return "every screen's text and names emptied"
+
+    def flows(md: Path, kind: str) -> list[Path]:
+        return [x for x in sorted((md / "flows").glob("*.json")) if (_jload(x).get("kind", "walk") == kind)] if (md / "flows").is_dir() else []
+
+    def flow_failed(_d, md):
+        fs = [x for x in flows(md, "walk") if _jload(x).get("status") == "passed"]
+        if not fs:
+            return None
+        r = _jload(fs[0])
+        r["status"], r["error"] = "failed", "harness fault"
+        _jsave(fs[0], r)
+        return f"{r.get('flow')} walk failed"
+
+    def flow_jump(_d, md):
+        fs = [x for x in flows(md, "walk") if _jload(x).get("status") == "passed" and not _jload(x).get("jumps")]
+        if not fs:
+            return None
+        r = _jload(fs[0])
+        r["jumps"] = ["/harness-fault opened by address"]
+        _jsave(fs[0], r)
+        return f"{r.get('flow')} opened a place by address"
+
+    def failure_gone(_d, md):
+        fs = flows(md, "failure")
+        if not fs:
+            return None
+        fs[0].unlink()
+        return f"{fs[0].name} deleted"
+
+    def failure_stuck(_d, md):
+        fs = [x for x in flows(md, "failure") if _jload(x).get("status") == "passed"]
+        if not fs:
+            return None
+        r = _jload(fs[0])
+        r["status"] = "failed"
+        _jsave(fs[0], r)
+        return f"{fs[0].name}: the person could not recover"
+
+    def review(d: Path, prefix: str, frm: str, to: str):
+        last = _latest_review(d, prefix)
+        if not last:
+            return None
+        name, rev = last
+        v = next((x for x in rev.get("verdicts") or [] if isinstance(x, dict) and x.get("verdict") == frm), None)
+        if not v:
+            return None
+        v["verdict"] = to
+        _jsave(d / "reviews" / name, rev)
+        return f"{name}: {v.get('screen')} {v.get('insight', '')} {frm} -> {to}".replace("  ", " ")
+
+    def review_stale(d, _md):
+        last = _latest_review(d, "CITE")
+        if not last:
+            return None
+        name, rev = last
+        rev["bundle"] = "harness-fault"
+        _jsave(d / "reviews" / name, rev)
+        return f"{name} written for another bundle"
+
+    def is_not_gone(d, _md):
+        f = d / "intent.yaml"
+        data = _read_yaml(f) if f.is_file() else None
+        if not isinstance(data, dict) or not isinstance(data.get("concept"), dict):
+            return None
+        data["concept"]["is_not"] = []
+        _jsave(f, data)
+        return "the intent no longer says what the project isn't"
+
+    def records_gone(d, _md):
+        f = d / "corrections.yaml"
+        if not f.is_file():
+            return None
+        f.unlink()
+        return "corrections.yaml deleted"
+
+    return [
+        ("control", "*", lambda _d, _m: "nothing broken: no check may change"),
+        ("route-extra", "IA-18", route_extra), ("unreachable", "IA-19", unreachable), ("no-way-back", "IA-19", no_way_back),
+        ("banned-word", "CD-13", banned_word), ("elements-gone", "UX-16", element_gone), ("flow-failed", "UX-17", flow_failed),
+        ("flow-jump", "UX-17", flow_jump), ("failure-missing", "UX-18", failure_gone), ("failure-stuck", "UX-18", failure_stuck),
+        ("cite-unrelated", "UR-21", lambda d, _m: review(d, "CITE", "supports", "unrelated")),
+        ("cite-stale", "UR-21", review_stale),
+        ("intent-conflicts", "UX-19", lambda d, _m: review(d, "INTENT", "serves", "conflicts")),
+        ("is-not-gone", "INT-01", is_not_gone), ("records-gone", "INT-03", records_gone)]
+
+
+def run_faults(project: Path, policy: dict, wiring: dict, only: str | None = None) -> list[dict]:
+    """Copy the design and measured results, break one thing at a time, and see whether its check notices."""
+    import shutil
+    import tempfile
+    out = []
+    with tempfile.TemporaryDirectory(prefix="dh-faults-") as tmp:
+        base = Path(tmp) / "base"
+        (base / wiring["results_dir"]).mkdir(parents=True)
+        shutil.copytree(project / wiring["design_dir"], base / wiring["design_dir"])
+        src = project / wiring["results_dir"] / MEASURED_DIR
+        if src.is_dir():
+            shutil.copytree(src, base / wiring["results_dir"] / MEASURED_DIR)
+        def evaluate(root: Path) -> dict:
+            ev = Eval(root, policy, wiring)
+            ev.run()
+            return {(x["check"], x["subject"]): x for x in ev.results}
+        before = evaluate(base)
+        faults = _fault_set(project / wiring["design_dir"], src)
+        tested = {c for _n, c, _b in faults if c != "*"}  # the control watches these (C0 reads the folder's name)
+        for name, check, brk in faults:
+            if only and name != only:
+                continue
+            case = Path(tmp) / name
+            shutil.copytree(base, case)
+            try:
+                did = brk(case / wiring["design_dir"], case / wiring["results_dir"] / MEASURED_DIR)
+            except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+                did = None
+                why = f"could not apply: {exc}"
+            else:
+                why = "nothing in this project to break for it"
+            if did is None:
+                out.append({"fault": name, "check": check, "result": "skip", "detail": why})
+                continue
+            after = evaluate(case)
+            hit = []
+            for k, a in after.items():
+                if k[0] != check and not (check == "*" and k[0] in tested):
+                    continue
+                b = before.get(k)
+                worse = RANK.get(a["status"], 0) > RANK.get((b or {}).get("status", "pass"), 0)
+                new = a["status"] != "pass" and b is not None and a["evidence"] != b["evidence"]
+                if worse or new:
+                    hit.append(f"{k[0]} {k[1]} {(b or {}).get('status', 'none')} -> {a['status']}" + ("" if check != "*" else f": {(b or {}).get('evidence', '')[:80]} | {a['evidence'][:80]}"))
+            if check == "*":  # the control: any change is a check that flickers on its own
+                out.append({"fault": name, "check": "all", "result": "missed" if hit else "caught", "detail": did, "seen": hit[:3]})
+                continue
+            out.append({"fault": name, "check": check, "result": "caught" if hit else "missed", "detail": did,
+                        "seen": hit[:3]})
+    return out
+
+
+def cmd_faults(args) -> int:
+    """Deliberate breaks on a throwaway copy. Exit 1 when a check misses the fault it exists for."""
+    project = resolve_project(args.project)
+    policy = load_policy()
+    wiring = load_wiring(project, policy)
+    res = run_faults(project, policy, wiring, args.only)
+    if args.json:
+        print(json.dumps(res, indent=2))
+    else:
+        for r in res:
+            print(f"{r['result'].upper():7} {r['check']:6} {r['fault']:17} {r['detail']}"
+                  + (f"  [{'; '.join(r['seen'])}]" if r.get("seen") else ""))
+        n = {k: sum(1 for r in res if r["result"] == k) for k in ("caught", "missed", "skip")}
+        print(f"\n{n['caught']} caught, {n['missed']} missed, {n['skip']} not applicable to this project")
+    return 1 if any(r["result"] == "missed" for r in res) else 0
 
 
 def cmd_confirm(args) -> int:
@@ -2981,6 +3499,58 @@ def self_test() -> int:
            "element labels: a capitalised label is looked for, a description needs find:")
         ok(route_shape("/projects/:project/settings") == route_shape("/projects/:id/settings/") and route_shape("/c/:chat?x=1") == "/c/:",
            "routes compare by shape, not parameter names")
+        fr = {r["fault"]: r["result"] for r in run_faults(mp, policy, load_wiring(mp, policy))}
+        ok(fr.get("control") == "caught" and "missed" not in fr.values() and fr.get("route-extra") == "caught"
+           and fr.get("banned-word") == "caught", f"deliberate breaks: each check notices its fault, the control stays quiet {fr}")
+    # Step 3 of validity: judged checks from fresh-context reviews, and correction records.
+    with tempfile.TemporaryDirectory() as tmp:
+        jp = Path(tmp) / "judged"
+        shutil.copytree(TEMPLATES, jp / "design", ignore=shutil.ignore_patterns("context.md"))
+        evj = Eval(jp, policy, load_wiring(jp, policy))
+        evj.run()
+        gj = {(x["check"], x["subject"]): x for x in evj.results}
+        ok(gj[("UR-21", "SCR-example")]["status"] == "warn" and "--lens cite" in gj[("UR-21", "SCR-example")]["evidence"],
+           "a cited decision with no citation review says how to get one")
+        fp_c, text_c = cite_bundle(jp / "design")
+        ok("Sort by due date" in text_c and "INS-0001" in text_c and "rationale" not in text_c.lower(),
+           "the citation bundle pairs each decision with its insight, and nothing of the maker's reasoning")
+        (jp / "design" / "reviews").mkdir(exist_ok=True)
+        (jp / "design" / "reviews" / "CITE-2026-12-10.yaml").write_text(
+            f"bundle: {fp_c}\nreviewer: test\nverdicts:\n  - pair: 1\n    screen: SCR-example\n    insight: INS-0001\n"
+            "    verdict: unrelated\n    note: about something else\n", encoding="utf-8")
+        fp_i, text_i = intent_bundle(jp / "design", jp / ".design-harness")
+        ok("It is not:" in text_i and "not measured" in text_i, "the intent bundle carries the intent and says when the screen wasn't measured")
+        (jp / "design" / "reviews" / "INTENT-2026-12-10.yaml").write_text(
+            f"bundle: {fp_i}\nreviewer: test\nverdicts:\n  - screen: SCR-example\n    verdict: conflicts\n    against: [INT-01]\n"
+            "    note: does what it says it isn't\n", encoding="utf-8")
+        evj = Eval(jp, policy, load_wiring(jp, policy))
+        evj.run()
+        gj = {(x["check"], x["subject"]): x for x in evj.results}
+        ok(gj[("UR-21", "SCR-example")]["status"] == "warn" and "about something else" in gj[("UR-21", "SCR-example")]["evidence"],
+           "a citation judged unrelated is reported with the reviewer's reason (fails once out of the pilot)")
+        ok(gj[("UX-19", "SCR-example")]["status"] == "warn" and "conflicts (INT-01)" in gj[("UX-19", "SCR-example")]["evidence"],
+           "a screen judged to conflict with the intent is reported with the intent items")
+        ok(route_for("UX-19", "conflicts (INT-01)", policy) == "intent" and route_for("UX-19", "drifts", policy) == "brief"
+           and route_for("UR-21", "x", policy) == "research" and route_for("UX-16", "missing: group", policy) == "build",
+           "findings route by owner: intent to the owner, drift to a brief, citations to research, missing elements to a build")
+        ok(gj[("INT-03", "project")]["status"] == "warn" and "no correction record" in gj[("INT-03", "project")]["evidence"],
+           "findings with no correction record are reported")
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):
+            cmd_correct(argparse.Namespace(project=str(jp), write=True))
+        recs = load_corrections(jp / "design")
+        ok(any(r["key"] == "UX-19 SCR-example" and r["route"] == "intent" for r in recs) and all(r["id"].startswith("COR-") for r in recs),
+           "`correct --write` writes one routed record per finding")
+        (jp / "design" / "reviews" / "INTENT-2026-12-10.yaml").write_text(
+            f"bundle: {fp_i}\nreviewer: test\nverdicts:\n  - screen: SCR-example\n    verdict: serves\n", encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            cmd_correct(argparse.Namespace(project=str(jp), write=True))
+        recs = load_corrections(jp / "design")
+        ok(next(r for r in recs if r["key"] == "UX-19 SCR-example")["status"] == "resolved", "a record closes when its finding is gone")
+        evj = Eval(jp, policy, load_wiring(jp, policy))
+        evj.run()
+        ok(next(x for x in evj.results if x["check"] == "INT-03")["status"] == "pass", "with every finding routed, INT-03 passes")
     bad = json.loads(json.dumps(policy))
     bad["checks"].append(dict(bad["checks"][0]))
     ok(any("bound twice" in e for e in check_policy(bad)), "check refuses a twice-bound ID")
@@ -3006,6 +3576,13 @@ def main(argv: list[str]) -> int:
     p.add_argument("project")
     p.add_argument("--lens", default="ia")
     p.add_argument("--write", action="store_true")
+    p = sub.add_parser("correct", help="route each finding to who can act on it (design/corrections.yaml)")
+    p.add_argument("project")
+    p.add_argument("--write", action="store_true")
+    p = sub.add_parser("faults", help="break one thing at a time on a copy; show which checks notice")
+    p.add_argument("project")
+    p.add_argument("--only")
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("confirm", help="a person confirms the intent (agents never run this)")
     p.add_argument("project")
     for name in ("census", "evaluate", "plan", "status"):
@@ -3028,7 +3605,7 @@ def main(argv: list[str]) -> int:
     args = ap.parse_args(argv)
     return {"check": cmd_check, "wire": cmd_wire, "context": cmd_context, "census": cmd_census,
             "evaluate": cmd_evaluate, "plan": cmd_plan, "render": cmd_render, "run": cmd_run, "status": cmd_status, "call": cmd_call,
-            "confirm": cmd_confirm, "critic": cmd_critic}[args.cmd](args)
+            "confirm": cmd_confirm, "critic": cmd_critic, "correct": cmd_correct, "faults": cmd_faults}[args.cmd](args)
 
 
 if __name__ == "__main__":
