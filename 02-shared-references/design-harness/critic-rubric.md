@@ -29,5 +29,25 @@ each judged item 0 to 2 with screenshot evidence, and writes one FND record per 
 | DS-UX.4 | Do keyboard and screen reader behavior match the component contracts through the flow? | Yes | One gap | Several |
 | DS-UX.5 | Does UI text use the system's voice rules for labels, errors, and confirmations? | Yes | Minor drift | Off-voice |
 
+## Adversarial IA review (IA-17, project-wide)
+
+`design-harness.py critic <project> --lens ia --write` writes a bundle with the places, the object
+model, the vocabulary, each screen's tasks, elements, states and exits, and the flow diagrams. It
+leaves out every decision, citation and source, so the reviewer can't lean on the maker's reasons.
+A fresh session answers six questions and saves its findings to `design/reviews/IA-<date>.yaml`
+with the bundle's fingerprint. A change to the IA makes the review stale.
+
+| Question | What the reviewer looks for |
+|---|---|
+| 1 Lost | For each job, where someone new starts and where they get lost |
+| 2 Dead weight | Places, elements, state text or words that drive no action |
+| 3 Tighten | What to merge, fold, move or rename so the structure is smaller and clearer |
+| 4 Confusable | Two labels a new person could mix up (IA-07) |
+| 5 Dead ends | Flow steps with no clear way on, or no way back after a failure |
+| 6 Model vs screens | Objects with no home on a screen, or screens showing things the model doesn't name |
+
+Severity: high means someone can't finish a job; medium, they slow down or guess; low, friction.
+An open high finding keeps IA-17 warning.
+
 A failed brief task (UX-03 at G5) blocks; every other G6 finding warns and goes to ops triage,
 which marks it `fix-once` or `harness-lesson`.

@@ -73,6 +73,9 @@ Policy: `02-shared-references/design-harness/design-harness.json`. Tool:
    Draft `design/competition.yaml` too (UR-18 to UR-20): free and paid tools doing the same jobs,
    each with price, status and date checked, scored from a feature map, with effort left per job
    and a recommended verdict. Never write `decided_by`: whether to continue is a person's call.
+   For IA (IA-12 to IA-17), read `design/ia.md` after `render`, fix broken references and gaps, and
+   take tightening proposals to the person. Never write the adversarial review yourself: run
+   `critic --lens ia --write` and give the bundle to a fresh session with no other context.
 
 ## Who fills what
 

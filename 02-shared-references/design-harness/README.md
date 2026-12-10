@@ -116,6 +116,20 @@ writes `design/competition.md`.
 | UR-19 Features scored | P0 | A job has no scored features, or names a feature or tool the map lacks |
 | UR-20 Worth continuing | P0 | A job with a gap has no effort size; a free tool matches a differentiator; no person's verdict, or its review date passed |
 
+**Information architecture (P2 and G1, IA-12 to IA-17).** Existence checks only asked for a
+sitemap and a vocabulary. These ask whether the structures hold together (Sean, 2026-12-10).
+`render` writes `design/ia.md` (the inventory and every finding) and `design/flows/README.md`
+(each flow as a diagram, with steps the app gives no path to drawn dashed).
+
+| Check | Gate | Warns when |
+|---|---|---|
+| IA-12 Structure inventory | P2 | A reference between structures points at nothing |
+| IA-13 Coverage gaps | P2 | A job with no place, screen or flow; an object no screen shows; a place nothing leads to |
+| IA-14 Dead weight | P2 | A place or screen that serves no job; an unused object or term; prose elements; state copy over 14 words |
+| IA-15 Tightening | P2 | Proposals: address and sitemap disagree, too deep, one-child branches, siblings on the same job, repeated or banned labels |
+| IA-16 Flows walk the structure | G1 | A job with no flow; a step with no path from the one before; a flow that ends off its job |
+| IA-17 Adversarial IA review | P2 | No fresh-context review of this version of the IA, or an open high finding (see the critic rubric) |
+
 **Evidence strength.** An insight's `strength` is E0 (none) to E4 (tested with the people it is
 about); missing reads as E1, the owner's own word. The owner's word counts for a role only when the
 intent's `audience` marks it `owner_is_one: true`. Whether a measured test whose pass rule was set

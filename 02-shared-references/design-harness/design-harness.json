@@ -661,6 +661,66 @@
       "runner": "evaluator"
     },
     {
+      "id": "IA-12",
+      "gate": "P2",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Structure inventory",
+      "fails_when": "a reference between structures points at nothing: a nav parent, a brief's place, job, object, entry or exit, a flow's job or screen, or a role's object"
+    },
+    {
+      "id": "IA-13",
+      "gate": "P2",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Coverage gaps",
+      "fails_when": "a job has no place, screen or flow; an object no screen shows; a screen with no place; a place no top-level item or screen exit reaches"
+    },
+    {
+      "id": "IA-14",
+      "gate": "P2",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Dead weight",
+      "fails_when": "a place serves no job (or only jobs that serve nothing in the intent); a screen has no jobs or tasks; an object nothing uses; a term no label or text uses; a prose element; state copy over 14 words; an element that drives an unknown task"
+    },
+    {
+      "id": "IA-15",
+      "gate": "P2",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Tightening",
+      "fails_when": "never fails; warns with proposals: address and sitemap disagree, deeper than four levels, a one-child branch, siblings serving the same job, a repeated label, a banned word as a label"
+    },
+    {
+      "id": "IA-16",
+      "gate": "G1",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Flows walk the structure",
+      "fails_when": "a job has no flow; a step has no path from the step before (not an exit, a top-level place, a parent or a child); a flow ends on a screen that doesn't serve its job"
+    },
+    {
+      "id": "IA-17",
+      "gate": "P2",
+      "harness": "ux",
+      "tag": "J",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Adversarial IA review",
+      "fails_when": "no review by a fresh-context critic from `critic --lens ia`, the IA changed since the last one, or it left a high-severity finding open"
+    },
+    {
       "id": "UX-13",
       "gate": "G1",
       "harness": "ux",
@@ -1875,6 +1935,24 @@
       "call": "ux.compete",
       "blocks": "warn",
       "resume": "P0"
+    },
+    {
+      "id": "T-IA-GAP",
+      "check": "IA-13",
+      "when": "a job, object or place has no home or no way in",
+      "need": "sitemap",
+      "call": "ux.ia-model",
+      "blocks": "warn",
+      "resume": "P2"
+    },
+    {
+      "id": "T-IA-REVIEW",
+      "check": "IA-17",
+      "when": "no current adversarial IA review",
+      "need": "sitemap",
+      "call": "ux.critic",
+      "blocks": "warn",
+      "resume": "P2"
     }
   ],
   "routines": {
@@ -1924,7 +2002,8 @@
     "Employer repos: results and context stay in the repo's untracked results folder; nothing is copied into the workspace.",
     "Only a person confirms a project's intent (origin: authored) or changes it after; an agent drafts it and proposes changes.",
     "A check marked `pilot` reports warn where it would fail, until Sean decides which validity checks block (Sean, 2026-12-10).",
-    "Only a person decides whether a project continues in light of its competition (verdict.decided_by: SIG-xxxx). An agent drafts the analysis and may recommend, never decide."
+    "Only a person decides whether a project continues in light of its competition (verdict.decided_by: SIG-xxxx). An agent drafts the analysis and may recommend, never decide.",
+    "An adversarial review is written by a session that has seen only its bundle, never the design work or the maker's reasoning; the maker never reviews its own IA."
   ],
   "equivalents": {
     "$comment": "Work a project already has in its own form. When a harness-format artifact is missing but one of these is found, the check warns instead of failing and the plan calls <harness>.adopt to bring the existing work in, instead of starting from nothing.",

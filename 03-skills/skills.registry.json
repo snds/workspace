@@ -2013,7 +2013,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:893cc28ea289ef473c0370a261810a856f4d6ca9e6fa37d0a6ced98790bc5c7f"
+      "hash": "sha256:5d58e47bceebb31b3f0e6db6efcba9f8195e96b2f9c3e3eea5318851b18cc129"
     },
     "design-system-ops": {
       "path": "03-skills/design-system-ops/SKILL.md",

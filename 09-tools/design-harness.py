@@ -82,8 +82,10 @@ def _scalar(text: str) -> Any:
         return True
     if t in ("false", "False"):
         return False
-    if (t.startswith('"') and t.endswith('"')) or (t.startswith("'") and t.endswith("'")):
-        return t[1:-1]
+    if len(t) > 1 and t.startswith("'") and t.endswith("'"):
+        return t[1:-1].replace("''", "'")
+    if len(t) > 1 and t.startswith('"') and t.endswith('"'):
+        return re.sub(r'\\(["\\])', r"\1", t[1:-1])
     if t.startswith("[") and t.endswith("]"):
         inner = t[1:-1].strip()
         return [] if not inner else [_scalar(p) for p in _split_flow(inner)]
@@ -127,6 +129,8 @@ def _strip_comment(line: str) -> str:
     quote = ""
     for i, ch in enumerate(line):
         if quote:
+            if quote == '"' and ch == '"' and line[i - 1] == "\\":
+                continue        # an escaped quote inside a double-quoted string
             quote = "" if ch == quote else quote
         elif ch in "\"'":
             quote = ch
@@ -722,7 +726,9 @@ def render_screen(lk: dict, fm: dict) -> str:
     if panels or elems:
         out += ["## What's on it", ""]
         out += [f"- **{_md(p.get('name', ''))}** helps answer: {_md(p.get('decision', ''))}" for p in panels]
-        must = [f"{_md(v)} ({k})" for e in elems if isinstance(e, dict) for k, v in e.items()]
+        goals = {str(x.get("id")): str(x.get("goal", "")) for x in tasks if isinstance(x, dict)}
+        must = [f"{_md(v)} ({k})" + "".join(f", for \"{_md(goals.get(d, d))}\"" for d in _ids(e.get("drives")))
+                for e in elems if isinstance(e, dict) for k, v in e.items() if k != "drives"]
         if must:
             out += [f"- Must have: {', '.join(must)}"]
         data = [d for d in fm.get("data") or [] if isinstance(d, dict)]
@@ -961,6 +967,225 @@ def render_competition(lk: dict, comp: dict) -> str:
     return "\n".join(out)
 
 
+# ---------------------------------------------------------------- IA validity (Sean, 2026-12-10)
+# Not "is there a sitemap?" but: what structures exist, do they point at each other, what has no place,
+# what drives no action, and where could the architecture be tighter. Everything here reads the design
+# records (and the wiring's built routes); the adversarial review adds a fresh reader's judgment.
+
+PROSE_KEYS = ("text", "paragraph", "note", "copy", "description", "hint", "help", "body")
+STATE_MAX_WORDS = 14        # state copy longer than this many words is prose, not a state
+
+
+def _ids(v: Any) -> list[str]:
+    v = v if isinstance(v, list) else ([v] if v else [])
+    return [str(x) for x in v if isinstance(x, (str, int))]
+
+
+def ia_fingerprint(design: Path) -> str:
+    """What an IA review looked at: the model files, the flows, and each brief's tasks, elements and states."""
+    parts = []
+    for rel in ("model/sitemap.yaml", "model/vocabulary.yaml", "model/objects.yaml", "model/jobs.yaml"):
+        f = design / rel
+        parts.append(f.read_text(encoding="utf-8") if f.is_file() else "")
+    parts += [f.read_text(encoding="utf-8") for f in sorted((design / "flows").glob("FLOW-*.y*ml"))]
+    for d in sorted((design / "screens").glob("SCR-*")):
+        fm = frontmatter((d / "brief.md").read_text(encoding="utf-8")) if (d / "brief.md").is_file() else None
+        if fm:
+            parts.append(json.dumps({k: fm.get(k) for k in ("id", "nav", "jobs", "tasks", "required_elements", "states", "entry", "exit")},
+                                    sort_keys=True, default=str))
+    return hashlib.sha256("\n".join(parts).encode()).hexdigest()[:12]
+
+
+def analyse_ia(design: Path, routes: list[str], intent_ids: dict | None = None) -> dict:
+    lk = render_lookups(design)
+    nav, jobs, objs, roles, scr = lk["nav"], lk["jobs"], lk["objects"], lk["roles"], lk["screens"]
+    vdata = _read_yaml(design / "model" / "vocabulary.yaml") if (design / "model" / "vocabulary.yaml").is_file() else None
+    terms = [t for t in ((vdata or {}).get("terms") or []) if isinstance(t, dict) and t.get("term")]
+    flows = []
+    for f in sorted((design / "flows").glob("FLOW-*.y*ml")):
+        d = _read_yaml(f)
+        if isinstance(d, dict):
+            flows.append(d)
+    briefs = {sid: s["fm"] for sid, s in scr.items()}
+    by_nav = {str(fm.get("nav")): sid for sid, fm in briefs.items() if fm.get("nav")}
+    tasks = {str(t.get("id")): sid for sid, fm in briefs.items() for t in fm.get("tasks") or [] if isinstance(t, dict)}
+
+    def place(x: str) -> str:
+        """An entry or exit may name a place (NAV-) or a screen (SCR-); both mean the screen's place."""
+        return x if x in nav else str((briefs.get(x) or {}).get("nav") or x)
+    elements = [(sid, e) for sid, fm in briefs.items() for e in fm.get("required_elements") or [] if isinstance(e, dict)]
+    inv = {"built routes": len(routes), "nav places": len(nav), "screens": len(briefs), "jobs": len(jobs),
+           "objects": len(objs), "roles": len(roles), "terms": len(terms), "flows": len(flows),
+           "flow steps": sum(len(f.get("steps") or []) for f in flows), "tasks": len(tasks), "screen elements": len(elements)}
+    # IA-12: every cross-reference resolves
+    broken = []
+    for nid, n in nav.items():
+        if n.get("parent") and str(n["parent"]) not in nav:
+            broken.append(f"{nid} parent {n['parent']}")
+        broken += [f"{nid} serves {j}" for j in _ids(n.get("serves")) if j not in jobs]
+    for sid, fm in briefs.items():
+        if fm.get("nav") and str(fm["nav"]) not in nav:
+            broken.append(f"{sid} nav {fm['nav']}")
+        broken += [f"{sid} job {j}" for j in _ids(fm.get("jobs")) if j not in jobs]
+        broken += [f"{sid} shows {d.get('object')}" for d in fm.get("data") or [] if isinstance(d, dict) and d.get("object") not in objs]
+        broken += [f"{sid} {k} {x}" for k in ("entry", "exit") for x in _ids(fm.get(k)) if place(x) not in nav]
+    for fl in flows:
+        if fl.get("job") not in jobs:
+            broken.append(f"{fl.get('id')} job {fl.get('job')}")
+        broken += [f"{fl.get('id')} step {s.get('id')} screen {s.get('screen')}" for s in fl.get("steps") or []
+                   if isinstance(s, dict) and s.get("screen") not in briefs]
+    for rid, r in roles.items():
+        broken += [f"{rid} can act on {o}" for o in (r.get("can") or {}) if o not in objs]
+    # IA-13: coverage gaps
+    gaps = []
+    served_by_nav = {j for n in nav.values() for j in _ids(n.get("serves"))}
+    on_screens = {j for fm in briefs.values() for j in _ids(fm.get("jobs"))}
+    in_flows = {str(f.get("job")) for f in flows}
+    for jid in jobs:
+        miss = [w for w, ok in (("no place in the sitemap", jid in served_by_nav), ("no screen", jid in on_screens),
+                                ("no flow", jid in in_flows)) if not ok]
+        if miss:
+            gaps.append(f"{jid}: {', '.join(miss)}")
+    shown = {str(d.get("object")) for fm in briefs.values() for d in fm.get("data") or [] if isinstance(d, dict)}
+    for oid, o in objs.items():
+        if oid not in shown:
+            who = [rid for rid, r in roles.items() if oid in (r.get("can") or {})]
+            gaps.append(f"{oid} ({o.get('label', '')}) has no screen that shows it" + (f", yet {', '.join(who)} can act on it" if who else ""))
+    gaps += [f"{sid} has no place in the sitemap" for sid, fm in briefs.items() if not fm.get("nav")]
+    # reachability: top-level places, their children, and every exit a screen offers
+    reach = {nid for nid, n in nav.items() if not n.get("parent")}
+    changed = True
+    while changed:
+        changed = False
+        for nid, n in nav.items():
+            if nid not in reach and str(n.get("parent")) in reach:
+                reach.add(nid); changed = True
+        for sid, fm in briefs.items():
+            if str(fm.get("nav")) in reach:
+                for x in map(place, _ids(fm.get("exit"))):
+                    if x in nav and x not in reach:
+                        reach.add(x); changed = True
+    gaps += [f"{nid} can't be reached from the top level or any screen's exits" for nid in nav if nid not in reach]
+    # IA-14: dead weight, things that drive no job or action
+    dead = []
+    for nid, n in nav.items():
+        js = _ids(n.get("serves"))
+        if not js:
+            dead.append(f"{nid} serves no job")
+        elif intent_ids is not None and jobs and all(not jobs.get(j, {}).get("serves") for j in js):
+            dead.append(f"{nid} serves only jobs that serve nothing in the intent")
+    dead += [f"{sid} has no jobs or no tasks" for sid, fm in briefs.items() if not fm.get("jobs") or not fm.get("tasks")]
+    linked = {o for oid, o_ in objs.items() for o in re.findall(r"OBJ-[a-z0-9-]+", " ".join(map(str, o_.get("relationships") or []))) if o != oid}
+    for oid in objs:
+        if oid not in shown and oid not in linked and not any(oid in (r.get("can") or {}) for r in roles.values()):
+            dead.append(f"{oid} is used nowhere: no screen, role or other object names it")
+    words = " ".join(str(x) for x in [*(n.get("label") for n in nav.values()), *(o.get("label") for o in objs.values()),
+                                      *(json.dumps(fm.get("required_elements"), default=str) for fm in briefs.values()),
+                                      *(t.get("goal") for fm in briefs.values() for t in fm.get("tasks") or [] if isinstance(t, dict)),
+                                      *(json.dumps(fm.get("states"), default=str) for fm in briefs.values())]).lower()
+    dead += [f"term \"{t['term']}\" appears in no label, element, task or state" for t in terms
+             if str(t["term"]).split(" (")[0].lower() not in words]
+    prose = [f"{sid}: {k}" for sid, e in elements for k in e if k in PROSE_KEYS]
+    drives = [(sid, e) for sid, e in elements if e.get("drives")]
+    bad_drives = [f"{sid} element drives {d}" for sid, e in drives for d in _ids(e.get("drives")) if d not in tasks]
+    long_states = [f"{sid} {k} ({len(str(v).split())} words)" for sid, fm in briefs.items()
+                   for k, v in (fm.get("states") or {}).items() if k != "no_permission" and len(str(v).split()) > STATE_MAX_WORDS]
+    # IA-15: where the architecture could be tighter (proposals, not faults)
+    tighten = []
+    for nid, n in nav.items():
+        par = nav.get(str(n.get("parent") or ""))
+        route, proute = str(n.get("route") or ""), str((par or {}).get("route") or "")
+        if par and proute not in ("", "/") and not route.startswith(proute.rstrip("/") + "/"):
+            tighten.append(f"{nid} sits under {par.get('label', n.get('parent'))} in the sitemap but its address {route} doesn't")
+        depth, cur = 0, n
+        while cur and cur.get("parent") and depth < 9:
+            depth, cur = depth + 1, nav.get(str(cur["parent"]))
+        if depth > 3:
+            tighten.append(f"{nid} is {depth + 1} levels deep")
+    kids: dict[str, list[str]] = {}
+    for nid, n in nav.items():
+        kids.setdefault(str(n.get("parent") or "top"), []).append(nid)
+    for par, ks in kids.items():
+        if par != "top" and len(ks) == 1 and par in nav and ":" not in str(nav[ks[0]].get("route") or ""):
+            # a list with its item page (a :param child) is a normal pair, not a branch to fold
+            tighten.append(f"{nav[par].get('label', par)} has one child, {ks[0]}: fold it in, or say why it stands alone")
+        same: dict[str, list[str]] = {}
+        for k in ks:
+            same.setdefault(",".join(sorted(_ids(nav[k].get("serves")))), []).append(k)
+        tighten += [f"siblings serve the same job ({j}): {', '.join(v)}; merge or split the job" for j, v in same.items() if j and len(v) > 1]
+    labels: dict[str, list[str]] = {}
+    for nid, n in nav.items():
+        labels.setdefault(str(n.get("label", "")).lower(), []).append(nid)
+    tighten += [f"label \"{l}\" used by {', '.join(v)}" for l, v in labels.items() if l and len(v) > 1]
+    banned = {b.lower(): t["term"] for t in terms for b in t.get("banned") or []}
+    tighten += [f"{nid} label \"{n.get('label')}\" is a banned word for \"{banned[str(n.get('label', '')).lower()]}\""
+                for nid, n in nav.items() if str(n.get("label", "")).lower() in banned]
+    # IA-16: flows walk the structure: each step must be reachable from the one before
+    flow_links = []
+    for fl in flows:
+        steps = [s for s in fl.get("steps") or [] if isinstance(s, dict)]
+        for a, b in zip(steps, steps[1:]):
+            fa, fb = briefs.get(str(a.get("screen"))) or {}, briefs.get(str(b.get("screen"))) or {}
+            na, nb = str(fa.get("nav") or ""), str(fb.get("nav") or "")
+            ok = (a.get("screen") == b.get("screen") or nb in map(place, _ids(fa.get("exit"))) or not (nav.get(nb) or {}).get("parent")
+                  or str((nav.get(nb) or {}).get("parent")) == na or str((nav.get(na) or {}).get("parent")) == nb)
+            if not ok:
+                flow_links.append(f"{fl.get('id')}: {a.get('id')} {a.get('screen')} -> {b.get('id')} {b.get('screen')} has no path "
+                                  f"(add {nb} to {a.get('screen')}'s exits, or change the flow)")
+        if steps and fl.get("job") not in _ids((briefs.get(str(steps[-1].get("screen"))) or {}).get("jobs")):
+            flow_links.append(f"{fl.get('id')} ends on {steps[-1].get('screen')}, which doesn't serve {fl.get('job')}")
+    return {"lk": lk, "flows": flows, "inventory": inv, "broken": broken, "gaps": gaps, "dead": dead, "prose": prose,
+            "drives": len(drives), "elements": len(elements), "bad_drives": bad_drives, "long_states": long_states,
+            "tighten": tighten, "flow_links": flow_links, "jobs_without_flow": [j for j in jobs if j not in in_flows]}
+
+
+def _mermaid_id(s: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_]", "_", s)
+
+
+def render_flows(ia: dict) -> str:
+    """Every flow as a diagram, with the screens it crosses; a step with no path from the one before is dashed."""
+    lk = ia["lk"]
+    out = ["<!-- Generated by design-harness.py render from flows/*.yaml and the screen briefs. Edit those, not this file. -->", "",
+           "# Flows", "", "Each flow is one job, step by step. A dashed arrow is a step the app gives no path to; "
+           "a red box is a failure the step can hit.", ""]
+    bad = " ".join(ia["flow_links"])
+    for fl in ia["flows"]:
+        fid, job = str(fl.get("id")), lk["jobs"].get(str(fl.get("job")), {})
+        out += [f"## {fid}: {_md(str(job.get('motivation') or fl.get('job')))}", "", "```mermaid", "flowchart LR"]
+        steps = [s for s in fl.get("steps") or [] if isinstance(s, dict)]
+        for s in steps:
+            scr = lk["screens"].get(str(s.get("screen")), {}).get("fm") or {}
+            name = _screen_name(lk, scr)[0] if scr else str(s.get("screen"))
+            sid = _mermaid_id(str(s.get("id")))
+            out.append(f'  {sid}["{name}<br/>{str(s.get("action", "")).replace(chr(34), "")}"]')
+            if s.get("failure"):
+                out.append(f'  {sid}_f(["{str(s["failure"]).replace(chr(34), "")}"]):::fail')
+                out.append(f"  {sid} -.-> {sid}_f")
+        for a, b in zip(steps, steps[1:]):
+            arrow = "-.->" if f"{a.get('id')} " in bad and f"-> {b.get('id')} " in bad else "-->"
+            out.append(f"  {_mermaid_id(str(a.get('id')))} {arrow} {_mermaid_id(str(b.get('id')))}")
+        out += ["  classDef fail fill:#fde8e8,stroke:#c0392b", "```", ""]
+    if ia["jobs_without_flow"]:
+        out += ["## Jobs with no flow", "", *[f"- {_job_sentence(lk, j)}" for j in ia["jobs_without_flow"]], ""]
+    return "\n".join(out)
+
+
+def render_ia(ia: dict) -> str:
+    """The IA in one page: what structures exist, and what the harness found wrong or loose in them."""
+    out = ["<!-- Generated by design-harness.py render. Edit the model, flows and briefs, not this file. -->", "",
+           "# Information architecture: what's there and what's loose", "",
+           "| Structure | Count |", "|---|---|", *[f"| {k} | {v} |" for k, v in ia["inventory"].items()], ""]
+    sections = [("References that point at nothing", ia["broken"]), ("Gaps: no place, no screen, no flow, no way in", ia["gaps"]),
+                ("Dead weight: drives no job or action", ia["dead"] + ia["bad_drives"]),
+                ("Prose where a state or action should be", [f"element {p}" for p in ia["prose"]] + [f"state {s}" for s in ia["long_states"]]),
+                ("Where it could be tighter (proposals)", ia["tighten"]), ("Flow steps with no path", ia["flow_links"])]
+    for title, items in sections:
+        out += [f"## {title}", ""] + ([f"- {_md(x)}" for x in items] if items else ["Nothing found."]) + [""]
+    out += [f"{ia['drives']} of {ia['elements']} screen elements say which task they drive (`drives:` in the brief).", ""]
+    return "\n".join(out)
+
+
 def render_files(project: Path, design_dir: str) -> dict[Path, str]:
     design = project / design_dir
     lk = render_lookups(design)
@@ -970,6 +1195,15 @@ def render_files(project: Path, design_dir: str) -> dict[Path, str]:
     intent = _read_yaml(design / "intent.yaml") if (design / "intent.yaml").is_file() else None
     if isinstance(intent, dict):
         files[design / "intent.md"] = render_intent(lk, intent)
+    if (design / "model" / "sitemap.yaml").is_file():
+        wiring_routes = []
+        wf = project / ".design-harness.json"
+        if wf.is_file():
+            wiring_routes = list((json.loads(wf.read_text(encoding="utf-8")) or {}).get("routes") or [])
+        ia = analyse_ia(design, wiring_routes)
+        files[design / "ia.md"] = render_ia(ia)
+        if ia["flows"]:
+            files[design / "flows" / "README.md"] = render_flows(ia)
     if (design / "competition.yaml").is_file():
         files[design / "competition.md"] = render_competition(lk, analyse_competition(project, design, load_policy()))
     return files
@@ -1219,6 +1453,46 @@ class Eval:
             return True
         res = a.get("test_result") if isinstance(a.get("test_result"), dict) else {}
         return bool(self.policy["defaults"].get("confirm_by_test")) and res.get("pass_rule_met") is True and not _empty(res.get("evidence"))
+
+    def ia_validity(self) -> None:
+        """IA-12 to IA-17: what structures exist, whether they hold together, and where they are loose."""
+        if not (self.design / "model" / "sitemap.yaml").is_file():
+            self.r("IA-12", "project", "skip", "no sitemap yet (IA-02)")
+            return
+        ia = analyse_ia(self.design, list(self.w.get("routes") or []), self.intent_ids or None)
+        inv = ", ".join(f"{v} {k}" for k, v in ia["inventory"].items())
+        self.r("IA-12", "project", "fail" if ia["broken"] else "pass",
+               (f"{len(ia['broken'])} references point at nothing: {'; '.join(ia['broken'][:5])}; " if ia["broken"] else "") + inv)
+        self.r("IA-13", "project", "fail" if ia["gaps"] else "pass",
+               f"{len(ia['gaps'])} gaps: {'; '.join(ia['gaps'][:6])}" if ia["gaps"] else "every job has a place, a screen and a flow; every object a screen; every place a way in")
+        dead = ia["dead"] + ia["bad_drives"] + [f"prose element {p}" for p in ia["prose"]] + [f"long state {s}" for s in ia["long_states"]]
+        self.r("IA-14", "project", "fail" if dead else "pass",
+               (f"{len(dead)} items drive no job or action: {'; '.join(dead[:6])}; " if dead else "nothing found that drives no job; ")
+               + f"{ia['drives']} of {ia['elements']} screen elements name the task they drive")
+        self.r("IA-15", "project", "warn" if ia["tighten"] else "pass",
+               f"{len(ia['tighten'])} proposals: {'; '.join(ia['tighten'][:6])}" if ia["tighten"] else "no merges, folds or label clashes found")
+        fl = ia["flow_links"] + [f"{j} has no flow" for j in ia["jobs_without_flow"]]
+        self.r("IA-16", "project", "fail" if fl else "pass",
+               f"{len(fl)} breaks: {'; '.join(fl[:5])}" if fl else f"all {len(ia['flows'])} flows walk paths the app offers")
+        # IA-17: a fresh reader tried to break the IA, on this version of it
+        fp = ia_fingerprint(self.design)
+        reviews = []
+        for f in sorted((self.design / "reviews").glob("IA-*.y*ml")):
+            d = _read_yaml(f)
+            if isinstance(d, dict):
+                reviews.append((f.name, d))
+        if not reviews:
+            self.r("IA-17", "project", "fail", "no adversarial IA review: run `design-harness.py critic <project> --lens ia --write` "
+                   "and give the bundle to a fresh session that has not seen the design work")
+        else:
+            name, last = reviews[-1]
+            open_high = [str(x.get("id")) for x in last.get("findings") or [] if isinstance(x, dict)
+                         and x.get("severity") == "high" and x.get("status", "open") == "open"]
+            stale = str(last.get("bundle")) != fp
+            self.r("IA-17", "project", "fail" if stale or open_high else "pass",
+                   "; ".join(filter(None, [f"{name}: {len(last.get('findings') or [])} findings",
+                                           f"the IA changed since ({last.get('bundle')} -> {fp}): review again" if stale else "",
+                                           f"open high-severity: {', '.join(open_high)}" if open_high else ""])))
 
     def competition(self) -> None:
         """UR-18 to UR-20: who else does this, how well, and is continuing worth the effort (Sean, 2026-12-10)."""
@@ -1643,6 +1917,7 @@ class Eval:
         self.p1()
         self.p2()
         self.screens()
+        self.ia_validity()
         self.trace()
         self.runs()
         self.ledger_cache = self.ledger()
@@ -2038,6 +2313,79 @@ def cmd_render(args) -> int:
     return 0 if args.write or not stale else 1
 
 
+IA_RUBRIC = """You are reviewing an app's information architecture cold. You did not design it, and you have
+not seen why anything is the way it is. Try to break it. Use only what is in this bundle.
+
+For each question, give findings with the place or screen they are about, what goes wrong for a
+person, and how bad it is (high: someone can't finish a job; medium: they slow down or guess;
+low: friction). Prefer few, sharp findings over many soft ones.
+
+1. Lost: for each job, where would someone new start, and where would they get lost?
+2. Dead weight: what place, screen element, state text or word drives no action, so could go?
+3. Tighten: what would you merge, fold, move or rename so the structure is smaller and clearer?
+4. Confusable: which two labels could a new person mix up (IA-07)?
+5. Dead ends: in which flow step does the person have no clear way on, or no way back after a failure?
+6. Model vs screens: which thing in the object model has no home on a screen, or which screen shows
+   something the model doesn't name?
+
+Write the answer as YAML in design/reviews/IA-<date>.yaml:
+  bundle: <the fingerprint at the top of this bundle>
+  reviewer: <who or what reviewed, and that it had no other context>
+  findings:
+    - id: FND-0001
+      question: 1
+      about: NAV-tasks
+      finding: one or two sentences
+      severity: high | medium | low
+      status: open
+"""
+
+
+def cmd_critic(args) -> int:
+    """Write a review bundle for a fresh-context critic: the structure only, never the maker's reasoning."""
+    project = resolve_project(args.project)
+    wiring = load_wiring(project, load_policy())
+    design = project / wiring["design_dir"]
+    if args.lens != "ia":
+        print("only --lens ia is built so far", file=sys.stderr)
+        return 2
+    ia = analyse_ia(design, list(wiring.get("routes") or []))
+    lk = ia["lk"]
+    fp = ia_fingerprint(design)
+    out = [f"# IA review bundle\n\nbundle: {fp}\n", IA_RUBRIC, "## Places (sitemap)\n"]
+    def tree(parent: str | None, depth: int) -> None:
+        for nid, n in lk["nav"].items():
+            if (n.get("parent") or None) == parent:
+                out.append(f"{'  ' * depth}- {nid}: \"{n.get('label')}\" at {n.get('route')}, for: "
+                           + "; ".join(_job_sentence(lk, j) for j in _ids(n.get("serves"))))
+                tree(nid, depth + 1)
+    tree(None, 0)
+    out += ["", "## Things in the app (object model)", ""]
+    out += [f"- {oid}: \"{o.get('label')}\"; actions: {', '.join(map(str, o.get('actions') or []))}" for oid, o in lk["objects"].items()]
+    vdata = _read_yaml(design / "model" / "vocabulary.yaml") if (design / "model" / "vocabulary.yaml").is_file() else {}
+    out += ["", "## Words (vocabulary)", ""]
+    out += [f"- {t.get('term')} (never: {', '.join(map(str, t.get('banned') or []))})" for t in (vdata or {}).get("terms") or [] if isinstance(t, dict)]
+    out += ["", "## Screens", ""]
+    for sid, s in lk["screens"].items():
+        fm = s["fm"]
+        out += [f"### {sid} ({_screen_name(lk, fm)[0]})", "",
+                "Tasks: " + "; ".join(str(t.get("goal")) for t in fm.get("tasks") or [] if isinstance(t, dict)),
+                "Elements: " + "; ".join(", ".join(f"{k}: {v}" for k, v in e.items() if k != "drives") for e in fm.get("required_elements") or [] if isinstance(e, dict)),
+                "States: " + "; ".join(f"{k}: {v}" for k, v in (fm.get("states") or {}).items()),
+                "Goes to: " + ", ".join(_ids(fm.get("exit"))), ""]
+    out += ["## Flows", "", render_flows(ia).split("# Flows", 1)[1]]
+    text = "\n".join(out)
+    target = project / wiring["results_dir"] / "critic" / "ia" / "bundle.md"
+    if args.write:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+        print(f"wrote {target.relative_to(project)} (bundle {fp}); give it to a fresh session, then save its YAML in "
+              f"{wiring['design_dir']}/reviews/")
+    else:
+        print(text)
+    return 0
+
+
 def cmd_confirm(args) -> int:
     """For a person only: mark the intent as theirs, against the concept as it stands now."""
     project = resolve_project(args.project)
@@ -2072,6 +2420,8 @@ def self_test() -> int:
     sample = "a: 1\nb:\n  - x\n  - y: 2\n    z: [p, q]\nc: {k: v}\nd: 'quoted # not a comment'  # comment\n"
     ok(yaml_subset(sample) == {"a": 1, "b": ["x", {"y": 2, "z": ["p", "q"]}], "c": {"k": "v"},
                                "d": "quoted # not a comment"}, "yaml subset reader")
+    ok(yaml_subset("a: 'it''s'\nb: \"say \\\"hi\\\" # still text\"  # comment\n") == {"a": "it's", "b": 'say "hi" # still text'},
+       "yaml subset reader unescapes quotes")
     try:
         import yaml  # type: ignore
 
@@ -2109,8 +2459,42 @@ def self_test() -> int:
         ok(st.get(("C0-DIGEST", "project")) == "fail", "missing context digest fails C0")
         # Validity checks (Sean 2026-12-10): do intent, research and decisions hold up, not just exist.
         ok(st.get(("INT-01", "project")) == "warn", "an inferred intent warns until a person confirms it")
-        for c in ("INT-02", "UR-13", "UR-14", "UR-15", "UR-16", "UR-18", "UR-19"):
+        for c in ("INT-02", "UR-13", "UR-14", "UR-15", "UR-16", "UR-18", "UR-19", "IA-12", "IA-13", "IA-14", "IA-15", "IA-16"):
             ok(st.get((c, "project")) == "pass", f"template project passes {c}")
+        ok(st.get(("IA-17", "project")) == "warn", "an IA with no adversarial review warns")
+        site = proj / "design" / "model" / "sitemap.yaml"
+        site_text = site.read_text()
+        site.write_text(site_text + "  - id: NAV-lost\n    route: /lost\n    label: Home\n    serves: []\n    parent: NAV-gone\n    label_source: INS-0001\n")
+        evi = Eval(proj, policy, wiring)
+        evi.run()
+        si = {x["check"]: x["evidence"] for x in evi.results if x["subject"] == "project"}
+        ok("NAV-lost parent NAV-gone" in si["IA-12"], "a reference to a missing place is caught")
+        ok("NAV-lost serves no job" in si["IA-14"], "a place that serves no job is dead weight")
+        ok("can't be reached" in si["IA-13"], "a place nothing leads to is a gap")
+        ok('label "home" used by' in si["IA-15"], "a repeated label is a tightening proposal")
+        site.write_text(site_text)
+        import contextlib, io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            cmd_critic(argparse.Namespace(project=str(proj), lens="ia", write=False))
+        bundle = buf.getvalue()
+        ok("Sort by due date" not in bundle and "INS-0001" not in bundle and "bundle: " in bundle,
+           "the IA critic bundle carries the structure, never the maker's decisions or sources")
+        fp = ia_fingerprint(proj / "design")
+        (proj / "design" / "reviews").mkdir(exist_ok=True)
+        rev = proj / "design" / "reviews" / "IA-2026-12-10.yaml"
+        rev.write_text(f"bundle: {fp}\nreviewer: fresh session\nfindings:\n  - id: FND-0001\n    question: 2\n    about: NAV-home\n"
+                       "    finding: x\n    severity: high\n    status: open\n")
+        evr = Eval(proj, policy, wiring)
+        evr.run()
+        r17 = next(x for x in evr.results if x["check"] == "IA-17")["evidence"]
+        ok("FND-0001" in r17 and "changed since" not in r17, "an open high finding keeps the IA review open")
+        site.write_text(site_text.replace("label: Home", "label: Start"))
+        evs = Eval(proj, policy, wiring)
+        evs.run()
+        ok("changed since" in next(x for x in evs.results if x["check"] == "IA-17")["evidence"], "an IA change makes the review stale")
+        site.write_text(site_text)
+        rev.unlink()
         ur20 = next(x for x in ev.results if x["check"] == "UR-20")
         ok(ur20["status"] == "warn" and "not decided by a person" in ur20["evidence"], "an agent's verdict is only a recommendation")
         ur19 = next(x for x in ev.results if x["check"] == "UR-19")["evidence"]
@@ -2314,6 +2698,10 @@ def main(argv: list[str]) -> int:
         p = sub.add_parser(name)
         p.add_argument("project")
         p.add_argument("--write", action="store_true")
+    p = sub.add_parser("critic", help="write a review bundle for a fresh-context critic")
+    p.add_argument("project")
+    p.add_argument("--lens", default="ia")
+    p.add_argument("--write", action="store_true")
     p = sub.add_parser("confirm", help="a person confirms the intent (agents never run this)")
     p.add_argument("project")
     for name in ("census", "evaluate", "plan", "status"):
@@ -2336,7 +2724,7 @@ def main(argv: list[str]) -> int:
     args = ap.parse_args(argv)
     return {"check": cmd_check, "wire": cmd_wire, "context": cmd_context, "census": cmd_census,
             "evaluate": cmd_evaluate, "plan": cmd_plan, "render": cmd_render, "run": cmd_run, "status": cmd_status, "call": cmd_call,
-            "confirm": cmd_confirm}[args.cmd](args)
+            "confirm": cmd_confirm, "critic": cmd_critic}[args.cmd](args)
 
 
 if __name__ == "__main__":
