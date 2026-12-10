@@ -1,0 +1,16 @@
+{
+  "meta": {"title": "Example feature map", "date": "2026-12-10",
+           "cell_values": {"full": "shipped and solid", "partial": "some of it", "flag": "beta or preview", "absent": "missing", "unknown": "not known"}},
+  "surfaces": [
+    {"id": "paid_board", "name": "Paid planning board", "kind": "planning tool"},
+    {"id": "free_board", "name": "Open-source board", "kind": "planning tool"}
+  ],
+  "features": [
+    {"id": "blocked-view", "name": "See blocked work at a glance",
+     "warpcore_today": {"v": "planned"},
+     "cells": {"paid_board": {"v": "full", "src": "vendor docs"}, "free_board": {"v": "partial", "src": "repo README"}}},
+    {"id": "inline-status", "name": "Change status inline",
+     "warpcore_today": {"v": "built"},
+     "cells": {"paid_board": {"v": "full", "src": "vendor docs"}, "free_board": {"v": "full", "src": "repo README"}}}
+  ]
+}

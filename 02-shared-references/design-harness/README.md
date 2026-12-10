@@ -100,6 +100,22 @@ until a person re-reads the rest and confirms again (Sean, 2026-12-10). `render`
 | UR-16 Confirmations are backed | P0 | An assumption is confirmed with no `confirmed_by: SIG-…`, or refuted with no `test_result` |
 | UR-17 Weight at risk | G0 | Every citation of a brief decision is an untested guess, or evidence too weak for the screen's role |
 
+**Competition (P0, UR-18 to UR-20).** `design/competition.yaml` names the tools that do the same
+jobs, free and paid, with price, status (active, sunsetting, dead) and the date checked. It points at
+a feature map (surfaces × features, each cell full, partial, flag, absent or unknown) and lists each
+job's features. The harness scores every job 0 to 3 for the project, the best free tool and the
+best paid tool, and flags jobs a free tool already does as well. Each job with a gap gets an effort
+size (S, M, L, XL). Differentiators name features that only this project has, and UR-20 warns when
+a free tool matches one. The verdict (continue, narrow, adopt, stop) is drafted by an agent and
+decided only by a person (`decided_by: SIG-…`), with a review date (Sean, 2026-12-10). `render`
+writes `design/competition.md`.
+
+| Check | Gate | Warns when |
+|---|---|---|
+| UR-18 Competition mapped | P0 | No record; no free or no paid tool; a tool lacks price, status, date or source; older than `competition_max_age_days` (120) |
+| UR-19 Features scored | P0 | A job has no scored features, or names a feature or tool the map lacks |
+| UR-20 Worth continuing | P0 | A job with a gap has no effort size; a free tool matches a differentiator; no person's verdict, or its review date passed |
+
 **Evidence strength.** An insight's `strength` is E0 (none) to E4 (tested with the people it is
 about); missing reads as E1, the owner's own word. The owner's word counts for a role only when the
 intent's `audience` marks it `owner_is_one: true`. Whether a measured test whose pass rule was set

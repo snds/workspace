@@ -1,0 +1,37 @@
+# Who else does this, free and paid, and is continuing worth it (UR-18 to UR-20).
+# An agent drafts this from research; only a person decides the verdict (decided_by: SIG-xxxx).
+# Scores come from the feature map: each cell (full, partial, flag, absent) becomes 3, 2, 1 or 0.
+# `warpcore_today` in the map is the project's own column (the name comes from the first map built).
+checked: 2026-12-10
+feature_map: design/research/feature-map.json
+rivals:
+  - id: RIV-01
+    name: Paid planning board
+    surface: paid_board          # the column in the feature map
+    pricing: paid                # free | open-source | freemium | paid
+    price: $10 a person a month
+    status: active               # active | sunsetting | dead
+    checked: 2026-12-10
+    source: https://example.com/pricing
+  - id: RIV-02
+    name: Open-source board
+    surface: free_board
+    pricing: open-source
+    price: free, MIT licence
+    status: active
+    checked: 2026-12-10
+    source: https://example.com/repo
+jobs:                            # each job's features in the map, the score it should reach, and the effort left
+  - job: JOB-01
+    features: [blocked-view, inline-status]
+    target: 3
+    effort: M                    # S | M | L | XL, rough person-weeks in the policy
+differentiators:                 # what only this project does; UR-20 checks no free rival matches it
+  - id: DIF-01
+    statement: Blocked work ranked by what it holds up
+    features: [blocked-view]
+verdict:
+  recommendation: continue       # continue | narrow | adopt | stop
+  rationale: No free tool ranks blocked work; the paid one costs more than the team will pay
+  review_by: 2027-03-31
+  # decided_by: SIG-0001         # a person's sign-off; an agent never writes this

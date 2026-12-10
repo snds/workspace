@@ -31,7 +31,32 @@
       "dark"
     ],
     "confirm_by_test": false,
-    "$confirm_by_test": "Whether a measured test whose pass rule was set in advance may mark an assumption confirmed. False until Sean decides; a SIG record from a person always can."
+    "$confirm_by_test": "Whether a measured test whose pass rule was set in advance may mark an assumption confirmed. False until Sean decides; a SIG record from a person always can.",
+    "competition_max_age_days": 120,
+    "$competition_max_age_days": "How old the competition record's `checked` dates may get before UR-18 asks for a refresh. Tools in this space die, change hands and change prices within months.",
+    "competition": {
+      "scale": {
+        "full": 3,
+        "partial": 2,
+        "flag": 1,
+        "absent": 0,
+        "unknown": null
+      },
+      "ours_scale": {
+        "built": 3,
+        "built-unwired": 1,
+        "planned": 0,
+        "absent": 0
+      },
+      "covered_at": 2.5,
+      "effort_weeks": {
+        "S": 1,
+        "M": 3,
+        "L": 8,
+        "XL": 20
+      },
+      "$comment": "UR-19 turns a feature map's cells into 0-3 scores (unknown is left out of the average). A job is covered by a rival when the rival's average reaches covered_at. Effort sizes are rough person-weeks for UR-20's sums."
+    }
   },
   "harnesses": {
     "ux": "UX, UI, content, IA, research",
@@ -79,7 +104,8 @@
     "finding": "^FND-\\d{4}$",
     "signoff": "^SIG-\\d{4}$",
     "request": "^REQ-\\d{4}$",
-    "intent": "^INT-\\d{2}$"
+    "intent": "^INT-\\d{2}$",
+    "rival": "^RIV-\\d{2}$"
   },
   "context_sources": {
     "repo_docs": [
@@ -522,6 +548,36 @@
       "harness": "ux",
       "tag": "S",
       "runner": "evaluator"
+    },
+    {
+      "id": "UR-18",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Competition mapped",
+      "fails_when": "no competition record; no free or open-source rival, or no paid one; a rival lacks pricing, status, a checked date or a source; or the record is older than competition_max_age_days"
+    },
+    {
+      "id": "UR-19",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Features scored",
+      "fails_when": "a job has no scored features, or names a feature or rival the feature map doesn't have; reports each job's score for the project, the best free rival and the best paid rival"
+    },
+    {
+      "id": "UR-20",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "H",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Worth continuing",
+      "fails_when": "a job with a gap has no effort size; a differentiator is matched by a free rival; or there is no verdict (continue, narrow, adopt or stop) with a rationale, a review date not yet past, and a person's SIG"
     },
     {
       "id": "UR-17",
@@ -1530,6 +1586,19 @@
         "audience"
       ],
       "note": "What the project is for. An agent may draft it (origin: inferred); only a person confirms it (origin: authored) or changes it after."
+    },
+    "competition": {
+      "id": "UR-18",
+      "path": "{design}/competition.yaml",
+      "owner": "ux",
+      "format": "yaml",
+      "required": [
+        "checked",
+        "rivals",
+        "jobs",
+        "verdict"
+      ],
+      "note": "Who else does this, free and paid, how well per job, what is left to build, and whether continuing makes sense. An agent drafts it; only a person decides the verdict (decided_by: SIG-xxxx)."
     }
   },
   "triggers": [
@@ -1788,6 +1857,24 @@
       "call": "ux.find-or-assume",
       "blocks": "warn",
       "resume": "G0"
+    },
+    {
+      "id": "T-COMPETE",
+      "check": "UR-18",
+      "when": "no competition record, it lacks free or paid rivals, or it is out of date",
+      "need": "competition",
+      "call": "ux.compete",
+      "blocks": "warn",
+      "resume": "P0"
+    },
+    {
+      "id": "T-WORTH",
+      "check": "UR-20",
+      "when": "no person's verdict on whether continuing makes sense, or a differentiator a free rival matches",
+      "need": "competition",
+      "call": "ux.compete",
+      "blocks": "warn",
+      "resume": "P0"
     }
   ],
   "routines": {
@@ -1796,6 +1883,7 @@
       "research-intake",
       "find-or-assume",
       "plan-study",
+      "compete",
       "ia-model",
       "brief",
       "flow",
@@ -1835,7 +1923,8 @@
     "A skip must carry a reason.",
     "Employer repos: results and context stay in the repo's untracked results folder; nothing is copied into the workspace.",
     "Only a person confirms a project's intent (origin: authored) or changes it after; an agent drafts it and proposes changes.",
-    "A check marked `pilot` reports warn where it would fail, until Sean decides which validity checks block (Sean, 2026-12-10)."
+    "A check marked `pilot` reports warn where it would fail, until Sean decides which validity checks block (Sean, 2026-12-10).",
+    "Only a person decides whether a project continues in light of its competition (verdict.decided_by: SIG-xxxx). An agent drafts the analysis and may recommend, never decide."
   ],
   "equivalents": {
     "$comment": "Work a project already has in its own form. When a harness-format artifact is missing but one of these is found, the check warns instead of failing and the plan calls <harness>.adopt to bring the existing work in, instead of starting from nothing.",

@@ -839,6 +839,128 @@ def render_intent(lk: dict, intent: dict) -> str:
     return "\n".join(out)
 
 
+def _as_date(v: Any) -> _dt.date | None:
+    if isinstance(v, _dt.date):
+        return v
+    try:
+        return _dt.date.fromisoformat(str(v))
+    except ValueError:
+        return None
+
+
+def analyse_competition(project: Path, design: Path, policy: dict) -> dict:
+    """Score each job from a feature map: the project today, the best free rival, the best paid rival.
+    competition.yaml names the map (feature_map), the rivals (RIV-xx with the map's `surface` key) and,
+    per job, the map's feature ids. A cell's value turns into 0-3 by defaults.competition.scale."""
+    cfg = policy["defaults"]["competition"]
+    data = _read_yaml(design / "competition.yaml") or {}
+    data = data if isinstance(data, dict) else {}
+    rivals = {str(r["id"]): r for r in data.get("rivals") or [] if isinstance(r, dict) and r.get("id")}
+    errors, unknown = [], []
+    fmap, feats = {}, {}
+    if data.get("feature_map"):
+        fp = project / str(data["feature_map"])
+        if fp.is_file():
+            fmap = json.loads(fp.read_text(encoding="utf-8"))
+            feats = {f["id"]: f for f in fmap.get("features") or [] if isinstance(f, dict) and f.get("id")}
+        else:
+            errors.append(f"feature_map {data['feature_map']} not found")
+    surfaces = {s.get("id") for s in fmap.get("surfaces") or [] if isinstance(s, dict)}
+    for rid, r in rivals.items():
+        if r.get("surface") and fmap and r["surface"] not in surfaces:
+            unknown.append(f"{rid} names surface {r['surface']}, not in the feature map")
+
+    # ours_now: {feature id: built | built-unwired | planned | absent} corrects the map's own column
+    # where the project has moved on since the map was made; each entry should say where it was seen.
+    now = {str(k): (v.get("v") if isinstance(v, dict) else v) for k, v in (data.get("ours_now") or {}).items()}
+
+    def cell(f: dict, key: str | None, ours: bool = False) -> float | None:
+        if ours and f.get("id") in now:
+            return cfg["ours_scale"].get(now[f["id"]])
+        c = (f.get("warpcore_today") if ours else (f.get("cells") or {}).get(key)) or {}
+        v = c.get("v") if isinstance(c, dict) else c
+        return (cfg["ours_scale"] if ours else cfg["scale"]).get(v)
+
+    def avg(xs: list) -> float:
+        xs = [x for x in xs if x is not None]
+        return sum(xs) / len(xs) if xs else 0.0
+
+    jdata = _read_yaml(design / "model" / "jobs.yaml") if (design / "model" / "jobs.yaml").is_file() else None
+    all_jobs = [str(j["id"]) for j in ((jdata or {}).get("jobs") or []) if isinstance(j, dict) and j.get("id")]
+    jobs = {}
+    for row in data.get("jobs") or []:
+        if not isinstance(row, dict) or not row.get("job"):
+            continue
+        ids = [x for x in row.get("features") or [] if isinstance(x, str)]
+        unknown += [f"{row['job']} names feature {x}, not in the feature map" for x in ids if x not in feats]
+        fs = [feats[x] for x in ids if x in feats]
+        ours = avg([cell(f, None, True) for f in fs]) if row.get("ours") is None else float(row["ours"])
+        best = {"free": ("none", 0.0), "paid": ("none", 0.0)}
+        for rid, r in rivals.items():
+            kind = "free" if r.get("pricing") in ("free", "open-source") else "paid"
+            if r.get("status") in ("dead", "sunsetting"):
+                continue        # a tool on its way out is no reason to stop
+            vals = [cell(f, r.get("surface")) for f in fs]
+            if 2 * sum(v is not None for v in vals) < len(fs):
+                continue        # the research is silent on most of this job's features for this tool
+            sc = avg(vals)
+            if sc > best[kind][1]:
+                best[kind] = (rid, sc)
+        target = float(row.get("target", 3))
+        jobs[str(row["job"])] = {"n": len(fs), "ours": ours, "target": target, "gap": max(0.0, target - ours),
+                                 "free": best["free"], "paid": best["paid"], "effort": row.get("effort"),
+                                 "covered_free": len(fs) > 0 and best["free"][1] >= max(cfg["covered_at"], ours)}
+    diffs = []
+    for d in data.get("differentiators") or []:
+        if not isinstance(d, dict):
+            continue
+        fs = [feats[x] for x in d.get("features") or [] if x in feats]
+        hit = next((rid for rid, r in rivals.items() if r.get("pricing") in ("free", "open-source") and r.get("status") not in ("dead", "sunsetting")
+                    and fs and all((cell(f, r.get("surface")) or 0) >= cfg["scale"]["full"] for f in fs)), None)
+        diffs.append({**d, "matched_by": hit})
+    return {"data": data, "rivals": rivals, "jobs": jobs, "all_jobs": all_jobs, "errors": errors,
+            "unknown": unknown, "differentiators": diffs}
+
+
+def render_competition(lk: dict, comp: dict) -> str:
+    """The competition record in words: per job, how the project compares with the best free and paid tool."""
+    data, rivals, jobs = comp["data"], comp["rivals"], comp["jobs"]
+
+    def name(rid: str) -> str:
+        r = rivals.get(rid) or {}
+        return _md(str(r.get("name") or rid))
+
+    out = ["<!-- Generated by design-harness.py render from competition.yaml. Edit competition.yaml, not this file. -->", "",
+           "# Who else does this, and is it worth continuing", "",
+           f"Checked {data.get('checked', '?')}. Scores run 0 (missing) to 3 (shipped and solid), averaged over each job's features. "
+           "A tool counts only where the research covers at least half of a job's features, and never while it is shutting down.", ""]
+    v = data.get("verdict") if isinstance(data.get("verdict"), dict) else {}
+    if v:
+        who = "decided by a person" if str(v.get("decided_by") or "").startswith("SIG-") else "an agent's recommendation, not decided"
+        out += [f"## Verdict: {_md(str(v.get('recommendation', '?')))} ({who})", "", _md(str(v.get("rationale", ""))), ""]
+        if v.get("review_by"):
+            out += [f"Review again by {v['review_by']}.", ""]
+    out += ["## By job", "", "| Job | Ours | Best free | Best paid or freemium | Left to build |", "|---|---|---|---|---|"]
+    for jid, s in jobs.items():
+        job = lk["jobs"].get(jid) or {}
+        label = re.sub(r"^I want (to )?", "", _md(str(job.get("motivation") or jid))).rstrip(".")
+        flag = " (a free tool already does this)" if s["covered_free"] else ""
+        out.append(f"| {label}{flag} | {s['ours']:.1f} | {name(s['free'][0])} {s['free'][1]:.1f} | "
+                   f"{name(s['paid'][0])} {s['paid'][1]:.1f} | {s.get('effort') or '?'} |")
+    out.append("")
+    if comp["differentiators"]:
+        out += ["## What only this project does", ""]
+        for d in comp["differentiators"]:
+            tail = f" **A free tool matches it: {name(d['matched_by'])}.**" if d.get("matched_by") else ""
+            out.append(f"- {_md(str(d.get('statement', '')))}{tail}")
+        out.append("")
+    out += ["## The tools", "", "| Tool | Price | Status |", "|---|---|---|"]
+    for rid, r in rivals.items():
+        out.append(f"| {name(rid)} | {_md(str(r.get('pricing', '?')))}: {_md(str(r.get('price', '')))} | {_md(str(r.get('status', '?')))} |")
+    out.append("")
+    return "\n".join(out)
+
+
 def render_files(project: Path, design_dir: str) -> dict[Path, str]:
     design = project / design_dir
     lk = render_lookups(design)
@@ -848,6 +970,8 @@ def render_files(project: Path, design_dir: str) -> dict[Path, str]:
     intent = _read_yaml(design / "intent.yaml") if (design / "intent.yaml").is_file() else None
     if isinstance(intent, dict):
         files[design / "intent.md"] = render_intent(lk, intent)
+    if (design / "competition.yaml").is_file():
+        files[design / "competition.md"] = render_competition(lk, analyse_competition(project, design, load_policy()))
     return files
 
 
@@ -1096,6 +1220,60 @@ class Eval:
         res = a.get("test_result") if isinstance(a.get("test_result"), dict) else {}
         return bool(self.policy["defaults"].get("confirm_by_test")) and res.get("pass_rule_met") is True and not _empty(res.get("evidence"))
 
+    def competition(self) -> None:
+        """UR-18 to UR-20: who else does this, how well, and is continuing worth the effort (Sean, 2026-12-10)."""
+        path = self.design / "competition.yaml"
+        if not path.is_file():
+            self.r("UR-18", "project", "fail", f"no {self.w['design_dir']}/competition.yaml: nothing compares the project "
+                   "with free and paid tools that do the same jobs")
+            return
+        comp = analyse_competition(self.project, self.design, self.policy)
+        data, rivals = comp["data"], comp["rivals"]
+        # UR-18: the field is mapped, both free and paid, and fresh
+        holes = [f"{rid} lacks {', '.join(k for k in ('pricing', 'status', 'checked', 'source') if _empty(r.get(k)))}"
+                 for rid, r in rivals.items() if any(_empty(r.get(k)) for k in ("pricing", "status", "checked", "source"))]
+        free = [rid for rid, r in rivals.items() if r.get("pricing") in ("free", "open-source")]
+        paid = [rid for rid, r in rivals.items() if r.get("pricing") in ("paid", "freemium")]
+        max_age = int(self.policy["defaults"].get("competition_max_age_days", 120))
+        dates = [d for d in (_as_date(data.get("checked")), *(_as_date(r.get("checked")) for r in rivals.values())) if d]
+        stale = [f"checked {min(dates).isoformat()}, over {max_age} days ago"] if dates and (TODAY - min(dates)).days > max_age else []
+        bad = [m for m in comp["errors"]] + holes + stale + \
+              (["no free or open-source rival"] if not free else []) + (["no paid rival"] if not paid else [])
+        said = f"{len(rivals)} rivals ({len(free)} free or open-source, {len(paid)} paid)"
+        self.r("UR-18", "project", "fail" if bad else "pass", f"{said}; " + "; ".join(bad[:6]) if bad else said)
+        # UR-19: every job scored against the best free and best paid rival
+        jobs = comp["jobs"]
+        unscored = [j for j in comp["all_jobs"] if j not in jobs or jobs[j]["n"] == 0]
+        covered = [j for j, s in jobs.items() if s["covered_free"]]
+        lines = [f"{j}: ours {s['ours']:.1f}, free {s['free'][1]:.1f} ({s['free'][0]}), paid {s['paid'][1]:.1f} ({s['paid'][0]})"
+                 for j, s in jobs.items() if s["n"]]
+        problems = ([f"no scored features: {', '.join(unscored)}"] if unscored else []) + comp["unknown"][:4]
+        cov = f"{len(covered)} of {len(jobs)} jobs a free rival already does at least as well: {', '.join(covered)}" if covered else \
+              "no job is already done as well by a free rival"
+        self.r("UR-19", "project", "fail" if problems else "pass", "; ".join(problems + [cov] + lines[:3]))
+        # UR-20: effort, differentiators, and a person's verdict
+        sizes = self.policy["defaults"]["competition"]["effort_weeks"]
+        no_size = [j for j, s in jobs.items() if s["gap"] > 0 and s.get("effort") not in sizes]
+        weeks = sum(sizes.get(s.get("effort"), 0) for s in jobs.values() if s["gap"] > 0)
+        on_covered = sum(sizes.get(jobs[j].get("effort"), 0) for j in covered if jobs[j]["gap"] > 0)
+        matched = [f"{d['id']} matched free by {d['matched_by']}" for d in comp["differentiators"] if d.get("matched_by")]
+        v = data.get("verdict") if isinstance(data.get("verdict"), dict) else {}
+        review = _as_date(v.get("review_by"))
+        vproblems = []
+        if v.get("recommendation") not in ("continue", "narrow", "adopt", "stop"):
+            vproblems.append("no recommendation (continue, narrow, adopt or stop)")
+        if _empty(v.get("rationale")):
+            vproblems.append("no rationale")
+        if not review or review < TODAY:
+            vproblems.append("review date missing or past")
+        if not self._match("signoff", v.get("decided_by")):
+            vproblems.append("not decided by a person (decided_by: SIG-xxxx)")
+        parts = [f"about {weeks} weeks left across jobs with a gap, {on_covered} of them on jobs a free rival already covers"]
+        parts += [f"jobs with a gap and no effort size: {', '.join(no_size)}"] if no_size else []
+        parts += [f"{len(comp['differentiators'])} differentiators"] + (["; ".join(matched)] if matched else [])
+        parts += [f"verdict {v.get('recommendation') or '?'}: " + ", ".join(vproblems)] if vproblems else [f"verdict {v['recommendation']}, decided"]
+        self.r("UR-20", "project", "fail" if no_size or matched or vproblems else "pass", "; ".join(parts))
+
     def validity_p0(self) -> None:
         """UR-13 to UR-16: does the research hold up, not just exist."""
         real = {i: fm for i, fm in self.insights.items() if fm.get("synthetic") is not True}
@@ -1205,6 +1383,7 @@ class Eval:
             if isinstance(item, dict) and item.get("id"):
                 self.assumptions[str(item["id"])] = item
         self.validity_p0()
+        self.competition()
 
     # -- P1
     def p1(self) -> None:
@@ -1930,8 +2109,21 @@ def self_test() -> int:
         ok(st.get(("C0-DIGEST", "project")) == "fail", "missing context digest fails C0")
         # Validity checks (Sean 2026-12-10): do intent, research and decisions hold up, not just exist.
         ok(st.get(("INT-01", "project")) == "warn", "an inferred intent warns until a person confirms it")
-        for c in ("INT-02", "UR-13", "UR-14", "UR-15", "UR-16"):
+        for c in ("INT-02", "UR-13", "UR-14", "UR-15", "UR-16", "UR-18", "UR-19"):
             ok(st.get((c, "project")) == "pass", f"template project passes {c}")
+        ur20 = next(x for x in ev.results if x["check"] == "UR-20")
+        ok(ur20["status"] == "warn" and "not decided by a person" in ur20["evidence"], "an agent's verdict is only a recommendation")
+        ur19 = next(x for x in ev.results if x["check"] == "UR-19")["evidence"]
+        ok("JOB-01: ours 1.5, free 2.5 (RIV-02), paid 3.0 (RIV-01)" in ur19, "jobs are scored against the best free and paid rival")
+        fm = proj / "design" / "research" / "feature-map.json"
+        fm_text = fm.read_text()
+        fm.write_text(fm_text.replace('"free_board": {"v": "partial"', '"free_board": {"v": "full"'))
+        evf = Eval(proj, policy, wiring)
+        evf.run()
+        sf = {x["check"]: x["evidence"] for x in evf.results if x["subject"] == "project"}
+        ok("1 of 1 jobs a free rival already does" in sf["UR-19"] and "DIF-01 matched free by RIV-02" in sf["UR-20"],
+           "a job a free tool already does, and a differentiator it matches, are flagged")
+        fm.write_text(fm_text)
         ur17 = next(x for x in ev.results if x["check"] == "UR-17")
         ok(ur17["status"] == "warn" and ur17["evidence"].startswith("1 of 2") and "ASM-0001" in ur17["evidence"],
            "a decision on an open guess is at risk; one on E2 evidence is not")
@@ -1979,6 +2171,8 @@ def self_test() -> int:
         ok("When a deadline is near, I want to see what is blocked" in page and "A planner, who keeps work moving" in page
            and "TASK-SCR" not in page and "ROLE-" not in page, "render turns brief codes into words")
         ok("SCR-example/README.md" in files.get(proj / "design" / "screens" / "README.md", ""), "render writes a screen overview")
+        comp_page = files.get(proj / "design" / "competition.md", "")
+        ok("Open-source board 2.5" in comp_page and "not decided" in comp_page, "render writes the competition in words")
         ok("A planner sees what is blocked in one look" in files.get(proj / "design" / "intent.md", "")
            and "When a deadline is near" in files.get(proj / "design" / "intent.md", ""), "render writes the intent with the jobs that serve it")
         found = context_sources(proj, policy)

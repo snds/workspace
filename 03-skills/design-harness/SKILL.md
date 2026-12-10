@@ -70,6 +70,9 @@ Policy: `02-shared-references/design-harness/design-harness.json`. Tool:
    assumption a `sample` and `pass_rule`. Never set `origin: authored`, `confirmed_concept`,
    `status: confirmed` or `confirmed_by`, and never run `confirm`: a person does. A weak finding is a reason to propose a test or a change, not to
    reword the record until it passes.
+   Draft `design/competition.yaml` too (UR-18 to UR-20): free and paid tools doing the same jobs,
+   each with price, status and date checked, scored from a feature map, with effort left per job
+   and a recommended verdict. Never write `decided_by`: whether to continue is a person's call.
 
 ## Who fills what
 
@@ -82,6 +85,7 @@ Policy: `02-shared-references/design-harness/design-harness.json`. Tool:
 | `ds.foundations`, `ds.contract`, `ds.gate`, `ds.add-pattern` | `design-system-ops`, `ds-component-spec`, `fe-design-tokens`; contract shape is `component-contract-schema` v0.2 |
 | `ops.context`, `ops.triage`, `ops.learn` | this skill; `why-check` before adopting a reference's structure |
 | `ops.intent` | this skill; draft only, from the context digest and the owner's words. A person confirms |
+| `ux.compete` | this skill; draft only, from a teardown or feature map plus current prices. A person decides the verdict |
 | `ops.approve`, `ops.signoff`, `ops.decide` | A person only. Never write a SIG record from an agent session |
 
 ## Rules
