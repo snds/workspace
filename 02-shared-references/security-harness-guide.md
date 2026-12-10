@@ -276,7 +276,10 @@ against, and where it stops.
 - **No running-app testing (DAST).** Nothing attacks a running app yet. Add it when a project ships
   a public web service.
 - **No container or infrastructure scanning, and no SBOM** (a list of every component in a build).
-  None of the personal repos ship containers or cloud infrastructure today.
+  Triumvirate ships a Docker image, so this gap now applies to it; audit its build actions, container
+  user and image digests by hand ([public-repo-audit-lessons](../08-knowledge/security/public-repo-audit-lessons.md)).
+- **Public repos can't run the CI gate.** The shared action lives in the private workspace, and GitHub
+  shares private actions only with private repos. Check a repo's visibility before `wire --write`.
 - **Pattern checks are not proof.** A clean run means none of the known patterns were found. Logic
   flaws, such as a missing permission check, need the threat model and a human or AI review.
 - **Medium `agent-setup` findings warn and do not block.** The workspace's own two
