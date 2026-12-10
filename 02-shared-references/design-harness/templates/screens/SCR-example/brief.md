@@ -30,8 +30,8 @@ states:
   no_permission: You can view items but not change them. Ask an owner for edit access.
 entry:
   - NAV-home
-exit:
-  - SCR-detail
+exit:                       # places (NAV-) or screens (SCR-) this screen leads to
+  - NAV-home
 failures:
   - failure: network lost while saving
     recovery: keep the edit locally and retry
@@ -41,9 +41,10 @@ device: desktop
 success_measure: Time to first status change under 30 seconds, checked 2027-02-01
 out_of_scope:
   - Bulk import
-required_elements:
+required_elements:            # each element may say which task it drives (IA-14); one that drives none may not belong
   - heading: Items
   - action: Update status
+    drives: TASK-SCR-example.1
   - field: Search items
 panels:
   - name: Attention list

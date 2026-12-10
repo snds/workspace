@@ -63,6 +63,19 @@ Policy: `02-shared-references/design-harness/design-harness.json`. Tool:
    steps (a click, a tap, a key that submits; typing isn't a step) against `step_target`, read from
    the brief. Name it on the task (`walkthrough: <path>`), map its script with `"subject": "SCR-x"` (or a list of screens)
    to UX-03 and UX-04, and give a platform skip its own exit code (`skip_exit`) so it never passes.
+9. **Check that it holds up, against the intent (PI, UR-13 to UR-17).** Draft `design/intent.yaml`
+   from the template and the context digest (`origin: inferred`, a source on every entry), starting
+   with the concept: what the project is and what it isn't. Give each
+   job `serves: [INT-..]`, each insight a `strength` (E1 = the owner's own word), and each open
+   assumption a `sample` and `pass_rule`. Never set `origin: authored`, `confirmed_concept`,
+   `status: confirmed` or `confirmed_by`, and never run `confirm`: a person does. A weak finding is a reason to propose a test or a change, not to
+   reword the record until it passes.
+   Draft `design/competition.yaml` too (UR-18 to UR-20): free and paid tools doing the same jobs,
+   each with price, status and date checked, scored from a feature map, with effort left per job
+   and a recommended verdict. Never write `decided_by`: whether to continue is a person's call.
+   For IA (IA-12 to IA-17), read `design/ia.md` after `render`, fix broken references and gaps, and
+   take tightening proposals to the person. Never write the adversarial review yourself: run
+   `critic --lens ia --write` and give the bundle to a fresh session with no other context.
 
 ## Who fills what
 
@@ -74,6 +87,8 @@ Policy: `02-shared-references/design-harness/design-harness.json`. Tool:
 | `ux.brief`, `ux.spec`, `ux.critic` | `lead-ux-designer`, `lead-ui-designer`, `lead-content-designer` |
 | `ds.foundations`, `ds.contract`, `ds.gate`, `ds.add-pattern` | `design-system-ops`, `ds-component-spec`, `fe-design-tokens`; contract shape is `component-contract-schema` v0.2 |
 | `ops.context`, `ops.triage`, `ops.learn` | this skill; `why-check` before adopting a reference's structure |
+| `ops.intent` | this skill; draft only, from the context digest and the owner's words. A person confirms |
+| `ux.compete` | this skill; draft only, from a teardown or feature map plus current prices. A person decides the verdict |
 | `ops.approve`, `ops.signoff`, `ops.decide` | A person only. Never write a SIG record from an agent session |
 
 ## Rules

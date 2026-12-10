@@ -29,7 +29,39 @@
     "themes": [
       "light",
       "dark"
-    ]
+    ],
+    "confirm_by_test": false,
+    "$confirm_by_test": "Whether a measured test whose pass rule was set in advance may mark an assumption confirmed. False until Sean decides; a SIG record from a person always can.",
+    "competition_max_age_days": 120,
+    "$competition_max_age_days": "How old the competition record's `checked` dates may get before UR-18 asks for a refresh. Tools in this space die, change hands and change prices within months.",
+    "competition": {
+      "scale": {
+        "full": 3,
+        "partial": 2,
+        "flag": 1,
+        "absent": 0,
+        "unknown": null
+      },
+      "ours_scale": {
+        "built": 3,
+        "built-unwired": 1,
+        "planned": 0,
+        "absent": 0
+      },
+      "covered_at": 2.5,
+      "effort_weeks": {
+        "S": 1,
+        "M": 3,
+        "L": 8,
+        "XL": 20
+      },
+      "$comment": "UR-19 turns a feature map's cells into 0-3 scores (unknown is left out of the average). A job is covered by a rival when the rival's average reaches covered_at. Effort sizes are rough person-weeks for UR-20's sums.",
+      "min_considered": 20,
+      "min_niche": 3,
+      "min_source_kinds": 2,
+      "niche_stars": 5000,
+      "$discovery": "UR-18 asks how the field was searched, not only who won: at least min_source_kinds kinds of source (one a directory or awesome list), min_considered candidates each screened in or out with a reason, and min_niche rivals marked reach: niche (small or new, under niche_stars stars). Sean, 2026-12-10: the first pass only found the popular tools."
+    }
   },
   "harnesses": {
     "ux": "UX, UI, content, IA, research",
@@ -76,7 +108,9 @@
     "gap": "^GAP-\\d{4}$",
     "finding": "^FND-\\d{4}$",
     "signoff": "^SIG-\\d{4}$",
-    "request": "^REQ-\\d{4}$"
+    "request": "^REQ-\\d{4}$",
+    "intent": "^INT-\\d{2}$",
+    "rival": "^RIV-\\d{2}$"
   },
   "context_sources": {
     "repo_docs": [
@@ -138,6 +172,17 @@
       "when": "First, every evaluation"
     },
     {
+      "id": "PI",
+      "name": "Intent",
+      "scope": "project",
+      "order": 1,
+      "needs": [
+        "C0"
+      ],
+      "blocks": "G0",
+      "when": "First, in parallel with P0; again whenever the intent changes"
+    },
+    {
       "id": "P0",
       "name": "Research base",
       "scope": "project",
@@ -176,6 +221,7 @@
       "scope": "screen",
       "order": 3,
       "needs": [
+        "PI",
         "P0",
         "P2"
       ],
@@ -323,6 +369,66 @@
       "runner": "evaluator"
     },
     {
+      "id": "INT-01",
+      "gate": "PI",
+      "harness": "ops",
+      "tag": "H",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Intent confirmed",
+      "fails_when": "no intent record, a part is empty (the concept needs is, kind and at least one is_not), a person has not confirmed it, or the concept changed since they did"
+    },
+    {
+      "id": "INT-02",
+      "gate": "PI",
+      "harness": "ops",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Traceability",
+      "fails_when": "a job serves no outcome or principle in the intent, serves a non-goal or something the project isn't, or names one that doesn't exist; a screen or flow names an unknown job"
+    },
+    {
+      "id": "UR-13",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Source diversity",
+      "fails_when": "no insight is stronger than the owner's own word, or a group of people other than the owner is described only by the owner's word"
+    },
+    {
+      "id": "UR-14",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Overdue tests",
+      "fails_when": "an assumption is past its test date and still open"
+    },
+    {
+      "id": "UR-15",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Test plan ready",
+      "fails_when": "an open assumption has no pass rule or sample size, so its test can't be run as written"
+    },
+    {
+      "id": "UR-16",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Confirmations are backed",
+      "fails_when": "an assumption is marked confirmed with no SIG from a person (or, when allowed, no passing test result), or refuted with no result"
+    },
+    {
       "id": "DS-0.1",
       "gate": "P1",
       "harness": "ds",
@@ -449,6 +555,46 @@
       "runner": "evaluator"
     },
     {
+      "id": "UR-18",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Competition mapped",
+      "fails_when": "no competition record; no free or open-source rival, or no paid one; a rival lacks pricing, status, a checked date or a source; older than competition_max_age_days; or the search stayed with popular tools (too few source kinds, no directory, too few candidates screened, too few niche rivals)"
+    },
+    {
+      "id": "UR-19",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Features scored",
+      "fails_when": "a job has no scored features, or names a feature or rival the feature map doesn't have; reports each job's score for the project, the best free rival and the best paid rival"
+    },
+    {
+      "id": "UR-20",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "H",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Worth continuing",
+      "fails_when": "a job with a gap has no effort size; a differentiator is matched by a free rival; or there is no verdict (continue, narrow, adopt or stop) with a rationale, a review date not yet past, and a person's SIG"
+    },
+    {
+      "id": "UR-17",
+      "gate": "G0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Weight at risk",
+      "fails_when": "a screen decision rests only on open assumptions or on evidence too weak for the people it is about"
+    },
+    {
       "id": "UI-09",
       "gate": "G0",
       "harness": "ux",
@@ -518,6 +664,66 @@
       "harness": "ux",
       "tag": "M",
       "runner": "evaluator"
+    },
+    {
+      "id": "IA-12",
+      "gate": "P2",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Structure inventory",
+      "fails_when": "a reference between structures points at nothing: a nav parent, a brief's place, job, object, entry or exit, a flow's job or screen, or a role's object"
+    },
+    {
+      "id": "IA-13",
+      "gate": "P2",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Coverage gaps",
+      "fails_when": "a job has no place, screen or flow; an object no screen shows; a screen with no place; a place no top-level item or screen exit reaches"
+    },
+    {
+      "id": "IA-14",
+      "gate": "P2",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Dead weight",
+      "fails_when": "a place serves no job (or only jobs that serve nothing in the intent); a screen has no jobs or tasks; an object nothing uses; a term no label or text uses; a prose element; state copy over 14 words; an element that drives an unknown task"
+    },
+    {
+      "id": "IA-15",
+      "gate": "P2",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Tightening",
+      "fails_when": "never fails; warns with proposals: address and sitemap disagree, deeper than four levels, a one-child branch, siblings serving the same job, a repeated label, a banned word as a label"
+    },
+    {
+      "id": "IA-16",
+      "gate": "G1",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Flows walk the structure",
+      "fails_when": "a job has no flow; a step has no path from the step before (not an exit, a top-level place, a parent or a child); a flow ends on a screen that doesn't serve its job"
+    },
+    {
+      "id": "IA-17",
+      "gate": "P2",
+      "harness": "ux",
+      "tag": "J",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Adversarial IA review",
+      "fails_when": "no review by a fresh-context critic from `critic --lens ia`, the IA changed since the last one, or it left a high-severity finding open"
     },
     {
       "id": "UX-13",
@@ -1429,6 +1635,35 @@
       "path": "{results}/ledger.json",
       "owner": "ops",
       "format": "json"
+    },
+    "intent": {
+      "id": "INT-01",
+      "path": "{design}/intent.yaml",
+      "owner": "ops",
+      "format": "yaml",
+      "required": [
+        "origin",
+        "concept",
+        "outcomes",
+        "non_goals",
+        "principles",
+        "constraints",
+        "audience"
+      ],
+      "note": "What the project is for. An agent may draft it (origin: inferred); only a person confirms it (origin: authored) or changes it after."
+    },
+    "competition": {
+      "id": "UR-18",
+      "path": "{design}/competition.yaml",
+      "owner": "ux",
+      "format": "yaml",
+      "required": [
+        "checked",
+        "rivals",
+        "jobs",
+        "verdict"
+      ],
+      "note": "Who else does this, free and paid, how well per job, what is left to build, and whether continuing makes sense. An agent drafts it; only a person decides the verdict (decided_by: SIG-xxxx)."
     }
   },
   "triggers": [
@@ -1642,6 +1877,87 @@
       "call": "ops.context",
       "blocks": "warn",
       "resume": "C0"
+    },
+    {
+      "id": "T-INT",
+      "check": "INT-01",
+      "when": "no intent record, or a person has not confirmed it",
+      "need": "intent",
+      "call": "ops.intent",
+      "blocks": "G0",
+      "resume": "PI"
+    },
+    {
+      "id": "T-TRACE",
+      "check": "INT-02",
+      "when": "a job serves nothing in the intent",
+      "need": "intent",
+      "call": "ops.intent",
+      "blocks": "warn",
+      "resume": "PI"
+    },
+    {
+      "id": "T-OVERDUE",
+      "check": "UR-14",
+      "when": "an assumption is past its test date",
+      "need": "assumption",
+      "call": "ux.plan-study",
+      "blocks": "warn",
+      "resume": "P0"
+    },
+    {
+      "id": "T-PLAN",
+      "check": "UR-15",
+      "when": "an open assumption's test can't be run as written",
+      "need": "assumption",
+      "call": "ux.plan-study",
+      "blocks": "warn",
+      "resume": "P0"
+    },
+    {
+      "id": "T-RISK",
+      "check": "UR-17",
+      "when": "a decision rests only on weak evidence",
+      "need": "insight or assumption",
+      "call": "ux.find-or-assume",
+      "blocks": "warn",
+      "resume": "G0"
+    },
+    {
+      "id": "T-COMPETE",
+      "check": "UR-18",
+      "when": "no competition record, it lacks free or paid rivals, or it is out of date",
+      "need": "competition",
+      "call": "ux.compete",
+      "blocks": "warn",
+      "resume": "P0"
+    },
+    {
+      "id": "T-WORTH",
+      "check": "UR-20",
+      "when": "no person's verdict on whether continuing makes sense, or a differentiator a free rival matches",
+      "need": "competition",
+      "call": "ux.compete",
+      "blocks": "warn",
+      "resume": "P0"
+    },
+    {
+      "id": "T-IA-GAP",
+      "check": "IA-13",
+      "when": "a job, object or place has no home or no way in",
+      "need": "sitemap",
+      "call": "ux.ia-model",
+      "blocks": "warn",
+      "resume": "P2"
+    },
+    {
+      "id": "T-IA-REVIEW",
+      "check": "IA-17",
+      "when": "no current adversarial IA review",
+      "need": "sitemap",
+      "call": "ux.critic",
+      "blocks": "warn",
+      "resume": "P2"
     }
   ],
   "routines": {
@@ -1650,6 +1966,7 @@
       "research-intake",
       "find-or-assume",
       "plan-study",
+      "compete",
       "ia-model",
       "brief",
       "flow",
@@ -1671,6 +1988,7 @@
     ],
     "ops": [
       "context",
+      "intent",
       "gate",
       "ledger",
       "approve",
@@ -1686,7 +2004,11 @@
     "Every critic sees only the brief, the fixtures, the screenshots and the walkthrough output, never the maker's reasoning.",
     "A rule that no tool can check is recorded as human-only, never dropped; human-only stays open until a SIG closes it.",
     "A skip must carry a reason.",
-    "Employer repos: results and context stay in the repo's untracked results folder; nothing is copied into the workspace."
+    "Employer repos: results and context stay in the repo's untracked results folder; nothing is copied into the workspace.",
+    "Only a person confirms a project's intent (origin: authored) or changes it after; an agent drafts it and proposes changes.",
+    "A check marked `pilot` reports warn where it would fail, until Sean decides which validity checks block (Sean, 2026-12-10).",
+    "Only a person decides whether a project continues in light of its competition (verdict.decided_by: SIG-xxxx). An agent drafts the analysis and may recommend, never decide.",
+    "An adversarial review is written by a session that has seen only its bundle, never the design work or the maker's reasoning; the maker never reviews its own IA."
   ],
   "equivalents": {
     "$comment": "Work a project already has in its own form. When a harness-format artifact is missing but one of these is found, the check warns instead of failing and the plan calls <harness>.adopt to bring the existing work in, instead of starting from nothing.",
@@ -1764,5 +2086,13 @@
     "G3": "aria|snapshot",
     "G4": "shots|screenshot|visual|chromatic|argos|percy|loki",
     "G5": "a11y|axe|pa11y|contrast|e2e|playwright"
+  },
+  "evidence_levels": {
+    "$comment": "How strong the evidence behind an insight is (validity checks, Sean 2026-12-10). An insight's `strength`; missing reads as E1.",
+    "E0": "No evidence",
+    "E1": "The project owner's own word",
+    "E2": "One observation of someone else",
+    "E3": "Repeated or measured: analytics, logs, task walkthroughs",
+    "E4": "Tested with the people it is about"
   }
 }

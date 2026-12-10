@@ -1,0 +1,39 @@
+# What the project is for (gate PI, checks INT-01 and INT-02). The harness measures the project against this.
+# An agent may draft it from the repo and the owner's notes (origin: inferred). Only a person confirms it
+# (origin: authored), and only a person changes it after that. Every entry ends with its source.
+origin: inferred           # inferred | authored. A person confirms with `design-harness.py confirm`, never an agent
+owner: Sean
+concept:                   # what the project IS and ISN'T. Everything below follows from this; change it and the
+                           # harness asks for the rest to be read again (INT-01)
+  is: A board for planning team work, where a planner sees what is blocked and moves it
+  kind: planning board     # the kind of thing it is, in a few words
+  is_not:                  # kinds of thing it could be mistaken for or drift into. A non-goal is a feature it
+                           # won't build; an is_not is an identity it won't take on
+    - id: INT-05
+      statement: A project tracker that keeps the official record
+      instead: the tracker the team already uses
+      source: README.md
+  source: README.md
+outcomes:                  # what success is, for whom, with a measure and a date
+  - id: INT-01
+    statement: A planner sees what is blocked in one look
+    for: [ROLE-example]
+    measure: 4 of 5 planners name the blocked item within 10 seconds
+    by: 2027-03-31
+    source: README.md
+principles:                # rules every screen follows
+  - id: INT-02
+    statement: Show state, not prose
+    source: INS-0001
+non_goals:                 # what the project will not do
+  - id: INT-03
+    statement: Editing other teams' plans
+    source: README.md
+constraints:               # limits that are not choices
+  - id: INT-04
+    statement: Runs in the browser only
+    source: README.md
+audience:                  # who it is for, in order; owner_is_one marks a group the owner's own word may speak for
+  - role: ROLE-example
+    order: 1
+    owner_is_one: false

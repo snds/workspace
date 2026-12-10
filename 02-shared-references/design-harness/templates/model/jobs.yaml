@@ -1,4 +1,5 @@
-# Jobs to be done (P2 and G0). Each job cites research or a named guess.
+# Jobs to be done (P2 and G0). Each job cites research or a named guess, and serves an outcome or
+# principle in intent.yaml (INT-02).
 jobs:
   - id: JOB-01
     situation: When a deadline is near
@@ -6,3 +7,4 @@ jobs:
     outcome: so I can unblock it before it slips
     roles: [ROLE-example]
     cites: [INS-0001]
+    serves: [INT-01]
