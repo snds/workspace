@@ -1315,6 +1315,54 @@ def load_runs(results: Path) -> dict[str, dict]:
         return {}
 
 
+MEASURED_DIR = "measured"
+
+
+def load_measured(results: Path) -> dict:
+    """What the project's own browser and code measured (routes, crawl, flows), each stamped with its commit.
+
+    Files the project writes under <results_dir>/measured/:
+      routes.json  {"commit", "measured_at", "routes": ["/", "/c/:chat", ...]}       every route the code answers
+      crawl.json   {"commit", "measured_at", "start": "/", "pages": [{"route", "url", "depth", "way_back",
+                    "names": ["heading Home", "button New chat", ...], "text": "..."}]}  clicked from the start page
+      flows/*.json {"commit", "measured_at", "flow": "FLOW-01", "kind": "walk" | "failure", "step": "STEP-..",
+                    "status": "passed" | "failed", "steps": 3, "target": 4, "error": "..."}  one per flow test
+    """
+    d = results / MEASURED_DIR
+    out: dict = {"flows": []}
+    for name in ("routes", "crawl"):
+        f = d / f"{name}.json"
+        try:
+            out[name] = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else None
+        except ValueError:
+            out[name] = None
+    for f in sorted((d / "flows").glob("*.json")) if (d / "flows").is_dir() else []:
+        try:
+            rec = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if isinstance(rec, dict) and rec.get("flow"):
+            out["flows"].append(rec)
+    return out
+
+
+def route_shape(route: Any) -> str:
+    """/projects/:project/settings and /projects/:id/settings are the same address: compare shapes, not names."""
+    r = str(route or "").split("?")[0].rstrip("/") or "/"
+    return re.sub(r":[A-Za-z0-9_]+", ":", r)
+
+
+def element_label(e: dict) -> tuple[str, str, str | None]:
+    """(kind, as written, what to look for on screen). A label is written as it shows, with a capital letter
+    ("Needs you"); a description in lower case ("the box at the foot") can't be looked for, so it needs `find:`."""
+    find = e.get("find")
+    kind, text = next(((str(k), str(v)) for k, v in e.items() if k not in ("find", "drives")), ("?", ""))
+    if find:
+        return kind, text, str(find)
+    first = text.split(",")[0].strip()
+    return kind, text, first if first[:1].isupper() else None
+
+
 # ---------------------------------------------------------------- evaluator
 
 class Eval:
@@ -1967,9 +2015,156 @@ class Eval:
         self.p2()
         self.screens()
         self.ia_validity()
+        self.measured()
         self.trace()
         self.runs()
         self.ledger_cache = self.ledger()
+
+    # -- step 2 of validity: the design against the built app, from what the project measured
+    def _fresh(self, rec: dict | None, what: str) -> str:
+        """'' when measured on this commit with a clean tree, else a note that says how old it is."""
+        head = _git(self.project, "rev-parse", "HEAD")
+        if not rec:
+            return ""
+        if rec.get("commit") != head or rec.get("dirty"):
+            return f"; {what} measured on {str(rec.get('commit', ''))[:7] or '?'}, the code changed since: measure again"
+        return ""
+
+    def measured(self) -> None:
+        """IA-18, IA-19, CD-13 (P2), UX-16 (G0) and UX-17, UX-18 (G1): does the built app match the design?"""
+        m = load_measured(self.results_dir)
+        how = "the project's measure script (see the harness README, Measured results)"
+        nav = {str(n.get("id")): n for n in self.nav if isinstance(n, dict)}
+        by_shape = {route_shape(n.get("route")): nid for nid, n in nav.items() if n.get("route")}
+        # IA-18: the sitemap against the routes the code answers
+        if not nav:
+            self.r("IA-18", "project", "skip", "no sitemap yet (IA-02)")
+        elif not m["routes"]:
+            self.r("IA-18", "project", "fail", f"no measured routes: {how} writes {MEASURED_DIR}/routes.json")
+        else:
+            code = {route_shape(x) for x in m["routes"].get("routes") or []}
+            wired = {route_shape(x) for x in self.w.get("routes") or []}
+            probs = [f"the code answers {r} but the sitemap has no place for it" for r in sorted(code - set(by_shape))]
+            probs += [f"{by_shape[r]} ({r}) is in the sitemap but the code doesn't answer it" for r in sorted(set(by_shape) - code)]
+            if wired and wired != code:
+                probs.append("the wiring's `routes` list differs from the code: " + ", ".join(sorted(wired ^ code)[:6]))
+            self.r("IA-18", "project", "fail" if probs else "pass",
+                   (f"{len(probs)} mismatches: {'; '.join(probs[:6])}" if probs else f"all {len(code)} routes the code answers are in the sitemap")
+                   + self._fresh(m["routes"], "routes"))
+        crawl = m["crawl"] or {}
+        pages = {route_shape(pg.get("route")): pg for pg in crawl.get("pages") or [] if isinstance(pg, dict)}
+        # IA-19: how many clicks from the start page, and a way back from each place
+        limit = int((self.policy["defaults"].get("measured") or {}).get("reach_max_steps", 3))
+        if not nav:
+            self.r("IA-19", "project", "skip", "no sitemap yet (IA-02)")
+        elif not m["crawl"]:
+            self.r("IA-19", "project", "fail", f"no crawl: {how} writes {MEASURED_DIR}/crawl.json")
+        else:
+            probs, deepest = [], 0
+            for shape, nid in sorted(by_shape.items(), key=lambda x: x[1]):
+                pg, cap = pages.get(shape), int(nav[nid].get("max_steps") or limit)
+                if not pg or pg.get("depth") is None:
+                    probs.append(f"{nid} ({shape}) can't be reached by clicking from {crawl.get('start', '/')}")
+                    continue
+                deepest = max(deepest, int(pg["depth"]))
+                if int(pg["depth"]) > cap:
+                    probs.append(f"{nid} takes {pg['depth']} clicks (limit {cap})")
+                if shape != route_shape(crawl.get("start", "/")) and not pg.get("way_back"):
+                    probs.append(f"{nid} offers no way back to its parent or the start")
+            self.r("IA-19", "project", "fail" if probs else "pass",
+                   (f"{len(probs)} problems: {'; '.join(probs[:6])}" if probs
+                    else f"every place within {limit} clicks (deepest {deepest}), each with a way back") + self._fresh(m["crawl"], "crawl"))
+        # CD-13: the vocabulary as people see it on screen
+        vf = self.design / "model" / "vocabulary.yaml"
+        terms = [t for t in ((_read_yaml(vf) or {}).get("terms") or [] if vf.is_file() else []) if isinstance(t, dict) and t.get("term")]
+        if not terms:
+            self.r("CD-13", "project", "skip", "no vocabulary yet (IA-02)")
+        elif not m["crawl"]:
+            self.r("CD-13", "project", "fail", f"no crawl to read screen text from: {how} writes {MEASURED_DIR}/crawl.json")
+        else:
+            said: dict[str, set] = {}
+            for shape, pg in pages.items():
+                text = " ".join([str(pg.get("text") or ""), *map(str, pg.get("names") or [])]).lower()
+                for t in terms:
+                    for b in t.get("banned") or []:
+                        if re.search(rf"(?<![\w-]){re.escape(str(b).lower())}(?![\w-])", text):
+                            said.setdefault(f"\"{b}\" (say \"{t['term']}\")", set()).add(shape)
+            alltext = " ".join(" ".join([str(pg.get("text") or ""), *map(str, pg.get("names") or [])]) for pg in pages.values()).lower()
+            unseen = [str(t["term"]) for t in terms if str(t["term"]).split(" (")[0].lower() not in alltext]
+            probs = [f"{w} on {', '.join(sorted(r)[:3])}" for w, r in sorted(said.items())]
+            self.r("CD-13", "project", "fail" if probs else ("warn" if unseen else "pass"),
+                   "; ".join(filter(None, [f"{len(probs)} banned words on screen: {'; '.join(probs[:6])}" if probs else "",
+                                           f"{len(unseen)} terms never shown on a crawled screen: {', '.join(unseen[:8])}" if unseen else "",
+                                           "" if probs or unseen else f"no banned word on {len(pages)} screens, every term shown"]))
+                   + self._fresh(m["crawl"], "crawl"))
+        # UX-16: each brief's required elements on its rendered screen
+        for sid, b in sorted(self.briefs.items()):
+            fm = b.get("fm") or {}
+            els = [e for e in fm.get("required_elements") or [] if isinstance(e, dict)]
+            if not fm or not els:
+                continue
+            route = (nav.get(str(fm.get("nav"))) or {}).get("route")
+            pg = pages.get(route_shape(route)) if route else None
+            if not m["crawl"]:
+                self.r("UX-16", sid, "fail", f"no crawl: {how} writes {MEASURED_DIR}/crawl.json")
+                continue
+            if not pg:
+                self.r("UX-16", sid, "fail", f"the crawl never rendered {route or 'its place'}: it can't be compared")
+                continue
+            seen = " | ".join([str(pg.get("text") or ""), *map(str, pg.get("names") or [])]).lower()
+            missing, vague, found = [], [], 0
+            for e in els:
+                kind, text, look = element_label(e)
+                if look is None:
+                    vague.append(f"{kind} \"{text}\"")
+                elif look.lower() in seen:
+                    found += 1
+                else:
+                    missing.append(f"{kind} \"{look}\"")
+            status = "fail" if missing else ("warn" if vague else "pass")
+            self.r("UX-16", sid, status, "; ".join(filter(None, [
+                f"{found} of {len(els)} required elements found on {pg.get('url', route)}",
+                f"missing: {', '.join(missing)}" if missing else "",
+                f"too vague to look for (write the label as it shows, or add `find:`): {', '.join(vague)}" if vague else ""]))
+                + self._fresh(m["crawl"], "crawl"))
+        # UX-17, UX-18: each flow run end to end, and each listed failure recovered
+        runs: dict[tuple, dict] = {}
+        for rec in m["flows"]:
+            runs[(str(rec["flow"]), str(rec.get("kind", "walk")), str(rec.get("step") or ""))] = rec
+        for fl in self.flows:
+            fid = str(fl.get("id"))
+            steps = [s for s in fl.get("steps") or [] if isinstance(s, dict)]
+            rec = runs.get((fid, "walk", ""))
+            if not rec:
+                self.r("UX-17", fid, "fail", f"never run end to end: {how} writes {MEASURED_DIR}/flows/{fid}.json")
+            else:
+                target = fl.get("step_target") or rec.get("target")
+                over = target is not None and rec.get("steps") is not None and int(rec["steps"]) > int(target)
+                ok = rec.get("status") == "passed" and not over
+                jumps = [str(j) for j in rec.get("jumps") or []]
+                missed = [str(s.get("id")) for s in steps if rec.get("reached") is not None and str(s.get("id")) not in map(str, rec["reached"])]
+                status = "fail" if not ok else ("warn" if jumps or missed else "pass")
+                self.r("UX-17", fid, status,
+                       f"{rec.get('status')}, {rec.get('steps', '?')} steps" + (f" of {target}" if target is not None else "")
+                       + (f": {rec.get('error')}" if rec.get("error") and not ok else "")
+                       + (f"; opened by address, not by clicking: {'; '.join(jumps[:3])}" if jumps else "")
+                       + (f"; steps never reached: {', '.join(missed)}" if missed and ok else "") + self._fresh(rec, "flow"))
+            fails = [s for s in steps if s.get("failure")]
+            if not fails:
+                continue
+            probs, okn = [], 0
+            for s in fails:
+                fr = runs.get((fid, "failure", str(s.get("id"))))
+                if not fr:
+                    probs.append(f"{s.get('id')} \"{s.get('failure')}\" has no failure walkthrough")
+                elif fr.get("status") != "passed":
+                    probs.append(f"{s.get('id')} \"{s.get('failure')}\" did not recover" + (f": {fr.get('error')}" if fr.get("error") else ""))
+                else:
+                    okn += 1
+            stale = next((self._fresh(runs.get((fid, "failure", str(s.get("id")))), "failure walk") for s in fails
+                          if self._fresh(runs.get((fid, "failure", str(s.get("id")))), "x")), "")
+            self.r("UX-18", fid, "fail" if probs else "pass",
+                   (f"{okn} of {len(fails)} failures recover; " + "; ".join(probs) if probs else f"all {len(fails)} listed failures recover") + stale)
 
     # -- phase-2 checks the project's own scripts cover
     def runs(self) -> None:
@@ -2745,6 +2940,47 @@ def self_test() -> int:
            "a screen's walkthrough lands on that screen, and a platform skip is a skip, not a pass")
         ok({x["subject"] for x in evr.results if x["check"] == "UX-04" and x["status"] == "fail"} == {"SCR-b", "SCR-c"},
            "a script that walks several screens lands on each of them")
+    # Step 2 of validity: the design against what the project measured on its built app.
+    with tempfile.TemporaryDirectory() as tmp:
+        mp = Path(tmp) / "measured"
+        shutil.copytree(TEMPLATES, mp / "design", ignore=shutil.ignore_patterns("context.md"))
+        evm = Eval(mp, policy, load_wiring(mp, policy))
+        evm.run()
+        ev_ = {x["check"]: x["evidence"] for x in evm.results if x["check"] in ("IA-18", "IA-19", "UX-17")}
+        ok(all("no measured" in ev_.get("IA-18", "") or "no crawl" in v or "never run" in v for v in ev_.values()) and len(ev_) == 3,
+           "with nothing measured, the step-2 checks say what to measure")
+        md = mp / ".design-harness" / MEASURED_DIR
+        (md / "flows").mkdir(parents=True)
+        (md / "routes.json").write_text(json.dumps({"commit": "", "routes": ["/", "/items/:id"]}))
+        (md / "crawl.json").write_text(json.dumps({"commit": "", "start": "/", "pages": [
+            {"route": "/", "url": "/", "depth": 0, "way_back": True, "names": ["heading Items", "button Update status"],
+             "text": "Items\nOverdue first\nOpen record"}]}))
+        (md / "flows" / "FLOW-01.json").write_text(json.dumps({"commit": "", "flow": "FLOW-01", "kind": "walk", "status": "passed", "steps": 2}))
+        (md / "flows" / "FLOW-01.failure.STEP-01.02.json").write_text(json.dumps(
+            {"commit": "", "flow": "FLOW-01", "kind": "failure", "step": "STEP-01.02", "status": "failed", "error": "no retry shown"}))
+        evm = Eval(mp, policy, load_wiring(mp, policy))
+        evm.run()
+        got = {(x["check"], x["subject"]): x for x in evm.results}
+        ok("/items/: but the sitemap has no place" in got[("IA-18", "project")]["evidence"], "a route the code answers but the sitemap lacks is found")
+        ok(got[("IA-19", "project")]["status"] == "pass", "a place reached in 0 clicks passes reachability")
+        ok('"record" (say "item")' in got[("CD-13", "project")]["evidence"], "a banned word on screen is caught, with the word to use")
+        u16 = got[("UX-16", "SCR-example")]
+        ok(u16["status"] == "warn" and 'field "Search items"' in u16["evidence"] and "2 of 3" in u16["evidence"],
+           "a brief element missing from the rendered screen is named")
+        ok(got[("UX-17", "FLOW-01")]["status"] == "pass", "a flow run end to end passes")
+        ok("no retry shown" in got[("UX-18", "FLOW-01")]["evidence"], "a failure that didn't recover is reported with its reason")
+        (md / "flows" / "FLOW-01.json").write_text(json.dumps({"commit": "", "flow": "FLOW-01", "kind": "walk", "status": "passed", "steps": 2,
+                                                              "jumps": ["/items/1: no link from the list"], "reached": []}))
+        evm = Eval(mp, policy, load_wiring(mp, policy))
+        evm.run()
+        u17 = next(x for x in evm.results if x["check"] == "UX-17" and x["subject"] == "FLOW-01")
+        ok(u17["status"] == "warn" and "opened by address" in u17["evidence"] and "never reached" in u17["evidence"],
+           "a flow that jumped by address or skipped steps warns, though it passed")
+        ok(element_label({"heading": "greeting with the name"})[2] is None and element_label({"group": "Done, collapsed"})[2] == "Done"
+           and element_label({"field": "the box", "find": "Ask anything"})[2] == "Ask anything",
+           "element labels: a capitalised label is looked for, a description needs find:")
+        ok(route_shape("/projects/:project/settings") == route_shape("/projects/:id/settings/") and route_shape("/c/:chat?x=1") == "/c/:",
+           "routes compare by shape, not parameter names")
     bad = json.loads(json.dumps(policy))
     bad["checks"].append(dict(bad["checks"][0]))
     ok(any("bound twice" in e for e in check_policy(bad)), "check refuses a twice-bound ID")

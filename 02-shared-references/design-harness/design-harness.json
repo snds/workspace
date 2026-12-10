@@ -30,8 +30,8 @@
       "light",
       "dark"
     ],
-    "confirm_by_test": false,
-    "$confirm_by_test": "Whether a measured test whose pass rule was set in advance may mark an assumption confirmed. False until Sean decides; a SIG record from a person always can.",
+    "confirm_by_test": true,
+    "$confirm_by_test": "Whether a measured test whose pass rule was set in advance may mark an assumption confirmed. Sean chose true (2026-12-10): such a test may confirm, and a SIG record from a person always can.",
     "competition_max_age_days": 120,
     "$competition_max_age_days": "How old the competition record's `checked` dates may get before UR-18 asks for a refresh. Tools in this space die, change hands and change prices within months.",
     "competition": {
@@ -61,6 +61,10 @@
       "min_source_kinds": 2,
       "niche_stars": 5000,
       "$discovery": "UR-18 asks how the field was searched, not only who won: at least min_source_kinds kinds of source (one a directory or awesome list), min_considered candidates each screened in or out with a reason, and min_niche rivals marked reach: niche (small or new, under niche_stars stars). Sean, 2026-12-10: the first pass only found the popular tools."
+    },
+    "measured": {
+      "reach_max_steps": 3,
+      "$comment": "Step 2 of validity reads what the project measured on its own built app, under <results_dir>/measured/ (routes.json, crawl.json, flows/*.json; README, Measured results). reach_max_steps is how many clicks from the start page a place may take (IA-19) unless its sitemap entry sets max_steps. A result measured on another commit, or with uncommitted changes, warns: measure again."
     }
   },
   "harnesses": {
@@ -724,6 +728,66 @@
       "pilot": true,
       "name": "Adversarial IA review",
       "fails_when": "no review by a fresh-context critic from `critic --lens ia`, the IA changed since the last one, or it left a high-severity finding open"
+    },
+    {
+      "id": "IA-18",
+      "gate": "P2",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Sitemap matches the code",
+      "fails_when": "a route the code answers has no place in the sitemap, a sitemap place has a route the code doesn't answer, or the wiring's routes list has drifted from the code; read from measured/routes.json"
+    },
+    {
+      "id": "IA-19",
+      "gate": "P2",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Reachability",
+      "fails_when": "a place can't be reached by clicking from the start page, takes more clicks than its limit (max_steps, else defaults.measured.reach_max_steps), or offers no way back; read from measured/crawl.json"
+    },
+    {
+      "id": "CD-13",
+      "gate": "P2",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Vocabulary in use",
+      "fails_when": "a rendered screen shows a word the vocabulary bans; warns when a term never appears on any crawled screen; read from measured/crawl.json"
+    },
+    {
+      "id": "UX-16",
+      "gate": "G0",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Brief matches the build",
+      "fails_when": "a required element in the brief isn't on its rendered screen; warns when an element is a description that can't be looked for (write the label as it shows, or add find:); read from measured/crawl.json"
+    },
+    {
+      "id": "UX-17",
+      "gate": "G1",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Flow walkthrough",
+      "fails_when": "a flow was never run end to end across its screens, its run failed, or it took more steps than its step_target; read from measured/flows/<FLOW>.json"
+    },
+    {
+      "id": "UX-18",
+      "gate": "G1",
+      "harness": "ux",
+      "tag": "M",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Failure paths",
+      "fails_when": "a failure a flow lists has no walkthrough that causes it, or the screen didn't recover as the brief says; read from measured/flows/<FLOW>.failure.<STEP>.json"
     },
     {
       "id": "UX-13",
