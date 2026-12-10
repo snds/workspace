@@ -136,7 +136,37 @@ sitemap and a vocabulary. These ask whether the structures hold together (Sean, 
 **Evidence strength.** An insight's `strength` is E0 (none) to E4 (tested with the people it is
 about); missing reads as E1, the owner's own word. The owner's word counts for a role only when the
 intent's `audience` marks it `owner_is_one: true`. Whether a measured test whose pass rule was set
-in advance may confirm an assumption is `defaults.confirm_by_test`, false until Sean decides.
+in advance may confirm an assumption is `defaults.confirm_by_test`, true since Sean chose it on 2026-12-10.
+
+## Validity, step 2: does the built app match the design?
+
+The design files say what should exist. These checks compare them with what the project measured
+in its own built app. The harness stays generic: it reads plain JSON files, and the project writes
+them with its own tools (Warpcore: `pnpm build && pnpm measure` in `apps/web`).
+
+**Measured results.** Everything goes under `<results_dir>/measured/`, stamped with the commit it
+measured. A result from another commit, or from uncommitted app code, warns "measure again".
+
+| File | Holds |
+|---|---|
+| `routes.json` | `{commit, dirty, routes: ["/", "/items/:id", …]}`: every address the code answers |
+| `crawl.json` | `{commit, start, pages: [{route, url, depth, way_back, names, text}]}`: each place a person can click to from the start, its depth in clicks (null when no click reaches it), whether it offers a way back, its accessible names and its visible text |
+| `flows/FLOW-xx.json` | `{commit, flow, kind: "walk", status, steps, reached, jumps, error}`: one flow walked end to end |
+| `flows/FLOW-xx.failure.STEP-xx.json` | the same with `kind: "failure"` and `step`: the step broken on purpose, and whether the person recovered |
+
+A crawl should press buttons and open menus, not only follow links: in Warpcore, Search, Settings
+and project settings sit behind buttons. A place that opens as a layer over another (New task over
+the Board) counts when the layer opens. A flow test that opens a place by its address, because no
+click leads there, lists it in `jumps`.
+
+| Check | Gate | Warns when |
+|---|---|---|
+| IA-18 Sitemap matches the code | P2 | The code answers an address the sitemap lacks, or the reverse |
+| IA-19 Reachability | P2 | A place no click reaches, one deeper than `reach_max_steps` (3) or its nav's `max_steps`, or one with no way back |
+| CD-13 Vocabulary in use | P2 | A banned word shows on a screen; a term never shows anywhere |
+| UX-16 Brief matches the build | G0 | A brief's required element isn't on its rendered screen. A capitalised label is looked for as written; a description ("the box at the foot") needs `find:` with the text to look for |
+| UX-17 Flow walkthrough | G1 | A flow never run, failed, over its step target, opened a place by address, or skipped a step |
+| UX-18 Failure paths | G1 | A step the flow lists as able to fail has no failure walkthrough, or the person couldn't recover |
 
 ## Rules every harness follows
 
