@@ -1007,7 +1007,6 @@ def analyse_ia(design: Path, routes: list[str], intent_ids: dict | None = None) 
         if isinstance(d, dict):
             flows.append(d)
     briefs = {sid: s["fm"] for sid, s in scr.items()}
-    by_nav = {str(fm.get("nav")): sid for sid, fm in briefs.items() if fm.get("nav")}
     tasks = {str(t.get("id")): sid for sid, fm in briefs.items() for t in fm.get("tasks") or [] if isinstance(t, dict)}
 
     def place(x: str) -> str:
@@ -2473,7 +2472,8 @@ def self_test() -> int:
         ok("can't be reached" in si["IA-13"], "a place nothing leads to is a gap")
         ok('label "home" used by' in si["IA-15"], "a repeated label is a tightening proposal")
         site.write_text(site_text)
-        import contextlib, io
+        import contextlib
+        import io
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             cmd_critic(argparse.Namespace(project=str(proj), lens="ia", write=False))
