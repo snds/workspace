@@ -15,6 +15,7 @@ Checks (each one is a free, open-source, rule-based tool; none spends tokens):
   dependencies  osv-scanner over the whole repo, when a change touches a manifest or lockfile
   agent-setup   agent-setup-scan.py (in-tree) over touched agent settings, MCP lists, hooks and skills
   new-deps      new-deps-check.py (in-tree): a dependency the change adds must exist and be 30+ days old
+  pictures      pictures-check.py (in-tree): a PR that touches a project's declared picture paths shows the pictures
 
 In-tree tools (manifest source "workspace") are stdlib scripts in 09-tools: they ship with the
 workspace commit, so there is nothing to download or pin.
@@ -72,7 +73,7 @@ sys.dont_write_bytecode = True
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 MANIFEST = ROOT / "02-shared-references" / "review-harness.json"
-CHECK_NAMES = ("secrets", "workflows", "sast", "dependencies", "agent-setup", "new-deps")
+CHECK_NAMES = ("secrets", "workflows", "sast", "dependencies", "agent-setup", "new-deps", "pictures")
 MODES = ("staged", "ci", "full")
 PROFILE_KEYS = ("workspace", "personal", "employer", "unknown")
 SOURCES = ("github-release", "pypi-wheel", "workspace")
@@ -559,6 +560,11 @@ def plan_check(name: str, m: dict, mode: str, repo: Path, rng: Optional[str], to
         if not any(_match(f, c.get("paths") or []) for f in touched):
             return None, "no package manifest in the change", label
         return [*run_b, "--repo", ".", "--base", rng.split("..", 1)[0], *age], "", label
+    if name == "pictures":
+        # Opt-in per project (.design-harness.json → pictures.paths); reads the PR body from the event.
+        if mode != "ci" or rng is None:
+            return None, "pictures are checked on pull requests only", label
+        return [*run_b, "--repo", ".", "--base", rng.split("..", 1)[0]], "", label
     raise HarnessError(f"unknown check {name}")
 
 
@@ -677,6 +683,8 @@ def render_wiring(m: dict, ws_ref: str, default_branch: str) -> str:
         "",
         "on:",
         "  pull_request:",
+        "    # edited: a description change re-runs the pictures check.",
+        "    types: [opened, synchronize, reopened, edited]",
         "  push:",
         f"    branches: [{default_branch}]",
         "",
@@ -952,7 +960,7 @@ def _self_test() -> int:
         (rules / "python").mkdir(parents=True)
         clean = {"gitleaks": stub("gitleaks", 0), "zizmor": stub("zizmor", 0), "opengrep": stub("opengrep", 0),
                  "osv-scanner": stub("osv-scanner", 128), "agent-setup-scan": stub("agent-setup-scan", 0),
-                 "new-deps-check": stub("new-deps-check", 0)}
+                 "new-deps-check": stub("new-deps-check", 0), "pictures-check": stub("pictures-check", 0)}
         buf = io.StringIO()
         ok(run(m, "staged", repo, out=buf, bins=clean, rules=rules) == 0, "staged: an empty change passes")
         ok("workflows SKIP" in buf.getvalue(), "staged: zizmor skips when no workflow is touched")

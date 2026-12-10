@@ -112,6 +112,7 @@ copilot/memory/
 !09-tools/review-harness.py
 !09-tools/design-harness.py
 !09-tools/design-harness.tool.json
+!09-tools/pictures-check.py
 !09-tools/agent-setup-scan.py
 !09-tools/new-deps-check.py
 !09-tools/sec_waivers.py

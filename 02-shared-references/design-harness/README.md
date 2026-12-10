@@ -143,3 +143,17 @@ in advance may confirm an assumption is `defaults.confirm_by_test`, false until 
 Listed in the policy's `rules`. The short version: makers never approve their own work, critics
 never see the maker's reasoning, and a check no tool can run stays `human-only` until a person
 signs it off.
+
+## Pictures on every visual PR
+
+A reviewer can't approve a look they never saw. A project lists the paths that change how its
+screens look in `.design-harness.json`:
+
+```json
+"pictures": { "paths": ["apps/web/src/**", "design/drift-baseline/**"], "how": "the pictures CI job links contact sheets" }
+```
+
+A pull request that touches one of those paths needs a `## Pictures` section in its description:
+images, a link to contact sheets (a workflow artifact works), or `none:` and why nothing visible
+changed. The review harness's `pictures` check (`09-tools/pictures-check.py`) blocks the PR until
+it has one, and editing the description re-runs it. Projects without a `pictures` block are not checked.

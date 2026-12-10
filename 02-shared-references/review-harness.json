@@ -140,6 +140,14 @@
       "script": "new-deps-check.py",
       "version": "in-tree",
       "bin": "new-deps-check.py"
+    },
+    "pictures-check": {
+      "provides": "pictures shown on a pull request that changes how screens look",
+      "license": "workspace",
+      "source": "workspace",
+      "script": "pictures-check.py",
+      "version": "in-tree",
+      "bin": "pictures-check.py"
     }
   },
   "rules": {
@@ -283,6 +291,12 @@
       "min_age_days": 30,
       "blocking": true,
       "why": "Agents invent package names and attackers register them; a name that does not exist, or was born this month, is refused before it is installed anywhere."
+    },
+    "pictures": {
+      "tool": "pictures-check",
+      "scope": "touched-files",
+      "blocking": true,
+      "why": "A reviewer cannot approve a look they never saw. A project opts in by naming its picture paths in .design-harness.json; a PR touching them needs a Pictures section with images, a link, or none: and a reason."
     }
   },
   "triggers": {
@@ -303,7 +317,8 @@
         "sast",
         "dependencies",
         "agent-setup",
-        "new-deps"
+        "new-deps",
+        "pictures"
       ],
       "missing_tool": "fail"
     },
