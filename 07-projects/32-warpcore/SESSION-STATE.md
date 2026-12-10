@@ -86,3 +86,30 @@ _Older entries are in [history/README.md](history/README.md), the long-term tier
 **Not yet**: nothing starts a task from the app, so sources reach a task only through `runTask`'s `sources` option until w4-05. Project tags are free text (the omnigraph review proposes project IDs).
 **Reviews, for Sean** (artifacts): Mercury UI/UX https://claude.ai/artifact/BJuz5BGxWfKr35b8tYqkBp (a flows pass is under way); second-brain structure from omnigraph https://claude.ai/artifact/3zWFR45t6kimvv44arFG6w (Sean's comments applied: multi-agent support is a goal; Cedar for the wall rules, wall_guard stays the part that senses and acts); opensourceprojects.dev https://claude.ai/artifact/8uSesGkUP2umzYkKsWafcQ (adopt: OSV malware check); overmind https://claude.ai/artifact/RcUER9xczaKfdN2SmhcTuV (don't install; five ideas).
 **Also**: `AGENTS.md` has Sean's always-on UX rules. `list-data.e2e.ts` failed once because it used the real clock across midnight UTC; its clock is pinned to midday now.
+
+### 2026-11-20 to 2026-11-24 — Service apps: Warpcore's warpcore-server, and X15e re-scoped
+
+**Agent**: Claude Opus 5.5 · Claude Code · Enterprise PC
+**Rule (Sean, 2026-11-20)**: anything self-hosted ships one service app of its own, which runs the product's helper tooling and updates only that product; every updater downloads ahead of time, and the person picks automatic or by hand in the product's own Settings.
+**Merged**:
+- snds/app-updates#8: the design, `docs/self-hosting-service-apps.md`. Sean approved all five decisions.
+- snds/app-updates#9: `server-engine`, the shared engine and `service-app` shell, ported from Synapse's relay with #233's registry sign-in. Added: the download ahead of time, the policy (manual, a window, or nothing lost), a signed by-hand flag, Warpcore's steps (wait for VM tasks, backup before, sandbox self-test after, rolling back on failure), tools, first-install setup, and a token kept in a file. 47 tests.
+- snds/warpcore#8:
+  - The `warpcore-server` image.
+  - `deploy/compose.yaml` is now the service app plus its socket proxy. The proxy (tecnativa v0.5.0 by digest) allows only containers, images and networks; checked on the server, volumes, info, build, secrets and exec start are refused (403).
+  - The old stack is `deploy/warpcore.yaml`, with labels and no `backup` container.
+  - Unraid templates.
+  - Settings → Updates through the service app: downloaded, Restart to update, Roll back, and the install choice.
+  - CI publishes and signs five images.
+  - The host-helper install is archived.
+  - The total JS budget went from 2321.5 to 2323, with the reason in the commit.
+- snds/synapse#240: the relay no longer updates Warpcore. `SY_RELAY_SERVICE_APPS` shows service apps read-only. The Home server view links to the product's Settings. The STAGE-L X15e wording is re-scoped.
+**Found**: the channel couldn't sign until Sean added `WARPCORE_SERVER_KEY_PASSWORD`; it published `0.1.0-main.20261124134024` after that. My first note on synapse#233 was wrong (it was already merged) and is corrected.
+**Open, X15e Part 3 not started** (nothing installed on the server; temporary build files there removed):
+1. Sean sets the `ghcr.io/snds/warpcore-server` package to Public (agreed; not checked, because the local gh token has no read:packages).
+2. The move-over in Warpcore `deploy/updates.md` "Moving a server over": backup first and note its name; write `server/pgpass` and the token; label via `warpcore.yaml`; `docker network create warpcore-docker`.
+3. Sean installs both Unraid templates and types the registry token.
+4. X15e steps 3–8: OLD to NEW ahead of time, manual, rollback, automatic, bad releases (a: busybox web, b: throwaway key), digest-only `docker events`.
+5. Step 9: `snds-status` network plus the relay's `SY_RELAY_SERVICE_APPS`, and the Home server view on the Mac.
+6. Record X15e as passed in snds/synapse.
+**Not yet run anywhere real**: `deploy/server/setup.sh` (first install); the service app updating itself (designed, not built).
