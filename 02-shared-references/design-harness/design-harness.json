@@ -790,6 +790,36 @@
       "fails_when": "a failure a flow lists has no walkthrough that causes it, or the screen didn't recover as the brief says; read from measured/flows/<FLOW>.failure.<STEP>.json"
     },
     {
+      "id": "UR-21",
+      "gate": "G0",
+      "harness": "ux",
+      "tag": "J",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Citation supports the decision",
+      "fails_when": "a fresh-context critic (`critic --lens cite`) finds a cited insight unrelated to, or against, the decision that cites it; warns when it supports only part, when there is no review, or the decisions or insights changed since"
+    },
+    {
+      "id": "UX-19",
+      "gate": "G6",
+      "harness": "ux",
+      "tag": "J",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Serves the intent",
+      "fails_when": "a fresh-context critic (`critic --lens intent`, which sees the screen as built) finds a screen does what the project says it isn't or a non-goal; warns when it drifts from every outcome, when there is no review, or anything it looked at changed since"
+    },
+    {
+      "id": "INT-03",
+      "gate": "G6",
+      "harness": "ops",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Findings routed to an owner",
+      "fails_when": "a finding from a routed check has no correction record in design/corrections.yaml (`correct --write`); warns when an open record's finding is gone"
+    },
+    {
       "id": "UX-13",
       "gate": "G1",
       "harness": "ux",
@@ -2158,5 +2188,83 @@
     "E2": "One observation of someone else",
     "E3": "Repeated or measured: analytics, logs, task walkthroughs",
     "E4": "Tested with the people it is about"
+  },
+  "corrections": {
+    "$comment": "Validity step 3: each finding becomes a correction record (COR-) routed to who can act on it. build: an agent fixes it in a pull request. brief: a person decides on a card (the brief or the scope changes). research: ux.research finds evidence. intent: the owner alone; agents never change the intent. First matching rule wins; `when` is a regex on the finding's evidence.",
+    "checks": [
+      "IA-17",
+      "IA-18",
+      "IA-19",
+      "CD-13",
+      "UX-16",
+      "UX-17",
+      "UX-18",
+      "UR-17",
+      "UR-21",
+      "UX-19",
+      "INT-01",
+      "INT-02"
+    ],
+    "routes": {
+      "default": "brief",
+      "rules": [
+        {
+          "checks": [
+            "INT-01",
+            "INT-02"
+          ],
+          "route": "intent"
+        },
+        {
+          "checks": [
+            "UX-19"
+          ],
+          "when": "conflicts",
+          "route": "intent"
+        },
+        {
+          "checks": [
+            "UX-19"
+          ],
+          "route": "brief"
+        },
+        {
+          "checks": [
+            "UR-21",
+            "UR-17"
+          ],
+          "route": "research"
+        },
+        {
+          "checks": [
+            "UX-16"
+          ],
+          "when": "missing:",
+          "route": "build"
+        },
+        {
+          "checks": [
+            "UX-16"
+          ],
+          "route": "brief"
+        },
+        {
+          "checks": [
+            "IA-17"
+          ],
+          "route": "brief"
+        },
+        {
+          "checks": [
+            "IA-18",
+            "IA-19",
+            "CD-13",
+            "UX-17",
+            "UX-18"
+          ],
+          "route": "build"
+        }
+      ]
+    }
   }
 }
