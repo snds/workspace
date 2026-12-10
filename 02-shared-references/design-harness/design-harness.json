@@ -996,6 +996,15 @@
       "runner": "phase-2"
     },
     {
+      "id": "VD-17",
+      "gate": "G4",
+      "harness": "ux",
+      "tag": "M",
+      "title": "Visible grouping: no wall of text on one surface, no near-miss left edges, headings nearer their own content (measured in the rendered screen, not the DOM)",
+      "runner": "phase-2",
+      "pilot": true
+    },
+    {
       "id": "VD-13",
       "gate": "G4",
       "harness": "ux",
