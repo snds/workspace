@@ -24,7 +24,7 @@ Spec (architecture, trigger map, evaluator): https://claude.ai/artifact/WoifbL27
 
 | File | What it is |
 |---|---|
-| `design-harness.json` | The policy: gates C0, P0 to P2, G0 to G8; every check ID bound to one gate; artifact contracts; triggers; routines; enforcement mode |
+| `design-harness.json` | The policy: gates C0, PI, P0 to P2, G0 to G8; every check ID bound to one gate; artifact contracts; triggers; routines; enforcement mode |
 | `templates/` | Starting files for a project's `design/` folder and the context digest |
 | `critic-rubric.md` | What the G6 critic scores, and how |
 
@@ -73,6 +73,33 @@ project's other browser tests: the task names it (`walkthrough: <path>`), which 
 spec. Its script maps with `"subject": "SCR-x"` (or a list, for a script that walks several screens) so the result lands on each, and
 `"skip_exit": <code>` so a run skipped on one platform reports skip, never pass. First built for
 Warpcore's Home (2026-12-09), whose step counter reads the target from the brief itself.
+
+## Validity, step 1: intent and claims
+
+Existence checks ask "is it there?" Validity checks ask "does it hold up, and does it serve what
+the project is for?" Sean asked for them after Warpcore's research and IA passed on files alone
+(2026-12-10). Proposal: https://claude.ai/artifact/EXBDy4bNT2AKFgZLKizLNo. Every validity check is
+marked `pilot`: it warns where it would fail, until Sean decides which ones block.
+
+**Intent (gate PI).** `design/intent.yaml` says what the project is for: outcomes with a measure and
+a date, principles, non-goals, limits, and the audience in order. An agent may draft it
+(`origin: inferred`); only a person confirms it (`origin: authored`) or changes it after. `render`
+writes `design/intent.md` in words, with the jobs that serve each outcome.
+
+| Check | Gate | Warns when |
+|---|---|---|
+| INT-01 Intent confirmed | PI | No intent, a part is empty, or no person has confirmed it |
+| INT-02 Traceability | PI | A job (`serves:` in jobs.yaml) serves nothing in the intent, or a non-goal; a screen or flow names an unknown job; an outcome nothing serves |
+| UR-13 Source diversity | P0 | No insight is stronger than the owner's word, or a group the owner is not part of is described only by the owner |
+| UR-14 Overdue tests | P0 | An open assumption is past its `test_by` date |
+| UR-15 Test plan ready | P0 | An open assumption lacks a method, `sample`, `pass_rule`, date or owner |
+| UR-16 Confirmations are backed | P0 | An assumption is confirmed with no `confirmed_by: SIG-…`, or refuted with no `test_result` |
+| UR-17 Weight at risk | G0 | Every citation of a brief decision is an untested guess, or evidence too weak for the screen's role |
+
+**Evidence strength.** An insight's `strength` is E0 (none) to E4 (tested with the people it is
+about); missing reads as E1, the owner's own word. The owner's word counts for a role only when the
+intent's `audience` marks it `owner_is_one: true`. Whether a measured test whose pass rule was set
+in advance may confirm an assumption is `defaults.confirm_by_test`, false until Sean decides.
 
 ## Rules every harness follows
 

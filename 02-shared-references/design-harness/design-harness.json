@@ -29,7 +29,9 @@
     "themes": [
       "light",
       "dark"
-    ]
+    ],
+    "confirm_by_test": false,
+    "$confirm_by_test": "Whether a measured test whose pass rule was set in advance may mark an assumption confirmed. False until Sean decides; a SIG record from a person always can."
   },
   "harnesses": {
     "ux": "UX, UI, content, IA, research",
@@ -76,7 +78,8 @@
     "gap": "^GAP-\\d{4}$",
     "finding": "^FND-\\d{4}$",
     "signoff": "^SIG-\\d{4}$",
-    "request": "^REQ-\\d{4}$"
+    "request": "^REQ-\\d{4}$",
+    "intent": "^INT-\\d{2}$"
   },
   "context_sources": {
     "repo_docs": [
@@ -138,6 +141,17 @@
       "when": "First, every evaluation"
     },
     {
+      "id": "PI",
+      "name": "Intent",
+      "scope": "project",
+      "order": 1,
+      "needs": [
+        "C0"
+      ],
+      "blocks": "G0",
+      "when": "First, in parallel with P0; again whenever the intent changes"
+    },
+    {
       "id": "P0",
       "name": "Research base",
       "scope": "project",
@@ -176,6 +190,7 @@
       "scope": "screen",
       "order": 3,
       "needs": [
+        "PI",
         "P0",
         "P2"
       ],
@@ -323,6 +338,66 @@
       "runner": "evaluator"
     },
     {
+      "id": "INT-01",
+      "gate": "PI",
+      "harness": "ops",
+      "tag": "H",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Intent confirmed",
+      "fails_when": "no intent record, a part is empty, or a person has not confirmed it"
+    },
+    {
+      "id": "INT-02",
+      "gate": "PI",
+      "harness": "ops",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Traceability",
+      "fails_when": "a job serves no outcome or principle in the intent, or names one that doesn't exist; a screen or flow names an unknown job"
+    },
+    {
+      "id": "UR-13",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Source diversity",
+      "fails_when": "no insight is stronger than the owner's own word, or a group of people other than the owner is described only by the owner's word"
+    },
+    {
+      "id": "UR-14",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Overdue tests",
+      "fails_when": "an assumption is past its test date and still open"
+    },
+    {
+      "id": "UR-15",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Test plan ready",
+      "fails_when": "an open assumption has no pass rule or sample size, so its test can't be run as written"
+    },
+    {
+      "id": "UR-16",
+      "gate": "P0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Confirmations are backed",
+      "fails_when": "an assumption is marked confirmed with no SIG from a person (or, when allowed, no passing test result), or refuted with no result"
+    },
+    {
       "id": "DS-0.1",
       "gate": "P1",
       "harness": "ds",
@@ -447,6 +522,16 @@
       "harness": "ux",
       "tag": "S",
       "runner": "evaluator"
+    },
+    {
+      "id": "UR-17",
+      "gate": "G0",
+      "harness": "ux",
+      "tag": "S",
+      "runner": "evaluator",
+      "pilot": true,
+      "name": "Weight at risk",
+      "fails_when": "a screen decision rests only on open assumptions or on evidence too weak for the people it is about"
     },
     {
       "id": "UI-09",
@@ -1429,6 +1514,21 @@
       "path": "{results}/ledger.json",
       "owner": "ops",
       "format": "json"
+    },
+    "intent": {
+      "id": "INT-01",
+      "path": "{design}/intent.yaml",
+      "owner": "ops",
+      "format": "yaml",
+      "required": [
+        "origin",
+        "outcomes",
+        "non_goals",
+        "principles",
+        "constraints",
+        "audience"
+      ],
+      "note": "What the project is for. An agent may draft it (origin: inferred); only a person confirms it (origin: authored) or changes it after."
     }
   },
   "triggers": [
@@ -1642,6 +1742,51 @@
       "call": "ops.context",
       "blocks": "warn",
       "resume": "C0"
+    },
+    {
+      "id": "T-INT",
+      "check": "INT-01",
+      "when": "no intent record, or a person has not confirmed it",
+      "need": "intent",
+      "call": "ops.intent",
+      "blocks": "G0",
+      "resume": "PI"
+    },
+    {
+      "id": "T-TRACE",
+      "check": "INT-02",
+      "when": "a job serves nothing in the intent",
+      "need": "intent",
+      "call": "ops.intent",
+      "blocks": "warn",
+      "resume": "PI"
+    },
+    {
+      "id": "T-OVERDUE",
+      "check": "UR-14",
+      "when": "an assumption is past its test date",
+      "need": "assumption",
+      "call": "ux.plan-study",
+      "blocks": "warn",
+      "resume": "P0"
+    },
+    {
+      "id": "T-PLAN",
+      "check": "UR-15",
+      "when": "an open assumption's test can't be run as written",
+      "need": "assumption",
+      "call": "ux.plan-study",
+      "blocks": "warn",
+      "resume": "P0"
+    },
+    {
+      "id": "T-RISK",
+      "check": "UR-17",
+      "when": "a decision rests only on weak evidence",
+      "need": "insight or assumption",
+      "call": "ux.find-or-assume",
+      "blocks": "warn",
+      "resume": "G0"
     }
   ],
   "routines": {
@@ -1671,6 +1816,7 @@
     ],
     "ops": [
       "context",
+      "intent",
       "gate",
       "ledger",
       "approve",
@@ -1686,7 +1832,9 @@
     "Every critic sees only the brief, the fixtures, the screenshots and the walkthrough output, never the maker's reasoning.",
     "A rule that no tool can check is recorded as human-only, never dropped; human-only stays open until a SIG closes it.",
     "A skip must carry a reason.",
-    "Employer repos: results and context stay in the repo's untracked results folder; nothing is copied into the workspace."
+    "Employer repos: results and context stay in the repo's untracked results folder; nothing is copied into the workspace.",
+    "Only a person confirms a project's intent (origin: authored) or changes it after; an agent drafts it and proposes changes.",
+    "A check marked `pilot` reports warn where it would fail, until Sean decides which validity checks block (Sean, 2026-12-10)."
   ],
   "equivalents": {
     "$comment": "Work a project already has in its own form. When a harness-format artifact is missing but one of these is found, the check warns instead of failing and the plan calls <harness>.adopt to bring the existing work in, instead of starting from nothing.",
@@ -1764,5 +1912,13 @@
     "G3": "aria|snapshot",
     "G4": "shots|screenshot|visual|chromatic|argos|percy|loki",
     "G5": "a11y|axe|pa11y|contrast|e2e|playwright"
+  },
+  "evidence_levels": {
+    "$comment": "How strong the evidence behind an insight is (validity checks, Sean 2026-12-10). An insight's `strength`; missing reads as E1.",
+    "E0": "No evidence",
+    "E1": "The project owner's own word",
+    "E2": "One observation of someone else",
+    "E3": "Repeated or measured: analytics, logs, task walkthroughs",
+    "E4": "Tested with the people it is about"
   }
 }
