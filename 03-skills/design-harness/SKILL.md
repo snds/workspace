@@ -94,6 +94,9 @@ Policy: `02-shared-references/design-harness/design-harness.json`. Tool:
 ## Rules
 
 - A maker never approves its own work. Baselines and sign-offs need a SIG from a named person.
+- A PR that changes how a screen looks carries a `## Pictures` section: images, or a link to contact
+  sheets. The review harness's `pictures` check blocks it otherwise, where the project lists
+  `pictures.paths` in `.design-harness.json`. Pictures that stay on the agent's machine were never shown.
 - A G6 critic sees only the brief, fixtures, screenshots and walkthrough output.
 - A check no tool can run is `human-only` until a person signs it, never skipped silently.
 - Employer repos: results stay in the untracked `.design-harness/` folder; nothing is copied into
