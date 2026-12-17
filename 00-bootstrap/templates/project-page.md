@@ -16,6 +16,8 @@ When the stage name and the board status differ, show both.
 
 Stage names and the map from the older README status, lifecycle, doc-pack gates, and design-harness gates: [project stages](../../02-shared-references/project-stages.md). GitHub: [project stages](https://github.com/snds/workspace/blob/main/02-shared-references/project-stages.md).
 
+Checklists for product, user research, information architecture, design, development, and data: [stage checklists](../../02-shared-references/stage-checklists.md). GitHub: [stage checklists](https://github.com/snds/workspace/blob/main/02-shared-references/stage-checklists.md).
+
 ## Next step
 
 [HUMAN: the one next piece of work, in a sentence. Name who does it. If a Linear issue is next, use the issue title and the status name on the board.]

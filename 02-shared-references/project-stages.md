@@ -94,4 +94,4 @@ These names stay in `02-shared-references/design-harness/design-harness.json`. A
 
 ## Where this is used
 
-The project page template is `00-bootstrap/templates/project-page.md`. A filled page is `07-projects/<id>/project-page.md`.
+The project page template is `00-bootstrap/templates/project-page.md`. A filled page is `07-projects/<id>/project-page.md`. The discipline lists are [stage checklists](stage-checklists.md).
