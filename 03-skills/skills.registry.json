@@ -7553,7 +7553,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:413f1a845ff293c34e8b27f863b116cd7562f473cfdbd7232d6445e79da726c1"
+      "hash": "sha256:ed9d1c99b6230cdcd2400b0d6e791a2e34dd1fc7e6f7511ac72759a4d52405fb"
     },
     "omni-project": {
       "path": "03-skills/omni-project/SKILL.md",

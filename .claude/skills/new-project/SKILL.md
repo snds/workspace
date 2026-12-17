@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: "Scaffolds a new project under 07-projects/ with SESSION-STATE.md, README, and standard folder shape. Registers it in project-context.md and _PROJECTS.md MOC. Invoked as /new-project or \"scaffold new project\" / \"start a new project\"."
+description: "Scaffolds a new project under 07-projects/ with SESSION-STATE.md, README, and the intent block. For build work it also starts the doc pack and the design harness wiring. Registers it in project-context.md and _PROJECTS.md MOC. Invoked as /new-project or \"scaffold new project\" / \"start a new project\"."
 ---
 
 Canonical: ../../../03-skills/new-project/SKILL.md (from the workspace root: 03-skills/new-project/SKILL.md) — read and follow it.
