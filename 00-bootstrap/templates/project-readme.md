@@ -47,6 +47,7 @@ Planning / Active / Paused / Archived
 ## Links
 - [[SESSION-STATE]] — operational state
 - [[06-context/project-context|Project context]] — ecosystem registration
+- Plain project page template: `00-bootstrap/templates/project-page.md` — stage, next step, parts, and links. Readable without Obsidian.
 
 ## Notes folder
 See `notes/` for freeform captures.
