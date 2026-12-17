@@ -1991,7 +1991,8 @@
         "lead-visual-qa",
         "visual-prove-engine",
         "why-check",
-        "qa"
+        "qa",
+        "new-project"
       ],
       "governed_by": [],
       "governs": [],
@@ -2013,7 +2014,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:5d58e47bceebb31b3f0e6db6efcba9f8195e96b2f9c3e3eea5318851b18cc129"
+      "hash": "sha256:0f876405d3c45415be4d57a38568eebba98696d4c0d7823801122aff1c6c2fff"
     },
     "design-system-ops": {
       "path": "03-skills/design-system-ops/SKILL.md",
@@ -7537,7 +7538,9 @@
       "prerequisites": [],
       "related": [
         "session-end",
-        "workspace-bootstrap"
+        "workspace-bootstrap",
+        "project-doc-pack",
+        "design-harness"
       ],
       "governed_by": [],
       "governs": [],
@@ -7553,7 +7556,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:413f1a845ff293c34e8b27f863b116cd7562f473cfdbd7232d6445e79da726c1"
+      "hash": "sha256:1ccf50bd1fbb9fa2748eb2b9e6dde422b7110be38265e87068c9646657470844"
     },
     "omni-project": {
       "path": "03-skills/omni-project/SKILL.md",
@@ -8036,7 +8039,8 @@
       "related": [
         "plan-ahead",
         "mission-fit",
-        "close-out"
+        "close-out",
+        "new-project"
       ],
       "governed_by": [],
       "governs": [],
@@ -8063,7 +8067,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:950ece3a37c82d1325a79f16ef631f0cd11fcfaece9afb4fc1089f3161ae54bb"
+      "hash": "sha256:fac3c393dc470bdd64d0dd71dcb6b5388ea42c758d4f28f53e477784ca971842"
     },
     "python-cross-platform-gui": {
       "path": "03-skills/python-cross-platform-gui/SKILL.md",

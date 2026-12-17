@@ -8,7 +8,9 @@ If this folder has no Linear project, write that. Do not invent one.
 
 ## Stage
 
-[HUMAN: the current stage, in one short name.]
+[HUMAN: one of Frame, Learn, Structure, Design, Build, Measure, or Keep. Names and the map from older words: `02-shared-references/project-stages.md`.]
+
+If a stage is skipped, name it and write the reason.
 
 Board: [HUMAN: the Linear project status name as it appears on the board, or "This folder has no Linear project."]
 

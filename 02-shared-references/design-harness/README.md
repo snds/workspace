@@ -30,6 +30,8 @@ Spec (architecture, trigger map, evaluator): https://claude.ai/artifact/WoifbL27
 
 The tool is `09-tools/design-harness.py`. Run `check` after editing the policy.
 
+The shared stage names, and which design gate usually means which stage, are in [../project-stages.md](../project-stages.md). Gate G8 is the weekly look. It is not the Learn stage.
+
 ## Phase 1 (this release)
 
 Read-only evaluation, warn-only until the date in `enforcement.until`. The evaluator runs the

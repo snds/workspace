@@ -16,7 +16,7 @@ triggers: [design harness, context evaluator, design gates, screen brief, evalua
 tier: cross-cutting
 domain: design
 rigor_role: command-hub
-related: [lead-ux-designer, lead-ui-designer, design-system-ops, lead-research, lead-visual-qa, visual-prove-engine, why-check, qa]
+related: [lead-ux-designer, lead-ui-designer, design-system-ops, lead-research, lead-visual-qa, visual-prove-engine, why-check, qa, new-project]
 surfaces: ["*"]
 spec_version: "2.2"
 ---
@@ -105,3 +105,6 @@ Policy: `02-shared-references/design-harness/design-harness.json`. Tool:
 project. Phase 1 runs the structured checks (C0, P0 to P2, G0, G1, the ledger, baseline
 sign-offs). Rendered, linted and judged checks report `not-run` until phase 2. Enforcement is
 warn-only until the policy's `enforcement.until` date.
+
+## Related
+- peer ↔ [[new-project]]

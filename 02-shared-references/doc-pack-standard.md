@@ -119,6 +119,8 @@ a flag's keywords (for example "login", "OpenAI", "Postgres") but the flag is of
 
 Gates follow the `PROJECT.md` lifecycle. A gate passes only when every gate before it passes.
 
+The shared stage names, and which gate usually means which stage, are in [project-stages.md](project-stages.md). A gate letter here is not a design-harness gate letter.
+
 | Gate | Lifecycle | Passes when | Blocks |
 |---|---|---|---|
 | **G0 Intent** | discover | `PROJECT.md` (or the README intent block) exists. Full lint stays with `intent-run.py lint`. | defining requirements |

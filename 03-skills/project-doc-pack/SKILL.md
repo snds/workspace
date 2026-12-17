@@ -14,7 +14,7 @@ aliases: [project-doc-pack, doc-pack, production-readiness]
 triggers: [doc pack, project docs, trd, app flow, implementation plan, testing plan, production ready, production readiness, ready to ship, release gate, which phase, plan this project, adopt the doc pack, ratchet the plan, plan the new work]
 tier: cross-cutting
 domain: workspace
-related: [plan-ahead, mission-fit, close-out]
+related: [plan-ahead, mission-fit, close-out, new-project]
 surfaces: ["*"]
 spec_version: "2.0"
 ---
@@ -90,3 +90,4 @@ Not for: a one-file script, a single Figma task, or a multi-agent task graph (th
 - peer ↔ [[plan-ahead]]
 - peer ↔ [[mission-fit]]
 - peer ↔ [[close-out]]
+- peer ↔ [[new-project]]
