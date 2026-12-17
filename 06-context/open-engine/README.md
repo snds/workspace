@@ -96,6 +96,8 @@ launched with only its own lane's server present (`--strict-mcp-config` plus a o
 
 If a lane is not named in the invocation and more than one is configured, **ask** — never guess.
 
+On `https://linear.app/snds` the teams are `SEA` and `CEN`. Qualify an id with its team when the board is not already clear. Do not copy employer issue bodies into this file.
+
 ## Adding a lane
 
 1. Decide whether its facts may be committed. If they name an employer, a client, or anything under

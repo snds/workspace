@@ -46,10 +46,12 @@ The workspace is both a knowledge base and an execution environment.
   [04-preferences/user-preferences.md](04-preferences/user-preferences.md). The sentence surfaces
   inject is the `rules` block in [beacons.json](02-shared-references/beacons.json). The project
   you have open does not carry this rule.
+- **Linear names.** Copy the status names the Linear team already has. Team `SEA` and team `CEN` do not share issue statuses. Create a Linear project only when Sean creates it. A workspace folder is not a Linear project. Employer Linear pages stay pointers: no customer detail, hostnames, or ticket bodies. Full rule: [02-shared-references/linear-board-names.md](02-shared-references/linear-board-names.md).
 - **Link tracked items.** A reply that mentions a step, exit test, decision, ask or open item links
   to that line: the project's status page with `#<item id>`, or a GitHub link with an anchor. It
   must open on Sean's Macs, the Windows PC and his iPhone, so a local path or app link never stands
   alone. Full rule: [user-preferences.md](04-preferences/user-preferences.md) (Linked references).
+- **Plain tickets.** When you write a Linear, Jira, or GitHub item, use the shared plain shape. A mirrored copy keeps the same title and the same first lines. Linear holds the status. The other ticket is a link, or a synced copy. Full rule: [02-shared-references/plain-ticket-rule.md](02-shared-references/plain-ticket-rule.md).
 - **Externalize everything; nothing durable lives only in private memory.** No durable content — learnings,
   insights, workflows, decisions, project context, assets — may live only inside any single agent's
   private/internal memory (Claude Code's `.claude` memory, a Chat profile, a Design session, a

@@ -199,6 +199,8 @@ always the cheapest, most disposable object you can make.
 
 ## The seven statuses
 
+These seven names are the issue statuses on team `SEA`. They are not the statuses on every Linear team. Team `CEN` uses `Backlog`, `Todo`, `In Progress`, `In Review`, `Done`, `Canceled`, and `Duplicate`. Copy the names of the team you are writing to.
+
 | Status | Meaning |
 |---|---|
 | `Standing` | Durable setup, ledger, routing map, SOPs. Never closed. |
@@ -243,6 +245,7 @@ mapping belongs in the lane config, not here.
 - **Body:** requester · desired outcome · context · sources (links/ids, not contents) · acceptance
   criteria · output location · boundaries. Written so a cold agent with none of this conversation can
   execute it.
+- **Human-readable writing:** the title outcome and the first lines follow `02-shared-references/plain-ticket-rule.md`. Keep the engine title marker, the agent-code bracket, the pointer body, and the receipts. When a Jira or GitHub item is mirrored, keep the same title and first lines. Linear holds the status.
 
 ## Receipts
 

@@ -7556,7 +7556,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:1ccf50bd1fbb9fa2748eb2b9e6dde422b7110be38265e87068c9646657470844"
+      "hash": "sha256:73f68ae5e61db9f854715b29b5ee803e4485afb0e5b9a376e33bb44b7d188e6d"
     },
     "omni-project": {
       "path": "03-skills/omni-project/SKILL.md",
@@ -7615,7 +7615,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:3efe2ddb6f083af5dae36d7e39ac5d775aee0582c1c45b99af46148a3bc13b15"
+      "hash": "sha256:be284ef33207997c90d8bef54d0c4ff019c9b736daeb616c5943aecff24d3782"
     },
     "optimize": {
       "path": "03-skills/optimize/SKILL.md",

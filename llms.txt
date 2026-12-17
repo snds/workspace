@@ -47,6 +47,7 @@ How to work here:
 - [skills.registry.schema.json](03-skills/skills.registry.schema.json): JSON Schema for the registry.
 - [epistemic-standards.md](02-shared-references/epistemic-standards.md): reasoning standards.
 - [artifact-standards.md](02-shared-references/artifact-standards.md): output standards.
+- [plain-ticket-rule.md](02-shared-references/plain-ticket-rule.md): how to write Linear, Jira, and GitHub items so a person can read them, and so a mirrored copy stays the same.
 
 ## Per-tool adapters (thin layers over AGENTS.md; optional)
 - [CLAUDE.md](CLAUDE.md): Claude Code / Desktop

@@ -1,8 +1,9 @@
 ---
 name: new-project
 description: >
-  Scaffolds a new project under 07-projects/ with SESSION-STATE.md, README, and standard folder
-  shape. Registers it in project-context.md and _PROJECTS.md MOC. Invoked as /new-project or
+  Scaffolds a new project under 07-projects/ with SESSION-STATE.md, README, and the intent
+  block. For build work it also starts the doc pack and the design harness wiring. Registers
+  it in project-context.md and _PROJECTS.md MOC. Invoked as /new-project or
   "scaffold new project" / "start a new project".
 aliases: [new-project]
 triggers: ["/new-project", "scaffold new project", "scaffold a new project", "start a new project"]
@@ -18,10 +19,9 @@ spec_version: "2.0"
 > Canonical home for every surface. The `.claude/skills/new-project/` and `.agents/skills/new-project/` copies (and the snds plugin's) are generated pointer wrappers (`09-tools/build-local-skill-plugin.py`); edit this file, never a wrapper.
 
 Creates `07-projects/NN-name/` with the standard shape, seeds it with
-SESSION-STATE from the template, adds the intent block and the project page,
-starts the doc pack when the work will be built, wires the design harness when
-people will see screens, adds the project to project-context.md, and updates
-the MOC. Stage names: `02-shared-references/project-stages.md`.
+SESSION-STATE from the template, writes the intent block, and for build work
+starts the doc pack and the design harness wiring. Then it adds the project
+to project-context.md. The Projects page picks the README up from frontmatter.
 
 ## Trigger phrases
 
@@ -38,6 +38,9 @@ Ask Sean (or accept as arguments):
 - **Initial status** (default: `Planning`)
 - **Trigger words** (optional — for the Layer-0 prompt router to route to this project)
 - **Associated frameworks** (default: all eleven — can narrow later)
+- **Build work?** Yes when the project will make software, a screen, or a design system. No for a vault note, a course, or research with nothing to build.
+- **Kind and flags**, only when build work is yes. Kind is one of `app`, `service`, `library`, `tool`, `plugin`, `game`, `content`, `research`. Flags come from `02-shared-references/doc-pack-standard.md`.
+- **Code repo**, if one already exists. Resolve the checkout on this machine. Do not hardcode a home path.
 
 ### Step 2 — Resolve next NN
 
@@ -51,54 +54,61 @@ Parse the highest `NN`, increment. If `07-projects/` is empty, start at `00`.
 
 ```
 07-projects/{NN}-{name}/
-├── README.md                    # short project overview, including Project intent
+├── README.md                    # short project overview
 ├── SESSION-STATE.md             # operational state (from template)
-├── project-page.md              # stage, next step, parts, and links
 └── notes/                       # freeform notes folder (Obsidian-friendly)
 ```
 
 Seed `SESSION-STATE.md` from `01-frameworks/_session-state-template.md`. Its older history will
 later move to `history/YYYY-MM.md` beside it (D98, 12 KB limit). If you allowlist the project in
 `.gitignore` file by file (as 12-MCS and 13-legion are), allowlist `history/` with the baton.
-Seed `README.md` from `00-bootstrap/templates/project-readme.md`. Keep `lifecycle: discover`
-unless Sean names a later lifecycle. Fill the `## Project intent` block from
-`00-bootstrap/templates/project-intent.md`. If a code repo already exists, frame
-`PROJECT.md` with `python3 09-tools/intent-run.py init --frame --repo <path>` and leave one
-line on the README: `Project intent: <owner>/<repo>:PROJECT.md`. An employer repo gets the
-`--neutral` render by branch and pull request only.
+Seed `README.md` from `00-bootstrap/templates/project-readme.md`. Replace the Templater
+fields with the folder name and today's date. Keep `lifecycle: discover`. Fill the summary,
+status, trigger words, framework refs, and the link back to the project-context.md entry.
 
-Copy `00-bootstrap/templates/project-page.md` to `project-page.md`. Set the stage to Frame
-unless the page names a later stage and the reason. If the folder has no Linear project,
-write that. Do not create a Linear project.
+### Step 3a — Create the intent block
 
-A new folder stays untracked until it is allowlisted in `.gitignore`. Allowlist it only after
-a check that the folder holds no only-copy code and no customer data.
+Every new project gets intent.
 
-### Step 3b — Doc pack, when the work will be built
+- **Vault-only project (no code repo yet).** Keep the README `## Project intent` block from the
+  template. Fill Problem and audience, Knowns and unknowns, and Out of scope and later from what
+  Sean said. Ask for any line you cannot fill. Leave `lifecycle: discover`. Lint later with
+  `python3 09-tools/intent-run.py lint --all`.
+- **Code repo already exists.** Run
+  `python3 09-tools/intent-run.py init --frame --repo <checkout>`.
+  Fill `PROJECT.md`. Put one line on the vault README:
+  `Project intent: <owner>/<repo>:PROJECT.md`.
+  Do not run `--frame` on the workspace root. Do not write `PROJECT.md` into the vault folder
+  when the README already holds the intent block.
 
-Ask whether this project will be built: code, a shipped page, or a plan an agent must follow.
-If it will not, write that on the project page and skip this step.
+Employer repo: `init --frame` writes only when the checkout is positively personal. Otherwise it
+prints the neutral render for a branch and a pull request. Do not paste employer ticket text into
+the vault.
 
-If it will, pick `kind` and `flags` with Sean from `02-shared-references/doc-pack-standard.md`.
-Then run `python3 09-tools/project-docs-check.py init <dir> --kind <kind> --flags <a,b>`.
-Init never overwrites. Use the vault folder when the project has no code repo yet. Use the
-code repo when the plan lives there, and point the vault README at that repo. An in-flight
-project uses `adopt`, not `init`. Employer repos get the pack by branch and pull request only.
-`init` refuses an employer remote unless that flow sets `--allow-employer`.
+### Step 3b — Build work: doc pack and design harness
 
-### Step 3c — Design harness, when people will see screens
+Skip this step when build work is no.
 
-Ask whether people will see screens. If they will not, write that on the project page and
-skip this step.
+Run these in the code repo when it exists. Otherwise run them in `07-projects/{NN}-{name}/`.
 
-If they will, wire the folder that holds the screens:
-`python3 09-tools/design-harness.py wire <project> --write`, then
-`python3 09-tools/design-harness.py context <project> --write`. Fill the context digest and
-end every claim with its source. A vault-only project wires the vault folder. A project whose
-screens live in a code repo wires that repo, and the vault page links to it. An employer or
-unknown profile writes no `design/` skeleton and no committed tool config. Do not sign a
-baseline or a sign-off. A person does that. Enforcement stays warn-only until the date in
-`02-shared-references/design-harness/design-harness.json`.
+Doc pack, using the existing start tool. Init never overwrites:
+
+```bash
+python3 09-tools/project-docs-check.py init <dir> --kind <kind> --flags <a,b>
+```
+
+Design harness wiring, using the existing start tool:
+
+```bash
+python3 09-tools/design-harness.py wire <dir> --write
+```
+
+On a personal checkout that writes `.design-harness.json` and, when `design/` is missing, copies
+the harness templates. Fill the example content later. Do not treat the copied examples as
+finished design.
+
+If the checkout is an employer repo, stop and follow that repo's profile. Do not pass
+`--allow-employer` from this start path.
 
 ### Step 4 — Register in project-context.md
 
@@ -145,14 +155,12 @@ Otherwise skip.
 
 ```
 ✓ Created 07-projects/{NN}-{name}/
-✓ Intent block written, or README points at PROJECT.md
-✓ Project page written, stage Frame unless a later stage has a written reason
-{✓ Doc pack started | (not a build project)}
-{✓ Design harness wired | (no screens yet)}
+✓ Intent block in README, or PROJECT.md in the code repo
+{✓ Doc pack started | (not build work)}
+{✓ Design harness wired | (not build work)}
 ✓ Added to project-context.md
 ✓ Registered in _PROJECTS.md MOC
 {✓ Registered trigger words: {...} | (no triggers)}
-{✓ Allowlisted in .gitignore | (left local until the no-code and no-customer-data check)}
 ```
 
 The session-end commit will pick up all changes. No manual commit here.

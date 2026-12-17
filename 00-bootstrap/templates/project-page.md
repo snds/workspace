@@ -8,13 +8,15 @@ If this folder has no Linear project, write that. Do not invent one.
 
 ## Stage
 
-[HUMAN: one of Frame, Learn, Structure, Design, Build, Measure, or Keep. Names and the map from older words: `02-shared-references/project-stages.md`.]
-
-If a stage is skipped, name it and write the reason.
+[HUMAN: one of Frame, Learn, Structure, Design, Build, Measure, Keep.]
 
 Board: [HUMAN: the Linear project status name as it appears on the board, or "This folder has no Linear project."]
 
 When the stage name and the board status differ, show both.
+
+Stage names and the map from the older README status, lifecycle, doc-pack gates, and design-harness gates: [project stages](../../02-shared-references/project-stages.md). GitHub: [project stages](https://github.com/snds/workspace/blob/main/02-shared-references/project-stages.md).
+
+Checklists for product, user research, information architecture, design, development, and data: [stage checklists](../../02-shared-references/stage-checklists.md). GitHub: [stage checklists](https://github.com/snds/workspace/blob/main/02-shared-references/stage-checklists.md).
 
 ## Next step
 

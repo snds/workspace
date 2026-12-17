@@ -102,7 +102,8 @@ Run installers in a plain terminal, never from an agent session.
 - [[00-bootstrap/setup/README|setup README]] — optional install scripts
 - Templates: [[00-bootstrap/templates/skill|skill]] · [[00-bootstrap/templates/project-readme|project-readme]] · [[00-bootstrap/templates/project-page|project-page]] · [[00-bootstrap/templates/daily-note|daily-note]]
 - Project page (plain markdown, readable without Obsidian): [templates/project-page.md](templates/project-page.md)
-- Stage names and checklists: [../02-shared-references/project-stages.md](../02-shared-references/project-stages.md)
+- Project stages (seven names, and the map from older status and gate names): [../02-shared-references/project-stages.md](../02-shared-references/project-stages.md)
+- Stage checklists (product, user research, information architecture, design, development, data): [../02-shared-references/stage-checklists.md](../02-shared-references/stage-checklists.md)
 - [[00-bootstrap/adapters/_ADAPTER-TEMPLATE|_ADAPTER-TEMPLATE]]
 
 ---

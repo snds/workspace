@@ -34,6 +34,8 @@ it here. This file answers only *which instance*.
 | Context profile | `personal-solo` |
 | Movement-only | **no** — this lane may carry substance |
 
+The SNDS workspace also has team Centric, key `CEN`. `CEN` is not this lane. Do not write SEA engine statuses onto `CEN`. The live parked status on `SEA` is `Some Day`.
+
 ## Agent codes
 
 One stable code per runtime. The runner identifies its own runtime and picks the matching code.
@@ -194,7 +196,7 @@ the slug.
 
 - [x] Linear workspace created (2026-07-29)
 - [x] **Seven statuses (2026-07-29 + `Someday` 2026-08-05)** — `Standing` (backlog) · `Someday`
-      (deferred, not claimable; board may read `Some day`) · `Agent Todo` (unstarted) ·
+      (deferred, not claimable; the live status name is Some Day.) · `Agent Todo` (unstarted) ·
       `Agent Working` (started) · `Agent Needs Input` (started) · `Agent Review` (started) ·
       `Agent Done` (**completed**, verified live: `completedAt` populates on transition). Created by
       hand in Linear → team `SEA` → Settings → Workflow → **Issue statuses**; the MCP has no
