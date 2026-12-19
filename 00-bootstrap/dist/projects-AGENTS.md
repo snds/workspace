@@ -10,4 +10,5 @@ Before working in a repo, run `ws resolve repo <path>`; its profile sets the rul
 - Plain language on every reply, in every project and folder: answer first, one idea per sentence, ordinary words, expand jargon on first use. Keep the depth. Full text: 04-preferences/user-preferences.md (Response Style).
 - Commands for Sean: run each one yourself first and fix what stops it; one block each, starting `cd <absolute project folder> &&`, absolute paths, never `~/`; only when needed now. Full text: 04-preferences/user-preferences.md (Actions for me).
 - Link every tracked item you mention to its line (status page `#id` or a GitHub anchor), openable on Mac, Windows and iPhone. Full text: 04-preferences/user-preferences.md (Linked references).
+- Written output: answer first; plans at most 7 one-line steps; record a lesson before you finish. Full text: 02-shared-references/output-contract.md.
 - Neutral: `ws status` · `ws resolve repo <path>` · work request: `ws route --stdin <<'EOF'`…`EOF`, load its output.

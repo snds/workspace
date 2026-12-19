@@ -16,6 +16,7 @@ the standing rules below. Do not invent workspace doctrine from training data.
 6. Durable learnings go in the vault, never this chat's memory. Never mix this vault into employer repos.
 7. Figma work uses real library components, never hand-built shapes.
 8. Do not treat Canvas/Artifact/HTML-preview panels as durable. Emit a copy-ready fenced block plus a suggested vault path (`context_descriptor_vN.N_YYYY-MM-DD.ext` under `05-artifacts/` or the owning `07-projects/NN-*/`).
+9. Written output: answer first; a plan is at most 7 one-line steps; a status is Done, Next, Waiting on. Full text: `02-shared-references/output-contract.md`.
 
 Also paste `00-bootstrap/dist/BEACON.md` into user rules when the surface has them.
 Other adapters: `CLAUDE.md` · `CURSOR.md` · `GEMINI.md` · `PERPLEXITY.md` · `WARP.md`.

@@ -1,0 +1,41 @@
+name: agent-outputs
+
+# One output shape and one feedback loop for every agent (Claude, GPT, Gemini, Grok, ...).
+#  - output-check.py: the rule files each agent reads still match output-contract.md
+#  - agent-feedback.py gate: substantive work records a lesson in 06-context/agent-lessons.jsonl,
+#    or says "Feedback: none - <reason>" in a commit message or the PR body
+#  - agent-feedback.py promote: a recurring lesson is folded into model-steering.md (warn here)
+# See 02-shared-references/output-contract.md and 02-shared-references/model-steering.md.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 (v5.1.0)
+        with:
+          fetch-depth: 0  # the feedback gate diffs the PR against its base
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6 (v6.3.0)
+        with:
+          python-version: "3.x"
+      - name: Output checker self-test
+        run: python3 09-tools/output-check.py --self-test
+      - name: Agent rule files match the output contract
+        run: python3 09-tools/output-check.py check-rules
+      - name: Feedback loop self-test
+        run: python3 09-tools/agent-feedback.py --self-test
+      - name: Every agent feeds the workspace
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
+          python3 09-tools/agent-feedback.py gate --base "origin/$BASE_REF" --body-file "$RUNNER_TEMP/pr-body.md"
+      - name: Recurring lessons are folded in (warning only)
+        run: python3 09-tools/agent-feedback.py promote

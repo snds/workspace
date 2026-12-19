@@ -16,6 +16,8 @@ _Last updated: 2026-10-14_
 | **VS Code** + Claude Code ext | Same as CLI | Anthropic | Yes | IDE UI over the CLI hooks. |
 | **Codex** | `AGENTS.md` natively + `~/.codex/AGENTS.md` beacon (one 32 KiB window) | OpenAI | `codex-hooks.json` → `~/.codex/hooks.json` (Registrations below) · workspace MCP | No adapter file. `workspace-doctor.sh --install-shims=codex`. |
 | **VS Code** + Copilot | `.github/copilot-instructions.md` + `AGENTS.md` | OpenAI | Hook API yes; none wired | Thin pointer → AGENTS.md. |
+| **Grok Build** | `AGENTS.md`, `CLAUDE.md` and every `*.md` in `.grok/rules/` (docs.grok.com, project rules) | xAI | Hooks exist; none wired | `.grok/rules/output.md` is rendered by `output-check.py`. Steering: [[model-steering]]. |
+| **Antigravity CLI** | `GEMINI.md` + `AGENTS.md` [UNVERIFIED] | Google | not probed | Treat as Gemini CLI until a probe says otherwise. |
 | **Gemini CLI** | `GEMINI.md` + `.gemini/settings.json` (`context.fileName` = `AGENTS.md`) | Google | Hook API yes; none wired | Thin pointer; settings load the contract. |
 | **Warp** | `WARP.md` | Warp | No | Thin pointer → AGENTS.md. |
 | **Aider** | `.aider.conf.yml` `read:` (AGENTS.md, llms.txt, CONVENTIONS.md) | any | No | Root CONVENTIONS is a pointer; PR conventions stay in `.github/CONVENTIONS.md`. |

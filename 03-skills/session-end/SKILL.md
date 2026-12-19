@@ -214,6 +214,10 @@ related_projects: [project-name]
 ---
 ```
 
+### Step 5.4 — Record one lesson for the other agents (every surface)
+
+Run `python3 09-tools/agent-feedback.py add --family <yours> --surface <tool> --kind <habit|fix|route|tool|pitfall|win> --lesson "…" --ref <PR, commit or path>`. One sentence another model can use. Commit the row with the work. CI (`agent-outputs.yml`) refuses substantive work without a row or a `Feedback: none - <reason>` line. Recurring keys surface in `agent-feedback.py promote`; fold them into [model-steering](../../02-shared-references/model-steering.md) or a check ([[self-improve]] Improve mode).
+
 ### Step 5.5 — File the residue into the agent queue (if a lane is provisioned)
 
 The Session Block records what happened; the **Open Agent Engine** turns what *didn't* happen into

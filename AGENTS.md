@@ -46,6 +46,11 @@ The workspace is both a knowledge base and an execution environment.
   [04-preferences/user-preferences.md](04-preferences/user-preferences.md). The sentence surfaces
   inject is the `rules` block in [beacons.json](02-shared-references/beacons.json). The project
   you have open does not carry this rule.
+- **One output shape for every agent.** Plans, reports, status and handoffs follow
+  [output-contract.md](02-shared-references/output-contract.md); each model's habits and their counters are in
+  [model-steering.md](02-shared-references/model-steering.md). Check: `python3 09-tools/output-check.py <file> --shape <shape>`.
+- **Feed the workspace, learn from the others.** On entry run `python3 09-tools/agent-feedback.py brief --family <yours>`;
+  before you finish, record one lesson with `agent-feedback.py add`. CI refuses substantive work without one.
 - **Link tracked items.** A reply that mentions a step, exit test, decision, ask or open item links
   to that line: the project's status page with `#<item id>`, or a GitHub link with an anchor. It
   must open on Sean's Macs, the Windows PC and his iPhone, so a local path or app link never stands

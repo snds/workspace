@@ -78,21 +78,22 @@ CODEX_DOC_MAX_BYTES = 32_768   # Codex project_doc_max_bytes default
 CODEX_MIN_HEADROOM_BYTES = 3_072  # wave 1 exit gate (H6)
 
 ALWAYS_LOADED_BYTES_CEILING = {
-    "AGENTS.md": 26_525,  # +standing plain-language bullet (2026-10-06)
+    "AGENTS.md": 27_100,  # +output-contract and agent-feedback bullets (2026-12-19), +standing plain-language bullet (2026-10-06)
     "CLAUDE.md": 5_769,
     "CURSOR.md": 6_153,
     ".cursor/rules/brain.mdc": 3_592,
     ".cursor/rules/01-agent-controller.mdc": 1_218,
     ".cursor/rules/02-workspace-filesystem.mdc": 1_602,
-    "00-bootstrap/dist/user-CLAUDE.md": 2_178,  # +linked-references standing rule (2026-10-19), +commands-for-Sean standing rule (2026-10-14) and +plain-language standing rule (2026-10-06)
-    "00-bootstrap/dist/BEACON.md": 2_177,  # +linked-references standing rule (2026-10-19), +commands-for-Sean standing rule (2026-10-14) and +plain-language standing rule (2026-10-06)
-    "00-bootstrap/dist/RULES.txt": 949,  # +linked-references standing rule (2026-10-19), +commands-for-Sean standing rule (2026-10-14) and +plain-language standing rule (2026-10-06)
+    ".cursor/rules/output-contract.mdc": 1_694,  # new pin: the output core every Cursor model gets (2026-12-19)
+    "00-bootstrap/dist/user-CLAUDE.md": 2_298,  # +written-output standing rule (2026-12-19), +linked-references standing rule (2026-10-19), +commands-for-Sean standing rule (2026-10-14) and +plain-language standing rule (2026-10-06)
+    "00-bootstrap/dist/BEACON.md": 2_297,  # +written-output standing rule (2026-12-19), +linked-references standing rule (2026-10-19), +commands-for-Sean standing rule (2026-10-14) and +plain-language standing rule (2026-10-06)
+    "00-bootstrap/dist/RULES.txt": 1_097,  # +written-output standing rule (2026-12-19), +linked-references standing rule (2026-10-19), +commands-for-Sean standing rule (2026-10-14) and +plain-language standing rule (2026-10-06)
     # H6 per-family renders (wave 1, 2026-09-24). New files, so these are new pins, not raises:
     # the Codex beacon is held to the old shared beacon's 1,515 B (it counts toward the Codex
     # window); the ~/Projects pointer to the spec's 1 KiB; the Cursor paste to its first render.
-    "00-bootstrap/dist/codex-AGENTS.md": 2_151,  # +linked-references standing rule (2026-10-19), +commands-for-Sean standing rule (2026-10-14) and +plain-language standing rule (2026-10-06)
-    "00-bootstrap/dist/projects-AGENTS.md": 1_701,  # +linked-references standing rule (2026-10-19), +commands-for-Sean standing rule (2026-10-14) and +plain-language standing rule (2026-10-06)
-    "00-bootstrap/dist/cursor-user-rules.txt": 1_355,  # +linked-references standing rule (2026-10-19), +commands-for-Sean standing rule (2026-10-14) and +plain-language standing rule (2026-10-06)
+    "00-bootstrap/dist/codex-AGENTS.md": 2_299,  # +written-output standing rule (2026-12-19), +linked-references standing rule (2026-10-19), +commands-for-Sean standing rule (2026-10-14) and +plain-language standing rule (2026-10-06)
+    "00-bootstrap/dist/projects-AGENTS.md": 1_821,  # +written-output standing rule (2026-12-19), +linked-references standing rule (2026-10-19), +commands-for-Sean standing rule (2026-10-14) and +plain-language standing rule (2026-10-06)
+    "00-bootstrap/dist/cursor-user-rules.txt": 1_503,  # +written-output standing rule (2026-12-19), +linked-references standing rule (2026-10-19), +commands-for-Sean standing rule (2026-10-14) and +plain-language standing rule (2026-10-06)
 }
 # The files that can sit at ~/.codex/AGENTS.md: the Codex beacon, or the shared paste beacon
 # that was installed there before H6. The worst case counts the larger.
@@ -115,7 +116,7 @@ BUDGETS = {
     # web_pack grows with trigger-routes.json; raising any of these is a deliberate diff.
     "cursor_floor": 9_600,
     "claude_floor": 8_800,
-    "web_pack": 4_700,
+    "web_pack": 4_800,  # +output shape rule in web-session.md and BEACON.md: grok.com and ChatGPT get it too (2026-12-19)
 }
 
 # The enforcement chain, in the order AGENTS.md fixes. build-related rewrites Related
@@ -157,6 +158,9 @@ QUALITY_CHAIN = [
     ("limit_allowances.py", ["--self-test"]),
     ("skill-loadset.py", ["--self-test"]),
     ("browser-check.py", ["--self-test"]),
+    ("output-check.py", ["--self-test"]),
+    ("output-check.py", ["check-rules"]),
+    ("agent-feedback.py", ["--self-test"]),
     ("close-out-dispatch.py", ["--check"]),
     ("close-out-dispatch.py", ["--self-test"]),
     ("build-local-skill-plugin.py", ["--check"]),
