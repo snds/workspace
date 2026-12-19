@@ -78,7 +78,7 @@ CODEX_DOC_MAX_BYTES = 32_768   # Codex project_doc_max_bytes default
 CODEX_MIN_HEADROOM_BYTES = 3_072  # wave 1 exit gate (H6)
 
 ALWAYS_LOADED_BYTES_CEILING = {
-    "AGENTS.md": 27_100,  # +output-contract and agent-feedback bullets (2026-12-19), +standing plain-language bullet (2026-10-06)
+    "AGENTS.md": 27_300,  # +plain-tickets bullet from PR 153, +output-contract and agent-feedback bullets (2026-12-19), +standing plain-language bullet (2026-10-06)
     "CLAUDE.md": 5_769,
     "CURSOR.md": 6_153,
     ".cursor/rules/brain.mdc": 3_592,

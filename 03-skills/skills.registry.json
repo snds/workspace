@@ -7612,7 +7612,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:3efe2ddb6f083af5dae36d7e39ac5d775aee0582c1c45b99af46148a3bc13b15"
+      "hash": "sha256:dc7bac5427af6f71b92cedc5bf84949af09af88b82b6a2570dd80cc44f49c3d0"
     },
     "optimize": {
       "path": "03-skills/optimize/SKILL.md",

@@ -240,6 +240,7 @@ mapping belongs in the lane config, not here.
   reordered. An issue that silently lands outside `Agent Todo` is invisible to every future run, and
   nothing in the loop will ever flag it. (Observed 2026-07-29: renaming a Linear team's default
   `Backlog` to `Standing` silently made `Standing` the create-default for that lane.)
+- **Human-readable writing:** the title outcome and the first lines follow `02-shared-references/plain-ticket-rule.md`. Keep the engine title marker, the agent-code bracket, the pointer body, and the receipts.
 - **Body:** requester · desired outcome · context · sources (links/ids, not contents) · acceptance
   criteria · output location · boundaries. Written so a cold agent with none of this conversation can
   execute it.

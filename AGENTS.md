@@ -49,6 +49,7 @@ The workspace is both a knowledge base and an execution environment.
 - **One output shape for every agent.** Plans, reports, status and handoffs follow
   [output-contract.md](02-shared-references/output-contract.md); each model's habits and their counters are in
   [model-steering.md](02-shared-references/model-steering.md). Check: `python3 09-tools/output-check.py <file> --shape <shape>`.
+- **Plain tickets.** Linear, Jira and GitHub items use [plain-ticket-rule.md](02-shared-references/plain-ticket-rule.md). Copy the board's status names; never invent a Linear project.
 - **Feed the workspace, learn from the others.** On entry run `python3 09-tools/agent-feedback.py brief --family <yours>`;
   before you finish, record one lesson with `agent-feedback.py add`. CI refuses substantive work without one.
 - **Link tracked items.** A reply that mentions a step, exit test, decision, ask or open item links
