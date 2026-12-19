@@ -29,6 +29,10 @@
 !.aider.conf.yml
 !.windsurf/
 !.windsurf/**
+# Grok Build reads every *.md in .grok/rules/ (rendered by 09-tools/output-check.py).
+!.grok/
+!.grok/rules/
+!.grok/rules/*.md
 
 # Maps of Content (Obsidian navigation layer)
 !_HOME.md
@@ -193,6 +197,8 @@ copilot/memory/
 !09-tools/rule_of_three.py
 !09-tools/rule-of-three.baseline.json
 !09-tools/change-ledger.py
+!09-tools/output-check.py
+!09-tools/agent-feedback.py
 !09-tools/capability-trial.py
 !09-tools/workspace_mcp.py
 !09-tools/ws-hook-repo.sh

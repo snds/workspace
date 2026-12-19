@@ -9,7 +9,8 @@ _Last updated: 2026-10-14 — install round done; two mechanization branches awa
 ### 🤝 Live handoff (the baton — any agent reads this FIRST, updates it on every handoff)
 
 - **Working set**: this workspace checkout on `main`, plus the two locked worktrees above.
-- **Last action (2026-10-14)**: /session-end after the bare-word trigger review (`0e02416`) — Claude Opus 5.5 · Claude Code · Work MacBook Pro.
+- **Last action (2026-12-19)**: reviewed the Grok Build work of 16–17 December ([report](reports/grok-build-review_v1.0_2026-12-19.md)); added the output contract, model steering, `output-check.py` and the `agent-feedback.py` lesson loop; piloted the Linear progress fix on Lockdown, Synapse and Warpcore. Rollout to the other personal projects waits on Sean. Claude Opus 5.5 · Claude Code · cloud (Workspace project thread).
+- **Earlier action (2026-10-14)**: /session-end after the bare-word trigger review (`0e02416`) — Claude Opus 5.5 · Claude Code · Work MacBook Pro.
 - **Unattended runner — decided 2026-09-15: not building it.** Not a pending task. The safety gate
   (`check-unattended-runner-gate.py`) stays and is silent when idle. See [[decision-no-unattended-runner]].
 - **Next action (Sean)**: (1) review and merge both branches (rebase `worktree-b-fixes-b1-b10` first; ^pc-51), then re-pin with `workspace-doctor.sh --install-pin` and one plain `workspace-doctor.sh` run; (2) one real Centric push from Claude, which closes ^pc-50 and ^pc-09; (3) decide DSDS 0.20 → 0.22 (^pc-54); (4) Enterprise machine layer (^pc-53).

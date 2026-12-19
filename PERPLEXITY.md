@@ -20,6 +20,10 @@ handoff as every other surface. Perplexity is not a fork and Claude is not privi
    a session-log-append protocol this contract does not have. Canvas/Artifact/HTML panels
    are not durable — emit a copy-ready block plus a suggested vault path.
 
+## Written output
+
+Plans, reports, status, and handoffs follow [output-contract.md](02-shared-references/output-contract.md). Apply your model's section of [model-steering.md](02-shared-references/model-steering.md).
+
 ## Do not
 
 - Treat Claude files (`CLAUDE.md`, `.claude/`) as a higher-rank contract.

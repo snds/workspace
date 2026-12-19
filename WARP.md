@@ -10,3 +10,4 @@ _Thin pointer. Warp's agent looks for this filename; the contract is [AGENTS.md]
 4. Match `02-shared-references/trigger-routes.json` (JSON, not the generated `.md`).
 5. After producing: `python3 09-tools/close-out-dispatch.py --from-prompt "…" --run` then `03-skills/close-out/SKILL.md` / `self-improve`. SKIP ≠ verified.
 6. Durable learnings go in the vault, never Warp memory. Vendor Canvas/Artifact/HTML panels are not durable — write the vault file (or emit a copy-ready path). Never mix this vault into employer repos.
+7. Written output (plans, reports, status, handoffs) follows `02-shared-references/output-contract.md`. Apply the one for the model Warp is running section of `02-shared-references/model-steering.md`, then run `python3 09-tools/output-check.py <file> --shape <shape>`.
