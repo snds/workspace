@@ -215,3 +215,38 @@ changes there, a check flickers on its own. Exit 1 when a check misses its fault
 Listed in the policy's `rules`. The short version: makers never approve their own work, critics
 never see the maker's reasoning, and a check no tool can run stays `human-only` until a person
 signs it off.
+
+## Pictures on every visual PR
+
+A reviewer can't approve a look they never saw. A project lists the paths that change how its
+screens look in `.design-harness.json`:
+
+```json
+"pictures": { "paths": ["apps/web/src/**", "design/drift-baseline/**"], "how": "the pictures CI job links contact sheets" }
+```
+
+A pull request that touches one of those paths needs a `## Pictures` section in its description:
+images, a link to contact sheets (a workflow artifact works), or `none:` and why nothing visible
+changed. The review harness's `pictures` check (`09-tools/pictures-check.py`) blocks the PR until
+it has one, and editing the description re-runs it. Projects without a `pictures` block are not checked.
+
+Prefer a review canvas over PDF sheets: Claude's file viewer can't zoom a PDF. `09-tools/shots-canvas.py`
+lays the pictures on a Design canvas, one artboard per screen (every size, light over dark) and one page
+per area: `compose` builds the composites, upload them to the canvas, then `write` the canvas files and
+publish. Link the canvas in the `## Pictures` section.
+
+## Visible grouping (VD-17)
+
+A box only groups what's in it if a person can see the box. Agents build correct DOM structure that still reads
+as a wall of text on a phone: the container has no fill, or its fill matches the page, while its padding still
+nudges the text. VD-17 measures the rendered screen. Each piece of text belongs to the nearest box with a visible
+fill, line, or shadow, and three findings follow:
+
+- **mass**: ten or more pieces of text (or 20 lines) spanning half the screen on one surface, with nothing visible
+  splitting them. Fix with the design system's grouped surfaces (Unicron's `row-group`, cards, field rows).
+- **edges**: text on one surface starting at left edges 3 to 16 px apart. An unseen box pads some of it.
+- **heading**: a heading whose space above isn't at least 1.5 times the space below, so it floats between sections.
+
+Field labels and hints, folded sections, and the second line of a title are left out. Warpcore runs it as
+`pnpm structure` (a Playwright probe beside the shots); the findings can go on the review canvas as notes.
+Warn-only during the pilot.
