@@ -23,7 +23,7 @@ metadata:
   poc: "false"
   version: "0.1.0"
   triggers: "implement this scroll animation, build a heat-haze shader, wire up GSAP ScrollTrigger, make this with Motion / Framer Motion, add a Lottie, Rive state machine, parallax with Locomotive, R3F particle field, animate this SVG mask, draw this path, Remotion title card"
-  synapse.triggers: "motion hub, implement this scroll animation, gsap scrolltrigger, motion implementation"
+  synapse.triggers: "motion hub, implement this scroll animation, gsap scrolltrigger, motion implementation, build a heat-haze shader, rive state machine, r3f particle field"
   synapse.related: "close-out"
   synapse.governed_by: "qa"
   synapse.rigor_role: "command-hub"

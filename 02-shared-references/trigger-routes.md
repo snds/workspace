@@ -405,10 +405,10 @@ Hubs, foundations, and cross-cutting skills that declare `triggers:` in frontmat
 | `lead-visual-qa` | hub | `lead visual qa`, `pixel review`, `last mile craft`, `does this look right`, `visual polish`, `brand or style guidelines` (+9) | `design-foundations` → `lead-visual-qa` |
 | `legion-project` | hub | `legion game`, `game project`, `tutorial design` | `imaging-foundations` → `science-foundations` → `legion-project` |
 | `material-symbols-project` | hub | `material symbols project`, `icon automation suite` | `material-symbols-project` |
-| `motion` | hub | `motion hub`, `implement this scroll animation`, `gsap scrolltrigger`, `motion implementation` | `design-foundations` → `motion` |
+| `motion` | hub | `motion hub`, `implement this scroll animation`, `gsap scrolltrigger`, `motion implementation`, `build a heat-haze shader`, `rive state machine` (+1) | `design-foundations` → `motion` |
 | `omni-project` | hub | `omni app`, `omni project` | `omni-project` |
 | `python-cross-platform-gui` | hub | `python gui`, `pywebview` | `python-cross-platform-gui` |
-| `qa` | hub | `qa this`, `visual qa`, `audit this screen`, `critique this ui`, `qa screenshot` | `design-foundations` → `qa` |
+| `qa` | hub | `qa this`, `visual qa`, `audit this screen`, `critique this ui`, `qa screenshot`, `critique this component` (+5) | `design-foundations` → `qa` |
 | `realtime-visual-craft` | hub | `photoreal`, `photorealism`, `realtime craft`, `realtime visual`, `flythrough`, `fly-through` (+15) | `realtime-visual-craft` |
 | `redesign` | hub | `redesign this site`, `generative redesign`, `impeccable redesign`, `uplift this page` | `design-foundations` → `redesign` |
 | `svg-font-extraction` | hub | `svg font extraction` | `svg-font-extraction` |

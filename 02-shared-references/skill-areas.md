@@ -11,7 +11,7 @@ Hub: `lead-3d-designer` (design) · `03-skills/lead-3d-designer/SKILL.md`
 
 | Spoke | Reached by |
 |---|---|
-| `3d-asset-pipeline` | _no triggers: hub routes it_ |
+| `3d-asset-pipeline` | `fbx`, `gltf`, `glb`, `usdz` (+44) |
 | `3d-lighting-rendering` | `lighting design`, `one-point lighting`, `fill light`, `rim light` (+4) |
 | `3d-materials-shading` | `base color`, `normal map`, `roughness map`, `metalness map` (+4) |
 | `3d-modeling-fundamentals` | `mesh construction`, `edge flow`, `supporting loops`, `subdivision surface` (+4) |
