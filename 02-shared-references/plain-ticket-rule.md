@@ -58,6 +58,22 @@ GitHub. The title states the problem or the change. A bug body says what happene
 
 Open Engine issues that carry the label `agent-instructions` keep the engine title marker, the agent-code bracket, the pointer body, and the receipts. The outcome after the brackets, and any first lines a person will read, still use this plain shape. The brief stays in the workspace or the owning repo.
 
+## Link every pull request to its Linear issue
+
+Linear shows a pull request's project only through its linked issue. A pull request with no issue reads "No issue" in Reviews, and it cannot be grouped or filtered by project.
+
+Every pull request an agent opens on a personal repo names one issue on team `SEA`:
+
+1. Find the issue for the work. If none exists, create one in the project that owns the repo. Do not invent a project. If no project fits, ask Sean.
+2. Put the ID in the pull request body. Use `Closes SEA-123` when merging finishes the issue. Use `Part of SEA-123` when the issue covers more work. The branch name may carry the ID too, such as `claude/sea-123-short-name`.
+3. Check the link. The pull request shows on the issue in Linear, and Reviews shows the project. Linear moves a linked issue to Agent Working when the pull request opens. Set it to Agent Review once the pull request waits on Sean.
+
+A small change still gets its own short issue. Do not link new work to a done issue: an open pull request can pull a done issue back into progress. The done issues titled "<Project> changes merged in <Month Year>" hold older pull requests only.
+
+Repos map to projects by name: `snds/warpcore` is Warpcore, `snds/workspace` is Workspace Brain, and `snds/media-sentinel` belongs to Media Player.
+
+Employer repos follow the employer tracker. Never link an employer pull request to a `SEA` issue.
+
 ## Mirrors: same title, same first lines, one status
 
 A mirrored copy keeps the same title and the same first lines. Keep the same voice. Copy the human version. Do not rewrite it into a second description.

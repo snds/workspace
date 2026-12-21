@@ -36,6 +36,7 @@ The block below is copied word for word into each agent's own rule file by `outp
 9. Never invent status or progress. Copy it from the source and link the source.
 10. Before handing a file over, run `python3 09-tools/output-check.py <file> --shape <shape>` and fix what it flags.
 11. At the start, run `python3 09-tools/agent-feedback.py brief --family <yours>` and apply what other agents learned. Before you finish, record one lesson with `agent-feedback.py add`. CI asks for it.
+12. Every pull request names its Linear issue in the body, such as `Closes SEA-123`. No issue yet? Create one in the repo's project first.
 <!-- output-core:end -->
 
 ## The five shapes
@@ -121,6 +122,7 @@ A tracker must show finished work as finished. When an agent mirrors a project i
 2. Give done and open issues estimates, so the progress bar weighs the work.
 3. Set the start date to the day the work started, from the baton's first entry. Never the setup day.
 4. Post one status update per project in the status shape.
+5. Link every pull request to an issue in its project, so Reviews can show and group it by project.
 
 An agent that copies only the open items makes a project that is 70% built look 0% built. That is a false report, even when every line in it is true.
 
