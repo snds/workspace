@@ -6,13 +6,20 @@ Every adapter answers two questions the same way, so the sweep never knows which
   find(tracker, env)          -> [{"key", "title", "url"}]   open items marked as test items
   retire(tracker, env, item)  -> "what was done"              a reversible close or archive
 
-Built in: linear, github, jira, and `command`. The `command` adapter is how any other tool joins
-(Asana, Notion, Trello, ClickUp, monday, GitLab, a self-hosted tracker): give it a `find` command
-that prints the JSON list above, and a `retire` command that takes {key} and {url}. No Python
-change is needed. To add a native adapter instead, write two functions here and add them to ADAPTERS.
+Built in: `mcp`, linear, github, jira, and `command`.
 
-Trackers are listed in 02-shared-references/test-item-trackers.json. Tokens come only from
-environment variables named there; nothing secret is ever written to the ledger or the config.
+- `mcp` reaches any tool that has an MCP server (Linear, Atlassian, Asana, Notion, …) through the
+  MCPorter CLI. You sign in once per machine in the browser (`mcporter auth <server>`, the tool's
+  own SSO/OAuth); the sweep then calls with `--no-oauth`, so a timer never opens a browser and no
+  key is ever pasted anywhere.
+- `command` is how any other tool joins: a `find` command that prints the JSON list above, and a
+  `retire` command that takes {key} and {url}. No Python change is needed.
+- linear, github and jira call the REST/GraphQL APIs directly. github reuses an existing sign-in
+  through `token_cmd` (`gh auth token`), or Actions' built-in token; nothing new to create.
+
+Trackers are listed in 02-shared-references/test-item-trackers.json. A token, when one is used,
+comes from the environment variable named there or from the tool's own CLI sign-in (`token_cmd`);
+nothing secret is ever written to the ledger or the config.
 
 `retire` is always reversible: Linear archives, GitHub closes as not planned, Jira adds a label
 (and moves to a status, if the config names one). Hard deletes stay a person's call.
@@ -24,6 +31,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import shlex
 import subprocess
 import urllib.parse
@@ -73,14 +81,25 @@ def config_problems(cfg: dict) -> List[str]:
             out.append(f"{where} is not personal; employer trackers use tracker marks only, never the sweep")
         if t.get("adapter") == "command" and not (t.get("find") and t.get("retire")):
             out.append(f"{where} command adapter needs find and retire")
+        if t.get("adapter") == "mcp" and not (t.get("server") and t.get("find_tool") and t.get("retire_tool")):
+            out.append(f"{where} mcp adapter needs server, find_tool and retire_tool")
     return out
 
 
 def _token(tracker: dict, env: Mapping[str, str], key: str = "token_env") -> str:
+    """The environment variable first; else, for the main token, the tool's own CLI sign-in."""
     name = tracker.get(key)
     val = env.get(name or "", "")
+    if not val and key == "token_env" and tracker.get("token_cmd"):
+        try:
+            p = subprocess.run(shlex.split(tracker["token_cmd"], posix=os.name != "nt"), capture_output=True,
+                               text=True, timeout=TIMEOUT_S)
+            val = p.stdout.strip() if p.returncode == 0 else ""
+        except (OSError, subprocess.SubprocessError):
+            val = ""
     if not val:
-        raise NoToken(f"{name or key} is not set")
+        how = f" and `{tracker['token_cmd']}` gave nothing" if key == "token_env" and tracker.get("token_cmd") else ""
+        raise NoToken(f"{name or key} is not set{how}")
     return val
 
 
@@ -132,7 +151,8 @@ def _gh_headers(tracker: dict, env: Mapping[str, str]) -> Dict[str, str]:
 
 
 def github_find(tracker: dict, env: Mapping[str, str], label: str) -> List[dict]:
-    scope = tracker.get("scope") or ""  # e.g. "user:snds" or "repo:snds/workspace"
+    # e.g. "user:snds" or "repo:snds/workspace"; scope_env wins (Actions' token reaches one repo).
+    scope = env.get(tracker.get("scope_env") or "", "") or tracker.get("scope") or ""
     q = urllib.parse.quote(f'label:"{label}" is:open {scope}'.strip())
     out = _http("GET", f"{tracker.get('api', GITHUB_API)}/search/issues?q={q}&per_page=100",
                 _gh_headers(tracker, env))
@@ -173,6 +193,80 @@ def jira_retire(tracker: dict, env: Mapping[str, str], item: dict) -> str:
     return "labelled retired in Jira"
 
 
+# --- any tool with an MCP server, through MCPorter (sign in once per machine, no keys) ---------
+
+def _fill(value, subs: Dict[str, str]):
+    """Put {label}, {key} and {url} into a JSON-shaped argument template."""
+    if isinstance(value, str):
+        for k, v in subs.items():
+            value = value.replace("{" + k + "}", v)
+        return value
+    if isinstance(value, list):
+        return [_fill(v, subs) for v in value]
+    if isinstance(value, dict):
+        return {k: _fill(v, subs) for k, v in value.items()}
+    return value
+
+
+def _payload(raw: str):
+    """MCPorter's JSON, or the JSON inside an MCP text content block."""
+    try:
+        data = json.loads(raw)
+    except ValueError as e:
+        raise TrackerError("MCP call didn't return JSON") from e
+    if isinstance(data, dict) and isinstance(data.get("content"), list):
+        for block in data["content"]:
+            if isinstance(block, dict) and block.get("type") == "text":
+                try:
+                    return json.loads(block.get("text") or "")
+                except ValueError:
+                    continue
+    return data
+
+
+def _mcp_call(tracker: dict, env: Mapping[str, str], tool: str, args: dict) -> object:
+    server = tracker["server"]
+    cli = tracker.get("mcp_cli") or "mcporter"
+    cmd = shlex.split(cli, posix=os.name != "nt") + [
+        "call", f"{server}.{tool}", "--output", "json", "--no-oauth", "--args", json.dumps(args)]
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT_S * 2,
+                           env={**os.environ, **env}, cwd=str(ROOT))
+    except FileNotFoundError as e:
+        raise NoToken(f"{cmd[0]} isn't installed here (brew install steipete/tap/mcporter)") from e
+    except (OSError, subprocess.SubprocessError) as e:
+        raise TrackerError(f"MCP call failed to start: {type(e).__name__}") from e
+    err = (p.stderr or "") + (p.stdout if p.returncode else "")
+    if p.returncode != 0:
+        if re.search(r"oauth|unauthori[sz]ed|401|sign.?in|login", err, re.I):
+            raise NoToken(f"not signed in to {server} on this machine (run: mcporter auth {server})")
+        raise TrackerError(f"MCP {tool} exit {p.returncode}: {err.strip()[:120]}")
+    return _payload(p.stdout)
+
+
+def mcp_find(tracker: dict, env: Mapping[str, str], label: str) -> List[dict]:
+    data = _mcp_call(tracker, env, tracker["find_tool"], _fill(tracker.get("find_args") or {}, {"label": label}))
+    rows = data.get(tracker.get("list_key", "issues")) if isinstance(data, dict) else data
+    if not isinstance(rows, list):
+        raise TrackerError(f"{tracker['find_tool']} didn't return a list under {tracker.get('list_key', 'issues')}")
+    closed = {s.lower() for s in tracker.get("closed_states", ["completed", "canceled", "cancelled", "done"])}
+    out = []
+    for r in rows:
+        if not isinstance(r, dict) or not r.get("id") or not r.get("url"):
+            continue
+        state = str(r.get(tracker.get("state_field", "statusType")) or "").lower()
+        if state in closed:
+            continue
+        out.append({"key": str(r["id"]), "title": str(r.get("title", "")), "url": str(r["url"])})
+    return out
+
+
+def mcp_retire(tracker: dict, env: Mapping[str, str], item: dict) -> str:
+    _mcp_call(tracker, env, tracker["retire_tool"],
+              _fill(tracker.get("retire_args") or {}, {"key": item["key"], "url": item["url"]}))
+    return f"retired through {tracker['name']}'s MCP server"
+
+
 # --- any other tool: a command --------------------------------------------------------------
 
 def _run(cmd: str, env: Mapping[str, str]) -> str:
@@ -205,6 +299,7 @@ def command_retire(tracker: dict, env: Mapping[str, str], item: dict) -> str:
 
 
 ADAPTERS: Dict[str, tuple] = {
+    "mcp": (mcp_find, mcp_retire),
     "linear": (linear_find, linear_retire),
     "github": (github_find, github_retire),
     "jira": (jira_find, jira_retire),

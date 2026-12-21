@@ -87,9 +87,10 @@ Tracks test items on any tracker or surface, and clears them when the test ends 
 quiet. The ledger is `06-context/test-items.jsonl` (append-only). `sweep` needs no agent: for each
 tracker in `02-shared-references/test-item-trackers.json` whose token is set, it logs marked items
 nobody logged, closes out the ones gone, and retires due ones with a reversible action. Linear,
-GitHub and Jira are built in; any other tool joins through the `command` adapter. Upkeep runs it
-nightly and `.github/workflows/test-items-sweep.yml` runs it daily. Tokens come from the environment
-or `~/.config/snds-workspace/secrets/test-items.env`. Doctrine:
+GitHub, Jira (REST) and MCP are built in; any tool with an MCP server joins through the `mcp` adapter (MCPorter,
+one browser sign-in per machine), anything else through the `command` adapter. Upkeep runs it
+nightly and `.github/workflows/test-items-sweep.yml` runs it daily. No keys to make: GitHub reuses
+`gh auth token` on a Mac and the built-in token in Actions. Doctrine:
 `02-shared-references/test-items-practice.md`.
 
 ```

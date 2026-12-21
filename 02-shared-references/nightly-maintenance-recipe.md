@@ -74,7 +74,8 @@ automated and completed irrespective of sessions". He chose "Timer now, Synapse 
   paused, done and archived projects); then a push, only when it is a fast-forward of `origin/main`.
 - **Test items (2026-12-21):** before the push it runs `test_items.py sweep` and commits only
   `06-context/test-items.jsonl`. The same sweep also runs daily in GitHub Actions
-  (`.github/workflows/test-items-sweep.yml`), so it works with every Mac off and on Windows too.
+  (`.github/workflows/test-items-sweep.yml`) for this repo's GitHub issues, with every Mac off.
+  No keys: MCP trackers use a one-time browser sign-in per Mac, GitHub reuses `gh auth`.
   Rules: [[test-items-practice]].
 - **What it won't do:** start an agent ([[decision-no-unattended-runner]] stands), fix a failing
   gate, rewrite a baton, pull, or force-push. Each of those becomes a line on the session-start card,

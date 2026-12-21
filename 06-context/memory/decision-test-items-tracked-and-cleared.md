@@ -26,9 +26,9 @@ irrespective of an agent.
 - Due = past `clear_by` (default 30 days), or the project is paused/done/archived, or its baton
   is quiet for 21 days.
 - `test_items.py sweep` reads every tracker in `02-shared-references/test-item-trackers.json`:
-  logs unlogged marked items, records gone ones, retires due ones reversibly (Linear archive,
-  GitHub close as not planned, Jira label). Built-in adapters for Linear, GitHub, Jira; any other
-  tool joins through the `command` adapter with no code change.
+  logs unlogged marked items, records gone ones, retires due ones reversibly (Linear canceled,
+  GitHub close as not planned, Jira label). Adapters: `mcp` (any MCP server; Linear uses it), GitHub,
+  Jira REST, and `command` for anything else; no code change to add a tool.
 - It runs nightly in `upkeep.py` and daily in `.github/workflows/test-items-sweep.yml`; the card
   shows due items; CI and the harness run `--check` and `--self-test`.
 
@@ -42,8 +42,11 @@ irrespective of an agent.
 - This is a script, not an agent, so [[decision-no-unattended-runner]] still holds.
 
 ## Consequences — what this commits us to
-- Tokens live in env vars, `~/.config/snds-workspace/secrets/test-items.env`, or Actions secrets;
-  until set, trackers are skipped (not failed).
+- No new keys (Sean, 2026-12-21: tired of token setup; most tools have MCPs). Linear and any MCP
+  tracker go through MCPorter with a one-time browser sign-in per Mac; GitHub reuses `gh auth
+  token` on Macs and Actions' built-in token (this repo only) in the cloud. A missing sign-in skips
+  that tracker and the card names the sign-in command.
+- Gap: MCP trackers don't sweep with every Mac off; a cloud run would need a stored key or an agent.
 - Employer trackers never join the sweep or the ledger; they use the marks only.
 - Deleting a ledger-listed test item inside the workspace is the one allowed exception to
   archive-not-delete; the ledger line is the provenance.

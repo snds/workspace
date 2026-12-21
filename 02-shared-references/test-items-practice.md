@@ -14,13 +14,14 @@ Sean asked for this on 2026-12-21, in three parts:
 - Track test items, and plan to clear them when testing is done or the effort that used them gets stale. They can be remade if a project resumes.
 - "Cross-platform" means any project tracker like Linear: GitHub, Jira, and others. It must not be limited to those.
 - It should be mechanical enough to run as checks and automations, whether or not an agent is there.
+- It should need no new keys. Most of these tools already have MCP servers and sign-ins.
 
 ## What runs with no agent
 
 | What | When | Where it runs | What it does |
 |---|---|---|---|
 | `test_items.py sweep` | every night | the upkeep timer on each Mac (`upkeep.py`) | reads every tracker, logs, closes out, retires, commits the ledger |
-| the same sweep | every day | GitHub Actions ([test-items-sweep.yml](../.github/workflows/test-items-sweep.yml)) | the same, with every machine off, so Windows and the phone are covered too |
+| the same sweep | every day | GitHub Actions ([test-items-sweep.yml](../.github/workflows/test-items-sweep.yml)) | the same for this repo's GitHub issues, with every machine off, using Actions' built-in token |
 | `test_items.py --check` and `--self-test` | every push and every harness run | CI and `workspace-harness.py` | fails on a broken ledger line, a bad tracker entry, or an employer tracker |
 | the card line | every session start | `session-status.py` | "N test item(s) due to clear", read from the ledger alone |
 
@@ -50,9 +51,32 @@ If the test finishes early, run `test_items.py done <id>`. The item is due at on
 
 ## Any tracker can join
 
-Linear, GitHub, and Jira are built in. Every other tool joins through the `command` adapter, with no change to the Python. That covers Asana, Notion, Trello, ClickUp, monday, GitLab, Azure Boards, a self-hosted tracker, or a tool that doesn't exist yet.
+There are two open doors, and neither needs a change to the Python.
 
-To add one, add an entry to `test-item-trackers.json`:
+1. **The `mcp` adapter**, for any tool with an MCP server: Linear, Atlassian (Jira), Asana, Notion, and most others now. It calls the tool's own MCP server through the [MCPorter](https://github.com/steipete/mcporter) CLI. Linear is set up this way. A Jira example sits in the config, switched off.
+2. **The `command` adapter**, for anything else: GitLab, Azure Boards, a self-hosted tracker, or a tool that doesn't exist yet.
+
+An `mcp` entry names the server, the tool that lists items, and the tool that retires one. The Asana names below are an illustration; check a server's real tool names with `mcporter list <server> --schema` before you switch an entry on.
+
+```json
+{
+  "name": "asana",
+  "adapter": "mcp",
+  "context": "personal",
+  "enabled": true,
+  "server": "https://mcp.asana.com/sse",
+  "find_tool": "search_tasks",
+  "find_args": {"tag": "{label}"},
+  "list_key": "tasks",
+  "retire_tool": "update_task",
+  "retire_args": {"task_id": "{key}", "completed": true},
+  "auto_retire": true
+}
+```
+
+The list tool's rows need an `id` and a `url`. Rows whose `state_field` is completed or canceled are skipped.
+
+A `command` entry looks like this:
 
 ```json
 {
@@ -81,7 +105,7 @@ Use the same marks everywhere, so one search in any tool finds every test item, 
 
 | Tool | Label or tag | One search finds them all | What `retire` does | Can it be undone? |
 |---|---|---|---|---|
-| Linear | workspace label `test-item` | filter: label is `test-item` | archives the issue | yes; deleted issues also come back within 30 days ([Linear docs](https://linear.app/docs/delete-archive-issues)) |
+| Linear | workspace label `test-item` | filter: label is `test-item` | moves the issue to canceled | yes, move it back. Deleted issues also come back within 30 days ([Linear docs](https://linear.app/docs/delete-archive-issues)) |
 | GitHub | repo label `test-item` | `label:test-item is:open user:snds` | closes as not planned | yes, reopen it. A deleted issue is gone for good ([GitHub docs](https://docs.github.com/en/issues/tracking-your-work-with-issues/administering-issues/deleting-an-issue)) |
 | Jira | label `test-item` | JQL `labels = test-item` | adds `test-item-retired`, and moves to a status if `transition_id` is set | yes. A deleted work item is gone without a backup ([Atlassian KB](https://support.atlassian.com/jira/kb/restore-deleted-work-items-in-jira-cloud-using-local-backup-files/)) |
 | Any other | tag `test-item` | that tool's tag filter | whatever its `retire` command does | must be yes |
@@ -126,9 +150,21 @@ If Sean says an item is still in use, move its date: `test_items.py extend <id> 
 
 When a project resumes, find its cleared lines with `grep <project> 06-context/test-items.jsonl` and follow each `remake`. Log the remade item as a new line. The old line stays as history.
 
-## Tokens
+## Sign-ins, not keys
 
-Tokens are never written to the repo. The sweep reads each tracker's token from the environment variable its config entry names. A timer starts with no shell profile, so on a Mac or PC the token can also live in `~/.config/snds-workspace/secrets/test-items.env`, one `NAME=value` per line, readable only by you. In GitHub Actions, add the same names as repository secrets: `LINEAR_API_KEY` and `TEST_ITEMS_GITHUB_TOKEN`.
+Nothing here asks you to make or paste a key. Each tracker reuses a sign-in you already have.
+
+| Tracker | How it signs in | One-time step per machine |
+|---|---|---|
+| Linear, and any `mcp` tracker | the tool's own browser sign-in (OAuth, the same as connecting it to Claude) | `mcporter auth https://mcp.linear.app/mcp` |
+| GitHub on a Mac or PC | your existing `gh` sign-in (`token_cmd: gh auth token`) | none, if `gh auth login` is already done |
+| GitHub in Actions | the built-in token Actions gives every run; it reaches this repo's issues | none |
+
+The sweep always calls MCP servers with `--no-oauth`, so a night-time run never opens a browser. When a sign-in is missing or expired, that tracker is skipped and the card says which command signs it back in.
+
+MCPorter needs Node 24 or newer: `brew install steipete/tap/mcporter`, or `npm install -g mcporter`. To point the sweep at another copy, set `mcp_cli` in the tracker's entry.
+
+**What still can't run with every machine off:** Linear and other MCP trackers. MCP sign-ins belong to a machine or a person, and Actions has neither. GitHub Actions has no sign-in for them without a stored key. The Mac timer covers them each night the Mac is on, and the card shows due items either way.
 
 ## Employer trackers
 

@@ -1,14 +1,20 @@
 {
-  "_about": "Trackers the test-item sweep reads (09-tools/test_items.py sweep). Practice: 02-shared-references/test-items-practice.md. Personal trackers only. Tokens come from the named environment variables; never put a token here. Any tool can join with the command adapter.",
+  "_about": "Trackers the test-item sweep reads (09-tools/test_items.py sweep). Practice: 02-shared-references/test-items-practice.md. Personal trackers only. No keys: MCP trackers use a one-time browser sign-in per machine (mcporter auth <server>); GitHub reuses `gh auth login` on a Mac and the built-in token in Actions. Any tool joins with the mcp or command adapter.",
   "label": "test-item",
   "title_prefix": "[test]",
   "trackers": [
     {
       "name": "linear",
-      "adapter": "linear",
+      "adapter": "mcp",
       "context": "personal",
       "enabled": true,
-      "token_env": "LINEAR_API_KEY",
+      "server": "https://mcp.linear.app/mcp",
+      "find_tool": "list_issues",
+      "find_args": {"label": "{label}", "limit": 250, "fields": ["id", "title", "url", "statusType"]},
+      "list_key": "issues",
+      "state_field": "statusType",
+      "retire_tool": "save_issue",
+      "retire_args": {"id": "{key}", "state": "canceled"},
       "auto_retire": true
     },
     {
@@ -17,26 +23,29 @@
       "context": "personal",
       "enabled": true,
       "token_env": "TEST_ITEMS_GITHUB_TOKEN",
+      "token_cmd": "gh auth token",
       "scope": "user:snds",
+      "scope_env": "TEST_ITEMS_GITHUB_SCOPE",
       "auto_retire": true
     },
     {
       "name": "jira-personal",
-      "adapter": "jira",
+      "adapter": "mcp",
       "context": "personal",
       "enabled": false,
-      "site": "https://your-site.atlassian.net",
-      "email_env": "JIRA_EMAIL",
-      "token_env": "JIRA_API_TOKEN",
-      "retired_label": "test-item-retired",
-      "auto_retire": true
+      "server": "https://mcp.atlassian.com/v2/mcp",
+      "find_tool": "searchJiraIssuesUsingJql",
+      "find_args": {"cloudId": "your-site.atlassian.net", "jql": "labels = \"{label}\" AND statusCategory != Done", "fields": ["summary"]},
+      "list_key": "issues",
+      "retire_tool": "editJiraIssue",
+      "retire_args": {"cloudId": "your-site.atlassian.net", "issueIdOrKey": "{key}", "fields": {"labels": ["test-item", "test-item-retired"]}},
+      "auto_retire": false
     },
     {
       "name": "any-other-tool",
       "adapter": "command",
       "context": "personal",
       "enabled": false,
-      "token_env": "OTHER_TRACKER_TOKEN",
       "find": "python3 path/to/find-test-items.py --label {label}",
       "retire": "python3 path/to/retire-test-item.py {key}",
       "auto_retire": false

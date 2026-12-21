@@ -34,7 +34,7 @@ The sweep needs no agent. The nightly upkeep runs it, and so can any scheduler o
 GitHub Actions schedule). For each tracker whose token is set, it:
   1. finds every open item labelled `test-item` and logs any the ledger is missing;
   2. closes out ledger items that are no longer open there (`gone`);
-  3. retires each due item with a reversible action (Linear archive, GitHub close as not planned,
+  3. retires each due item with a reversible action (Linear canceled, GitHub close as not planned,
      Jira label), when the tracker has auto_retire on, and records it (`retired`).
 Surfaces with no adapter keep the ledger date and the card line; a person or an agent clears them.
 Hard deletes are never automatic: they can't be undone, so they stay Sean's call.
@@ -488,6 +488,37 @@ def self_test() -> int:
                rep["trackers"][0]["retired"] and retired_log.read_text().strip() == "A-1"
                and all(i["status"] == "cleared" for i in load(led)[0].values()))
         expect("a retired run makes a card line", any("retired 1" in n for n in sweep_notices(rep)))
+        # The mcp adapter, through a fake MCPorter that answers like Linear's MCP server.
+        mcp_state = root / "mcp.json"
+        mcp_state.write_text(json.dumps({"issues": [
+            {"id": "SNDS-9", "title": "[test] mcp", "url": "https://linear.example/SNDS-9", "statusType": "started"},
+            {"id": "SNDS-8", "title": "[test] done", "url": "https://linear.example/SNDS-8", "statusType": "completed"}]}))
+        fake_mcp = root / "fake_mcporter.py"
+        fake_mcp.write_text("import json,sys\n"
+                            f"p={str(mcp_state)!r}; r={str(retired_log)!r}\n"
+                            "tool=sys.argv[2].rsplit('.',1)[1]; args=json.loads(sys.argv[sys.argv.index('--args')+1])\n"
+                            "assert '--no-oauth' in sys.argv\n"
+                            "if tool=='list_issues': print(json.dumps({'content':[{'type':'text','text':open(p).read()}]}))\n"
+                            "else: open(r,'a').write(args['id']+':'+args['state']+'\\n'); print('{}')\n",
+                            encoding="utf-8")
+        mcp_cfg = {"label": "test-item", "title_prefix": "[test]", "trackers": [
+            {"name": "lin-mcp", "adapter": "mcp", "context": "personal", "auto_retire": True,
+             "mcp_cli": f"{py} {shlex_quote(str(fake_mcp))}", "server": "https://linear.example/mcp",
+             "find_tool": "list_issues", "find_args": {"label": "{label}"}, "retire_tool": "save_issue",
+             "retire_args": {"id": "{key}", "state": "canceled"}}]}
+        rep = sweep(root, config=mcp_cfg, env={}, today=d0)
+        expect("mcp finds open items and skips completed ones", rep["trackers"][0]["added"] == ["https://linear.example/SNDS-9"])
+        rep = sweep(root, config=mcp_cfg, env={}, today=d0 + dt.timedelta(days=40))
+        expect("mcp retires a due item with --no-oauth",
+               rep["trackers"][0]["retired"] and "SNDS-9:canceled" in retired_log.read_text())
+        nocli = sweep(root, config={**mcp_cfg, "trackers": [{**mcp_cfg["trackers"][0],
+                      "mcp_cli": "definitely-not-a-real-cli-xyz"}]}, env={}, today=d0)
+        expect("a missing MCP CLI is skipped, not an error", nocli["trackers"][0]["status"] == "skipped")
+        # token_cmd: a CLI sign-in stands in for a key.
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import test_item_trackers as tt
+        expect("token_cmd supplies a token when the variable is unset",
+               tt._token({"token_env": "NOPE_X", "token_cmd": f"{py} -c \"print('tok')\""}, {}) == "tok")
         bad = sweep(root, config={**cfg, "trackers": [{**cfg["trackers"][0], "context": "employer"}]}, env={})
         expect("an employer tracker is refused", bool(bad.get("config_problems")))
     if failures:
