@@ -53,6 +53,9 @@ The review harness (`review-harness.py run --mode staged`, its policy in
 02-shared-references/review-harness.json) runs first in the workspace and personal lanes at
 pre-commit: a secret in the staged change blocks [RH1]. Tools not installed, a broken tool or a
 timeout allow (CI runs the same checks); WS_REVIEW_LANE=off switches it off for one command.
+At pre-push, a personal repo that carries `.ws/checks.json` gets LC1: `local-ci.py run --post --after-push`
+detached per pushed commit, so its checks run on this machine and post `local-ci/<os>` to GitHub. Never
+blocks; WS_LOCAL_CI=off (one command) or `git config ws.localCi false` (one repo) switches it off.
   unknown    agents WARN, humans are allowed.
 A Claude chain (the most restrictive family anywhere in the chain; env markers only ever tighten)
 first gets the Claude floor's own decision. An infrastructure error, a missing table or a timeout
@@ -436,6 +439,44 @@ def _review_root(pr, top: Path, lane: str, root: Optional[Path], home: Optional[
         return Path(pr._workspace_checkout(home, root))
     except Exception:  # noqa: BLE001 - no workspace checkout: the lane allows
         return None
+
+
+def _local_ci_lane(base: dict, top: Path, lines: List[str], e: dict, ws: Optional[Path],
+                   spawn=None) -> dict:
+    """LC1: a personal repo that carries `.ws/checks.json` gets its checks run on this machine after
+    the push (09-tools/local-ci.py, detached; never blocks, never waits). The result lands on GitHub as
+    the `local-ci/<os>` commit status, which the local-ci-gate action reads to skip costly CI jobs.
+    WS_LOCAL_CI=off (one command) or `git config ws.localCi false` (one repo) switches it off."""
+    if str(e.get("WS_LOCAL_CI") or "").lower() == "off" or ws is None or not (top / ".ws" / "checks.json").is_file():
+        return base
+    if (_git_out(top, ["config", "--get", "ws.localCi"], e) or "").lower() in ("false", "off", "0", "no"):
+        return base
+    script = ws / "09-tools" / "local-ci.py"
+    if not script.is_file():
+        return base
+    shas = []
+    for ln in lines:
+        parts = ln.split()
+        if len(parts) >= 2 and re.fullmatch(r"[0-9a-f]{40}", parts[1]) and set(parts[1]) != {"0"} \
+                and parts[1] not in shas:
+            shas.append(parts[1])
+    started = []
+    for sha in shas[:3]:
+        argv = [sys.executable, str(script), "run", "--repo", str(top), "--sha", sha, "--post", "--after-push",
+                "--quiet"]
+        try:
+            if spawn is not None:
+                spawn(argv)
+            else:
+                subprocess.Popen(argv, cwd=str(top), env=_clean_env(e), stdin=subprocess.DEVNULL,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            started.append(sha[:12])
+        except (OSError, subprocess.SubprocessError):
+            base["notices"].append(f"LC1 local-ci could not start for {sha[:12]}; run it by hand")
+    if started:
+        base["notices"].append(f"LC1 local-ci started for {', '.join(started)}; the result posts to GitHub as "
+                               "local-ci/<os> (check with: local-ci.py status)")
+    return base
 
 
 # --------------------------------------------------------------------------- H11 gate
@@ -888,7 +929,7 @@ def lane_decide(event: str, hook_args: Optional[list] = None, stdin_lines: Optio
                 env: Optional[dict] = None, ancestry: Optional[list] = None, root: Optional[Path] = None,
                 home: Optional[Path] = None, cwd: Optional[Any] = None, hostname: Optional[str] = None,
                 git: str = "git", heal: bool = True, gate: bool = True, gate_runner=None,
-                review: bool = True) -> dict:
+                review: bool = True, local_ci: bool = True, local_ci_spawn=None) -> dict:
     """{decision: allow|block, rule, reason, notices[], lane, family, repo_class}. Only the workspace
     pre-push gate writes (its own gitignored state)."""
     pr = _pr()
@@ -950,6 +991,8 @@ def lane_decide(event: str, hook_args: Optional[list] = None, stdin_lines: Optio
                                    "a plain terminal, or declare the owner in context-remotes.json)")
     if event == "pre-push" and top is not None and base["lane"] == "workspace" and gate:
         return gate_push(base, top, lines, e, det, ancestry=ancestry, root=root, git=git, runner=gate_runner)
+    if event == "pre-push" and top is not None and base["lane"] == "personal" and local_ci:
+        return _local_ci_lane(base, top, lines, e, _review_root(pr, top, "personal", root, home), spawn=local_ci_spawn)
     if event == "pre-commit" and top is not None:
         try:
             idn = pr.identity(repo=str(top), root=root, env=e, ancestry=ancestry, home=home, hostname=hostname,
@@ -1521,6 +1564,29 @@ def self_test() -> int:
         ok(v.get("decision") == "allow", "review lane: no review-harness.py in the workspace allows")
         ok(_review_lane(_allow(lane="personal"), Path(td), e0, None).get("decision") == "allow",
            "review lane: no workspace checkout allows")
+    # LC1 local-ci lane: starts one detached run per pushed commit when the repo has .ws/checks.json;
+    # never blocks; off by env or repo config; a deleted ref (all zeros) starts nothing.
+    with tempfile.TemporaryDirectory() as td:
+        ws = Path(td) / "ws"
+        (ws / "09-tools").mkdir(parents=True)
+        (ws / "09-tools" / "local-ci.py").write_text("", encoding="utf-8")
+        top = Path(td) / "repo"
+        (top / ".ws").mkdir(parents=True)
+        e0 = _clean_env({"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": td})
+        a1, z = "a" * 40, "0" * 40
+        push = [f"refs/heads/x {a1} refs/heads/x {z}", f"(delete) {z} refs/heads/y {'b' * 40}"]
+        calls: list = []
+        v = _local_ci_lane(_allow(lane="personal"), top, push, e0, ws, spawn=calls.append)
+        ok(not calls and v.get("decision") == "allow", "local-ci lane: no manifest starts nothing")
+        (top / ".ws" / "checks.json").write_text("{}", encoding="utf-8")
+        v = _local_ci_lane(_allow(lane="personal"), top, push, e0, ws, spawn=calls.append)
+        ok(len(calls) == 1 and a1 in calls[0] and "--after-push" in calls[0] and v.get("decision") == "allow"
+           and any("LC1" in n for n in v.get("notices", [])), f"local-ci lane: one run for the pushed commit ({calls})")
+        calls.clear()
+        _local_ci_lane(_allow(lane="personal"), top, push, dict(e0, WS_LOCAL_CI="off"), ws, spawn=calls.append)
+        ok(not calls, "local-ci lane: WS_LOCAL_CI=off starts nothing")
+        _local_ci_lane(_allow(lane="personal"), top, push, e0, None, spawn=calls.append)
+        ok(not calls, "local-ci lane: no workspace checkout starts nothing")
     # H10 trailer lane: always exit 0; writes only on write=True; an error or a timeout writes nothing.
     with tempfile.TemporaryDirectory() as td:
         m = Path(td) / "MSG"

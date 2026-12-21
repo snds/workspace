@@ -1,0 +1,32 @@
+# The local-CI gate. A workflow asks it before a costly macOS or Windows job: did a machine of
+# Sean's already pass this commit's checks on that system (a green `local-ci/<os>` status, set by
+# 09-tools/local-ci.py run --post, which the personal git lane starts at pre-push)? Its output
+# `covered` is "true" or "false"; the job then runs only when it is "false". Reading statuses needs
+# only `statuses: read` (or the default token). The tool comes from the workspace tree at the
+# pinned commit, as the review-harness action does. Doc: 08-knowledge/engineering/local-ci.md.
+name: local-ci-gate
+description: Says whether a green local-ci/<os> commit status already covers this commit, so CI can skip that system's job.
+inputs:
+  os:
+    description: macos, windows or linux
+    required: true
+  sha:
+    description: The commit to ask about (default the workflow's commit)
+    required: false
+    default: ""
+outputs:
+  covered:
+    description: '"true" when a machine already passed this commit on that system'
+    value: ${{ steps.ask.outputs.covered }}
+runs:
+  using: composite
+  steps:
+    - id: ask
+      shell: bash
+      env:
+        LC_TOOL: ${{ github.action_path }}/../../../09-tools/local-ci.py
+        LC_OS: ${{ inputs.os }}
+        LC_SHA: ${{ inputs.sha || github.event.pull_request.head.sha || github.sha }}
+        LC_REPO: ${{ github.repository }}
+        GH_TOKEN: ${{ github.token }}
+      run: python3 "$LC_TOOL" covered --repo "$LC_REPO" --sha "$LC_SHA" --os "$LC_OS" || true

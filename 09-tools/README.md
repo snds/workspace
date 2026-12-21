@@ -66,6 +66,21 @@ python3 09-tools/review-refresh.py --all --timed            # what the timer run
 python3 09-tools/review-refresh.py --self-test
 ```
 
+## local-ci.py
+
+Runs a repo's checks (its `.ws/checks.json`) on whichever machine you are on: a Mac, the Windows
+PC or Linux. It sets a `local-ci/<os>` commit status on GitHub, and the
+`.github/actions/local-ci-gate` action lets CI skip a macOS or Windows job that a machine already
+passed. The personal git lane (LC1) starts it after each push. No agent is involved. Doc:
+`08-knowledge/engineering/local-ci.md`.
+
+```
+python3 09-tools/local-ci.py init --repo <dir> --write     # draft the manifest
+python3 09-tools/local-ci.py run --post                    # run here now, post the status
+python3 09-tools/local-ci.py status                        # this machine's receipts + GitHub's statuses
+python3 09-tools/local-ci.py --self-test
+```
+
 ## upkeep.py
 
 The nightly upkeep, with no agent: fold and rebuild (`nightly.py --phases fold,rebuild,commit`),
