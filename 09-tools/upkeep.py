@@ -25,7 +25,11 @@ It runs no model. It never edits content that needs judgment. In order:
      whose token is set gets marked test items logged, closed-out ones recorded, and due ones
      retired with a reversible action; the ledger change is committed by itself. Tracker
      problems and items left to clear by hand become card lines (test-items-practice.md).
-  7. Push. Only a fast-forward of origin/main. Behind, diverged, or a refused push → a notice;
+  7. Skill lifecycle. `skill-lifecycle.py usage` folds this device's route log into
+     06-context/skill-usage/<device>.json, `index` recomputes shelved/active states, and only
+     those two are committed. Waiting proposals, edits that want a label, and the review list
+     become card lines (02-shared-references/skill-lifecycle.md).
+  8. Push. Only a fast-forward of origin/main. Behind, diverged, or a refused push → a notice;
      a person or an agent session settles it.
 
 Problems become session-start card lines through ~/.config/snds-workspace/telemetry/upkeep.json,
@@ -232,6 +236,36 @@ def test_items_step(root: Path) -> Optional[dict]:
     return rep
 
 
+LIFECYCLE_PATHS = ("06-context/skill-usage", "06-context/skill-lifecycle-index.json")
+
+
+def lifecycle_step(root: Path) -> Optional[dict]:
+    """Fold this device's route log into its usage file, recompute skill states, commit those two
+    alone, and pass on the card lines (02-shared-references/skill-lifecycle.md). None when the
+    checkout has no skill-lifecycle.py."""
+    if not (root / "09-tools" / "skill-lifecycle.py").is_file():
+        return None
+    rep = {"step": "skill-lifecycle", "ok": True, "notices": [], "committed": False, "summary": ""}
+    rc_u, out_u, err_u = run_py(root, "skill-lifecycle.py", ["usage"], DRIFT_TIMEOUT_S)
+    rc_i, out_i, err_i = run_py(root, "skill-lifecycle.py", ["index"], DRIFT_TIMEOUT_S * 2)
+    if rc_u != 0 or rc_i not in (0, 2):
+        rep.update(ok=False, exit=rc_u or rc_i, summary=first_line(err_u or err_i) or first_line(out_u or out_i))
+    elif rc_i == 2:
+        rep["summary"] = first_line(err_i)  # refused (shallow clone, or no use data): no states written
+    rc_n, out_n, _ = run_py(root, "skill-lifecycle.py", ["notices", "--json"], DRIFT_TIMEOUT_S * 2)
+    try:
+        rep["notices"] = list(json.loads(out_n).get("notices") or []) if rc_n == 0 else []
+    except ValueError:
+        pass
+    paths = [p for p in LIFECYCLE_PATHS if (root / p).exists()]
+    rc_s, st = git(root, "status", "--porcelain", "--", *paths) if paths else (1, "")
+    if rc_s == 0 and st.strip():
+        git(root, "add", "--", *paths)
+        rc_c, _ = git(root, "commit", "-q", "-m", "Skill lifecycle: nightly usage and states", "--", *paths)
+        rep["committed"] = rc_c == 0
+    return rep
+
+
 def push(root: Path, branch: str) -> dict:
     rep = {"step": "push", "ok": True, "note": ""}
     rc, err = git(root, "fetch", "--quiet", "origin", branch)
@@ -273,8 +307,10 @@ def notices_for(steps: List[dict], stale: List[str], days: int) -> List[str]:
             out.append(f"Nightly upkeep didn't push: {s['note']}.")
         elif s["step"] == "test-items":
             out.append(f"Test-item sweep didn't run: {s.get('summary') or 'see test_items.py sweep'}.")
+        elif s["step"] == "skill-lifecycle":
+            out.append(f"Skill lifecycle step failed: {s.get('summary') or 'see skill-lifecycle.py index'}.")
     for s in steps:
-        if s["step"] == "test-items":
+        if s["step"] in ("test-items", "skill-lifecycle"):
             out.extend(s.get("notices") or [])
     if stale:
         names = ", ".join(stale[:6]) + (f" and {len(stale) - 6} more" if len(stale) > 6 else "")
@@ -298,6 +334,9 @@ def run(root: Optional[Path], branch: str, *, home: Path, do_push: bool = True, 
         ti = test_items_step(root)
         if ti:
             steps.append(ti)
+        lc = lifecycle_step(root)
+        if lc:
+            steps.append(lc)
         if do_push:
             steps.append(push(root, branch))
     rep = {"ts": int(time.time() if now is None else now), "root": str(root), "steps": steps,
@@ -365,6 +404,14 @@ def self_test() -> int:
             "p = pathlib.Path('06-context/test-items.jsonl'); p.parent.mkdir(exist_ok=True)\n"
             "p.write_text((p.read_text() if p.exists() else '') + '{}\\n')\n"
             "print(json.dumps({'notices': ['Test items in fake: retired 1.']}))\n")
+        # A fake lifecycle engine: writes a usage file and reports one card line, like the real one.
+        (tools / "skill-lifecycle.py").write_text(
+            "import json, pathlib, sys\n"
+            "if sys.argv[1] == 'usage':\n"
+            "    p = pathlib.Path('06-context/skill-usage/dev.json'); p.parent.mkdir(parents=True, exist_ok=True)\n"
+            "    p.write_text('{}')\n"
+            "elif sys.argv[1] == 'notices':\n"
+            "    print(json.dumps({'notices': ['1 skill proposal(s) wait for your call.']}))\n")
         (tools / "probe.tool.json").write_text(json.dumps(
             {"name": "probe", "entry": "probe.py", "run": {"drift": {"args": [], "safety": "read-only"}}}))
         (tools / "writer.tool.json").write_text(json.dumps(
@@ -398,6 +445,9 @@ def self_test() -> int:
         card = json.loads(tf.read_text())["notices"]
         ok("the sweep's ledger change is committed by itself",
            any(s["step"] == "test-items" and s.get("committed") for s in rep["steps"]), str(rep["steps"]))
+        ok("the lifecycle usage file is committed by itself",
+           any(s["step"] == "skill-lifecycle" and s.get("committed") for s in rep["steps"]), str(rep["steps"]))
+        ok("the lifecycle card line is passed on", any("skill proposal" in n["text"] for n in rep["notices"]))
         ok("the sweep's card line is passed on", any("Test items in fake" in n["text"] for n in rep["notices"]))
         ok("notices name the drift and the stale baton",
            any("probe" in n["text"] for n in card) and any("01-old" in n["text"] for n in card), str(card))

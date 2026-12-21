@@ -23,7 +23,8 @@ at SHA, otherwise in a throwaway `git worktree` at SHA (so the result always mat
 A check may list `requires` (programs such as cargo or pwsh): on a machine without one, the
 check is skipped and the run never posts success, so CI still covers that system. The sign-in is
 whatever `gh` this machine already has (the workspace's gh shim picks the owner's account).
-It writes a receipt to ~/.config/snds-workspace/telemetry/local-ci/<owner>__<name>/<sha>.json.
+It adds a row to the shared run record (job_runs.py, job `local-ci`, no repo named), and
+writes a receipt to ~/.config/snds-workspace/telemetry/local-ci/<owner>__<name>/<sha>.json.
 With --post it sets a GitHub commit status `local-ci/<os>` on SHA, so the pull request shows it.
 --after-push waits (up to 10 minutes) for SHA to reach GitHub before posting: the pre-push lane
 starts the run before git has sent the commit.
@@ -277,6 +278,27 @@ def write_receipt(rec: dict, slug: Optional[Tuple[str, str]], repo: Path) -> Pat
     return p
 
 
+def shared_record(rec: dict, via: str) -> None:
+    """One row in the workspace's shared run record (09-tools/job_runs.py, 06-context/job-runs.jsonl),
+    so the session card and other devices see which machine last ran local CI and how it went.
+    The row names no repo: the workspace is public and some repos are not. every_hours 0 marks an
+    event job (it runs per push), which is never overdue. Fail-open: a record error never fails a run."""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("job_runs", Path(__file__).with_name("job_runs.py"))
+        if not spec or not spec.loader:
+            return
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        n = len(rec["checks"])
+        passed = sum(1 for c in rec["checks"] if c["state"] == "pass")
+        kw = {"path": Path(os.environ["WS_LOCAL_CI_RECORD"])} if os.environ.get("WS_LOCAL_CI_RECORD") else {}
+        mod.record("local-ci", rec["state"] == "success", every_hours=0, via=via,
+                   note=f"{rec['os']} {passed}/{n} {rec['state']}", device=rec["device"], **kw)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 # --------------------------------------------------------------------------- GitHub
 
 
@@ -392,6 +414,7 @@ def cmd_run(a: argparse.Namespace) -> int:
             if not ok and not a.quiet:
                 print(f"{TAG}: could not post the status ({out[:200]})", file=sys.stderr)
     path = write_receipt(rec, slug, repo)
+    shared_record(rec, via="pre-push" if a.after_push else "manual")
     if a.json:
         print(json.dumps(rec, indent=2))
     elif not a.quiet:
@@ -555,6 +578,7 @@ def self_test() -> int:
                 fake.write_text(f"#!/bin/sh\necho \"$@\" >> '{log}'\necho '[]'\n", encoding="utf-8")
                 fake.chmod(0o755)
             os.environ["WS_LOCAL_CI_GH"] = str(fake)
+            os.environ["WS_LOCAL_CI_RECORD"] = str(t / "job-runs.jsonl")
             try:
                 g = ["git", "-C", str(repo)]
                 subprocess.run([*g, "init", "-q"], check=True)
@@ -576,6 +600,10 @@ def self_test() -> int:
                 ok(cmd_run(ns) == 0, "a clean tree passes in place")
                 rec = json.loads((receipt_dir(("snds", "fixture"), repo) / f"{sha1}-{this_os()}.json").read_text())
                 ok(rec["tree"] == "in-place" and rec["state"] == "success" and rec["posted"], "receipt: in place, posted")
+                if Path(__file__).with_name("job_runs.py").is_file():
+                    rows = [json.loads(x) for x in (t / "job-runs.jsonl").read_text(encoding="utf-8").splitlines()]
+                    ok(rows and rows[-1]["job"] == "local-ci" and rows[-1]["ok"] and rows[-1]["every_hours"] == 0
+                       and "fixture" not in json.dumps(rows), "the shared record gets a row that names no repo")
                 calls = log.read_text(encoding="utf-8") if log.exists() else ""
                 ok(f"context={STATUS_PREFIX}{this_os()}" in calls and "state=success" in calls, "a success status is posted")
                 # A dirty tree runs SHA in a worktree, not the edited file.

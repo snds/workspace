@@ -1,0 +1,88 @@
+{
+  "$comment": "Authored settings for skill shelving, activity scores, pickup refreshers, pins and the review list. Read by 09-tools/skill-lifecycle.py. Spec: 02-shared-references/skill-lifecycle.md. Computed state never lives here or in skill files: it is in 06-context/skill-lifecycle-index.json.",
+  "schema": 1,
+  "thresholds": {
+    "global": {
+      "half_life_days": 60,
+      "shelve_below": 0.5,
+      "use_weight": 1.0,
+      "edit_weight": 2.0,
+      "min_meaningful_words": 12,
+      "full_edit_words": 150,
+      "bulk_commit_items": 25,
+      "lookback_days": 730,
+      "review_shelved_days": 365,
+      "review_stale_days": 180,
+      "review_low_use_max": 2,
+      "review_keep_days": 365,
+      "label_window_days": 30,
+      "label_band": [
+        0.0,
+        0.6
+      ]
+    },
+    "allow_overrides": false,
+    "$overrides_comment": "Workspace: global only (Sean, 2026-12-21). Synapse sets allow_overrides true and adds rows. Scope order, last wins: kind:<skill|hub|agent|harness> -> domain:<domain> -> hub:<hub name> -> item:<item id>. Each row: {\"scope\": \"domain:ai-tooling\", \"values\": {\"half_life_days\": 30}}.",
+    "overrides": []
+  },
+  "pins": {
+    "budget_tokens": 12000,
+    "items": []
+  },
+  "items": {
+    "$comment": "Things beyond skills that age the same way. Skills and hubs come from the skill registry; expert agents from agent_globs. A harness is named by the paths that define it.",
+    "agent_globs": [
+      ".cursor/agents/*.md"
+    ],
+    "harnesses": {
+      "review-harness": [
+        "02-shared-references/review-harness.json",
+        "02-shared-references/review-recipes.json",
+        "09-tools/review-harness.py"
+      ],
+      "design-harness": [
+        "02-shared-references/design-harness/",
+        "09-tools/design-harness.py"
+      ]
+    }
+  },
+  "proposals": {
+    "$comment": "Rubric for what an agent finds on a shelved-skill pickup. Each dimension is scored 0-3 with a one-line reason. The engine caps evidence by the sources cited and gain by evidence, and measures overlap itself where it can. scope_of_change (0-3) says how much of the current work a better practice would redo; it can't exceed evidence.",
+    "kinds": [
+      "edit-skill",
+      "add-adjacent-skill",
+      "expert-agent",
+      "hub-spoke-merge",
+      "move-to-reference"
+    ],
+    "weights": {
+      "evidence": 0.35,
+      "gain": 0.35,
+      "effort": 0.15,
+      "overlap": 0.15
+    },
+    "surface_at": 0.6,
+    "max_cards_per_pickup": 1,
+    "default_snooze_days": 30,
+    "pause": {
+      "$comment": "Mid-work: a proposal whose scope of change says the approach itself may be wrong pauses the task and asks Sean, with links to sources published recently. Lower scopes queue for wrap-up.",
+      "scope_at": 2,
+      "recent_source_days": 180,
+      "min_recent_sources": 1
+    }
+  },
+  "size": {
+    "$comment": "Long skills (09-tools/skill-size.py). Flags are advisory; a new broken references/ pointer fails the check. known_broken lists the pointers that were already broken on 2026-12-21.",
+    "max_lines": 500,
+    "max_code_share": 0.5,
+    "known_broken": [
+      "ds-generation-pipeline/references/figma-adapter.md",
+      "fw-radix-colors/references/palette-recipes.md",
+      "fw-radix-colors/references/scale-generation-algorithms.md",
+      "fw-shadcn/references/registry-authoring.md",
+      "fw-shadcn/references/theming-deep-dive.md",
+      "fw-tailwind-css/references/token-generation.md",
+      "fw-tailwind-css/references/v4-migration-guide.md"
+    ]
+  }
+}

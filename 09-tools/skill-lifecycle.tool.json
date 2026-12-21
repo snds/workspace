@@ -1,0 +1,47 @@
+{
+  "id": "n-sk1lfc7e",
+  "name": "skill-lifecycle",
+  "description": "Activity scores, shelving, pickup refreshers, scored proposals (pause-and-ask mid-work), pins and the keep/merge/archive review for skills, hubs, expert agents and harnesses.",
+  "language": "python",
+  "entry": "skill-lifecycle.py",
+  "runtime": "python>=3.9",
+  "safety": "writes-workspace",
+  "network": false,
+  "run": {
+    "default": ["status"],
+    "nightly": {
+      "args": ["index"],
+      "safety": "writes-workspace",
+      "output": "text-report",
+      "timeout_s": 240,
+      "description": "Recompute shelved and active states (upkeep runs usage first)"
+    },
+    "pickup": {
+      "args": ["pickup", "{item}", "--json"],
+      "safety": "read-only",
+      "output": "json",
+      "description": "Refresher for a shelved skill: what changed since its last use"
+    },
+    "notices": {
+      "args": ["notices", "--json"],
+      "safety": "read-only",
+      "output": "json"
+    },
+    "check": {
+      "args": ["check"],
+      "safety": "read-only",
+      "output": "exit-code"
+    },
+    "self-test": {
+      "args": ["--self-test"],
+      "safety": "read-only",
+      "output": "exit-code"
+    }
+  },
+  "params": {
+    "item": {
+      "description": "A skill name, agent:<name> or harness:<name>",
+      "required": true
+    }
+  }
+}
