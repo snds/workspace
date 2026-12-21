@@ -1,0 +1,29 @@
+{
+  "id": "n-l0c4lc1x",
+  "name": "local-ci",
+  "description": "Run a repo's checks (its .ws/checks.json) on whichever Mac or PC you are on, record a receipt, and set a local-ci/<os> commit status on GitHub so CI can skip the macOS and Windows jobs that machine already covered.",
+  "language": "python",
+  "entry": "local-ci.py",
+  "runtime": "python>=3.9",
+  "safety": "writes-outside",
+  "network": true,
+  "run": {
+    "default": ["run", "--post"],
+    "local": {
+      "args": ["run", "--json"],
+      "output": "json",
+      "timeout_s": 3600,
+      "description": "Run this system's checks without posting to GitHub"
+    },
+    "status": {
+      "args": ["status", "--json"],
+      "safety": "read-only",
+      "output": "json"
+    },
+    "self-test": {
+      "args": ["--self-test"],
+      "safety": "read-only",
+      "output": "exit-code"
+    }
+  }
+}

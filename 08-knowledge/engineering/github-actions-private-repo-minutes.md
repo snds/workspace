@@ -99,5 +99,6 @@ The working copy is Synapse's `.github/workflows/ci.yml` (D106).
 
 ## Related
 
+- Running the checks on Sean's own machines instead: [[local-ci]].
 - Account state: [[fact-github-actions-billing]] (a payment method and an Actions budget since 2026-10-19).
 - Method: [[devops-cost-optimization]] (runner costs, self-hosted break-even), [[devops-ci-cd]].
