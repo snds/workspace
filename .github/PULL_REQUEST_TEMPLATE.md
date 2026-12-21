@@ -9,7 +9,7 @@
 <!-- - `uid-color-for-ui` (spoke) — extracted shared principle up to found-color -->
 
 ## Layer / structure
-- [ ] New/changed frontmatter follows the v2 spec (`tier`, `hub`, `prerequisites`, `aliases`)
+- [ ] New/changed frontmatter follows contract 3.0 (graph keys in `metadata` as `synapse.*`; `skill-spec-check.py` + `migrate-skill-fields.py --check` green)
 - [ ] `03-skills/skills.registry.json` regenerated (`python3 09-tools/build-registry.py`)
 - [ ] Cross-links use the typed `## Related` block and are **reciprocal**
 - [ ] No `SKILL.md` file/dir renamed (or: renames listed below + loader paths/wikilinks re-pointed)

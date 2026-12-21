@@ -215,10 +215,9 @@ Skills are discoverable by both humans and machines through one generated graph:
    Spec: [skill-frontmatter.md](02-shared-references/skill-frontmatter.md).
 5. `_SKILLS.md` and per-domain MOCs — human navigation.
 
-Each skill's frontmatter is Agent Skills standard: `name`, `description` (routing prose) at the
-top; graph keys (`triggers`, `tier`, `hub`, `prerequisites`, `related`, `governed_by`, `surfaces`)
-in `metadata` as `synapse.<key>` strings. When improving skills, extend frontmatter — never
-duplicate a skill per agent.
+Skill frontmatter: `name`, `description` (routing prose) on top; graph keys (`triggers`, `tier`,
+`hub`, `prerequisites`, `related`, `governed_by`, `surfaces`) in `metadata` as `synapse.<key>`
+strings. Extend frontmatter — never duplicate a skill per agent.
 
 ## Skill loading precedence
 
