@@ -533,7 +533,10 @@ def self_test() -> int:
                           {"context": "local-ci/macos", "state": "failure"}])["local-ci/macos"]["state"] == "success",
        "the newest status per context wins")
     ok(owner_class("snds") == "personal", "snds is personal")
-    ok(owner_class("cpes-software") == "employer", "the employer owner is not personal")
+    # The employer owner is read from the table, never written here (the public-content scan).
+    emp = next((r["owner"] for r in json.loads((ROOT / CONTEXT_REMOTES).read_text(encoding="utf-8")).get("owners", [])
+                if r.get("host") == "github.com" and r.get("class") == "employer"), None)
+    ok(emp is None or owner_class(emp) == "employer", "the employer owner is not personal")
     ok(owner_class("someone-else") == "unknown", "an unlisted owner is unknown")
 
     if shutil.which("git"):
@@ -595,7 +598,8 @@ def self_test() -> int:
                 calls = log.read_text(encoding="utf-8")
                 ok("state=error" in calls and "state=success" not in calls, "a skipped check never posts success")
                 # An employer remote never posts.
-                subprocess.run([*g, "remote", "set-url", "origin", "https://github.com/cpes-software/x.git"], check=True)
+                subprocess.run([*g, "remote", "set-url", "origin", f"https://github.com/{emp or 'unlisted-owner'}/x.git"],
+                               check=True)
                 log.write_text("", encoding="utf-8")
                 cmd_run(ns)
                 ok("statuses" not in log.read_text(encoding="utf-8"), "an employer repo gets no status")
