@@ -12,12 +12,14 @@ description: >
   communication without color alone, screen reader visual structure alignment,
   accessible typography (size, weight, spacing for low-vision), and WCAG 2.1/2.2
   success criterion evaluation at the visual level. Spoke of lead-visual-qa.
-aliases: [visual-qa-accessibility]
-tier: cross-cutting
-domain: quality
-hub: lead-visual-qa
-spec_version: "2.0"
-triggers: [text legibility for low-vision users, color-only information encoding failures, focus indicator visibility, click target sizing, keyboard navigation visual affordances, visual noise, text spacing, zoom compliance]
+aliases:
+  - visual-qa-accessibility
+metadata:
+  synapse.tier: "cross-cutting"
+  synapse.domain: "quality"
+  synapse.hub: "lead-visual-qa"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "text legibility for low-vision users, color-only information encoding failures, focus indicator visibility, click target sizing, keyboard navigation visual affordances, visual noise, text spacing, zoom compliance"
 ---
 
 # Visual QA — Accessibility

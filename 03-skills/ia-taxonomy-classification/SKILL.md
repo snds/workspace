@@ -9,13 +9,15 @@ description: >
   knowledge organization, or any question about how information should be
   classified and labeled. Distinguished from ia-navigation-systems (how taxonomy
   is navigated) and ia-mental-models (how taxonomy aligns to user expectations).
-aliases: [ia-taxonomy-classification]
-tier: spoke
-domain: design
-hub: lead-information-architect
-prerequisites: [lead-information-architect]
-spec_version: "2.0"
-triggers: [classification theory, faceted navigation, controlled vocabularies, thesaurus design, ontology construction, term selection, taxonomy governance, enterprise knowledge organization]
+aliases:
+  - ia-taxonomy-classification
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-information-architect"
+  synapse.prerequisites: "lead-information-architect"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "classification theory, faceted navigation, controlled vocabularies, thesaurus design, ontology construction, term selection, taxonomy governance, enterprise knowledge organization"
 ---
 
 # IA: Taxonomy & Classification

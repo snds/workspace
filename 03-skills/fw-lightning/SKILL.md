@@ -8,16 +8,18 @@ description: >
   exemplar. Also trigger when discussing agentic design patterns (SLDS 2), Salesforce
   platform UI, or when the target stack uses Lightning. If the user mentions "SLDS",
   "Lightning", "Salesforce design system", or "LWC" — use this skill.
-pinned_version: "SLDS 2 (2.29.0)"
-pinned_date: "2026-03-26"
-changelog_url: "https://www.lightningdesignsystem.com/release-notes/"
-aliases: [fw-lightning]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [salesforce design system, salesforce platform ui, salesforce lightning]
+aliases:
+  - fw-lightning
+metadata:
+  synapse.pinned_version: "SLDS 2 (2.29.0)"
+  synapse.pinned_date: "2026-03-26"
+  synapse.changelog_url: "https://www.lightningdesignsystem.com/release-notes/"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "salesforce design system, salesforce platform ui, salesforce lightning"
 ---
 
 # Salesforce Lightning Design System — Framework Skill

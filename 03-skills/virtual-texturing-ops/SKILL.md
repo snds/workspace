@@ -6,14 +6,16 @@ description: >
   thrash, blurry close-ups, residency spikes, or VT page faults dominate the frame. Triggers:
   virtual texturing, sparse texture, texture streaming, page table, residency, texel density,
   megatexture, sampler feedback.
-aliases: [virtual-texturing-ops]
-triggers: [virtual texturing, virtual texture, sparse texture, texture streaming, page table, residency budget, texel density, megatexture, sampler feedback, texture thrash, tile streaming, vt feedback]
-tier: spoke
-hub: realtime-visual-craft
-domain: game
-related: [planetary-terrain-lod, 3d-asset-pipeline, realtime-render-performance, adapter-webgpu-three, adapter-unreal]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - virtual-texturing-ops
+metadata:
+  synapse.triggers: "virtual texturing, virtual texture, sparse texture, texture streaming, page table, residency budget, texel density, megatexture, sampler feedback, texture thrash, tile streaming, vt feedback"
+  synapse.tier: "spoke"
+  synapse.hub: "realtime-visual-craft"
+  synapse.domain: "game"
+  synapse.related: "planetary-terrain-lod, 3d-asset-pipeline, realtime-render-performance, adapter-webgpu-three, adapter-unreal"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Virtual Texturing Ops

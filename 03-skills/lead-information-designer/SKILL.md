@@ -9,15 +9,16 @@ description: >
   encoding, chart type selection, dashboard design, information hierarchy, data-ink
   ratio, data storytelling, or any question
   about communicating data visually in an enterprise product context.
-aliases: [lead-information-designer]
-tier: hub
-domain: design
-area: information-design
-prerequisites: [design-foundations]
-triggers: [information designer, infographic, data encoding, Bertin's retinal variables, preattentive attributes, preattentive processing, chart junk, cognitive load in visualization, sparkline, small multiples, treemap, sankey, heatmap, network graph, choropleth, annotation design, narrative visualization, data-driven design, visual analytics, perceptual accuracy ranking, Cleveland & McGill, OKLCH for data color, colorblind-safe encoding, sequential or diverging or qualitative color palettes, KPI card design, operational vs. analytical vs. strategic dashboards, drill-down architecture, scrollytelling, Tufte, Wattenberg]
-governed_by: [qa]
-spec_version: "2.0"
-
+aliases:
+  - lead-information-designer
+metadata:
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.area: "information-design"
+  synapse.prerequisites: "design-foundations"
+  synapse.triggers: "information designer, infographic, data encoding, Bertin's retinal variables, preattentive attributes, preattentive processing, chart junk, cognitive load in visualization, sparkline, small multiples, treemap, sankey, heatmap, network graph, choropleth, annotation design, narrative visualization, data-driven design, visual analytics, perceptual accuracy ranking, Cleveland & McGill, OKLCH for data color, colorblind-safe encoding, sequential or diverging or qualitative color palettes, KPI card design, operational vs. analytical vs. strategic dashboards, drill-down architecture, scrollytelling, Tufte, Wattenberg"
+  synapse.governed_by: "qa"
+  synapse.spec_version: "3.0"
 ---
 
 # Lead Information Designer

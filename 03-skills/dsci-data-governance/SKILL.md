@@ -9,13 +9,15 @@ description: >
   This skill covers governance policy and catalog design — not data pipeline engineering
   (dsci-data-engineering), not warehouse or BI tooling (dsci-bi-platforms), not authentication
   (be-auth-patterns).
-hub: lead-data-scientist
-aliases: [dsci-data-governance]
-spec_version: "2.0"
-tier: spoke
-domain: data
-prerequisites: [lead-data-scientist]
-triggers: [data classification tiers, pii identification, gdpr article 5, hipaa data retention, data catalog design, apache atlas, dbt docs, business glossary, gdpr article 17 right to erasure, datahub, alation, collibra, data lineage, column-level lineage, openlineage, impact analysis, data quality framework, completeness, accuracy, consistency, timeliness, validity, great expectations, soda, data quality slas, retention policies, soft delete, hard delete, anonymization in place, access governance, principle of least privilege, role-based access control for data, attribute-based access control for data, row-level security, snowflake row access policies, bigquery column-level security, data access request workflow, just-in-time access for sensitive data, data stewardship model, data owners, data stewards, domain data ownership, data mesh]
+aliases:
+  - dsci-data-governance
+metadata:
+  synapse.hub: "lead-data-scientist"
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "data"
+  synapse.prerequisites: "lead-data-scientist"
+  synapse.triggers: "data classification tiers, pii identification, gdpr article 5, hipaa data retention, data catalog design, apache atlas, dbt docs, business glossary, gdpr article 17 right to erasure, datahub, alation, collibra, data lineage, column-level lineage, openlineage, impact analysis, data quality framework, completeness, accuracy, consistency, timeliness, validity, great expectations, soda, data quality slas, retention policies, soft delete, hard delete, anonymization in place, access governance, principle of least privilege, role-based access control for data, attribute-based access control for data, row-level security, snowflake row access policies, bigquery column-level security, data access request workflow, just-in-time access for sensitive data, data stewardship model, data owners, data stewards, domain data ownership, data mesh"
 ---
 
 # DSci: Data Governance

@@ -11,14 +11,18 @@ description: >
   work in any repo, to evaluate or improve existing work, or when a step or input is missing
   (no brief, no research, no tokens, an off-system component). The measured half is
   `09-tools/design-harness.py`; the policy is 02-shared-references/design-harness/.
-aliases: [design-harness, context-evaluator, design-gates]
-triggers: [design harness, context evaluator, design gates, screen brief, evaluate the design state, earliest unmet gate, design ops gates, gate spine, design harness evaluate, missing screen brief]
-tier: cross-cutting
-domain: design
-rigor_role: command-hub
-related: [lead-ux-designer, lead-ui-designer, design-system-ops, lead-research, lead-visual-qa, visual-prove-engine, why-check, qa]
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - design-harness
+  - context-evaluator
+  - design-gates
+metadata:
+  synapse.triggers: "design harness, context evaluator, design gates, screen brief, evaluate the design state, earliest unmet gate, design ops gates, gate spine, design harness evaluate, missing screen brief"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "design"
+  synapse.rigor_role: "command-hub"
+  synapse.related: "lead-ux-designer, lead-ui-designer, design-system-ops, lead-research, lead-visual-qa, visual-prove-engine, why-check, qa"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Design harness

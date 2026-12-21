@@ -12,16 +12,18 @@ description: >
   MV2 and extension APIs (use browser-extension-platform); privacy UI layout and
   indicators (use browser-ui-shells); web-app or SaaS privacy posture (use
   be-security-posture); building a formal threat model (use sec-threat-modeling).
-aliases: [browser-privacy-engineering]
-triggers: [content blocking engine, adblock-rust, cosmetic filtering, filter list licence, fingerprinting protection, fingerprint farbling, storage partitioning, cookie partitioning, bounce tracking, query parameter stripping, browser containers, oblivious http, safe browsing proxy, tor window, browser connection log, scriptlet rules, storagepartition containers, encrypted dns, doh, encrypted client hello, ech, ohttp relay, web risk, urlhaus, phishtank, openphish, arti, tor strict mode, telemetry-free crash reporting]
-tier: spoke
-domain: engineering
-hub: lead-browser-engineer
-prerequisites: [lead-browser-engineer]
-related: [sec-threat-modeling, lead-security-architect, be-security-posture, devops-observability]
-defers_to: [framework-14, framework-16, eng-foundations]
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - browser-privacy-engineering
+metadata:
+  synapse.triggers: "content blocking engine, adblock-rust, cosmetic filtering, filter list licence, fingerprinting protection, fingerprint farbling, storage partitioning, cookie partitioning, bounce tracking, query parameter stripping, browser containers, oblivious http, safe browsing proxy, tor window, browser connection log, scriptlet rules, storagepartition containers, encrypted dns, doh, encrypted client hello, ech, ohttp relay, web risk, urlhaus, phishtank, openphish, arti, tor strict mode, telemetry-free crash reporting"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-browser-engineer"
+  synapse.prerequisites: "lead-browser-engineer"
+  synapse.related: "sec-threat-modeling, lead-security-architect, be-security-posture, devops-observability"
+  synapse.defers_to: "framework-14, framework-16, eng-foundations"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Browser — Privacy Engineering

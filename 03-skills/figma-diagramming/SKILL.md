@@ -6,15 +6,18 @@ description: >
   *in Figma/FigJam* (not a static image): system architecture, user flow, data flow, org/process maps.
   Load before any diagram-generation MCP call. Triggers: figjam diagram, generate diagram, mermaid to
   figma, flowchart in figma, architecture diagram, sequence diagram, user flow diagram.
-aliases: [figma-diagramming, figma-generate-diagram]
-triggers: [figjam diagram, generate diagram, mermaid to figma, flowchart in figma, architecture diagram, sequence diagram, user flow diagram, process map figjam]
-tier: spoke
-hub: figma
-domain: design
-prerequisites: [figma]
-requires: [figma-mcp]
-defers_to: [framework-13, figma]
-spec_version: "2.2"
+aliases:
+  - figma-diagramming
+  - figma-generate-diagram
+metadata:
+  synapse.triggers: "figjam diagram, generate diagram, mermaid to figma, flowchart in figma, architecture diagram, sequence diagram, user flow diagram, process map figjam"
+  synapse.tier: "spoke"
+  synapse.hub: "figma"
+  synapse.domain: "design"
+  synapse.prerequisites: "figma"
+  synapse.requires: "figma-mcp"
+  synapse.defers_to: "framework-13, figma"
+  synapse.spec_version: "3.0"
 ---
 
 # Figma — Diagramming (Mermaid → FigJam)

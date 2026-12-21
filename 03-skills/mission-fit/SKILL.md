@@ -8,22 +8,17 @@ description: >
   "trust done", or after harness-map when a recurring job has already made him
   check behind the agent. Read-only first; blocked beats plausible substitute.
   Adapted from Nate B. Jones' Mission Fit companion to Clean My AI Harness.
-aliases: [mission-fit, false-success-check, agent-done-check]
-triggers:
-  - mission fit
+aliases:
   - mission-fit
-  - false success
-  - false-success
-  - can this agent finish
-  - trust done
-  - audit this job
-  - agent lied
-  - blocked not done
-tier: cross-cutting
-domain: workspace
-related: [harness-map, open-agent-engine, workspace-bootstrap, intent-coordination, close-out, self-improve, project-doc-pack]
-surfaces: ["*"]
-spec_version: "2.0"
+  - false-success-check
+  - agent-done-check
+metadata:
+  synapse.triggers: "mission fit, mission-fit, false success, false-success, can this agent finish, trust done, audit this job, agent lied, blocked not done"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "workspace"
+  synapse.related: "harness-map, open-agent-engine, workspace-bootstrap, intent-coordination, close-out, self-improve, project-doc-pack"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Mission fit — jobs vs harness, before you trust `done`

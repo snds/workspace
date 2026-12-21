@@ -7,14 +7,16 @@ description: >
   reviewing a native iOS app, or implementing iOS-specific behavior. Triggers: swift,
   swiftui, ios, xcode, observable, async await, actor, human interface guidelines,
   testflight, app store, UIKit.
-aliases: [mobile-ios-swiftui]
-triggers: [swift, swiftui, ios, xcode, observable macro, observableobject, async await, actor, human interface guidelines, testflight, app store, uikit]
-tier: spoke
-hub: lead-mobile-engineer
-domain: engineering
-prerequisites: [lead-mobile-engineer]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - mobile-ios-swiftui
+metadata:
+  synapse.triggers: "swift, swiftui, ios, xcode, observable macro, observableobject, async await, actor, human interface guidelines, testflight, app store, uikit"
+  synapse.tier: "spoke"
+  synapse.hub: "lead-mobile-engineer"
+  synapse.domain: "engineering"
+  synapse.prerequisites: "lead-mobile-engineer"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Mobile — iOS (Swift + SwiftUI)

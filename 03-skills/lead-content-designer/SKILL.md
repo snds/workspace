@@ -10,17 +10,21 @@ description: >
   copy", "this is too wordy", "we're over-explaining", "content audit",
   "voice and tone", or a project content guide (CONTENT.md). UI microcopy depth stays on
   ux-writing; content models and taxonomy on ia-content-strategy.
-aliases: [lead-content-designer, content, content-design]
-triggers: [content design, content designer, what should this say, rewrite this copy, copy edit, too wordy, over-explaining, overexplaining, content review, content harness, copywriting]
-tier: hub
-domain: content
-area: content
-prerequisites: [content-foundations]
-related: [ux-writing, ia-content-strategy, canonical-docs-voice, lead-ux-designer, a11y-cognitive, fe-i18n, pm-stakeholder-comms, dsci-executive-storytelling, infod-narrative-design]
-rigor_role: command-hub
-defers_to: [framework-20, framework-06]
-governed_by: [qa, a11y-cognitive]
-spec_version: "2.2"
+aliases:
+  - lead-content-designer
+  - content
+  - content-design
+metadata:
+  synapse.triggers: "content design, content designer, what should this say, rewrite this copy, copy edit, too wordy, over-explaining, overexplaining, content review, content harness, copywriting"
+  synapse.tier: "hub"
+  synapse.domain: "content"
+  synapse.area: "content"
+  synapse.prerequisites: "content-foundations"
+  synapse.related: "ux-writing, ia-content-strategy, canonical-docs-voice, lead-ux-designer, a11y-cognitive, fe-i18n, pm-stakeholder-comms, dsci-executive-storytelling, infod-narrative-design"
+  synapse.rigor_role: "command-hub"
+  synapse.defers_to: "framework-20, framework-06"
+  synapse.governed_by: "qa, a11y-cognitive"
+  synapse.spec_version: "3.0"
 ---
 
 # Lead Content Designer

@@ -16,14 +16,16 @@ description: >
   Not for: deep deployment strategy (blue-green, canary, feature flags) — route
   to devops-release-engineering. Not for: Kubernetes resource design — route to
   devops-container-orchestration.
-aliases: [devops-ci-cd]
-tier: spoke
-domain: engineering
-hub: lead-devops-engineer
-prerequisites: [lead-devops-engineer]
-spec_version: "2.0"
-governed_by: [sec-supply-chain]
-triggers: [github actions, reusable workflows, composite actions, job matrices, concurrency groups, self-hosted runners, oidc-based secrets, trunk-based development, playwright sharding, jest sharding, grype, cyclonedx, syft]
+aliases:
+  - devops-ci-cd
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-devops-engineer"
+  synapse.prerequisites: "lead-devops-engineer"
+  synapse.spec_version: "3.0"
+  synapse.governed_by: "sec-supply-chain"
+  synapse.triggers: "github actions, reusable workflows, composite actions, job matrices, concurrency groups, self-hosted runners, oidc-based secrets, trunk-based development, playwright sharding, jest sharding, grype, cyclonedx, syft"
 ---
 
 # DevOps: CI/CD

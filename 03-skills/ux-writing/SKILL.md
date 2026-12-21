@@ -9,14 +9,16 @@ description: >
   on: "what should this error say", "how do I write this empty state", "is this
   label right", "how should we write validation messages", "what's our tone guide",
   "how do I write for this alert type", or any question about the words in a UI.
-hub: lead-ux-designer
-aliases: [ux-writing]
-tier: spoke
-domain: design
-prerequisites: [lead-ux-designer]
-related: [lead-content-designer, content-disclosure, content-inclusive-global]
-spec_version: "2.0"
-triggers: [empty state copy, microcopy, error message copy, button label copy, ux copy]
+aliases:
+  - ux-writing
+metadata:
+  synapse.hub: "lead-ux-designer"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.prerequisites: "lead-ux-designer"
+  synapse.related: "lead-content-designer, content-disclosure, content-inclusive-global"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "empty state copy, microcopy, error message copy, button label copy, ux copy"
 ---
 
 # UX — Writing

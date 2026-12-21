@@ -12,13 +12,15 @@ description: >
   "battlecard", "competitive positioning", "feature parity", "Gartner",
   "Magic Quadrant", "Forrester Wave", "competitive intelligence", "competitor
   X", "how do we differentiate", "competitive landscape".
-aliases: [pm-competitive-intelligence]
-spec_version: "2.0"
-tier: spoke
-domain: product
-hub: lead-product-manager
-prerequisites: [lead-product-manager]
-triggers: [competitive analysis, competitive positioning, feature parity, magic quadrant, forrester wave, competitive intelligence, analyzing why deals are won]
+aliases:
+  - pm-competitive-intelligence
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "product"
+  synapse.hub: "lead-product-manager"
+  synapse.prerequisites: "lead-product-manager"
+  synapse.triggers: "competitive analysis, competitive positioning, feature parity, magic quadrant, forrester wave, competitive intelligence, analyzing why deals are won"
 ---
 
 # PM Competitive Intelligence

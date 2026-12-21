@@ -12,14 +12,19 @@ description: >
   this designed?". The measured half is `09-tools/why-check.py`; its memory is the
   reference-trap ledger. Distinct from lead-ux-designer "challenge before draw" (tests Sean's
   premise) and visual-reference-replication (literal copies, where structure is the brief).
-aliases: [why-check, ask-why, reference-rationale-check, rationale-check]
-triggers: [ask why, why check, why was this designed, why is this grouped, why is this grouped, based on this reference, used as a reference, as inspiration, inspired by this, modeled on, model it on, copy the structure, follow this example, port this pattern, reference trap, rationale check, chesterton's fence]
-tier: cross-cutting
-domain: quality
-rigor_role: command-hub
-related: [lead-ux-designer, failure-mode-premortem, close-out, plan-ahead, visual-reference-replication, self-improve, lead-research]
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - why-check
+  - ask-why
+  - reference-rationale-check
+  - rationale-check
+metadata:
+  synapse.triggers: "ask why, why check, why was this designed, why is this grouped, why is this grouped, based on this reference, used as a reference, as inspiration, inspired by this, modeled on, model it on, copy the structure, follow this example, port this pattern, reference trap, rationale check, chesterton's fence"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "quality"
+  synapse.rigor_role: "command-hub"
+  synapse.related: "lead-ux-designer, failure-mode-premortem, close-out, plan-ahead, visual-reference-replication, self-improve, lead-research"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Why check — ask why before you adopt

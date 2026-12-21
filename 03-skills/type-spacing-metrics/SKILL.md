@@ -10,13 +10,15 @@ description: >
   on a common baseline, optical spacing overrides, or any question about the
   spatial layer of typography. Spoke of `lead-type-designer`. For icon font
   advance widths and padding, use `variable-icon-font-architect`.
-aliases: [type-spacing-metrics]
-tier: spoke
-domain: design
-hub: lead-type-designer
-prerequisites: [lead-type-designer]
-spec_version: "2.0"
-triggers: [spacing a typeface, sidebearing values, kerning pairs, kerning groups, spacing string test, leading relationships, tracking at different sizes, cap height]
+aliases:
+  - type-spacing-metrics
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-type-designer"
+  synapse.prerequisites: "lead-type-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "spacing a typeface, sidebearing values, kerning pairs, kerning groups, spacing string test, leading relationships, tracking at different sizes, cap height"
 ---
 
 # Type Spacing and Metrics

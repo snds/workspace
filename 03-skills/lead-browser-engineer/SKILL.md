@@ -11,16 +11,19 @@ description: >-
   zero unexpected network calls, extension compatibility, profile migration) that general
   frontend, backend and mobile practice do not cover. Not for building websites that run in a
   browser (use lead-frontend-engineer), not for a normal mobile app (use lead-mobile-engineer).
-aliases: [lead-browser-engineer, browser-lead]
-triggers: [browser engineering, chromium fork, fork chromium, browser fork, de-googled chromium, build a browser, browser engine choice, privacy browser, browser release channels, chromium security patches, browser on ios webkit, how far behind upstream are we, remove google from the build, add a content blocker, containers on chromium, keep mv2 alive, theme the browser frame from our tokens, wkwebview browser on ios, never lose tabs]
-tier: hub
-domain: engineering
-area: browser
-prerequisites: [eng-foundations]
-related: [lead-security-architect, lead-mobile-engineer, lead-frontend-engineer, sec-supply-chain, devops-release-engineering]
-defers_to: [framework-13, framework-14, framework-16, eng-foundations]
-rigor_role: command-hub
-spec_version: "2.2"
+aliases:
+  - lead-browser-engineer
+  - browser-lead
+metadata:
+  synapse.triggers: "browser engineering, chromium fork, fork chromium, browser fork, de-googled chromium, build a browser, browser engine choice, privacy browser, browser release channels, chromium security patches, browser on ios webkit, how far behind upstream are we, remove google from the build, add a content blocker, containers on chromium, keep mv2 alive, theme the browser frame from our tokens, wkwebview browser on ios, never lose tabs"
+  synapse.tier: "hub"
+  synapse.domain: "engineering"
+  synapse.area: "browser"
+  synapse.prerequisites: "eng-foundations"
+  synapse.related: "lead-security-architect, lead-mobile-engineer, lead-frontend-engineer, sec-supply-chain, devops-release-engineering"
+  synapse.defers_to: "framework-13, framework-14, framework-16, eng-foundations"
+  synapse.rigor_role: "command-hub"
+  synapse.spec_version: "3.0"
 ---
 
 # Lead Browser Engineer

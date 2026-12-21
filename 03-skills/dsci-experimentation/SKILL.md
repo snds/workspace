@@ -12,13 +12,15 @@ description: >
   platforms, assignment service, guardrail metrics, or any question about measuring
   whether an intervention caused an effect. This skill covers causal measurement —
   not model evaluation (dsci-ml-engineering), not metric definition ownership (pm-metrics-analytics).
-aliases: [dsci-experimentation]
-spec_version: "2.0"
-tier: spoke
-domain: data
-hub: lead-data-scientist
-prerequisites: [lead-data-scientist]
-triggers: [experiment design, randomization unit, control group, treatment group, statistical power, type i error, type ii error, minimum detectable effect]
+aliases:
+  - dsci-experimentation
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "data"
+  synapse.hub: "lead-data-scientist"
+  synapse.prerequisites: "lead-data-scientist"
+  synapse.triggers: "experiment design, randomization unit, control group, treatment group, statistical power, type i error, type ii error, minimum detectable effect"
 ---
 
 # DSci: Experimentation

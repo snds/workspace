@@ -9,13 +9,15 @@ description: >
   scale is perceptually uniform, which encoding channels support parallel
   preattentive processing, how to design colorblind-safe visualizations, or
   how to use preattentive attributes to direct attention in dashboards.
-hub: lead-information-designer
-aliases: [infod-encoding-theory]
-tier: spoke
-domain: design
-prerequisites: [lead-information-designer, found-color]
-spec_version: "2.0"
-triggers: [retinal variables, preattentive, cleveland and mcgill, encoding channel, perceptually uniform, colorblind-safe palette]
+aliases:
+  - infod-encoding-theory
+metadata:
+  synapse.hub: "lead-information-designer"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.prerequisites: "lead-information-designer, found-color"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "retinal variables, preattentive, cleveland and mcgill, encoding channel, perceptually uniform, colorblind-safe palette"
 ---
 
 # Encoding Theory

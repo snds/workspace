@@ -9,13 +9,15 @@ description: >
   KTX2, surface appearance, realistic rendering, material recipe, or any "make this surface look like X"
   request. This skill generates working Three.js material code suitable for production.
   Greenfield WebGPU materials/shaders: vgpu-webgpu, not a new MeshStandardMaterial stack.
-aliases: [threejs-materials-master]
-spec_version: "2.0"
-tier: spoke
-domain: game
-hub: lead-game-developer
-prerequisites: [lead-game-developer, science-foundations, imaging-foundations]
-triggers: [texture compression, material recipe, three.js materials, meshphysicalmaterial]
+aliases:
+  - threejs-materials-master
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "game"
+  synapse.hub: "lead-game-developer"
+  synapse.prerequisites: "lead-game-developer, science-foundations, imaging-foundations"
+  synapse.triggers: "texture compression, material recipe, three.js materials, meshphysicalmaterial"
 ---
 
 # Three.js Materials Master

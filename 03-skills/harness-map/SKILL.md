@@ -10,21 +10,17 @@ description: >
   upgrade when the setup feels heavier than a fresh chat. Companion to mission-fit
   (jobs vs setup). Adapted from Nate B. Jones' Clean My AI Harness for this portable
   multi-surface workspace.
-aliases: [harness-map, clean-my-ai-harness, ai-harness-audit]
-triggers:
-  - harness map
-  - map the harness
-  - clean my harness
-  - clean my ai harness
-  - ai harness audit
-  - what's shaping the agent
-  - harness audit
-  - harness crud
-tier: cross-cutting
-domain: workspace
-related: [mission-fit, workspace-bootstrap, open-agent-engine, side-chat-handback, intent-coordination, self-improve]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - harness-map
+  - clean-my-ai-harness
+  - ai-harness-audit
+metadata:
+  synapse.triggers: "harness map, map the harness, clean my harness, clean my ai harness, ai harness audit, what's shaping the agent, harness audit, harness crud"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "workspace"
+  synapse.related: "mission-fit, workspace-bootstrap, open-agent-engine, side-chat-handback, intent-coordination, self-improve"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Harness map — see the setup before you clean it

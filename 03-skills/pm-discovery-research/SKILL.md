@@ -13,13 +13,15 @@ description: >
   "customer discovery", "user research", "JTBD", "jobs to be done",
   "opportunity sizing", "customer interviews", "research synthesis",
   "continuous discovery", "assumption mapping", "research methodology".
-aliases: [pm-discovery-research]
-spec_version: "2.0"
-tier: spoke
-domain: product
-hub: lead-product-manager
-prerequisites: [lead-product-manager]
-triggers: [customer discovery, opportunity sizing, customer interviews, continuous discovery, assumption mapping, customer interviewing]
+aliases:
+  - pm-discovery-research
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "product"
+  synapse.hub: "lead-product-manager"
+  synapse.prerequisites: "lead-product-manager"
+  synapse.triggers: "customer discovery, opportunity sizing, customer interviews, continuous discovery, assumption mapping, customer interviewing"
 ---
 
 # PM Discovery & Research

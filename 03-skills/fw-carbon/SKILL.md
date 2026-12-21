@@ -9,16 +9,18 @@ description: >
   patterns that Carbon implements well (data tables, notifications, shell/navigation),
   or when the target stack uses Carbon. If the user mentions "Carbon", "IBM Carbon",
   "@carbon/react", Carbon tokens, or the 2× grid — use this skill.
-pinned_version: "11 (v12 in progress)"
-pinned_date: "2026-03-26"
-changelog_url: "https://github.com/carbon-design-system/carbon/releases"
-aliases: [fw-carbon]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [ibm carbon, carbon design system]
+aliases:
+  - fw-carbon
+metadata:
+  synapse.pinned_version: "11 (v12 in progress)"
+  synapse.pinned_date: "2026-03-26"
+  synapse.changelog_url: "https://github.com/carbon-design-system/carbon/releases"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "ibm carbon, carbon design system"
 ---
 
 # IBM Carbon Design System — Framework Skill

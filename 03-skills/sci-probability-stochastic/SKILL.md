@@ -8,13 +8,15 @@ description: >
   normal distribution, uniform distribution, random number, pseudo random, RNG, random seed, seeded random,
   importance sampling, stratified sampling, noise function, value noise, gradient noise, Perlin, simplex,
   procedural generation, Monte Carlo, weighted random, gaussian distribution.
-aliases: [sci-probability-stochastic]
-triggers: [probability distribution, probability theory, normal distribution, uniform distribution, random number, pseudo random, rng, random seed, seeded random, importance sampling, stratified sampling, noise function, value noise, gradient noise, perlin, simplex, procedural generation, monte carlo, weighted random, gaussian distribution]
-tier: foundation
-hub: science-foundations
-domain: science
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - sci-probability-stochastic
+metadata:
+  synapse.triggers: "probability distribution, probability theory, normal distribution, uniform distribution, random number, pseudo random, rng, random seed, seeded random, importance sampling, stratified sampling, noise function, value noise, gradient noise, perlin, simplex, procedural generation, monte carlo, weighted random, gaussian distribution"
+  synapse.tier: "foundation"
+  synapse.hub: "science-foundations"
+  synapse.domain: "science"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Foundations — Probability & Stochastic Methods

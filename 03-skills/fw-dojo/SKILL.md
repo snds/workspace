@@ -9,22 +9,20 @@ description: >
   executing a migration away from Dojo. If the user mentions "Dojo", "Dijit",
   "dijit/_WidgetBase", "AMD", "require/define", "dgrid", "dojo/topic", "DOH tests",
   or is diagnosing or migrating a Centric PLM screen — use this skill.
-migration_note: >
-  This skill primarily serves a migration context. Sean works at Centric Software on
-  a PLM product that is actively migrating off Dojo. The skill covers (1) reading and
-  maintaining existing Dojo code safely during extraction, and (2) planning and
-  executing the migration to modern frameworks (Vue/React). Approach all Dojo patterns
-  with "how do I safely replace this?" as the secondary lens.
-aliases: [fw-dojo]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [doh tests, dijit, dgrid]
+aliases:
+  - fw-dojo
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "doh tests, dijit, dgrid"
 ---
 
 # Dojo — Framework Skill (Legacy + Migration)
+
+> **Migration note.** This skill primarily serves a migration context. Sean works at Centric Software on a PLM product that is actively migrating off Dojo. The skill covers (1) reading and maintaining existing Dojo code safely during extraction, and (2) planning and executing the migration to modern frameworks (Vue/React). Approach all Dojo patterns with "how do I safely replace this?" as the secondary lens.
 
 ## Migration Context — Read First
 

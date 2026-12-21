@@ -13,13 +13,15 @@ description: >
   job", or any question about the designed experience between user action and data display.
   This skill understands that performance perception is a joint design/engineering problem
   and names the backend and frontend constraints that affect perceived performance decisions.
-aliases: [ux-performance-perception]
-tier: spoke
-domain: design
-hub: lead-ux-designer
-prerequisites: [lead-ux-designer]
-spec_version: "2.0"
-triggers: [skeleton screen layout, progress indication for multi-step processes, timeout ux, perceived performance instrumentation, loading state, optimistic ui, skeleton screen, perceived performance, how do i communicate that this is taking a long time]
+aliases:
+  - ux-performance-perception
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-ux-designer"
+  synapse.prerequisites: "lead-ux-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "skeleton screen layout, progress indication for multi-step processes, timeout ux, perceived performance instrumentation, loading state, optimistic ui, skeleton screen, perceived performance, how do i communicate that this is taking a long time"
 ---
 
 # UX — Performance Perception

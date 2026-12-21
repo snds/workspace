@@ -14,13 +14,15 @@ description: >
   relationships in the database. Not for: query optimization and index design
   on an existing schema (be-relational-db), authentication data models
   (be-auth-patterns), or analytical/warehouse schema (dsci-data-engineering).
-aliases: [be-data-modeling]
-tier: spoke
-domain: engineering
-hub: lead-backend-engineer
-prerequisites: [lead-backend-engineer]
-spec_version: "2.0"
-triggers: [aggregate root pattern, oltp schema design, multi-tenancy strategy, soft deletes, surrogate keys, bitemporal, audit trail architecture, shared schema, separate schema, database per tenant, deleted_at, archive table, uuid v4, uuid v7, bigserial]
+aliases:
+  - be-data-modeling
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-backend-engineer"
+  synapse.prerequisites: "lead-backend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "aggregate root pattern, oltp schema design, multi-tenancy strategy, soft deletes, surrogate keys, bitemporal, audit trail architecture, shared schema, separate schema, database per tenant, deleted_at, archive table, uuid v4, uuid v7, bigserial"
 ---
 
 # Be: Data Modeling

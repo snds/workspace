@@ -13,13 +13,15 @@ description: >
   building NLP or LLM-powered features in an enterprise product at production scale.
   This skill covers NLP/LLM engineering — not general ML serving infrastructure
   (dsci-ml-engineering), not LLM as a product management decision (pm-platform-api).
-aliases: [dsci-nlp-llm]
-spec_version: "2.0"
-tier: spoke
-domain: data
-hub: lead-data-scientist
-prerequisites: [lead-data-scientist]
-triggers: [text classification, sentiment analysis, few-shot prompting, vector databases, semantic search, dense retrieval, sparse retrieval, hybrid search]
+aliases:
+  - dsci-nlp-llm
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "data"
+  synapse.hub: "lead-data-scientist"
+  synapse.prerequisites: "lead-data-scientist"
+  synapse.triggers: "text classification, sentiment analysis, few-shot prompting, vector databases, semantic search, dense retrieval, sparse retrieval, hybrid search"
 ---
 
 # DSci: NLP & LLM Engineering

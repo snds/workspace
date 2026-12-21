@@ -6,16 +6,18 @@ description: >-
   security threat lenses on engineering designs. Wraps the claude-1337 arch-guild
   specialist agents (dijkstra, knuth, lamport, taleb, vector, etc.). Workspace owns
   triggers and doctrine; plugin owns agent depth.
-aliases: [arch-guild]
-triggers: [arch guild, architecture review, multi-voice review, dijkstra, lamport, knuth, engineering guild]
-tier: hub
-domain: engineering
-prerequisites: [eng-foundations]
-related: [eng, lead-backend-engineer, lead-frontend-engineer, lead-devops-engineer, lead-security-architect]
-defers_to: [framework-14, framework-13, framework-16, eng-foundations]
-rigor_role: multi-voice
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - arch-guild
+metadata:
+  synapse.triggers: "arch guild, architecture review, multi-voice review, dijkstra, lamport, knuth, engineering guild"
+  synapse.tier: "hub"
+  synapse.domain: "engineering"
+  synapse.prerequisites: "eng-foundations"
+  synapse.related: "eng, lead-backend-engineer, lead-frontend-engineer, lead-devops-engineer, lead-security-architect"
+  synapse.defers_to: "framework-14, framework-13, framework-16, eng-foundations"
+  synapse.rigor_role: "multi-voice"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Arch Guild — Multi-voice Engineering Review

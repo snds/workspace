@@ -12,12 +12,14 @@ description: >
   parallax, executive function, task initiation, task switching, planning, sequencing,
   breadcrumbs, shallow navigation, hypersensitivity, hyposensitivity, sensory diet,
   reduced contrast mode, low stimulation mode, environmental customization.
-aliases: [a11y-neurodiversity]
-tier: cross-cutting
-domain: accessibility
-hub: lead-accessibility-architect
-spec_version: "2.0"
-triggers: [autism spectrum condition, sensory processing, sensory sensitivity, sensory overload, consistent navigation, literal language, social cues in ui, tourette syndrome]
+aliases:
+  - a11y-neurodiversity
+metadata:
+  synapse.tier: "cross-cutting"
+  synapse.domain: "accessibility"
+  synapse.hub: "lead-accessibility-architect"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "autism spectrum condition, sensory processing, sensory sensitivity, sensory overload, consistent navigation, literal language, social cues in ui, tourette syndrome"
 ---
 
 # a11y-neurodiversity

@@ -6,12 +6,14 @@ description: >
   rigor, and reproducibility. The shared root beneath data science, ML, analytics,
   and experimentation work. Load BEFORE the data hub or its spokes. Triggers:
   data quality, statistics, uncertainty, causal inference, experimentation, bias.
-aliases: [data-foundations]
-triggers: [data quality, statistics, uncertainty, correlation causation, causal inference, experimentation, a/b test, bias, reproducibility, sampling]
-tier: foundation
-domain: data
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - data-foundations
+metadata:
+  synapse.triggers: "data quality, statistics, uncertainty, correlation causation, causal inference, experimentation, a/b test, bias, reproducibility, sampling"
+  synapse.tier: "foundation"
+  synapse.domain: "data"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Data Foundations

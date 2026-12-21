@@ -15,13 +15,15 @@ description: >
   Not for: Kubernetes resource design (Deployment, Service, Helm chart authoring)
   — route to devops-container-orchestration. Not for: secrets at the application
   auth layer — route to be-auth-patterns.
-aliases: [devops-infrastructure-as-code]
-tier: spoke
-domain: engineering
-hub: lead-devops-engineer
-prerequisites: [lead-devops-engineer]
-spec_version: "2.0"
-triggers: [remote state, s3 backend, dynamodb lock, terraform cloud, plan apply workflow, module versioning]
+aliases:
+  - devops-infrastructure-as-code
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-devops-engineer"
+  synapse.prerequisites: "lead-devops-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "remote state, s3 backend, dynamodb lock, terraform cloud, plan apply workflow, module versioning"
 ---
 
 # DevOps: Infrastructure as Code

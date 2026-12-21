@@ -9,13 +9,15 @@ description: >
   sequence, exit sequence, list animation, hero animation, overlapping transitions,
   choreographed onboarding, complex animation sequences, or any question about
   how multiple elements animate in relation to each other.
-aliases: [motion-choreography]
-tier: spoke
-domain: design
-hub: lead-motion-designer
-prerequisites: [lead-motion-designer]
-spec_version: "2.0"
-triggers: [stagger direction, sequencing multiple elements, timing relationships between elements, animation narrative arc, entrance sequence, exit sequence, list animation, hero animation]
+aliases:
+  - motion-choreography
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-motion-designer"
+  synapse.prerequisites: "lead-motion-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "stagger direction, sequencing multiple elements, timing relationships between elements, animation narrative arc, entrance sequence, exit sequence, list animation, hero animation"
 ---
 
 # Motion Choreography

@@ -7,13 +7,15 @@ description: >
   a chart label. The root beneath gd-typography, uid-type-for-screens, and the
   type-design spokes. Triggers: typography, type hierarchy, type scale, leading,
   measure, letterform, typeface classification, modular scale.
-aliases: [found-typography]
-triggers: [typography, type hierarchy, type scale, line leading, measure, letterform, typeface classification, modular scale, baseline, x-height]
-tier: foundation
-hub: design-foundations
-domain: design
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - found-typography
+metadata:
+  synapse.triggers: "typography, type hierarchy, type scale, line leading, measure, letterform, typeface classification, modular scale, baseline, x-height"
+  synapse.tier: "foundation"
+  synapse.hub: "design-foundations"
+  synapse.domain: "design"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Foundations — Typography

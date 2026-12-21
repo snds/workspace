@@ -9,13 +9,15 @@ description: >
   Effects Bodymovin, CSS transition vs CSS animation vs WAAPI, or any question
   about implementing animation in code. Programmatic video (Remotion) routes
   to motion-programmatic-video.
-aliases: [motion-tooling]
-tier: spoke
-domain: design
-hub: lead-motion-designer
-prerequisites: [lead-motion-designer]
-related: [motion-graphic-systems, motion-programmatic-video]
-spec_version: "2.0"
+aliases:
+  - motion-tooling
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-motion-designer"
+  synapse.prerequisites: "lead-motion-designer"
+  synapse.related: "motion-graphic-systems, motion-programmatic-video"
+  synapse.spec_version: "3.0"
 ---
 
 # Motion Tooling

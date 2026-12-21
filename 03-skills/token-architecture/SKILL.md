@@ -11,18 +11,22 @@ description: >
   multi-brand token architecture, adding a theme to a token system, or "subatomic". Measured by
   09-tools/token-audit.py. Strategy stays with ds-advisor; the Style Dictionary / Figma-sync pipeline
   with fe-design-tokens; drift/health ops with design-system-ops.
-aliases: [token-architecture, subatomic, three-tier-tokens]
-triggers: [subatomic, three-tier tokens, three tier tokens, token tiers, tier 3 tokens, tier-3 token, token naming algorithm, naming tokens, token naming convention, vanilla theme, core tokens, token czar, token czars, token governance, publish tier 1, token adoption, multi-brand tokens, new theme tokens, token-audit, token architecture, semantic tokens, name these tokens, name these semantic tokens, token names]
-tier: spoke
-domain: design
-hub: ds
-prerequisites: [ds]
-related: [fe-design-tokens, design-system-ops, design-engineer, ux-component-library, figma-variable-creation, ai-design-systems]
-governed_by: [qa, a11y-visual]
-defers_to: [framework-09, framework-13, ds]
-rigor_role: command-hub
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - token-architecture
+  - subatomic
+  - three-tier-tokens
+metadata:
+  synapse.triggers: "subatomic, three-tier tokens, three tier tokens, token tiers, tier 3 tokens, tier-3 token, token naming algorithm, naming tokens, token naming convention, vanilla theme, core tokens, token czar, token czars, token governance, publish tier 1, token adoption, multi-brand tokens, new theme tokens, token-audit, token architecture, semantic tokens, name these tokens, name these semantic tokens, token names"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "ds"
+  synapse.prerequisites: "ds"
+  synapse.related: "fe-design-tokens, design-system-ops, design-engineer, ux-component-library, figma-variable-creation, ai-design-systems"
+  synapse.governed_by: "qa, a11y-visual"
+  synapse.defers_to: "framework-09, framework-13, ds"
+  synapse.rigor_role: "command-hub"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Token architecture — procedure

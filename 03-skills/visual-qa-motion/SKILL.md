@@ -12,15 +12,17 @@ description: >-
   profiling technique (motion-performance), vestibular/neurological policy depth
   (motion-accessibility, a11y-neurodiversity), or page-load performance budgets
   (fe-perf-harness).
-aliases: [visual-qa-motion]
-triggers: [motion qa, motion review, animation review, animation audit, jank review, janky animation, transition review, reduced motion qa, reduced motion audit, animation feel, motion critique, stutter, dropped frames review, page transition review, slow modal animation, scroll animation audit, micro-interaction critique, respects reduced motion, frame budget review, compositing failures, scroll-linked jank, prefers-reduced-motion coverage, vestibular risk, flash risk, motion as sole feedback, focus during transitions, duration review, easing review, weight and inertia, choreography review, stagger review, interruption and reversal, entrance vs exit asymmetry]
-tier: cross-cutting
-domain: quality
-hub: lead-visual-qa
-related: [motion-performance, motion-accessibility, motion-principles, motion-graphic-systems, motion-programmatic-video, qa]
-rigor_role: multi-voice
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - visual-qa-motion
+metadata:
+  synapse.triggers: "motion qa, motion review, animation review, animation audit, jank review, janky animation, transition review, reduced motion qa, reduced motion audit, animation feel, motion critique, stutter, dropped frames review, page transition review, slow modal animation, scroll animation audit, micro-interaction critique, respects reduced motion, frame budget review, compositing failures, scroll-linked jank, prefers-reduced-motion coverage, vestibular risk, flash risk, motion as sole feedback, focus during transitions, duration review, easing review, weight and inertia, choreography review, stagger review, interruption and reversal, entrance vs exit asymmetry"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "quality"
+  synapse.hub: "lead-visual-qa"
+  synapse.related: "motion-performance, motion-accessibility, motion-principles, motion-graphic-systems, motion-programmatic-video, qa"
+  synapse.rigor_role: "multi-voice"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Visual QA — Motion

@@ -11,12 +11,13 @@ description: >
   computational design system. This skill ensures every decision considers the full
   ecosystem intent — it should load alongside workspace-bootstrap at session start
   for any Omni-related work.
-aliases: [omni-project]
-triggers: [omni app, omni project]
-spec_version: "2.0"
-tier: hub
-domain: design
-
+aliases:
+  - omni-project
+metadata:
+  synapse.triggers: "omni app, omni project"
+  synapse.spec_version: "3.0"
+  synapse.tier: "hub"
+  synapse.domain: "design"
 ---
 
 # Omni Project Context

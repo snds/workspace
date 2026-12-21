@@ -8,14 +8,16 @@ description: >
   read as real. Triggers: nebula, emission nebula, reflection nebula, dark nebula, planetary
   nebula, supernova remnant, galaxy, spiral arm, dust lane, interstellar medium, star forming,
   H-alpha, cosmic scale, parsec, light year.
-aliases: [sci-astro-structures]
-triggers: [nebula, emission nebula, reflection nebula, dark nebula, planetary nebula, supernova remnant, galaxy, spiral arm, dust lane, interstellar medium, star forming, h-alpha, cosmic scale, parsec, light year]
-tier: spoke
-hub: science-foundations
-domain: science
-prerequisites: [science-foundations]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - sci-astro-structures
+metadata:
+  synapse.triggers: "nebula, emission nebula, reflection nebula, dark nebula, planetary nebula, supernova remnant, galaxy, spiral arm, dust lane, interstellar medium, star forming, h-alpha, cosmic scale, parsec, light year"
+  synapse.tier: "spoke"
+  synapse.hub: "science-foundations"
+  synapse.domain: "science"
+  synapse.prerequisites: "science-foundations"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Astrophysics — Nebulae, Galaxies & Scale

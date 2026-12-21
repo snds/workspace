@@ -9,13 +9,15 @@ description: >
   evaluation), and enterprise SaaS / PLM pattern triage. Not the hub: general
   design-system asks route through `ds`; token tiers → token-architecture; component
   spec → ds-component-spec; generation → ds-generation-pipeline.
-aliases: [ds-advisor]
-triggers: [design system strategy, ds strategy, design system roadmap, triage the system, design system triage, too much to fix, component audit, ddr, design decision record, stakeholder buy-in, PLM, status color, design handoff, undocumented system, tribal knowledge]
-spec_version: "2.0"
-tier: spoke
-domain: design
-hub: ds
-prerequisites: [ds]
+aliases:
+  - ds-advisor
+metadata:
+  synapse.triggers: "design system strategy, ds strategy, design system roadmap, triage the system, design system triage, too much to fix, component audit, ddr, design decision record, stakeholder buy-in, PLM, status color, design handoff, undocumented system, tribal knowledge"
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "ds"
+  synapse.prerequisites: "ds"
 ---
 
 # Design Systems Advisor

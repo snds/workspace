@@ -10,18 +10,19 @@ description: >
   to design, frontend, backend, and devops, not bolted on. Use whenever the conversation touches
   security, threat modeling, auth, OWASP, vulnerabilities, secrets, or supply-chain risk.
   Complements the backend-specific be-security-posture.
-aliases: [lead-security-architect]
-triggers: [appsec, threat model, authentication, authorization, oauth, owasp, vulnerability, secrets, supply chain, csrf, xss, ssrf, least privilege, security review, security audit, fail closed, tenant isolation]
-tier: hub
-domain: security
-area: security
-prerequisites: [eng-foundations]
-related: [be-security-posture, lead-accessibility-architect, lead-backend-engineer, devops-ci-cd]
-surfaces: ["*"]
-defers_to: [framework-16, framework-13]
-rigor_role: command-hub
-spec_version: "2.2"
-
+aliases:
+  - lead-security-architect
+metadata:
+  synapse.triggers: "appsec, threat model, authentication, authorization, oauth, owasp, vulnerability, secrets, supply chain, csrf, xss, ssrf, least privilege, security review, security audit, fail closed, tenant isolation"
+  synapse.tier: "hub"
+  synapse.domain: "security"
+  synapse.area: "security"
+  synapse.prerequisites: "eng-foundations"
+  synapse.related: "be-security-posture, lead-accessibility-architect, lead-backend-engineer, devops-ci-cd"
+  synapse.surfaces: "*"
+  synapse.defers_to: "framework-16, framework-13"
+  synapse.rigor_role: "command-hub"
+  synapse.spec_version: "3.0"
 ---
 
 # Lead Security Architect

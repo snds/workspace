@@ -10,13 +10,17 @@ description: >
   Pages job. Pair with failure-mode-premortem for visual techniques; this
   skill is the sequence and CI-contract half. Fetch before claiming the next
   framework or project integer.
-aliases: [plan-ahead, order-of-operations, cds-then-proto]
-triggers: [order of operations, cds then proto, consume cds, pages build, follow-up pr, overlay vs main, first breaker, dual repo, squash leftover, re-export, implement this, open a pr, pull request, fix ci, merge conflict]
-tier: cross-cutting
-domain: workspace
-related: [workspace-bootstrap, failure-mode-premortem, close-out, self-improve, project-doc-pack]
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - plan-ahead
+  - order-of-operations
+  - cds-then-proto
+metadata:
+  synapse.triggers: "order of operations, cds then proto, consume cds, pages build, follow-up pr, overlay vs main, first breaker, dual repo, squash leftover, re-export, implement this, open a pr, pull request, fix ci, merge conflict"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "workspace"
+  synapse.related: "workspace-bootstrap, failure-mode-premortem, close-out, self-improve, project-doc-pack"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Plan Ahead

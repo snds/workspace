@@ -16,14 +16,15 @@ description: >
 
   Current Project Context: Legion (interstellar hard sci-fi game — factory
   management × 4X × RTS × narrative).
-aliases: [lead-game-developer]
-tier: hub
-domain: game
-area: game-development
-triggers: [game developer, web game, three.js game]
-spec_version: "2.0"
-prerequisites: [game-foundations, science-foundations]
-
+aliases:
+  - lead-game-developer
+metadata:
+  synapse.tier: "hub"
+  synapse.domain: "game"
+  synapse.area: "game-development"
+  synapse.triggers: "game developer, web game, three.js game"
+  synapse.spec_version: "3.0"
+  synapse.prerequisites: "game-foundations, science-foundations"
 ---
 
 # Lead Game Developer — Web Architecture Hub

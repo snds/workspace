@@ -7,17 +7,19 @@ description: >
   suggest_rules_for_context, or evaluate_design. This skill drives the MCP.
   It does not replace design-foundations, APCA contrast policy, /qa measurement,
   or a target system's own tokens. Do not copy rule bodies into the vault.
-aliases: [designparser]
-triggers: [designparser, designparser rules, what rules apply, suggest_rules_for_context, evaluate_design]
-tier: cross-cutting
-domain: design
-prerequisites: [design-foundations]
-related: [lead-ui-designer, lead-ux-designer, qa, a11y-visual]
-defers_to: [framework-06, framework-13, a11y-visual, uid-color-for-ui]
-requires: [designparser-mcp]
-rigor_role: measurement
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - designparser
+metadata:
+  synapse.triggers: "designparser, designparser rules, what rules apply, suggest_rules_for_context, evaluate_design"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "design"
+  synapse.prerequisites: "design-foundations"
+  synapse.related: "lead-ui-designer, lead-ux-designer, qa, a11y-visual"
+  synapse.defers_to: "framework-06, framework-13, a11y-visual, uid-color-for-ui"
+  synapse.requires: "designparser-mcp"
+  synapse.rigor_role: "measurement"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # DesignParser — call the rules, do not vendor them

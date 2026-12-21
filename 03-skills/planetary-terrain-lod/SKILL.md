@@ -7,15 +7,17 @@ description: >
   planet-horizon culling, and per-patch local-origin precision. Owns the planet hero body's geometry
   and surface detail. Triggers: planetary terrain, cube-sphere, quadtree LOD, CDLOD, chunked LOD,
   geometry clipmaps, terrain LOD, heightfield, procedural planet surface, triplanar, horizon culling.
-aliases: [planetary-terrain-lod]
-triggers: [planetary terrain, planet surface, cube-sphere, cube sphere, quadtree lod, cdlod, chunked lod, geometry clipmaps, terrain lod, heightfield, displacement, procedural planet, triplanar, horizon culling, ridged multifractal, terrain morph]
-tier: spoke
-hub: lead-game-developer
-domain: game
-prerequisites: [realtime-render-performance]
-related: [glsl-shader-architect, game-scale-traversal, atmospheric-scattering-and-clouds]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - planetary-terrain-lod
+metadata:
+  synapse.triggers: "planetary terrain, planet surface, cube-sphere, cube sphere, quadtree lod, cdlod, chunked lod, geometry clipmaps, terrain lod, heightfield, displacement, procedural planet, triplanar, horizon culling, ridged multifractal, terrain morph"
+  synapse.tier: "spoke"
+  synapse.hub: "lead-game-developer"
+  synapse.domain: "game"
+  synapse.prerequisites: "realtime-render-performance"
+  synapse.related: "glsl-shader-architect, game-scale-traversal, atmospheric-scattering-and-clouds"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Planetary Terrain LOD — cube-sphere surface, orbit → near-surface

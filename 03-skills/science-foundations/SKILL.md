@@ -8,12 +8,14 @@ description: >
   rendering, and data science. Triggers: applied math, physics engine, game physics,
   physics simulation, linear algebra, vector math, matrix math, quaternion, numerical simulation,
   numerical methods, numerical integration, probability distribution, Monte Carlo, collision detection.
-aliases: [science-foundations]
-triggers: [applied math, physics engine, game physics, physics simulation, linear algebra, vector math, matrix math, quaternion, transform matrix, numerical simulation, numerical methods, numerical integration, probability distribution, monte carlo, collision detection, classical mechanics]
-tier: foundation
-domain: science
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - science-foundations
+metadata:
+  synapse.triggers: "applied math, physics engine, game physics, physics simulation, linear algebra, vector math, matrix math, quaternion, transform matrix, numerical simulation, numerical methods, numerical integration, probability distribution, monte carlo, collision detection, classical mechanics"
+  synapse.tier: "foundation"
+  synapse.domain: "science"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Science Foundations

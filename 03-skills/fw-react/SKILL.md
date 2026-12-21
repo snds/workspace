@@ -11,16 +11,18 @@ description: >
   and Vue/Angular/Svelte DS implementations. If the user mentions "React", "JSX",
   "hooks", "Suspense", "useTransition", "RSC", "TanStack Query", or is working on a
   DS that targets React — use this skill.
-pinned_version: "19.1.0"
-pinned_date: "2026-04-22"
-changelog_url: "https://github.com/facebook/react/releases"
-aliases: [fw-react]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [usetransition, react hooks, react 19, react server components]
+aliases:
+  - fw-react
+metadata:
+  synapse.pinned_version: "19.1.0"
+  synapse.pinned_date: "2026-04-22"
+  synapse.changelog_url: "https://github.com/facebook/react/releases"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "usetransition, react hooks, react 19, react server components"
 ---
 
 # React — Framework Skill

@@ -2,13 +2,15 @@
 name: figma-error-troubleshooting
 description: >
   Identifying and resolving errors across the Figma Plugin API, MCP server, and REST API.
-aliases: [figma-error-troubleshooting]
-tier: spoke
-domain: design
-hub: figma
-prerequisites: [figma]
-spec_version: "2.0"
-triggers: [figma plugin error, figma mcp error, figma api error]
+aliases:
+  - figma-error-troubleshooting
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "figma"
+  synapse.prerequisites: "figma"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "figma plugin error, figma mcp error, figma api error"
 ---
 
 # Figma API Error Troubleshooting

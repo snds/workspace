@@ -8,14 +8,16 @@ description: >
   How these bodies actually look + why, so a hard-SF render is plausible. Triggers: star,
   stellar classification, color temperature, HR diagram, binary star, black hole, accretion
   disk, gravitational lensing, neutron star, pulsar, gas giant, exoplanet, blackbody.
-aliases: [sci-astro-objects]
-triggers: [star, stellar classification, color temperature, hr diagram, binary star, black hole, accretion disk, gravitational lensing, neutron star, pulsar, gas giant, exoplanet, blackbody, relativistic beaming]
-tier: spoke
-hub: science-foundations
-domain: science
-prerequisites: [science-foundations]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - sci-astro-objects
+metadata:
+  synapse.triggers: "star, stellar classification, color temperature, hr diagram, binary star, black hole, accretion disk, gravitational lensing, neutron star, pulsar, gas giant, exoplanet, blackbody, relativistic beaming"
+  synapse.tier: "spoke"
+  synapse.hub: "science-foundations"
+  synapse.domain: "science"
+  synapse.prerequisites: "science-foundations"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Astrophysics — Stellar & Compact Objects

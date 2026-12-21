@@ -13,13 +13,15 @@ description: >
   loads, also load the relevant hub skill (lead-game-designer, lead-art-director, or
   lead-game-developer) based on the topic. If the topic is unclear, load lead-game-designer
   as the default.
-aliases: [legion-project]
-triggers: [legion game, game project, tutorial design]
-spec_version: "2.0"
-tier: hub
-domain: game
-area: legion
-prerequisites: [science-foundations, imaging-foundations]
+aliases:
+  - legion-project
+metadata:
+  synapse.triggers: "legion game, game project, tutorial design"
+  synapse.spec_version: "3.0"
+  synapse.tier: "hub"
+  synapse.domain: "game"
+  synapse.area: "legion"
+  synapse.prerequisites: "science-foundations, imaging-foundations"
 ---
 
 # Legion Project Context

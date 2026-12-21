@@ -11,13 +11,15 @@ description: >
   texture, or any question about how to draw a letter correctly for a text face.
   Spoke of `lead-type-designer`. For icon glyph construction, use
   `variable-icon-font-architect`/`lead-vector-designer`.
-aliases: [type-letterform-construction]
-tier: spoke
-domain: design
-hub: lead-type-designer
-prerequisites: [lead-type-designer]
-spec_version: "2.0"
-triggers: [drawing specific letterforms, letterform quality, stem weight decisions, overshoot values, counter design, optical corrections built into construction, g2 curvature continuity, node placement for text glyphs]
+aliases:
+  - type-letterform-construction
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-type-designer"
+  synapse.prerequisites: "lead-type-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "drawing specific letterforms, letterform quality, stem weight decisions, overshoot values, counter design, optical corrections built into construction, g2 curvature continuity, node placement for text glyphs"
 ---
 
 # Type Letterform Construction

@@ -13,12 +13,14 @@ description: >
   error messages, help text, instructions, memory load, sustained attention, cognitive
   fatigue, TBI, traumatic brain injury, dementia, Alzheimer's, intellectual disability,
   executive function, planning, task initiation, time awareness, timeout warnings.
-aliases: [a11y-cognitive]
-tier: cross-cutting
-domain: accessibility
-hub: lead-accessibility-architect
-spec_version: "2.0"
-triggers: [cognitive accessibility, cognitive load, extraneous load, attention deficit, working memory, reading disability, reading difficulty, plain language]
+aliases:
+  - a11y-cognitive
+metadata:
+  synapse.tier: "cross-cutting"
+  synapse.domain: "accessibility"
+  synapse.hub: "lead-accessibility-architect"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "cognitive accessibility, cognitive load, extraneous load, attention deficit, working memory, reading disability, reading difficulty, plain language"
 ---
 
 # a11y-cognitive

@@ -8,13 +8,15 @@ description: >
   simulation, rigid body, collision detection, collision response, collision impulse, impulse solver,
   apply an impulse, restitution, friction coefficient,
   constraint solver, fixed timestep, kinematics, rigid-body dynamics, broadphase, AABB, GJK.
-aliases: [sci-physics-simulation]
-triggers: [physics engine, game physics, physics simulation, rigid body, collision detection, collision response, collision impulse, impulse solver, apply an impulse, restitution, friction coefficient, constraint solver, physics constraint, fixed timestep, kinematics, rigid-body dynamics, broadphase, aabb, gjk]
-tier: foundation
-hub: science-foundations
-domain: science
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - sci-physics-simulation
+metadata:
+  synapse.triggers: "physics engine, game physics, physics simulation, rigid body, collision detection, collision response, collision impulse, impulse solver, apply an impulse, restitution, friction coefficient, constraint solver, physics constraint, fixed timestep, kinematics, rigid-body dynamics, broadphase, aabb, gjk"
+  synapse.tier: "foundation"
+  synapse.hub: "science-foundations"
+  synapse.domain: "science"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Foundations — Physics Simulation

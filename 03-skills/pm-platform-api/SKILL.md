@@ -14,13 +14,15 @@ description: >
   "integration ecosystem", "iPaaS", "Zapier", "Workato", "extensibility",
   "custom fields", "open API", "developer experience", "SSO", "SCIM",
   "audit log", "platformize", "platform vs. product".
-aliases: [pm-platform-api]
-spec_version: "2.0"
-tier: spoke
-domain: product
-hub: lead-product-manager
-prerequisites: [lead-product-manager]
-triggers: [platform strategy, api product, api versioning, deprecation policy, integration ecosystem, developer experience]
+aliases:
+  - pm-platform-api
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "product"
+  synapse.hub: "lead-product-manager"
+  synapse.prerequisites: "lead-product-manager"
+  synapse.triggers: "platform strategy, api product, api versioning, deprecation policy, integration ecosystem, developer experience"
 ---
 
 # PM Platform & API

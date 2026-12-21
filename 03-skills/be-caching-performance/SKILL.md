@@ -14,13 +14,15 @@ description: >
   (be-relational-db handles query optimization, cross-reference here for
   application-layer decisions), prediction caching for ML inference
   (dsci-ml-engineering), or semantic caching for LLM responses (dsci-nlp-llm).
-aliases: [be-caching-performance]
-tier: spoke
-domain: engineering
-hub: lead-backend-engineer
-prerequisites: [lead-backend-engineer]
-spec_version: "2.0"
-triggers: [cache invalidation, cache-aside, write-through cache, cache stampede, thundering herd, connection pooling, pgbouncer, stale-while-revalidate, probabilistic early expiry, redis sorted sets, redis pub/sub, redis streams, hash slot routing, s-maxage, no-store vs. no-cache, invalidation on deploy, p99 latency]
+aliases:
+  - be-caching-performance
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-backend-engineer"
+  synapse.prerequisites: "lead-backend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "cache invalidation, cache-aside, write-through cache, cache stampede, thundering herd, connection pooling, pgbouncer, stale-while-revalidate, probabilistic early expiry, redis sorted sets, redis pub/sub, redis streams, hash slot routing, s-maxage, no-store vs. no-cache, invalidation on deploy, p99 latency"
 ---
 
 # Be: Caching & Performance

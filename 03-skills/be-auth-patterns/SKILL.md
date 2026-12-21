@@ -14,13 +14,15 @@ description: >
   who can do what, how they prove it, and how you record that they did it.
   Not for: session management in a web framework (handled at app layer),
   encryption at rest (infrastructure concern), or network-level security.
-aliases: [be-auth-patterns]
-tier: spoke
-domain: engineering
-hub: lead-backend-engineer
-prerequisites: [lead-backend-engineer]
-spec_version: "2.0"
-triggers: [client credentials flow, refresh token rotation, token storage security, oauth 2.0, pkce, jwt claims, scim provisioning, saml, token introspection, google zanzibar, openfga, sp-initiated sso, idp-initiated sso, just-in-time provisioning]
+aliases:
+  - be-auth-patterns
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-backend-engineer"
+  synapse.prerequisites: "lead-backend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "client credentials flow, refresh token rotation, token storage security, oauth 2.0, pkce, jwt claims, scim provisioning, saml, token introspection, google zanzibar, openfga, sp-initiated sso, idp-initiated sso, just-in-time provisioning"
 ---
 
 # Be: Auth Patterns

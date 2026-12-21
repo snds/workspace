@@ -11,24 +11,26 @@ description: >-
   "plan the deprecation", "design-system health", "write the DDR", or any system-level
   design decision. Not for judging a rendered interface (/qa), Figma canvas authoring
   (/figma), or code-side component questions (design-engineer, a lens).
+license: Apache-2.0
 user-invocable: true
 argument-hint: "[audit|triage|tokens|spec|generate|document] [target: packages/ui|tokens.json|component|diff|figma] [--lens tokens|anatomy|governance|a11y] [--level a|aa|aaa] [--out <path>] [--dry]"
-license: Apache-2.0
+aliases:
+  - ds
+  - design-system-hub
 metadata:
-  hub: true
-  family: design-system
-  poc: false
-  version: 0.2.0
-aliases: [ds, design-system-hub]
-area: design-system
-triggers: [ds hub, design system, design systems, design system decision, token decision, write the ddr, token architecture, design token, design tokens, semantic token, semantic tokens, design-system health, our design system, system governance]
-related: [close-out, ux-component-library, infod-design-system-patterns, figma, design-engineer]
-governed_by: [qa]
-rigor_role: command-hub
-spec_version: "2.2"
-tier: hub
-domain: design
-prerequisites: [design-foundations]
+  hub: "true"
+  family: "design-system"
+  poc: "false"
+  version: "0.2.0"
+  synapse.area: "design-system"
+  synapse.triggers: "ds hub, design system, design systems, design system decision, token decision, write the ddr, token architecture, design token, design tokens, semantic token, semantic tokens, design-system health, our design system, system governance"
+  synapse.related: "close-out, ux-component-library, infod-design-system-patterns, figma, design-engineer"
+  synapse.governed_by: "qa"
+  synapse.rigor_role: "command-hub"
+  synapse.spec_version: "3.0"
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.prerequisites: "design-foundations"
 ---
 
 # /ds — Design-System Hub

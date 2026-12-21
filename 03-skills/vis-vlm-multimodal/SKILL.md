@@ -7,14 +7,18 @@ description: >
   RAG. How to prompt, ground, and evaluate VLMs — and where they hallucinate. Reach here for "describe /
   ask about / search / reason over images with language." Triggers: VLM, vision language, CLIP,
   multimodal, image captioning, VQA, visual grounding, OCR, document understanding, embeddings, zero-shot.
-aliases: [vis-vlm-multimodal, vlm, multimodal-vision]
-triggers: [vlm, vision language model, clip, multimodal, image captioning, visual question answering, vqa, visual grounding, open vocabulary, ocr, document understanding, image embedding, zero-shot classification, image retrieval, multimodal rag]
-tier: spoke
-hub: vision-foundations
-domain: vision
-prerequisites: [data-foundations]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - vis-vlm-multimodal
+  - vlm
+  - multimodal-vision
+metadata:
+  synapse.triggers: "vlm, vision language model, clip, multimodal, image captioning, visual question answering, vqa, visual grounding, open vocabulary, ocr, document understanding, image embedding, zero-shot classification, image retrieval, multimodal rag"
+  synapse.tier: "spoke"
+  synapse.hub: "vision-foundations"
+  synapse.domain: "vision"
+  synapse.prerequisites: "data-foundations"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Vision — Vision-Language & Multimodal

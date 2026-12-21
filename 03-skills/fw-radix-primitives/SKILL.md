@@ -10,16 +10,18 @@ description: >
   primitives, debugging Radix-specific behavior, or discussing the behavioral contract
   of headless components. If the user mentions "Radix", "@radix-ui/react-*",
   "headless components", or any Radix primitive name — use this skill.
-pinned_version: "radix-ui@1.4.3"
-pinned_date: "2026-03-26"
-changelog_url: "https://github.com/radix-ui/primitives/releases"
-aliases: [fw-radix-primitives]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [headless components, radix, radix primitives]
+aliases:
+  - fw-radix-primitives
+metadata:
+  synapse.pinned_version: "radix-ui@1.4.3"
+  synapse.pinned_date: "2026-03-26"
+  synapse.changelog_url: "https://github.com/radix-ui/primitives/releases"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "headless components, radix, radix primitives"
 ---
 
 # Radix UI Primitives — Framework Skill

@@ -14,12 +14,14 @@ description: >
   review, or any pixel-level screen quality evaluation. Sub-specialties include:
   typography QA (interface context), iconography QA (UI context), component
   state coverage, design token compliance, dark mode QA. Spoke of lead-visual-qa.
-aliases: [visual-qa-ui-design]
-tier: cross-cutting
-domain: quality
-hub: lead-visual-qa
-spec_version: "2.0"
-triggers: [screen compositions, ui component visual quality, design system adherence, responsive layout behavior, token application]
+aliases:
+  - visual-qa-ui-design
+metadata:
+  synapse.tier: "cross-cutting"
+  synapse.domain: "quality"
+  synapse.hub: "lead-visual-qa"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "screen compositions, ui component visual quality, design system adherence, responsive layout behavior, token application"
 ---
 
 # Visual QA — UI Design

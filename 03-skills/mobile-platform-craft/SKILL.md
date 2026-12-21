@@ -8,15 +8,17 @@ description: >
   decisions and platform-quality reviews. Triggers: native vs cross-platform, flutter,
   offline first, app lifecycle, mobile performance, battery, push notifications,
   permissions, deep linking, app store submission.
-aliases: [mobile-platform-craft]
-triggers: [native vs cross-platform, flutter, offline first, app lifecycle, mobile performance, battery drain, battery life, push notifications, runtime permissions, app permissions, deep linking, app store submission]
-tier: spoke
-hub: lead-mobile-engineer
-domain: engineering
-prerequisites: [lead-mobile-engineer]
-governed_by: [a11y-motor-physical]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - mobile-platform-craft
+metadata:
+  synapse.triggers: "native vs cross-platform, flutter, offline first, app lifecycle, mobile performance, battery drain, battery life, push notifications, runtime permissions, app permissions, deep linking, app store submission"
+  synapse.tier: "spoke"
+  synapse.hub: "lead-mobile-engineer"
+  synapse.domain: "engineering"
+  synapse.prerequisites: "lead-mobile-engineer"
+  synapse.governed_by: "a11y-motor-physical"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Mobile — Platform Craft (stack-agnostic)

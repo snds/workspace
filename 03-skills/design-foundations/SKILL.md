@@ -7,12 +7,14 @@ description: >
   spoke so specialty work inherits the principles instead of re-deriving them.
   Triggers whenever design, visual, UI, UX, layout, color, type, composition,
   hierarchy, or aesthetic judgment is in play.
-aliases: [design-foundations]
-triggers: [design foundations, visual design, ui, ux, layout, color, typography, composition, hierarchy, contrast, gestalt, aesthetic, design critique]
-tier: foundation
-domain: design
-surfaces: ["*"]
-spec_version: "2.1"
+aliases:
+  - design-foundations
+metadata:
+  synapse.triggers: "design foundations, visual design, ui, ux, layout, color, typography, composition, hierarchy, contrast, gestalt, aesthetic, design critique"
+  synapse.tier: "foundation"
+  synapse.domain: "design"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Design Foundations

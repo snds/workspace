@@ -12,13 +12,15 @@ description: >
   Not for: token architecture design decisions and naming strategy (ds-advisor, token-architecture),
   component implementation that consumes tokens (fe-component-architecture),
   or visual design system decisions (lead-ui-designer).
-hub: lead-frontend-engineer
-aliases: [fe-design-tokens]
-tier: spoke
-domain: engineering
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [style dictionary configuration, figma tokens, token studio export, dtcg format, css custom property cascading, component scope vs root scope, css layer specificity management, javascript token consumption for animation, emotion theme object shape, styled-components theme object shape, tailwind config extension from token json, color-scheme property, fouc prevention, token semantic versioning, token deprecation patterns, token changelog generation]
+aliases:
+  - fe-design-tokens
+metadata:
+  synapse.hub: "lead-frontend-engineer"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "style dictionary configuration, figma tokens, token studio export, dtcg format, css custom property cascading, component scope vs root scope, css layer specificity management, javascript token consumption for animation, emotion theme object shape, styled-components theme object shape, tailwind config extension from token json, color-scheme property, fouc prevention, token semantic versioning, token deprecation patterns, token changelog generation"
 ---
 
 # Fe: Design Tokens

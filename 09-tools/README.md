@@ -17,6 +17,35 @@ python3 09-tools/build-registry.py            # regenerate
 python3 09-tools/build-registry.py --check    # CI: fail on drift or invalid graph
 ```
 
+Frontmatter contract 3.0: graph keys are read from `metadata` as `synapse.<key>` strings
+(a list is comma-separated). A top-level copy of a key still reads, and wins.
+
+## skill-spec-check.py
+
+Every `03-skills/*/SKILL.md` passes the Agent Skills spec plus the client keys declared in
+`02-shared-references/skill-client-keys.json`. Runs the reference validator (`skills-ref`,
+`pip install skills-ref==0.1.1`) when it is installed, else a stdlib mirror of the same rules;
+the output names the engine. CI pins and runs both.
+
+```
+python3 09-tools/skill-spec-check.py                      # auto engine
+python3 09-tools/skill-spec-check.py --engine skills-ref  # exit 2 when not installed
+python3 09-tools/skill-spec-check.py --self-test
+```
+
+## migrate-skill-fields.py
+
+Moves graph keys from the top level into `metadata` as `synapse.<key>` (contract 3.0). Mechanical
+and lossless: name, description and body are copied byte for byte, and each moved file is re-read
+through build-registry's parser and must give the same values before it is written. Prose that
+steers the agent (`migration_note`) moves into the body instead. Idempotent.
+
+```
+python3 09-tools/migrate-skill-fields.py                       # dry run
+python3 09-tools/migrate-skill-fields.py --apply [--only a,b]  # write (pilot with --only)
+python3 09-tools/migrate-skill-fields.py --check               # CI: fail on an unmigrated skill
+```
+
 ## review-harness.py
 
 The one review and security harness for every engineering project (framework 16, Scan in CI).

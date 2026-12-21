@@ -9,13 +9,15 @@ description: >
   chart type to use for a specific data structure and audience, when a chart
   type is inappropriate or misleading, how to annotate a chart for clarity, or
   when to use small multiples vs. animation vs. interaction.
-hub: lead-information-designer
-aliases: [infod-statistical-viz]
-tier: spoke
-domain: design
-prerequisites: [lead-information-designer]
-spec_version: "2.0"
-triggers: [reference lines, legend-within-chart principle, small multiples]
+aliases:
+  - infod-statistical-viz
+metadata:
+  synapse.hub: "lead-information-designer"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.prerequisites: "lead-information-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "reference lines, legend-within-chart principle, small multiples"
 ---
 
 # Statistical Visualization

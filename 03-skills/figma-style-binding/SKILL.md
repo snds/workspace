@@ -2,13 +2,15 @@
 name: figma-style-binding
 description: >
   Binding variables to Figma styles and the clone-modify-reassign pattern for the ReadonlyArray fills/strokes/effects — prevents the most common Plugin API failures.
-aliases: [figma-style-binding]
-tier: spoke
-domain: design
-hub: figma
-prerequisites: [figma]
-spec_version: "2.0"
-triggers: [bind variables to styles, readonlyarray fills, clone-modify-reassign]
+aliases:
+  - figma-style-binding
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "figma"
+  synapse.prerequisites: "figma"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "bind variables to styles, readonlyarray fills, clone-modify-reassign"
 ---
 
 # Figma Style Binding and Immutability Rules

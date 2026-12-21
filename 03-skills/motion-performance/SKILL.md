@@ -10,14 +10,15 @@ description: >
   synchronous layout, DevTools Performance panel, Layer panel, paint flashing,
   frame budget, 120fps/ProMotion, Web Animations API vs CSS vs GSAP performance,
   MotionScore, or any question about why an animation is slow and how to fix it.
-aliases: [motion-performance]
-triggers:
-  - motionscore
-tier: spoke
-domain: design
-hub: lead-motion-designer
-prerequisites: [lead-motion-designer]
-spec_version: "2.0"
+aliases:
+  - motion-performance
+metadata:
+  synapse.triggers: "motionscore"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-motion-designer"
+  synapse.prerequisites: "lead-motion-designer"
+  synapse.spec_version: "3.0"
 ---
 
 # Motion Performance

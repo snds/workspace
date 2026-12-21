@@ -13,14 +13,16 @@ description: >
   components", "review Figma against source", "grade Figma library", "Figma
   visual QA", "Figma generation review", "design-engineer audit", "spec gap",
   "state coverage", "variant audit", "shadcn parity in Figma".
-aliases: [figma-source-audit]
-spec_version: "2.1"
-tier: spoke
-domain: design
-hub: figma
-prerequisites: [figma]
-requires: [figma-mcp]
-triggers: [audit figma file, audit components, review figma against source, grade figma library, figma visual qa, figma generation review, design-engineer audit]
+aliases:
+  - figma-source-audit
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "figma"
+  synapse.prerequisites: "figma"
+  synapse.requires: "figma-mcp"
+  synapse.triggers: "audit figma file, audit components, review figma against source, grade figma library, figma visual qa, figma generation review, design-engineer audit"
 ---
 
 # Figma source-audit — methodology

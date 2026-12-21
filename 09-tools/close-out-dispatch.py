@@ -295,7 +295,8 @@ DIFF_CLASSES: dict[str, dict] = {
     "skills": {
         "globs": ["03-skills/**"],
         "owns": ["build-registry.py --check", "build-related.py --check", "build-trigger-routes.py --check",
-                 "build-local-skill-plugin.py --check", "close-out-dispatch.py --check"],
+                 "build-local-skill-plugin.py --check", "close-out-dispatch.py --check",
+                 "skill-spec-check.py", "migrate-skill-fields.py --check"],
         "tree": ["evaluate-skill-routing.py --check", "validate-links.py", "validate-capabilities.py --check",
                  "skill-loadset.py --self-test", "validate-integrity.py"],
     },

@@ -9,13 +9,15 @@ description: >
   in interfaces, WebGL for UI, spatial transitions, modal rise, depth hierarchy in
   flat design, Z-axis motion, or any question involving depth, perspective, or
   three-dimensional reasoning in a 2D screen context.
-aliases: [motion-3d-spatial]
-tier: spoke
-domain: design
-hub: lead-motion-designer
-prerequisites: [lead-motion-designer, imaging-foundations]
-spec_version: "2.0"
-triggers: [css 3d transforms, transform-style: preserve-3d, card flip animation, parallax effects, depth layers, scroll-linked 3d, three.js in interfaces, webgl for ui]
+aliases:
+  - motion-3d-spatial
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-motion-designer"
+  synapse.prerequisites: "lead-motion-designer, imaging-foundations"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "css 3d transforms, transform-style: preserve-3d, card flip animation, parallax effects, depth layers, scroll-linked 3d, three.js in interfaces, webgl for ui"
 ---
 
 # Motion 3D Spatial

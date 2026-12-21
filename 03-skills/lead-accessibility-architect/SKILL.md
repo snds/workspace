@@ -9,14 +9,15 @@ description: >
   ADA, Section 508, inclusive design, screen readers, keyboard navigation, assistive
   technology, ARIA, captions, color contrast, neurodiversity, cognitive accessibility,
   accessibility audits, or VPATs.
-aliases: [lead-accessibility-architect]
-tier: hub
-domain: accessibility
-area: accessibility
-prerequisites: [design-foundations]
-triggers: [accessibility architect, wcag audit, screen reader path, inclusive design, is this accessible, modal accessible, is this modal accessible, accessibility review, a11y, wcag, ada, section 508, universal design, screen reader, motor impairment, cognitive accessibility, visual impairment, low vision, blindness, deafness, hearing impairment, autism, adhd, dyslexia, anxiety design, cognitive load, assistive technology, nvda, jaws, voiceover, talkback, switch access, voice control, dragon naturallyspeaking, en 301 549, eaa, accessibility audit, aria, accessible design, disability, perceivable, operable, understandable, robust, pour, vpat, acr, axe-core, wave, lighthouse accessibility, focus management, skip navigation, alt text, captions, transcripts, color contrast, target size, touch target, neurodiversity, sensory processing, executive function, plain language, curb cut effect]
-spec_version: "2.0"
-
+aliases:
+  - lead-accessibility-architect
+metadata:
+  synapse.tier: "hub"
+  synapse.domain: "accessibility"
+  synapse.area: "accessibility"
+  synapse.prerequisites: "design-foundations"
+  synapse.triggers: "accessibility architect, wcag audit, screen reader path, inclusive design, is this accessible, modal accessible, is this modal accessible, accessibility review, a11y, wcag, ada, section 508, universal design, screen reader, motor impairment, cognitive accessibility, visual impairment, low vision, blindness, deafness, hearing impairment, autism, adhd, dyslexia, anxiety design, cognitive load, assistive technology, nvda, jaws, voiceover, talkback, switch access, voice control, dragon naturallyspeaking, en 301 549, eaa, accessibility audit, aria, accessible design, disability, perceivable, operable, understandable, robust, pour, vpat, acr, axe-core, wave, lighthouse accessibility, focus management, skip navigation, alt text, captions, transcripts, color contrast, target size, touch target, neurodiversity, sensory processing, executive function, plain language, curb cut effect"
+  synapse.spec_version: "3.0"
 ---
 
 # Lead Accessibility Architect

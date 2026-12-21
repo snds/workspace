@@ -9,16 +9,18 @@ description: >
   framework #19. Use for "research this", a literature review, "what does the evidence say",
   deep research, or a research finding to write up. User research with participants routes to
   ux-research-synthesis; statistics and experiments to lead-data-scientist.
-aliases: [lead-research]
-triggers: [research this, literature review, what does the evidence say, research finding, deep research, research question, evidence review]
-tier: hub
-domain: research
-area: research
-prerequisites: [research-foundations]
-related: [ux-research-synthesis, ia-research-methods, pm-discovery-research, lead-data-scientist, self-improve]
-rigor_role: command-hub
-defers_to: [framework-04, framework-15, framework-19]
-spec_version: "2.2"
+aliases:
+  - lead-research
+metadata:
+  synapse.triggers: "research this, literature review, what does the evidence say, research finding, deep research, research question, evidence review"
+  synapse.tier: "hub"
+  synapse.domain: "research"
+  synapse.area: "research"
+  synapse.prerequisites: "research-foundations"
+  synapse.related: "ux-research-synthesis, ia-research-methods, pm-discovery-research, lead-data-scientist, self-improve"
+  synapse.rigor_role: "command-hub"
+  synapse.defers_to: "framework-04, framework-15, framework-19"
+  synapse.spec_version: "3.0"
 ---
 
 # Lead Research

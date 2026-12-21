@@ -10,15 +10,18 @@ description: >
   repeatable system rather than one application at a time. Workspace wrapper: routes to the
   canonical agent skill and states the real preconditions (external repo, Node, Playwright, Go,
   Claude Code slash commands). Spoke of job-search-strategist.
-aliases: [career-ops-job-search, career-ops]
-triggers: [career-ops, career ops, job search automation, scan portals, portal scanner, batch evaluate, batch offers, offer scoring, offer grade, application tracker, pipeline status, generate cv pdf, ats pdf, job search dashboard, linkedin outreach, company research report]
-tier: spoke
-domain: career
-hub: job-search-strategist
-prerequisites: [job-search-strategist]
-related: [job-application-optimizer]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - career-ops-job-search
+  - career-ops
+metadata:
+  synapse.triggers: "career-ops, career ops, job search automation, scan portals, portal scanner, batch evaluate, batch offers, offer scoring, offer grade, application tracker, pipeline status, generate cv pdf, ats pdf, job search dashboard, linkedin outreach, company research report"
+  synapse.tier: "spoke"
+  synapse.domain: "career"
+  synapse.hub: "job-search-strategist"
+  synapse.prerequisites: "job-search-strategist"
+  synapse.related: "job-application-optimizer"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Career-Ops Job Search (workspace wrapper)

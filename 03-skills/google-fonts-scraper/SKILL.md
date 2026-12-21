@@ -1,13 +1,16 @@
 ---
 name: google-fonts-scraper
 description: Scraping the Google Fonts website (fonts.google.com/icons) for icon metadata with Selenium. Use when building tools that need Material Symbols/Icons categories, tags, codepoints, or icon lists — Part 2 (Metadata Scraper) of the Material Symbols automation suite. Covers the metadata API, virtual scrolling, flyout tag extraction, fresh-page-per-category, name normalization, and DOM navigation patterns. Use Selenium (not Playwright) for macOS compatibility.
-aliases: [google-fonts-scraper, google-fonts-web-scraping]
-triggers: [google fonts scraper, google fonts scraping]
-spec_version: "2.0"
-tier: spoke
-domain: design
-hub: material-symbols-project
-prerequisites: [material-symbols-project]
+aliases:
+  - google-fonts-scraper
+  - google-fonts-web-scraping
+metadata:
+  synapse.triggers: "google fonts scraper, google fonts scraping"
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "material-symbols-project"
+  synapse.prerequisites: "material-symbols-project"
 ---
 
 # Google Fonts Scraping

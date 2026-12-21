@@ -7,14 +7,18 @@ description: >
   and monitoring for drift. Reach here for "run CV on a stream / a million frames / a drone / a
   camera in the field." Triggers: video pipeline, real-time inference, frame sampling, batching,
   ffmpeg decode, tiling, SAHI, edge deployment, TensorRT, ONNX, drift monitoring, MLOps vision.
-aliases: [vis-video-pipelines, cv-pipelines, video-cv]
-triggers: [video pipeline, real-time inference, frame sampling, batching, video decode, ffmpeg, decord, tiling, sahi, aerial, drone footage, edge deployment, tensorrt, onnx, coreml, quantization, drift monitoring, dataset ops, annotation pipeline, mlops vision]
-tier: spoke
-hub: vision-foundations
-domain: vision
-prerequisites: [data-foundations]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - vis-video-pipelines
+  - cv-pipelines
+  - video-cv
+metadata:
+  synapse.triggers: "video pipeline, real-time inference, frame sampling, batching, video decode, ffmpeg, decord, tiling, sahi, aerial, drone footage, edge deployment, tensorrt, onnx, coreml, quantization, drift monitoring, dataset ops, annotation pipeline, mlops vision"
+  synapse.tier: "spoke"
+  synapse.hub: "vision-foundations"
+  synapse.domain: "vision"
+  synapse.prerequisites: "data-foundations"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Vision — Video & Production Pipelines

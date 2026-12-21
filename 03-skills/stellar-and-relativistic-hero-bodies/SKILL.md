@@ -8,15 +8,17 @@ description: >
   the HONEST verdicts: the star holds 90 FPS with care; the black hole is a scripted slow-camera hero
   moment, not a free-fly default. Triggers: star surface, photosphere, granulation, limb darkening, corona,
   blackbody, black hole, gravitational lensing, geodesic, accretion disk, relativistic beaming, Kerr.
-aliases: [stellar-and-relativistic-hero-bodies]
-triggers: [star surface, photosphere, granulation, limb darkening, starspot, corona, prominence, blackbody color, black hole, gravitational lensing, geodesic raymarch, schwarzschild, kerr, accretion disk, relativistic beaming, doppler redshift, photon ring, einstein ring, hero body, stellar rendering]
-tier: spoke
-hub: lead-game-developer
-domain: game
-prerequisites: [realtime-render-performance, sci-astro-objects, vfx-volumetrics]
-related: [glsl-shader-architect, vfx-particle-systems, atmospheric-scattering-and-clouds]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - stellar-and-relativistic-hero-bodies
+metadata:
+  synapse.triggers: "star surface, photosphere, granulation, limb darkening, starspot, corona, prominence, blackbody color, black hole, gravitational lensing, geodesic raymarch, schwarzschild, kerr, accretion disk, relativistic beaming, doppler redshift, photon ring, einstein ring, hero body, stellar rendering"
+  synapse.tier: "spoke"
+  synapse.hub: "lead-game-developer"
+  synapse.domain: "game"
+  synapse.prerequisites: "realtime-render-performance, sci-astro-objects, vfx-volumetrics"
+  synapse.related: "glsl-shader-architect, vfx-particle-systems, atmospheric-scattering-and-clouds"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Stellar & Relativistic Hero Bodies — the star and the black hole up close

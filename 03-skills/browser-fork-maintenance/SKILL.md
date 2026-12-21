@@ -13,16 +13,18 @@ description: >
   generic web-service CI/CD or release trains (use devops-ci-cd and
   devops-release-engineering); npm/cargo dependency hygiene in ordinary apps (use
   sec-supply-chain).
-aliases: [browser-fork-maintenance]
-triggers: [chromium fork, chromium rebase, chromium patch set, security patch lag, days behind upstream, ungoogled chromium, de-googled chromium, extended stable, chromium release channels, component updater, omaha update protocol, chromium updater, reproducible browser build, chromium build farm, rust in chromium, chromium patch budget, helium patches, crlset, certificate transparency log list, widevine cdm, safe browsing compile-out, chromium code signing, chromium sbom, sigstore provenance, gn rust targets, cxx bridge]
-tier: spoke
-domain: engineering
-hub: lead-browser-engineer
-prerequisites: [lead-browser-engineer]
-related: [sec-supply-chain, devops-release-engineering, devops-ci-cd, sec-threat-modeling]
-defers_to: [framework-14, framework-16, eng-foundations]
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - browser-fork-maintenance
+metadata:
+  synapse.triggers: "chromium fork, chromium rebase, chromium patch set, security patch lag, days behind upstream, ungoogled chromium, de-googled chromium, extended stable, chromium release channels, component updater, omaha update protocol, chromium updater, reproducible browser build, chromium build farm, rust in chromium, chromium patch budget, helium patches, crlset, certificate transparency log list, widevine cdm, safe browsing compile-out, chromium code signing, chromium sbom, sigstore provenance, gn rust targets, cxx bridge"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-browser-engineer"
+  synapse.prerequisites: "lead-browser-engineer"
+  synapse.related: "sec-supply-chain, devops-release-engineering, devops-ci-cd, sec-threat-modeling"
+  synapse.defers_to: "framework-14, framework-16, eng-foundations"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Browser — Fork Maintenance

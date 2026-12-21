@@ -9,15 +9,18 @@ description: >
   evidence per interactive-capture-eval. Distinct from visual-qa-game-design (gameplay readability /
   HUD / silhouette). Triggers: photoreal QA, lighting review, material review, Fresnel, tonemap
   artifacts, shadow acne, GI flatness, bloom rings, cinematic match.
-aliases: [visual-qa-photoreal-rendering, photoreal-qa]
-triggers: [photoreal qa, photoreal review, lighting review, material review, fresnel, grazing angle, energy conservation, gi quality, shadow cascade, tonemap, bloom artifact, post artifact, motion tell, taa ghosting, dither crawl, volumetric banding, cinematic lighting]
-tier: spoke
-hub: lead-visual-qa
-domain: quality
-prerequisites: [native-visual-eval]
-related: [visual-qa-game-design, interactive-capture-eval, reference-video-review, realtime-visual-craft, rendering-guild, failure-mode-premortem, imaging-foundations, realtime-render-performance]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - visual-qa-photoreal-rendering
+  - photoreal-qa
+metadata:
+  synapse.triggers: "photoreal qa, photoreal review, lighting review, material review, fresnel, grazing angle, energy conservation, gi quality, shadow cascade, tonemap, bloom artifact, post artifact, motion tell, taa ghosting, dither crawl, volumetric banding, cinematic lighting"
+  synapse.tier: "spoke"
+  synapse.hub: "lead-visual-qa"
+  synapse.domain: "quality"
+  synapse.prerequisites: "native-visual-eval"
+  synapse.related: "visual-qa-game-design, interactive-capture-eval, reference-video-review, realtime-visual-craft, rendering-guild, failure-mode-premortem, imaging-foundations, realtime-render-performance"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Visual QA — Photoreal Rendering

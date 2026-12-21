@@ -12,15 +12,17 @@ description: >-
   (visual-qa-graphic-design), component-level label hierarchy in a UI (visual-qa-ui-design),
   font-file/designspace engineering (type-spacing-metrics, lead-type-designer), or minimum
   readable sizes as a WCAG concern (visual-qa-accessibility).
-aliases: [visual-qa-type]
-triggers: [typography review, type qa, rendered type, font loading shift, fout, foit, synthetic bold, tabular figures, text truncation review, hyphenation review, punctuation quality, font looks wrong, text jumps on load, bold too heavy, numbers misaligned, heading breaking badly, quotes look wrong, letter-spacing off, truncation loses label, muddy type]
-tier: cross-cutting
-domain: quality
-hub: lead-visual-qa
-related: [uid-type-for-screens, type-spacing-metrics, visual-qa-toolkit, qa]
-rigor_role: multi-voice
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - visual-qa-type
+metadata:
+  synapse.triggers: "typography review, type qa, rendered type, font loading shift, fout, foit, synthetic bold, tabular figures, text truncation review, hyphenation review, punctuation quality, font looks wrong, text jumps on load, bold too heavy, numbers misaligned, heading breaking badly, quotes look wrong, letter-spacing off, truncation loses label, muddy type"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "quality"
+  synapse.hub: "lead-visual-qa"
+  synapse.related: "uid-type-for-screens, type-spacing-metrics, visual-qa-toolkit, qa"
+  synapse.rigor_role: "multi-voice"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Visual QA — Type

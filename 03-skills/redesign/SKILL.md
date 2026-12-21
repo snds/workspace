@@ -12,24 +12,24 @@ description: >-
   Not for judging/measuring an existing interface (use /qa), not for a single-component
   build (use design-engineer / /figma), not for motion-only implementation (use /motion),
   and not for system token decisions (use /ds). This hub CREATES; /qa JUDGES.
+license: Apache-2.0
 user-invocable: true
 argument-hint: "[extract|direct|prototype|migrate|uplift] [target: url|path|figma|page] [--live] [--style bolder|quieter|...] [--out <path>] [--dry]"
-license: Apache-2.0
+aliases:
+  - redesign
 metadata:
-  hub: true
-  family: redesign
-  poc: false
-  version: 0.1.0
-aliases: [redesign]
-triggers: [redesign this site, generative redesign, impeccable redesign, uplift this page]
-related: [close-out, qa]
-governed_by: [qa]
-rigor_role: command-hub
-spec_version: "2.2"
-tier: hub
-domain: design
-prerequisites: [design-foundations]
-
+  hub: "true"
+  family: "redesign"
+  poc: "false"
+  version: "0.1.0"
+  synapse.triggers: "redesign this site, generative redesign, impeccable redesign, uplift this page"
+  synapse.related: "close-out, qa"
+  synapse.governed_by: "qa"
+  synapse.rigor_role: "command-hub"
+  synapse.spec_version: "3.0"
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.prerequisites: "design-foundations"
 ---
 
 # /redesign — End-to-End Redesign Hub

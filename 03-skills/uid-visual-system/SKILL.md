@@ -8,13 +8,15 @@ description: >
   character, visual system evolution, platform-specific visual conventions, or any
   question about how to make a product look and feel like itself. This spoke is
   part of the lead-ui-designer hub skill network.
-aliases: [uid-visual-system]
-tier: spoke
-domain: design
-hub: lead-ui-designer
-prerequisites: [lead-ui-designer]
-spec_version: "2.0"
-triggers: [visual system development, style guide authoring, visual language coherence, aesthetic consistency audits, brand-to-product visual translation, shape language, motion character, visual system evolution]
+aliases:
+  - uid-visual-system
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-ui-designer"
+  synapse.prerequisites: "lead-ui-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "visual system development, style guide authoring, visual language coherence, aesthetic consistency audits, brand-to-product visual translation, shape language, motion character, visual system evolution"
 ---
 
 # UID: Visual System

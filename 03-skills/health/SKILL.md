@@ -6,13 +6,15 @@ description: >
   #stale claims, and dangling typed edges. Faster and narrower than /optimize (which is
   the full brain audit). Invoked as /health or triggered by "check the graph", "vault health",
   "find orphans", "find stale notes".
-aliases: [health]
-triggers: ["/health", "vault health", "check the graph", "find orphans", "find stale notes"]
-tier: cross-cutting
-domain: workspace
-related: [optimize, self-improve]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - health
+metadata:
+  synapse.triggers: "/health, vault health, check the graph, find orphans, find stale notes"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "workspace"
+  synapse.related: "optimize, self-improve"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # /health — vault graph hygiene

@@ -9,23 +9,17 @@ description: >
   "chatgpt canvas", "claude artifact", "html artifact", "clipboard ingest",
   "externalize canvas", or "artifact ingest". Not Figma canvas work. Not research
   JTBD/persona artifacts.
-aliases: [artifact-ingest]
-triggers:
-  - vendor artifact
-  - llm canvas
-  - chatgpt canvas
-  - claude artifact
-  - html artifact
-  - clipboard ingest
-  - externalize canvas
-  - artifact ingest
-tier: cross-cutting
-domain: workspace
-related: [workspace-bootstrap, close-out]
-governed_by: []
-surfaces: ["*"]
-rigor_role: load-chain
-spec_version: "2.2"
+aliases:
+  - artifact-ingest
+metadata:
+  synapse.triggers: "vendor artifact, llm canvas, chatgpt canvas, claude artifact, html artifact, clipboard ingest, externalize canvas, artifact ingest"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "workspace"
+  synapse.related: "workspace-bootstrap, close-out"
+  synapse.governed_by: ""
+  synapse.surfaces: "*"
+  synapse.rigor_role: "load-chain"
+  synapse.spec_version: "3.0"
 ---
 
 # Artifact ingest — vendor panels are not the source of truth

@@ -8,14 +8,16 @@ description: >
   implementation beneath the galaxy's particulate look. Triggers: particle system, GPU
   particles, compute particles, transform feedback, GPGPU, curl noise, flow field, instancing,
   billboard, point cloud, soft particles, sprite, millions of particles, star field.
-aliases: [vfx-particle-systems]
-triggers: [particle system, gpu particles, compute particles, transform feedback, gpgpu, curl noise, flow field, instancing, billboard, point cloud, soft particles, sprite, star field, millions of particles]
-tier: spoke
-hub: threejs-vfx-atmosphere
-domain: game
-prerequisites: [threejs-vfx-atmosphere, img-vfx]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - vfx-particle-systems
+metadata:
+  synapse.triggers: "particle system, gpu particles, compute particles, transform feedback, gpgpu, curl noise, flow field, instancing, billboard, point cloud, soft particles, sprite, star field, millions of particles"
+  synapse.tier: "spoke"
+  synapse.hub: "threejs-vfx-atmosphere"
+  synapse.domain: "game"
+  synapse.prerequisites: "threejs-vfx-atmosphere, img-vfx"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # VFX — Particle Systems (GPU, at scale)

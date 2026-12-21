@@ -5,15 +5,17 @@ description: >
   as high-ceiling references for northstar matching against web/Three ship paths. Not a full Unity
   production manual. Triggers: Unity HDRP, APV, Adaptive Probe Volume, Volume framework, Unity
   northstar, HDRP reference.
-aliases: [adapter-unity-hdrp]
-triggers: [unity hdrp, adapter unity, adaptive probe volume, apv, hdrp volume, unity volume framework, unity northstar, hdrp gi, unity lightmap bake]
-tier: spoke
-hub: realtime-visual-craft
-domain: game
-related: [realtime-visual-craft, img-photoreal-rendering, dynamic-gi-production, bake-orchestration, adapter-webgpu-three, adapter-unreal, web-3d-extensions]
-requires: [unity-mcp]
-surfaces: ["*"]
-spec_version: "2.1"
+aliases:
+  - adapter-unity-hdrp
+metadata:
+  synapse.triggers: "unity hdrp, adapter unity, adaptive probe volume, apv, hdrp volume, unity volume framework, unity northstar, hdrp gi, unity lightmap bake"
+  synapse.tier: "spoke"
+  synapse.hub: "realtime-visual-craft"
+  synapse.domain: "game"
+  synapse.related: "realtime-visual-craft, img-photoreal-rendering, dynamic-gi-production, bake-orchestration, adapter-webgpu-three, adapter-unreal, web-3d-extensions"
+  synapse.requires: "unity-mcp"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Adapter — Unity HDRP (northstar corollary)

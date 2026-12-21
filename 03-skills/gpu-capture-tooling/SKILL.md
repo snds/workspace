@@ -5,15 +5,17 @@ description: >
   / PIX escalation; when stills vs video capture for QA. Use when measuring pass ms, hunting
   hitches, or deciding evidence type for render QA. Triggers: timestamp query, GPU timer,
   RenderDoc, PIX, Metal capture, perfcapture, frame capture, pass timing, GPU profiling.
-aliases: [gpu-capture-tooling]
-triggers: [timestamp query, gpu timer, gpu profiling, renderdoc, pix capture, metal frame capture, perfcapture, pass timing, frame capture, gpu capture, webgpu timestamp, performance capture]
-tier: spoke
-hub: realtime-visual-craft
-domain: game
-related: [realtime-render-performance, render-qa-toolkit, interactive-capture-eval, adapter-webgpu-three, shadow-quality-craft]
-requires: [chrome-devtools-mcp, webgpu-inspector, apple-gpu-tools]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - gpu-capture-tooling
+metadata:
+  synapse.triggers: "timestamp query, gpu timer, gpu profiling, renderdoc, pix capture, metal frame capture, perfcapture, pass timing, frame capture, gpu capture, webgpu timestamp, performance capture"
+  synapse.tier: "spoke"
+  synapse.hub: "realtime-visual-craft"
+  synapse.domain: "game"
+  synapse.related: "realtime-render-performance, render-qa-toolkit, interactive-capture-eval, adapter-webgpu-three, shadow-quality-craft"
+  synapse.requires: "chrome-devtools-mcp, webgpu-inspector, apple-gpu-tools"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # GPU Capture Tooling

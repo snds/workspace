@@ -10,13 +10,15 @@ description: >
   grain direction, binding methods (saddle stitch, perfect bind, case bind),
   PDF/X-1a, PDF/X-4, font embedding, prepress, contract proofs, print proofing,
   or any question about preparing files for physical output.
-aliases: [gd-print-production]
-tier: spoke
-domain: design
-hub: lead-graphic-designer
-prerequisites: [lead-graphic-designer]
-spec_version: "2.0"
-triggers: [offset lithography, digital printing, screen printing, cmyk separations, spot colors, safe zone, crop marks, registration marks]
+aliases:
+  - gd-print-production
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-graphic-designer"
+  synapse.prerequisites: "lead-graphic-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "offset lithography, digital printing, screen printing, cmyk separations, spot colors, safe zone, crop marks, registration marks"
 ---
 
 # GD — Print Production

@@ -2,13 +2,15 @@
 name: figma-api-router
 description: >
   Decision matrix for choosing the right Figma API surface (Plugin API, REST API, or MCP server) for automation, AI-agent workflows, or programmatic design-system generation; also for debugging API access issues.
-aliases: [figma-api-router]
-tier: spoke
-domain: design
-hub: figma
-prerequisites: [figma]
-spec_version: "2.0"
-triggers: [figma rest api, figma api surface, plugin api or rest, which figma api]
+aliases:
+  - figma-api-router
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "figma"
+  synapse.prerequisites: "figma"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "figma rest api, figma api surface, plugin api or rest, which figma api"
 ---
 
 # Figma API Router

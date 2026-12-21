@@ -7,14 +7,18 @@ description: >
   cognitive load for neurodivergent readers and people with low literacy or fatigue, and alt text
   and link text. Use for "inclusive language", "will this translate", "global English", "reading
   level", "write alt text", or "is this accessible to read". Code-level i18n stays on fe-i18n.
-aliases: [content-inclusive-global, inclusive-language, global-english]
-triggers: [inclusive language, global english, will this translate, translation-ready copy, reading level, write alt text, link text, gender-neutral wording, cognitive load in copy]
-tier: spoke
-domain: content
-hub: lead-content-designer
-prerequisites: [lead-content-designer]
-related: [a11y-cognitive, a11y-neurodiversity, fe-i18n, a11y-visual]
-spec_version: "2.0"
+aliases:
+  - content-inclusive-global
+  - inclusive-language
+  - global-english
+metadata:
+  synapse.triggers: "inclusive language, global english, will this translate, translation-ready copy, reading level, write alt text, link text, gender-neutral wording, cognitive load in copy"
+  synapse.tier: "spoke"
+  synapse.domain: "content"
+  synapse.hub: "lead-content-designer"
+  synapse.prerequisites: "lead-content-designer"
+  synapse.related: "a11y-cognitive, a11y-neurodiversity, fe-i18n, a11y-visual"
+  synapse.spec_version: "3.0"
 ---
 
 # Content — Inclusive and Global

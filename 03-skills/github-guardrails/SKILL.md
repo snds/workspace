@@ -11,12 +11,13 @@ description: >
   to perform any Git or GitHub action, or asks how GitHub works. Load alongside
   `centric-ui-workflow` (which has the team-specific rules) — this skill
   provides the educational safety layer underneath those rules.
-aliases: [github-guardrails]
-triggers: [github guardrails, git guardrails, force push, git rebase, open a pull request,
-  request review, tag a release, merge conflict, how does github work]
-spec_version: "2.0"
-tier: cross-cutting
-domain: engineering
+aliases:
+  - github-guardrails
+metadata:
+  synapse.triggers: "github guardrails, git guardrails, force push, git rebase, open a pull request, request review, tag a release, merge conflict, how does github work"
+  synapse.spec_version: "3.0"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "engineering"
 ---
 
 # GitHub Guardrails

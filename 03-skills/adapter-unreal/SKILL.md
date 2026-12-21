@@ -5,15 +5,17 @@ description: >
   high-ceiling references for northstar matching against web/Three ship paths. Not a full Unreal
   production manual. Triggers: Unreal Lumen, Nanite, Virtual Shadow Maps, Movie Render Queue,
   Unreal northstar, UE5 reference.
-aliases: [adapter-unreal]
-triggers: [unreal adapter, unreal lumen, nanite, virtual shadow maps, vsm unreal, movie render queue, mrq, ue5 reference, unreal northstar, unreal engine gi]
-tier: spoke
-hub: realtime-visual-craft
-domain: game
-related: [realtime-visual-craft, img-photoreal-rendering, dynamic-gi-production, shadow-quality-craft, bake-orchestration, adapter-webgpu-three, web-3d-extensions]
-requires: [unreal-agentbridge]
-surfaces: ["*"]
-spec_version: "2.1"
+aliases:
+  - adapter-unreal
+metadata:
+  synapse.triggers: "unreal adapter, unreal lumen, nanite, virtual shadow maps, vsm unreal, movie render queue, mrq, ue5 reference, unreal northstar, unreal engine gi"
+  synapse.tier: "spoke"
+  synapse.hub: "realtime-visual-craft"
+  synapse.domain: "game"
+  synapse.related: "realtime-visual-craft, img-photoreal-rendering, dynamic-gi-production, shadow-quality-craft, bake-orchestration, adapter-webgpu-three, web-3d-extensions"
+  synapse.requires: "unreal-agentbridge"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Adapter — Unreal Engine (northstar corollary)

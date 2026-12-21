@@ -7,17 +7,19 @@ description: >-
   "deprecation plan", "design-system health", "theme audit", "docs coverage". Wraps the
   vendored skills/commands in this directory. Not for component specs
   (ds-component-spec), token naming (token-architecture) or DS strategy (ds-advisor).
-aliases: [design-system-ops]
-triggers: [design system ops, token audit, audit my tokens, drift detection, ds governance, ds health, design system health, deprecation plan, theme audit, docs coverage, plan the deprecation, deprecate this component, deprecation of this component]
-tier: spoke
-domain: design
-hub: ds
-prerequisites: [ds]
-related: [ds-advisor, design-engineer, ux-component-library, figma, qa]
-defers_to: [framework-09, framework-13, ds]
-rigor_role: command-hub
-surfaces: ["*"]
-spec_version: "2.3"
+aliases:
+  - design-system-ops
+metadata:
+  synapse.triggers: "design system ops, token audit, audit my tokens, drift detection, ds governance, ds health, design system health, deprecation plan, theme audit, docs coverage, plan the deprecation, deprecate this component, deprecation of this component"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "ds"
+  synapse.prerequisites: "ds"
+  synapse.related: "ds-advisor, design-engineer, ux-component-library, figma, qa"
+  synapse.defers_to: "framework-09, framework-13, ds"
+  synapse.rigor_role: "command-hub"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Design System Ops — Operations Spoke

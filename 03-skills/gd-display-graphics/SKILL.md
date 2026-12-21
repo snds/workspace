@@ -12,27 +12,19 @@ description: >
   (lead-icon-artist), path interpolation for fonts (lead-vector-designer),
   photo/illustration style briefs (gd-image-composition), or how the graphic
   moves (motion-graphic-systems).
-aliases: [gd-display-graphics]
-triggers:
-  - display graphics
-  - technical illustration
-  - hud illustration
-  - schematic illustration
-  - control surface graphic
-  - film ui illustration
-  - playback graphic
-  - diegetic interface graphic
-  - instrument panel graphic
-  - vector ui illustration
-tier: spoke
-domain: design
-hub: lead-graphic-designer
-prerequisites: [lead-graphic-designer]
-related: [gd-image-composition, gd-generation-tooling, motion-graphic-systems, lead-vector-designer, visual-qa-graphic-design]
-defers_to: [framework-01, lead-graphic-designer]
-rigor_role: load-chain
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - gd-display-graphics
+metadata:
+  synapse.triggers: "display graphics, technical illustration, hud illustration, schematic illustration, control surface graphic, film ui illustration, playback graphic, diegetic interface graphic, instrument panel graphic, vector ui illustration"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-graphic-designer"
+  synapse.prerequisites: "lead-graphic-designer"
+  synapse.related: "gd-image-composition, gd-generation-tooling, motion-graphic-systems, lead-vector-designer, visual-qa-graphic-design"
+  synapse.defers_to: "framework-01, lead-graphic-designer"
+  synapse.rigor_role: "load-chain"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # GD — Display Graphics

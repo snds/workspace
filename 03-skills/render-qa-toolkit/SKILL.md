@@ -12,15 +12,17 @@ description: >
   color exposure, temporal delta, shimmer, flythrough QA, motion stress frames, render SSIM,
   ledger detect. Do NOT trigger for UI craft audits (use visual-qa-toolkit) or semantic VLM
   critique alone (use vision / lead-visual-qa).
-aliases: [render-qa-toolkit]
-triggers: [render qa, perfcapture, frame budget, pass attribution, native grid, false color exposure, temporal delta, shimmer, flythrough qa, motion stress, render ssim, ledger detect, gpu ms]
-tier: cross-cutting
-domain: quality
-hub: realtime-visual-craft
-related: [visual-qa-toolkit, native-visual-eval, failure-mode-premortem, reference-video-review, realtime-render-performance, interactive-capture-eval, realtime-visual-craft, lead-visual-qa, visual-qa-photoreal-rendering]
-requires: [ffmpeg, openimageio, colorvideovdp, vismatch, vmaf-cambi]
-surfaces: ["*"]
-spec_version: "2.1"
+aliases:
+  - render-qa-toolkit
+metadata:
+  synapse.triggers: "render qa, perfcapture, frame budget, pass attribution, native grid, false color exposure, temporal delta, shimmer, flythrough qa, motion stress, render ssim, ledger detect, gpu ms"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "quality"
+  synapse.hub: "realtime-visual-craft"
+  synapse.related: "visual-qa-toolkit, native-visual-eval, failure-mode-premortem, reference-video-review, realtime-render-performance, interactive-capture-eval, realtime-visual-craft, lead-visual-qa, visual-qa-photoreal-rendering"
+  synapse.requires: "ffmpeg, openimageio, colorvideovdp, vismatch, vmaf-cambi"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Render QA Toolkit

@@ -8,14 +8,16 @@ description: >
   per-task prove-gates. P0 mechanical heals apply via self-improve without waiting;
   archive/rename/shrinking consolidation still need sign-off. Logs to 06-context/audit-log.md.
   Invoked as /optimize or triggered by "audit the brain" / "workflow audit" / "system error correction".
-aliases: [optimize]
-triggers: ["/optimize", "audit the brain", "brain audit", "workflow audit", "system error correction", "review the workspace foundations"]
-tier: cross-cutting
-rigor_role: command-hub
-domain: workspace
-related: [health, self-improve, harness-map, close-out]
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - optimize
+metadata:
+  synapse.triggers: "/optimize, audit the brain, brain audit, workflow audit, system error correction, review the workspace foundations"
+  synapse.tier: "cross-cutting"
+  synapse.rigor_role: "command-hub"
+  synapse.domain: "workspace"
+  synapse.related: "health, self-improve, harness-map, close-out"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # /optimize — Brain audit

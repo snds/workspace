@@ -6,13 +6,15 @@ description: >
   any of it read. The "what matters first" layer beneath every visual discipline.
   True for a page, a screen, a chart, a HUD. Triggers: visual hierarchy, contrast,
   emphasis, priority, focal point, information hierarchy, scanning.
-aliases: [found-hierarchy]
-triggers: [visual hierarchy, contrast, emphasis, priority, focal point, information hierarchy, scanning, dominance]
-tier: foundation
-hub: design-foundations
-domain: design
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - found-hierarchy
+metadata:
+  synapse.triggers: "visual hierarchy, contrast, emphasis, priority, focal point, information hierarchy, scanning, dominance"
+  synapse.tier: "foundation"
+  synapse.hub: "design-foundations"
+  synapse.domain: "design"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Foundations — Hierarchy

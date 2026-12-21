@@ -13,13 +13,15 @@ description: >
   per widget, cross-filter interactions, brushing, linked views, data-dense
   UIs, or any question about rendering, performing, and composing data-heavy
   surfaces in an enterprise context.
-aliases: [fe-data-visualization]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [chart library selection, observable plot, tanstack table, table sorting, column resize, column reorder]
+aliases:
+  - fe-data-visualization
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "chart library selection, observable plot, tanstack table, table sorting, column resize, column reorder"
 ---
 
 # FE Data Visualization

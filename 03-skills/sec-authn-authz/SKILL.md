@@ -11,17 +11,19 @@ description: >
   or any multi-tenant access path. Triggers: authentication, authorization, oauth, oidc,
   jwt, session management, session hijacking, rbac, abac, rebac, access control, idor,
   least privilege, sso, scim, mfa, impersonation, tenant scope, permission model.
-aliases: [sec-authn-authz]
-triggers: [authentication, authorization, oauth, oidc, jwt, session management, session hijacking, rbac, abac, rebac, access control, idor, least privilege, sso, scim, mfa, impersonation, tenant scope, permission model, service account]
-tier: cross-cutting
-hub: lead-security-architect
-prerequisites: [lead-security-architect]
-related: [be-auth-patterns, be-security-posture, sec-threat-modeling, sec-appsec-owasp, sec-supply-chain, sec-agent-code]
-domain: security
-surfaces: ["*"]
-defers_to: [framework-16]
-rigor_role: load-chain
-spec_version: "2.2"
+aliases:
+  - sec-authn-authz
+metadata:
+  synapse.triggers: "authentication, authorization, oauth, oidc, jwt, session management, session hijacking, rbac, abac, rebac, access control, idor, least privilege, sso, scim, mfa, impersonation, tenant scope, permission model, service account"
+  synapse.tier: "cross-cutting"
+  synapse.hub: "lead-security-architect"
+  synapse.prerequisites: "lead-security-architect"
+  synapse.related: "be-auth-patterns, be-security-posture, sec-threat-modeling, sec-appsec-owasp, sec-supply-chain, sec-agent-code"
+  synapse.domain: "security"
+  synapse.surfaces: "*"
+  synapse.defers_to: "framework-16"
+  synapse.rigor_role: "load-chain"
+  synapse.spec_version: "3.0"
 ---
 
 # Security: Authentication and Authorization

@@ -46,13 +46,20 @@ DESIGN_ENG_PREFIXES = ("uid-", "gd-", "ux-", "fe-", "be-", "type-", "motion-",
                        "infod-", "ia-", "3d-")
 
 
+def aliases_in(text):
+    """Frontmatter `aliases`, as a flow list (`[a, b]`) or a block list (contract 3.0)."""
+    m = re.search(r"^aliases:[ \t]*\[(.*?)\]", text, re.MULTILINE)
+    if m:
+        return [a.strip().strip("\"'") for a in m.group(1).split(",") if a.strip()]
+    m = re.search(r"^aliases:[ \t]*\n((?:[ \t]+-[ \t]+.+\n?)+)", text, re.MULTILINE)
+    if m:
+        return [a.strip().strip("\"'") for a in re.findall(r"-[ \t]+(.+)", m.group(1)) if a.strip()]
+    return []
+
+
 def aliases_for(skill_dir, text):
     """A skill is addressable by its dir name and any frontmatter aliases."""
-    names = {skill_dir.name}
-    m = re.search(r"^aliases:\s*\[(.*?)\]", text, re.MULTILINE)
-    if m:
-        names.update(a.strip().strip("\"'") for a in m.group(1).split(",") if a.strip())
-    return names
+    return {skill_dir.name, *aliases_in(text)}
 
 
 def related_block(text):

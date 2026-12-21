@@ -9,13 +9,15 @@ description: >
   modal and overlay depth, the surface layer stack in enterprise UI, or "how do
   we express depth without looking dated or decorative?" This spoke is part of
   the lead-ui-designer hub skill network.
-aliases: [uid-surface-depth]
-tier: spoke
-domain: design
-hub: lead-ui-designer
-prerequisites: [lead-ui-designer]
-spec_version: "2.0"
-triggers: [surface design, elevation systems]
+aliases:
+  - uid-surface-depth
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-ui-designer"
+  synapse.prerequisites: "lead-ui-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "surface design, elevation systems"
 ---
 
 # UID: Surface Depth

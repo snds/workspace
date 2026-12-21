@@ -6,13 +6,15 @@ description: >
   thing, plain words over precise jargon, structure is content, and every sentence must earn its
   place. Load before the content hub or any content spoke. The ideas framework #20's pipeline,
   the disclosure ladder and every context spoke assume.
-aliases: [content-foundations]
-triggers: [content principles, writing principles, plain language principles, parsability, readability principles]
-tier: foundation
-domain: content
-surfaces: ["*"]
-related: [design-foundations, research-foundations, product-foundations]
-spec_version: "2.0"
+aliases:
+  - content-foundations
+metadata:
+  synapse.triggers: "content principles, writing principles, plain language principles, parsability, readability principles"
+  synapse.tier: "foundation"
+  synapse.domain: "content"
+  synapse.surfaces: "*"
+  synapse.related: "design-foundations, research-foundations, product-foundations"
+  synapse.spec_version: "3.0"
 ---
 
 # Content Foundations

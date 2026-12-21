@@ -11,14 +11,16 @@ description: >
   name, use it. Also covers authoring components *as data*, token naming, DESIGN.md authoring,
   AI-ready design-system setup, and A2UI integration. Complements snds:lead-ux-designer,
   snds:lead-ui-designer, snds:design-engineer, snds:ds-advisor, and snds:figma-canvas-designer.
-aliases: [ux-component-library]
-tier: spoke
-domain: design
-hub: lead-ux-designer
-prerequisites: [lead-ux-designer]
-framework: "09-component-and-pattern-framework"
-spec_version: "2.1"
-triggers: [dialog vs sheet, sheet vs popover, dialog or sheet, which component should, component selection, select vs combobox, toast vs alert vs banner, tabs vs accordion, switch vs checkbox vs toggle, tag vs chip vs badge, table vs list, which component, what pattern, how should this work, design this screen, build this layout, design system naming, purposeful vs aesthetic naming, code-only props, DESIGN.md, A2UI catalog]
+aliases:
+  - ux-component-library
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-ux-designer"
+  synapse.prerequisites: "lead-ux-designer"
+  synapse.framework: "09-component-and-pattern-framework"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "dialog vs sheet, sheet vs popover, dialog or sheet, which component should, component selection, select vs combobox, toast vs alert vs banner, tabs vs accordion, switch vs checkbox vs toggle, tag vs chip vs badge, table vs list, which component, what pattern, how should this work, design this screen, build this layout, design system naming, purposeful vs aesthetic naming, code-only props, DESIGN.md, A2UI catalog"
 ---
 
 # UX Component Library & Pattern Framework

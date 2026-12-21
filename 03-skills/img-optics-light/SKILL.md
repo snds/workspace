@@ -7,13 +7,15 @@ description: >
   shading model approximates. Triggers: radiometry, photometry, irradiance, radiance, flux,
   inverse square, fresnel, refraction, scattering, subsurface, rendering equation, BRDF physics,
   energy conservation.
-aliases: [img-optics-light]
-triggers: [radiometry, photometry, irradiance, radiance, radiant flux, luminous flux, inverse square, fresnel, refraction, scattering, subsurface, rendering equation, energy conservation, light physics]
-tier: foundation
-hub: imaging-foundations
-domain: imaging
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - img-optics-light
+metadata:
+  synapse.triggers: "radiometry, photometry, irradiance, radiance, radiant flux, luminous flux, inverse square, fresnel, refraction, scattering, subsurface, rendering equation, energy conservation, light physics"
+  synapse.tier: "foundation"
+  synapse.hub: "imaging-foundations"
+  synapse.domain: "imaging"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Imaging — Optics & Light

@@ -6,14 +6,16 @@ description: >
   arXiv and the OEIS, reading and checking proofs, small-case computation as evidence, and formal
   verification in proof assistants. Use for "is this known", a theorem or proof search, checking a
   proof, or finding the original source of a result.
-aliases: [research-mathematical]
-triggers: [is this result known, proof check, theorem search, oeis, mathematical literature]
-tier: spoke
-domain: research
-hub: lead-research
-prerequisites: [lead-research]
-related: [science-foundations]
-spec_version: "2.0"
+aliases:
+  - research-mathematical
+metadata:
+  synapse.triggers: "is this result known, proof check, theorem search, oeis, mathematical literature"
+  synapse.tier: "spoke"
+  synapse.domain: "research"
+  synapse.hub: "lead-research"
+  synapse.prerequisites: "lead-research"
+  synapse.related: "science-foundations"
+  synapse.spec_version: "3.0"
 ---
 
 # Research: Mathematics

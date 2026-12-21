@@ -8,14 +8,18 @@ description: >
   geometry or signal processing, not a neural net. Triggers: opencv, image processing, gaussian kernel,
   gaussian filter, cvtColor, HSV threshold, contours, feature matching, SIFT, ORB features, homography,
   camera calibration, optical flow, stereo vision, stereo matching, stereo depth, stereo rectification, PnP.
-aliases: [vis-classical-opencv, opencv, classical-cv]
-triggers: [opencv, image processing, gaussian kernel, gaussian filter, canny, contours, morphology, cvtcolor, hsv threshold, feature matching, sift, orb features, orb descriptor, akaze, homography, camera calibration, undistortion, epipolar, stereo vision, stereo matching, stereo depth, stereo rectification, stereo camera, optical flow, pnp, pose estimation]
-tier: spoke
-hub: vision-foundations
-domain: vision
-prerequisites: [sci-linear-algebra]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - vis-classical-opencv
+  - opencv
+  - classical-cv
+metadata:
+  synapse.triggers: "opencv, image processing, gaussian kernel, gaussian filter, canny, contours, morphology, cvtcolor, hsv threshold, feature matching, sift, orb features, orb descriptor, akaze, homography, camera calibration, undistortion, epipolar, stereo vision, stereo matching, stereo depth, stereo rectification, stereo camera, optical flow, pnp, pose estimation"
+  synapse.tier: "spoke"
+  synapse.hub: "vision-foundations"
+  synapse.domain: "vision"
+  synapse.prerequisites: "sci-linear-algebra"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Vision — Classical CV & OpenCV

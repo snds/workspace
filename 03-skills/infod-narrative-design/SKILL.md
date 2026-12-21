@@ -8,13 +8,15 @@ description: >
   Use this spoke when structuring a data story, designing annotation layers, evaluating
   data-ink ratio, designing executive charts, or deciding whether scrollytelling is
   appropriate for a given context.
-hub: lead-information-designer
-aliases: [infod-narrative-design]
-tier: spoke
-domain: design
-prerequisites: [lead-information-designer]
-spec_version: "2.0"
-triggers: [scrollytelling, data-ink ratio, chart junk, data story, annotation layer]
+aliases:
+  - infod-narrative-design
+metadata:
+  synapse.hub: "lead-information-designer"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.prerequisites: "lead-information-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "scrollytelling, data-ink ratio, chart junk, data story, annotation layer"
 ---
 
 # Narrative Design

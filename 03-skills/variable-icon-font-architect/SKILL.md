@@ -13,14 +13,16 @@ description: >
   trigger on "icon font", "variable axes", "interpolation", "node map",
   "path direction", "glyph construction", or any reference to building or
   debugging variable icon font masters.
-hub: lead-type-designer
-aliases: [variable-icon-font-architect]
-triggers: [variable axis, variable axes]
-related: [lead-icon-artist, lead-vector-designer, lead-technical-digital-artist]
-spec_version: "2.0"
-tier: hub
-domain: design
-area: icon-fonts
+aliases:
+  - variable-icon-font-architect
+metadata:
+  synapse.hub: "lead-type-designer"
+  synapse.triggers: "variable axis, variable axes"
+  synapse.related: "lead-icon-artist, lead-vector-designer, lead-technical-digital-artist"
+  synapse.spec_version: "3.0"
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.area: "icon-fonts"
 ---
 
 # Variable Icon Font Architect

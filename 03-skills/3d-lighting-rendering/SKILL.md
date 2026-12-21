@@ -12,13 +12,15 @@ description: >
   a render. This skill covers lighting design and render decisions — not shader code
   (glsl-shader-architect), material authoring (3d-materials-shading), or engine technical
   setup.
-hub: lead-3d-designer
-aliases: [3d-lighting-rendering]
-tier: spoke
-domain: design
-prerequisites: [lead-3d-designer, imaging-foundations]
-spec_version: "2.0"
-triggers: [lighting design, one-point lighting, fill light, rim light, back light, directional light, point light, spot light]
+aliases:
+  - 3d-lighting-rendering
+metadata:
+  synapse.hub: "lead-3d-designer"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.prerequisites: "lead-3d-designer, imaging-foundations"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "lighting design, one-point lighting, fill light, rim light, back light, directional light, point light, spot light"
 ---
 
 # 3D Lighting and Rendering

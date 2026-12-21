@@ -9,13 +9,15 @@ description: >
   driven by visual style. Trigger words: "modes for variants", "variable modes",
   "component-scoped collection", "collapse variants", "variant explosion", "mode-driven
   component", "shadcn variant in Figma".
-aliases: [figma-modes-for-variants]
-spec_version: "2.0"
-tier: spoke
-domain: design
-hub: figma
-prerequisites: [figma]
-triggers: [boolean property, variant or boolean, variants vs modes, variant property]
+aliases:
+  - figma-modes-for-variants
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "figma"
+  synapse.prerequisites: "figma"
+  synapse.triggers: "boolean property, variant or boolean, variants vs modes, variant property"
 ---
 
 # Modes for Variants — Collapsing Component Sets via Variable Modes

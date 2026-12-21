@@ -3,13 +3,15 @@ name: today
 description: >
   Daily note. Carries yesterday's open tasks forward, surfaces project priorities, drafts today's
   focus. Invoked as /today or "daily note" / "plan my day".
-aliases: [today]
-triggers: ["/today", "daily note", "plan my day"]
-tier: cross-cutting
-domain: workspace
-related: [session-end, workspace-bootstrap]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - today
+metadata:
+  synapse.triggers: "/today, daily note, plan my day"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "workspace"
+  synapse.related: "session-end, workspace-bootstrap"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # /today — Daily planning note

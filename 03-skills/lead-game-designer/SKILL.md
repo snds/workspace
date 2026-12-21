@@ -15,15 +15,16 @@ description: >
 
   Current Project Context: Legion (interstellar hard sci-fi game — factory
   management × 4X × RTS × narrative).
-aliases: [lead-game-designer]
-tier: hub
-domain: game
-area: game-design
-triggers: [game designer, gameplay systems, player fantasy]
-spec_version: "2.0"
-prerequisites: [game-foundations]
-related: [play-prove]
-
+aliases:
+  - lead-game-designer
+metadata:
+  synapse.tier: "hub"
+  synapse.domain: "game"
+  synapse.area: "game-design"
+  synapse.triggers: "game designer, gameplay systems, player fantasy"
+  synapse.spec_version: "3.0"
+  synapse.prerequisites: "game-foundations"
+  synapse.related: "play-prove"
 ---
 
 # Lead Game Designer

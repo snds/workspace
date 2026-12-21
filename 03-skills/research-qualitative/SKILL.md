@@ -6,14 +6,16 @@ description: >
   findings can and can't generalize to, reporting standards (COREQ), and surveys read critically.
   Not for running user research with participants (ux-research-synthesis owns that). Use for
   qualitative research in a literature search, thematic analysis, or social science evidence.
-aliases: [research-qualitative]
-triggers: [qualitative research, thematic analysis, social science evidence, qualitative study, survey evidence]
-tier: spoke
-domain: research
-hub: lead-research
-prerequisites: [lead-research]
-related: [ux-research-synthesis]
-spec_version: "2.0"
+aliases:
+  - research-qualitative
+metadata:
+  synapse.triggers: "qualitative research, thematic analysis, social science evidence, qualitative study, survey evidence"
+  synapse.tier: "spoke"
+  synapse.domain: "research"
+  synapse.hub: "lead-research"
+  synapse.prerequisites: "lead-research"
+  synapse.related: "ux-research-synthesis"
+  synapse.spec_version: "3.0"
 ---
 
 # Research: Qualitative and Social

@@ -2,14 +2,16 @@
 name: figma-mcp-tool-usage
 description: >
   Correct selection, parameters, and usage patterns for the Figma MCP server tools in AI-driven design workflows.
-aliases: [figma-mcp-tool-usage]
-tier: spoke
-domain: design
-hub: figma
-prerequisites: [figma]
-requires: [figma-mcp]
-spec_version: "2.1"
-triggers: [figma mcp tools, use_figma, get_design_context]
+aliases:
+  - figma-mcp-tool-usage
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "figma"
+  synapse.prerequisites: "figma"
+  synapse.requires: "figma-mcp"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "figma mcp tools, use_figma, get_design_context"
 ---
 
 # Figma MCP Tool Usage

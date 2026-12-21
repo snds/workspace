@@ -10,13 +10,15 @@ description: >
   "what does onboarding look like end to end", "what are the moments that matter
   most", or any question where the scope of the design problem extends beyond the
   product UI itself to the surrounding organizational processes and touchpoints.
-hub: lead-ux-designer
-aliases: [ux-service-design]
-tier: spoke
-domain: design
-prerequisites: [lead-ux-designer]
-spec_version: "2.0"
-triggers: [service blueprinting, multi-touchpoint experience mapping, moments of truth mapping]
+aliases:
+  - ux-service-design
+metadata:
+  synapse.hub: "lead-ux-designer"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.prerequisites: "lead-ux-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "service blueprinting, multi-touchpoint experience mapping, moments of truth mapping"
 ---
 
 # UX — Service Design

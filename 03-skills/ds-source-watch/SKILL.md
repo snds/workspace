@@ -7,24 +7,19 @@ description: >
   "refresh ds ontology sources", "Onori", "Nathan Curtis latest", or when
   /optimize flags a stale ds-source-watch snapshot. Report-first: never auto-edit
   the ontology from a fetch.
-aliases: [ds-source-watch]
-triggers:
-  - source watch
-  - ds source watch
-  - latest ds thinking
-  - refresh ds ontology
-  - refresh ds sources
-  - pj onori
-  - onori
-tier: spoke
-domain: design
-hub: ds
-prerequisites: [ds]
-related: [design-system-ops, harness-map]
-surfaces: ["*"]
-spec_version: "2.2"
-rigor_role: measurement
-defers_to: [ds, framework-09]
+aliases:
+  - ds-source-watch
+metadata:
+  synapse.triggers: "source watch, ds source watch, latest ds thinking, refresh ds ontology, refresh ds sources, pj onori, onori"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "ds"
+  synapse.prerequisites: "ds"
+  synapse.related: "design-system-ops, harness-map"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
+  synapse.rigor_role: "measurement"
+  synapse.defers_to: "ds, framework-09"
 ---
 
 # DS source watch

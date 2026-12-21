@@ -12,13 +12,15 @@ description: >
   animation, anticipation, follow-through, secondary motion, graph editor, bezier
   interpolation, looping animation, animation state machine, blend tree, animation
   retargeting, or any question about how to rig or animate a character for games.
-hub: lead-3d-designer
-aliases: [3d-rigging-animation]
-tier: spoke
-domain: design
-prerequisites: [lead-3d-designer]
-spec_version: "2.0"
-triggers: [bone hierarchy, bone naming conventions, parent-child bone relationships, rest pose, bind pose, inverse kinematics, forward kinematics, pole target]
+aliases:
+  - 3d-rigging-animation
+metadata:
+  synapse.hub: "lead-3d-designer"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.prerequisites: "lead-3d-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "bone hierarchy, bone naming conventions, parent-child bone relationships, rest pose, bind pose, inverse kinematics, forward kinematics, pole target"
 ---
 
 # 3D Rigging and Animation

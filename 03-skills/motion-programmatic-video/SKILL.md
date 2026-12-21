@@ -10,25 +10,19 @@ description: >
   (motion-transitions), not for live SVG/HUD systems (motion-graphic-systems),
   not for library syntax of GSAP/Framer (motion-tooling / /motion), and not for
   judging a clip that already exists (visual-qa-motion).
-aliases: [motion-programmatic-video]
-triggers:
-  - remotion
-  - motion canvas
-  - manim
-  - programmatic video
-  - kinetic typography
-  - title card
-  - beat sync
-  - data-driven video
-tier: spoke
-domain: design
-hub: lead-motion-designer
-prerequisites: [lead-motion-designer]
-related: [motion-graphic-systems, motion-tooling, motion, visual-qa-motion, gd-brand-identity]
-defers_to: [framework-02, framework-06, lead-motion-designer, motion]
-rigor_role: load-chain
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - motion-programmatic-video
+metadata:
+  synapse.triggers: "remotion, motion canvas, manim, programmatic video, kinetic typography, title card, beat sync, data-driven video"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-motion-designer"
+  synapse.prerequisites: "lead-motion-designer"
+  synapse.related: "motion-graphic-systems, motion-tooling, motion, visual-qa-motion, gd-brand-identity"
+  synapse.defers_to: "framework-02, framework-06, lead-motion-designer, motion"
+  synapse.rigor_role: "load-chain"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Motion — Programmatic Video

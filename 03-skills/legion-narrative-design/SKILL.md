@@ -13,13 +13,15 @@ description: >
   This skill covers narrative craft and world-building — not game systems balance
   (lead-game-designer), not visual identity (lead-art-director), not game implementation
   (lead-game-developer).
-hub: legion-project
-aliases: [legion-narrative-design]
-spec_version: "2.0"
-tier: spoke
-domain: game
-prerequisites: [legion-project]
-triggers: [lore document hierarchy, canon bible, faction compendium, event timeline, character dossiers, lore architecture for 4x games, codex design, civilopedia model, bobiverse canon, bobs, others, pav, deltan, riker factions, stellaris species descriptions, environmental storytelling in strategy games, procedurally generated lore naming, in-game text craft, ui copy voice for sci-fi settings, event text structure, faction voice design, diplomatic text, narrative delivery methods in 4x, diegetic, ambient, cutscene, branching narrative systems, combinatorial explosion in branching, flag-based narrative state, decision trees vs. state machines for narrative, localization for game narrative]
+aliases:
+  - legion-narrative-design
+metadata:
+  synapse.hub: "legion-project"
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "game"
+  synapse.prerequisites: "legion-project"
+  synapse.triggers: "lore document hierarchy, canon bible, faction compendium, event timeline, character dossiers, lore architecture for 4x games, codex design, civilopedia model, bobiverse canon, bobs, others, pav, deltan, riker factions, stellaris species descriptions, environmental storytelling in strategy games, procedurally generated lore naming, in-game text craft, ui copy voice for sci-fi settings, event text structure, faction voice design, diplomatic text, narrative delivery methods in 4x, diegetic, ambient, cutscene, branching narrative systems, combinatorial explosion in branching, flag-based narrative state, decision trees vs. state machines for narrative, localization for game narrative"
 ---
 
 # Legion: Narrative Design

@@ -36,7 +36,8 @@ SKILLS_DIR = WORKSPACE_ROOT / "03-skills"
 REGISTRY_PATH = SKILLS_DIR / "skills.registry.json"
 
 REGISTRY_VERSION = "1.0"        # shape of skills.registry.json
-SPEC_VERSION = "2.2"            # frontmatter contract version (2.2 = defers_to / rigor_role)
+SPEC_VERSION = "3.0"            # frontmatter contract version (3.0 = graph keys live in
+                                # metadata as `synapse.<key>` strings; 02-shared-references/skill-frontmatter.md)
 
 # Load order: smaller rank loads first. Used for deterministic tie-breaking.
 TIER_RANK = {"foundation": 0, "hub": 1, "spoke": 2, "cross-cutting": 3, None: 4}
@@ -133,6 +134,24 @@ def parse_frontmatter(text):
                 data[key] = _parse_flow_list(combined)
             i = j + 1
             continue
+        if key == "metadata" and rest == "":
+            # Agent Skills `metadata`: a map of string keys to string values. Read one indent
+            # level of `k: v` pairs; a legacy wrapped flow list keeps its continuation lines.
+            meta, j = {}, i + 1
+            while j < len(body) and (not body[j].strip() or body[j][0] in " \t"):
+                stripped = body[j].strip()
+                if stripped and not stripped.startswith(("#", "- ")) and ":" in stripped:
+                    mk, _, mv = stripped.partition(":")
+                    mv = mv.strip()
+                    if mv.startswith("[") and not mv.endswith("]"):
+                        while j + 1 < len(body) and body[j + 1][:1] in " \t" and "]" not in mv:
+                            j += 1
+                            mv += " " + body[j].strip()
+                    meta[mk.strip()] = _metadata_value(mv)
+                j += 1
+            data["metadata"] = meta
+            i = j
+            continue
         if rest in (">", "|", ">-", "|-", "") :
             # block scalar or block list: consume indented continuation lines
             items = []
@@ -152,6 +171,46 @@ def parse_frontmatter(text):
         # plain scalar
         data[key] = _strip_scalar(rest)
         i += 1
+    return _lift_synapse(data)
+
+
+# ---- contract 3.0: graph keys under metadata ---------------------------------
+# A moved key is `synapse.<key>` inside `metadata`, its value one string. A list is one
+# comma-separated string ("a, b, c"); no item may hold a comma (the migration refuses one).
+SYNAPSE_PREFIX = "synapse."
+
+
+def _metadata_value(v):
+    """One metadata value as a string. Double-quoted values are JSON-compatible YAML."""
+    v = v.strip()
+    if len(v) >= 2 and v[0] == '"' and v[-1] == '"':
+        try:
+            return json.loads(v)
+        except ValueError:
+            return v[1:-1]
+    if v.startswith("[") and v.endswith("]"):          # legacy flow list, kept as one string
+        return ", ".join(_parse_flow_list(v))
+    return _strip_scalar(v)
+
+
+def split_list(value):
+    """A comma-separated metadata string back into its items."""
+    return [s.strip() for s in value.split(",") if s.strip()] if value else []
+
+
+def _lift_synapse(data):
+    """Expose `metadata["synapse.<key>"]` as `<key>`, so every reader sees one shape.
+
+    A top-level key wins over its metadata copy; migrate-skill-fields.py --check refuses a
+    file that holds both, so the two never disagree in the committed tree.
+    """
+    for mk, mv in (data.get("metadata") or {}).items():
+        if not mk.startswith(SYNAPSE_PREFIX):
+            continue
+        key = mk[len(SYNAPSE_PREFIX):]
+        if key in data:
+            continue
+        data[key] = split_list(mv) if key in LIST_KEYS else mv
     return data
 
 

@@ -14,15 +14,17 @@ description: >
   intent is visual design output (not plugin development or code generation),
   use this skill. Do NOT use for Figma plugin development
   (TypeScript, bundling, Plugin API code) — defer to figma-plugin-dev instead.
-aliases: [figma-canvas-designer]
-triggers: [figma canvas, canvas design, screen design, mock up, mockup, wireframe, design in figma, lay out a page, build in figma, in figma, put this in figma, component set, stickersheet, library file]
-defers_to: [figma, design-engineer]
-spec_version: "2.2"
-tier: spoke
-domain: design
-hub: figma
-prerequisites: [figma]
-requires: [figma-mcp]
+aliases:
+  - figma-canvas-designer
+metadata:
+  synapse.triggers: "figma canvas, canvas design, screen design, mock up, mockup, wireframe, design in figma, lay out a page, build in figma, in figma, put this in figma, component set, stickersheet, library file"
+  synapse.defers_to: "figma, design-engineer"
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "figma"
+  synapse.prerequisites: "figma"
+  synapse.requires: "figma-mcp"
 ---
 
 # Figma Canvas Designer

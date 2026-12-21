@@ -15,13 +15,15 @@ description: >
   Not for: CI pipeline design — route to devops-ci-cd. Not for: Kubernetes
   resource mechanics for traffic routing — route to devops-container-orchestration
   for Istio VirtualService and DestinationRule specifics.
-aliases: [devops-release-engineering]
-tier: spoke
-domain: engineering
-hub: lead-devops-engineer
-prerequisites: [lead-devops-engineer]
-spec_version: "2.0"
-triggers: [blue-green deployment, canary deployment, progressive delivery, rolling update, recreate deployment, argo rollouts, shadow deployment]
+aliases:
+  - devops-release-engineering
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-devops-engineer"
+  synapse.prerequisites: "lead-devops-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "blue-green deployment, canary deployment, progressive delivery, rolling update, recreate deployment, argo rollouts, shadow deployment"
 ---
 
 # DevOps: Release Engineering

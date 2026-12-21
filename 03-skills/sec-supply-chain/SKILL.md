@@ -12,18 +12,20 @@ description: >
   Triggers: supply chain, dependency, sbom, provenance, slsa, sigstore, lockfile, pinning,
   secrets, secret management, vault, secret rotation, ci/cd security, access token,
   dependabot, typosquatting, postinstall.
-aliases: [sec-supply-chain]
-triggers: [supply chain, dependency, sbom, provenance, slsa, sigstore, lockfile, pinning, secrets, secret management, hashicorp vault, secret rotation, ci/cd security, access token, dependabot, typosquatting, postinstall, artifact signing]
-tier: cross-cutting
-hub: lead-security-architect
-prerequisites: [lead-security-architect]
-related: [devops-ci-cd, be-security-posture, devops-release-engineering, sec-threat-modeling, sec-authn-authz, sec-appsec-owasp, sec-agent-code]
-domain: security
-surfaces: ["*"]
-requires: [gitleaks, syft]
-defers_to: [framework-16]
-rigor_role: load-chain
-spec_version: "2.2"
+aliases:
+  - sec-supply-chain
+metadata:
+  synapse.triggers: "supply chain, dependency, sbom, provenance, slsa, sigstore, lockfile, pinning, secrets, secret management, hashicorp vault, secret rotation, ci/cd security, access token, dependabot, typosquatting, postinstall, artifact signing"
+  synapse.tier: "cross-cutting"
+  synapse.hub: "lead-security-architect"
+  synapse.prerequisites: "lead-security-architect"
+  synapse.related: "devops-ci-cd, be-security-posture, devops-release-engineering, sec-threat-modeling, sec-authn-authz, sec-appsec-owasp, sec-agent-code"
+  synapse.domain: "security"
+  synapse.surfaces: "*"
+  synapse.requires: "gitleaks, syft"
+  synapse.defers_to: "framework-16"
+  synapse.rigor_role: "load-chain"
+  synapse.spec_version: "3.0"
 ---
 
 # Security: Supply Chain and Secrets

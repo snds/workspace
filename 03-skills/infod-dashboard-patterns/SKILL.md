@@ -10,13 +10,16 @@ description: >
   dashboard; when addressing responsive layout degradation for dashboards; or
   when designing data tables (column order, numeric alignment, null/zero cells,
   row density, sort/filter/group, frozen columns, inline sparklines).
-hub: lead-information-designer
-aliases: [infod-dashboard-patterns, ux-data-visualization]
-tier: spoke
-domain: design
-prerequisites: [lead-information-designer]
-spec_version: "2.0"
-triggers: [executive dashboard, dashboard layout, kpi card, data table design, dashboard design]
+aliases:
+  - infod-dashboard-patterns
+  - ux-data-visualization
+metadata:
+  synapse.hub: "lead-information-designer"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.prerequisites: "lead-information-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "executive dashboard, dashboard layout, kpi card, data table design, dashboard design"
 ---
 
 # Dashboard Patterns

@@ -11,15 +11,16 @@ description: >
   frontend testing, or any frontend engineering concern in a production
   enterprise SaaS context. Also trigger on any question about building a
   polished, correct, performant enterprise UI.
-aliases: [lead-frontend-engineer]
-tier: hub
-domain: engineering
-area: frontend
-triggers: [frontend engineer, react component, implement the ui, frontend architecture, front-end, javascript, lcp, inp, cls, code splitting, lazy loading, server state, client state, optimistic updates, tanstack query, pinia, zustand, charts, virtualization, websocket, server-sent events, pagination, component testing, e2e testing, playwright, storybook, component api design, design system compliance, bundle too large, table performance, axe violations]
-governed_by: [qa]
-spec_version: "2.0"
-prerequisites: [eng-foundations]
-
+aliases:
+  - lead-frontend-engineer
+metadata:
+  synapse.tier: "hub"
+  synapse.domain: "engineering"
+  synapse.area: "frontend"
+  synapse.triggers: "frontend engineer, react component, implement the ui, frontend architecture, front-end, javascript, lcp, inp, cls, code splitting, lazy loading, server state, client state, optimistic updates, tanstack query, pinia, zustand, charts, virtualization, websocket, server-sent events, pagination, component testing, e2e testing, playwright, storybook, component api design, design system compliance, bundle too large, table performance, axe violations"
+  synapse.governed_by: "qa"
+  synapse.spec_version: "3.0"
+  synapse.prerequisites: "eng-foundations"
 ---
 
 # Lead Frontend Engineer

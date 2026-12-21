@@ -1,13 +1,15 @@
 ---
 name: figma-plugin-dev
 description: Develop Figma plugins with TypeScript. Use when building plugins that import assets, create components, manage pages, or use combineAsVariants(). Covers async page loading, error recovery, component sets, and avoiding "object not extensible" errors. Essential for bulk icon import plugins.
-aliases: [figma-plugin-dev]
-triggers: [plugin dev]
-spec_version: "2.0"
-tier: spoke
-domain: design
-hub: figma
-prerequisites: [figma]
+aliases:
+  - figma-plugin-dev
+metadata:
+  synapse.triggers: "plugin dev"
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "figma"
+  synapse.prerequisites: "figma"
 ---
 
 # Figma Plugin Development

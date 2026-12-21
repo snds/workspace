@@ -1,0 +1,28 @@
+{
+  "doc": "Skill frontmatter contract 3.0. A SKILL.md top level holds the six Agent Skills keys plus the client keys below, and nothing else. Every other key lives in metadata as synapse.<key>, its value one string. A client key stays at the top level because a named client reads it there and nowhere else. Adding a key here is a deliberate diff: name the client and why it can't read metadata. Read by 09-tools/skill-spec-check.py, 09-tools/migrate-skill-fields.py and the Agent Plugin packager. Spec: 02-shared-references/skill-frontmatter.md.",
+  "contract_version": "3.0",
+  "spec_keys": ["name", "description", "license", "compatibility", "metadata", "allowed-tools"],
+  "metadata_prefix": "synapse.",
+  "client_keys": {
+    "aliases": {
+      "client": "obsidian",
+      "why": "Every skill file is named SKILL.md, so [[name]] resolves only through aliases. About 2,900 wikilinks depend on it. Obsidian reads aliases only at the top level. Written as a block list, because strictyaml (skills-ref) refuses flow lists.",
+      "export": "drop"
+    },
+    "argument-hint": {
+      "client": "claude-code",
+      "why": "Claude Code shows it as the slash-command argument hint.",
+      "export": "claude-copy"
+    },
+    "user-invocable": {
+      "client": "claude-code",
+      "why": "Claude Code uses it to list the skill as a slash command.",
+      "export": "claude-copy"
+    },
+    "disable-model-invocation": {
+      "client": "claude-code",
+      "why": "Claude Code uses it to stop the model loading the skill on its own.",
+      "export": "claude-copy"
+    }
+  }
+}

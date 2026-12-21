@@ -14,13 +14,15 @@ description: >
   APG, axe-core, jest-axe, focus indicator, outline, VPAT, accessibility
   audit, or any question about making an enterprise SaaS UI operable by all
   users including those using assistive technology.
-aliases: [fe-accessibility]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [landmark roles, roving tabindex, skip links, focus visible, apca contrast, aria implementation]
+aliases:
+  - fe-accessibility
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "landmark roles, roving tabindex, skip links, focus visible, apca contrast, aria implementation"
 ---
 
 # FE Accessibility

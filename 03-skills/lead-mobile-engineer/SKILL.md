@@ -11,15 +11,18 @@ description: >-
   mobile-specific engineering gates (device constraints, lifecycle survival, store review, real
   low-end device measurement) that web frontend practice does not cover. Not for web frontend
   (use lead-frontend-engineer), not for mobile visual design (use lead-ui-designer).
-aliases: [lead-mobile-engineer, mobile-lead]
-triggers: [mobile engineering, mobile app, ios app, android app, react native, expo, swiftui, jetpack compose, kotlin android, native vs cross-platform, app lifecycle, offline first, cold start, testflight, play console, store review, mobile performance, push notifications, deep linking]
-tier: hub
-domain: engineering
-area: mobile
-prerequisites: [eng-foundations]
-defers_to: [framework-13, framework-14, framework-16, eng-foundations]
-rigor_role: command-hub
-spec_version: "2.2"
+aliases:
+  - lead-mobile-engineer
+  - mobile-lead
+metadata:
+  synapse.triggers: "mobile engineering, mobile app, ios app, android app, react native, expo, swiftui, jetpack compose, kotlin android, native vs cross-platform, app lifecycle, offline first, cold start, testflight, play console, store review, mobile performance, push notifications, deep linking"
+  synapse.tier: "hub"
+  synapse.domain: "engineering"
+  synapse.area: "mobile"
+  synapse.prerequisites: "eng-foundations"
+  synapse.defers_to: "framework-13, framework-14, framework-16, eng-foundations"
+  synapse.rigor_role: "command-hub"
+  synapse.spec_version: "3.0"
 ---
 
 # Lead Mobile Engineer

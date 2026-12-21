@@ -6,13 +6,15 @@ description: >
   and stability/error analysis. How to compute with real numbers without the result drifting,
   exploding, or jittering. Triggers: floating point, epsilon, interpolation, lerp, easing,
   integration, Euler, Verlet, RK4, stability, numerical error, timestep, convergence.
-aliases: [sci-numerical-methods]
-triggers: [floating point, epsilon, interpolation, lerp, easing, numerical integration, euler, verlet, rk4, stability, numerical error, convergence, root finding]
-tier: foundation
-hub: science-foundations
-domain: science
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - sci-numerical-methods
+metadata:
+  synapse.triggers: "floating point, epsilon, interpolation, lerp, easing, numerical integration, euler, verlet, rk4, stability, numerical error, convergence, root finding"
+  synapse.tier: "foundation"
+  synapse.hub: "science-foundations"
+  synapse.domain: "science"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Foundations — Numerical Methods

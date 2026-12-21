@@ -11,15 +11,19 @@ description: >-
   to reach for App Builder, the engineering done-gates, and the bans; the installed adobe-skills
   plugin owns the CLI mechanics and templates. Not for Adobe *design* tooling, not for general
   serverless architecture (use lead-backend-engineer), and not for Figma work.
-aliases: [adobe-app-builder, app-builder, aio]
-triggers: [adobe app builder, app builder, aio cli, aio app init, aio app deploy, adobe i/o runtime, runtime action, adobe developer console, experience cloud extension, aem ui extension, asset compute worker, adobe i/o events, api mesh, adobe io state, adobe io files]
-tier: hub
-domain: engineering
-prerequisites: [eng-foundations]
-requires: [aio-cli]
-defers_to: [framework-13, framework-14, framework-16, eng-foundations]
-rigor_role: command-hub
-spec_version: "2.2"
+aliases:
+  - adobe-app-builder
+  - app-builder
+  - aio
+metadata:
+  synapse.triggers: "adobe app builder, app builder, aio cli, aio app init, aio app deploy, adobe i/o runtime, runtime action, adobe developer console, experience cloud extension, aem ui extension, asset compute worker, adobe i/o events, api mesh, adobe io state, adobe io files"
+  synapse.tier: "hub"
+  synapse.domain: "engineering"
+  synapse.prerequisites: "eng-foundations"
+  synapse.requires: "aio-cli"
+  synapse.defers_to: "framework-13, framework-14, framework-16, eng-foundations"
+  synapse.rigor_role: "command-hub"
+  synapse.spec_version: "3.0"
 ---
 
 # Adobe App Builder

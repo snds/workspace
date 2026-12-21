@@ -8,12 +8,14 @@ description: >
   objects, instancing, indirect draw, bindless textures, or any question about 
   high-performance 3D rendering on the web. Generates production-ready WebGPU-optimized 
   Three.js code and complex TSL node materials for cutting-edge visual effects.
-aliases: [webgpu-advanced-rendering]
-spec_version: "2.0"
-tier: spoke
-domain: game
-hub: lead-game-developer
-prerequisites: [lead-game-developer, science-foundations, imaging-foundations]
+aliases:
+  - webgpu-advanced-rendering
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "game"
+  synapse.hub: "lead-game-developer"
+  synapse.prerequisites: "lead-game-developer, science-foundations, imaging-foundations"
 ---
 
 # WebGPU Advanced Rendering & Three.js TSL

@@ -8,13 +8,15 @@ description: >
   use cases: supplier location maps, distribution networks, geographic trend overlays.
   Use this spoke when any data has a geographic dimension or when the question
   involves a map as the primary visualization.
-hub: lead-information-designer
-aliases: [infod-spatial-maps]
-tier: spoke
-domain: design
-prerequisites: [lead-information-designer]
-spec_version: "2.0"
-triggers: [choropleth, map projection, proportional symbol map, origin-destination map, mapbox gl]
+aliases:
+  - infod-spatial-maps
+metadata:
+  synapse.hub: "lead-information-designer"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.prerequisites: "lead-information-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "choropleth, map projection, proportional symbol map, origin-destination map, mapbox gl"
 ---
 
 # Spatial Maps

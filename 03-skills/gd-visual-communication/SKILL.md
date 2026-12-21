@@ -9,13 +9,15 @@ description: >
   metaphor, image-text relationships, Barthes anchorage and relay, cultural
   specificity of visual symbols, how composition makes an argument, or how to
   evaluate whether a visual communicates what it intends to communicate.
-aliases: [gd-visual-communication]
-tier: spoke
-domain: design
-hub: lead-graphic-designer
-prerequisites: [lead-graphic-designer]
-spec_version: "2.0"
-triggers: [visual rhetoric, gestalt principles as communication tools, semiotics, signifier, signified, saussure]
+aliases:
+  - gd-visual-communication
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-graphic-designer"
+  synapse.prerequisites: "lead-graphic-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "visual rhetoric, gestalt principles as communication tools, semiotics, signifier, signified, saussure"
 ---
 
 # GD — Visual Communication

@@ -11,13 +11,15 @@ description: >
   Also trigger on: "success metrics", "OKRs", "KPIs", "north star metric",
   "event tracking", "instrumentation", "experiment design", "A/B test framing",
   "leading indicators", "product analytics", "metric definition", "data spec".
-aliases: [pm-metrics-analytics]
-spec_version: "2.0"
-tier: spoke
-domain: product
-hub: lead-product-manager
-prerequisites: [lead-product-manager]
-triggers: [success metrics, north star metric, event tracking, leading indicators, metric definition, data spec]
+aliases:
+  - pm-metrics-analytics
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "product"
+  synapse.hub: "lead-product-manager"
+  synapse.prerequisites: "lead-product-manager"
+  synapse.triggers: "success metrics, north star metric, event tracking, leading indicators, metric definition, data spec"
 ---
 
 # PM Metrics & Analytics

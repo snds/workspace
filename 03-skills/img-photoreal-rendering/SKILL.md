@@ -8,13 +8,15 @@ description: >
   maps to real-time web. Triggers: PBR, physically based rendering, BRDF, metallic roughness,
   global illumination, ray tracing, path tracing, ambient occlusion, IBL, light probe,
   lightmap, radiosity, shadow mapping, tonemapping, ACES, deferred rendering.
-aliases: [img-photoreal-rendering]
-triggers: [pbr, physically based rendering, brdf, metallic roughness, global illumination, ray tracing, path tracing, ambient occlusion, ibl, light probe, lightmap, radiosity, shadow mapping, tonemapping, aces, deferred rendering]
-tier: foundation
-hub: imaging-foundations
-domain: imaging
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - img-photoreal-rendering
+metadata:
+  synapse.triggers: "pbr, physically based rendering, brdf, metallic roughness, global illumination, ray tracing, path tracing, ambient occlusion, ibl, light probe, lightmap, radiosity, shadow mapping, tonemapping, aces, deferred rendering"
+  synapse.tier: "foundation"
+  synapse.hub: "imaging-foundations"
+  synapse.domain: "imaging"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Imaging — Photorealistic Rendering

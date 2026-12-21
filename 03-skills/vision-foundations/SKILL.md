@@ -9,13 +9,16 @@ description: >
   from imaging-foundations, which is about *making* images, not *understanding* them. Triggers:
   computer vision, machine vision, image classification, object detection, image segmentation,
   feature extraction, convolution, vision model, embedding, mAP, IoU, dataset, annotation.
-aliases: [vision-foundations, cv-foundations]
-triggers: [computer vision, machine vision, image classification, object detection, image segmentation, feature extraction, convolution, vision model, image embedding, map metric, iou, dataset, annotation, perception pipeline, deep learning vision]
-tier: foundation
-domain: vision
-related: [close-out, lead-visual-qa, visual-qa-toolkit]
-surfaces: ["*"]
-spec_version: "2.1"
+aliases:
+  - vision-foundations
+  - cv-foundations
+metadata:
+  synapse.triggers: "computer vision, machine vision, image classification, object detection, image segmentation, feature extraction, convolution, vision model, image embedding, map metric, iou, dataset, annotation, perception pipeline, deep learning vision"
+  synapse.tier: "foundation"
+  synapse.domain: "vision"
+  synapse.related: "close-out, lead-visual-qa, visual-qa-toolkit"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Vision Foundations

@@ -13,14 +13,17 @@ description: >-
   this branch", "write a skill for this". This skill holds no technique depth: it states which
   workspace framework wins on conflict (#06 QA, #11 anticipatory failure, #13 domain rigor,
   plus #07 integration and #08 contribution) and what each plugin may not relax.
-aliases: [process-plugins, plugin-precedence]
-triggers: [tdd, test driven development, write the test first, red green refactor, verification before completion, am i done, unslop, pstack, superpowers, writing plans, executing plans, systematic debugging, brainstorming, git worktree, finishing a branch, writing skills, subagent driven development]
-tier: cross-cutting
-domain: engineering
-related: [eng, eng-foundations, arch-guild, github-guardrails, skill-placement]
-defers_to: [framework-06, framework-07, framework-08, framework-11, framework-13]
-rigor_role: multi-voice
-spec_version: "2.2"
+aliases:
+  - process-plugins
+  - plugin-precedence
+metadata:
+  synapse.triggers: "tdd, test driven development, write the test first, red green refactor, verification before completion, am i done, unslop, pstack, superpowers, writing plans, executing plans, systematic debugging, brainstorming, git worktree, finishing a branch, writing skills, subagent driven development"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "engineering"
+  synapse.related: "eng, eng-foundations, arch-guild, github-guardrails, skill-placement"
+  synapse.defers_to: "framework-06, framework-07, framework-08, framework-11, framework-13"
+  synapse.rigor_role: "multi-voice"
+  synapse.spec_version: "3.0"
 ---
 
 # Process Plugins — precedence wrapper

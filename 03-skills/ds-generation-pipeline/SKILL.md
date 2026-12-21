@@ -10,16 +10,19 @@ description: >
   (e.g. shadcn + Tailwind + Radix), produce framework-specific token files, create
   component shells with token binding, plan a multi-phase generation run, or produce
   cross-framework DS output. Figma-side generation mechanics → figma-ds-generation-pipeline.
-pinned_date: "2026-03-26"
-aliases: [ds-generation-pipeline, gen-manifest]
-triggers: [generate a design system, scaffold ds artifacts, ds generation pipeline, gen manifest, generation manifest, design system for shadcn, scaffold ds components, set up tokens for, generation run, create ds from scratch]
-governed_by: [qa]
-related: [close-out, figma-ds-generation-pipeline, token-architecture]
-spec_version: "2.0"
-tier: spoke
-domain: design
-hub: ds
-prerequisites: [ds]
+aliases:
+  - ds-generation-pipeline
+  - gen-manifest
+metadata:
+  synapse.pinned_date: "2026-03-26"
+  synapse.triggers: "generate a design system, scaffold ds artifacts, ds generation pipeline, gen manifest, generation manifest, design system for shadcn, scaffold ds components, set up tokens for, generation run, create ds from scratch"
+  synapse.governed_by: "qa"
+  synapse.related: "close-out, figma-ds-generation-pipeline, token-architecture"
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "ds"
+  synapse.prerequisites: "ds"
 ---
 
 # DS Generation Pipeline — Orchestrator Skill

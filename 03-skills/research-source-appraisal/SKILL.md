@@ -6,13 +6,15 @@ description: >
   whether it's independent of the others. Lateral reading and SIFT for the open web; evidence
   levels for studies; the AACODS checks for grey literature. Use to evaluate a source, check
   credibility, trace a claim to its origin, or spot a retracted or predatory source.
-aliases: [research-source-appraisal]
-triggers: [evaluate a source, source credibility, lateral reading, trace the claim, retracted paper, is this source reliable]
-tier: spoke
-domain: research
-hub: lead-research
-prerequisites: [lead-research]
-spec_version: "2.0"
+aliases:
+  - research-source-appraisal
+metadata:
+  synapse.triggers: "evaluate a source, source credibility, lateral reading, trace the claim, retracted paper, is this source reliable"
+  synapse.tier: "spoke"
+  synapse.domain: "research"
+  synapse.hub: "lead-research"
+  synapse.prerequisites: "lead-research"
+  synapse.spec_version: "3.0"
 ---
 
 # Research Source Appraisal

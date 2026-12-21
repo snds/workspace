@@ -7,14 +7,18 @@ description: >
   Hungarian association, re-ID, and the real-time/edge budget. Reach here for "detect/count/follow
   objects in images or video." Triggers: object detection, YOLO, RT-DETR, bounding box, NMS, mAP,
   IoU, anchor, tracking, multi-object tracking, ByteTrack, SORT, Kalman, re-identification.
-aliases: [vis-detection-tracking, object-detection, mot]
-triggers: [object detection, yolo, rt-detr, detr, bounding box, anchor free, nms, non max suppression, mean average precision, iou, multi object tracking, object tracking, bytetrack, sort, deepsort, kalman filter, hungarian, re-identification, counting]
-tier: spoke
-hub: vision-foundations
-domain: vision
-prerequisites: [sci-probability-stochastic]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - vis-detection-tracking
+  - object-detection
+  - mot
+metadata:
+  synapse.triggers: "object detection, yolo, rt-detr, detr, bounding box, anchor free, nms, non max suppression, mean average precision, iou, multi object tracking, object tracking, bytetrack, sort, deepsort, kalman filter, hungarian, re-identification, counting"
+  synapse.tier: "spoke"
+  synapse.hub: "vision-foundations"
+  synapse.domain: "vision"
+  synapse.prerequisites: "sci-probability-stochastic"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Vision — Detection & Tracking

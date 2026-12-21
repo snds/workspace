@@ -7,13 +7,15 @@ description: >
   mind reads it. The root beneath every visual discipline. Triggers: gestalt,
   figure ground, visual perception, pre-attentive, visual weight, optical
   adjustment, proximity, similarity, closure.
-aliases: [found-perception]
-triggers: [gestalt, figure ground, visual perception, pre-attentive, visual weight, optical adjustment, proximity, similarity, gestalt closure, continuity]
-tier: foundation
-hub: design-foundations
-domain: design
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - found-perception
+metadata:
+  synapse.triggers: "gestalt, figure ground, visual perception, pre-attentive, visual weight, optical adjustment, proximity, similarity, gestalt closure, continuity"
+  synapse.tier: "foundation"
+  synapse.hub: "design-foundations"
+  synapse.domain: "design"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Foundations — Perception

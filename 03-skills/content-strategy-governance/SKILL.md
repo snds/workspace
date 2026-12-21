@@ -7,14 +7,18 @@ description: >
   writing the project content contract (CONTENT.md). Use for "content audit", "write a style
   guide", "voice and tone guide", "content governance", "who owns this content", "terminology
   is inconsistent", or "set up CONTENT.md". Content modeling and types stay on ia-content-strategy.
-aliases: [content-strategy-governance, content-governance, voice-and-tone]
-triggers: [content audit, content inventory, style guide, voice and tone guide, voice and tone, content governance, content lifecycle, terminology control, content ownership, set up content.md]
-tier: spoke
-domain: content
-hub: lead-content-designer
-prerequisites: [lead-content-designer]
-related: [ia-content-strategy, ia-taxonomy-classification, gd-brand-identity, design-system-ops]
-spec_version: "2.0"
+aliases:
+  - content-strategy-governance
+  - content-governance
+  - voice-and-tone
+metadata:
+  synapse.triggers: "content audit, content inventory, style guide, voice and tone guide, voice and tone, content governance, content lifecycle, terminology control, content ownership, set up content.md"
+  synapse.tier: "spoke"
+  synapse.domain: "content"
+  synapse.hub: "lead-content-designer"
+  synapse.prerequisites: "lead-content-designer"
+  synapse.related: "ia-content-strategy, ia-taxonomy-classification, gd-brand-identity, design-system-ops"
+  synapse.spec_version: "3.0"
 ---
 
 # Content — Strategy and Governance

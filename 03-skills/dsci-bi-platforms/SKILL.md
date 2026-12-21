@@ -14,13 +14,15 @@ description: >
   This skill covers BI tooling and embedded analytics — not data pipeline engineering
   (dsci-data-engineering), not executive narrative (dsci-executive-storytelling), not product
   metrics definitions (dsci-product-analytics).
-hub: lead-data-scientist
-aliases: [dsci-bi-platforms]
-spec_version: "2.0"
-tier: spoke
-domain: data
-prerequisites: [lead-data-scientist]
-triggers: [power bi, apache superset, sql lab, semantic layer design, metric governance, certified metrics, bi tool selection, iframe embedding, sdk embedding, embedded dashboard performance]
+aliases:
+  - dsci-bi-platforms
+metadata:
+  synapse.hub: "lead-data-scientist"
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "data"
+  synapse.prerequisites: "lead-data-scientist"
+  synapse.triggers: "power bi, apache superset, sql lab, semantic layer design, metric governance, certified metrics, bi tool selection, iframe embedding, sdk embedding, embedded dashboard performance"
 ---
 
 # DSci: BI Platforms & Embedded Analytics

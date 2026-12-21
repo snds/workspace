@@ -13,15 +13,16 @@ description: >
   *how to process vectors into compiled deliverables*. This skill covers the
   engineering pipeline — not path construction craft (lead-vector-designer) or
   icon design decisions (lead-icon-artist).
-aliases: [lead-technical-digital-artist]
-tier: hub
-domain: design
-area: technical-art
-prerequisites: [design-foundations]
-related: [lead-icon-artist, lead-vector-designer, variable-icon-font-architect]
-triggers: [technical artist, lookdev pipeline, shader art]
-spec_version: "2.0"
-
+aliases:
+  - lead-technical-digital-artist
+metadata:
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.area: "technical-art"
+  synapse.prerequisites: "design-foundations"
+  synapse.related: "lead-icon-artist, lead-vector-designer, variable-icon-font-architect"
+  synapse.triggers: "technical artist, lookdev pipeline, shader art"
+  synapse.spec_version: "3.0"
 ---
 
 # Lead Technical Digital Artist

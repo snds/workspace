@@ -1,13 +1,14 @@
 ---
 name: material-symbols-project
 description: Complete workflow for Material Symbols Icon Automation Suite. Use when working on any part of this 3-part system (SVG Exporter, Metadata Scraper, Figma Plugin). Covers folder structure, config.json conventions, debug versions, continuation prompts, and cross-component integration.
-aliases: [material-symbols-project]
-triggers: [material symbols project, icon automation suite]
-spec_version: "2.0"
-tier: hub
-domain: design
-area: material-symbols
-
+aliases:
+  - material-symbols-project
+metadata:
+  synapse.triggers: "material symbols project, icon automation suite"
+  synapse.spec_version: "3.0"
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.area: "material-symbols"
 ---
 
 # Material Symbols Project Conventions

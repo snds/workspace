@@ -11,18 +11,20 @@ description: >
   AI-ready DS, adoption-plan with AI, or "don't generate a design system from scratch."
   Brad Frost / Southleft models. Strategy still belongs to ds-advisor; component
   authoring to design-engineer; ops verbs to design-system-ops.
-aliases: [ai-design-systems]
-triggers: [ai design system, ai and design systems, vibe coding, generative ui, gen ui, a2ui, steel curtain, on-rails, off-rails, context-based design system, ai as mortar, figmalint, story ui, agents as users, dual publish, design system inspection, ai-ready, console mcp]
-tier: spoke
-domain: design
-hub: ds
-prerequisites: [ds]
-related: [design-engineer, design-system-ops, ds-generation-pipeline, ux-component-library]
-governed_by: [qa]
-defers_to: [framework-18, framework-09, framework-13, ds, design-engineer]
-rigor_role: command-hub
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - ai-design-systems
+metadata:
+  synapse.triggers: "ai design system, ai and design systems, vibe coding, generative ui, gen ui, a2ui, steel curtain, on-rails, off-rails, context-based design system, ai as mortar, figmalint, story ui, agents as users, dual publish, design system inspection, ai-ready, console mcp"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "ds"
+  synapse.prerequisites: "ds"
+  synapse.related: "design-engineer, design-system-ops, ds-generation-pipeline, ux-component-library"
+  synapse.governed_by: "qa"
+  synapse.defers_to: "framework-18, framework-09, framework-13, ds, design-engineer"
+  synapse.rigor_role: "command-hub"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # AI × Design Systems — procedure

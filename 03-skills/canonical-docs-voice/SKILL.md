@@ -6,28 +6,19 @@ description: >
   examples, captions, or design-system documentation. Forbids changelog notes,
   "because the docs app couldn't…", and any caption that explains a site gap
   instead of the component. Fix the docs host so the live instance can ship.
-aliases: [canonical-docs-voice, docs-voice, changelog-voice]
-triggers:
-  - documentation
-  - fumadocs
-  - mdx
-  - live example
-  - schematic
-  - changelog note
-  - canonical documentation
-  - docs page
-  - write docs
-  - component docs
-  - because the docs app
-  - page description
-  - optional peer
-tier: spoke
-domain: design
-hub: ds
-prerequisites: [ds]
-related: [design-engineer, content-help-docs, lead-content-designer]
-surfaces: ["*"]
-spec_version: "2.3"
+aliases:
+  - canonical-docs-voice
+  - docs-voice
+  - changelog-voice
+metadata:
+  synapse.triggers: "documentation, fumadocs, mdx, live example, schematic, changelog note, canonical documentation, docs page, write docs, component docs, because the docs app, page description, optional peer"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "ds"
+  synapse.prerequisites: "ds"
+  synapse.related: "design-engineer, content-help-docs, lead-content-designer"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Canonical docs voice

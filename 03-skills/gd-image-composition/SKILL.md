@@ -12,19 +12,16 @@ description: >
   textbook illustration, editorial illustration, technical cutaway, exploded
   view, or how photographic and illustrated elements interact with typographic
   layouts.
-aliases: [gd-image-composition]
-triggers:
-  - scientific illustration
-  - textbook illustration
-  - editorial illustration
-  - exploded view
-  - technical cutaway
-tier: spoke
-domain: design
-hub: lead-graphic-designer
-prerequisites: [lead-graphic-designer]
-related: [gd-display-graphics, gd-brand-identity, gd-generation-tooling]
-spec_version: "2.2"
+aliases:
+  - gd-image-composition
+metadata:
+  synapse.triggers: "scientific illustration, textbook illustration, editorial illustration, exploded view, technical cutaway"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-graphic-designer"
+  synapse.prerequisites: "lead-graphic-designer"
+  synapse.related: "gd-display-graphics, gd-brand-identity, gd-generation-tooling"
+  synapse.spec_version: "3.0"
 ---
 
 # GD — Image Composition

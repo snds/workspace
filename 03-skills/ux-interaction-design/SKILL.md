@@ -13,13 +13,15 @@ description: >
   work", "what happens when the operation fails", "should I use a wizard or not",
   "how do I handle N selected items", "what's the feedback for this action", or any
   question about the detailed behavioral design of an interface.
-aliases: [ux-interaction-design]
-triggers: [state sweep, state-sweep, missing states, drag-and-drop, drag and drop, reordering interaction, interaction design, multi-step flow]
-tier: spoke
-domain: design
-hub: lead-ux-designer
-prerequisites: [lead-ux-designer]
-spec_version: "2.1"
+aliases:
+  - ux-interaction-design
+metadata:
+  synapse.triggers: "state sweep, state-sweep, missing states, drag-and-drop, drag and drop, reordering interaction, interaction design, multi-step flow"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-ux-designer"
+  synapse.prerequisites: "lead-ux-designer"
+  synapse.spec_version: "3.0"
 ---
 
 # UX — Interaction Design

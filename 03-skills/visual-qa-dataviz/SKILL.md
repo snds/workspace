@@ -12,15 +12,17 @@ description: >-
   charting-library or virtualization implementation (fe-data-visualization), statistical
   validity of the underlying analysis (infod-statistical-viz, ds-* skills), or dashboard
   information architecture (infod-dashboard-patterns).
-aliases: [visual-qa-dataviz]
-triggers: [chart review, chart audit, dataviz qa, graph review, data table review, dashboard review, misleading axis, series contrast, legend review, kpi tile review, review this chart, does this graph read, is this axis misleading, series are indistinguishable, audit this data table, is this dashboard readable, review the kpi tile, these bars look wrong, critique this visualization, numeral alignment, table density, table header behavior, sortability affordance, table totals]
-tier: cross-cutting
-domain: quality
-hub: lead-visual-qa
-related: [infod-encoding-theory, fe-data-visualization, lead-information-designer, qa]
-rigor_role: multi-voice
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - visual-qa-dataviz
+metadata:
+  synapse.triggers: "chart review, chart audit, dataviz qa, graph review, data table review, dashboard review, misleading axis, series contrast, legend review, kpi tile review, review this chart, does this graph read, is this axis misleading, series are indistinguishable, audit this data table, is this dashboard readable, review the kpi tile, these bars look wrong, critique this visualization, numeral alignment, table density, table header behavior, sortability affordance, table totals"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "quality"
+  synapse.hub: "lead-visual-qa"
+  synapse.related: "infod-encoding-theory, fe-data-visualization, lead-information-designer, qa"
+  synapse.rigor_role: "multi-voice"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Visual QA — Data Visualization

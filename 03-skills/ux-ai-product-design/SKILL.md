@@ -11,13 +11,15 @@ description: >
   design the thumbs up/down feedback", "how do I handle AI errors", or any question
   about designing a feature where the output is produced by a model rather than
   deterministic logic.
-hub: lead-ux-designer
-aliases: [ux-ai-product-design]
-tier: spoke
-domain: design
-prerequisites: [lead-ux-designer]
-spec_version: "2.0"
-triggers: [human-in-the-loop interaction patterns, ai disclosure requirements, streaming response ux, ai error state taxonomy, trust calibration, prompt exposure in enterprise ui, ai feature discovery and onboarding]
+aliases:
+  - ux-ai-product-design
+metadata:
+  synapse.hub: "lead-ux-designer"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.prerequisites: "lead-ux-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "human-in-the-loop interaction patterns, ai disclosure requirements, streaming response ux, ai error state taxonomy, trust calibration, prompt exposure in enterprise ui, ai feature discovery and onboarding"
 ---
 
 # UX — AI Product Design

@@ -10,16 +10,18 @@ description: >
   patterns, or creating design system foundations that target Tailwind. If the user
   mentions "Tailwind", "tw", "@theme", utility classes, or is working with a project
   that uses Tailwind — use this skill.
-pinned_version: "4.2.2"
-pinned_date: "2026-03-26"
-changelog_url: "https://tailwindcss.com/blog"
-aliases: [fw-tailwind-css]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [generating tailwind-based theme files, tailwind]
+aliases:
+  - fw-tailwind-css
+metadata:
+  synapse.pinned_version: "4.2.2"
+  synapse.pinned_date: "2026-03-26"
+  synapse.changelog_url: "https://tailwindcss.com/blog"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "generating tailwind-based theme files, tailwind"
 ---
 
 # Tailwind CSS — Framework Skill

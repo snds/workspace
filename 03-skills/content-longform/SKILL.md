@@ -7,14 +7,17 @@ description: >
   argument, paragraph discipline, evidence and examples, scannable long pages, and editing
   passes. Use for "write an article", "draft a blog post", "write up this report", "this essay
   is hard to follow", or "make this long doc scannable".
-aliases: [content-longform, long-form-writing]
-triggers: [long-form, longform, write an article, blog post, write a blog post, case study, white paper, essay draft, newsletter, report write-up, make this scannable]
-tier: spoke
-domain: content
-hub: lead-content-designer
-prerequisites: [lead-content-designer]
-related: [content-workplace-comms, dsci-executive-storytelling, infod-narrative-design, lead-research]
-spec_version: "2.0"
+aliases:
+  - content-longform
+  - long-form-writing
+metadata:
+  synapse.triggers: "long-form, longform, write an article, blog post, write a blog post, case study, white paper, essay draft, newsletter, report write-up, make this scannable"
+  synapse.tier: "spoke"
+  synapse.domain: "content"
+  synapse.hub: "lead-content-designer"
+  synapse.prerequisites: "lead-content-designer"
+  synapse.related: "content-workplace-comms, dsci-executive-storytelling, infod-narrative-design, lead-research"
+  synapse.spec_version: "3.0"
 ---
 
 # Content — Long-form

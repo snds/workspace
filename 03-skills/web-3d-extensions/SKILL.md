@@ -11,37 +11,23 @@ description: >
   Triggers: boolean CSG, CSG to glTF, without blender solid, live scene in
   three and babylon, a-frame canvas, in-world 3d chat, drive godot editor,
   drive unity editor, agentbridge, chisel, maige-3d, mcp-webgpu, godot mcp.
-aliases: [web-3d-extensions, mcp-webgpu, maige-3d, chisel-mcp]
-triggers:
-  - boolean csg
-  - csg to gltf
-  - headless csg
-  - chisel
-  - chisel mcp
-  - maige-3d
+aliases:
+  - web-3d-extensions
   - mcp-webgpu
-  - live babylon canvas
-  - live a-frame canvas
-  - same scene three babylon
-  - in-world 3d chat
-  - drive godot editor
-  - godot editor
-  - godot mcp
-  - without blender
-  - without opening blender
-  - drive unity editor
-  - unity mcp
-  - agentbridge
-tier: spoke
-domain: game
-hub: lead-game-developer
-prerequisites: [lead-game-developer]
-related: [vgpu-webgpu, adapter-webgpu-three, adapter-unreal, adapter-unity-hdrp, 3d-modeling-fundamentals, 3d-asset-pipeline, motion, lead-3d-designer, intent-coordination]
-defers_to: [vgpu-webgpu, framework-12, realtime-visual-craft, framework-17]
-requires: [chisel-mcp, maige-3d-mcp, godot-mcp, manifold, gda]
-rigor_role: command-hub
-surfaces: ["*"]
-spec_version: "2.2"
+  - maige-3d
+  - chisel-mcp
+metadata:
+  synapse.triggers: "boolean csg, csg to gltf, headless csg, chisel, chisel mcp, maige-3d, mcp-webgpu, live babylon canvas, live a-frame canvas, same scene three babylon, in-world 3d chat, drive godot editor, godot editor, godot mcp, without blender, without opening blender, drive unity editor, unity mcp, agentbridge"
+  synapse.tier: "spoke"
+  synapse.domain: "game"
+  synapse.hub: "lead-game-developer"
+  synapse.prerequisites: "lead-game-developer"
+  synapse.related: "vgpu-webgpu, adapter-webgpu-three, adapter-unreal, adapter-unity-hdrp, 3d-modeling-fundamentals, 3d-asset-pipeline, motion, lead-3d-designer, intent-coordination"
+  synapse.defers_to: "vgpu-webgpu, framework-12, realtime-visual-craft, framework-17"
+  synapse.requires: "chisel-mcp, maige-3d-mcp, godot-mcp, manifold, gda"
+  synapse.rigor_role: "command-hub"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Web 3D extensions

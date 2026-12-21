@@ -12,15 +12,16 @@ description: >
   readability-driven, classical tradition. For ICON FONT work (pictographic
   glyphs, FILL axis, FontTools icon pipeline), use the `variable-icon-font-architect`
   spoke (which is part of this hub's network).
-aliases: [lead-type-designer]
-tier: hub
-domain: design
-area: type-design
-prerequisites: [design-foundations]
-triggers: [type designer, type family, letterform, typesetting, kerning, letter tracking, sidebearings, type specimen, type system, glyph construction, spacing systems, OpenType text features, liga, tnum, lnum, smcp, opsz, optical size, serif type design, sans-serif type design, type classification, Vox-ATypI, Humanist, Garalde, Transitional, Didone, type history, multilingual type design, Arabic, Devanagari, CJK, Hebrew, InDesign, CSS typesetting, rag control, baseline grid, widows and orphans, micro-typography, headline type, body type, display type, type metrics, UPM, cap height, ascender, descender, icon font, variable axes for icons, FILL axis, icon interpolation]
-governed_by: [qa]
-spec_version: "2.0"
-
+aliases:
+  - lead-type-designer
+metadata:
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.area: "type-design"
+  synapse.prerequisites: "design-foundations"
+  synapse.triggers: "type designer, type family, letterform, typesetting, kerning, letter tracking, sidebearings, type specimen, type system, glyph construction, spacing systems, OpenType text features, liga, tnum, lnum, smcp, opsz, optical size, serif type design, sans-serif type design, type classification, Vox-ATypI, Humanist, Garalde, Transitional, Didone, type history, multilingual type design, Arabic, Devanagari, CJK, Hebrew, InDesign, CSS typesetting, rag control, baseline grid, widows and orphans, micro-typography, headline type, body type, display type, type metrics, UPM, cap height, ascender, descender, icon font, variable axes for icons, FILL axis, icon interpolation"
+  synapse.governed_by: "qa"
+  synapse.spec_version: "3.0"
 ---
 
 # Lead Type Designer

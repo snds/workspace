@@ -8,13 +8,15 @@ description: >
   floating-origin — still-only approval is an automatic fail. Pairs with reference-video-review for
   decomposition and realtime-visual-craft flythrough/interact. Triggers: flythrough capture, record
   interaction, extract frames, motion QA, frame-by-frame review, interactive path.
-aliases: [interactive-capture-eval]
-triggers: [interactive capture, flythrough capture, record path, extract frames, ffmpeg frames, motion qa, frame-by-frame, interaction path, camera path review, judge motion first, lossless capture, native recording]
-tier: cross-cutting
-domain: quality
-related: [native-visual-eval, reference-video-review, render-qa-toolkit, realtime-visual-craft, lead-visual-qa, visual-qa-photoreal-rendering, failure-mode-premortem]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - interactive-capture-eval
+metadata:
+  synapse.triggers: "interactive capture, flythrough capture, record path, extract frames, ffmpeg frames, motion qa, frame-by-frame, interaction path, camera path review, judge motion first, lossless capture, native recording"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "quality"
+  synapse.related: "native-visual-eval, reference-video-review, render-qa-toolkit, realtime-visual-craft, lead-visual-qa, visual-qa-photoreal-rendering, failure-mode-premortem"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Interactive Capture Eval

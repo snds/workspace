@@ -7,13 +7,15 @@ description: >
   eyeline), and color grading. Applies to game cameras, cutscenes, and trailers. Triggers:
   cinematography, shot, framing, composition, rule of thirds, camera movement, dolly, crane,
   three-point lighting, key light, mood lighting, color grading, 180 degree rule, shot list.
-aliases: [img-cinematography]
-triggers: [cinematography, camera shot, shot type, shot framing, camera framing, shot composition, camera movement, dolly shot, dolly zoom, crane shot, three-point lighting, key light, mood lighting, color grading, 180 degree rule, shot list, scene blocking, actor blocking]
-tier: foundation
-hub: imaging-foundations
-domain: imaging
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - img-cinematography
+metadata:
+  synapse.triggers: "cinematography, camera shot, shot type, shot framing, camera framing, shot composition, camera movement, dolly shot, dolly zoom, crane shot, three-point lighting, key light, mood lighting, color grading, 180 degree rule, shot list, scene blocking, actor blocking"
+  synapse.tier: "foundation"
+  synapse.hub: "imaging-foundations"
+  synapse.domain: "imaging"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Imaging — Cinematography

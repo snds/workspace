@@ -13,12 +13,14 @@ description: >
   selection, Dragon NaturallySpeaking, Dragon accessibility, Voice Control macOS,
   AT market share, WebAIM screen reader survey, browser pairing, NVDA Firefox, JAWS
   Chrome, VoiceOver Safari, ARIA Authoring Practices Guide, APG, widget patterns.
-aliases: [a11y-assistive-tech]
-tier: cross-cutting
-domain: accessibility
-hub: lead-accessibility-architect
-spec_version: "2.0"
-triggers: [screen reader testing, browse mode, application mode, forms mode, aria roles, aria states, aria properties, focus management, aria-expanded, aria-haspopup, aria-selected, aria-checked, role="button", role="dialog", role="alert", role="status", role="log"]
+aliases:
+  - a11y-assistive-tech
+metadata:
+  synapse.tier: "cross-cutting"
+  synapse.domain: "accessibility"
+  synapse.hub: "lead-accessibility-architect"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "screen reader testing, browse mode, application mode, forms mode, aria roles, aria states, aria properties, focus management, aria-expanded, aria-haspopup, aria-selected, aria-checked, role=\"button\", role=\"dialog\", role=\"alert\", role=\"status\", role=\"log\""
 ---
 
 # a11y-assistive-tech

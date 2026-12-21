@@ -14,14 +14,16 @@ description: >
   state, skeleton screen, error boundary, empty state, zero state, React
   Suspense, Vue Suspense, or any question about how a frontend application
   fetches, streams, and handles data from backend APIs.
-aliases: [fe-api-integration]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-governed_by: [sec-appsec-owasp]
-triggers: [rest client, fetch wrapper, request interceptors, response interceptors, auth header injection, typed fetch, zod runtime validation, retry logic]
+aliases:
+  - fe-api-integration
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.governed_by: "sec-appsec-owasp"
+  synapse.triggers: "rest client, fetch wrapper, request interceptors, response interceptors, auth header injection, typed fetch, zod runtime validation, retry logic"
 ---
 
 # FE API Integration

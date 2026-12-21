@@ -188,7 +188,7 @@ When workspace doctrine and an installed plugin skill disagree, resolve in this 
 
 Plugin depth is welcome. It must not silently override workspace done-gates, absolute bans, or measurement rules. Prefer the three-way contract used by `/qa` and `/motion`: workspace **wrapper** owns vocabulary + refuse cases; plugin **base** owns technique depth; never reimplement the base inside the vault.
 
-Skills may declare `defers_to: [<skill-or-framework>]` in frontmatter (and/or a Defers-to section in the body) when they wrap or overlap a plugin. See [skill-frontmatter.md](02-shared-references/skill-frontmatter.md) and [13-domain-rigor-stack.md](01-frameworks/13-domain-rigor-stack.md).
+Skills may declare `synapse.defers_to` in frontmatter `metadata` (and/or a Defers-to section in the body) when they wrap or overlap a plugin. See [skill-frontmatter.md](02-shared-references/skill-frontmatter.md) and [13-domain-rigor-stack.md](01-frameworks/13-domain-rigor-stack.md).
 
 ---
 
@@ -215,9 +215,9 @@ Skills are discoverable by both humans and machines through one generated graph:
    Spec: [skill-frontmatter.md](02-shared-references/skill-frontmatter.md).
 5. `_SKILLS.md` and per-domain MOCs — human navigation.
 
-Each skill's frontmatter exposes: `name`, `description` (routing prose), `triggers`, `tier`
-(`foundation`/`hub`/`spoke`/`cross-cutting`), `hub`, `prerequisites`, `related`, `governed_by`,
-`surfaces`. When improving skills, extend frontmatter — never duplicate a skill per agent.
+Skill frontmatter: `name`, `description` (routing prose) on top; graph keys (`triggers`, `tier`,
+`hub`, `prerequisites`, `related`, `governed_by`, `surfaces`) in `metadata` as `synapse.<key>`
+strings. Extend frontmatter — never duplicate a skill per agent.
 
 ## Skill loading precedence
 

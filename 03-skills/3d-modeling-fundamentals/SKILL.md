@@ -11,13 +11,15 @@ description: >
   question about how to build a mesh and why. This skill covers modeling craft and
   topology decisions — not materials (3d-materials-shading), rigging (3d-rigging-
   animation), or pipeline/export (3d-asset-pipeline).
-hub: lead-3d-designer
-aliases: [3d-modeling-fundamentals]
-tier: spoke
-domain: design
-prerequisites: [lead-3d-designer]
-spec_version: "2.0"
-triggers: [mesh construction, edge flow, supporting loops, subdivision surface, hard surface modeling, retopology, polygon budget, quad topology]
+aliases:
+  - 3d-modeling-fundamentals
+metadata:
+  synapse.hub: "lead-3d-designer"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.prerequisites: "lead-3d-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "mesh construction, edge flow, supporting loops, subdivision surface, hard surface modeling, retopology, polygon budget, quad topology"
 ---
 
 # 3D Modeling Fundamentals

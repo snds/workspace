@@ -12,15 +12,16 @@ description: >
   conventions, or any question about *what to draw and why*. This skill covers
   icon design intent — not path construction craft (lead-vector-designer) or
   pipeline engineering (lead-technical-digital-artist).
-aliases: [lead-icon-artist]
-tier: hub
-domain: design
-area: iconography
-prerequisites: [design-foundations]
-related: [lead-vector-designer, lead-technical-digital-artist, variable-icon-font-architect]
-triggers: [icon artist, icon set, pictogram]
-spec_version: "2.0"
-
+aliases:
+  - lead-icon-artist
+metadata:
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.area: "iconography"
+  synapse.prerequisites: "design-foundations"
+  synapse.related: "lead-vector-designer, lead-technical-digital-artist, variable-icon-font-architect"
+  synapse.triggers: "icon artist, icon set, pictogram"
+  synapse.spec_version: "3.0"
 ---
 
 # Lead Icon Artist

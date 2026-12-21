@@ -144,28 +144,36 @@ def fm_scalar(fm: str, key: str) -> str:
     return v
 
 
+_PARSE = None
+
+
+def _parse_frontmatter(fm: str) -> dict:
+    """build-registry's parser (one parser, not another copy); it lifts metadata synapse.*."""
+    global _PARSE
+    if _PARSE is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "build_registry", Path(__file__).resolve().parent / "build-registry.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _PARSE = mod.parse_frontmatter
+    return _PARSE("---\n" + fm + "\n---\n")
+
+
 def fm_triggers(fm: str) -> str:
-    """Flatten triggers / aliases / tags into searchable boost text."""
+    """Flatten triggers / aliases / tags into searchable boost text.
+
+    Reads flow lists, block lists, plain scalars and contract-3.0 `metadata` strings
+    (`synapse.triggers: "a, b"`) the same way the skill registry does.
+    """
+    parsed = _parse_frontmatter(fm)
     bits: list[str] = []
     for key in ("triggers", "aliases", "tags"):
-        m = re.search(rf"^{key}:\s*(.+)$", fm, re.MULTILINE)
-        if not m:
-            # block list
-            block = re.search(
-                rf"^{key}:\s*\n((?:[ \t]+- .+\n?)+)",
-                fm,
-                re.MULTILINE,
-            )
-            if block:
-                items = re.findall(r"-\s+(.+)", block.group(1))
-                bits.extend(i.strip().strip("\"'") for i in items)
-            continue
-        v = m.group(1).strip()
-        if v.startswith("[") and v.endswith("]"):
-            inner = v[1:-1]
-            bits.extend(x.strip().strip("\"'") for x in inner.split(",") if x.strip())
-        elif v and v not in (">", "|"):
-            bits.append(v.strip("\"'"))
+        v = parsed.get(key)
+        if isinstance(v, list):
+            bits.extend(x for x in v if x)
+        elif isinstance(v, str) and v and v not in (">", "|"):
+            bits.append(v)
     return " ".join(bits)
 
 
