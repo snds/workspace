@@ -697,6 +697,17 @@ def job_run_notices() -> list[str]:
         return []
 
 
+def test_item_setup_notice() -> Optional[str]:
+    """Starts the sweep's own setup in the background when this device lacks it (12 h at most;
+    never in CI or the cloud). Fail-open: see 09-tools/test_item_setup.py."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from test_item_setup import session_start_nudge
+        return session_start_nudge()
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _notices() -> list[str]:
     out: list[str] = []
     out += cloud_notices()
@@ -709,6 +720,9 @@ def _notices() -> list[str]:
     if ti:
         out.append(ti)
     out += job_run_notices()
+    setup_line = test_item_setup_notice()
+    if setup_line:
+        out.append(setup_line)
     big = big_batons()
     if big:
         names = ", ".join(f"{n} {s // 1024} KB" for n, s in big[:4]) + (" …" if len(big) > 4 else "")

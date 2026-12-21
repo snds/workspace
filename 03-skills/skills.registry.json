@@ -9329,7 +9329,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:302bc5d23b04839819879b9340011f792657ae7c71b38c8ed05d3aebba899bde"
+      "hash": "sha256:ef911cb0af7fcedeb7bfa2ae2e7805d0ac533f3a35a4c4f9733e85bde3b4573c"
     },
     "shadow-quality-craft": {
       "path": "03-skills/shadow-quality-craft/SKILL.md",

@@ -252,6 +252,14 @@ marked `→ ask Sean` (regressed, or a second probation), add one line to the Se
 naming the change id and its evidence. Never revert a regressed change here, and never edit its
 test or window: both are Sean's call.
 
+### Step 5.7 — Label skill edits and flag corrections (skill lifecycle)
+
+Run `python3 09-tools/skill-lifecycle.py label --next`. For each edit listed, judge whether the
+instructions really changed and record it with `label --sha … --item … --meaningful yes|no --reason "…"`.
+If Sean corrected you inside a skill's domain this session, or a check failed after a skill was used,
+run `skill-lifecycle.py flag <skill> --why correction|check-failed`. Nothing listed: skip.
+See [[skill-lifecycle]].
+
 ### Step 6 — Regenerate the skill registry
 
 If any `SKILL.md` frontmatter changed this session, run

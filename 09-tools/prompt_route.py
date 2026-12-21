@@ -583,8 +583,30 @@ def route_prompt(prompt: str, brain: Path | None = None, *, host: str | None = N
         return ""
     result = collect(prompt, root)
     apply_lexical_fallback(result, prompt, root)
-    extra = followthrough_lines(prompt, result.any_layer0)
+    extra = followthrough_lines(prompt, result.any_layer0) + shelved_lines(result.lines, root)
     return format_injection(result, extra)
+
+
+SHELVED_INDEX = ("06-context", "skill-lifecycle-index.json")
+SHELVED_CAP = 3
+
+
+def shelved_lines(lines: list[str], brain: Path) -> list[str]:
+    """A refresher line for each routed skill the lifecycle index marks shelved
+    (02-shared-references/skill-lifecycle.md). Costs nothing unless a shelved skill fires."""
+    try:
+        idx = json.loads(brain.joinpath(*SHELVED_INDEX).read_text(encoding="utf-8")).get("items") or {}
+    except (OSError, ValueError, AttributeError):
+        return []
+    targets, _ = routed_targets("\n".join(lines))
+    out: list[str] = []
+    for t in targets:
+        m = re.match(r"03-skills/([\w-]+)/SKILL\.md$", t)
+        if m and (idx.get(m.group(1)) or {}).get("state") == "shelved" and len(out) < SHELVED_CAP:
+            out.append(f"- **shelved `{m.group(1)}`** → it may be rusty. Before trusting it, run "
+                       f"`python3 09-tools/skill-lifecycle.py pickup {m.group(1)}` and verify what changed; "
+                       "carry on with the task meanwhile.")
+    return out
 
 
 def route_payload(payload: dict | None, host: str | None = None, brain: Path | None = None) -> str:
@@ -855,6 +877,17 @@ def self_test_cases() -> list:
         ok("route log: no config folder, no write",
            log_route("- **`x`** \u2192 read `03-skills/x/SKILL.md`", user, "claude-code", home=bare) is None
            and not (bare / ".config").exists())
+        # Shelved skills (skill-lifecycle.md): a routed shelved skill gets one refresher line.
+        line = "- **`zero vector`** \u2192 read `03-skills/zv/SKILL.md`"
+        ok("shelved: no index, no line", shelved_lines([line], brain) == [])
+        (brain / "06-context").mkdir(exist_ok=True)
+        (brain / "06-context" / "skill-lifecycle-index.json").write_text(
+            json.dumps({"items": {"zv": {"state": "shelved"}}}), encoding="utf-8")
+        got = shelved_lines([line], brain)
+        ok("shelved: a routed shelved skill gets a pickup line", len(got) == 1 and "pickup zv" in got[0], got)
+        (brain / "06-context" / "skill-lifecycle-index.json").write_text(
+            json.dumps({"items": {"zv": {"state": "active"}}}), encoding="utf-8")
+        ok("shelved: an active skill gets nothing", shelved_lines([line], brain) == [])
     return results
 
 

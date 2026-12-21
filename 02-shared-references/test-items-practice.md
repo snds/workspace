@@ -157,11 +157,11 @@ Nothing here asks you to make or paste a key. Each tracker reuses a sign-in you 
 
 Each tracker lists its sign-ins in `via`, in order. A device uses the first one it has, and skips the tracker when it has none. So the same config works on a Mac, the Windows PC, Linux, or Actions, with whatever each one is signed in to.
 
-| Tracker | Sign-ins it tries, in order | One-time step per device |
+| Tracker | Sign-ins it tries, in order | Set up by `test_item_setup.py` as |
 |---|---|---|
-| Linear | 1. Linear's MCP server, with its own browser sign-in (OAuth, the same as connecting it to Claude). 2. A `LINEAR_API_KEY`, only if one already happens to be set. | `mcporter auth https://mcp.linear.app/mcp` |
+| Linear | 1. Linear's MCP server, with its own browser sign-in (OAuth, the same as connecting it to Claude). 2. A `LINEAR_API_KEY`, only if one already happens to be set. | one click on Linear's sign-in page, which opens by itself |
 | GitHub | your `gh` sign-in (`gh auth token`) on any device; the built-in token in Actions, which reaches this repo's issues | none, if `gh auth login` is already done |
-| any `mcp` tracker | that tool's MCP server and its browser sign-in | `mcporter auth <server>` |
+| any `mcp` tracker | that tool's MCP server and its browser sign-in | one click on that tool's sign-in page |
 
 The sweep always calls MCP servers with `--no-oauth`, so a night-time run never opens a browser. When a sign-in is missing or expired, that tracker is skipped and the card says which command signs it back in.
 
@@ -177,10 +177,25 @@ Every device can run the sweep on its own schedule. They don't step on each othe
 2. Before sweeping a tracker, a device checks the record. If any device swept it in the last 20 hours, it skips that tracker. Each device still covers the trackers the others couldn't.
 3. When no device has swept a tracker for about a day and a half, the session card says so, with the reason from the last try (for example, "not signed in").
 
-To schedule the sweep on a device that has no upkeep timer, such as the Windows PC, run this once there:
+## Each device sets itself up
+
+Nothing needs to be typed on a device. `09-tools/test_item_setup.py` notices what a device lacks and fixes it, each step only when it's missing:
+
+1. **The MCP sign-in tool.** With Node 24+ it runs `npm install -g mcporter`. Without it, it uses the OS's package manager: Homebrew on a Mac, winget on Windows (Node first, then npm). Linux without Node 24 is reported, not changed.
+2. **Each tracker's sign-in.** A quick read tells whether the device is signed in. If not, the tracker's own sign-in page opens in the browser, and one click finishes it. A script never signs in for you.
+3. **The nightly schedule.** A Mac with the upkeep timer already has it. Any other device gets it through Task Scheduler, launchd, or cron.
+
+It runs at two moments, with no one starting it:
+
+- **At every session start**, on every surface, the session card checks this device. If anything is missing, it starts the setup in the background, at most once every 12 hours, and the card says so. That covers a new device and a sign-in that lapsed. It never runs in CI, in a cloud container, on a work device, or when `WS_NO_AUTO_SETUP=1` is set.
+- **Every night**, before the sweep, it runs without opening a browser. It installs and schedules what it can, and marks missing sign-ins so the next session start opens their page.
+
+`python3 09-tools/test_item_setup.py status` shows what this device still lacks. `setup --dry-run` shows what it would do.
+
+To set the schedule by hand instead, the scheduler command is:
 
 ```
-python 09-tools/job_runs.py schedule install --job test-items-sweep --at 03:45 --commit 06-context/test-items.jsonl -- python 09-tools/test_items.py sweep
+python 09-tools/job_runs.py schedule install --job test-items-sweep --at 03:45 --commit 06-context/test-items.jsonl -- python 09-tools/test_item_setup.py nightly
 ```
 
 It registers with Task Scheduler on Windows, launchd on macOS, or cron on Linux. Each run pulls first (fast-forward only), runs the sweep, records it, and commits only the ledger and the run record. `job_runs.py schedule show …` prints what it would register, and `schedule remove --job test-items-sweep` takes it out. Local CI uses the same device lookup and will add its runs to the same record.
