@@ -84,7 +84,7 @@ ALWAYS_LOADED_BYTES_CEILING = {
     ".cursor/rules/brain.mdc": 3_592,
     ".cursor/rules/01-agent-controller.mdc": 1_218,
     ".cursor/rules/02-workspace-filesystem.mdc": 1_602,
-    ".cursor/rules/output-contract.mdc": 1_694,  # new pin: the output core every Cursor model gets (2026-12-19)
+    ".cursor/rules/output-contract.mdc": 1_840,  # +rule 12, every PR names its Linear issue (2026-12-21); new pin: the output core every Cursor model gets (2026-12-19)
     "00-bootstrap/dist/user-CLAUDE.md": 2_298,  # +written-output standing rule (2026-12-19), +linked-references standing rule (2026-10-19), +commands-for-Sean standing rule (2026-10-14) and +plain-language standing rule (2026-10-06)
     "00-bootstrap/dist/BEACON.md": 2_297,  # +written-output standing rule (2026-12-19), +linked-references standing rule (2026-10-19), +commands-for-Sean standing rule (2026-10-14) and +plain-language standing rule (2026-10-06)
     "00-bootstrap/dist/RULES.txt": 1_097,  # +written-output standing rule (2026-12-19), +linked-references standing rule (2026-10-19), +commands-for-Sean standing rule (2026-10-14) and +plain-language standing rule (2026-10-06)
