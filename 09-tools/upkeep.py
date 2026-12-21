@@ -204,6 +204,7 @@ def stale_batons(root: Path, days: int, now: Optional[float] = None) -> List[str
 
 
 LEDGER_REL = "06-context/test-items.jsonl"
+RUNS_REL = "06-context/job-runs.jsonl"
 
 
 def test_items_step(root: Path) -> Optional[dict]:
@@ -218,10 +219,11 @@ def test_items_step(root: Path) -> Optional[dict]:
                 "summary": first_line(err) or first_line(out) or f"exit {rc}"}
     rep = {"step": "test-items", "exit": rc, "ok": True, "notices": list(data.get("notices") or []),
            "committed": False}
-    rc_s, st = git(root, "status", "--porcelain", "--", LEDGER_REL)
+    paths = [p for p in (LEDGER_REL, RUNS_REL) if (root / p).exists()]
+    rc_s, st = git(root, "status", "--porcelain", "--", *paths) if paths else (1, "")
     if rc_s == 0 and st.strip():
-        git(root, "add", "--", LEDGER_REL)
-        rc_c, _ = git(root, "commit", "-q", "-m", "Test items: nightly sweep", "--", LEDGER_REL)
+        git(root, "add", "--", *paths)
+        rc_c, _ = git(root, "commit", "-q", "-m", "Test items: nightly sweep", "--", *paths)
         rep["committed"] = rc_c == 0
     return rep
 

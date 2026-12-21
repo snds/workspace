@@ -101,6 +101,21 @@ python3 09-tools/test_items.py clear t-20261221-example --how deleted
 python3 09-tools/test_items.py --check && python3 09-tools/test_items.py --self-test
 ```
 
+## job_runs.py
+
+Recurring jobs on whichever device is on, on any OS, with no agent. Device identity comes from
+`profile_resolve.current_device()`. Runs go into `06-context/job-runs.jsonl` (append-only), so a
+device skips a job another device already covered, and the session card flags a job no device has
+run in time. `schedule install` registers a wrapper with Task Scheduler (Windows), launchd (macOS)
+or cron (Linux). Used by the test-item sweep; local CI records its runs here too.
+
+```
+python3 09-tools/job_runs.py status
+python3 09-tools/job_runs.py schedule show --job test-items-sweep -- python3 09-tools/test_items.py sweep
+python3 09-tools/job_runs.py run --job demo --every-hours 24 -- python3 -c "print('hi')"
+python3 09-tools/job_runs.py --check && python3 09-tools/job_runs.py --self-test
+```
+
 ## validate-links.py
 
 Validates the typed `## Related` wikilink graph across skills: no dangling links, typed

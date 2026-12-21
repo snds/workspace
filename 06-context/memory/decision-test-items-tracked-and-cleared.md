@@ -46,7 +46,13 @@ irrespective of an agent.
   tracker go through MCPorter with a one-time browser sign-in per Mac; GitHub reuses `gh auth
   token` on Macs and Actions' built-in token (this repo only) in the cloud. A missing sign-in skips
   that tracker and the card names the sign-in command.
-- Gap: MCP trackers don't sweep with every Mac off; a cloud run would need a stored key or an agent.
+- Platform independent (Sean, 2026-12-21: Windows too, whichever sign-in is available, whichever
+  device is available, mechanical over agent). Each tracker lists sign-ins in `via`; a device uses
+  the first it has. `09-tools/job_runs.py` keeps a shared run record (`06-context/job-runs.jsonl`):
+  a tracker swept anywhere in 20 h is skipped, and the card flags one no device swept in ~36 h.
+  `job_runs.py schedule install` registers with Task Scheduler, launchd or cron. Local CI shares
+  the device lookup and the record (no second mechanism). Work-identity devices skip the sweep.
+- Gap: MCP trackers don't sweep with every device off; a cloud run would need a stored key or an agent.
 - Employer trackers never join the sweep or the ledger; they use the marks only.
 - Deleting a ledger-listed test item inside the workspace is the one allowed exception to
   archive-not-delete; the ledger line is the provenance.

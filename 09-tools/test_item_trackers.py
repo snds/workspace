@@ -75,14 +75,23 @@ def config_problems(cfg: dict) -> List[str]:
         if not t.get("name") or t["name"] in names:
             out.append(f"{where} needs a unique name")
         names.add(t.get("name"))
-        if t.get("adapter") not in ADAPTERS:
-            out.append(f"{where} adapter must be one of {', '.join(sorted(ADAPTERS))}")
         if t.get("context", "personal") != "personal":
             out.append(f"{where} is not personal; employer trackers use tracker marks only, never the sweep")
-        if t.get("adapter") == "command" and not (t.get("find") and t.get("retire")):
-            out.append(f"{where} command adapter needs find and retire")
-        if t.get("adapter") == "mcp" and not (t.get("server") and t.get("find_tool") and t.get("retire_tool")):
-            out.append(f"{where} mcp adapter needs server, find_tool and retire_tool")
+        base = {k: v for k, v in t.items() if k != "via"}
+        via = t.get("via")
+        if via is not None and (not isinstance(via, list) or not via or not all(isinstance(v, dict) for v in via)):
+            out.append(f"{where} via must be a list of sign-in entries")
+            continue
+        for j, c in enumerate([{**base, **v} for v in via] if via else [base]):
+            w = f"{where}.via[{j}]" if via else where
+            if c.get("context", "personal") != "personal":
+                out.append(f"{w} is not personal")
+            if c.get("adapter") not in ADAPTERS:
+                out.append(f"{w} adapter must be one of {', '.join(sorted(ADAPTERS))}")
+            if c.get("adapter") == "command" and not (c.get("find") and c.get("retire")):
+                out.append(f"{w} command adapter needs find and retire")
+            if c.get("adapter") == "mcp" and not (c.get("server") and c.get("find_tool") and c.get("retire_tool")):
+                out.append(f"{w} mcp adapter needs server, find_tool and retire_tool")
     return out
 
 
@@ -233,7 +242,7 @@ def _mcp_call(tracker: dict, env: Mapping[str, str], tool: str, args: dict) -> o
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT_S * 2,
                            env={**os.environ, **env}, cwd=str(ROOT))
     except FileNotFoundError as e:
-        raise NoToken(f"{cmd[0]} isn't installed here (brew install steipete/tap/mcporter)") from e
+        raise NoToken(f"{cmd[0]} isn't installed here (npm install -g mcporter)") from e
     except (OSError, subprocess.SubprocessError) as e:
         raise TrackerError(f"MCP call failed to start: {type(e).__name__}") from e
     err = (p.stderr or "") + (p.stdout if p.returncode else "")

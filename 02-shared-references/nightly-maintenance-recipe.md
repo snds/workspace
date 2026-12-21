@@ -75,7 +75,9 @@ automated and completed irrespective of sessions". He chose "Timer now, Synapse 
 - **Test items (2026-12-21):** before the push it runs `test_items.py sweep` and commits only
   `06-context/test-items.jsonl`. The same sweep also runs daily in GitHub Actions
   (`.github/workflows/test-items-sweep.yml`) for this repo's GitHub issues, with every Mac off.
-  No keys: MCP trackers use a one-time browser sign-in per Mac, GitHub reuses `gh auth`.
+  No keys: MCP trackers use a one-time browser sign-in per device, GitHub reuses `gh auth`.
+  Other devices (Windows, Linux) run it through `09-tools/job_runs.py schedule install`; a shared
+  run record (`06-context/job-runs.jsonl`) lets whichever device is on cover each tracker.
   Rules: [[test-items-practice]].
 - **What it won't do:** start an agent ([[decision-no-unattended-runner]] stands), fix a failing
   gate, rewrite a baton, pull, or force-push. Each of those becomes a line on the session-start card,

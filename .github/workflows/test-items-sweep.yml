@@ -61,8 +61,8 @@ jobs:
         run: |
           git config user.name "test-items-sweep"
           git config user.email "test-items-sweep@users.noreply.github.com"
-          if git diff --quiet -- 06-context/test-items.jsonl; then echo "ledger unchanged"; exit 0; fi
-          git add 06-context/test-items.jsonl
+          if [ -z "$(git status --porcelain -- 06-context/test-items.jsonl 06-context/job-runs.jsonl)" ]; then echo "nothing changed"; exit 0; fi
+          git add -- 06-context/test-items.jsonl 06-context/job-runs.jsonl
           git commit -m "Test items: daily sweep" -m "Feedback: none - automated ledger update"
           remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git pull --rebase "$remote" main

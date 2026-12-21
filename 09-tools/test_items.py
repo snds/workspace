@@ -281,11 +281,30 @@ def tracker_env(path: Path = SECRETS_FILE) -> Dict[str, str]:
     return env
 
 
+COVER_HOURS = 20  # a tracker another device swept ok this recently is skipped here
+
+
+def _candidates(t: dict) -> List[dict]:
+    """The tracker's sign-ins, in order. `via` lists alternatives; each inherits the entry's fields."""
+    base = {k: v for k, v in t.items() if k != "via"}
+    return [{**base, **v} for v in t["via"]] if t.get("via") else [base]
+
+
 def sweep(root: Path = ROOT, *, config: Optional[dict] = None, env: Optional[Dict[str, str]] = None,
-          dry_run: bool = False, today: Optional[dt.date] = None, now: Optional[float] = None) -> dict:
-    """One pass over every enabled tracker. Never raises for a tracker problem: it reports it."""
+          dry_run: bool = False, today: Optional[dt.date] = None, now: Optional[float] = None,
+          force: bool = False, device: Optional[str] = None) -> dict:
+    """One pass over every enabled tracker. Never raises for a tracker problem: it reports it.
+
+    Platform independent: each tracker tries its sign-ins in order (`via`) and uses the first one
+    this device has. A tracker that any device swept ok in the last COVER_HOURS is skipped
+    (06-context/job-runs.jsonl, via job_runs.py), so whichever device is on covers it.
+    """
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import job_runs as jr
     import test_item_trackers as tt
+
+    runs = root / "06-context" / "job-runs.jsonl"
+    device = device or jr.current_device(root)
 
     path = root / "06-context" / "test-items.jsonl"
     today = today or dt.date.today()
@@ -297,25 +316,48 @@ def sweep(root: Path = ROOT, *, config: Optional[dict] = None, env: Optional[Dic
         rep["config_problems"] = bad
         return rep
     label = cfg["label"]
+    rep["device"] = device
+    if jr.device_identity(device, root) in set(cfg.get("skip_device_identities") or []):
+        rep["skipped_device"] = f"{device} is a work device; personal trackers aren't swept there"
+        return rep
     for t in cfg.get("trackers") or []:
         if not t.get("enabled", True):
             continue
-        tr = {"name": t["name"], "status": "ok", "found": 0, "added": [], "gone": [], "retired": [], "note": ""}
+        tr = {"name": t["name"], "status": "ok", "found": 0, "added": [], "gone": [], "retired": [], "note": "",
+              "via": ""}
         rep["trackers"].append(tr)
-        find, retire = tt.adapter(t)
-        try:
-            found = find(t, env, label)
-        except tt.NoToken as e:
-            tr.update(status="skipped", note=str(e))
+        job = f"test-items:{t['name']}"
+        hit = None if (dry_run or force) else jr.ran_within(job, COVER_HOURS, runs, now)
+        if hit:
+            tr.update(status="covered", note=f"swept on {hit['device']} within {COVER_HOURS} h")
             continue
-        except tt.TrackerError as e:
-            tr.update(status="error", note=str(e))
+        found, notes = None, []
+        for cand in _candidates(t):
+            find, retire = tt.adapter(cand)
+            try:
+                found = find(cand, env, label)
+                t_use = cand
+                tr["via"] = cand.get("sign_in") or cand["adapter"]
+                break
+            except tt.NoToken as e:
+                notes.append(f"{cand.get('sign_in') or cand['adapter']}: {e}")
+            except tt.TrackerError as e:
+                notes.append(f"{cand.get('sign_in') or cand['adapter']}: {e}")
+                tr["status"] = "error"
+        if found is None:
+            if tr["status"] != "error":
+                tr["status"] = "skipped"
+            tr["note"] = "; ".join(notes)
+            if not dry_run:
+                _record_once(jr, runs, job, False, device, tr["note"], now)
             continue
+        tr["status"] = "ok"
+        t = t_use
         tr["found"] = len(found)
         items, _ = load(path)
         by_key = {i.get("key"): i for i in items.values() if i.get("tracker") == t["name"] and i.get("key")}
         by_url = {i["where"]: i for i in items.values()}
-        surface = t["adapter"] if t["adapter"] in SURFACES else "other-tracker"
+        surface = next((x for x in (t["name"], t["adapter"]) if x in SURFACES), "other-tracker")
         found_keys = set()
         for f in found:
             found_keys.add(f["key"])
@@ -357,12 +399,26 @@ def sweep(root: Path = ROOT, *, config: Optional[dict] = None, env: Optional[Dic
                 continue
             clear(path, it["id"], "retired", f"{done} ({why})", today)
             tr["retired"].append(it["id"])
+        if not dry_run and tr["status"] == "ok":
+            jr.record(job, True, every_hours=24, via=tr["via"], device=device, path=runs, now=now)
     # Items no adapter reaches: they keep their date and the card line.
     swept = {t["name"] for t in cfg.get("trackers") or [] if t.get("enabled", True)}
     for it in due(root, path, today, now):
         if it.get("tracker") not in swept and it["id"] not in {d["id"] for d in rep["due_left"]}:
             rep["due_left"].append({"id": it["id"], "where": it["where"], "why": it["_why"]})
     return rep
+
+
+def _record_once(jr, runs: Path, job: str, ok: bool, device: str, note: str, now: Optional[float]) -> None:
+    """Record a failed try, but only once a day per device and job, so the record stays small."""
+    rows, _ = jr.load(runs)
+    t = time.time() if now is None else now
+    day = time.strftime("%Y-%m-%d", time.localtime(t))
+    for r in rows:
+        if (r["job"] == job and r.get("device") == device and not r["ok"]
+                and time.strftime("%Y-%m-%d", time.localtime(r["ts"])) == day):
+            return
+    jr.record(job, ok, every_hours=24, note=note, device=device, path=runs, now=t)
 
 
 def sweep_notices(rep: dict) -> List[str]:
@@ -473,17 +529,17 @@ def self_test() -> int:
         d0 = dt.date(2026, 12, 1)
         hand = add(led, what="[test] two", surface="other-tracker", where="https://t.example/A-2",
                    project="none", remake="by hand", made_by="me", today=d0)
-        rep = sweep(root, config=cfg, env={}, today=d0)
+        rep = sweep(root, config=cfg, env={}, force=True, today=d0)
         fake_rep = rep["trackers"][0]
         expect("sweep logs what nobody logged", fake_rep["added"] == ["https://t.example/A-1"])
         expect("sweep adopts a hand-logged item by its link", load(led)[0][hand["id"]].get("key") == "A-2")
         expect("a tracker with no token is skipped, not an error", rep["trackers"][1]["status"] == "skipped")
         state.write_text(json.dumps([{"key": "A-1", "title": "[test] one", "url": "https://t.example/A-1"}]))
-        rep = sweep(root, config=cfg, env={}, today=d0 + dt.timedelta(days=1))
+        rep = sweep(root, config=cfg, env={}, force=True, today=d0 + dt.timedelta(days=1))
         expect("an item closed elsewhere is recorded gone", rep["trackers"][0]["gone"] == [hand["id"]])
-        dry = sweep(root, config=cfg, env={}, today=d0 + dt.timedelta(days=40), dry_run=True)
+        dry = sweep(root, config=cfg, env={}, force=True, today=d0 + dt.timedelta(days=40), dry_run=True)
         expect("a dry run retires nothing", dry["trackers"][0]["retired"] and not retired_log.exists())
-        rep = sweep(root, config=cfg, env={}, today=d0 + dt.timedelta(days=40))
+        rep = sweep(root, config=cfg, env={}, force=True, today=d0 + dt.timedelta(days=40))
         expect("a due item is retired and recorded",
                rep["trackers"][0]["retired"] and retired_log.read_text().strip() == "A-1"
                and all(i["status"] == "cleared" for i in load(led)[0].values()))
@@ -506,21 +562,45 @@ def self_test() -> int:
              "mcp_cli": f"{py} {shlex_quote(str(fake_mcp))}", "server": "https://linear.example/mcp",
              "find_tool": "list_issues", "find_args": {"label": "{label}"}, "retire_tool": "save_issue",
              "retire_args": {"id": "{key}", "state": "canceled"}}]}
-        rep = sweep(root, config=mcp_cfg, env={}, today=d0)
+        rep = sweep(root, config=mcp_cfg, env={}, force=True, today=d0)
         expect("mcp finds open items and skips completed ones", rep["trackers"][0]["added"] == ["https://linear.example/SNDS-9"])
-        rep = sweep(root, config=mcp_cfg, env={}, today=d0 + dt.timedelta(days=40))
+        rep = sweep(root, config=mcp_cfg, env={}, force=True, today=d0 + dt.timedelta(days=40))
         expect("mcp retires a due item with --no-oauth",
                rep["trackers"][0]["retired"] and "SNDS-9:canceled" in retired_log.read_text())
         nocli = sweep(root, config={**mcp_cfg, "trackers": [{**mcp_cfg["trackers"][0],
-                      "mcp_cli": "definitely-not-a-real-cli-xyz"}]}, env={}, today=d0)
+                      "mcp_cli": "definitely-not-a-real-cli-xyz"}]}, env={}, today=d0, force=True)
         expect("a missing MCP CLI is skipped, not an error", nocli["trackers"][0]["status"] == "skipped")
         # token_cmd: a CLI sign-in stands in for a key.
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import test_item_trackers as tt
         expect("token_cmd supplies a token when the variable is unset",
                tt._token({"token_env": "NOPE_X", "token_cmd": f"{py} -c \"print('tok')\""}, {}) == "tok")
-        bad = sweep(root, config={**cfg, "trackers": [{**cfg["trackers"][0], "context": "employer"}]}, env={})
+        bad = sweep(root, config={**cfg, "trackers": [{**cfg["trackers"][0], "context": "employer"}]}, env={}, force=True)
         expect("an employer tracker is refused", bool(bad.get("config_problems")))
+        # Whichever device is on: a tracker another device swept ok recently is skipped here.
+        t_now = time.time()
+        cov_cfg = {**cfg, "trackers": [{**cfg["trackers"][0], "name": "fresh"}]}
+        cov = sweep(root, config=cov_cfg, env={}, device="enterprise-pc", now=t_now)
+        cov2 = sweep(root, config=cov_cfg, env={}, device="personal-mbp", now=t_now + 3600)
+        expect("a tracker swept on one device is covered on the next",
+               cov["trackers"][0]["status"] == "ok" and cov2["trackers"][0]["status"] == "covered"
+               and "enterprise-pc" in cov2["trackers"][0]["note"])
+        # Whichever sign-in is available: via tries each in order.
+        via_cfg = {"label": "test-item", "title_prefix": "[test]", "trackers": [
+            {"name": "two-ways", "context": "personal", "adapter": "linear", "via": [
+                {"sign_in": "mcp", "adapter": "mcp", "mcp_cli": "definitely-not-a-real-cli-xyz",
+                 "server": "https://x.example/mcp", "find_tool": "f", "retire_tool": "r"},
+                {"sign_in": "cli", "adapter": "command", "find": cfg["trackers"][0]["find"],
+                 "retire": cfg["trackers"][0]["retire"]}]}]}
+        vr = sweep(root, config=via_cfg, env={}, force=True, today=d0)
+        expect("the first sign-in this device has is used", vr["trackers"][0]["status"] == "ok"
+               and vr["trackers"][0]["via"] == "cli")
+        # A work device never sweeps personal trackers.
+        devs = root / "02-shared-references"
+        devs.mkdir(exist_ok=True)
+        (devs / "devices.json").write_text(json.dumps({"devices": [{"id": "work-x", "default_identity": "centric"}]}))
+        wk = sweep(root, config={**cfg, "skip_device_identities": ["centric"]}, env={}, device="work-x", force=True)
+        expect("a work device skips the sweep", bool(wk.get("skipped_device")) and not wk["trackers"])
     if failures:
         print("test_items self-test: FAIL — " + "; ".join(failures))
         return 1
@@ -562,6 +642,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     sw = sub.add_parser("sweep", help="read every tracker; log, close out and retire test items")
     sw.add_argument("--dry-run", action="store_true", help="report only; write and retire nothing")
     sw.add_argument("--json", action="store_true")
+    sw.add_argument("--force", action="store_true", help="sweep even trackers another device covered")
     e = sub.add_parser("extend", help="still testing: move an open item's clear-by date")
     e.add_argument("id")
     e.add_argument("--clear-by", required=True)
@@ -604,14 +685,17 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"cleared {row['id']} ({row['how']}). Remake: {row['remake']}")
         return 0
     if args.cmd == "sweep":
-        rep = sweep(dry_run=args.dry_run)
+        rep = sweep(dry_run=args.dry_run, force=args.force)
         rep["notices"] = sweep_notices(rep)
         if args.json:
             print(json.dumps(rep, indent=2))
         else:
             for t in rep["trackers"]:
                 print(f"{t['name']:<16} {t['status']:<8} found {t['found']}, logged {len(t['added'])}, "
-                      f"gone {len(t['gone'])}, retired {len(t['retired'])}" + (f" — {t['note']}" if t["note"] else ""))
+                      f"gone {len(t['gone'])}, retired {len(t['retired'])}" + (f" via {t['via']}" if t["via"] else "")
+                      + (f" — {t['note']}" if t["note"] else ""))
+            if rep.get("skipped_device"):
+                print(rep["skipped_device"])
             for d in rep["due_left"]:
                 print(f"due by hand: {d['id']} {d['where']} ({d['why']})")
             for p in rep.get("config_problems") or []:

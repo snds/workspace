@@ -1,0 +1,2 @@
+# Job runs: one JSON object per run of a recurring job, from any device. Append-only (merge=union).
+# Written by 09-tools/job_runs.py (record, run) and the test-item sweep; read by the session card.

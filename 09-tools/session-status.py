@@ -687,6 +687,16 @@ def test_items_notice() -> Optional[str]:
     return f"{len(rows)} test item(s) due to clear ({names}) — python3 09-tools/test_items.py list --due"
 
 
+def job_run_notices() -> list[str]:
+    """Recurring jobs no device has run in time (09-tools/job_runs.py). Fail-open."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from job_runs import overdue_notices
+        return overdue_notices()[:3]
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def _notices() -> list[str]:
     out: list[str] = []
     out += cloud_notices()
@@ -698,6 +708,7 @@ def _notices() -> list[str]:
     ti = test_items_notice()
     if ti:
         out.append(ti)
+    out += job_run_notices()
     big = big_batons()
     if big:
         names = ", ".join(f"{n} {s // 1024} KB" for n, s in big[:4]) + (" …" if len(big) > 4 else "")

@@ -20,7 +20,8 @@ Sean asked for this on 2026-12-21, in three parts:
 
 | What | When | Where it runs | What it does |
 |---|---|---|---|
-| `test_items.py sweep` | every night | the upkeep timer on each Mac (`upkeep.py`) | reads every tracker, logs, closes out, retires, commits the ledger |
+| `test_items.py sweep` | every night | each Mac's upkeep timer (`upkeep.py`) | reads every tracker, logs, closes out, retires, commits the ledger |
+| the same sweep | every night | any other device: Windows (Task Scheduler), Linux (cron), or a Mac without upkeep (launchd), set up with `job_runs.py schedule install` | the same, through the shared job runner |
 | the same sweep | every day | GitHub Actions ([test-items-sweep.yml](../.github/workflows/test-items-sweep.yml)) | the same for this repo's GitHub issues, with every machine off, using Actions' built-in token |
 | `test_items.py --check` and `--self-test` | every push and every harness run | CI and `workspace-harness.py` | fails on a broken ledger line, a bad tracker entry, or an employer tracker |
 | the card line | every session start | `session-status.py` | "N test item(s) due to clear", read from the ledger alone |
@@ -154,17 +155,37 @@ When a project resumes, find its cleared lines with `grep <project> 06-context/t
 
 Nothing here asks you to make or paste a key. Each tracker reuses a sign-in you already have.
 
-| Tracker | How it signs in | One-time step per machine |
+Each tracker lists its sign-ins in `via`, in order. A device uses the first one it has, and skips the tracker when it has none. So the same config works on a Mac, the Windows PC, Linux, or Actions, with whatever each one is signed in to.
+
+| Tracker | Sign-ins it tries, in order | One-time step per device |
 |---|---|---|
-| Linear, and any `mcp` tracker | the tool's own browser sign-in (OAuth, the same as connecting it to Claude) | `mcporter auth https://mcp.linear.app/mcp` |
-| GitHub on a Mac or PC | your existing `gh` sign-in (`token_cmd: gh auth token`) | none, if `gh auth login` is already done |
-| GitHub in Actions | the built-in token Actions gives every run; it reaches this repo's issues | none |
+| Linear | 1. Linear's MCP server, with its own browser sign-in (OAuth, the same as connecting it to Claude). 2. A `LINEAR_API_KEY`, only if one already happens to be set. | `mcporter auth https://mcp.linear.app/mcp` |
+| GitHub | your `gh` sign-in (`gh auth token`) on any device; the built-in token in Actions, which reaches this repo's issues | none, if `gh auth login` is already done |
+| any `mcp` tracker | that tool's MCP server and its browser sign-in | `mcporter auth <server>` |
 
 The sweep always calls MCP servers with `--no-oauth`, so a night-time run never opens a browser. When a sign-in is missing or expired, that tracker is skipped and the card says which command signs it back in.
 
-MCPorter needs Node 24 or newer: `brew install steipete/tap/mcporter`, or `npm install -g mcporter`. To point the sweep at another copy, set `mcp_cli` in the tracker's entry.
+MCPorter needs Node 24 or newer, on any OS: `npm install -g mcporter` (or `brew install steipete/tap/mcporter` on a Mac). To point the sweep at another copy, set `mcp_cli` in the tracker's entry.
 
-**What still can't run with every machine off:** Linear and other MCP trackers. MCP sign-ins belong to a machine or a person, and Actions has neither. GitHub Actions has no sign-in for them without a stored key. The Mac timer covers them each night the Mac is on, and the card shows due items either way.
+Devices whose declared identity is a work one (`default_identity: centric` in [devices.json](devices.json)) never sweep personal trackers. The config's `skip_device_identities` sets this.
+
+## Whichever device is on
+
+Every device can run the sweep on its own schedule. They don't step on each other, because they share one run record, [06-context/job-runs.jsonl](../06-context/job-runs.jsonl), kept by `09-tools/job_runs.py`:
+
+1. After each tracker is swept, the device appends a row: which job (`test-items:linear`), which device, when, whether it worked, and which sign-in it used.
+2. Before sweeping a tracker, a device checks the record. If any device swept it in the last 20 hours, it skips that tracker. Each device still covers the trackers the others couldn't.
+3. When no device has swept a tracker for about a day and a half, the session card says so, with the reason from the last try (for example, "not signed in").
+
+To schedule the sweep on a device that has no upkeep timer, such as the Windows PC, run this once there:
+
+```
+python 09-tools/job_runs.py schedule install --job test-items-sweep --at 03:45 --commit 06-context/test-items.jsonl -- python 09-tools/test_items.py sweep
+```
+
+It registers with Task Scheduler on Windows, launchd on macOS, or cron on Linux. Each run pulls first (fast-forward only), runs the sweep, records it, and commits only the ledger and the run record. `job_runs.py schedule show …` prints what it would register, and `schedule remove --job test-items-sweep` takes it out. Local CI uses the same device lookup and will add its runs to the same record.
+
+**The one gap:** Linear and other MCP trackers aren't swept when every device is off. Their sign-ins live on a device, and Actions has none without a stored key. The card flags it if that lasts.
 
 ## Employer trackers
 
