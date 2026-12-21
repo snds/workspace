@@ -1,5 +1,5 @@
 ---
-title: Fontface → Unicron: what moves, how to migrate, and one transparency system
+title: "Fontface → Unicron: what moves, how to migrate, and one transparency system"
 type: note
 project: 25-fontface
 created: 2026-10-20

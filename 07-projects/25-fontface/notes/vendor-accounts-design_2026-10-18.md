@@ -1,5 +1,5 @@
 ---
-title: Fontface — store accounts (YouWorkForThem first): design proposal v1
+title: "Fontface — store accounts (YouWorkForThem first): design proposal v1"
 type: note
 project: 25-fontface
 created: 2026-10-18

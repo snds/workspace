@@ -1,0 +1,21 @@
+{
+  "doc": "Which tool most likely wrote a tracked file that changed outside a commit. Read by 09-tools/tracked-drift.py. Each rule: tool (who), globs (git paths, fnmatch, ** spans folders), fix (what to do). A path that matches a rule is flagged at once, because tools should never write tracked files. The heuristics name writers that touch any note: frontmatter_only = only the YAML front matter changed; symlink_into = a deleted link whose target matched these globs.",
+  "rules": [
+    {"tool": "Obsidian Copilot plugin", "globs": ["copilot/**", ".claude/skills/copilot-*", ".claude/skills/json-canvas", ".claude/skills/obsidian-*"],
+     "fix": "These paths are the plugin's own and should be ignored. Add the path to .gitignore and untrack it (git rm --cached)."},
+    {"tool": "Obsidian (app or a plugin)", "globs": [".obsidian/**"],
+     "fix": "Obsidian rewrites its config on app updates, plugin toggles and plugin updates. Ignore the file, or commit it if the change was meant."},
+    {"tool": "Cursor", "globs": [".cursor/**"],
+     "fix": "Cursor wrote its own settings. Commit the change if it was meant, otherwise restore it."},
+    {"tool": "Smart Connections plugin", "globs": [".smart-env/**"],
+     "fix": "Plugin index data. Ignore the folder."}
+  ],
+  "heuristics": {
+    "frontmatter_only": {"tool": "an editor's properties panel (Obsidian Properties or Linter)",
+      "fix": "Only the front matter changed. Commit it if the change is a fix (for example quoting a value that holds ': '), otherwise restore it."},
+    "symlink_into": [
+      {"tool": "Obsidian Copilot plugin", "globs": ["copilot/**", "../../copilot/**"]}
+    ]
+  },
+  "grace_hours": 24
+}
