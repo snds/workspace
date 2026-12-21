@@ -11,7 +11,8 @@ The layered index of the whole workspace. Start here in Obsidian. Machine entry 
 ## Layers (the skill graph)
 
 Skills load **foundation → hub → spoke**, with cross-cutting lenses applied sideways. The lists below
-are auto-generated from each skill's `tier` frontmatter (single source of truth = the frontmatter graph).
+are auto-generated from each skill's `synapse.tier` value in frontmatter `metadata` (single source of
+truth = the frontmatter graph). Spokes are not listed here; [[_SKILLS]] lists every skill.
 
 ### Foundations — load first
 > Context-free first principles per domain. A specialty skill always loads its foundation before itself.
@@ -59,7 +60,11 @@ SORT file.name ASC
 - **Game** → [[game-foundations]] → [[lead-game-designer]] · [[lead-game-developer]] · [[lead-art-director]]
 - **Imaging** → [[imaging-foundations]]
 - **Vision** → [[vision-foundations]]
+- **Content** → [[content-foundations]] → [[lead-content-designer]]
+- **Research** → [[research-foundations]] → [[lead-research]]
+- **Accessibility** → [[lead-accessibility-architect]] · **Security** → [[lead-security-architect]]
 - **Visual QA** → [[lead-visual-qa]] · [[visual-qa-toolkit]]
+- **Command hubs** (`/name` entry points) → [[ds]] · [[qa]] · [[eng]] · [[figma]] · [[motion]] · [[type]] · [[redesign]]
 - **Job-context constitutions** → [[domain-constitutions]] · [[constitution-spec]] · [[dsds-constitution]]
 
 ## Other maps
