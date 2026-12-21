@@ -346,15 +346,42 @@ Stamp: `07-projects/19-workspace-brain/reports/skill-routing-harness.stamp`.
 ## build-local-skill-plugin.py
 
 Generates every non-canonical copy of a workspace skill (H20). `--wrappers` writes the tracked
-pointer wrappers for the workspace workflows (`.claude/skills/`, `.agents/skills/`); `--plugin`
-builds the local `snds` plugin (curated hubs as `/snds:<name>` plus workflow wrappers; the only
-mode that touches `~/.claude`); `--user --out DIR --root ABS_CHECKOUT` writes user-level wrappers
-for the installer; `--check` fails on wrapper drift or a hand-made entry not on
-`02-shared-references/skill-wrapper-allowlist.json` (D15). No arguments prints help and does nothing.
+pointer wrappers for the workspace workflows (`.claude/skills/`, `.agents/skills/`);
+`--agent-plugin --out DIR` writes the portable package in the Agent Plugins 1.0 format
+(`plugin.json`, `skills/` with spec-clean frontmatter, `mcp.json` for workspace-mcp, and
+`design.snds.claude-code/` for what only the Claude copy needs); `--plugin` builds that package in a
+temporary folder and has `agent_plugin.py` write the local `snds` Claude Code plugin from it
+(curated hubs as `/snds:<name>` plus workflow wrappers; the only mode that touches `~/.claude`);
+`--user --out DIR --root ABS_CHECKOUT` writes user-level wrappers for the installer; `--check` fails
+on wrapper drift, a hand-made entry not on `02-shared-references/skill-wrapper-allowlist.json` (D15),
+or a package that breaks Agent Plugins or Agent Skills rules. No arguments prints help and does nothing.
+
+The package names this checkout by absolute path (workflow wrappers, `mcp.json`), so it is a
+per-machine build, not yet a shareable starter. Frontmatter keys that Agent Skills does not allow are
+left out of the copies until the skill field contract moves them into `metadata`.
 
 ```
 python3 09-tools/build-local-skill-plugin.py --check
 python3 09-tools/build-local-skill-plugin.py --self-test
+python3 09-tools/build-local-skill-plugin.py --agent-plugin --out <dir>
+```
+
+## agent_plugin.py
+
+The Agent Plugins format engine, with no agent in the loop. `check DIR` tests any package against
+the spec version its `plugin.json` names (closed manifest fields, name rules, `mcp.json`, reverse-domain
+extensions, path containment, and Agent Skills frontmatter). `claude --from DIR --out PLUGIN_DIR
+[--marketplace-out DIR]` writes the Claude Code copy by rule: `.claude-plugin/plugin.json`, `skills/`
+with Claude Code's own SKILL.md keys put back from the `design.snds.claude-code` extension, and
+`.mcp.json` with `${PLUGIN_ROOT}` renamed to `${CLAUDE_PLUGIN_ROOT}` (skipped when the extension says
+Claude Code gets its servers elsewhere). The rules are checked against the kept schemas in
+`02-shared-references/agent-plugins/`. Claude Code's skill keys come from
+`02-shared-references/skill-client-keys.json` once that file exists.
+
+```
+python3 09-tools/agent_plugin.py --self-test
+python3 09-tools/agent_plugin.py check <dir>
+python3 09-tools/agent_plugin.py claude --from <dir> --out <plugin dir> --marketplace-out <marketplace dir>
 ```
 
 ## check-terminology.py

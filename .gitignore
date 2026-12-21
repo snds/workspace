@@ -213,6 +213,8 @@ copilot/memory/
 !09-tools/agent-feedback.py
 !09-tools/capability-trial.py
 !09-tools/workspace_mcp.py
+# Agent Plugins engine: checks a package and writes its Claude Code copy (build-local-skill-plugin.py calls it).
+!09-tools/agent_plugin.py
 !09-tools/ws-hook-repo.sh
 !09-tools/eslint-off-system/
 !09-tools/eslint-off-system/**
