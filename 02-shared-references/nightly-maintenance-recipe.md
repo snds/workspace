@@ -79,6 +79,10 @@ automated and completed irrespective of sessions". He chose "Timer now, Synapse 
   Other devices (Windows, Linux) run it through `09-tools/job_runs.py schedule install`; a shared
   run record (`06-context/job-runs.jsonl`) lets whichever device is on cover each tracker.
   Rules: [[test-items-practice]].
+- **Skill lifecycle (2026-12-21):** after the sweep it runs `skill-lifecycle.py usage` (this
+  device's route log into `06-context/skill-usage/<device>.json`) and `index` (shelved and active
+  states), commits only those two, and puts waiting proposals, edits that want a label, and the
+  review list on the card. Rules: [[skill-lifecycle]].
 - **What it won't do:** start an agent ([[decision-no-unattended-runner]] stands), fix a failing
   gate, rewrite a baton, pull, or force-push. Each of those becomes a line on the session-start card,
   read from `~/.config/snds-workspace/telemetry/upkeep.json`. The next agent or Sean settles it.
