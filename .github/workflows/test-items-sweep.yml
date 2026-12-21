@@ -34,6 +34,7 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6 (v6.3.0)
         with:
           python-version: "3.x"
@@ -54,11 +55,14 @@ jobs:
               print(f"::notice::{n}")
           PY
       - name: Commit the ledger
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "test-items-sweep"
           git config user.email "test-items-sweep@users.noreply.github.com"
           if git diff --quiet -- 06-context/test-items.jsonl; then echo "ledger unchanged"; exit 0; fi
           git add 06-context/test-items.jsonl
           git commit -m "Test items: daily sweep" -m "Feedback: none - automated ledger update"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git pull --rebase "$remote" main
+          git push "$remote" HEAD:main
