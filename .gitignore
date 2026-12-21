@@ -153,6 +153,9 @@ copilot/memory/
 !09-tools/ds-source-watch.py
 !09-tools/evaluate-skill-routing.py
 !09-tools/prompt_route.py
+!09-tools/skill-lifecycle.py
+!09-tools/skill-lifecycle.tool.json
+!09-tools/skill-size.py
 !09-tools/cursor-prompt-route.py
 !09-tools/cursor-externalize.py
 !09-tools/prune-our-branches.py
