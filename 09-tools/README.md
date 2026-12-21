@@ -140,6 +140,32 @@ python3 09-tools/tracked-drift.py --json
 python3 09-tools/tracked-drift.py --self-test
 ```
 
+## vault_links.py
+
+The one set of `[[link]]` rules every checker uses (validate-integrity, validate-links,
+vault-health, vault-retrieve). It reads `[[target#heading|alias]]`, `[[target#^block]]`,
+`![[embed]]` and a table's escaped `\|`, skips code, and resolves a path, then a name (base
+name, SKILL folder, or front matter alias). `report` lists broken and ambiguous links and
+headings or blocks that don't exist. Read-only; validate-integrity stays the gate.
+
+```
+python3 09-tools/vault_links.py report [--json] [--all]
+python3 09-tools/vault_links.py --self-test
+```
+
+## build-maps.py
+
+Writes the map pages' lists (`_MOC`, `_PROJECTS`, `_SKILLS`) as plain Markdown between
+`<!-- map:ID … -->` and `<!-- /map:ID -->` marks, from the skill registry and each project's
+front matter. They read the same on GitHub, in an editor or in Obsidian, with no plugin. No
+file dates, so every device writes the same bytes. Step 7 of the nightly rebuild; the harness
+runs `--check`. An unknown map ID is an error.
+
+```
+python3 09-tools/build-maps.py [--check]
+python3 09-tools/build-maps.py --self-test
+```
+
 ## test_items.py (+ test_item_trackers.py)
 
 Tracks test items on any tracker or surface, and clears them when the test ends or the project goes

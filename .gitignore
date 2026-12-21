@@ -186,6 +186,8 @@
 !09-tools/review-refresh.py
 !09-tools/upkeep.py
 !09-tools/tracked-drift.py
+!09-tools/build-maps.py
+!09-tools/vault_links.py
 !09-tools/local-ci.py
 !09-tools/externals.py
 !09-tools/generate-display-svg.py

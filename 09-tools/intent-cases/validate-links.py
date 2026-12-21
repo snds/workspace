@@ -53,3 +53,8 @@ CASES = [
      "files": {**CLEAN, "03-skills/old/SKILL.md": "---\nname: old\n---\n# Old\n"},
      "exit": 0, "shows": ["links valid — 4 skills scanned"]},
 ]
+
+# Every fixture needs the shared link rules the checker imports (09-tools/vault_links.py).
+for _case in CASES:
+    if "files" in _case:
+        _case["copy"] = [*_case.get("copy", []), "vault_links.py"]

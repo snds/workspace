@@ -32,12 +32,7 @@ If you worked on multiple machines today, run `/reconcile` to merge the session 
 
 Items tagged `#task` across the vault, soonest due first. Add one anywhere with `- [ ] something #task`.
 
-```tasks
-not done
-sort by due
-limit 25
-short mode
-```
+Open work lives in each project's `SESSION-STATE.md` Live handoff and on the Linear board. Warpcore's Home and Board show it as a live list; in Obsidian, the Tasks plugin still finds `- [ ] … #task` items.
 
 ## Navigation shortcuts
 
@@ -48,23 +43,11 @@ short mode
 
 ## Recent changes
 
-```dataview
-TABLE file.mtime AS "Modified", file.folder AS "Folder"
-FROM "06-context" OR "01-frameworks" OR "03-skills" OR "07-projects"
-WHERE file.mtime > date(today) - dur(14 days)
-SORT file.mtime DESC
-LIMIT 20
-```
+Run `git log --since=14.days --stat` for the full list, or open Warpcore's Home. (A list by file date would differ on every device, so this page doesn't keep one.)
 
 ## Pending — from project-context.md
 
-See [[06-context/project-context]] for the authoritative list. This query surfaces only the top block.
-
-```dataview
-LIST
-FROM "06-context"
-WHERE file.name = "project-context"
-```
+See [[06-context/project-context]] for the authoritative list. Its top block is the current list.
 
 ## Anatomy of this vault
 
