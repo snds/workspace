@@ -116,6 +116,20 @@ python3 09-tools/test_items.py clear t-20261221-example --how deleted
 python3 09-tools/test_items.py --check && python3 09-tools/test_items.py --self-test
 ```
 
+## test_item_setup.py
+
+A device sets up the test-item sweep by itself: installs MCPorter (npm, Homebrew or winget), opens
+a tracker's own sign-in page when one is missing (one click), and schedules the sweep. Session
+start runs it in the background when something is missing (12 h at most; never in CI or the
+cloud); the nightly run does it without a browser.
+
+```
+python3 09-tools/test_item_setup.py status
+python3 09-tools/test_item_setup.py setup --dry-run
+python3 09-tools/test_item_setup.py nightly        # setup --auto, then the sweep
+python3 09-tools/test_item_setup.py --self-test
+```
+
 ## job_runs.py
 
 Recurring jobs on whichever device is on, on any OS, with no agent. Device identity comes from

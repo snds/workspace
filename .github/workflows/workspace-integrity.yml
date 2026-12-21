@@ -241,6 +241,8 @@ jobs:
         run: python3 09-tools/test_items.py --check && python3 09-tools/test_items.py --self-test
       - name: Job runs (record, device coverage, schedulers for Windows, macOS and Linux)
         run: python3 09-tools/job_runs.py --check && python3 09-tools/job_runs.py --self-test
+      - name: Test-item self-setup (install, sign-in prompt, schedule, session-start nudge)
+        run: python3 09-tools/test_item_setup.py --self-test
       - name: Session-start ritual card
         run: python3 09-tools/session-status.py --check
       - name: Batons (D98 — history linked and tracked; size is a warning)

@@ -197,6 +197,7 @@ copilot/memory/
 !09-tools/test_item_trackers.py
 # Recurring jobs on whichever device is on, any OS (shared with local CI).
 !09-tools/job_runs.py
+!09-tools/test_item_setup.py
 !09-tools/wall_guard.py
 !09-tools/gh_route.py
 !09-tools/closure.py
