@@ -343,6 +343,13 @@ def install_obsidian_plugins(workspace: Path) -> None:
             install_single_plugin(pid, repo, plugin_dir)
         except Exception as e:
             err(f"Failed to install {pid}: {e}")
+    # community-plugins.json (which plugins are on) is per device since 2026-12-21: Obsidian
+    # rewrites it on every toggle. Seed it once from the manifest; never overwrite it.
+    enabled = workspace / ".obsidian" / "community-plugins.json"
+    if not enabled.exists():
+        ids = [p["id"] for p in manifest.get("plugins", []) if not p.get("disabled")]
+        enabled.write_text(json.dumps(ids, indent=2) + "\n")
+        ok(f"Turned on {len(ids)} plugins in {enabled.name}")
 
 
 def install_single_plugin(pid: str, repo: str, plugin_dir: Path) -> None:

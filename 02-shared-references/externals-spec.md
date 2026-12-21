@@ -136,7 +136,7 @@ what each external wires into each app.
 
 ## Limits
 
-- **Windows:** the tracked skill links are symlinks, like the Copilot skill pack's. A checkout without
+- **Windows:** the tracked skill links are symlinks. A checkout without
   symlink support gets text files there instead. `.externals/<id>` falls back to a junction.
 - **Project MCP servers need one approval per machine** in Claude Code. That's its trust prompt for a
   `.mcp.json` server, and it is left on deliberately.

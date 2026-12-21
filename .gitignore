@@ -43,12 +43,10 @@
 !_CONTEXT.md
 !_CHEATSHEET.md
 
-# Copilot skill pack (Claude slash wrappers point here via relative symlinks)
-!copilot/
-!copilot/**
-# Obsidian Copilot autosaves chats and memory here; keep them out of this public repo (2026-11-21)
-copilot/copilot-conversations/
-copilot/memory/
+# Obsidian Copilot's folder (skill pack, prompts, chats, memory) is the plugin's own: it rewrites
+# and deletes files there on each update (4.2.0 removed 7 skills, 2026-12-21). Not tracked; the
+# plugin rebuilds it, and its .claude/skills links, on each device where it runs.
+# 09-tools/tracked-drift.py names writers like this one (02-shared-references/tool-owned-paths.json).
 
 !.claude/
 !.claude/**
@@ -62,6 +60,11 @@ copilot/memory/
 # GitHub can't unpack the workspace as an action (Warpcore's review-harness check, 2026-12-09).
 .agents/skills/reverse-engineer-anything
 .claude/skills/reverse-engineer-anything
+# Links Obsidian Copilot writes into copilot/skills (see the copilot/ note above).
+.claude/skills/json-canvas
+.claude/skills/obsidian-bases
+.claude/skills/obsidian-markdown
+.claude/skills/copilot-*
 
 !.cursor/
 !.cursor/**
@@ -182,6 +185,7 @@ copilot/memory/
 !09-tools/session-status.py
 !09-tools/review-refresh.py
 !09-tools/upkeep.py
+!09-tools/tracked-drift.py
 !09-tools/local-ci.py
 !09-tools/externals.py
 !09-tools/generate-display-svg.py
@@ -408,6 +412,13 @@ copilot/memory/
 .obsidian/plugins/*/main.js
 .obsidian/plugins/*/manifest.json
 .obsidian/plugins/*/styles.css
+
+# Obsidian rewrites these by itself (an app update, a plugin toggle, a plugin update), so tracked
+# they left main dirty and stopped the 5-minute refresh (2026-12-21). They stay per device.
+.obsidian/appearance.json
+.obsidian/community-plugins.json
+.obsidian/plugins/obsidian-git/obsidian_askpass.sh
+.obsidian/plugins/*/*.bak
 
 # Daily notes — local to each machine
 05-artifacts/active/daily/

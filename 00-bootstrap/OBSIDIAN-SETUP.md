@@ -25,7 +25,7 @@ and history layer across machines.
 ├── .claude/                                ← Claude Code config — NOT shown in Obsidian
 │   ├── settings.json · hooks/dispatcher.py · skills/ (/today, /session-end, …)
 ├── .obsidian/                              ← vault config — NOT shown in Obsidian
-│   ├── app.json · graph.json (color groups) · community-plugins.json · plugins/ (per-machine)
+│   ├── app.json · graph.json (color groups) · plugins/ · community-plugins.json + appearance.json (per-machine; setup.py seeds the plugin list)
 ├── 00-bootstrap/ 01-frameworks/ 02-shared-references/ 03-skills/ 04-preferences/
 ├── 05-artifacts/ 06-context/ 07-projects/ 08-knowledge/ 09-tools/ _archive/
 ```

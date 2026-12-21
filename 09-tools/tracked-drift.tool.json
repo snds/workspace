@@ -1,0 +1,28 @@
+{
+  "id": "n-td7wq3xk",
+  "name": "tracked-drift",
+  "description": "Tracked files on main changed or deleted by something other than a commit, each with the tool that most likely wrote it (02-shared-references/tool-owned-paths.json). A dirty main stops the refresh timer, so the nightly upkeep runs this and the card names the writer.",
+  "language": "python",
+  "entry": "tracked-drift.py",
+  "runtime": "python>=3.9",
+  "safety": "read-only",
+  "network": false,
+  "run": {
+    "drift": {
+      "args": [],
+      "safety": "read-only",
+      "description": "Exit 1 when a tracked file on main changed outside a commit and a tool wrote it, or it sat past grace_hours"
+    },
+    "report": {
+      "args": ["--json"],
+      "output": "json",
+      "description": "Every changed tracked path with its likely writer and the fix"
+    },
+    "self-test": {
+      "args": ["--self-test"],
+      "description": "Writes only to a temporary folder"
+    }
+  },
+  "output": "exit-code",
+  "timeout_s": 60
+}

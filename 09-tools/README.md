@@ -125,6 +125,21 @@ python3 09-tools/upkeep.py run --json
 python3 09-tools/upkeep.py --self-test
 ```
 
+## tracked-drift.py
+
+Lists tracked files on main that changed or were deleted outside a commit, and names the tool
+that most likely wrote each one, from `02-shared-references/tool-owned-paths.json` (path rules,
+plus two hints: only the front matter changed, or a deleted link pointed into a plugin's folder).
+A dirty main makes the review-refresh timer go idle without a word, so the nightly upkeep runs
+this as a drift step and the session-start card names the writer. Read-only. Other branches
+are skipped. A new tool that writes into the tree gets a rule in the JSON file, not code.
+
+```
+python3 09-tools/tracked-drift.py            # summary + one fix per flagged path; exit 1 if any
+python3 09-tools/tracked-drift.py --json
+python3 09-tools/tracked-drift.py --self-test
+```
+
 ## test_items.py (+ test_item_trackers.py)
 
 Tracks test items on any tracker or surface, and clears them when the test ends or the project goes
