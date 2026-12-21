@@ -1,5 +1,5 @@
 ---
-title: Fontface — previews for Google Fonts and Adobe Fonts: options and recommendation
+title: "Fontface — previews for Google Fonts and Adobe Fonts: options and recommendation"
 type: note
 project: 25-fontface
 created: 2026-10-18

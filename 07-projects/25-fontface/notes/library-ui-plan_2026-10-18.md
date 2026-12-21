@@ -1,5 +1,5 @@
 ---
-title: Fontface — library layouts, font page, family grouping, filters and sources: design and build plan
+title: "Fontface — library layouts, font page, family grouping, filters and sources: design and build plan"
 type: note
 project: 25-fontface
 created: 2026-10-18
