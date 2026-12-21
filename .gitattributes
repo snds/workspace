@@ -29,6 +29,8 @@
 06-context/capability-trials.jsonl merge=union
 # The change ledger is append-only too, and every session's due check appends verdict rows to it.
 06-context/change-ledger.jsonl merge=union
+# The test-items ledger is append-only; the nightly sweep and every machine append to it.
+06-context/test-items.jsonl merge=union
 
 # Verify records (intent-run verify --record, H5) are append-only JSONL: keep both sides. Workspace only.
 *.verify.jsonl merge=union

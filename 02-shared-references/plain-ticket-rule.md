@@ -9,6 +9,10 @@ status: canonical
 
 Follow this rule whenever you write a Linear issue, a Jira ticket, a GitHub issue, or a GitHub pull request description. Follow it when you copy one of those items onto Linear.
 
+## Test items
+
+A ticket made only to test something is a test item. Start its title with `[test]`, add the label `test-item`, and log it: [[test-items-practice]].
+
 ## The shared plain shape
 
 Write one human version first. Then fit that same version to the tool. Keep the facts, the title, and the first lines.

@@ -21,7 +21,11 @@ It runs no model. It never edits content that needs judgment. In order:
      (default 21) whose README status isn't paused, done or archived. Refreshing one needs an
      agent, so the card asks the next agent in that project to do it
      ([[decision-no-unattended-runner]] stands: nothing here starts an agent).
-  6. Push. Only a fast-forward of origin/main. Behind, diverged, or a refused push → a notice;
+  6. Test items. `test_items.py sweep`: every tracker in 02-shared-references/test-item-trackers.json
+     whose token is set gets marked test items logged, closed-out ones recorded, and due ones
+     retired with a reversible action; the ledger change is committed by itself. Tracker
+     problems and items left to clear by hand become card lines (test-items-practice.md).
+  7. Push. Only a fast-forward of origin/main. Behind, diverged, or a refused push → a notice;
      a person or an agent session settles it.
 
 Problems become session-start card lines through ~/.config/snds-workspace/telemetry/upkeep.json,
@@ -199,6 +203,29 @@ def stale_batons(root: Path, days: int, now: Optional[float] = None) -> List[str
     return out
 
 
+LEDGER_REL = "06-context/test-items.jsonl"
+
+
+def test_items_step(root: Path) -> Optional[dict]:
+    """Sweep the trackers, then commit the ledger alone. None when the checkout has no sweep."""
+    if not (root / "09-tools" / "test_items.py").is_file():
+        return None
+    rc, out, err = run_py(root, "test_items.py", ["sweep", "--json"], DRIFT_TIMEOUT_S * 2)
+    try:
+        data = json.loads(out)
+    except ValueError:
+        return {"step": "test-items", "exit": rc, "ok": False, "notices": [],
+                "summary": first_line(err) or first_line(out) or f"exit {rc}"}
+    rep = {"step": "test-items", "exit": rc, "ok": True, "notices": list(data.get("notices") or []),
+           "committed": False}
+    rc_s, st = git(root, "status", "--porcelain", "--", LEDGER_REL)
+    if rc_s == 0 and st.strip():
+        git(root, "add", "--", LEDGER_REL)
+        rc_c, _ = git(root, "commit", "-q", "-m", "Test items: nightly sweep", "--", LEDGER_REL)
+        rep["committed"] = rc_c == 0
+    return rep
+
+
 def push(root: Path, branch: str) -> dict:
     rep = {"step": "push", "ok": True, "note": ""}
     rc, err = git(root, "fetch", "--quiet", "origin", branch)
@@ -238,6 +265,11 @@ def notices_for(steps: List[dict], stale: List[str], days: int) -> List[str]:
             out.append(f"Drift check {s['tool']} failed" + (f": {s['summary']}" if s.get("summary") else "") + ".")
         elif s["step"] == "push":
             out.append(f"Nightly upkeep didn't push: {s['note']}.")
+        elif s["step"] == "test-items":
+            out.append(f"Test-item sweep didn't run: {s.get('summary') or 'see test_items.py sweep'}.")
+    for s in steps:
+        if s["step"] == "test-items":
+            out.extend(s.get("notices") or [])
     if stale:
         names = ", ".join(stale[:6]) + (f" and {len(stale) - 6} more" if len(stale) > 6 else "")
         out.append(f"{len(stale)} baton(s) unchanged for {days}+ days: {names}. "
@@ -257,6 +289,9 @@ def run(root: Optional[Path], branch: str, *, home: Path, do_push: bool = True, 
         steps.append(verify(root))
         steps.extend(drift_checks(root))
         stale = stale_batons(root, days, now)
+        ti = test_items_step(root)
+        if ti:
+            steps.append(ti)
         if do_push:
             steps.append(push(root, branch))
     rep = {"ts": int(time.time() if now is None else now), "root": str(root), "steps": steps,
@@ -318,6 +353,12 @@ def self_test() -> int:
             "import pathlib, sys\nrc = int((pathlib.Path(__file__).parent / 'harness.rc').read_text())\n"
             "print('verdict: ' + ('PASS' if rc == 0 else 'FAIL — 6 quality gates')); sys.exit(rc)\n")
         (tools / "probe.py").write_text("import sys\nprint('drift: pin moved'); sys.exit(1)\n")
+        # A fake sweep: writes a ledger line and reports one card line, like the real one.
+        (tools / "test_items.py").write_text(
+            "import json, pathlib\n"
+            "p = pathlib.Path('06-context/test-items.jsonl'); p.parent.mkdir(exist_ok=True)\n"
+            "p.write_text((p.read_text() if p.exists() else '') + '{}\\n')\n"
+            "print(json.dumps({'notices': ['Test items in fake: retired 1.']}))\n")
         (tools / "probe.tool.json").write_text(json.dumps(
             {"name": "probe", "entry": "probe.py", "run": {"drift": {"args": [], "safety": "read-only"}}}))
         (tools / "writer.tool.json").write_text(json.dumps(
@@ -349,6 +390,9 @@ def self_test() -> int:
         ok("stale baton found, paused and fresh skipped", rep["stale_batons"] == ["01-old"], str(rep["stale_batons"]))
         tf = telemetry_file(home)
         card = json.loads(tf.read_text())["notices"]
+        ok("the sweep's ledger change is committed by itself",
+           any(s["step"] == "test-items" and s.get("committed") for s in rep["steps"]), str(rep["steps"]))
+        ok("the sweep's card line is passed on", any("Test items in fake" in n["text"] for n in rep["notices"]))
         ok("notices name the drift and the stale baton",
            any("probe" in n["text"] for n in card) and any("01-old" in n["text"] for n in card), str(card))
 

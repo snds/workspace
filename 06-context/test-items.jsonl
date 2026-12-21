@@ -1,0 +1,3 @@
+# Test items ledger: one JSON object per line, append-only (merge=union). A later line for the same
+# id wins, so clearing appends a line. Write it with 09-tools/test_items.py, not by hand.
+# Practice and fields: 02-shared-references/test-items-practice.md. Personal surfaces only.

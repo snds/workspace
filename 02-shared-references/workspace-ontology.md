@@ -87,6 +87,7 @@ Consult before any write. Mirrored (compressed) in [[AGENTS]] and expanded with 
 | A reusable "when X, do Y" capability | `03-skills/<name>/SKILL.md` | frontmatter v2 + `## Related` |
 | A cross-cutting method / lens / operating model | `01-frameworks/` | new framework only if 3+ consumers |
 | A durable standard / spec / vocabulary | `02-shared-references/` | additive |
+| A test item on any tracker or surface (test issue, label, project, page, branch) | marked `[test]` + label `test-item` on its surface; one line in `06-context/test-items.jsonl` via `09-tools/test_items.py add`; trackers in `02-shared-references/test-item-trackers.json` | [[test-items-practice]]; the nightly sweep logs, closes out and retires; employer test items: tracker marks only |
 | A Linear, Jira, or GitHub ticket, and a mirrored Linear copy of one | `02-shared-references/plain-ticket-rule.md` | shared plain shape; same title and first lines; Linear holds the status |
 | A living intent spec (multi-agent plan) | owning project `docs/INTENT.md` or the code repo; shape [[intent-spec]] | not Linear; not chat |
 | A project's intent (problem, audience, knowns/unknowns, scope) | `<repo>/PROJECT.md` + one `AGENTS.md` pointer line; vault-only projects: a README `## Project intent` block; shape [[intent-spec]] | the repo holds it, the vault points (never copies); employer repos: neutral render by PR, from an employer-approved surface (Claude, Cursor or Codex) |

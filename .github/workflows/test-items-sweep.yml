@@ -1,0 +1,64 @@
+name: test-items-sweep
+
+# The test-item sweep with no agent and no machine: once a day, read every tracker in
+# 02-shared-references/test-item-trackers.json, log marked test items nobody logged, close out
+# the ones gone, retire the due ones with a reversible action, and commit the ledger.
+# Practice: 02-shared-references/test-items-practice.md.
+#
+# Turn it on by adding repository secrets (Settings → Secrets and variables → Actions):
+#   LINEAR_API_KEY, TEST_ITEMS_GITHUB_TOKEN (a token that can close issues on your repos).
+# A tracker whose secret is missing is skipped, so the job is safe to run before any are set.
+
+on:
+  schedule:
+    - cron: "17 11 * * *" # 03:17 Pacific, before the Mac upkeep timer at 03:30
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Report only; change nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: test-items-sweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 (v5.1.0)
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6 (v6.3.0)
+        with:
+          python-version: "3.x"
+      - name: Sweep the trackers
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          TEST_ITEMS_GITHUB_TOKEN: ${{ secrets.TEST_ITEMS_GITHUB_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          python3 09-tools/test_items.py sweep $DRY_RUN --json > sweep.json || true
+          python3 - <<'PY'
+          import json
+          rep = json.load(open("sweep.json"))
+          for t in rep.get("trackers", []):
+              print(f"{t['name']}: {t['status']} found {t['found']} logged {len(t['added'])} "
+                    f"gone {len(t['gone'])} retired {len(t['retired'])} {t['note']}")
+          for n in rep.get("notices", []):
+              print(f"::notice::{n}")
+          PY
+      - name: Commit the ledger
+        run: |
+          git config user.name "test-items-sweep"
+          git config user.email "test-items-sweep@users.noreply.github.com"
+          if git diff --quiet -- 06-context/test-items.jsonl; then echo "ledger unchanged"; exit 0; fi
+          git add 06-context/test-items.jsonl
+          git commit -m "Test items: daily sweep" -m "Feedback: none - automated ledger update"
+          git pull --rebase origin main
+          git push origin HEAD:main

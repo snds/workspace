@@ -81,6 +81,25 @@ python3 09-tools/upkeep.py run --json
 python3 09-tools/upkeep.py --self-test
 ```
 
+## test_items.py (+ test_item_trackers.py)
+
+Tracks test items on any tracker or surface, and clears them when the test ends or the project goes
+quiet. The ledger is `06-context/test-items.jsonl` (append-only). `sweep` needs no agent: for each
+tracker in `02-shared-references/test-item-trackers.json` whose token is set, it logs marked items
+nobody logged, closes out the ones gone, and retires due ones with a reversible action. Linear,
+GitHub and Jira are built in; any other tool joins through the `command` adapter. Upkeep runs it
+nightly and `.github/workflows/test-items-sweep.yml` runs it daily. Tokens come from the environment
+or `~/.config/snds-workspace/secrets/test-items.env`. Doctrine:
+`02-shared-references/test-items-practice.md`.
+
+```
+python3 09-tools/test_items.py add --what "[test] …" --surface linear --where URL --remake "…"
+python3 09-tools/test_items.py list --due
+python3 09-tools/test_items.py sweep --dry-run
+python3 09-tools/test_items.py clear t-20261221-example --how deleted
+python3 09-tools/test_items.py --check && python3 09-tools/test_items.py --self-test
+```
+
 ## validate-links.py
 
 Validates the typed `## Related` wikilink graph across skills: no dangling links, typed
