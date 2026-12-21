@@ -162,3 +162,15 @@
 {"id": "why-check-reference", "utterance": "I used this settings page as a reference, build ours based on this reference.", "expect_skills": ["why-check"], "why": "adopting a reference's structure fires the why check"}
 {"id": "why-check-sean-asks", "utterance": "Why is this grouped under OpenRouter? Claude is its own agent.", "expect_skills": ["why-check"], "why": "Sean's 'why is this grouped' correction fires the why check"}
 {"id": "why-check-plain-why", "utterance": "Why did the build fail on CI last night?", "forbid_skills": ["why-check"], "why": "an everyday 'why' question is not a reference adoption"}
+{"id": "qa-critique-component", "utterance": "Can you critique this component before I hand it off?", "expect_skills": ["qa"], "why": "a component critique is a qa judgment (promoted from qa's unrouted list, 2026-12-21)"}
+{"id": "qa-design-vs-build", "utterance": "Compare design vs build for the settings screen.", "expect_skills": ["qa"], "why": "design-vs-build comparison belongs to qa"}
+{"id": "qa-whats-wrong-page", "utterance": "What's wrong with this page? It feels off.", "expect_skills": ["qa"], "why": "an open 'what's wrong' on a rendered page routes to qa"}
+{"id": "qa-janky-animation", "utterance": "Is this animation janky on scroll?", "expect_skills": ["qa"], "why": "judging finished motion quality is qa"}
+{"id": "motion-rive", "utterance": "Wire a Rive state machine to the toggle.", "expect_skills": ["motion"], "why": "Rive implementation is the motion hub"}
+{"id": "motion-r3f-particles", "utterance": "Build an R3F particle field behind the hero.", "expect_skills": ["motion"], "why": "R3F particles are motion implementation"}
+{"id": "motion-heat-haze", "utterance": "Build a heat-haze shader for the desert scene.", "expect_skills": ["motion"], "why": "shader motion effect routes to motion"}
+{"id": "3d-asset-draco", "utterance": "Should I use Draco compression on this GLB?", "expect_skills": ["3d-asset-pipeline"], "why": "mesh compression is the asset pipeline (promoted from its unrouted list)"}
+{"id": "3d-asset-unity-import", "utterance": "What Unity import settings fix this FBX unit mismatch?", "expect_skills": ["3d-asset-pipeline"], "why": "engine import settings are the asset pipeline"}
+{"id": "3d-asset-ktx2", "utterance": "Convert these textures to KTX2 with Basis Universal.", "expect_skills": ["3d-asset-pipeline"], "why": "texture compression formats are the asset pipeline"}
+{"id": "3d-asset-bake-cage", "utterance": "My bake cage is causing artifacts in the normal map baking.", "expect_skills": ["3d-asset-pipeline"], "why": "baking setup is the asset pipeline"}
+{"id": "3d-asset-no-obj-misfire", "utterance": "Pass the obj parameter into the config function.", "forbid_skills": ["3d-asset-pipeline"], "why": "a bare 'obj' in code talk is not a 3D file format; the short word was left out on purpose"}

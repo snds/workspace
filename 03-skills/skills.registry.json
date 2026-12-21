@@ -30,7 +30,56 @@
       "related": [],
       "governed_by": [],
       "governs": [],
-      "triggers": [],
+      "triggers": [
+        "fbx",
+        "gltf",
+        "glb",
+        "usdz",
+        "alembic",
+        "file format choice",
+        "gltf schema",
+        "gltf extensions",
+        "khr_draco_mesh_compression",
+        "draco compression",
+        "gltf-validator",
+        "gltfloader",
+        "dracoloader",
+        "ktx2loader",
+        "normal map baking",
+        "high-poly to low-poly baking",
+        "bake cage",
+        "tangent space normal map",
+        "object space normal map",
+        "marmoset baking",
+        "substance painter baking",
+        "xnormal",
+        "normal map seams",
+        "lod generation",
+        "decimate modifier",
+        "simplygon",
+        "screen-space lod",
+        "unreal nanite",
+        "texture export",
+        "power of two texture dimensions",
+        "astc",
+        "ktx2",
+        "basis universal",
+        "engine import",
+        "unreal engine import settings",
+        "unity import settings",
+        "skeletal mesh import",
+        "fbx unit mismatch",
+        "flipped normals",
+        "asset validation",
+        "zero-scale transforms",
+        "uv overlaps",
+        "non-manifold geometry",
+        "degenerate faces",
+        "gltf-transform",
+        "glb optimize",
+        "meshopt",
+        "ktx2 basis"
+      ],
       "surfaces": [
         "*"
       ],
@@ -43,7 +92,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:3e4d29cc5d53b6e8f940ca1635c090f831a377b80a298ebeaa49b4d9472ce774"
+      "hash": "sha256:4dad4c024bf62d64752f2ebf5312c16ce764b46eb77bc12ef0dcde105858dd72"
     },
     "3d-lighting-rendering": {
       "path": "03-skills/3d-lighting-rendering/SKILL.md",
@@ -7188,7 +7237,10 @@
         "motion hub",
         "implement this scroll animation",
         "gsap scrolltrigger",
-        "motion implementation"
+        "motion implementation",
+        "build a heat-haze shader",
+        "rive state machine",
+        "r3f particle field"
       ],
       "surfaces": [
         "*"
@@ -7196,7 +7248,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:73260f929e571e458b600702843f9cf45c21437b91660880003e168d2256ed00"
+      "hash": "sha256:1009b74c14490e7c387149eff2f85adb543dc6073bf36ebccd48d681101a0fdd"
     },
     "motion-3d-spatial": {
       "path": "03-skills/motion-3d-spatial/SKILL.md",
@@ -8123,7 +8175,13 @@
         "visual qa",
         "audit this screen",
         "critique this ui",
-        "qa screenshot"
+        "qa screenshot",
+        "critique this component",
+        "is this animation janky",
+        "compare design vs build",
+        "what's wrong with this page",
+        "audit this endpoint for security",
+        "evaluate this interface against a standard"
       ],
       "surfaces": [
         "*"
@@ -8131,7 +8189,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:47f8a5b1970d69e3f5dd678c8b75476772abaab588c2a9e5353facd3d7753841"
+      "hash": "sha256:a42245fdd84841e59f79416e82d16368a10949fa2eaf56c4bbed2b872924c2c0"
     },
     "realtime-render-performance": {
       "path": "03-skills/realtime-render-performance/SKILL.md",
