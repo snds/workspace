@@ -10,7 +10,8 @@ reuse it):
   1. **Which device am I?** `profile_resolve.current_device()` against
      02-shared-references/devices.json (`unknown` or `cloud` when it isn't a declared machine).
   2. **Has any device done this lately?** 06-context/job-runs.jsonl is an append-only record
-     (merge=union): one row per run, `{job, device, ts, ok, every_hours, via, note}`. Every device
+     (merge=union): one row per run, `{job, device, ts, ok, every_hours, via, note}`; every_hours 0
+     marks an event job, such as local CI after a push, which is never overdue. Every device
      sees every other device's runs after a pull, so a device that is on skips a job another device
      already covered, and the session card can say when no device has covered one in time.
   3. **Run it on a schedule, on any OS.** `schedule install` writes a small wrapper script and
@@ -134,10 +135,12 @@ def status(path: Path = RECORD, now: Optional[float] = None) -> List[dict]:
         latest = max(mine, key=lambda r: r["ts"])
         ok = [r for r in mine if r["ok"]]
         good = max(ok, key=lambda r: r["ts"]) if ok else None
-        every = float(latest.get("every_hours") or 24)
+        raw = latest.get("every_hours")
+        every = float(raw if raw is not None else 24)
         age_h = (now - good["ts"]) / 3600 if good else None
+        # every_hours 0 marks an event job (local CI runs per push, not on a clock): never overdue.
         out.append({"job": job, "every_hours": every, "last_ok": good, "last_try": latest,
-                    "overdue": age_h is None or age_h > every * GRACE, "age_hours": age_h})
+                    "overdue": every > 0 and (age_h is None or age_h > every * GRACE), "age_hours": age_h})
     return out
 
 
@@ -307,6 +310,9 @@ def self_test() -> int:
         late = overdue_notices(rec, t0 + 3 * 86400)
         expect("overdue after 1.5× its interval, naming the job", len(late) == 1 and "test-items:linear" in late[0])
         record("test-items:github", False, every_hours=24, note="gh not signed in", device="enterprise-pc", path=rec, now=t0)
+        record("local-ci", False, every_hours=0, via="pre-push", device="personal-mbp", path=rec, now=t0 - 90 * 86400)
+        expect("an event job (every_hours 0) is never overdue",
+               not any(x["job"] == "local-ci" and x["overdue"] for x in status(rec, t0)))
         never = [n for n in overdue_notices(rec, t0 + 60) if "github" in n]
         expect("a job never run ok is overdue and says why", bool(never) and "gh not signed in" in never[0])
         rec.write_text(rec.read_text() + "not json\n" + json.dumps({"job": "Bad Name", "ts": 1, "ok": True}) + "\n")
