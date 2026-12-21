@@ -131,6 +131,21 @@
           ]
         },
         {
+          "name": "keep the installed sy accepted in the new build",
+          "cmd": [
+            "sh",
+            "-c",
+            "out=$(target/release/sy-access register 2>&1); case \"$out\" in *--next*) ;; *) echo \"this sy-access cannot carry a build forward yet (D272); skipped\"; exit 0;; esac; exec target/release/sy-access register helper \"$HOME/Applications/Synapse.app/Contents/Library/LoginItems/Synapse Service.app/Contents/MacOS/sy\" --next \"target/release/bundle/macos/Synapse.app/Contents/Library/LoginItems/Synapse Service.app/Contents/MacOS/sy\""
+          ],
+          "when_changed": [
+            "app/",
+            "crates/",
+            "brand/",
+            "Cargo.toml",
+            "Cargo.lock"
+          ]
+        },
+        {
           "name": "restart the access process from its signed bundle",
           "cmd": [
             "sh",
