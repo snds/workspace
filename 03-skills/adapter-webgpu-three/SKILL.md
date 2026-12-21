@@ -5,15 +5,17 @@ description: >
   Gotchas: no fragment logarithmic depth as default, post order (bloom before tonemap), EffectComposer
   vs renderer readback, ?perfcapture harness. Use for any Legion/web ship path implementation detail.
   Triggers: Three WebGPU, TSL adapter, WebGPURenderer, EffectComposer order, perfcapture, log depth.
-aliases: [adapter-webgpu-three]
-triggers: [adapter webgpu, three webgpu adapter, webgpu three, tsl post order, effectcomposer tonemap, bloom before tonemap, perfcapture, logarithmic depth buffer, renderer readback, three.js webgpu]
-tier: spoke
-hub: realtime-visual-craft
-domain: game
-related: [webgpu-advanced-rendering, threejs-materials-master, threejs-vfx-atmosphere, realtime-visual-craft, realtime-render-performance, dynamic-gi-production, gpu-capture-tooling, vgpu-webgpu]
-requires: [threejs-devtools-mcp]
-surfaces: ["*"]
-spec_version: "2.1"
+aliases:
+  - adapter-webgpu-three
+metadata:
+  synapse.triggers: "adapter webgpu, three webgpu adapter, webgpu three, tsl post order, effectcomposer tonemap, bloom before tonemap, perfcapture, logarithmic depth buffer, renderer readback, three.js webgpu"
+  synapse.tier: "spoke"
+  synapse.hub: "realtime-visual-craft"
+  synapse.domain: "game"
+  synapse.related: "webgpu-advanced-rendering, threejs-materials-master, threejs-vfx-atmosphere, realtime-visual-craft, realtime-render-performance, dynamic-gi-production, gpu-capture-tooling, vgpu-webgpu"
+  synapse.requires: "threejs-devtools-mcp"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Adapter — WebGPU / Three.js (primary)

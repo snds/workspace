@@ -7,15 +7,17 @@ description: >
   (EQUATOR, CONSORT, PRISMA), and meta-analyses. Statistics and causal identification defer to
   framework #15. Use for "what does the science say", study design questions in a literature
   search, replication, or a meta-analysis.
-aliases: [research-scientific]
-triggers: [what does the science say, replication crisis, preregistration, meta-analysis, study design quality]
-tier: spoke
-domain: research
-hub: lead-research
-prerequisites: [lead-research]
-defers_to: [framework-15]
-related: [lead-data-scientist]
-spec_version: "2.2"
+aliases:
+  - research-scientific
+metadata:
+  synapse.triggers: "what does the science say, replication crisis, preregistration, meta-analysis, study design quality"
+  synapse.tier: "spoke"
+  synapse.domain: "research"
+  synapse.hub: "lead-research"
+  synapse.prerequisites: "lead-research"
+  synapse.defers_to: "framework-15"
+  synapse.related: "lead-data-scientist"
+  synapse.spec_version: "3.0"
 ---
 
 # Research: Sciences

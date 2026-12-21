@@ -7,12 +7,14 @@ description: >
   invalidation, the testing pyramid, and failure/resilience thinking. Load BEFORE
   any engineering discipline hub or spoke. Triggers: software design, complexity,
   abstraction, API contract, idempotency, caching, testing strategy, resilience.
-aliases: [eng-foundations]
-triggers: [software design, complexity, abstraction, naming, api contract, idempotency, versioning, caching, invalidation, testing pyramid, resilience, error handling]
-tier: foundation
-domain: engineering
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - eng-foundations
+metadata:
+  synapse.triggers: "software design, complexity, abstraction, naming, api contract, idempotency, versioning, caching, invalidation, testing pyramid, resilience, error handling"
+  synapse.tier: "foundation"
+  synapse.domain: "engineering"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Engineering Foundations

@@ -10,13 +10,15 @@ description: >
   ([workspace: LOADED …]) is missing from the session, or on a surface with no
   hook layer. Also run for "reconcile sessions", "end of day sync", "merge
   sessions", and as the load step after a "legion" / project trigger.
-aliases: [workspace-bootstrap]
-triggers: [workspace-bootstrap, reload the workspace, run the handshake, ritual missing, load context, reconcile sessions, legion]
-tier: cross-cutting
-domain: workspace
-related: [open-agent-engine, harness-map, mission-fit, side-chat-handback, intent-coordination, plan-ahead, artifact-ingest]
-surfaces: ["*"]
-spec_version: "2.1"
+aliases:
+  - workspace-bootstrap
+metadata:
+  synapse.triggers: "workspace-bootstrap, reload the workspace, run the handshake, ritual missing, load context, reconcile sessions, legion"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "workspace"
+  synapse.related: "open-agent-engine, harness-map, mission-fit, side-chat-handback, intent-coordination, plan-ahead, artifact-ingest"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Workspace Bootstrap

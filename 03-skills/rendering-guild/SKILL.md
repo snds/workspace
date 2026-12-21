@@ -8,13 +8,15 @@ description: >
   Validator. Verdicts APPROVE / CONCERN / OBJECTION / BLOCK. Modes: Methodology (inline), Quick,
   Focus, Full. Validator always closes with measurable still + motion + budget criteria. Triggers:
   rendering guild, convene guild, light review board, look vs budget, photoreal deliberation.
-aliases: [rendering-guild]
-triggers: [rendering guild, convene guild, render guild, light td, material td, shadow td, look vs budget, photoreal deliberation, guild review render, validator criteria]
-tier: cross-cutting
-domain: game
-related: [realtime-visual-craft, visual-qa-photoreal-rendering, realtime-render-performance, imaging-foundations, failure-mode-premortem, interactive-capture-eval, native-visual-eval, lead-visual-qa]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - rendering-guild
+metadata:
+  synapse.triggers: "rendering guild, convene guild, render guild, light td, material td, shadow td, look vs budget, photoreal deliberation, guild review render, validator criteria"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "game"
+  synapse.related: "realtime-visual-craft, visual-qa-photoreal-rendering, realtime-render-performance, imaging-foundations, failure-mode-premortem, interactive-capture-eval, native-visual-eval, lead-visual-qa"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Rendering Guild

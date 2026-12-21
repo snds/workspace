@@ -9,15 +9,17 @@ description: >
   LLM-safe / off-system code, design-system code, and Figma plugin code. It owns no
   doctrine of its own: tokens → token-architecture, component spec → ds-component-spec,
   system strategy → ds / ds-advisor, Figma authoring → figma.
-aliases: [design-engineer]
-triggers: [design engineer, component architecture, componentization, design system code, llm-safe, off-system, react component patterns, figma plugin code, design to code seam]
-governed_by: [qa, a11y-visual]
-governs: [ds-component-spec, centric-ui-storybook, centric-ui-workflow]
-related: [close-out, qa, ds]
-spec_version: "2.0"
-tier: cross-cutting
-domain: design
-prerequisites: [design-foundations]
+aliases:
+  - design-engineer
+metadata:
+  synapse.triggers: "design engineer, component architecture, componentization, design system code, llm-safe, off-system, react component patterns, figma plugin code, design to code seam"
+  synapse.governed_by: "qa, a11y-visual"
+  synapse.governs: "ds-component-spec, centric-ui-storybook, centric-ui-workflow"
+  synapse.related: "close-out, qa, ds"
+  synapse.spec_version: "3.0"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "design"
+  synapse.prerequisites: "design-foundations"
 ---
 
 # Design Engineer

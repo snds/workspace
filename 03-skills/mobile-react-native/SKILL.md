@@ -7,14 +7,16 @@ description: >
   Use when building or reviewing a React Native or Expo app, or deciding RN vs. native.
   Triggers: react native, expo, EAS, react navigation, expo router, native module, JSI,
   Hermes, FlashList, mobile React.
-aliases: [mobile-react-native]
-triggers: [react native, expo, eas, react navigation, expo router, native module, jsi, hermes, flashlist, mobile react]
-tier: spoke
-hub: lead-mobile-engineer
-domain: engineering
-prerequisites: [lead-mobile-engineer]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - mobile-react-native
+metadata:
+  synapse.triggers: "react native, expo, eas, react navigation, expo router, native module, jsi, hermes, flashlist, mobile react"
+  synapse.tier: "spoke"
+  synapse.hub: "lead-mobile-engineer"
+  synapse.domain: "engineering"
+  synapse.prerequisites: "lead-mobile-engineer"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Mobile — React Native + Expo

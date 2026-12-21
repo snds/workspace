@@ -8,13 +8,15 @@ description: >
   Van de Graaf canon, golden ratio layout, rule of thirds, asymmetrical
   balance, negative space as a design element, or how print grid logic
   translates to responsive web grids and spacing token systems.
-aliases: [gd-grid-and-layout]
-tier: spoke
-domain: design
-hub: lead-graphic-designer
-prerequisites: [lead-graphic-designer]
-spec_version: "2.0"
-triggers: [page layout, column grids, baseline grids, modular grids, compositional balance, spatial rhythm, swiss international typographic style, van de graaf canon]
+aliases:
+  - gd-grid-and-layout
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-graphic-designer"
+  synapse.prerequisites: "lead-graphic-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "page layout, column grids, baseline grids, modular grids, compositional balance, spatial rhythm, swiss international typographic style, van de graaf canon"
 ---
 
 # GD — Grid and Layout

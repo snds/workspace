@@ -9,14 +9,16 @@ description: >
   independent detectors; heal broken connective tissue; improve by minting the
   smallest layer and pushing here. Not /optimize (periodic full audit). Not a
   parallel brain. Do not mint to launder over-grading.
-aliases: [self-improve]
-triggers: [self-improve, self-improving, self-heal, self-healing, self-correcting, connective tissue, transferable process, corollary access]
-tier: cross-cutting
-rigor_role: command-hub
-domain: workspace
-related: [close-out, plan-ahead, mission-fit, harness-map, failure-mode-premortem]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - self-improve
+metadata:
+  synapse.triggers: "self-improve, self-improving, self-heal, self-healing, self-correcting, connective tissue, transferable process, corollary access"
+  synapse.tier: "cross-cutting"
+  synapse.rigor_role: "command-hub"
+  synapse.domain: "workspace"
+  synapse.related: "close-out, plan-ahead, mission-fit, harness-map, failure-mode-premortem"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Self-improve — correct, heal, then leave the vault better

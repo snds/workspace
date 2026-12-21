@@ -10,14 +10,15 @@ description: >
   findability, search UX, mental models, content strategy, content modeling,
   card sorting, tree testing, sitemap, IA audit, site structure, app structure,
   label design, navigation labels, enterprise navigation, multi-role navigation.
-aliases: [lead-information-architect]
-tier: hub
-domain: design
-area: information-architecture
-prerequisites: [design-foundations]
-triggers: [information architect, navigation model, sitemap]
-spec_version: "2.0"
-
+aliases:
+  - lead-information-architect
+metadata:
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.area: "information-architecture"
+  synapse.prerequisites: "design-foundations"
+  synapse.triggers: "information architect, navigation model, sitemap"
+  synapse.spec_version: "3.0"
 ---
 
 # Lead Information Architect

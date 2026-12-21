@@ -8,13 +8,15 @@ description: >
   particles, particle system, fluid simulation, smoke simulation, smoke effect, fire effect, volumetrics,
   god rays, atmospheric scattering, compositing, bloom pass, bloom effect, dissolve shader, particle trail,
   particle emitter.
-aliases: [img-vfx]
-triggers: [vfx, particles, particle system, fluid simulation, smoke simulation, smoke effect, fire effect, volumetrics, god rays, atmospheric scattering, compositing, bloom pass, bloom effect, dissolve shader, particle trail, particle emitter]
-tier: foundation
-hub: imaging-foundations
-domain: imaging
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - img-vfx
+metadata:
+  synapse.triggers: "vfx, particles, particle system, fluid simulation, smoke simulation, smoke effect, fire effect, volumetrics, god rays, atmospheric scattering, compositing, bloom pass, bloom effect, dissolve shader, particle trail, particle emitter"
+  synapse.tier: "foundation"
+  synapse.hub: "imaging-foundations"
+  synapse.domain: "imaging"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Imaging — VFX

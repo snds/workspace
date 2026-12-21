@@ -7,13 +7,15 @@ description: >
   chain networks, org charts, component dependencies). Use this spoke when
   the visualization involves nodes and edges, hierarchical relationships,
   dependency structures, supply chain networks, or any graph-structured data.
-hub: lead-information-designer
-aliases: [infod-network-graphs]
-tier: spoke
-domain: design
-prerequisites: [lead-information-designer]
-spec_version: "2.0"
-triggers: [network graph, node-link diagram, force-directed layout, graph layout, bom hierarchy]
+aliases:
+  - infod-network-graphs
+metadata:
+  synapse.hub: "lead-information-designer"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.prerequisites: "lead-information-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "network graph, node-link diagram, force-directed layout, graph layout, bom hierarchy"
 ---
 
 # Network Graphs

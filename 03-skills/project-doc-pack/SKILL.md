@@ -10,13 +10,17 @@ description: >
   phase are we in", or when an agent is about to build a whole app in one pass.
   Runs 09-tools/project-docs-check.py for gates G0–G4. Starts after PROJECT.md
   intent; does not replace intent-coordination task specs.
-aliases: [project-doc-pack, doc-pack, production-readiness]
-triggers: [doc pack, project docs, trd, app flow, implementation plan, testing plan, production ready, production readiness, ready to ship, release gate, which phase, plan this project, adopt the doc pack, ratchet the plan, plan the new work]
-tier: cross-cutting
-domain: workspace
-related: [plan-ahead, mission-fit, close-out]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - project-doc-pack
+  - doc-pack
+  - production-readiness
+metadata:
+  synapse.triggers: "doc pack, project docs, trd, app flow, implementation plan, testing plan, production ready, production readiness, ready to ship, release gate, which phase, plan this project, adopt the doc pack, ratchet the plan, plan the new work"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "workspace"
+  synapse.related: "plan-ahead, mission-fit, close-out"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Project doc pack

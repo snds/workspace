@@ -7,14 +7,17 @@ description: >
   answer-then-offer, turn-taking, honest uncertainty, and how an agent reports what it did. Use
   for "how should the assistant respond", "chatbot copy", "write the bot's replies", "agent status
   messages", "conversation design", or "voice UI script".
-aliases: [content-conversational, conversation-design]
-triggers: [conversation design, chatbot copy, assistant replies, bot replies, ai assistant voice, agent status messages, voice ui script, clarifying question copy, refusal copy]
-tier: spoke
-domain: content
-hub: lead-content-designer
-prerequisites: [lead-content-designer]
-related: [ux-ai-product-design, dsci-prompt-engineering, ux-writing]
-spec_version: "2.0"
+aliases:
+  - content-conversational
+  - conversation-design
+metadata:
+  synapse.triggers: "conversation design, chatbot copy, assistant replies, bot replies, ai assistant voice, agent status messages, voice ui script, clarifying question copy, refusal copy"
+  synapse.tier: "spoke"
+  synapse.domain: "content"
+  synapse.hub: "lead-content-designer"
+  synapse.prerequisites: "lead-content-designer"
+  synapse.related: "ux-ai-product-design, dsci-prompt-engineering, ux-writing"
+  synapse.spec_version: "3.0"
 ---
 
 # Content — Conversational

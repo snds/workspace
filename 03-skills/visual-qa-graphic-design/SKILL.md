@@ -14,12 +14,14 @@ description: >
   or interactive behavior. Sub-specialties: typography QA, iconography QA
   (graphic design lens), brand identity QA, editorial layout QA, illustration QA.
   Spoke of lead-visual-qa.
-aliases: [visual-qa-graphic-design]
-tier: cross-cutting
-domain: quality
-hub: lead-visual-qa
-related: [gd-display-graphics, gd-generation-tooling]
-spec_version: "2.0"
+aliases:
+  - visual-qa-graphic-design
+metadata:
+  synapse.tier: "cross-cutting"
+  synapse.domain: "quality"
+  synapse.hub: "lead-visual-qa"
+  synapse.related: "gd-display-graphics, gd-generation-tooling"
+  synapse.spec_version: "3.0"
 ---
 
 # Visual QA — Graphic Design

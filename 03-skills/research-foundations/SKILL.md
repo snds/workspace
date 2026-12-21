@@ -5,13 +5,15 @@ description: >
   source, how evidence differs from assertion, independence, base rates, falsifiability,
   provenance and dating. Load before the research hub or any research spoke. The ideas that
   framework #04's tiers, framework #15's validity gates and every domain's method assume.
-aliases: [research-foundations]
-triggers: [research methodology, epistemics, what counts as evidence, primary vs secondary source, evidence hierarchy]
-tier: foundation
-domain: research
-surfaces: ["*"]
-related: [data-foundations, product-foundations, science-foundations]
-spec_version: "2.0"
+aliases:
+  - research-foundations
+metadata:
+  synapse.triggers: "research methodology, epistemics, what counts as evidence, primary vs secondary source, evidence hierarchy"
+  synapse.tier: "foundation"
+  synapse.domain: "research"
+  synapse.surfaces: "*"
+  synapse.related: "data-foundations, product-foundations, science-foundations"
+  synapse.spec_version: "3.0"
 ---
 
 # Research Foundations

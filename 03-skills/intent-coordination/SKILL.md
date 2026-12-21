@@ -8,25 +8,20 @@ description: >
   a living spec, human approves, implementors run in isolated git worktrees in
   dependency waves, an independent verifier checks the spec. Does not require
   the Intent Mac app. Open Engine stays movement-only; mission-fit owns done.
-aliases: [intent-coordination, living-spec, agent-orchestration]
-triggers:
-  - living spec
-  - intent coordination
-  - intentapp
-  - intentapp.dev
-  - coordinate agents
-  - agent orchestration
-  - coordinator agent
-  - implementor wave
-  - isolated worktree
-tier: cross-cutting
-domain: workspace
-related: [open-agent-engine, mission-fit, harness-map, workspace-bootstrap, side-chat-handback, vgpu-webgpu, web-3d-extensions]
-governed_by: []
-defers_to: [framework-17, framework-06, framework-08]
-rigor_role: command-hub
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - intent-coordination
+  - living-spec
+  - agent-orchestration
+metadata:
+  synapse.triggers: "living spec, intent coordination, intentapp, intentapp.dev, coordinate agents, agent orchestration, coordinator agent, implementor wave, isolated worktree"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "workspace"
+  synapse.related: "open-agent-engine, mission-fit, harness-map, workspace-bootstrap, side-chat-handback, vgpu-webgpu, web-3d-extensions"
+  synapse.governed_by: ""
+  synapse.defers_to: "framework-17, framework-06, framework-08"
+  synapse.rigor_role: "command-hub"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Intent coordination

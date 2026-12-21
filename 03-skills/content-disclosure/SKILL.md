@@ -8,14 +8,17 @@ description: >
   engineering decisions. Use when copy explains how a feature works or why it was built that way,
   when a screen feels wordy, when deciding tooltip versus inline text versus help link, or when
   release notes and UI say the same thing.
-aliases: [content-disclosure, progressive-disclosure-content]
-triggers: [over-explaining the ui, explains too much, tooltip or inline, what goes in the ui, helper text, progressive disclosure copy, maker's why, design rationale in ui, help center or ui]
-tier: spoke
-domain: content
-hub: lead-content-designer
-prerequisites: [lead-content-designer]
-related: [ux-writing, content-help-docs, ux-interaction-design]
-spec_version: "2.0"
+aliases:
+  - content-disclosure
+  - progressive-disclosure-content
+metadata:
+  synapse.triggers: "over-explaining the ui, explains too much, tooltip or inline, what goes in the ui, helper text, progressive disclosure copy, maker's why, design rationale in ui, help center or ui"
+  synapse.tier: "spoke"
+  synapse.domain: "content"
+  synapse.hub: "lead-content-designer"
+  synapse.prerequisites: "lead-content-designer"
+  synapse.related: "ux-writing, content-help-docs, ux-interaction-design"
+  synapse.spec_version: "3.0"
 ---
 
 # Content — Disclosure

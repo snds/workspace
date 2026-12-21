@@ -11,12 +11,14 @@ description: >
   WCAG 1.2.6, WCAG 1.4.2, audio control, video with captions, podcast accessibility,
   audio-only content, live captions, real-time captioning, CART, synchronous media,
   prerecorded media.
-aliases: [a11y-auditory]
-tier: cross-cutting
-domain: accessibility
-hub: lead-accessibility-architect
-spec_version: "2.0"
-triggers: [hearing impairment, hearing loss, hard of hearing, age-related hearing loss, closed captions, audio description, sign language interpretation, visual alerts]
+aliases:
+  - a11y-auditory
+metadata:
+  synapse.tier: "cross-cutting"
+  synapse.domain: "accessibility"
+  synapse.hub: "lead-accessibility-architect"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "hearing impairment, hearing loss, hard of hearing, age-related hearing loss, closed captions, audio description, sign language interpretation, visual alerts"
 ---
 
 # a11y-auditory

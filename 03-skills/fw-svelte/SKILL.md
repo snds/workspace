@@ -8,16 +8,18 @@ description: >
   snippet slots, Svelte-specific token consumption, or ensuring parity between Svelte
   and React/Vue DS implementations. If the user mentions "Svelte", "SvelteKit",
   "runes", ".svelte files", or is working on a DS targeting Svelte — use this skill.
-pinned_version: "5.55.0"
-pinned_date: "2026-03-26"
-changelog_url: "https://github.com/sveltejs/svelte/releases"
-aliases: [fw-svelte]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [svelte files, svelte, sveltekit]
+aliases:
+  - fw-svelte
+metadata:
+  synapse.pinned_version: "5.55.0"
+  synapse.pinned_date: "2026-03-26"
+  synapse.changelog_url: "https://github.com/sveltejs/svelte/releases"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "svelte files, svelte, sveltekit"
 ---
 
 # Svelte — Framework Skill

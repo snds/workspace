@@ -14,13 +14,15 @@ description: >
   between operational systems and analytical consumers. This skill covers analytical
   data engineering — not OLTP schema design (be-relational-db), not ML feature
   pipeline specifics (dsci-ml-engineering).
-aliases: [dsci-data-engineering]
-spec_version: "2.0"
-tier: spoke
-domain: data
-hub: lead-data-scientist
-prerequisites: [lead-data-scientist]
-triggers: [dbt project structure, dbt tests, dbt incremental models, data contracts, pipeline orchestration, dag design, backfill strategy, data warehouse schema design]
+aliases:
+  - dsci-data-engineering
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "data"
+  synapse.hub: "lead-data-scientist"
+  synapse.prerequisites: "lead-data-scientist"
+  synapse.triggers: "dbt project structure, dbt tests, dbt incremental models, data contracts, pipeline orchestration, dag design, backfill strategy, data warehouse schema design"
 ---
 
 # DSci: Data Engineering

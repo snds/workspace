@@ -6,15 +6,17 @@ description: >
   Use for marketing/social clips, explainers, product motion, and animated concepts. Account + cost
   involved — confirm before spending a call. Triggers: ai video, text to video, image to video,
   animate image, generate video, veo, seedance, wan, video generation, lipsync, b-roll, motion concept.
-aliases: [ai-video-generation]
-triggers: [ai video, text to video, image to video, animate image, generate video, video generation, veo, seedance, wan, lipsync, video upscale, b-roll, motion concept, ai animation]
-tier: cross-cutting
-domain: imaging
-prerequisites: [imaging-foundations]
-related: [img-cinematography, img-photography, reference-video-review]
-surfaces: ["*"]
-requires: [inference-belt]
-spec_version: "2.1"
+aliases:
+  - ai-video-generation
+metadata:
+  synapse.triggers: "ai video, text to video, image to video, animate image, generate video, video generation, veo, seedance, wan, lipsync, video upscale, b-roll, motion concept, ai animation"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "imaging"
+  synapse.prerequisites: "imaging-foundations"
+  synapse.related: "img-cinematography, img-photography, reference-video-review"
+  synapse.surfaces: "*"
+  synapse.requires: "inference-belt"
+  synapse.spec_version: "3.0"
 ---
 
 # AI Video Generation (inference.sh)

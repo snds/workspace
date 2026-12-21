@@ -12,17 +12,16 @@ description: >
   how a brand identity is constructed, extended, or documented.
   Also: AI-assisted mark exploration, raster-to-vector cleanup, and IP
   safety when generated images enter the identity system.
-aliases: [gd-brand-identity]
-triggers:
-  - vectorize
-  - ai logo
-  - brand ip
-tier: spoke
-domain: design
-hub: lead-graphic-designer
-prerequisites: [lead-graphic-designer]
-related: [motion-programmatic-video, gd-generation-tooling]
-spec_version: "2.2"
+aliases:
+  - gd-brand-identity
+metadata:
+  synapse.triggers: "vectorize, ai logo, brand ip"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-graphic-designer"
+  synapse.prerequisites: "lead-graphic-designer"
+  synapse.related: "motion-programmatic-video, gd-generation-tooling"
+  synapse.spec_version: "3.0"
 ---
 
 # GD — Brand Identity

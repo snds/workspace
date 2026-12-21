@@ -6,14 +6,17 @@ description: >
   templates, map Figma properties to code props, and keep the mapping in sync as components evolve. Use
   when wiring a design system's components to their code in Dev Mode. Triggers: code connect, figma.ts,
   component mapping, dev mode code, map figma props, connect component, figma code connect.
-aliases: [figma-code-connect, code-connect]
-triggers: [code connect, figma.ts, component mapping, dev mode code, map figma props, connect component, figma code connect, publish code connect]
-tier: spoke
-hub: figma
-domain: design
-prerequisites: [figma]
-requires: [figma-mcp]
-spec_version: "2.1"
+aliases:
+  - figma-code-connect
+  - code-connect
+metadata:
+  synapse.triggers: "code connect, figma.ts, component mapping, dev mode code, map figma props, connect component, figma code connect, publish code connect"
+  synapse.tier: "spoke"
+  synapse.hub: "figma"
+  synapse.domain: "design"
+  synapse.prerequisites: "figma"
+  synapse.requires: "figma-mcp"
+  synapse.spec_version: "3.0"
 ---
 
 # Figma — Code Connect

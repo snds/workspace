@@ -9,17 +9,19 @@ description: >
   untrusted input, secrets, money, PII, or cross-tenant data. Triggers: threat model, STRIDE,
   PASTA, attack tree, trust boundary, data flow diagram, attack surface, risk assessment,
   abuse case, DREAD, security design review, tenant isolation.
-aliases: [sec-threat-modeling]
-triggers: [threat model, stride model, stride analysis, pasta methodology, pasta threat model, attack tree, trust boundary, data flow diagram, attack surface, risk assessment, abuse case, dread scoring, security design review, tenant isolation, blast radius, accepted risk]
-tier: cross-cutting
-hub: lead-security-architect
-prerequisites: [lead-security-architect]
-related: [be-security-posture, sec-authn-authz, sec-appsec-owasp, sec-supply-chain, sec-agent-code]
-domain: security
-surfaces: ["*"]
-defers_to: [framework-16]
-rigor_role: measurement
-spec_version: "2.2"
+aliases:
+  - sec-threat-modeling
+metadata:
+  synapse.triggers: "threat model, stride model, stride analysis, pasta methodology, pasta threat model, attack tree, trust boundary, data flow diagram, attack surface, risk assessment, abuse case, dread scoring, security design review, tenant isolation, blast radius, accepted risk"
+  synapse.tier: "cross-cutting"
+  synapse.hub: "lead-security-architect"
+  synapse.prerequisites: "lead-security-architect"
+  synapse.related: "be-security-posture, sec-authn-authz, sec-appsec-owasp, sec-supply-chain, sec-agent-code"
+  synapse.domain: "security"
+  synapse.surfaces: "*"
+  synapse.defers_to: "framework-16"
+  synapse.rigor_role: "measurement"
+  synapse.spec_version: "3.0"
 ---
 
 # Security: Threat Modeling

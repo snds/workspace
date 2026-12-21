@@ -11,13 +11,15 @@ description: >
   any question about how to validate or evaluate an information architecture.
   Distinguished from ia-mental-models (the insights that drive IA decisions)
   and ux-research-synthesis (broader UX research synthesis methods).
-aliases: [ia-research-methods]
-tier: spoke
-domain: design
-hub: lead-information-architect
-prerequisites: [lead-information-architect]
-spec_version: "2.0"
-triggers: [card sort design, tree testing methodology, first-click testing protocols, ia heuristic evaluation criteria, participant recruitment for ia studies, evaluate an information architecture, dendrogram]
+aliases:
+  - ia-research-methods
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-information-architect"
+  synapse.prerequisites: "lead-information-architect"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "card sort design, tree testing methodology, first-click testing protocols, ia heuristic evaluation criteria, participant recruitment for ia studies, evaluate an information architecture, dendrogram"
 ---
 
 # IA: Research Methods

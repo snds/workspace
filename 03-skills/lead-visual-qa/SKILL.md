@@ -14,15 +14,16 @@ description: >
   visual-qa-ui-design, visual-qa-accessibility, visual-qa-usability,
   visual-qa-game-design, visual-qa-photoreal-rendering, visual-qa-architecture,
   visual-qa-interior-design, visual-qa-dataviz, visual-qa-motion.
-aliases: [lead-visual-qa]
-tier: hub
-domain: quality
-area: visual-qa
-prerequisites: [design-foundations]
-triggers: [lead visual qa, pixel review, last mile craft, does this look right, visual polish, brand or style guidelines, visual artifacts, weight/color/spacing/proportion/balance, aesthetic fidelity, scene reads correctly, UI feels polished, typography hierarchy, visual harmony, animation or motion quality, visual regressions]
-related: [close-out, qa]
-spec_version: "2.0"
-
+aliases:
+  - lead-visual-qa
+metadata:
+  synapse.tier: "hub"
+  synapse.domain: "quality"
+  synapse.area: "visual-qa"
+  synapse.prerequisites: "design-foundations"
+  synapse.triggers: "lead visual qa, pixel review, last mile craft, does this look right, visual polish, brand or style guidelines, visual artifacts, weight/color/spacing/proportion/balance, aesthetic fidelity, scene reads correctly, UI feels polished, typography hierarchy, visual harmony, animation or motion quality, visual regressions"
+  synapse.related: "close-out, qa"
+  synapse.spec_version: "3.0"
 ---
 
 # Lead Visual QA

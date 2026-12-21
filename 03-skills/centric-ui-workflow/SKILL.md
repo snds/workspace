@@ -12,14 +12,16 @@ description: >
   "which feature folder", "codegen", or "deploy a release" in the context of
   this project. Spoke of the `design-engineer` hub — load in addition to it,
   not instead of it.
-aliases: [centric-ui-workflow]
-spec_version: "2.0"
-tier: spoke
-domain: design
-hub: ds
-prerequisites: [ds]
-governed_by: [design-engineer]
-triggers: [vms ui, naming for centric-ui, navigating the feature module structure, centric-ui]
+aliases:
+  - centric-ui-workflow
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "ds"
+  synapse.prerequisites: "ds"
+  synapse.governed_by: "design-engineer"
+  synapse.triggers: "vms ui, naming for centric-ui, navigating the feature module structure, centric-ui"
 ---
 
 # Centric UI — Design-Engineer Workflow

@@ -13,13 +13,15 @@ description: >
   Vitest, Jest, Lighthouse CI, bundlesize, size-limit, Web Vitals in CI,
   snapshot testing, or any question about testing strategy, test quality, or
   CI integration for a frontend application.
-aliases: [fe-testing]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [component testing, testing library, react testing library, vue test utils, mock service worker, playwright screenshots, e2e testing, page object model]
+aliases:
+  - fe-testing
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "component testing, testing library, react testing library, vue test utils, mock service worker, playwright screenshots, e2e testing, page object model"
 ---
 
 # FE Testing

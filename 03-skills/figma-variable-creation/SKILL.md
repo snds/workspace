@@ -2,13 +2,15 @@
 name: figma-variable-creation
 description: >
   Creating Figma variables / design tokens in strict dependency order (collections, modes, variables, bindings).
-aliases: [figma-variable-creation]
-tier: spoke
-domain: design
-hub: figma
-prerequisites: [figma]
-spec_version: "2.0"
-triggers: [create figma variables, variable collections, figma variable modes]
+aliases:
+  - figma-variable-creation
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "figma"
+  synapse.prerequisites: "figma"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "create figma variables, variable collections, figma variable modes"
 ---
 
 # Figma Variable Creation Pipeline

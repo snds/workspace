@@ -13,13 +13,15 @@ description: >
   Not for: general Kubernetes resource design — route to
   devops-container-orchestration. Not for: sampling strategy for observability
   accuracy (vs. cost) — start with devops-observability.
-aliases: [devops-cost-optimization]
-tier: spoke
-domain: engineering
-hub: lead-devops-engineer
-prerequisites: [lead-devops-engineer]
-spec_version: "2.0"
-triggers: [finops foundation, inform optimize operate, unit economics, cost per customer, cost per request, cost attribution, tagging strategy, aws config tag enforcement, gcp organization policy, preemptible instances, on-demand, intelligent-tiering, lifecycle policies, vpa recommendations, spot node pools, cluster autoscaler, descheduler, bin-packing, namespace cost attribution, gcp budget alerts, slack cost alerts, daily spend delta, cache hit rate]
+aliases:
+  - devops-cost-optimization
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-devops-engineer"
+  synapse.prerequisites: "lead-devops-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "finops foundation, inform optimize operate, unit economics, cost per customer, cost per request, cost attribution, tagging strategy, aws config tag enforcement, gcp organization policy, preemptible instances, on-demand, intelligent-tiering, lifecycle policies, vpa recommendations, spot node pools, cluster autoscaler, descheduler, bin-packing, namespace cost attribution, gcp budget alerts, slack cost alerts, daily spend delta, cache hit rate"
 ---
 
 # DevOps: Cost Optimization

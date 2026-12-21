@@ -12,13 +12,15 @@ description: >
   intervals, or any question about predicting future values from time-ordered data.
   This skill covers forecasting and anomaly detection — not general regression or
   classification (dsci-ml-engineering), not retention cohort analysis (dsci-product-analytics).
-aliases: [dsci-forecasting]
-spec_version: "2.0"
-tier: spoke
-domain: data
-hub: lead-data-scientist
-prerequisites: [lead-data-scientist]
-triggers: [time series analysis, time series decomposition, trend analysis, temporal fusion transformer, xgboost for time series, lag features, rolling statistics, forecasting revenue]
+aliases:
+  - dsci-forecasting
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "data"
+  synapse.hub: "lead-data-scientist"
+  synapse.prerequisites: "lead-data-scientist"
+  synapse.triggers: "time series analysis, time series decomposition, trend analysis, temporal fusion transformer, xgboost for time series, lag features, rolling statistics, forecasting revenue"
 ---
 
 # DSci: Forecasting

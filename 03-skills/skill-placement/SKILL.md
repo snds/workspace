@@ -6,12 +6,14 @@ description: >
   a skill", "generate skill", "make a skill", or similar. Establishes where the
   skill goes, the frontmatter v2 contract, cross-link reciprocity, and registry
   regeneration — so every new skill is wired into the graph correctly.
-aliases: [skill-placement]
-triggers: [create a skill, generate skill, make a skill, new skill, skill placement]
-tier: cross-cutting
-domain: workspace
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - skill-placement
+metadata:
+  synapse.triggers: "create a skill, generate skill, make a skill, new skill, skill placement"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "workspace"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Skill Placement Workflow

@@ -12,13 +12,15 @@ description: >
   "steering committee", "DACI", "RACI", "stakeholder alignment",
   "decision rights", "escalation", "executive sponsor", "presenting to
   leadership", "Amazon memo", "6-pager", "asking for approval".
-aliases: [pm-stakeholder-comms]
-spec_version: "2.0"
-tier: spoke
-domain: product
-hub: lead-product-manager
-prerequisites: [lead-product-manager]
-triggers: [executive communication, briefing doc, steering committee, stakeholder alignment, decision rights, executive sponsor, presenting to leadership, amazon memo]
+aliases:
+  - pm-stakeholder-comms
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "product"
+  synapse.hub: "lead-product-manager"
+  synapse.prerequisites: "lead-product-manager"
+  synapse.triggers: "executive communication, briefing doc, steering committee, stakeholder alignment, decision rights, executive sponsor, presenting to leadership, amazon memo"
 ---
 
 # PM Stakeholder Communications

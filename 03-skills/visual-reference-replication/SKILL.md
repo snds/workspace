@@ -11,17 +11,21 @@ description: >
   teardown before coding, "farce" / inspired-by rejection, northstar Literal contract, systemic
   visual recreation, system pack. Load BEFORE implementing UI from screenshots or screensaver
   loops. Distinct from lead-visual-qa Spirit evaluation and from redesign/uplift.
-aliases: [visual-reference-replication, literal-ui-replication, design-transcription]
-triggers: [literal match, recreate this screen, match this reference, design transcription, construction ir, pixel accurate ui, okudagram recreation, lcars recreation, inspired by rejected, northstar literal, reference teardown, visual replication, system pack, systemic recreation]
-tier: spoke
-hub: lead-visual-qa
-domain: quality
-prerequisites: [design-foundations, native-visual-eval]
-related: [visual-qa-toolkit, reference-video-review, lead-visual-qa, design-engineer, realtime-visual-craft, visual-prove-engine, gd-generation-tooling, why-check]
-governed_by: []
-governs: []
-surfaces: ["*"]
-spec_version: "1.2"
+aliases:
+  - visual-reference-replication
+  - literal-ui-replication
+  - design-transcription
+metadata:
+  synapse.triggers: "literal match, recreate this screen, match this reference, design transcription, construction ir, pixel accurate ui, okudagram recreation, lcars recreation, inspired by rejected, northstar literal, reference teardown, visual replication, system pack, systemic recreation"
+  synapse.tier: "spoke"
+  synapse.hub: "lead-visual-qa"
+  synapse.domain: "quality"
+  synapse.prerequisites: "design-foundations, native-visual-eval"
+  synapse.related: "visual-qa-toolkit, reference-video-review, lead-visual-qa, design-engineer, realtime-visual-craft, visual-prove-engine, gd-generation-tooling, why-check"
+  synapse.governed_by: ""
+  synapse.governs: ""
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Visual Reference Replication (Literal)

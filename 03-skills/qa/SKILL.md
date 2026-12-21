@@ -14,24 +14,24 @@ description: >-
   (which OWNS system strategy/decisions), or impeccable (which OWNS generative
   redesign + live in-browser variant iteration). Not for building components, writing
   tokens, Figma authoring, or backend work.
+license: Apache-2.0
 user-invocable: true
 argument-hint: "[audit|critique|triage|inventory|spec] [target: screenshot|story|url|figma|component|diff|selection] [--lens ui|ux|a11y|usability|graphic|game|motion|dataviz|type|security] [--level a|aa|aaa] [--theme light|dark] [--live] [--out <path>]"
-license: Apache-2.0
+aliases:
+  - qa
 metadata:
-  hub: true
-  family: design-quality
-  poc: true
-  version: 0.1.0
-  triggers: [qa this, audit this screen, review this UI, critique this component, check the contrast/spacing, is this accessible, run an accessibility audit, is this animation janky, review this chart, audit this endpoint for security, compare design vs build, what's wrong with this page, evaluate this interface against a standard]
-aliases: [qa]
-triggers: [qa this, visual qa, audit this screen, critique this ui, qa screenshot]
-related: [close-out]
-rigor_role: command-hub
-spec_version: "2.2"
-tier: hub
-domain: quality
-prerequisites: [design-foundations]
-
+  hub: "true"
+  family: "design-quality"
+  poc: "true"
+  version: "0.1.0"
+  triggers: "qa this, audit this screen, review this UI, critique this component, check the contrast/spacing, is this accessible, run an accessibility audit, is this animation janky, review this chart, audit this endpoint for security, compare design vs build, what's wrong with this page, evaluate this interface against a standard"
+  synapse.triggers: "qa this, visual qa, audit this screen, critique this ui, qa screenshot"
+  synapse.related: "close-out"
+  synapse.rigor_role: "command-hub"
+  synapse.spec_version: "3.0"
+  synapse.tier: "hub"
+  synapse.domain: "quality"
+  synapse.prerequisites: "design-foundations"
 ---
 
 # /qa — Visual & Functional QA Hub

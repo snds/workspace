@@ -8,13 +8,15 @@ description: >
   work here. Also: procedural texture, noise, raymarching, SDF, dissolve, hologram, force field,
   energy shield, scan line, heat distortion, fresnel, rim light, parallax mapping, volumetric,
   custom lighting on an existing Three/GLSL tree.
-aliases: [glsl-shader-architect]
-spec_version: "2.0"
-tier: spoke
-domain: game
-hub: lead-game-developer
-prerequisites: [lead-game-developer, science-foundations, imaging-foundations]
-triggers: [three.js shadermaterial, existing webgl shader, vertex shader, fragment shader]
+aliases:
+  - glsl-shader-architect
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "game"
+  synapse.hub: "lead-game-developer"
+  synapse.prerequisites: "lead-game-developer, science-foundations, imaging-foundations"
+  synapse.triggers: "three.js shadermaterial, existing webgl shader, vertex shader, fragment shader"
 ---
 
 # GLSL Shader Architect for Three.js

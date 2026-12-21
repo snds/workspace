@@ -9,13 +9,15 @@ description: >
   staging attention with motion, ease-in vs ease-out confusion, overshoot and settle,
   arc motion, secondary action, timing relative to element weight/size, follow-through,
   or any question about the underlying principles that govern how motion communicates.
-aliases: [motion-principles]
-tier: spoke
-domain: design
-hub: lead-motion-designer
-prerequisites: [lead-motion-designer]
-spec_version: "2.0"
-triggers: [easing selection, timing feel, spring physics, stretch in ui, anticipation in interactions, staging attention with motion, ease-in vs ease-out confusion, arc motion]
+aliases:
+  - motion-principles
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-motion-designer"
+  synapse.prerequisites: "lead-motion-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "easing selection, timing feel, spring physics, stretch in ui, anticipation in interactions, staging attention with motion, ease-in vs ease-out confusion, arc motion"
 ---
 
 # Motion Principles

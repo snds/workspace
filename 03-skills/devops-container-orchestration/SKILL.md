@@ -14,13 +14,15 @@ description: >
   Not for: CI/CD pipeline design — route to devops-ci-cd. Not for: deployment
   strategies (blue-green, canary logic) — route to devops-release-engineering.
   Not for: Prometheus/metrics/SLO — route to devops-observability.
-aliases: [devops-container-orchestration]
-tier: spoke
-domain: engineering
-hub: lead-devops-engineer
-prerequisites: [lead-devops-engineer]
-spec_version: "2.0"
-triggers: [gateway api, resource requests, resource limits, cpu throttling, vertical pod autoscaler, horizontal pod autoscaler, pod disruption budget, helm chart]
+aliases:
+  - devops-container-orchestration
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-devops-engineer"
+  synapse.prerequisites: "lead-devops-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "gateway api, resource requests, resource limits, cpu throttling, vertical pod autoscaler, horizontal pod autoscaler, pod disruption budget, helm chart"
 ---
 
 # DevOps: Container Orchestration

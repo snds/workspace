@@ -9,16 +9,18 @@ description: >
   parity between Angular and React/Vue DS implementations. If the user mentions
   "Angular", "@angular/*", "ng-content", "signals", or is working on a DS targeting
   Angular — use this skill.
-pinned_version: "21"
-pinned_date: "2026-03-26"
-changelog_url: "https://github.com/angular/angular/releases"
-aliases: [fw-angular]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [angular, ng-content]
+aliases:
+  - fw-angular
+metadata:
+  synapse.pinned_version: "21"
+  synapse.pinned_date: "2026-03-26"
+  synapse.changelog_url: "https://github.com/angular/angular/releases"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "angular, ng-content"
 ---
 
 # Angular — Framework Skill

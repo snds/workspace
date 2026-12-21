@@ -9,13 +9,15 @@ description: >
   negative space in UI, visual weight distribution, responsive layout adaptation,
   z-axis and layering in 2D interfaces, or density design in enterprise UIs.
   This spoke is part of the lead-ui-designer hub skill network.
-aliases: [uid-spatial-composition]
-tier: spoke
-domain: design
-hub: lead-ui-designer
-prerequisites: [lead-ui-designer]
-spec_version: "2.0"
-triggers: [page feels off, ui layout decisions, spacing choices, visual hierarchy in layout, compositional problems, 8px grid, base unit systems]
+aliases:
+  - uid-spatial-composition
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-ui-designer"
+  synapse.prerequisites: "lead-ui-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "page feels off, ui layout decisions, spacing choices, visual hierarchy in layout, compositional problems, 8px grid, base unit systems"
 ---
 
 # UID: Spatial Composition

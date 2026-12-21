@@ -5,12 +5,14 @@ description: >
   Trigger on: post-processing, bloom, SSAO, tone mapping, color grading, particles, VFX, fog, atmosphere, god rays, shadows,
   lighting setup, EffectComposer, Niagara-like effects, explosions, thrusters, sparks, dust, smoke, volumetric, ambient occlusion,
   anti-aliasing, depth of field, film grain, or any "make this scene feel like X" atmospheric request. Generates working TypeScript code.
-aliases: [threejs-vfx-atmosphere]
-spec_version: "2.0"
-tier: spoke
-domain: game
-hub: lead-game-developer
-prerequisites: [lead-game-developer, imaging-foundations]
+aliases:
+  - threejs-vfx-atmosphere
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "game"
+  synapse.hub: "lead-game-developer"
+  synapse.prerequisites: "lead-game-developer, imaging-foundations"
 ---
 
 # Three.js VFX and Atmosphere Specialist

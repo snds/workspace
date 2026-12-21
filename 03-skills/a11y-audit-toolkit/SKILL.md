@@ -13,16 +13,18 @@ description: >-
   screenshot (that is visual-qa-toolkit), accessibility *judgment* on a design that isn't built
   yet (visual-qa-accessibility), implementation fixes (fe-accessibility), or conformance/VPAT
   reporting strategy (a11y-legal-compliance).
-aliases: [a11y-audit-toolkit]
-triggers: [accessibility audit, a11y audit, axe, axe-core, pa11y, lighthouse accessibility, wcag violations, aria audit, accessible name, keyboard audit, focus order audit, screen reader audit, vpat evidence, accessibility ci, accessibility ci gate, lighthouse accessibility score, accessibility labels, pre-ship accessibility check]
-tier: cross-cutting
-domain: accessibility
-hub: lead-accessibility-architect
-related: [visual-qa-toolkit, visual-qa-accessibility, fe-accessibility, a11y-legal-compliance, fe-perf-harness, qa]
-requires: [axe-cli, pa11y, lighthouse]
-rigor_role: measurement
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - a11y-audit-toolkit
+metadata:
+  synapse.triggers: "accessibility audit, a11y audit, axe, axe-core, pa11y, lighthouse accessibility, wcag violations, aria audit, accessible name, keyboard audit, focus order audit, screen reader audit, vpat evidence, accessibility ci, accessibility ci gate, lighthouse accessibility score, accessibility labels, pre-ship accessibility check"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "accessibility"
+  synapse.hub: "lead-accessibility-architect"
+  synapse.related: "visual-qa-toolkit, visual-qa-accessibility, fe-accessibility, a11y-legal-compliance, fe-perf-harness, qa"
+  synapse.requires: "axe-cli, pa11y, lighthouse"
+  synapse.rigor_role: "measurement"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # a11y Audit Toolkit

@@ -11,17 +11,19 @@ description: >
   naming (fe-design-tokens, token-architecture), visual design decisions (lead-ui-designer),
   the extension system (browser-extension-platform), privacy engine internals
   (browser-privacy-engineering), or the rebase and release pipeline (browser-fork-maintenance).
-aliases: [browser-ui-shells]
-triggers: ["browser frame ui", "chromium views", "color mixer", "colorprovider", "webui page", "web-rendered browser ui", "android chromium ui", "wkwebview", "wkcontentrulelist", "browserenginekit", "default browser entitlement", "session restore", "browser import", "profile migration test", "theme the chromium frame from our tokens", "should our browser ui be web-rendered", "build settings pages in react", "ios browser on wkwebview", "users lost their tabs", "import from arc", "import from chrome", "import from edge", "import from firefox", "import from safari", "import from brave", "import from vivaldi", "mojo bridge", "trusted types", "wkwebsitedatastore", "dtcg tokens to c++", "no forced redesign"]
-tier: spoke
-domain: engineering
-hub: lead-browser-engineer
-prerequisites: [lead-browser-engineer]
-related: [fe-design-tokens, token-architecture, mobile-ios-swiftui, mobile-android-kotlin, a11y-assistive-tech, a11y-motor-physical]
-defers_to: [framework-14, framework-16, eng-foundations]
-surfaces: ["*"]
-governed_by: [a11y-visual]
-spec_version: "2.2"
+aliases:
+  - browser-ui-shells
+metadata:
+  synapse.triggers: "browser frame ui, chromium views, color mixer, colorprovider, webui page, web-rendered browser ui, android chromium ui, wkwebview, wkcontentrulelist, browserenginekit, default browser entitlement, session restore, browser import, profile migration test, theme the chromium frame from our tokens, should our browser ui be web-rendered, build settings pages in react, ios browser on wkwebview, users lost their tabs, import from arc, import from chrome, import from edge, import from firefox, import from safari, import from brave, import from vivaldi, mojo bridge, trusted types, wkwebsitedatastore, dtcg tokens to c++, no forced redesign"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-browser-engineer"
+  synapse.prerequisites: "lead-browser-engineer"
+  synapse.related: "fe-design-tokens, token-architecture, mobile-ios-swiftui, mobile-android-kotlin, a11y-assistive-tech, a11y-motor-physical"
+  synapse.defers_to: "framework-14, framework-16, eng-foundations"
+  synapse.surfaces: "*"
+  synapse.governed_by: "a11y-visual"
+  synapse.spec_version: "3.0"
 ---
 
 # Browser — UI Shells

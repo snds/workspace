@@ -8,12 +8,14 @@ description: >
   Unreal/Unity-grade photorealism into a web engine. Triggers: light transport, optics, auto exposure,
   exposure value, virtual camera, physical camera, camera model, camera lens, PBR, BRDF, global illumination, ray tracing, path tracing, tonemapping,
   HDR, cinematography, VFX, photorealism, rendering equation.
-aliases: [imaging-foundations]
-triggers: [light transport, optics, auto exposure, exposure value, virtual camera, physical camera, camera model, camera lens, pbr, brdf, global illumination, ray tracing, path tracing, tonemapping, hdr, cinematography, vfx, photorealism, rendering equation, image based lighting]
-tier: foundation
-domain: imaging
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - imaging-foundations
+metadata:
+  synapse.triggers: "light transport, optics, auto exposure, exposure value, virtual camera, physical camera, camera model, camera lens, pbr, brdf, global illumination, ray tracing, path tracing, tonemapping, hdr, cinematography, vfx, photorealism, rendering equation, image based lighting"
+  synapse.tier: "foundation"
+  synapse.domain: "imaging"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Imaging & Rendering Foundations

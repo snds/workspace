@@ -10,13 +10,15 @@ description: >
   cognitive motion load, motion in design systems, motion tokens, a11y for
   animation, reduced motion testing, or any question about making motion safe and
   inclusive.
-aliases: [motion-accessibility]
-tier: spoke
-domain: design
-hub: lead-motion-designer
-prerequisites: [lead-motion-designer]
-spec_version: "2.0"
-triggers: [reduced-motion alternatives, vestibular disorders, motion sickness from ui, parallax accessibility, looping animation accessibility, wcag 2.3.1, cognitive motion load, motion in design systems]
+aliases:
+  - motion-accessibility
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-motion-designer"
+  synapse.prerequisites: "lead-motion-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "reduced-motion alternatives, vestibular disorders, motion sickness from ui, parallax accessibility, looping animation accessibility, wcag 2.3.1, cognitive motion load, motion in design systems"
 ---
 
 # Motion Accessibility

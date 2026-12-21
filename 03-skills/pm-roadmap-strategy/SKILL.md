@@ -11,13 +11,15 @@ description: >
   Also trigger on: "roadmap", "prioritization", "backlog grooming", "RICE",
   "WSJF", "Kano model", "now/next/later", "quarterly planning", "platform
   sequencing", "portfolio roadmap", "dependency management", "cost of delay".
-aliases: [pm-roadmap-strategy]
-spec_version: "2.0"
-tier: spoke
-domain: product
-hub: lead-product-manager
-prerequisites: [lead-product-manager]
-triggers: [backlog grooming, kano model, quarterly planning, platform sequencing, portfolio roadmap, cost of delay, communicating a roadmap]
+aliases:
+  - pm-roadmap-strategy
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "product"
+  synapse.hub: "lead-product-manager"
+  synapse.prerequisites: "lead-product-manager"
+  synapse.triggers: "backlog grooming, kano model, quarterly planning, platform sequencing, portfolio roadmap, cost of delay, communicating a roadmap"
 ---
 
 # PM Roadmap & Strategy

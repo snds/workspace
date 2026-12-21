@@ -7,14 +7,16 @@ description: >
   reviewing a native Android app or Kotlin Multiplatform shared code. Triggers: kotlin,
   android, jetpack compose, coroutines, flow, viewmodel, clean architecture, material 3,
   gradle, play store, KMP.
-aliases: [mobile-android-kotlin]
-triggers: [kotlin, android, jetpack compose, coroutines, kotlin flow, viewmodel, clean architecture, material 3, gradle, play store, kmp]
-tier: spoke
-hub: lead-mobile-engineer
-domain: engineering
-prerequisites: [lead-mobile-engineer]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - mobile-android-kotlin
+metadata:
+  synapse.triggers: "kotlin, android, jetpack compose, coroutines, kotlin flow, viewmodel, clean architecture, material 3, gradle, play store, kmp"
+  synapse.tier: "spoke"
+  synapse.hub: "lead-mobile-engineer"
+  synapse.domain: "engineering"
+  synapse.prerequisites: "lead-mobile-engineer"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Mobile — Android (Kotlin + Jetpack Compose)

@@ -4,13 +4,15 @@ description: >
   Scaffolds a new project under 07-projects/ with SESSION-STATE.md, README, and standard folder
   shape. Registers it in project-context.md and _PROJECTS.md MOC. Invoked as /new-project or
   "scaffold new project" / "start a new project".
-aliases: [new-project]
-triggers: ["/new-project", "scaffold new project", "scaffold a new project", "start a new project"]
-tier: cross-cutting
-domain: workspace
-related: [session-end, workspace-bootstrap]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - new-project
+metadata:
+  synapse.triggers: "/new-project, scaffold new project, scaffold a new project, start a new project"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "workspace"
+  synapse.related: "session-end, workspace-bootstrap"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # /new-project — Scaffold a new project

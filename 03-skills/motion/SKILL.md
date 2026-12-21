@@ -12,25 +12,25 @@ description: >-
   motion-* workspace skills, e.g. motion-principles/motion-choreography/motion-graphic-systems), and not for
   *judging* an existing animation (use /qa). Direction lives in the lead/principles
   skills; this hub is the implementation surface.
+license: Apache-2.0
 user-invocable: true
 argument-hint: "[generate|adapt|audit|polish] [target: effect-name|component|url|page] [--lib vgpu|gsap|r3f|threejs|framer|anime|lottie|rive|pixi|locomotive|barba] [--perf] [--dry]"
-license: Apache-2.0
+aliases:
+  - motion
 metadata:
-  hub: true
-  family: motion-implementation
-  poc: false
-  version: 0.1.0
-  triggers: [implement this scroll animation, build a heat-haze shader, wire up GSAP ScrollTrigger, make this with Motion / Framer Motion, add a Lottie, Rive state machine, parallax with Locomotive, R3F particle field, animate this SVG mask, draw this path, Remotion title card]
-aliases: [motion]
-triggers: [motion hub, implement this scroll animation, gsap scrolltrigger, motion implementation]
-related: [close-out]
-governed_by: [qa]
-rigor_role: command-hub
-spec_version: "2.2"
-tier: hub
-domain: design
-prerequisites: [design-foundations]
-
+  hub: "true"
+  family: "motion-implementation"
+  poc: "false"
+  version: "0.1.0"
+  triggers: "implement this scroll animation, build a heat-haze shader, wire up GSAP ScrollTrigger, make this with Motion / Framer Motion, add a Lottie, Rive state machine, parallax with Locomotive, R3F particle field, animate this SVG mask, draw this path, Remotion title card"
+  synapse.triggers: "motion hub, implement this scroll animation, gsap scrolltrigger, motion implementation"
+  synapse.related: "close-out"
+  synapse.governed_by: "qa"
+  synapse.rigor_role: "command-hub"
+  synapse.spec_version: "3.0"
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.prerequisites: "design-foundations"
 ---
 
 # /motion — Motion Implementation Hub

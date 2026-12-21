@@ -13,13 +13,15 @@ description: >
   analysis, or any question about how to make analytical findings land with business
   stakeholders who want decisions, not model metrics. This skill covers analytical
   communication — not the analytical methods themselves (see other DSci spokes).
-aliases: [dsci-executive-storytelling]
-spec_version: "2.0"
-tier: spoke
-domain: data
-hub: lead-data-scientist
-prerequisites: [lead-data-scientist]
-triggers: [executive presentation of data, board deck analysis, pyramid principle, bluf communication, data storytelling, insight communication, recommendation structure, scenario framing]
+aliases:
+  - dsci-executive-storytelling
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "data"
+  synapse.hub: "lead-data-scientist"
+  synapse.prerequisites: "lead-data-scientist"
+  synapse.triggers: "executive presentation of data, board deck analysis, pyramid principle, bluf communication, data storytelling, insight communication, recommendation structure, scenario framing"
 ---
 
 # DSci: Executive Storytelling

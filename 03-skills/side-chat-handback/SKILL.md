@@ -7,21 +7,16 @@ description: >
   "injection for the main chat". Writes 06-context/side-chat-inbox.md for the parent
   to consume on its next turn; optionally pbcopy; optionally mints an Open Engine
   Agent Todo pointer when claimable work remains. Not a full /session-end.
-aliases: [side-chat-handback, handback]
-triggers:
+aliases:
+  - side-chat-handback
   - handback
-  - /handback
-  - end side chat
-  - close side chat
-  - hand this back
-  - hand back
-  - injection for the main chat
-  - side chat done
-tier: cross-cutting
-domain: workspace
-related: [workspace-bootstrap, open-agent-engine, harness-map, intent-coordination]
-surfaces: ["*"]
-spec_version: "2.0"
+metadata:
+  synapse.triggers: "handback, /handback, end side chat, close side chat, hand this back, hand back, injection for the main chat, side chat done"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "workspace"
+  synapse.related: "workspace-bootstrap, open-agent-engine, harness-map, intent-coordination"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Side-chat handback — end the detour, not the session

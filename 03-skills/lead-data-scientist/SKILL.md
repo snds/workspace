@@ -11,14 +11,15 @@ description: >
   funnel analysis, retention analysis, feature store, model monitoring, causal inference,
   time series, text classification, embeddings, RAG, dbt, data warehouse, executive
   dashboard, or any question about turning data into business decisions in a SaaS product.
-aliases: [lead-data-scientist]
-tier: hub
-domain: data
-area: data-science
-triggers: [what does the data say, experiment validity, decision owner, statistical claim]
-spec_version: "2.0"
-prerequisites: [data-foundations, science-foundations]
-
+aliases:
+  - lead-data-scientist
+metadata:
+  synapse.tier: "hub"
+  synapse.domain: "data"
+  synapse.area: "data-science"
+  synapse.triggers: "what does the data say, experiment validity, decision owner, statistical claim"
+  synapse.spec_version: "3.0"
+  synapse.prerequisites: "data-foundations, science-foundations"
 ---
 
 # Lead Data Scientist

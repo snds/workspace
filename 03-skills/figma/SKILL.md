@@ -14,26 +14,26 @@ description: >-
   Not for judging a rendered UI (use /qa), system token decisions (use /ds), or motion
   implementation (use /motion). Load this hub + design-engineer BEFORE vendor plugin
   skills (figma-use, figma-generate-library); those are mechanics only.
+license: Apache-2.0
 user-invocable: true
 argument-hint: "[generate|spec|audit|migrate|tokens] [target: code|figma|component|tokens.json|selection] [--kind component|library|design|diagram|variables] [--out <path>] [--dry]"
-license: Apache-2.0
+aliases:
+  - figma
 metadata:
-  hub: true
-  family: figma
-  poc: false
-  version: 0.1.0
-aliases: [figma]
-triggers: [figma, in figma, build in figma, component set, library file, generate a library, code connect, author the variables, stickersheet, figma component, bind variables, theme/mode, variable modes]
-defers_to: [design-engineer]
-governed_by: [qa, a11y-visual]
-rigor_role: command-hub
-spec_version: "2.3"
-tier: hub
-domain: design
-area: figma-authoring
-prerequisites: [design-foundations]
-related: [design-engineer, close-out]
-
+  hub: "true"
+  family: "figma"
+  poc: "false"
+  version: "0.1.0"
+  synapse.triggers: "figma, in figma, build in figma, component set, library file, generate a library, code connect, author the variables, stickersheet, figma component, bind variables, theme/mode, variable modes"
+  synapse.defers_to: "design-engineer"
+  synapse.governed_by: "qa, a11y-visual"
+  synapse.rigor_role: "command-hub"
+  synapse.spec_version: "3.0"
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.area: "figma-authoring"
+  synapse.prerequisites: "design-foundations"
+  synapse.related: "design-engineer, close-out"
 ---
 
 # /figma — Figma Authoring & Code-Connect Hub

@@ -6,14 +6,16 @@ description: >
   claims decay; benchmarks that do and don't reproduce; artifact evaluation; empirical software
   engineering standards; prior art and library comparisons. Use for technical research, a library
   or tool comparison, benchmark claims, prior art, or "does X support Y".
-aliases: [research-computing]
-triggers: [technical research, library comparison, benchmark claims, prior art search, does it support, empirical software engineering]
-tier: spoke
-domain: research
-hub: lead-research
-prerequisites: [lead-research]
-related: [eng-foundations]
-spec_version: "2.0"
+aliases:
+  - research-computing
+metadata:
+  synapse.triggers: "technical research, library comparison, benchmark claims, prior art search, does it support, empirical software engineering"
+  synapse.tier: "spoke"
+  synapse.domain: "research"
+  synapse.hub: "lead-research"
+  synapse.prerequisites: "lead-research"
+  synapse.related: "eng-foundations"
+  synapse.spec_version: "3.0"
 ---
 
 # Research: Computing and Software

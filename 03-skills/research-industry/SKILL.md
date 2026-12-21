@@ -6,14 +6,16 @@ description: >
   marketing from evidence; landscape scans by vertical; and dating every fact that drifts (prices,
   share, features, rules). Feeds framework #04's Tier 2 industry evidence. Use for a competitive
   landscape, market research, grey literature, vendor claims, or what an industry is doing.
-aliases: [research-industry]
-triggers: [competitive landscape, market research, grey literature, vendor claims, industry landscape, what are competitors doing]
-tier: spoke
-domain: research
-hub: lead-research
-prerequisites: [lead-research]
-related: [product-foundations]
-spec_version: "2.0"
+aliases:
+  - research-industry
+metadata:
+  synapse.triggers: "competitive landscape, market research, grey literature, vendor claims, industry landscape, what are competitors doing"
+  synapse.tier: "spoke"
+  synapse.domain: "research"
+  synapse.hub: "lead-research"
+  synapse.prerequisites: "lead-research"
+  synapse.related: "product-foundations"
+  synapse.spec_version: "3.0"
 ---
 
 # Research: Industry, Markets and Policy

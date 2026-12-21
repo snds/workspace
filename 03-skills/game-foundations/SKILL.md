@@ -7,12 +7,14 @@ description: >
   root beneath game design, game engineering, and game art. Load BEFORE a game hub
   or its spokes. Triggers: game design, core loop, game feel, player experience,
   game balance, progression, flow, mechanics.
-aliases: [game-foundations]
-triggers: [game design, core loop, game feel, player experience, game balance, progression, flow state, mechanics, feedback loop, player agency]
-tier: foundation
-domain: game
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - game-foundations
+metadata:
+  synapse.triggers: "game design, core loop, game feel, player experience, game balance, progression, flow state, mechanics, feedback loop, player agency"
+  synapse.tier: "foundation"
+  synapse.domain: "game"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Game Foundations

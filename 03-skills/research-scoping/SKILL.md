@@ -6,13 +6,15 @@ description: >
   depth tiers (D0 answer, D1 brief, D2 review, D3 systematic, D4 original), the ask-or-proceed
   rule, and the domain complexity profile that picks the method spoke. Use for scoping research,
   "how deep should this go", a rapid review, or when a quick ask carries a big decision.
-aliases: [research-scoping]
-triggers: [scope this research, research depth, how deep should this go, rapid review, research scope]
-tier: spoke
-domain: research
-hub: lead-research
-prerequisites: [lead-research]
-spec_version: "2.0"
+aliases:
+  - research-scoping
+metadata:
+  synapse.triggers: "scope this research, research depth, how deep should this go, rapid review, research scope"
+  synapse.tier: "spoke"
+  synapse.domain: "research"
+  synapse.hub: "lead-research"
+  synapse.prerequisites: "lead-research"
+  synapse.spec_version: "3.0"
 ---
 
 # Research Scoping

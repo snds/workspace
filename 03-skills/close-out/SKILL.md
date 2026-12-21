@@ -10,13 +10,15 @@ description: >
   qa", "named detector", "llm qa", "capability mint", or when a command hub
   finishes producing. Do not paste this body into other skills. Photoreal/#12 is
   the attach template; do not cargo-cult GPU scripts into other domains.
-aliases: [close-out]
-triggers: [close-out, self-police, prove-gate, human visual qa, named detector, llm qa, capability mint]
-tier: cross-cutting
-domain: workspace
-related: [qa, plan-ahead, mission-fit, eng, figma, failure-mode-premortem, visual-prove-engine, vision-foundations, visual-qa-toolkit, native-visual-eval, self-improve, artifact-ingest, project-doc-pack]
-surfaces: ["*"]
-spec_version: "2.5"
+aliases:
+  - close-out
+metadata:
+  synapse.triggers: "close-out, self-police, prove-gate, human visual qa, named detector, llm qa, capability mint"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "workspace"
+  synapse.related: "qa, plan-ahead, mission-fit, eng, figma, failure-mode-premortem, visual-prove-engine, vision-foundations, visual-qa-toolkit, native-visual-eval, self-improve, artifact-ingest, project-doc-pack"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Close-out — run the QA loop; page Sean only when it cannot

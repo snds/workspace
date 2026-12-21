@@ -11,13 +11,15 @@ description: >
   a model from research/notebook to production and keeping it healthy there. This skill
   covers production ML engineering — not experiment design (dsci-experimentation), not
   analytical use of models (dsci-product-analytics), not NLP-specific pipelines (dsci-nlp-llm).
-aliases: [dsci-ml-engineering]
-spec_version: "2.0"
-tier: spoke
-domain: data
-hub: lead-data-scientist
-prerequisites: [lead-data-scientist]
-triggers: [model training pipelines, model deployment, feature engineering, feature stores, production ml engineering]
+aliases:
+  - dsci-ml-engineering
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "data"
+  synapse.hub: "lead-data-scientist"
+  synapse.prerequisites: "lead-data-scientist"
+  synapse.triggers: "model training pipelines, model deployment, feature engineering, feature stores, production ml engineering"
 ---
 
 # DSci: ML Engineering

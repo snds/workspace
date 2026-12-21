@@ -10,16 +10,18 @@ description: >
   patterns (drag-and-drop, virtualized lists, date pickers). If the user mentions
   "React Aria", "react-aria", "Adobe Spectrum", "useButton", "useDialog", or any
   React Aria hook — use this skill.
-pinned_version: "3.47.0"
-pinned_date: "2026-03-26"
-changelog_url: "https://react-spectrum.adobe.com/releases/"
-aliases: [fw-react-aria]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [react aria, adobe spectrum, virtualized lists, react-aria, usebutton, usedialog]
+aliases:
+  - fw-react-aria
+metadata:
+  synapse.pinned_version: "3.47.0"
+  synapse.pinned_date: "2026-03-26"
+  synapse.changelog_url: "https://react-spectrum.adobe.com/releases/"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "react aria, adobe spectrum, virtualized lists, react-aria, usebutton, usedialog"
 ---
 
 # React Aria / Adobe Spectrum — Framework Skill

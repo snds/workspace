@@ -14,13 +14,15 @@ description: >
   requirements", "what do I actually know vs. assume about our users", or any question
   about generating or making sense of evidence about user behavior and needs in an
   enterprise context.
-aliases: [ux-research-synthesis]
-triggers: [who is this product for, who are we designing for, designing this for, do we know enough]
-tier: spoke
-domain: design
-hub: lead-ux-designer
-prerequisites: [lead-ux-designer]
-spec_version: "2.1"
+aliases:
+  - ux-research-synthesis
+metadata:
+  synapse.triggers: "who is this product for, who are we designing for, designing this for, do we know enough"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-ux-designer"
+  synapse.prerequisites: "lead-ux-designer"
+  synapse.spec_version: "3.0"
 ---
 
 # UX — Research Synthesis

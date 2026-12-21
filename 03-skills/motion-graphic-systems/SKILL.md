@@ -13,29 +13,19 @@ description: >
   Disney-feel diagnosis alone (motion-principles), not for library syntax
   (motion-tooling / the /motion hub), and not for judging an existing clip
   (visual-qa-motion).
-aliases: [motion-graphic-systems]
-triggers:
-  - svg animation
-  - svg mask
-  - clip-path
-  - stroke-dashoffset
-  - pathLength
-  - diegetic ui
-  - film ui
-  - hud motion
-  - graphic system motion
-  - playback graphics
-  - vector graphic motion
-  - display graphic animation
-tier: spoke
-domain: design
-hub: lead-motion-designer
-prerequisites: [lead-motion-designer]
-related: [gd-display-graphics, motion-tooling, visual-qa-motion, lead-vector-designer, motion-programmatic-video]
-defers_to: [framework-02, framework-06, lead-motion-designer, motion]
-rigor_role: load-chain
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - motion-graphic-systems
+metadata:
+  synapse.triggers: "svg animation, svg mask, clip-path, stroke-dashoffset, pathLength, diegetic ui, film ui, hud motion, graphic system motion, playback graphics, vector graphic motion, display graphic animation"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-motion-designer"
+  synapse.prerequisites: "lead-motion-designer"
+  synapse.related: "gd-display-graphics, motion-tooling, visual-qa-motion, lead-vector-designer, motion-programmatic-video"
+  synapse.defers_to: "framework-02, framework-06, lead-motion-designer, motion"
+  synapse.rigor_role: "load-chain"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Motion — Graphic Systems

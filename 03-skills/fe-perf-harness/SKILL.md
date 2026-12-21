@@ -12,17 +12,19 @@ description: >-
   regression (that is fe-performance), perceived-performance/loading-state design
   (ux-performance-perception), animation frame budgets (motion-performance), or backend TTFB
   and caching (be-caching-performance).
-aliases: [fe-perf-harness]
-triggers: [lighthouse ci, lhci, performance budget, web vitals ci, core web vitals gate, perf budget, bundle size budget, lab vs field, crux, performance regression gate, lighthouse check in ci, lhci autorun, assert lighthouse report, performance budget failing build, lcp variance between runs, gate pr on bundle size, crux vs lighthouse]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-related: [fe-performance, a11y-audit-toolkit, motion-performance, ux-performance-perception]
-requires: [lighthouse]
-rigor_role: measurement
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - fe-perf-harness
+metadata:
+  synapse.triggers: "lighthouse ci, lhci, performance budget, web vitals ci, core web vitals gate, perf budget, bundle size budget, lab vs field, crux, performance regression gate, lighthouse check in ci, lhci autorun, assert lighthouse report, performance budget failing build, lcp variance between runs, gate pr on bundle size, crux vs lighthouse"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.related: "fe-performance, a11y-audit-toolkit, motion-performance, ux-performance-perception"
+  synapse.requires: "lighthouse"
+  synapse.rigor_role: "measurement"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # fe-perf-harness

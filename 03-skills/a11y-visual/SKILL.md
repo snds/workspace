@@ -12,12 +12,14 @@ description: >
   link text, accessible name, screen reader markup, ARIA labels, landmark regions,
   semantic HTML, low vision design, zoom support, text scaling, relative units, reflow,
   color as information.
-aliases: [a11y-visual]
-triggers: [contrast, color contrast, color blindness, color vision deficiency, cvd, wcag, apca, focus indicator, screen reader, alt text, legibility, non-text contrast, low vision, color as information]
-tier: cross-cutting
-hub: lead-accessibility-architect
-domain: accessibility
-spec_version: "2.0"
+aliases:
+  - a11y-visual
+metadata:
+  synapse.triggers: "contrast, color contrast, color blindness, color vision deficiency, cvd, wcag, apca, focus indicator, screen reader, alt text, legibility, non-text contrast, low vision, color as information"
+  synapse.tier: "cross-cutting"
+  synapse.hub: "lead-accessibility-architect"
+  synapse.domain: "accessibility"
+  synapse.spec_version: "3.0"
 ---
 
 # a11y-visual

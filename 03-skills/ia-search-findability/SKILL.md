@@ -10,13 +10,15 @@ description: >
   find things through search interfaces. Distinguished from ia-navigation-systems
   (navigation as the structural findability mechanism) and ia-taxonomy-classification
   (the vocabulary and structure search operates on).
-aliases: [ia-search-findability]
-tier: spoke
-domain: design
-hub: lead-information-architect
-prerequisites: [lead-information-architect]
-spec_version: "2.0"
-triggers: [search behavior patterns, faceted search ux, search result anatomy, zero-results handling, search analytics as ia validation, autocomplete]
+aliases:
+  - ia-search-findability
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-information-architect"
+  synapse.prerequisites: "lead-information-architect"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "search behavior patterns, faceted search ux, search result anatomy, zero-results handling, search analytics as ia validation, autocomplete"
 ---
 
 # IA: Search & Findability

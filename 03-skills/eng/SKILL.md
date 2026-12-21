@@ -9,18 +9,19 @@ description: >-
   Not for pure design craft (/qa, design-engineer) or photoreal (#12).
 user-invocable: true
 argument-hint: "[shape|implement|review|harden|ship] [target] [--surface fe|be|devops|mobile] [--dry]"
-aliases: [eng]
-triggers: [eng, engineering delivery, shape contract, ship service, harden auth, rollback plan, architecture review]
-tier: hub
-domain: engineering
-prerequisites: [eng-foundations]
-related: [lead-frontend-engineer, lead-backend-engineer, lead-devops-engineer, lead-mobile-engineer, lead-security-architect, arch-guild, close-out]
-defers_to: [framework-14, framework-16, framework-13, eng-foundations]
-rigor_role: command-hub
-surfaces: ["*"]
-governed_by: [qa]
-spec_version: "2.2"
-
+aliases:
+  - eng
+metadata:
+  synapse.triggers: "eng, engineering delivery, shape contract, ship service, harden auth, rollback plan, architecture review"
+  synapse.tier: "hub"
+  synapse.domain: "engineering"
+  synapse.prerequisites: "eng-foundations"
+  synapse.related: "lead-frontend-engineer, lead-backend-engineer, lead-devops-engineer, lead-mobile-engineer, lead-security-architect, arch-guild, close-out"
+  synapse.defers_to: "framework-14, framework-16, framework-13, eng-foundations"
+  synapse.rigor_role: "command-hub"
+  synapse.surfaces: "*"
+  synapse.governed_by: "qa"
+  synapse.spec_version: "3.0"
 ---
 
 # /eng — Engineering Delivery Hub

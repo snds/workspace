@@ -7,15 +7,19 @@ description: >
   structure, writing for search, procedural steps, code samples, and keeping docs true as the
   product changes. Use for "write a help article", "write the README", "document this feature",
   "these docs are confusing", or where the maker's why from the UI should live instead.
-aliases: [content-help-docs, help-center-writing, technical-writing]
-triggers: [help article, help center article, help centre article, write the readme, technical writing, how-to guide, document this feature, api reference docs, tutorial writing, diataxis]
-tier: spoke
-domain: content
-hub: lead-content-designer
-prerequisites: [lead-content-designer]
-related: [canonical-docs-voice, content-disclosure, ux-writing]
-defers_to: [canonical-docs-voice]
-spec_version: "2.0"
+aliases:
+  - content-help-docs
+  - help-center-writing
+  - technical-writing
+metadata:
+  synapse.triggers: "help article, help center article, help centre article, write the readme, technical writing, how-to guide, document this feature, api reference docs, tutorial writing, diataxis"
+  synapse.tier: "spoke"
+  synapse.domain: "content"
+  synapse.hub: "lead-content-designer"
+  synapse.prerequisites: "lead-content-designer"
+  synapse.related: "canonical-docs-voice, content-disclosure, ux-writing"
+  synapse.defers_to: "canonical-docs-voice"
+  synapse.spec_version: "3.0"
 ---
 
 # Content — Help and Docs

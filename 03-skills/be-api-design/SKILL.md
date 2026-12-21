@@ -15,14 +15,16 @@ description: >
   authentication and authorization in APIs (be-auth-patterns), backend service
   decomposition (be-service-architecture), or ML prediction endpoint design
   (dsci-ml-engineering, though cross-referenced here).
-aliases: [be-api-design]
-tier: spoke
-domain: engineering
-hub: lead-backend-engineer
-prerequisites: [lead-backend-engineer]
-spec_version: "2.0"
-governed_by: [sec-authn-authz, sec-appsec-owasp]
-triggers: [rest resource modeling, http semantics, status codes, response envelope design, hateoas tradeoffs, graphql type system, n+1 in graphql, query complexity limits, schema-first vs. code-first graphql, protobuf field numbering, protobuf backwards compatibility, sunset headers, rfc 8594]
+aliases:
+  - be-api-design
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-backend-engineer"
+  synapse.prerequisites: "lead-backend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.governed_by: "sec-authn-authz, sec-appsec-owasp"
+  synapse.triggers: "rest resource modeling, http semantics, status codes, response envelope design, hateoas tradeoffs, graphql type system, n+1 in graphql, query complexity limits, schema-first vs. code-first graphql, protobuf field numbering, protobuf backwards compatibility, sunset headers, rfc 8594"
 ---
 
 # Be: API Design

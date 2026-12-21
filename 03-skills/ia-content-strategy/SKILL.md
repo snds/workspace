@@ -12,14 +12,16 @@ description: >
   Distinguished from ia-taxonomy-classification (the classification layer that
   organizes content) and be-data-modeling (the technical implementation of
   content schemas).
-aliases: [ia-content-strategy]
-tier: spoke
-domain: design
-hub: lead-information-architect
-prerequisites: [lead-information-architect]
-related: [lead-content-designer, content-strategy-governance]
-spec_version: "2.0"
-triggers: [content strategy, ia alignment, content type design, content models]
+aliases:
+  - ia-content-strategy
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-information-architect"
+  synapse.prerequisites: "lead-information-architect"
+  synapse.related: "lead-content-designer, content-strategy-governance"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "content strategy, ia alignment, content type design, content models"
 ---
 
 # IA: Content Strategy

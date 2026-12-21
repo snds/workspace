@@ -11,15 +11,16 @@ description: >
   judgment layer — "does this look right, feel right, and express the right
   visual language?" — in enterprise SaaS contexts: data-dense UIs, design
   system compliance, dark mode, and accessibility-constrained palettes.
-aliases: [lead-ui-designer]
-tier: hub
-domain: design
-area: ui
-prerequisites: [design-foundations]
-triggers: [ui design, visual design, color palette, type hierarchy, dark mode palette, elevation]
-governed_by: [qa, a11y-visual]
-spec_version: "2.0"
-
+aliases:
+  - lead-ui-designer
+metadata:
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.area: "ui"
+  synapse.prerequisites: "design-foundations"
+  synapse.triggers: "ui design, visual design, color palette, type hierarchy, dark mode palette, elevation"
+  synapse.governed_by: "qa, a11y-visual"
+  synapse.spec_version: "3.0"
 ---
 
 # Lead UI Designer

@@ -9,18 +9,22 @@ description: >
   protocol. Does not replace DCC craft (lead-3d-designer) or an existing Three.js
   ship path (adapter-webgpu-three). Triggers: vgpu, vgpu.sh, WGSL, WebGPU shader,
   web 3D, canvas WebGPU, headless WebGPU, GPU compute web, vgpu check, vgpu examples.
-aliases: [vgpu-webgpu, vgpu, vgpu-sh]
-triggers: [vgpu, vgpu.sh, wgsl, webgpu shader, web 3d, canvas webgpu, headless webgpu, gpu compute web, vgpu check, vgpu examples, vgpu mcp]
-tier: spoke
-domain: game
-hub: lead-game-developer
-prerequisites: [lead-game-developer]
-related: [adapter-webgpu-three, webgpu-advanced-rendering, glsl-shader-architect, 3d-asset-pipeline, realtime-visual-craft, lead-3d-designer, motion, threejs-materials-master, web-3d-extensions]
-defers_to: [framework-12, realtime-visual-craft, framework-06]
-requires: [vgpu-mcp, vgpu-cli]
-rigor_role: command-hub
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - vgpu-webgpu
+  - vgpu
+  - vgpu-sh
+metadata:
+  synapse.triggers: "vgpu, vgpu.sh, wgsl, webgpu shader, web 3d, canvas webgpu, headless webgpu, gpu compute web, vgpu check, vgpu examples, vgpu mcp"
+  synapse.tier: "spoke"
+  synapse.domain: "game"
+  synapse.hub: "lead-game-developer"
+  synapse.prerequisites: "lead-game-developer"
+  synapse.related: "adapter-webgpu-three, webgpu-advanced-rendering, glsl-shader-architect, 3d-asset-pipeline, realtime-visual-craft, lead-3d-designer, motion, threejs-materials-master, web-3d-extensions"
+  synapse.defers_to: "framework-12, realtime-visual-craft, framework-06"
+  synapse.requires: "vgpu-mcp, vgpu-cli"
+  synapse.rigor_role: "command-hub"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # vgpu — default web GPU runtime

@@ -12,13 +12,15 @@ description: >
   it, or how to optimize it. This skill covers material design and texture craft — not
   shader code (glsl-shader-architect), Three.js material classes (threejs-materials-master),
   or model topology (3d-modeling-fundamentals).
-hub: lead-3d-designer
-aliases: [3d-materials-shading]
-tier: spoke
-domain: design
-prerequisites: [lead-3d-designer, imaging-foundations]
-spec_version: "2.0"
-triggers: [base color, normal map, roughness map, metalness map, height map, subsurface scattering, substance painter, substance designer]
+aliases:
+  - 3d-materials-shading
+metadata:
+  synapse.hub: "lead-3d-designer"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.prerequisites: "lead-3d-designer, imaging-foundations"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "base color, normal map, roughness map, metalness map, height map, subsurface scattering, substance painter, substance designer"
 ---
 
 # 3D Materials and Shading

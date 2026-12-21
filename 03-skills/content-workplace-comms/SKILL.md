@@ -8,14 +8,17 @@ description: >
   tone under pressure. Use for "draft an email", "write a status update", "write release notes",
   "write the PR description", "announce this", "write an incident update", or "this message is
   too long".
-aliases: [content-workplace-comms, business-writing]
-triggers: [draft an email, write an email, write a status update, write release notes, release notes, changelog entry, pr description, decision memo, incident update, outage update, announcement email, write the announcement, bottom line up front]
-tier: spoke
-domain: content
-hub: lead-content-designer
-prerequisites: [lead-content-designer]
-related: [pm-stakeholder-comms, content-longform, content-help-docs]
-spec_version: "2.0"
+aliases:
+  - content-workplace-comms
+  - business-writing
+metadata:
+  synapse.triggers: "draft an email, write an email, write a status update, write release notes, release notes, changelog entry, pr description, decision memo, incident update, outage update, announcement email, write the announcement, bottom line up front"
+  synapse.tier: "spoke"
+  synapse.domain: "content"
+  synapse.hub: "lead-content-designer"
+  synapse.prerequisites: "lead-content-designer"
+  synapse.related: "pm-stakeholder-comms, content-longform, content-help-docs"
+  synapse.spec_version: "3.0"
 ---
 
 # Content — Workplace Comms

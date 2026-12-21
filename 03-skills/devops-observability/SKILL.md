@@ -14,13 +14,15 @@ description: >
   cluster) — that's at the boundary with devops-container-orchestration. Not for:
   CI build time metrics — route to devops-ci-cd. Not for: cost attribution — route
   to devops-cost-optimization.
-aliases: [devops-observability]
-tier: spoke
-domain: engineering
-hub: lead-devops-engineer
-prerequisites: [lead-devops-engineer]
-spec_version: "2.0"
-triggers: [recording rules, alerting rules, remote write, grafana mimir, distributed tracing, automatic instrumentation, manual instrumentation, w3c tracecontext, trace propagation, head-based sampling, tail-based sampling, json logging, trace_id in logs, promtail, fluentd, fluent bit, multi-window multi-burn-rate, pyroscope, parca]
+aliases:
+  - devops-observability
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-devops-engineer"
+  synapse.prerequisites: "lead-devops-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "recording rules, alerting rules, remote write, grafana mimir, distributed tracing, automatic instrumentation, manual instrumentation, w3c tracecontext, trace propagation, head-based sampling, tail-based sampling, json logging, trace_id in logs, promtail, fluentd, fluent bit, multi-window multi-burn-rate, pyroscope, parca"
 ---
 
 # DevOps: Observability

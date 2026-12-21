@@ -6,14 +6,17 @@ description: >
   inventory, states/variants, interactions, content, and a11y notes. Use when an engineer (or you) needs
   the design *documented* before building, or for a handoff/PRD. Triggers: figma spec, design spec, PRD
   from figma, design handoff doc, document this design, figma to spec, implementation spec.
-aliases: [figma-design-specs, figma-designer]
-triggers: [figma spec, design spec, prd from figma, design handoff doc, document this design, figma to spec, implementation spec, dev handoff spec]
-tier: spoke
-hub: figma
-domain: design
-prerequisites: [figma]
-requires: [figma-mcp]
-spec_version: "2.1"
+aliases:
+  - figma-design-specs
+  - figma-designer
+metadata:
+  synapse.triggers: "figma spec, design spec, prd from figma, design handoff doc, document this design, figma to spec, implementation spec, dev handoff spec"
+  synapse.tier: "spoke"
+  synapse.hub: "figma"
+  synapse.domain: "design"
+  synapse.prerequisites: "figma"
+  synapse.requires: "figma-mcp"
+  synapse.spec_version: "3.0"
 ---
 
 # Figma — Design Specs / PRD

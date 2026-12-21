@@ -5,15 +5,17 @@ description: >
   Unity into glTF/Three or native. Use when setting up bake pipelines, atlas packing, probe
   export, or diagnosing seams / UV / exposure mismatches after import. Triggers: lightmap bake,
   probe bake, bake pipeline, lightmap pack, glTF lightmap, APV bake, GPULightmass, Cycles bake.
-aliases: [bake-orchestration]
-triggers: [lightmap bake, probe bake, bake orchestration, bake pipeline, lightmap atlas, lightmap pack, gltf lightmap, irradiance bake, gpulightmass, cycles bake, apv bake, lightmap uv, bake to three]
-tier: spoke
-hub: realtime-visual-craft
-domain: imaging
-related: [3d-lighting-rendering, 3d-asset-pipeline, dynamic-gi-production, adapter-webgpu-three, adapter-unreal, adapter-unity-hdrp]
-requires: [blender-headless, modal, janction-render]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - bake-orchestration
+metadata:
+  synapse.triggers: "lightmap bake, probe bake, bake orchestration, bake pipeline, lightmap atlas, lightmap pack, gltf lightmap, irradiance bake, gpulightmass, cycles bake, apv bake, lightmap uv, bake to three"
+  synapse.tier: "spoke"
+  synapse.hub: "realtime-visual-craft"
+  synapse.domain: "imaging"
+  synapse.related: "3d-lighting-rendering, 3d-asset-pipeline, dynamic-gi-production, adapter-webgpu-three, adapter-unreal, adapter-unity-hdrp"
+  synapse.requires: "blender-headless, modal, janction-render"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Bake Orchestration

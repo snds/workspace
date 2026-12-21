@@ -8,13 +8,15 @@ description: >
   compensation, overexposed, underexposed, aperture, f-stop, shutter speed, ISO sensitivity, ISO setting,
   depth of field, bokeh, focal length, field of view, dynamic range, white balance, EV stops, camera sensor,
   image sensor, sensor size, camera lens, motion blur.
-aliases: [img-photography]
-triggers: [exposure triangle, exposure value, exposure compensation, overexposed, underexposed, aperture, f-stop, shutter speed, iso sensitivity, iso setting, depth of field, bokeh, focal length, field of view, dynamic range, white balance, ev stops, camera sensor, image sensor, sensor size, camera lens, motion blur]
-tier: foundation
-hub: imaging-foundations
-domain: imaging
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - img-photography
+metadata:
+  synapse.triggers: "exposure triangle, exposure value, exposure compensation, overexposed, underexposed, aperture, f-stop, shutter speed, iso sensitivity, iso setting, depth of field, bokeh, focal length, field of view, dynamic range, white balance, ev stops, camera sensor, image sensor, sensor size, camera lens, motion blur"
+  synapse.tier: "foundation"
+  synapse.hub: "imaging-foundations"
+  synapse.domain: "imaging"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Imaging — Photography (the camera)

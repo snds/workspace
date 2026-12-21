@@ -14,13 +14,15 @@ description: >
   volumetric fog, kitbashing, kitbash workflow, modular asset reuse, or any
   question about how to design a game environment, space station, spaceship
   interior, or outdoor level from a spatial and craft perspective.
-hub: lead-3d-designer
-aliases: [3d-spatial-design-for-games]
-tier: spoke
-domain: design
-prerequisites: [lead-3d-designer]
-spec_version: "2.0"
-triggers: [environmental storytelling, world building in 3d, modular kit design, modular environment, snap units, grid alignment, connector discipline, tileable environment]
+aliases:
+  - 3d-spatial-design-for-games
+metadata:
+  synapse.hub: "lead-3d-designer"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.prerequisites: "lead-3d-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "environmental storytelling, world building in 3d, modular kit design, modular environment, snap units, grid alignment, connector discipline, tileable environment"
 ---
 
 # 3D Spatial Design for Games

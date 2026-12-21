@@ -1,13 +1,15 @@
 ---
 name: material-symbols-suite
 description: Material Symbols Icon Automation Suite patterns and architecture. Use when building multi-part automation tools with shared configuration, debugging multi-component systems, or creating user-friendly tooling for non-developers. Covers shared config, folder structure, and debugging workflows.
-aliases: [material-symbols-suite]
-spec_version: "2.0"
-tier: spoke
-domain: design
-hub: material-symbols-project
-prerequisites: [material-symbols-project]
-triggers: [material symbols automation, material symbols suite]
+aliases:
+  - material-symbols-suite
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "material-symbols-project"
+  synapse.prerequisites: "material-symbols-project"
+  synapse.triggers: "material symbols automation, material symbols suite"
 ---
 
 # Material Symbols Suite Patterns

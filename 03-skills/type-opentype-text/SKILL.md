@@ -12,13 +12,15 @@ description: >
   be on by default, or why a font feature is or is not working. Spoke of
   `lead-type-designer`. For icon font GSUB/CALT/liga in pictographic glyph
   contexts, use `variable-icon-font-architect`/`opentype-layout-engineering`.
-aliases: [type-opentype-text]
-tier: spoke
-domain: design
-hub: lead-type-designer
-prerequisites: [lead-type-designer]
-spec_version: "2.0"
-triggers: [small caps, case-sensitive forms, contextual alternates, oldstyle figures, opentype features]
+aliases:
+  - type-opentype-text
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-type-designer"
+  synapse.prerequisites: "lead-type-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "small caps, case-sensitive forms, contextual alternates, oldstyle figures, opentype features"
 ---
 
 # Type OpenType Features for Text

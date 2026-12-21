@@ -16,13 +16,15 @@ description: >
   provides the interpolation theory — not the curve math
   (math-bezier-spline-theory) or the perceptual optimization
   (math-optical-optimization).
-aliases: [math-interpolation-designspace]
-spec_version: "2.0"
-tier: spoke
-domain: design
-hub: variable-icon-font-architect
-prerequisites: [variable-icon-font-architect]
-triggers: [delta computation, master placement optimization, extrapolation theory, compatibility as topological equivalence, avar table mapping, tensor product interpolation, scattered data interpolation, delaunay triangulation of designspace, non-rectangular master grids]
+aliases:
+  - math-interpolation-designspace
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "variable-icon-font-architect"
+  synapse.prerequisites: "variable-icon-font-architect"
+  synapse.triggers: "delta computation, master placement optimization, extrapolation theory, compatibility as topological equivalence, avar table mapping, tensor product interpolation, scattered data interpolation, delaunay triangulation of designspace, non-rectangular master grids"
 ---
 
 # Interpolation & Designspace Theory

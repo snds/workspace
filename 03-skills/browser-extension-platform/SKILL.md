@@ -12,16 +12,18 @@ description: >
   (browser-fork-maintenance), drawing the review sheet or toolbar (browser-ui-shells),
   general dependency and signing policy (sec-supply-chain), or test automation of web pages
   (web-automation).
-aliases: [browser-extension-platform]
-triggers: ["manifest v3", "manifest v2", "declarativenetrequest", "blocking webrequest", "chrome web store", "extension catalog", "crx signing", "extension update proxy", "runtime host permissions", "mv2 carry cost", "extension compatibility suite", "android browser extensions", "webextension api", "should we keep mv2", "mv2 status", "dnr rule caps", "background service worker", "install from chrome web store", "crx3", "extension update manifest", "extension takedown", "extension risk badge", "permission escalation on update", "extensions per profile", "extensions per container", "extensions in private windows", "password manager extension", "extensions on android", "play rules for extensions", "ios extension limits", "orion extensions"]
-tier: spoke
-domain: engineering
-hub: lead-browser-engineer
-prerequisites: [lead-browser-engineer]
-related: [sec-supply-chain, sec-threat-modeling, mobile-android-kotlin, mobile-ios-swiftui]
-defers_to: [framework-14, framework-16, eng-foundations]
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - browser-extension-platform
+metadata:
+  synapse.triggers: "manifest v3, manifest v2, declarativenetrequest, blocking webrequest, chrome web store, extension catalog, crx signing, extension update proxy, runtime host permissions, mv2 carry cost, extension compatibility suite, android browser extensions, webextension api, should we keep mv2, mv2 status, dnr rule caps, background service worker, install from chrome web store, crx3, extension update manifest, extension takedown, extension risk badge, permission escalation on update, extensions per profile, extensions per container, extensions in private windows, password manager extension, extensions on android, play rules for extensions, ios extension limits, orion extensions"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-browser-engineer"
+  synapse.prerequisites: "lead-browser-engineer"
+  synapse.related: "sec-supply-chain, sec-threat-modeling, mobile-android-kotlin, mobile-ios-swiftui"
+  synapse.defers_to: "framework-14, framework-16, eng-foundations"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Browser — Extension Platform

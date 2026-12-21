@@ -10,16 +10,18 @@ description: >
   implementations of design system components. If the user mentions "Vue",
   "Vue 3", ".vue files", Composition API, or is working on a DS that targets
   Vue — use this skill.
-pinned_version: "3.5.30"
-pinned_date: "2026-03-26"
-changelog_url: "https://github.com/vuejs/core/releases"
-aliases: [fw-vue]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [vue 3, vue files]
+aliases:
+  - fw-vue
+metadata:
+  synapse.pinned_version: "3.5.30"
+  synapse.pinned_date: "2026-03-26"
+  synapse.changelog_url: "https://github.com/vuejs/core/releases"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "vue 3, vue files"
 ---
 
 # Vue.js — Framework Skill

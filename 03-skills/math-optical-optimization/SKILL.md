@@ -14,13 +14,15 @@ description: >
   between geometry and human visual perception. This skill provides the
   optimization theory — not the curve math (math-bezier-spline-theory) or the
   shape topology (math-computational-geometry).
-aliases: [math-optical-optimization]
-spec_version: "2.0"
-tier: spoke
-domain: design
-hub: variable-icon-font-architect
-prerequisites: [variable-icon-font-architect]
-triggers: [overshoot calculation, stroke contrast modeling, counter area optimization for legibility, gradient descent for parameter fitting, energy minimization for curve smoothness, minimum curvature variation, laplacian smoothing of point sets, perceptual hashing for shape similarity]
+aliases:
+  - math-optical-optimization
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "variable-icon-font-architect"
+  synapse.prerequisites: "variable-icon-font-architect"
+  synapse.triggers: "overshoot calculation, stroke contrast modeling, counter area optimization for legibility, gradient descent for parameter fitting, energy minimization for curve smoothness, minimum curvature variation, laplacian smoothing of point sets, perceptual hashing for shape similarity"
 ---
 
 # Optical Optimization Mathematics

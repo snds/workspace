@@ -7,13 +7,15 @@ description: >
   root beneath gd-grid-and-layout, uid-spatial-composition, and spatial design.
   Triggers: layout, composition, grid, white space, alignment, balance, rhythm,
   spacing, visual relationships, negative space.
-aliases: [found-composition]
-triggers: [layout, composition, grid, white space, alignment, balance, rhythm, spacing, negative space, visual relationships]
-tier: foundation
-hub: design-foundations
-domain: design
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - found-composition
+metadata:
+  synapse.triggers: "layout, composition, grid, white space, alignment, balance, rhythm, spacing, negative space, visual relationships"
+  synapse.tier: "foundation"
+  synapse.hub: "design-foundations"
+  synapse.domain: "design"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Foundations — Composition

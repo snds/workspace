@@ -14,12 +14,14 @@ description: >
   architectural diagram legibility, form and geometry accuracy, window
   and glazing material quality, contextual fit of buildings in existing
   streetscapes or environments. Spoke of lead-visual-qa.
-aliases: [visual-qa-architecture]
-tier: cross-cutting
-domain: quality
-hub: lead-visual-qa
-spec_version: "2.0"
-triggers: [architectural renders, facade composition, material accuracy, pbr correctness in renders, structural plausibility, site context integration, hardscape rendering quality, time-of-day render quality]
+aliases:
+  - visual-qa-architecture
+metadata:
+  synapse.tier: "cross-cutting"
+  synapse.domain: "quality"
+  synapse.hub: "lead-visual-qa"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "architectural renders, facade composition, material accuracy, pbr correctness in renders, structural plausibility, site context integration, hardscape rendering quality, time-of-day render quality"
 ---
 
 # Visual QA — Architecture

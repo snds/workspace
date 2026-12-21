@@ -13,14 +13,18 @@ description: >
   DOM or code claims. Do NOT use for heuristic/experiential critique
   (lead-visual-qa), single-metric screenshot audits (visual-qa-toolkit), or
   photoreal render judgment (render-qa-toolkit).
-aliases: [visual-prove-engine, vqa-engine, prove-engine]
-triggers: [prove this build, cuespec, measured verdict, visual prove, rank builds, improvement ledger, visual trajectory, jank check, frame sequence analysis, action-effect, planted defects, visual calibration, self-critical visual, vqa capture, capture this url, write capture manifest, assistance off, does the screenshot really match, rank these builds, visual improvement loop, the code says it renders but does it]
-tier: cross-cutting
-domain: quality
-hub: lead-visual-qa
-related: [visual-qa-toolkit, render-qa-toolkit, native-visual-eval, interactive-capture-eval, visual-reference-replication, reference-video-review, play-prove, gd-generation-tooling, close-out]
-requires: [python-imaging, ffmpeg, nvidia-flip, dreamsim, gltf-validator, tesseract, geometric-foundation-model, playwright]
-spec_version: "2.1"
+aliases:
+  - visual-prove-engine
+  - vqa-engine
+  - prove-engine
+metadata:
+  synapse.triggers: "prove this build, cuespec, measured verdict, visual prove, rank builds, improvement ledger, visual trajectory, jank check, frame sequence analysis, action-effect, planted defects, visual calibration, self-critical visual, vqa capture, capture this url, write capture manifest, assistance off, does the screenshot really match, rank these builds, visual improvement loop, the code says it renders but does it"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "quality"
+  synapse.hub: "lead-visual-qa"
+  synapse.related: "visual-qa-toolkit, render-qa-toolkit, native-visual-eval, interactive-capture-eval, visual-reference-replication, reference-video-review, play-prove, gd-generation-tooling, close-out"
+  synapse.requires: "python-imaging, ffmpeg, nvidia-flip, dreamsim, gltf-validator, tesseract, geometric-foundation-model, playwright"
+  synapse.spec_version: "3.0"
 ---
 
 # Visual Prove Engine

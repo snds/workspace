@@ -10,16 +10,18 @@ description: >
   evaluating Web Components as a distribution format. If the user mentions "Web
   Components", "custom elements", "Shadow DOM", "Lit", "lit-element", "::part",
   or framework-agnostic components — use this skill.
-pinned_version: "Lit 3.3.2"
-pinned_date: "2026-03-26"
-changelog_url: "https://github.com/lit/lit/releases"
-aliases: [fw-web-components]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [web components, custom elements, shadow dom, framework-agnostic design system components, lit-element]
+aliases:
+  - fw-web-components
+metadata:
+  synapse.pinned_version: "Lit 3.3.2"
+  synapse.pinned_date: "2026-03-26"
+  synapse.changelog_url: "https://github.com/lit/lit/releases"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "web components, custom elements, shadow dom, framework-agnostic design system components, lit-element"
 ---
 
 # Web Components / Lit — Framework Skill

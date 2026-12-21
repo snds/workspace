@@ -5,14 +5,16 @@ description: >
   shadows; bias and light leakage; cascade swimming under camera move. Use when shadows swim,
   peter-pan, acne, or soft-contact looks wrong in motion. Triggers: CSM, cascaded shadows, PCSS,
   contact hardening, VSM, shadow bias, shadow acne, peter panning, cascade swimming, RT shadows.
-aliases: [shadow-quality-craft]
-triggers: [csm, cascaded shadow, cascade shadow, pcss, contact hardening, vsm, variance shadow, shadow bias, shadow acne, peter panning, cascade swimming, rt shadows, ray traced shadows, soft shadows, shadow map]
-tier: spoke
-hub: realtime-visual-craft
-domain: imaging
-related: [img-photoreal-rendering, interactive-capture-eval, dynamic-gi-production, realtime-render-performance, adapter-webgpu-three]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - shadow-quality-craft
+metadata:
+  synapse.triggers: "csm, cascaded shadow, cascade shadow, pcss, contact hardening, vsm, variance shadow, shadow bias, shadow acne, peter panning, cascade swimming, rt shadows, ray traced shadows, soft shadows, shadow map"
+  synapse.tier: "spoke"
+  synapse.hub: "realtime-visual-craft"
+  synapse.domain: "imaging"
+  synapse.related: "img-photoreal-rendering, interactive-capture-eval, dynamic-gi-production, realtime-render-performance, adapter-webgpu-three"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Shadow Quality Craft

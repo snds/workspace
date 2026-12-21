@@ -17,13 +17,15 @@ description: >
   divergence where it matters. Not for: application-level entity modeling
   (be-data-modeling), analytical pipeline schema design (dsci-data-engineering),
   or Redis/cache patterns (be-caching-performance).
-aliases: [be-relational-db]
-tier: spoke
-domain: engineering
-hub: lead-backend-engineer
-prerequisites: [lead-backend-engineer]
-spec_version: "2.0"
-triggers: [denormalization tradeoffs, query performance, explain analyze, join strategies, n+1 queries, cte vs subquery, window functions, index bloat, vacuum, autovacuum tuning]
+aliases:
+  - be-relational-db
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-backend-engineer"
+  synapse.prerequisites: "lead-backend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "denormalization tradeoffs, query performance, explain analyze, join strategies, n+1 queries, cte vs subquery, window functions, index bloat, vacuum, autovacuum tuning"
 ---
 
 # Be: Relational Database

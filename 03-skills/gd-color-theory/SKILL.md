@@ -11,14 +11,16 @@ description: >
   WCAG color contrast, APCA, or design system color token architecture. This
   skill is the upstream rationale for all color decisions in brand, print, UI,
   and design systems.
-aliases: [gd-color-theory]
-tier: spoke
-domain: design
-hub: lead-graphic-designer
-prerequisites: [lead-graphic-designer, found-color]
-governed_by: [a11y-visual]
-spec_version: "2.0"
-triggers: [color models, pantone]
+aliases:
+  - gd-color-theory
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-graphic-designer"
+  synapse.prerequisites: "lead-graphic-designer, found-color"
+  synapse.governed_by: "a11y-visual"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "color models, pantone"
 ---
 
 # GD — Color Theory

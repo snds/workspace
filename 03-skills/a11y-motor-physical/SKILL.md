@@ -12,12 +12,15 @@ description: >
   pointer precision, drag and drop alternatives, single pointer, WCAG 2.1.1, WCAG
   2.1.2, WCAG 2.4.3, WCAG 2.5.3, WCAG 2.5.7, WCAG 2.5.8, keyboard shortcut, sticky
   keys, dwell activation, eye tracking pointer.
-aliases: [a11y-motor-physical, ux-accessibility]
-tier: cross-cutting
-domain: accessibility
-hub: lead-accessibility-architect
-spec_version: "2.0"
-triggers: [focus order, tab order, keyboard navigation, focus trap, keyboard access]
+aliases:
+  - a11y-motor-physical
+  - ux-accessibility
+metadata:
+  synapse.tier: "cross-cutting"
+  synapse.domain: "accessibility"
+  synapse.hub: "lead-accessibility-architect"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "focus order, tab order, keyboard navigation, focus trap, keyboard access"
 ---
 
 # a11y-motor-physical

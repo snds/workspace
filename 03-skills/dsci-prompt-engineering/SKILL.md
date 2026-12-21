@@ -14,13 +14,15 @@ description: >
   prompts that hold up in production at scale.
   This skill covers prompt engineering craft — not NLP/LLM pipeline architecture
   (dsci-nlp-llm), not LLM as a product decision (pm-platform-api).
-hub: lead-data-scientist
-aliases: [dsci-prompt-engineering]
-spec_version: "2.0"
-tier: spoke
-domain: data
-prerequisites: [lead-data-scientist]
-triggers: [system prompt architecture, prompt versioning, few-shot example design, dynamic few-shot retrieval, output format contracts, json schema enforcement, structured output, evaluation harness design, rouge, bertscore, zero-shot cot, self-consistency sampling, tree of thought]
+aliases:
+  - dsci-prompt-engineering
+metadata:
+  synapse.hub: "lead-data-scientist"
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "data"
+  synapse.prerequisites: "lead-data-scientist"
+  synapse.triggers: "system prompt architecture, prompt versioning, few-shot example design, dynamic few-shot retrieval, output format contracts, json schema enforcement, structured output, evaluation harness design, rouge, bertscore, zero-shot cot, self-consistency sampling, tree of thought"
 ---
 
 # DSci: Prompt Engineering

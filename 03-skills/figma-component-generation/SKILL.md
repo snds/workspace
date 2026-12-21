@@ -7,15 +7,17 @@ description: >
   Style axes are variable modes (load figma-modes-for-variants); catalog entries go in a
   named section with no AABB overlap. Bind semantic + theme/mode tokens — never Color/*
   primitives.
-aliases: [figma-component-generation]
-triggers: [component set, figma variants, generate component, variant combination, auto-layout component, library component, section overlap, catalog section, variants as modes]
-tier: spoke
-domain: design
-hub: figma
-prerequisites: [figma]
-related: [design-engineer, figma-modes-for-variants]
-defers_to: [figma, design-engineer]
-spec_version: "2.4"
+aliases:
+  - figma-component-generation
+metadata:
+  synapse.triggers: "component set, figma variants, generate component, variant combination, auto-layout component, library component, section overlap, catalog section, variants as modes"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "figma"
+  synapse.prerequisites: "figma"
+  synapse.related: "design-engineer, figma-modes-for-variants"
+  synapse.defers_to: "figma, design-engineer"
+  synapse.spec_version: "3.0"
 ---
 
 # Figma Component and Variant Generation

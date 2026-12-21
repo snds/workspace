@@ -12,13 +12,15 @@ description: >
   context providers in compound components, merge refs, or any question about
   how to structure and expose component APIs in an enterprise design system
   context.
-aliases: [fe-component-architecture]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [component api design, compound components, headless ui, polymorphic components, controlled vs uncontrolled, class-variance-authority, render props]
+aliases:
+  - fe-component-architecture
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "component api design, compound components, headless ui, polymorphic components, controlled vs uncontrolled, class-variance-authority, render props"
 ---
 
 # FE Component Architecture

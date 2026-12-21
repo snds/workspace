@@ -10,16 +10,18 @@ description: >
   artifacts targeting a shadcn-based stack. If the user mentions "shadcn", "shadcn/ui",
   or is working with a Next.js/Vite project that uses the shadcn component model — use
   this skill.
-pinned_version: "4.0.0 (CLI v4)"
-pinned_date: "2026-03-26"
-changelog_url: "https://ui.shadcn.com/docs/changelog"
-aliases: [fw-shadcn]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [shadcn, shadcn/ui, shadcn ui]
+aliases:
+  - fw-shadcn
+metadata:
+  synapse.pinned_version: "4.0.0 (CLI v4)"
+  synapse.pinned_date: "2026-03-26"
+  synapse.changelog_url: "https://ui.shadcn.com/docs/changelog"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "shadcn, shadcn/ui, shadcn ui"
 ---
 
 # shadcn/ui — Framework Skill

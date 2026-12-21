@@ -10,16 +10,18 @@ description: >
   or target multiple frameworks. If the user mentions "CSS Modules", ".module.css",
   "Vanilla Extract", "@vanilla-extract/css", "zero-runtime CSS", or "scoped CSS" —
   use this skill.
-pinned_version: "vanilla-extract@1.20.0"
-pinned_date: "2026-03-26"
-changelog_url: "https://github.com/vanilla-extract-css/vanilla-extract/releases"
-aliases: [fw-css-modules]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [css modules, vanilla extract, zero-runtime css, scoped css, module.css]
+aliases:
+  - fw-css-modules
+metadata:
+  synapse.pinned_version: "vanilla-extract@1.20.0"
+  synapse.pinned_date: "2026-03-26"
+  synapse.changelog_url: "https://github.com/vanilla-extract-css/vanilla-extract/releases"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "css modules, vanilla extract, zero-runtime css, scoped css, module.css"
 ---
 
 # CSS Modules & Vanilla Extract — Framework Skill

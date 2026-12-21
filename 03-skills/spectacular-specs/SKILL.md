@@ -7,17 +7,20 @@ description: >-
   into Figma, or check a system against the schema. Triggers: spectacular, specs cli, specs 2, specs
   plugin, anova, specs schema, spec readiness. Not for prose handoff docs (figma-design-specs) or
   deciding what a system should be (ds-advisor).
-aliases: [spectacular-specs, spectacular]
-triggers: [spectacular, specs cli, specs 2, specs plugin, anova, specs schema, spec readiness, specs-from-figma]
-tier: spoke
-hub: figma
-domain: design
-prerequisites: [figma]
-related: [ds-advisor, figma-modes-for-variants, figma-source-audit, figma-design-specs]
-requires: [figma-mcp, specs-cli]
-defers_to: [ds-advisor, figma]
-rigor_role: measurement
-spec_version: "2.2"
+aliases:
+  - spectacular-specs
+  - spectacular
+metadata:
+  synapse.triggers: "spectacular, specs cli, specs 2, specs plugin, anova, specs schema, spec readiness, specs-from-figma"
+  synapse.tier: "spoke"
+  synapse.hub: "figma"
+  synapse.domain: "design"
+  synapse.prerequisites: "figma"
+  synapse.related: "ds-advisor, figma-modes-for-variants, figma-source-audit, figma-design-specs"
+  synapse.requires: "figma-mcp, specs-cli"
+  synapse.defers_to: "ds-advisor, figma"
+  synapse.rigor_role: "measurement"
+  synapse.spec_version: "3.0"
 ---
 
 # Spectacular specs

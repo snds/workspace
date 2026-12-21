@@ -11,15 +11,16 @@ description: >
   correctly* for interpolation-safe output. This skill covers the craft of
   drawing — not what to draw (lead-icon-artist) or how to compile it
   (lead-technical-digital-artist).
-aliases: [lead-vector-designer]
-tier: hub
-domain: design
-area: vector-illustration
-prerequisites: [design-foundations]
-related: [lead-icon-artist, lead-technical-digital-artist, variable-icon-font-architect, gd-display-graphics, motion-graphic-systems, gd-generation-tooling]
-triggers: [vector designer, bezier path, svg illustration]
-spec_version: "2.0"
-
+aliases:
+  - lead-vector-designer
+metadata:
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.area: "vector-illustration"
+  synapse.prerequisites: "design-foundations"
+  synapse.related: "lead-icon-artist, lead-technical-digital-artist, variable-icon-font-architect, gd-display-graphics, motion-graphic-systems, gd-generation-tooling"
+  synapse.triggers: "vector designer, bezier path, svg illustration"
+  synapse.spec_version: "3.0"
 ---
 
 # Lead Vector Designer

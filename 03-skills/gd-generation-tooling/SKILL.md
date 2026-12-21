@@ -8,25 +8,20 @@ description: >
   constructed surface. Not the drawing language (gd-display-graphics), not
   photo/editorial art direction (gd-image-composition), not brand IP
   (gd-brand-identity), not Literal IR (visual-reference-replication).
-aliases: [gd-generation-tooling]
-triggers:
-  - generate svg
-  - live svg
-  - display grammar
-  - illustration generation
-  - graphic generation
-  - flattened png
-  - emit hud
-tier: spoke
-domain: design
-hub: lead-graphic-designer
-prerequisites: [lead-graphic-designer]
-related: [gd-display-graphics, gd-image-composition, gd-brand-identity, lead-vector-designer, visual-qa-graphic-design, visual-reference-replication, visual-prove-engine]
-governed_by: [visual-qa-graphic-design]
-defers_to: [lead-graphic-designer, visual-reference-replication, framework-06]
-rigor_role: measurement
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - gd-generation-tooling
+metadata:
+  synapse.triggers: "generate svg, live svg, display grammar, illustration generation, graphic generation, flattened png, emit hud"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-graphic-designer"
+  synapse.prerequisites: "lead-graphic-designer"
+  synapse.related: "gd-display-graphics, gd-image-composition, gd-brand-identity, lead-vector-designer, visual-qa-graphic-design, visual-reference-replication, visual-prove-engine"
+  synapse.governed_by: "visual-qa-graphic-design"
+  synapse.defers_to: "lead-graphic-designer, visual-reference-replication, framework-06"
+  synapse.rigor_role: "measurement"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # GD — Generation Tooling

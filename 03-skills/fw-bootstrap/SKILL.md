@@ -9,16 +9,18 @@ description: >
   projects, or when the target stack uses Bootstrap. If the user mentions "Bootstrap",
   "BS5", "bootstrap.css", "bootstrap-sass", or Bootstrap component names — use this
   skill.
-pinned_version: "5.3.8"
-pinned_date: "2026-03-26"
-changelog_url: "https://github.com/twbs/bootstrap/releases"
-aliases: [fw-bootstrap]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [bootstrap, bootstrap.css, bootstrap-sass]
+aliases:
+  - fw-bootstrap
+metadata:
+  synapse.pinned_version: "5.3.8"
+  synapse.pinned_date: "2026-03-26"
+  synapse.changelog_url: "https://github.com/twbs/bootstrap/releases"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "bootstrap, bootstrap.css, bootstrap-sass"
 ---
 
 # Bootstrap — Framework Skill

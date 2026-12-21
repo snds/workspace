@@ -13,13 +13,15 @@ description: >
   API contract design for your own REST/GraphQL API (be-api-design), or
   event-driven architecture patterns within your service boundary
   (be-service-architecture covers sagas and CQRS).
-aliases: [be-integration-patterns]
-tier: spoke
-domain: engineering
-hub: lead-backend-engineer
-prerequisites: [lead-backend-engineer]
-spec_version: "2.0"
-triggers: [outbound webhook delivery guarantees, hmac-sha256 signature verification, webhook retry, dead letter queues, fat vs. thin event payloads, webhook management ui requirements, kafka topic design, partition strategy, consumer group patterns, kafka offset management, at-least-once processing, schema registry, avro, protobuf, kafka exactly-once semantics, topic retention policy, compacted topics, rabbitmq work queues, sqs/sns fan-out, priority queues, bff pattern, api aggregation gateway, consumer-driven contract testing, pact, additive vs. breaking data contract changes, ipaas platforms, zapier, workato, mulesoft, boomi]
+aliases:
+  - be-integration-patterns
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-backend-engineer"
+  synapse.prerequisites: "lead-backend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "outbound webhook delivery guarantees, hmac-sha256 signature verification, webhook retry, dead letter queues, fat vs. thin event payloads, webhook management ui requirements, kafka topic design, partition strategy, consumer group patterns, kafka offset management, at-least-once processing, schema registry, avro, protobuf, kafka exactly-once semantics, topic retention policy, compacted topics, rabbitmq work queues, sqs/sns fan-out, priority queues, bff pattern, api aggregation gateway, consumer-driven contract testing, pact, additive vs. breaking data contract changes, ipaas platforms, zapier, workato, mulesoft, boomi"
 ---
 
 # Be: Integration Patterns

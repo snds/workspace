@@ -10,14 +10,16 @@ description: >
   neutral color design for surfaces, or "does this color choice work?" This spoke
   owns the design decisions. Token architecture that encodes these decisions lives
   in ds-advisor. Part of the lead-ui-designer hub skill network.
-aliases: [uid-color-for-ui]
-triggers: [status color, status colors, semantic color, semantic colors, validation state, error color, warning color, dark mode color, dark-mode palette, colorblind-safe, color palette, ui color, contrast-color, dark mode palette, ui palette]
-tier: spoke
-domain: design
-hub: lead-ui-designer
-prerequisites: [lead-ui-designer, found-color]
-governed_by: [a11y-visual]
-spec_version: "2.0"
+aliases:
+  - uid-color-for-ui
+metadata:
+  synapse.triggers: "status color, status colors, semantic color, semantic colors, validation state, error color, warning color, dark mode color, dark-mode palette, colorblind-safe, color palette, ui color, contrast-color, dark mode palette, ui palette"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-ui-designer"
+  synapse.prerequisites: "lead-ui-designer, found-color"
+  synapse.governed_by: "a11y-visual"
+  synapse.spec_version: "3.0"
 ---
 
 # UID: Color for UI

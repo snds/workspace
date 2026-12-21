@@ -14,13 +14,15 @@ description: >
   should be decomposed, communicate, and fail safely. Not for: Kafka and
   message queue implementation details (be-integration-patterns), API contract
   design (be-api-design), or authentication between services (be-auth-patterns).
-aliases: [be-service-architecture]
-tier: spoke
-domain: engineering
-hub: lead-backend-engineer
-prerequisites: [lead-backend-engineer]
-spec_version: "2.0"
-triggers: [strangler fig pattern, ddd bounded contexts, event sourcing, saga pattern, cqrs, circuit breaker, compensating transactions, distributed monolith]
+aliases:
+  - be-service-architecture
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-backend-engineer"
+  synapse.prerequisites: "lead-backend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "strangler fig pattern, ddd bounded contexts, event sourcing, saga pattern, cqrs, circuit breaker, compensating transactions, distributed monolith"
 ---
 
 # Be: Service Architecture

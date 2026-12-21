@@ -11,14 +11,18 @@ description: >
   agent code, one ledger, and one context profile, so a personal lane and an
   employer lane can never see each other. Adapted from Nate B. Jones' Open Engine
   (unlock-ai.natebjones.com/open-engine).
-aliases: [open-agent-engine, open-engine, agent-queue]
-triggers: [open engine, agent engine, agent queue, run the queue, queue runner, agent ledger, agent receipts, claim a task, agent todo, agent needs input, status ledger]
-tier: cross-cutting
-domain: workspace
-related: [workspace-bootstrap, harness-map, mission-fit, side-chat-handback, intent-coordination]
-requires: [linear-mcp]
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - open-agent-engine
+  - open-engine
+  - agent-queue
+metadata:
+  synapse.triggers: "open engine, agent engine, agent queue, run the queue, queue runner, agent ledger, agent receipts, claim a task, agent todo, agent needs input, status ledger"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "workspace"
+  synapse.related: "workspace-bootstrap, harness-map, mission-fit, side-chat-handback, intent-coordination"
+  synapse.requires: "linear-mcp"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Open Agent Engine

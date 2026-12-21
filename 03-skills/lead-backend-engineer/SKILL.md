@@ -10,14 +10,15 @@ description: >
   migrations, multi-tenancy, or any backend engineering concern in a production
   enterprise SaaS context. Also trigger on any question about making a backend
   system correct, fast, and maintainable at scale.
-aliases: [lead-backend-engineer]
-tier: hub
-domain: engineering
-area: backend
-triggers: [backend engineer, api contract, service boundary, relational database, PostgreSQL, MySQL, microservices, monolith decomposition, bounded contexts, OAuth 2.0, SAML, enterprise SSO, Redis, performance optimization, webhooks, event streaming, Kafka, message queues, schema design, ORM, query optimization, REST API, GraphQL, gRPC, audit trails, SLO design, "how should I model this", "what's the right API shape", database design, "how do I handle multi-tenancy", "what auth flow", cache invalidation, zero-downtime migration, event-driven]
-spec_version: "2.0"
-prerequisites: [eng-foundations]
-
+aliases:
+  - lead-backend-engineer
+metadata:
+  synapse.tier: "hub"
+  synapse.domain: "engineering"
+  synapse.area: "backend"
+  synapse.triggers: "backend engineer, api contract, service boundary, relational database, PostgreSQL, MySQL, microservices, monolith decomposition, bounded contexts, OAuth 2.0, SAML, enterprise SSO, Redis, performance optimization, webhooks, event streaming, Kafka, message queues, schema design, ORM, query optimization, REST API, GraphQL, gRPC, audit trails, SLO design, how should I model this, what's the right API shape, database design, how do I handle multi-tenancy, what auth flow, cache invalidation, zero-downtime migration, event-driven"
+  synapse.spec_version: "3.0"
+  synapse.prerequisites: "eng-foundations"
 ---
 
 # Lead Backend Engineer

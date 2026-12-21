@@ -11,16 +11,18 @@ description: >
   generation, or mapping Radix Colors as primitives in a 3-tier token model. If the
   user mentions "Radix Colors", "@radix-ui/colors", color scales with 12 steps, or
   accessible color systems — use this skill.
-pinned_version: "3.0.0"
-pinned_date: "2026-03-26"
-changelog_url: "https://github.com/radix-ui/colors/releases"
-aliases: [fw-radix-colors]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [radix colors, color scale generation]
+aliases:
+  - fw-radix-colors
+metadata:
+  synapse.pinned_version: "3.0.0"
+  synapse.pinned_date: "2026-03-26"
+  synapse.changelog_url: "https://github.com/radix-ui/colors/releases"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "radix colors, color scale generation"
 ---
 
 # Radix UI Colors — Framework Skill

@@ -9,13 +9,15 @@ description: >
   enable/disable, loading/loaded, error/success), skeleton-to-content transitions,
   micro-interaction design, enter/exit direction conventions, transition duration
   selection, or any question about how a specific UI element or view should move.
-aliases: [motion-transitions]
-tier: spoke
-domain: design
-hub: lead-motion-designer
-prerequisites: [lead-motion-designer]
-spec_version: "2.0"
-triggers: [page transitions, view transitions, shared element transitions, drawer slide, dropdown animation, tooltip animation, skeleton-to-content transitions, micro-interaction design]
+aliases:
+  - motion-transitions
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-motion-designer"
+  synapse.prerequisites: "lead-motion-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "page transitions, view transitions, shared element transitions, drawer slide, dropdown animation, tooltip animation, skeleton-to-content transitions, micro-interaction design"
 ---
 
 # Motion Transitions

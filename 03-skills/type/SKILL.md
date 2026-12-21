@@ -14,24 +14,24 @@ description: >-
   Not for icon-font/variable-icon work (use variable-icon-font-architect), not for
   judging a rendered page's type (use /qa), and not for general DS token decisions
   (use /ds — though type tokens are shared territory; this hub owns the type-scale logic).
+license: Apache-2.0
 user-invocable: true
 argument-hint: "[spec|audit|generate|document] [target: type-system|font-file|component|url|copy] [--lens scale|pairing|metrics|opentype|variable|multiscript|screen] [--out <path>] [--dry]"
-license: Apache-2.0
+aliases:
+  - type
 metadata:
-  hub: true
-  family: typography
-  poc: false
-  version: 0.1.0
-aliases: [type]
-triggers: [type scale, type design, typeface pairing, typographic system, variable font axes, kerning/spacing, typeset this, type for screens]
-related: [close-out]
-governed_by: [qa]
-rigor_role: command-hub
-spec_version: "2.2"
-tier: hub
-domain: design
-prerequisites: [design-foundations]
-
+  hub: "true"
+  family: "typography"
+  poc: "false"
+  version: "0.1.0"
+  synapse.triggers: "type scale, type design, typeface pairing, typographic system, variable font axes, kerning/spacing, typeset this, type for screens"
+  synapse.related: "close-out"
+  synapse.governed_by: "qa"
+  synapse.rigor_role: "command-hub"
+  synapse.spec_version: "3.0"
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.prerequisites: "design-foundations"
 ---
 
 # /type — Typography Hub

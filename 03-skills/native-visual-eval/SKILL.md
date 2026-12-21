@@ -11,13 +11,15 @@ description: >
   native BLOCKS (chunk + Read each). Pairs with `visual-qa-toolkit` (measurement) and `lead-visual-qa`
   (judgment) — capture native FIRST, then measure/judge. Standalone: does NOT require loading the
   visual-QA hub.
-aliases: [native-visual-eval]
-triggers: [native resolution, high-res screenshot, downsample, downscaled, capture and chunk, 1:1 pixels, canvas readback, preservedrawingbuffer, banding, aliasing, grain, dither, moire, zoom in, full res, pixel-level, retina, screenshot looks low-res, posterization, stroke weight, corner radii, sub-pixel alignment, spacing precision, small-text legibility, compression artifacts, is the banding gone, is the artifact gone, zoom in and check, shader review, render review, pixel-level finish check]
-tier: cross-cutting
-domain: quality
-related: [visual-qa-toolkit, lead-visual-qa, reference-video-review, render-qa-toolkit, close-out]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - native-visual-eval
+metadata:
+  synapse.triggers: "native resolution, high-res screenshot, downsample, downscaled, capture and chunk, 1:1 pixels, canvas readback, preservedrawingbuffer, banding, aliasing, grain, dither, moire, zoom in, full res, pixel-level, retina, screenshot looks low-res, posterization, stroke weight, corner radii, sub-pixel alignment, spacing precision, small-text legibility, compression artifacts, is the banding gone, is the artifact gone, zoom in and check, shader review, render review, pixel-level finish check"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "quality"
+  synapse.related: "visual-qa-toolkit, lead-visual-qa, reference-video-review, render-qa-toolkit, close-out"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Native-Resolution Visual Evaluation

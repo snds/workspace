@@ -7,13 +7,15 @@ description: >
   client-side and WebFetch returns empty/partial HTML. Cross-cutting utility for research, scraping,
   competitive teardown, and end-to-end UI checks. Triggers: browser automation, scrape, headless
   browser, agent-browser, CDP, click through, log in to, fill form, infinite scroll, SPA, JS-rendered.
-aliases: [web-automation]
-triggers: [browser automation, scrape, web scraping, headless browser, agent-browser, cdp, click through the, log in, fill form, infinite scroll, spa, js-rendered, dynamic page, accessibility tree snapshot]
-tier: cross-cutting
-domain: engineering
-surfaces: ["*"]
-requires: [agent-browser]
-spec_version: "2.1"
+aliases:
+  - web-automation
+metadata:
+  synapse.triggers: "browser automation, scrape, web scraping, headless browser, agent-browser, cdp, click through the, log in, fill form, infinite scroll, spa, js-rendered, dynamic page, accessibility tree snapshot"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "engineering"
+  synapse.surfaces: "*"
+  synapse.requires: "agent-browser"
+  synapse.spec_version: "3.0"
 ---
 
 # Web Automation (agent-browser)

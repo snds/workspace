@@ -5,14 +5,16 @@ description: >
   compaction folds it into session-log.md), updates project-context.md, runs skills sync, commits
   and pushes to Git, then prunes merged branches we authored. Invoked as /session-end or triggered
   by "end of session" / "wrap up" / "done for today".
-aliases: [session-end]
-triggers: ["/session-end", "end of session", "end the session", "session done", "done for today", "logging off", "let's close out"]
-tier: cross-cutting
-rigor_role: command-hub
-domain: workspace
-related: [side-chat-handback, reconcile, self-improve, open-agent-engine, mission-fit]
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - session-end
+metadata:
+  synapse.triggers: "/session-end, end of session, end the session, session done, done for today, logging off, let's close out"
+  synapse.tier: "cross-cutting"
+  synapse.rigor_role: "command-hub"
+  synapse.domain: "workspace"
+  synapse.related: "side-chat-handback, reconcile, self-improve, open-agent-engine, mission-fit"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # /session-end — Close out the session cleanly

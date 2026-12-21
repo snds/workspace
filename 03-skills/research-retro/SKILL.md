@@ -6,14 +6,16 @@ description: >
   method, the depth calibration notes, a research-check fixture, a Synapse harness proposal, a
   rule-of-three row, or a self-improve mint. Use for a research retro, research lessons learned,
   or improving the research harness, skills or workspace from research done.
-aliases: [research-retro]
-triggers: [research retro, research lessons, improve the research harness, what did this research teach]
-tier: spoke
-domain: research
-hub: lead-research
-prerequisites: [lead-research]
-related: [self-improve, close-out]
-spec_version: "2.0"
+aliases:
+  - research-retro
+metadata:
+  synapse.triggers: "research retro, research lessons, improve the research harness, what did this research teach"
+  synapse.tier: "spoke"
+  synapse.domain: "research"
+  synapse.hub: "lead-research"
+  synapse.prerequisites: "lead-research"
+  synapse.related: "self-improve, close-out"
+  synapse.spec_version: "3.0"
 ---
 
 # Research Retro

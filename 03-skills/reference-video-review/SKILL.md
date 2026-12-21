@@ -6,13 +6,15 @@ description: >
   The disciplined way to answer "make it look like that" when the target is a video. Spoke of the
   visual-QA toolkit. Triggers: reference video, extract frames, ffmpeg, yt-dlp, triage frames,
   frame extraction, video reference, screen recording review, motion reference, fly-through reference.
-aliases: [reference-video-review]
-triggers: [reference video, extract frames, ffmpeg, yt-dlp, triage frames, frame extraction, video reference, screen recording review, motion reference, flythrough reference, storyboard from video, pair audio to frames]
-tier: spoke
-hub: visual-qa-toolkit
-domain: quality
-requires: [ffmpeg, yt-dlp]
-spec_version: "2.1"
+aliases:
+  - reference-video-review
+metadata:
+  synapse.triggers: "reference video, extract frames, ffmpeg, yt-dlp, triage frames, frame extraction, video reference, screen recording review, motion reference, flythrough reference, storyboard from video, pair audio to frames"
+  synapse.tier: "spoke"
+  synapse.hub: "visual-qa-toolkit"
+  synapse.domain: "quality"
+  synapse.requires: "ffmpeg, yt-dlp"
+  synapse.spec_version: "3.0"
 ---
 
 # Reference Video Review

@@ -6,12 +6,14 @@ description: >
   feasibility/usability lenses. The shared root beneath product strategy, discovery,
   roadmap, and metrics work. Load BEFORE the product hub or its spokes. Triggers:
   product strategy, outcomes, JTBD, prioritization, discovery, product principles.
-aliases: [product-foundations]
-triggers: [product strategy, outcomes over output, jobs to be done, jtbd, prioritization, discovery, product principles, value proposition]
-tier: foundation
-domain: product
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - product-foundations
+metadata:
+  synapse.triggers: "product strategy, outcomes over output, jobs to be done, jtbd, prioritization, discovery, product principles, value proposition"
+  synapse.tier: "foundation"
+  synapse.domain: "product"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Product Foundations

@@ -4,13 +4,15 @@ description: >
   Merges Session Blocks from multiple concurrent sessions (different machines, same day) into
   clean updates for session-log.md and project-context.md. Invoked as /reconcile or triggered by
   "reconcile sessions" / "end of day sync" / "merge sessions".
-aliases: [reconcile]
-triggers: ["/reconcile", "end of day sync", "merge sessions", "consolidate sessions"]
-tier: cross-cutting
-domain: workspace
-related: [session-end, workspace-bootstrap]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - reconcile
+metadata:
+  synapse.triggers: "/reconcile, end of day sync, merge sessions, consolidate sessions"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "workspace"
+  synapse.related: "session-end, workspace-bootstrap"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # /reconcile — Cross-machine session merge

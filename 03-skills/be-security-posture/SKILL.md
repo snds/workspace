@@ -15,13 +15,15 @@ description: >
   SOC 2 Type II operational requirements as they apply to engineering decisions.
   Not for: authentication flow design (be-auth-patterns), infrastructure-level
   network security, or penetration testing methodology.
-hub: lead-backend-engineer
-aliases: [be-security-posture]
-tier: spoke
-domain: engineering
-prerequisites: [lead-backend-engineer]
-spec_version: "2.0"
-triggers: [horizontal privilege escalation, aws secrets manager, secret rotation patterns, lock file integrity, gcp secret manager]
+aliases:
+  - be-security-posture
+metadata:
+  synapse.hub: "lead-backend-engineer"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.prerequisites: "lead-backend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "horizontal privilege escalation, aws secrets manager, secret rotation patterns, lock file integrity, gcp secret manager"
 ---
 
 # Be: Security Posture

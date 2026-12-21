@@ -8,15 +8,17 @@ description: >
   beneath nebulae, dust, fog, and god rays. Triggers: volumetric, raymarching, density field,
   participating media, beer-lambert, scattering, phase function, froxel, volumetric fog, god
   rays, nebula rendering, 3d texture, signed distance, ray march.
-aliases: [vfx-volumetrics]
-triggers: [volumetric, raymarching, density field, participating media, beer-lambert, scattering, phase function, froxel, volumetric fog, god rays, nebula rendering, 3d texture, ray march]
-tier: spoke
-hub: threejs-vfx-atmosphere
-domain: game
-prerequisites: [threejs-vfx-atmosphere, img-vfx]
-surfaces: ["*"]
-requires: [blender-mcp, blender-headless, blender-lab-mcp, fxhoudinimcp, yt]
-spec_version: "2.1"
+aliases:
+  - vfx-volumetrics
+metadata:
+  synapse.triggers: "volumetric, raymarching, density field, participating media, beer-lambert, scattering, phase function, froxel, volumetric fog, god rays, nebula rendering, 3d texture, ray march"
+  synapse.tier: "spoke"
+  synapse.hub: "threejs-vfx-atmosphere"
+  synapse.domain: "game"
+  synapse.prerequisites: "threejs-vfx-atmosphere, img-vfx"
+  synapse.surfaces: "*"
+  synapse.requires: "blender-mcp, blender-headless, blender-lab-mcp, fxhoudinimcp, yt"
+  synapse.spec_version: "3.0"
 ---
 
 # VFX — Volumetrics

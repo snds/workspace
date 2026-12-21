@@ -15,14 +15,15 @@ description: >
   "user research", "enterprise features", "go-to-market", "product metrics",
   "OKRs", "prioritization", "stakeholder alignment", "competitive analysis",
   "platform strategy", "API product", "enterprise SaaS PM".
-aliases: [lead-product-manager]
-tier: hub
-domain: product
-area: product-management
-triggers: [product decision, prioritization tradeoff, roadmap tradeoff]
-spec_version: "2.0"
-prerequisites: [product-foundations]
-
+aliases:
+  - lead-product-manager
+metadata:
+  synapse.tier: "hub"
+  synapse.domain: "product"
+  synapse.area: "product-management"
+  synapse.triggers: "product decision, prioritization tradeoff, roadmap tradeoff"
+  synapse.spec_version: "3.0"
+  synapse.prerequisites: "product-foundations"
 ---
 
 # Lead Product Manager

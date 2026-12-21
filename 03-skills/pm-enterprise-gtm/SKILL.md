@@ -12,13 +12,15 @@ description: >
   "GTM", "sales enablement", "ARR", "NRR", "NDR", "net dollar retention",
   "pricing", "packaging", "general availability", "GA", "limited availability",
   "beta", "customer advisory board", "CAB", "launch checklist".
-aliases: [pm-enterprise-gtm]
-spec_version: "2.0"
-tier: spoke
-domain: product
-hub: lead-product-manager
-prerequisites: [lead-product-manager]
-triggers: [feature launch, sales enablement, net dollar retention, general availability, limited availability, customer advisory board, launch checklist, planning a product launch]
+aliases:
+  - pm-enterprise-gtm
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "product"
+  synapse.hub: "lead-product-manager"
+  synapse.prerequisites: "lead-product-manager"
+  synapse.triggers: "feature launch, sales enablement, net dollar retention, general availability, limited availability, customer advisory board, launch checklist, planning a product launch"
 ---
 
 # PM Enterprise GTM

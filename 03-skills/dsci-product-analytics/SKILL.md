@@ -13,13 +13,15 @@ description: >
   users and accounts behave in the product and what that means for the business.
   This skill covers descriptive and predictive product analytics — not experiment
   design (dsci-experimentation), not production ML serving (dsci-ml-engineering).
-aliases: [dsci-product-analytics]
-spec_version: "2.0"
-tier: spoke
-domain: data
-hub: lead-data-scientist
-prerequisites: [lead-data-scientist]
-triggers: [aarrr metrics, activation rate, retention curves, churn cohorts, customer lifetime value, ltv modeling, expansion arr, funnel analysis]
+aliases:
+  - dsci-product-analytics
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "data"
+  synapse.hub: "lead-data-scientist"
+  synapse.prerequisites: "lead-data-scientist"
+  synapse.triggers: "aarrr metrics, activation rate, retention curves, churn cohorts, customer lifetime value, ltv modeling, expansion arr, funnel analysis"
 ---
 
 # DSci: Product Analytics

@@ -6,13 +6,15 @@ description: >
   and forward snowballing, a stopping rule, and a search log or PRISMA-style flow that lets
   someone repeat it. Use for a systematic review, a scoping review, a search strategy, snowballing,
   or "what has been written about this".
-aliases: [research-literature-review]
-triggers: [systematic review, scoping review, search strategy, snowballing, prisma, what has been written about]
-tier: spoke
-domain: research
-hub: lead-research
-prerequisites: [lead-research]
-spec_version: "2.0"
+aliases:
+  - research-literature-review
+metadata:
+  synapse.triggers: "systematic review, scoping review, search strategy, snowballing, prisma, what has been written about"
+  synapse.tier: "spoke"
+  synapse.domain: "research"
+  synapse.hub: "lead-research"
+  synapse.prerequisites: "lead-research"
+  synapse.spec_version: "3.0"
 ---
 
 # Research Literature Review

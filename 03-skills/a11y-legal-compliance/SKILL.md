@@ -13,12 +13,14 @@ description: >
   remediation priority, accessibility testing, screen reader testing, zoom testing,
   color blindness simulation, legal risk, Title II, Title III, Rehabilitation Act,
   Directive 2016/2102.
-aliases: [a11y-legal-compliance]
-tier: cross-cutting
-domain: accessibility
-hub: lead-accessibility-architect
-spec_version: "2.0"
-triggers: [wcag 2.1, wcag 2.2, wcag 3.0, americans with disabilities act, section 508, en 301 549, european accessibility act, eu web accessibility directive]
+aliases:
+  - a11y-legal-compliance
+metadata:
+  synapse.tier: "cross-cutting"
+  synapse.domain: "accessibility"
+  synapse.hub: "lead-accessibility-architect"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "wcag 2.1, wcag 2.2, wcag 3.0, americans with disabilities act, section 508, en 301 549, european accessibility act, eu web accessibility directive"
 ---
 
 # a11y-legal-compliance

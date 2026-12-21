@@ -9,15 +9,17 @@ description: >
   resolution, GPU-driven culling, reversed-Z + logarithmic depth, df64, input-latency reduction, and
   the honest WebGPU capability map. Load BEFORE any hero-body / heavy-scene renderer. Triggers:
   frame rate, 60fps, frame budget, input latency, frame pacing, frame cap, vsync, temporal upsampling.
-aliases: [realtime-render-performance]
-triggers: [frame rate, framerate, 60fps, 120fps, frame budget, frame time, frame pacing, input latency, input lag, input delay, frame cap, fps cap, vsync, refresh rate, responsiveness, taau, temporal upsampling, temporal anti-aliasing, dynamic resolution scaling, drs, gpu profiling, timestamp query, reversed-z, depth precision, df64, double precision emulation, hi-z occlusion culling, gpu-driven rendering, indirect draw, shader-f16, webgpu performance, overdraw]
-tier: spoke
-hub: lead-game-developer
-domain: game
-prerequisites: [webgpu-advanced-rendering, game-scale-traversal]
-related: [glsl-shader-architect, threejs-vfx-atmosphere, render-qa-toolkit]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - realtime-render-performance
+metadata:
+  synapse.triggers: "frame rate, framerate, 60fps, 120fps, frame budget, frame time, frame pacing, input latency, input lag, input delay, frame cap, fps cap, vsync, refresh rate, responsiveness, taau, temporal upsampling, temporal anti-aliasing, dynamic resolution scaling, drs, gpu profiling, timestamp query, reversed-z, depth precision, df64, double precision emulation, hi-z occlusion culling, gpu-driven rendering, indirect draw, shader-f16, webgpu performance, overdraw"
+  synapse.tier: "spoke"
+  synapse.hub: "lead-game-developer"
+  synapse.domain: "game"
+  synapse.prerequisites: "webgpu-advanced-rendering, game-scale-traversal"
+  synapse.related: "glsl-shader-architect, threejs-vfx-atmosphere, render-qa-toolkit"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Realtime Render Performance — the frame & latency spine (web-3D, WebGPU)

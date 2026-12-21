@@ -11,13 +11,15 @@ description: >
   incunabula to contemporary variable fonts, understanding why a specific typeface
   belongs to a project or doesn't, or any question about type history, cultural
   context, or classification. Spoke of `lead-type-designer`.
-aliases: [type-classification-history]
-tier: spoke
-domain: design
-hub: lead-type-designer
-prerequisites: [lead-type-designer]
-spec_version: "2.0"
-triggers: [typeface selection for a project, typeface pairing logic, vox-atypi system, type history]
+aliases:
+  - type-classification-history
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-type-designer"
+  synapse.prerequisites: "lead-type-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "typeface selection for a project, typeface pairing logic, vox-atypi system, type history"
 ---
 
 # Type Classification and History

@@ -7,14 +7,17 @@ description: >
   Figma URL/selection and wants it built. The reasoning lens is design-engineer; the mechanical read
   is the Figma Dev Mode MCP. Triggers: implement design, figma to code, build this component, generate
   code from figma, design to code, 1:1 fidelity, figma URL implement.
-aliases: [figma-design-to-code, figma-implement-design]
-triggers: [implement design, figma to code, build this component from figma, generate code from figma, design to code, 1:1 fidelity, figma url implement, dev mode handoff]
-tier: spoke
-hub: figma
-domain: design
-prerequisites: [figma]
-requires: [figma-mcp]
-spec_version: "2.1"
+aliases:
+  - figma-design-to-code
+  - figma-implement-design
+metadata:
+  synapse.triggers: "implement design, figma to code, build this component from figma, generate code from figma, design to code, 1:1 fidelity, figma url implement, dev mode handoff"
+  synapse.tier: "spoke"
+  synapse.hub: "figma"
+  synapse.domain: "design"
+  synapse.prerequisites: "figma"
+  synapse.requires: "figma-mcp"
+  synapse.spec_version: "3.0"
 ---
 
 # Figma — Design to Code

@@ -6,14 +6,16 @@ description: >
   Use when choosing GI technique, budgeting bounce light, diagnosing light leak / temporal
   instability, or mapping engine GI features to web. Triggers: DDGI, SSGI, ReSTIR, probe volume,
   irradiance volume, dynamic GI, bake vs dynamic, Lumen, APV, light probe grid.
-aliases: [dynamic-gi-production]
-triggers: [ddgi, ssgi, restir, probe volume, irradiance volume, dynamic gi, global illumination bake, bake vs dynamic, lumen, apv, light probe grid, irradiance probes, screen space gi, probe atlas]
-tier: spoke
-hub: realtime-visual-craft
-domain: imaging
-related: [img-photoreal-rendering, realtime-render-performance, adapter-webgpu-three, adapter-unreal, adapter-unity-hdrp, bake-orchestration, shadow-quality-craft]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - dynamic-gi-production
+metadata:
+  synapse.triggers: "ddgi, ssgi, restir, probe volume, irradiance volume, dynamic gi, global illumination bake, bake vs dynamic, lumen, apv, light probe grid, irradiance probes, screen space gi, probe atlas"
+  synapse.tier: "spoke"
+  synapse.hub: "realtime-visual-craft"
+  synapse.domain: "imaging"
+  synapse.related: "img-photoreal-rendering, realtime-render-performance, adapter-webgpu-three, adapter-unreal, adapter-unity-hdrp, bake-orchestration, shadow-quality-craft"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Dynamic GI Production

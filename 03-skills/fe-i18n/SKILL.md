@@ -16,13 +16,15 @@ description: >
   Not for: backend locale-aware API design (be-api-design), typography system
   design for multi-script (type-multi-script), or screen reader language
   metadata (a11y-auditory).
-hub: lead-frontend-engineer
-aliases: [fe-i18n]
-tier: spoke
-domain: engineering
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [i18n, l10n, icu message format, bcp 47, pseudo-localization, rtl layout, translation keys, intl api, react-intl, vue-i18n, angular/localize, i18next]
+aliases:
+  - fe-i18n
+metadata:
+  synapse.hub: "lead-frontend-engineer"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "i18n, l10n, icu message format, bcp 47, pseudo-localization, rtl layout, translation keys, intl api, react-intl, vue-i18n, angular/localize, i18next"
 ---
 
 # Fe: i18n

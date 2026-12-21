@@ -1,7 +1,7 @@
 {
   "$schema": "./skills.registry.schema.json",
   "registry_version": "1.0",
-  "spec_version": "2.2",
+  "spec_version": "3.0",
   "generated_from": "frontmatter",
   "tier_rank": {
     "foundation": 0,
@@ -43,7 +43,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:b749f2348878044a9281374b0db0419f9734b554c163cb9d5be2d0849b5e2149"
+      "hash": "sha256:3e4d29cc5d53b6e8f940ca1635c090f831a377b80a298ebeaa49b4d9472ce774"
     },
     "3d-lighting-rendering": {
       "path": "03-skills/3d-lighting-rendering/SKILL.md",
@@ -73,7 +73,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:2d5fc8bf4fd138d7c823dcea9f814667d24f0c923552c80ec3f4f40f313bd5b3"
+      "hash": "sha256:f2cb97b7d4e04988d57e4b2593c843ba7a814376c3417a98274923873f2dbba8"
     },
     "3d-materials-shading": {
       "path": "03-skills/3d-materials-shading/SKILL.md",
@@ -103,7 +103,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:d7b53a0b3f9f1a8dbc3a35e59e434e4ff04e1bf62176e38012df8f9de09626ea"
+      "hash": "sha256:b3848aebb70a7bd22459db9ca3423e035a15e360b907fe8243a57eaff9a228b9"
     },
     "3d-modeling-fundamentals": {
       "path": "03-skills/3d-modeling-fundamentals/SKILL.md",
@@ -132,7 +132,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:0e1711b3e04a7a882591618eaa098070a3a4cef13584b7fe03194297581a6c0b"
+      "hash": "sha256:28e0c194b3ffb4f5ae351de835d894c925c874156100325756038fc0115938d3"
     },
     "3d-rigging-animation": {
       "path": "03-skills/3d-rigging-animation/SKILL.md",
@@ -161,7 +161,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:813cd5b285e25ba122e216d589443b0b3a3fe2ce92a42902d28d2352fdc55491"
+      "hash": "sha256:46b909d63e70dd3308c43f087b3a5bf670922c16aa0bb88c7e1ee9a5eff0696f"
     },
     "3d-spatial-design-for-games": {
       "path": "03-skills/3d-spatial-design-for-games/SKILL.md",
@@ -190,7 +190,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:1995695a91c07d7bb178e68d77bfcae82f9595c10716f0b4a06fc8380bb6e0cc"
+      "hash": "sha256:e72ca6ecd123e92adbf62ec47e7afd2e5acfb953dfd9fc6bf0e33feb6f4b3caf"
     },
     "a11y-assistive-tech": {
       "path": "03-skills/a11y-assistive-tech/SKILL.md",
@@ -226,7 +226,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:c08d6613f1b66f406b84b24f6c1b165e3fc79c2951a798101f0b7d9920364a98"
+      "hash": "sha256:173f675093afd0af5952b7d2a2c6151b79130311fbaab22a16f0dc8eb6c4abc4"
     },
     "a11y-audit-toolkit": {
       "path": "03-skills/a11y-audit-toolkit/SKILL.md",
@@ -274,7 +274,7 @@
       ],
       "defers_to": [],
       "rigor_role": "measurement",
-      "hash": "sha256:06a75e6fd253bbea769fd178c24ae84eaadbd5793e518c076a191ea8578b9756"
+      "hash": "sha256:1ece19aecc9f90f3c6fb218ed16be33a4d5c4212064e658a24f61e2890e87ba0"
     },
     "a11y-auditory": {
       "path": "03-skills/a11y-auditory/SKILL.md",
@@ -301,7 +301,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:34310a7b03819fba8a222d669b8c183c9c86790579281930ddd263edff5b6de8"
+      "hash": "sha256:5429283acee4272bef23beb1ea07cf3e51c0b47daab75a73e7ad8bcb908658b1"
     },
     "a11y-cognitive": {
       "path": "03-skills/a11y-cognitive/SKILL.md",
@@ -330,7 +330,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:fbcec00169e32619d51905d8660d03c520f0528e34d8afad2bbf13bf30d708ee"
+      "hash": "sha256:08fb79215bc1ec5f2588185a51c3c0ca7f38ff7c52c7240c8c7c9a7232ad1676"
     },
     "a11y-legal-compliance": {
       "path": "03-skills/a11y-legal-compliance/SKILL.md",
@@ -357,7 +357,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:74e7dcd4eca0e948d472469d389bb98433b27453ece1439efb441bb6ef5b8b20"
+      "hash": "sha256:d6951217ff6f0f093d2eb5744e765d4532a529939af1c291b72b0c4cd3ad389d"
     },
     "a11y-motor-physical": {
       "path": "03-skills/a11y-motor-physical/SKILL.md",
@@ -383,7 +383,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:1aff22f0acbff1f945409742e16bca2b28a066329269b018a589d8f0987d3238"
+      "hash": "sha256:8355304235a1b50278425198325fcfafc1d957398c2a05551c2812c4f163b389"
     },
     "a11y-neurodiversity": {
       "path": "03-skills/a11y-neurodiversity/SKILL.md",
@@ -410,7 +410,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:8f3b38e7041a70693c3631cf0935d7f8fb5498cbea75be538dff6ce32b247ebf"
+      "hash": "sha256:0083423e8dceb3e9d5cec95b8d4d03dc333c0a6cdc27acd5e2a5c62d4aa75b29"
     },
     "a11y-visual": {
       "path": "03-skills/a11y-visual/SKILL.md",
@@ -452,7 +452,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:ca5bf2e71c4b21ca39f16561b3dc33d51cbc1fb847c5349698212db1a7fc96b3"
+      "hash": "sha256:bfc57d86ea66da13bce41e5bdb4e71fcbaae9ac06aa8344502a28a315fc10b37"
     },
     "adapter-unity-hdrp": {
       "path": "03-skills/adapter-unity-hdrp/SKILL.md",
@@ -490,7 +490,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:1a8d667f7a2518eb4cd9be12929930906442cae5dd40eadf5bdab112cf982835"
+      "hash": "sha256:12163cbb8a82784e3f9d0a3c2d6a3b5b2180ca46b1623e81f467d22ba8879bf0"
     },
     "adapter-unreal": {
       "path": "03-skills/adapter-unreal/SKILL.md",
@@ -529,7 +529,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:b4ec91b950cef8c9f57a9de0707b67855a3f70de88b984f4889b247dcae3d8dc"
+      "hash": "sha256:ab1ac117cd8585e264579ff62ee3aa4627f7696d4f1cdf908bd48451ec57beb0"
     },
     "adapter-webgpu-three": {
       "path": "03-skills/adapter-webgpu-three/SKILL.md",
@@ -569,7 +569,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:661115b496e06f3264a2d1f1638cf47cad1d37b0b0ccea1035e8e381aed06a8b"
+      "hash": "sha256:75618f45dd5e6d74c8a994d71421d9de9cddf384768a38598971f2be86217861"
     },
     "adobe-app-builder": {
       "path": "03-skills/adobe-app-builder/SKILL.md",
@@ -612,7 +612,7 @@
         "eng-foundations"
       ],
       "rigor_role": "command-hub",
-      "hash": "sha256:607bc66514a38a310307705fdfa4835be8cabc7c7916e5a7841e5c5c26ceebc6"
+      "hash": "sha256:6d322df47ed8281af3ed26bfd9367c53ecd050b33c635b224136212759e80db5"
     },
     "ai-design-systems": {
       "path": "03-skills/ai-design-systems/SKILL.md",
@@ -664,7 +664,7 @@
         "design-engineer"
       ],
       "rigor_role": "command-hub",
-      "hash": "sha256:23e60a458dd1af89aebb63e365ea95d8a7a383b8b7289de8944c382f7320c2fb"
+      "hash": "sha256:d7add8084777791baea0beca44c8fad59c8a477ed45ca46af99a078b8ff3f9ab"
     },
     "ai-video-generation": {
       "path": "03-skills/ai-video-generation/SKILL.md",
@@ -705,7 +705,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:7a20401660cc44f87175bbc708d2ec2700d59d13eb6e6394678643fdc2bfabed"
+      "hash": "sha256:35f53d916a6ba977fe1955155eee9dea356d53a935f4594998490d92d8faf7cb"
     },
     "arch-guild": {
       "path": "03-skills/arch-guild/SKILL.md",
@@ -744,7 +744,7 @@
         "eng-foundations"
       ],
       "rigor_role": "multi-voice",
-      "hash": "sha256:b6286a10ed4c769cb28e80ad3acc8e334edf82988c722d23c2429737ff0f445a"
+      "hash": "sha256:7e064860178f0746c15261c6e1185ad66b8bffb04c5a55ca476bede867fb6f6a"
     },
     "artifact-ingest": {
       "path": "03-skills/artifact-ingest/SKILL.md",
@@ -774,7 +774,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "load-chain",
-      "hash": "sha256:927cb6a7f998e9d16e891cbcaf5425cfd60a53c1134715bfb8101742894b8d1a"
+      "hash": "sha256:cbc8d59d7167f8d22cda2a7d5d2f228e3b228952e856dc636923ea1ef98ad26f"
     },
     "atmospheric-scattering-and-clouds": {
       "path": "03-skills/atmospheric-scattering-and-clouds/SKILL.md",
@@ -820,7 +820,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:7bbbff318b2585d5c9e3d23004d2db43f7d65d3b483eb95694a12779273fbcb6"
+      "hash": "sha256:601e369113854a525bbc1228f41e9d3547243df12a84febc81b15c9d3a142c11"
     },
     "bake-orchestration": {
       "path": "03-skills/bake-orchestration/SKILL.md",
@@ -863,7 +863,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:06e8f69e022d8a836aeb83905f2a75c9155380b98989f479b3765dfe62ae8a0c"
+      "hash": "sha256:5f218e18eb861c55200e5757c514bcc537ac1a984267b497b6d4790a3434b5d0"
     },
     "be-api-design": {
       "path": "03-skills/be-api-design/SKILL.md",
@@ -900,7 +900,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:fce9b23edcb3b96c12b4cf10f41316efcdcb047a69d1967f7154e5d45bf12e15"
+      "hash": "sha256:12097eccfdc0203216af55dcef7a0090bfa1dd9e6263a7f45a1f8b187cd45590"
     },
     "be-auth-patterns": {
       "path": "03-skills/be-auth-patterns/SKILL.md",
@@ -935,7 +935,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:e7df911bc02ac305377b84f7f805c6b9cd826e4cf5a1f5b24a5c4a00f2e538fc"
+      "hash": "sha256:66ad03ae51b181ccb8424169c29b8539f9d5ae0f097c81308a8cd7584c46172d"
     },
     "be-caching-performance": {
       "path": "03-skills/be-caching-performance/SKILL.md",
@@ -973,7 +973,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:61a2a849f94c519dc006a4a86896c33901b2427eb201a3a5d1765289973335a1"
+      "hash": "sha256:d67918cbd6ca548b7ef9c48f7bfd7ae63c4d46855f9721ac587b2408f26e8018"
     },
     "be-data-modeling": {
       "path": "03-skills/be-data-modeling/SKILL.md",
@@ -1009,7 +1009,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:3a74e9cec9aa1827c7e0030acf21c7abf4e2a632730613a0e88d39e1eb5e4de0"
+      "hash": "sha256:4aad229a081c33bd6994432b54c082a266696c4d01f6c145f70fc252e48b1136"
     },
     "be-integration-patterns": {
       "path": "03-skills/be-integration-patterns/SKILL.md",
@@ -1060,7 +1060,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:8377ed472cdb5d6ba46cfe527ff6381e56aeda5d56db7e6309c99d67a0850501"
+      "hash": "sha256:91f32af3b0779a5dde0c957c059814490cd37eaeb41156ac22c6950caf2fc048"
     },
     "be-relational-db": {
       "path": "03-skills/be-relational-db/SKILL.md",
@@ -1091,7 +1091,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:8e6a56a1fa8b5c0234c7418a6f0006011fd88dbaced3ffc0b83afd7fd0b12c01"
+      "hash": "sha256:bfa4866b1f19a7d4bb2e2177aaa783a0fdd453a27a7a962719189ef0e37da850"
     },
     "be-security-posture": {
       "path": "03-skills/be-security-posture/SKILL.md",
@@ -1117,7 +1117,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:de562c52cd40f5a29e188055927fcf3449dcd35298e33366d4742d1e132c3e19"
+      "hash": "sha256:e75b465d19e98ef064aab46e6f79a05d1b00fa316a81295036940be19764f540"
     },
     "be-service-architecture": {
       "path": "03-skills/be-service-architecture/SKILL.md",
@@ -1146,7 +1146,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:b6ef3f43e8964946ec27bb6f21bd052b9c42fbd9c78b4fb54b02b26c18c979ce"
+      "hash": "sha256:ffe93347aff7aaa66847ba42a74c48e3b32e894a289ae38b9c663b26220c6559"
     },
     "browser-extension-platform": {
       "path": "03-skills/browser-extension-platform/SKILL.md",
@@ -1207,7 +1207,7 @@
         "eng-foundations"
       ],
       "rigor_role": null,
-      "hash": "sha256:0d0621f2c1e3b2b9c9f6dccf3f8063541420719eab0d28bd8e01ebe7bb1bdc99"
+      "hash": "sha256:9a67d849c4ac51f81b5383d36802485730a643e32cd67c50d6225c197fe1f083"
     },
     "browser-fork-maintenance": {
       "path": "03-skills/browser-fork-maintenance/SKILL.md",
@@ -1263,7 +1263,7 @@
         "eng-foundations"
       ],
       "rigor_role": null,
-      "hash": "sha256:b97a8a06dda2e760c47c7efe15fef7a2a8d1cb4c80b996fa8b3236282f89b0b1"
+      "hash": "sha256:b7c5e8a7cb9cf321bc60be517057766739ad0c38a1c326824763dc9068cc2585"
     },
     "browser-privacy-engineering": {
       "path": "03-skills/browser-privacy-engineering/SKILL.md",
@@ -1322,7 +1322,7 @@
         "eng-foundations"
       ],
       "rigor_role": null,
-      "hash": "sha256:b9deadfc3109dedfc48e2ae846d0563b2e3df3e371843281daf4c7b2d14f3889"
+      "hash": "sha256:6cc8e540f4c9a2588d3dc8ef6b9e89b90c15efacc36270a199ef6955bc9b1b29"
     },
     "browser-ui-shells": {
       "path": "03-skills/browser-ui-shells/SKILL.md",
@@ -1387,7 +1387,7 @@
         "eng-foundations"
       ],
       "rigor_role": null,
-      "hash": "sha256:22b053ed84e3625cdaf5b9a984c25333bcb397b852bd3413137163ad4821930b"
+      "hash": "sha256:11dc6df15ae43aa047006ac85a35ed0fb9f9a989b745b116b2a2e6f13d2d00e5"
     },
     "canonical-docs-voice": {
       "path": "03-skills/canonical-docs-voice/SKILL.md",
@@ -1425,7 +1425,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:2cda20595d11cec8af2224d33d43b231f8f292ae62620c3bc5c3b898469cb0c9"
+      "hash": "sha256:ff556fd11003a6d31bc34a1ea4f3edccea82ea6a9812217fbca2b0add859ac35"
     },
     "career-ops-job-search": {
       "path": "03-skills/career-ops-job-search/SKILL.md",
@@ -1464,7 +1464,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:c03377803a6c9bd5bc8074057b6eeb06dd1338becf6e4b932b317f9a0a62d9be"
+      "hash": "sha256:f3ccc4ae0ff0cf518607dcaf7523d7566f640be0d893371b661fee5e2ea2aa7b"
     },
     "centric-ui-storybook": {
       "path": "03-skills/centric-ui-storybook/SKILL.md",
@@ -1491,7 +1491,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:ba575111074096845be7df15848792bcaf5ad9c320d2bb2de53e5e8643629b8e"
+      "hash": "sha256:319b8a5a1de076de35bc528aac713a3fef132d7add12b275b9a0752e4a41c80d"
     },
     "centric-ui-workflow": {
       "path": "03-skills/centric-ui-workflow/SKILL.md",
@@ -1518,7 +1518,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:9530dc35cbb21e26b1c0d0351a4e667799048774bec67a728c9f7f3e9496c382"
+      "hash": "sha256:1fc79066b688db0ac3cd779d4fbd6405d89dcf012f64cc4f8c979e56b09dc159"
     },
     "close-out": {
       "path": "03-skills/close-out/SKILL.md",
@@ -1558,7 +1558,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:e1390d7bf08178177bbfd069bf5bae1878dd1c12ce4bddf55ce6f7b5042be2d5"
+      "hash": "sha256:46d7361283178568e2cdb14e720655b7cb932f6b6406d7b2925c83af9c89d243"
     },
     "content-conversational": {
       "path": "03-skills/content-conversational/SKILL.md",
@@ -1592,7 +1592,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:824ff68824948af5c38b38b210e7bf189477d184d5831aa94cc9a897a2189fdd"
+      "hash": "sha256:d199e9ea19a714b626383f566a63a42f35ae3ece2fcbef2445b5cdb5a227cb11"
     },
     "content-disclosure": {
       "path": "03-skills/content-disclosure/SKILL.md",
@@ -1626,7 +1626,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:50a9f9272d956ec2ad39001dd51e1d3f785267753347071cf6242a35a18e7991"
+      "hash": "sha256:d9dc79ea49301d00fecbf1e6d1fec63761addec9d28310cdebb64f17afd054d9"
     },
     "content-foundations": {
       "path": "03-skills/content-foundations/SKILL.md",
@@ -1654,7 +1654,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:4399d8f1a5692456c8dc43225a60802e07b38c3efbe4e64f7d4624405d75acb6"
+      "hash": "sha256:592c80c0e191669baa374680f0e32caf88f1c3c0ba63c734c570c1724babc5e5"
     },
     "content-help-docs": {
       "path": "03-skills/content-help-docs/SKILL.md",
@@ -1691,7 +1691,7 @@
         "canonical-docs-voice"
       ],
       "rigor_role": null,
-      "hash": "sha256:f956799506e7d001d4bf1f043aa07b0dc9224de5b10d36c4c8ab9e6926f8c1f2"
+      "hash": "sha256:fae001df76be58e9177323c9160f4d4f66134c777044f47a2cbcd27d0609b0d9"
     },
     "content-inclusive-global": {
       "path": "03-skills/content-inclusive-global/SKILL.md",
@@ -1726,7 +1726,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:c01d3ef07c0bf39ff90c0bf7c13b33c20716bb5ac736da7ca4f94af45b2d404c"
+      "hash": "sha256:3465c1a889dae971a75e6ca76e38f7412e1fb67520ae70a5482b02f1cfcff027"
     },
     "content-longform": {
       "path": "03-skills/content-longform/SKILL.md",
@@ -1763,7 +1763,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:9d5de08c00290c978a00f24c93c6009379186bce98edc6e44f4ea9b880b8b7be"
+      "hash": "sha256:8f1ea2e86c0f7173f7583f899cde1f2b9e7f145567a5c7a9eb7b540ea576d085"
     },
     "content-persuasive": {
       "path": "03-skills/content-persuasive/SKILL.md",
@@ -1799,7 +1799,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:b92616b90ed77c4597a75ac67f196423e504a3577aa6d78a6cb1b0c0d5cc048d"
+      "hash": "sha256:3f58b68697df7c8b95bb08fb92f7c7e625b625790464314feb1a84174e32b798"
     },
     "content-strategy-governance": {
       "path": "03-skills/content-strategy-governance/SKILL.md",
@@ -1835,7 +1835,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:a5f296f774c779bc3480683289e3e0cb4ceb699c9484fa179a18fc0ea71a7232"
+      "hash": "sha256:b8fa5672859e086e52e99e67eb3b4eaaa290cf148fe1c57540ba3bd8fa2c695e"
     },
     "content-workplace-comms": {
       "path": "03-skills/content-workplace-comms/SKILL.md",
@@ -1873,7 +1873,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:b0679d827b1842887a329f5f3e4575657887b79cf0cfd36a65791e1426f5872d"
+      "hash": "sha256:e7875ec4f018440fbecf72d4bc19fd17ad66b61ad91f31e44aa037251731dfd9"
     },
     "data-foundations": {
       "path": "03-skills/data-foundations/SKILL.md",
@@ -1902,7 +1902,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:fe6d3d68a3aff66fe2c3118f9accc6f580a29e632f3536c7bb27849bbdc7f743"
+      "hash": "sha256:eef11fbe1e96e58404d16f1961167833da0e6683fc524dc808a0ca4d57dfb602"
     },
     "design-engineer": {
       "path": "03-skills/design-engineer/SKILL.md",
@@ -1943,7 +1943,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:2ba7779b41854cb2b1d63309162712218431756e4881d30e69cd2a0aa5662f35"
+      "hash": "sha256:59d1038f636d7011303b26ae1658fbc9ea62f5335c18580ad0f0654bd58c813f"
     },
     "design-foundations": {
       "path": "03-skills/design-foundations/SKILL.md",
@@ -1975,7 +1975,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:aba23e33397e5242b5c5e4668584f2a97ed4f7e4e99160e6d73bcf4251258c4f"
+      "hash": "sha256:32c34a79f9bacfcd72b60d9c6293c0c8906566dd49df262990366afcd829e008"
     },
     "design-harness": {
       "path": "03-skills/design-harness/SKILL.md",
@@ -2013,7 +2013,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:436a12315a3a30a5440d199d7203ed3bd0ed6e847fe31d927edb6c5af2aec4f8"
+      "hash": "sha256:12eafbaa9ba1e96e3547c014e725a5b151c3084256d80ba096bc042ba6aac6aa"
     },
     "design-system-ops": {
       "path": "03-skills/design-system-ops/SKILL.md",
@@ -2057,7 +2057,7 @@
         "ds"
       ],
       "rigor_role": "command-hub",
-      "hash": "sha256:fe6af613bd412887ccd85c72ec516a9203309c7fd1ddb895172c01218f166c9c"
+      "hash": "sha256:9aadd9c390e826bc9025c468e0be353884b4beec581ff6a19962a983cd9a1d5d"
     },
     "designparser": {
       "path": "03-skills/designparser/SKILL.md",
@@ -2095,7 +2095,7 @@
         "uid-color-for-ui"
       ],
       "rigor_role": "measurement",
-      "hash": "sha256:62116683ec63a13ce6951698390ae3efd432f4d9b8509a5ac6f0a0e03813d3fa"
+      "hash": "sha256:cb172093dfe8d5fd3ae622069d70d9a0c84841558741eca09bb0d03eada06034"
     },
     "devops-ci-cd": {
       "path": "03-skills/devops-ci-cd/SKILL.md",
@@ -2131,7 +2131,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:f6597409c7fef6eabae8a477ff140471b48ea2ec65ba8a6599e353ac19d49590"
+      "hash": "sha256:3ee43bc95d6200a50da1981f9dd97e66aeb890649bfb1651e8a43ff4e6e1cbed"
     },
     "devops-container-orchestration": {
       "path": "03-skills/devops-container-orchestration/SKILL.md",
@@ -2160,7 +2160,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:74a34f22197f798b146b06c67f05005c5a4a0da298c65fe9a4244fca7d1bb670"
+      "hash": "sha256:4bd20a962bddca2f59c8422e6a8054398e627783e6225c5ee7b2d69dc10a9f4f"
     },
     "devops-cost-optimization": {
       "path": "03-skills/devops-cost-optimization/SKILL.md",
@@ -2204,7 +2204,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:6cc96389d326da66166d164ec27e03654b15b8ea89311de55cfd9724cf61bd93"
+      "hash": "sha256:691c137b5f8227bddd49ad8024025adb49a8b1905acd34e8a831e232dc9ce65b"
     },
     "devops-infrastructure-as-code": {
       "path": "03-skills/devops-infrastructure-as-code/SKILL.md",
@@ -2231,7 +2231,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:485c5a444a264f7af5b34defcd9958c75d9de4ce246b9fa592af7fcf7dffb214"
+      "hash": "sha256:79fe34fde8fda497305207c359c86f7a3c3adb22f3bb3e93ba9314afdb0d1d33"
     },
     "devops-observability": {
       "path": "03-skills/devops-observability/SKILL.md",
@@ -2271,7 +2271,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:bdba4b2f94a5e44f3e82ff9c86f738bf57053cb7f992d396e5dce692274a753c"
+      "hash": "sha256:afb0bccc164757fe2411726fdc2d9d90a9c11925d6c436998c465acffe003ce0"
     },
     "devops-release-engineering": {
       "path": "03-skills/devops-release-engineering/SKILL.md",
@@ -2299,7 +2299,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:8b601147cdf07accbc5b298856cdc9b78fdde83c8fd41282a3c3cafa7e2fd277"
+      "hash": "sha256:a1e82c2f494f6b51c643e7b250a2a80a61c330ff70a460b9daa8881718427223"
     },
     "ds": {
       "path": "03-skills/ds/SKILL.md",
@@ -2342,7 +2342,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:44cf6d1d6bc1be9c18786165c20decff94e73b290594ce5daea23667a9887987",
+      "hash": "sha256:a3471f9cbbd212c57996e0aa35ae946acc3d361edb1c59d7dfe08ceba795b07a",
       "area": "design-system"
     },
     "ds-advisor": {
@@ -2379,7 +2379,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:ecfeb17d8bc60d60b5e85ef38c96b76a0327d43250ea66299732e859e0725c18"
+      "hash": "sha256:6b7fc71bdb67112a717575dd9e293241c773629d88db0c5a5f62373f6b299d7b"
     },
     "ds-component-spec": {
       "path": "03-skills/ds-component-spec/SKILL.md",
@@ -2431,7 +2431,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:46c0dacd7ba196cd8444c1fc9e41ae9bcf31a12135ad37e7cfc09d9f46fb965d"
+      "hash": "sha256:b7e7d71c6ecb69bfa0ae4e594eaea4a84e704dc0e3f110e02306f4f8a62078a6"
     },
     "ds-generation-pipeline": {
       "path": "03-skills/ds-generation-pipeline/SKILL.md",
@@ -2468,7 +2468,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:301bc21ee9c10c2b117c9d7c5b0d50c86e679784c1ef2b55c937193eceaf8df9"
+      "hash": "sha256:14dce5df6b9d502dece0eca468afd1213f63c6d564014c1a863fa61d52228c6c"
     },
     "ds-source-watch": {
       "path": "03-skills/ds-source-watch/SKILL.md",
@@ -2502,7 +2502,7 @@
         "framework-09"
       ],
       "rigor_role": "measurement",
-      "hash": "sha256:ba58a96ce91d9f9056145ab735ec07bea7fce721aa997dc448acb44f9aa57f4e"
+      "hash": "sha256:1e8cf59bb250c754bc14f2fd1665814273fd2ba17dc612bc6a21b70c70f6a3b4"
     },
     "dsci-bi-platforms": {
       "path": "03-skills/dsci-bi-platforms/SKILL.md",
@@ -2533,7 +2533,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:8a80a8658c6ae65a5cc88a9a3c26c5368e4a88f14c65741efd59de9581cb82f0"
+      "hash": "sha256:f2c3dbd0671ce4ec34d8c99aa9b52c7486cca7eee2c0f6ec0338f0653cf9b338"
     },
     "dsci-data-engineering": {
       "path": "03-skills/dsci-data-engineering/SKILL.md",
@@ -2562,7 +2562,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:a52f2d0f8a9b8c5a01d42674309da4b99966749390ccf51d3271a60687bad75b"
+      "hash": "sha256:045d37e47c84aa7b8e7af64b2d235b0135ad3c39bab31b379f97d6f96dad6976"
     },
     "dsci-data-governance": {
       "path": "03-skills/dsci-data-governance/SKILL.md",
@@ -2626,7 +2626,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:b52adaef04cd044ba96c42492f8ae38fb41a47e053c331e90f0816255f30d38d"
+      "hash": "sha256:6c7b71136d82292bf6fec2664755b1679d2f4c6e3aced973367228d7dbc65ee7"
     },
     "dsci-executive-storytelling": {
       "path": "03-skills/dsci-executive-storytelling/SKILL.md",
@@ -2655,7 +2655,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:83bdf20debe4017e95e2e5b3e0e2d7b10a017ea2788cbb289db858af51ecfd89"
+      "hash": "sha256:417aef34d41bb359ccf6d6f88fe663637e59374e216326ec678709aefb0223ad"
     },
     "dsci-experimentation": {
       "path": "03-skills/dsci-experimentation/SKILL.md",
@@ -2684,7 +2684,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:e39459240a97d884b1a805e202f424b9d00cb66a80d9a5f9723b35341170f1b9"
+      "hash": "sha256:94611f5f5fc186ec5f97c171ebfdf16e544a296f79e6180e77ab34f363124411"
     },
     "dsci-forecasting": {
       "path": "03-skills/dsci-forecasting/SKILL.md",
@@ -2713,7 +2713,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:f03cb845465d875e2d38d3225c23b4c206fe2e405fa41a6f109cd67e693b4fd3"
+      "hash": "sha256:927713434eadbe69ad20a8d4d88112804a5419cb71112fdea760659404b578f6"
     },
     "dsci-ml-engineering": {
       "path": "03-skills/dsci-ml-engineering/SKILL.md",
@@ -2739,7 +2739,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:4345cb24f9bcb5c8c443a57accb99b5364383d7d5728c8c5e7e37539d88b3148"
+      "hash": "sha256:0577f5e4fec68385cae2cf39296882beaff5effd0305502c9a31004595bb4a74"
     },
     "dsci-nlp-llm": {
       "path": "03-skills/dsci-nlp-llm/SKILL.md",
@@ -2768,7 +2768,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:eb954ffd8486c8ffe3072a76e61d32d8351d9b1e9c310f122fde784a40f98ae3"
+      "hash": "sha256:87ed753c99a8149d09195776137676f30346a43606d1f90ea067572aea30a5e1"
     },
     "dsci-product-analytics": {
       "path": "03-skills/dsci-product-analytics/SKILL.md",
@@ -2797,7 +2797,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:b9f5b8540bb5cd22f2e97d94d126ffebcabf84d9036e99d134bef217638dcdd9"
+      "hash": "sha256:5bf55d842a0b0436c3ab075326d0b43bba3e5c2d193c51b01c78397521dc2eac"
     },
     "dsci-prompt-engineering": {
       "path": "03-skills/dsci-prompt-engineering/SKILL.md",
@@ -2831,7 +2831,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:ec0a00e1c9286f22a79821099d9f3cf1067e5429d623b7197bd62165d071ee00"
+      "hash": "sha256:93694b9cfb21d01ccf661bfc13b231c6b493277d5692101a55797f683dccf7c1"
     },
     "dynamic-gi-production": {
       "path": "03-skills/dynamic-gi-production/SKILL.md",
@@ -2872,7 +2872,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:c772b9123db94cb560b5299168d89b6ff7150d6ad24578d2bbed88fd44dd0df7"
+      "hash": "sha256:4960a9834590c329094f7284828ca5619233291999ea1eeeb3069211184ab44a"
     },
     "eng": {
       "path": "03-skills/eng/SKILL.md",
@@ -2915,7 +2915,7 @@
         "eng-foundations"
       ],
       "rigor_role": "command-hub",
-      "hash": "sha256:c077426bb0af39f2089c7f278188e7b985bf7f13ecd02ba048a97a85fbc06721"
+      "hash": "sha256:b3fbea04b9ece8187db2cdb451ee993ccc7620d3be1ab175876c699e1a5da09a"
     },
     "eng-foundations": {
       "path": "03-skills/eng-foundations/SKILL.md",
@@ -2946,7 +2946,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:f500cdb1530ad45541deaf3cb7008741ffdedfaaad240b689ca6426514325c11"
+      "hash": "sha256:27a33f220cf291b3b14b49fb7e1cf1cfecab6709b37d9c1797e00753c3e85283"
     },
     "failure-mode-premortem": {
       "path": "03-skills/failure-mode-premortem/SKILL.md",
@@ -2998,7 +2998,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:97b98c8556fe66ea7c7c199a765c7c9795e30a88e4f69e4deebf56e99d4a770e"
+      "hash": "sha256:286348fc3523a4c0dd5f10dec97fc711799c734412a77d9fad6656a63dd735a8"
     },
     "fe-accessibility": {
       "path": "03-skills/fe-accessibility/SKILL.md",
@@ -3025,7 +3025,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:bc5c548b216dd0f0d15eb3c04efc91d47f62ef07d527f91ecc31316fd05a9555"
+      "hash": "sha256:604f50b8cf214356c753875613d073729bfbfe92ec910055d90280ac8622afff"
     },
     "fe-api-integration": {
       "path": "03-skills/fe-api-integration/SKILL.md",
@@ -3056,7 +3056,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:efeeed1f256126fe6b4e094cae9a408962f1865aedead86886aad43f6b856e44"
+      "hash": "sha256:c4c65c6361b5918de4f0b613d08142df320839b8e6349640a29e7b680581c560"
     },
     "fe-component-architecture": {
       "path": "03-skills/fe-component-architecture/SKILL.md",
@@ -3084,7 +3084,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:cbf01b4e7e17ddcfc8b66ca8c3e479870a1a1961c8168bb4bf9b2ff26b94c829"
+      "hash": "sha256:67936c15a892ec20e6d4dec101ae8f0b7a92d9cf151364a901ec71d9a5ad1bb8"
     },
     "fe-data-visualization": {
       "path": "03-skills/fe-data-visualization/SKILL.md",
@@ -3111,7 +3111,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:1ebfa7061dc0afc7e146a4b11a71c06a3a978dac498aa651f03b259a8a08c8a3"
+      "hash": "sha256:804a1274ae1fac0c609b31fb959a1565b8f24ff52052170f39ae7daae36ecd71"
     },
     "fe-design-tokens": {
       "path": "03-skills/fe-design-tokens/SKILL.md",
@@ -3148,7 +3148,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:7ddf7765d472e72ae3963f094e70cc1c3771c1886fd09306f462b55ded41ebc5"
+      "hash": "sha256:65cebfa806d77015fb11bc59397c716957336a1cf18951e316096aef24c15e09"
     },
     "fe-i18n": {
       "path": "03-skills/fe-i18n/SKILL.md",
@@ -3181,7 +3181,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:ad606d92e59ed14a1ab58d3165705c5a5cc3e7545b7ff5667a0253220f0ded2e"
+      "hash": "sha256:bfdac655e245a897bcefd6729e52234c5c3eced276228fefcf17b237b4d4e199"
     },
     "fe-perf-harness": {
       "path": "03-skills/fe-perf-harness/SKILL.md",
@@ -3226,7 +3226,7 @@
       ],
       "defers_to": [],
       "rigor_role": "measurement",
-      "hash": "sha256:722bc78f0762827efa2922080f5ff99e462b98f86bcb66cd6dd38215e99511c7"
+      "hash": "sha256:ac35edfcf1199f9775c82e7173924ef0a252c74f98b3810c6c66178fc95d84a9"
     },
     "fe-performance": {
       "path": "03-skills/fe-performance/SKILL.md",
@@ -3255,7 +3255,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:fe9b2045cea6c467ecb13825fc7d685cd115159991a1a2bc94b0be521a55937a"
+      "hash": "sha256:4ec97219f2843b3e75d4b5c02d1cd85f801dc57422eaf83d4c167b76a2f4b95f"
     },
     "fe-state-management": {
       "path": "03-skills/fe-state-management/SKILL.md",
@@ -3284,7 +3284,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:2567850bd98069de1bd6222fb94e1c55a822bd2854fa25edf9de2fdbca7957d9"
+      "hash": "sha256:c2eb32e35cc2f199c6362c84468cccd181cf7091b3f700c24e9bc81e76040098"
     },
     "fe-testing": {
       "path": "03-skills/fe-testing/SKILL.md",
@@ -3313,7 +3313,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:10ca5a4f5d212b277e5ea77f2e25808595fe54ba2926726a52f1c95fc4c5bf68"
+      "hash": "sha256:17623893b011fa1b240d9f0a5138fe7179e0f33730a6efc68fd33fd92b0429d6"
     },
     "figma": {
       "path": "03-skills/figma/SKILL.md",
@@ -3355,7 +3355,7 @@
         "design-engineer"
       ],
       "rigor_role": "command-hub",
-      "hash": "sha256:79ebd53dd54212d027706b3d5550a33bbb4d066aea6ea3e63690988649e33b2a",
+      "hash": "sha256:79b7ea51cff855d759c8646c6befae2cb4f417fad55db71466d0db0023eb596f",
       "area": "figma-authoring"
     },
     "figma-api-router": {
@@ -3381,7 +3381,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:f66e58fec5dd02f1a1bea118ce98b3c0ce25d73d80374da22c6a85960f85fa80"
+      "hash": "sha256:7ee71a5b54670bb1b82f26868cd44e86462970bfb36d4dea5b9585bc874cf957"
     },
     "figma-canvas-designer": {
       "path": "03-skills/figma-canvas-designer/SKILL.md",
@@ -3421,7 +3421,7 @@
         "design-engineer"
       ],
       "rigor_role": null,
-      "hash": "sha256:8121d0b65946c65ed9593a2b4008e81a6885abb7a621d25eabf7cbe4f8ca82c9"
+      "hash": "sha256:53a34a5efc97f0ccda31968a09f5eee58bd56f412fbaa5649fe965eea3e0e307"
     },
     "figma-code-connect": {
       "path": "03-skills/figma-code-connect/SKILL.md",
@@ -3452,7 +3452,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:83842cdfd8f50eadaba9b1e85fb49e54de134ca1a390d175b9369b275431d96b"
+      "hash": "sha256:55d4661cc773dc69fdd16647849f698767002838ce4acaad4faaa45ace22b6b9"
     },
     "figma-component-generation": {
       "path": "03-skills/figma-component-generation/SKILL.md",
@@ -3488,7 +3488,7 @@
         "design-engineer"
       ],
       "rigor_role": null,
-      "hash": "sha256:982ab89b057de9ed07bc2064426308953ba85aaa7d2b938f9de0491d036a1992"
+      "hash": "sha256:164cdbeb025e0021d37421be52bca7144dcd2c9853eda74cd00dbba629134e65"
     },
     "figma-design-specs": {
       "path": "03-skills/figma-design-specs/SKILL.md",
@@ -3519,7 +3519,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:e581cf7ffcca873173aa59673dba5ca5f8d03cfedba1a7d0961bf721770fbc00"
+      "hash": "sha256:536ad2ad52ae21d3b9bd573aafd62f248163c9a084c815c5671a7d844673f681"
     },
     "figma-design-to-code": {
       "path": "03-skills/figma-design-to-code/SKILL.md",
@@ -3550,7 +3550,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:ac4f06aba23826f4064bfc09b280c4da9049f885c03b43a968c42cad9efbcb7c"
+      "hash": "sha256:af86b80df0af97b0367af4918d8eebfc5d3be0586bfea01d71ff928394046bec"
     },
     "figma-diagramming": {
       "path": "03-skills/figma-diagramming/SKILL.md",
@@ -3584,7 +3584,7 @@
         "figma"
       ],
       "rigor_role": null,
-      "hash": "sha256:1a7694172520041fc8c405933309a128b918d856771ede2d56b60a9141cd6081"
+      "hash": "sha256:a482d6b7f71e745b345c4fb54fd9004ea41df9359bf4874b83aaef6147d4eb62"
     },
     "figma-ds-generation-pipeline": {
       "path": "03-skills/figma-ds-generation-pipeline/SKILL.md",
@@ -3607,7 +3607,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:4f3146ec17659e59eb6cd5e88aba8dbfbe128d9471f5d2bc6c505d1da12a8919"
+      "hash": "sha256:49e8523493b0184b710a3540ec15138871b0e4c35f65899f413ca6009b0f1162"
     },
     "figma-error-troubleshooting": {
       "path": "03-skills/figma-error-troubleshooting/SKILL.md",
@@ -3631,7 +3631,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:4ba197a42928e461c9f15029babe168ad23efb4756e48a93eb4571f81e02d32f"
+      "hash": "sha256:e58474a9fc4aba202abc00c4c4da1467fb0b1b04d6776898cb48b90a71f074b2"
     },
     "figma-mcp-tool-usage": {
       "path": "03-skills/figma-mcp-tool-usage/SKILL.md",
@@ -3657,7 +3657,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:7a190d304411d69e7e7d3d46dd65c19febd85d7f774511262b6ce208a9dcdaec"
+      "hash": "sha256:cbb1d5e413044ceba9010ed39a93a83463ba77febef7a0c7ef5cc9a33e251f26"
     },
     "figma-modes-for-variants": {
       "path": "03-skills/figma-modes-for-variants/SKILL.md",
@@ -3682,7 +3682,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:ae6d321889f3595ce8c268fa8d30b6b3976ea1f9c9015a5981ad88c29da08af1"
+      "hash": "sha256:cf0618c39119cce8d28262d83d08dae7ccd02bc1d102ed81c62bc6ed45ccb2f3"
     },
     "figma-plugin": {
       "path": "03-skills/figma-plugin/SKILL.md",
@@ -3706,7 +3706,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:d13a94a75ddd1aff4762f32556b379198a8cef48cf784a4e9302439fdd82a5fc"
+      "hash": "sha256:3019189018b86b5d6adbd06ab6cede2d847dae1d438091063f86e2b840c41c06"
     },
     "figma-plugin-dev": {
       "path": "03-skills/figma-plugin-dev/SKILL.md",
@@ -3728,7 +3728,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:59461f98b73fe231958dfba3a6917dc2b1c5d25671d7398813cd69022ef71154"
+      "hash": "sha256:073c7fd33d8a725ba5bf20ec52f093e16136e2faccc7661bfa5f05db7977a8ca"
     },
     "figma-source-audit": {
       "path": "03-skills/figma-source-audit/SKILL.md",
@@ -3758,7 +3758,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:aec6f978d6bdf40464007ad536fe3a2feff2ae1f7559ae131090a4b47044f951"
+      "hash": "sha256:26d51e393ec330b8b0495e7ff13a1b0af0749a793ac1367e3daf968c57dc32e3"
     },
     "figma-style-binding": {
       "path": "03-skills/figma-style-binding/SKILL.md",
@@ -3782,7 +3782,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:c9110e12dc5b41b0536fb92b3d544fc4cd2c0cac3e8512fdc69b3ff67bbfada8"
+      "hash": "sha256:0ebd1b519b3758bf5384036e6f9048f96262d363b8c06922ab31eebb69bd3aa9"
     },
     "figma-variable-creation": {
       "path": "03-skills/figma-variable-creation/SKILL.md",
@@ -3806,7 +3806,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:c234abb5c7af5151435674d995781bd640ded3793c1700f840a1cd9321aa6a87"
+      "hash": "sha256:a5bf483afa6bd1f48c1b0085885f7f36d43182cacd6ed07a6f4432080e5348b3"
     },
     "found-color": {
       "path": "03-skills/found-color/SKILL.md",
@@ -3834,7 +3834,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:c39b6763a3c719333c694e594a4d6ab7841ba404d4b7f1d6867018bf5a508c55"
+      "hash": "sha256:9ebc8d3f07d7ba758e0b7e56b0e79d3dd3d7903b493387092369237b3a32a51c"
     },
     "found-composition": {
       "path": "03-skills/found-composition/SKILL.md",
@@ -3863,7 +3863,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:e8979e8da36a7407d2d9162e1e64afe756d2eeacb4db94a2d7cec3936df5b9a5"
+      "hash": "sha256:57d32e6c5670a83c369a6107d49875e5200ac992a9c0101cc4b11e350a2ed2d6"
     },
     "found-hierarchy": {
       "path": "03-skills/found-hierarchy/SKILL.md",
@@ -3890,7 +3890,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:0c2cd19113b2540d83873abca1ee1f4310e6acd98f4e26121601bb6f2aec5d10"
+      "hash": "sha256:98de7eb563dea1bded995066c448b2afc6c88efbb68bb8c43bc600bf70dc3990"
     },
     "found-perception": {
       "path": "03-skills/found-perception/SKILL.md",
@@ -3919,7 +3919,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:50819b7db55b5bf58d2cb5806d9df1190e29eb1abcc6ced18040f4cd04a1a5cc"
+      "hash": "sha256:d51658cc74c51074887b2149f3472078cdad4f07d38979337d8d6de796e319f6"
     },
     "found-typography": {
       "path": "03-skills/found-typography/SKILL.md",
@@ -3948,7 +3948,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:290a01495643f27467d586356ec10a0355294a311dd37dd6c4913fac8e9e28ae"
+      "hash": "sha256:de7e5960e77b2706e8af53abb6230eb62ca93721069dd09fae0dc6668ac51536"
     },
     "framework-check": {
       "path": "03-skills/framework-check/SKILL.md",
@@ -3975,7 +3975,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:9bd696e0183c28acc4b11c3b9b46bba06eb6de8f8cc7a80292ff7ea8f4ff8724"
+      "hash": "sha256:6ffb90b10dda7cc71880c41c4de7c7d15c816374283c49f79ad8a906a0bab111"
     },
     "fw-angular": {
       "path": "03-skills/fw-angular/SKILL.md",
@@ -3998,7 +3998,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:562746d3e0ba37a5c052d425bd4676bc8b59c9bc0c57423516acd90882a5a268"
+      "hash": "sha256:fc4e58824cab9e2f894072e47a2af33edaa238fd830d0448e299a1e340bb2447"
     },
     "fw-bootstrap": {
       "path": "03-skills/fw-bootstrap/SKILL.md",
@@ -4022,7 +4022,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:07843893838c78ec03986c43590ad749ecdbb054beb24136ea1c5f0d2808f153"
+      "hash": "sha256:36d4db3a7db546e3b04fe637c96b1a9c37fec0d05cb57963b02152aa6ff6ea81"
     },
     "fw-carbon": {
       "path": "03-skills/fw-carbon/SKILL.md",
@@ -4045,7 +4045,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:bacdd1fb0bb50cad597d362e40ddadb2c52362f6326f7b0902af1845df0f28c5"
+      "hash": "sha256:fff0cbdf48e187a7a64d32e537564596bb7f1513b418be816165b9b10013ebd3"
     },
     "fw-css-modules": {
       "path": "03-skills/fw-css-modules/SKILL.md",
@@ -4071,7 +4071,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:cbde18f9124c81a881ff42ca40e25f4432ec9204532a491f434d1eb6715a5b53"
+      "hash": "sha256:d7cc0af8c2794c160d92ca9295ee53c0f0ff34577faca81c75c29f1282d3aee0"
     },
     "fw-dojo": {
       "path": "03-skills/fw-dojo/SKILL.md",
@@ -4095,7 +4095,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:4841aff6fcb0bf9556ab9b75d8e2a9cd2d315770452e9778f3ce6ad81b023ed5"
+      "hash": "sha256:6b1ee0a27747e8e9f103e23c9a1ea94919bcd98df7254cf24c523f971614e4f8"
     },
     "fw-lightning": {
       "path": "03-skills/fw-lightning/SKILL.md",
@@ -4119,7 +4119,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:75d4dd59d662ae9e8986e7d147fc429d0fd31becbcbf29f6f70df4bd6901f932"
+      "hash": "sha256:f706b719b7a9bfdc78e440814808e61456d50d41dfcf958d1a51bdfeecf4f1c0"
     },
     "fw-radix-colors": {
       "path": "03-skills/fw-radix-colors/SKILL.md",
@@ -4142,7 +4142,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:b1a8a5608fef626a8b8686635e39c739f3a6a8854fbc4118ef685c53bf255014"
+      "hash": "sha256:9043b629867f6f13d3d90c3981171d75881edd9b8c2195436d30f9c4ad9aa489"
     },
     "fw-radix-primitives": {
       "path": "03-skills/fw-radix-primitives/SKILL.md",
@@ -4166,7 +4166,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:e01e492a2ee6372e24846858b71cc3b596087571bf5f8745b5cbd45d78b1af9a"
+      "hash": "sha256:485458d14ce5f8205df7845c606e6434234f96faa4b2f23257272b8a621172ff"
     },
     "fw-react": {
       "path": "03-skills/fw-react/SKILL.md",
@@ -4191,7 +4191,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:6a18073535dd30b70a829b890d64295075ec0dfe215df893da35c4f0e6609f55"
+      "hash": "sha256:a14aa1360923425b08b58bccfdb208672ed0a4fee64288917907fa4bd2d204e5"
     },
     "fw-react-aria": {
       "path": "03-skills/fw-react-aria/SKILL.md",
@@ -4218,7 +4218,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:d93680991e1045f5cd085c2c37616feb7cead48c7c210046f94489c9d770ef52"
+      "hash": "sha256:edf9602b9f47d327f76ff39d54d4067d53aaf4cb5173068aadcb1e21e3b5ebbc"
     },
     "fw-shadcn": {
       "path": "03-skills/fw-shadcn/SKILL.md",
@@ -4242,7 +4242,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:4a1b92d0598d086ba509c046dd1b25dff1335d49776318bf1be8f8ad68f20b77"
+      "hash": "sha256:e730a91dcf62d6df7d7eba0cbdb1d371ad04eb459489d10d787df59014a7a9f9"
     },
     "fw-storybook": {
       "path": "03-skills/fw-storybook/SKILL.md",
@@ -4267,7 +4267,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:26a3927a61317754256d9bf3da5d58c6d6fb38c1c829b3bb5b1fdf0c0653805e"
+      "hash": "sha256:ea83bbd1f5894146212570a2d1f3f8591401a0a672790392ef3bbf6e8d6d5743"
     },
     "fw-svelte": {
       "path": "03-skills/fw-svelte/SKILL.md",
@@ -4291,7 +4291,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:688018aa48dd6a796db0f91b8cf1d16e9c594b973902c6a49aaf80a61dfc90f0"
+      "hash": "sha256:80f7149fa2da250c2d94a2d53992671cd482ba51a30685964059d912493be008"
     },
     "fw-tailwind-css": {
       "path": "03-skills/fw-tailwind-css/SKILL.md",
@@ -4314,7 +4314,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:12c49b546e384d1f7d3fb57cbae70c290cc3806e988f9c836a266eb47273375b"
+      "hash": "sha256:7538e6bbb62a8c89e99b8d1f21773cac8e496bf2efe513d5a9f3334c2e8f58f3"
     },
     "fw-vue": {
       "path": "03-skills/fw-vue/SKILL.md",
@@ -4337,7 +4337,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:3ee020fb268cc08f00933d20ce29bc59c301a5d6b43df7a2bffa98cd491b4ecb"
+      "hash": "sha256:94dd707b67764427e74748e360c9b6b31d1b6270f178028949db2ee21f4c4f1d"
     },
     "fw-web-components": {
       "path": "03-skills/fw-web-components/SKILL.md",
@@ -4363,7 +4363,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:c749c7bc2f4e15b91e3f0612bccee79b22c8c662a3d16aa3a1689f29fa8132ed"
+      "hash": "sha256:b075ca1d74ae17b456763add37c4634c1002eeab3e4bab758a0bc9c701ecb3c5"
     },
     "game-foundations": {
       "path": "03-skills/game-foundations/SKILL.md",
@@ -4392,7 +4392,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:a74e99c07005ec50d2c414318fba88b2017dd0f4971ea0a82e1c1979e8b0c00d"
+      "hash": "sha256:3a6f0a3dc19c5db755f319bb03c89ce465ac06927d822bea4ebc9a70ab9307c2"
     },
     "game-scale-traversal": {
       "path": "03-skills/game-scale-traversal/SKILL.md",
@@ -4427,7 +4427,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:69b05484c12f11c5b0343b01975fbac27ea71df64aaf9d32830cb0e9f6b3384f"
+      "hash": "sha256:192903573e819d7d53658983e7d482a2edd620b1e6a18613a3b9e9019570d4a7"
     },
     "gd-brand-identity": {
       "path": "03-skills/gd-brand-identity/SKILL.md",
@@ -4454,7 +4454,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:20fa09f75a9f79ea0c79c400bc96d42552271ca05b726bf48c60977286b7de08"
+      "hash": "sha256:e0fa1648206bd5aecbd53722395ec392a5c8e1af4333960d253632ebbc0d9a6e"
     },
     "gd-color-theory": {
       "path": "03-skills/gd-color-theory/SKILL.md",
@@ -4480,7 +4480,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:692b9d1bf70c683750570c8fc1a501989a20cd0fad153d8765224adfb409d0c0"
+      "hash": "sha256:3cff5032eb2cf0867fb72ffba69784cad9241f50d4ed93e4c1af21a1940b801d"
     },
     "gd-display-graphics": {
       "path": "03-skills/gd-display-graphics/SKILL.md",
@@ -4520,7 +4520,7 @@
         "lead-graphic-designer"
       ],
       "rigor_role": "load-chain",
-      "hash": "sha256:1efc1a580f9d7104d069eb1bd6167a35357859f1299f62f2d84de73218fa1b75"
+      "hash": "sha256:accb10a0f9792145217cb22adb9720c8e1b760245cdcecf624f590a4dc6c9726"
     },
     "gd-generation-tooling": {
       "path": "03-skills/gd-generation-tooling/SKILL.md",
@@ -4562,7 +4562,7 @@
         "framework-06"
       ],
       "rigor_role": "measurement",
-      "hash": "sha256:77e87ee4929d413bca141d9f5b2ef620582475ce79b3edbfa37732b0c09037ec"
+      "hash": "sha256:ef437e16fa6c5c6ff1ef50eaaf4862b6fa183261ff3aa7207cadfdcd899cfe77"
     },
     "gd-grid-and-layout": {
       "path": "03-skills/gd-grid-and-layout/SKILL.md",
@@ -4591,7 +4591,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:c54b6830dff31825b0c10031f2fc9b8ec1ab65871628e5d222e938ed3a070217"
+      "hash": "sha256:994051019aa43eaba0712dd42d2072707be4e650906da3c7abbc4487a21e1640"
     },
     "gd-image-composition": {
       "path": "03-skills/gd-image-composition/SKILL.md",
@@ -4621,7 +4621,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:c4b77d5f752c19f47e65926531020b8267fcdd0c54c9a53a9419a97d44fc9022"
+      "hash": "sha256:b7f74ba3177a4318d5420763d74eef237445d4a189cf4d59fdbbd9e4dc56407b"
     },
     "gd-print-production": {
       "path": "03-skills/gd-print-production/SKILL.md",
@@ -4650,7 +4650,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:e2e811516f126afb700acc01190ae80c7cc24b397ed18b6450e0e57b7460ca2f"
+      "hash": "sha256:0164744dcc93c32c1d17a3b8baee35ba056f172b77ab9f0e0cddf99de631941a"
     },
     "gd-typography": {
       "path": "03-skills/gd-typography/SKILL.md",
@@ -4678,7 +4678,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:de58adb204462330233a4a7ef01fdd0cc9cbbdba26c70cf16f0426a5685ccc59"
+      "hash": "sha256:b5b91d9f23e8292ffd13f5a76da670a56b9f621ecef7ca8bc9fb7d9aecd563a4"
     },
     "gd-visual-communication": {
       "path": "03-skills/gd-visual-communication/SKILL.md",
@@ -4705,7 +4705,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:803b76ef8243a4f5ff216a6893166e4f250f453e1d3a021630303c2013d81597"
+      "hash": "sha256:508fbf83cee85488e3da74ec3617f8fd69c88880eaf5d3390d33750f178d5269"
     },
     "github-guardrails": {
       "path": "03-skills/github-guardrails/SKILL.md",
@@ -4733,7 +4733,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:88fad9646be05663c84684b0923709e28fed88839d147f261c390692a644efb4"
+      "hash": "sha256:8b16eaaae58fd26c1abd20d9f3923523a36d0a57eb554d014b1dd05e948813b9"
     },
     "glsl-shader-architect": {
       "path": "03-skills/glsl-shader-architect/SKILL.md",
@@ -4760,7 +4760,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:7751e152bc9107716dd2b2f78b71ea9616a57105088a974974af21778d7c0e2d"
+      "hash": "sha256:24ccd4130942e3cfeca39d9cda4046ca75bec070925e08c47a63e79f8cf8c717"
     },
     "google-fonts-scraper": {
       "path": "03-skills/google-fonts-scraper/SKILL.md",
@@ -4783,7 +4783,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:317e911e34b0b9842ffa97ed331be55d9d391e8e8849746779f3ffc2d415b9f5"
+      "hash": "sha256:002e6b431eecb2680c1da314f90d2ff381dee0e21e22729f7c09e0d0f0be0c6d"
     },
     "gpu-capture-tooling": {
       "path": "03-skills/gpu-capture-tooling/SKILL.md",
@@ -4824,7 +4824,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:5134a58b9b9dac5467aab1e5e1c3b8d1196e24163ae2cb3187801ad86587abf3"
+      "hash": "sha256:7c4654e216200fa0545aa7acd0c086373ff58c9f92d67f68cd890fa46bc9f437"
     },
     "harness-map": {
       "path": "03-skills/harness-map/SKILL.md",
@@ -4858,7 +4858,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:5785286dd4d461f112490f291e11aae69372cf9c01145fc049fbe4356b361735"
+      "hash": "sha256:9c59de13c6c30e47138752b5a7f70486abf6eabdb110b48460d4c675e43a8038"
     },
     "health": {
       "path": "03-skills/health/SKILL.md",
@@ -4885,7 +4885,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:dcf036eccb326b5a4c8c99f0e132d7f64fc75835293dfb80a776ac4346ed52c0"
+      "hash": "sha256:a53fbd9856781bade6dfb3437ce1bf6f75e9b99fda75385fe7dcb87d9721ad4d"
     },
     "ia-content-strategy": {
       "path": "03-skills/ia-content-strategy/SKILL.md",
@@ -4913,7 +4913,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:8f026c2c05498d86b8ab5b70e260014a9d81a4a57d6c3ed916e05447c64d7f86"
+      "hash": "sha256:d001d44e6ea53bbb3de962c9271cc9c89fbf91f0f3b0d1065529f74f1ac89709"
     },
     "ia-enterprise-complexity": {
       "path": "03-skills/ia-enterprise-complexity/SKILL.md",
@@ -4939,7 +4939,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:0c33e9680bb264dfd5c8180c451a6257800f9e697fc6752bf3092c01fd7349ed"
+      "hash": "sha256:24422fdfe74619a5a07c06c5508d4b9e3a53c45de60f6a08854ea0068a6c7b87"
     },
     "ia-mental-models": {
       "path": "03-skills/ia-mental-models/SKILL.md",
@@ -4964,7 +4964,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:5798e119931203e9a2ad7ef55bf8579001bfbd6b3c60be9c90c394606b5693c4"
+      "hash": "sha256:3402e19cf631fab3cef74e1a4067559ff2ebdc5ea75235e02a12808014788d0c"
     },
     "ia-navigation-systems": {
       "path": "03-skills/ia-navigation-systems/SKILL.md",
@@ -4992,7 +4992,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:51f193a31f87b918cc8a8dde27e0284103e0ae58a2542af46c9b93c19ecee455"
+      "hash": "sha256:a5889076f12583e3e8465166f92abda27497a15c31392b94eba20ca15b01cf18"
     },
     "ia-research-methods": {
       "path": "03-skills/ia-research-methods/SKILL.md",
@@ -5020,7 +5020,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:df7532ef4f25f9cde22910161bf5694253ff5a9bf14313b56606815e54e0588b"
+      "hash": "sha256:3f09b45a9cb96a366b17c08f3b61970d8a7004ee4cbfbfea5fc4fc968f797fa7"
     },
     "ia-search-findability": {
       "path": "03-skills/ia-search-findability/SKILL.md",
@@ -5047,7 +5047,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:de6305f1bd21886c42e639d647a5f5bb376f253d888a37d2e4d169f46e36f76b"
+      "hash": "sha256:c6df2d06dff629145a8b55ae149c314322bb4acf18e691ffc00fac587e222d40"
     },
     "ia-taxonomy-classification": {
       "path": "03-skills/ia-taxonomy-classification/SKILL.md",
@@ -5076,7 +5076,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:20fb1d678bd6bdd932fe18af0508aaa89f5fc8b63e2b1b058ec2f0b00bd758bf"
+      "hash": "sha256:2efed15cb3788953e29c5172ab6b816c4d171346feaa42f9ce83f4e82292bb6e"
     },
     "imaging-foundations": {
       "path": "03-skills/imaging-foundations/SKILL.md",
@@ -5115,7 +5115,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:d60fa74363341e6d81d9f95857f4e44f8a26554ec376a32a75dd63467c425101"
+      "hash": "sha256:f263a347dc9f85f502c1e4c1d3d7d14683b8b4adbe523d5a313779abded6a9ea"
     },
     "img-cinematography": {
       "path": "03-skills/img-cinematography/SKILL.md",
@@ -5152,7 +5152,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:3ae36fc8f5e35442609c174b638c7f61195eaf0c131c6ff1e641cd18428b77ce"
+      "hash": "sha256:5f156ac1b934c71207e5b7565fe6969db403ce5799c32932abcd97e421608604"
     },
     "img-optics-light": {
       "path": "03-skills/img-optics-light/SKILL.md",
@@ -5185,7 +5185,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:50995166c486d2c616c45c3b9205154d353b43db9f2b6c7ce439cfd8b55dba13"
+      "hash": "sha256:0f123d4c99f8ba758a1a8f8bf618e33b8935bb8f2a7d1a9d9639802c23c95cc7"
     },
     "img-photography": {
       "path": "03-skills/img-photography/SKILL.md",
@@ -5226,7 +5226,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:646b7f36a6ebe337104d99fb3f5a88fa705c6bc9a564c5d8cf85e59f7ba41a4e"
+      "hash": "sha256:be61393789d86419fcc4c6237499d58525e32b60de79a45d6740e1ddccab510f"
     },
     "img-photoreal-rendering": {
       "path": "03-skills/img-photoreal-rendering/SKILL.md",
@@ -5261,7 +5261,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:327afe09dc2a702015dae084ef7032dfa3e591152a22732dc499da927f4a4596"
+      "hash": "sha256:36c38945de4c449441358d24b6765d5302d64e747772394f0c23001519694295"
     },
     "img-vfx": {
       "path": "03-skills/img-vfx/SKILL.md",
@@ -5296,7 +5296,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:e0b9acb5e5a9b67e4e69084f933877737990ddf6a3d472115e676f7c8cdf81b2"
+      "hash": "sha256:2e1972c337acb26d1a40eb26102d8d8f5781bef347282fa096c27964c23717ec"
     },
     "infod-dashboard-patterns": {
       "path": "03-skills/infod-dashboard-patterns/SKILL.md",
@@ -5322,7 +5322,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:34c958accacfe8abdb1f4ff49c27e2ea02da361eaadc1fb74d21002155d3a76d"
+      "hash": "sha256:faa408aa866494963c0f04991d1e8394064039f73d30cb28e4bdcf957c1dfd02"
     },
     "infod-design-system-patterns": {
       "path": "03-skills/infod-design-system-patterns/SKILL.md",
@@ -5347,7 +5347,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:31253a3239e0ec2dfdba70e229a50d7048feb8c4783063b57431b38a3a6c0f98"
+      "hash": "sha256:cfce627862100f330fb8a6d3ac882567752e4533069fbaa277f1909a448ac172"
     },
     "infod-encoding-theory": {
       "path": "03-skills/infod-encoding-theory/SKILL.md",
@@ -5375,7 +5375,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:4cd46a55b6bf815c20f21a7bd801e06d8f61e7885ef7bb8bfcaabbb07f0e714d"
+      "hash": "sha256:7cca1f24f4341c3de53e1539b4ca8045c1104b31e5e6af782bfbcd4472c8cd77"
     },
     "infod-narrative-design": {
       "path": "03-skills/infod-narrative-design/SKILL.md",
@@ -5401,7 +5401,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:e1df122a295c3b96395a334f720a7d7aadd2b11ba22dd23c0581acda44590ab7"
+      "hash": "sha256:408ce6069b37afe05a4cbeababb53330f8e57c94247bea115a38e94e6efcd54b"
     },
     "infod-network-graphs": {
       "path": "03-skills/infod-network-graphs/SKILL.md",
@@ -5427,7 +5427,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:c21962784473eb09ce2c98469b546d42aa156a22200a148e4b6852f323f66e77"
+      "hash": "sha256:30b607af93973bfa3e4b7db57ff9519422e7c6dd382fcdae7910ca0d53b43f03"
     },
     "infod-spatial-maps": {
       "path": "03-skills/infod-spatial-maps/SKILL.md",
@@ -5453,7 +5453,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:a96a870943671b63dffa9cda8099506de9c06dbcfd8da0df26ee094312605dc1"
+      "hash": "sha256:41262acfbbc9c8a0e6f106a6f5f6e839a09e5aaefa7a1ec0d7f63fb33fdeff3b"
     },
     "infod-statistical-viz": {
       "path": "03-skills/infod-statistical-viz/SKILL.md",
@@ -5477,7 +5477,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:ecfaec469a320cc35a927d5d4cb93468f87d9c0d2236e75d6c38132b873a4a02"
+      "hash": "sha256:d3b3187a19e2ec7b917b43fa8fa77581a64edbbd92d770e4c3d66bf49e44c5b2"
     },
     "intent-coordination": {
       "path": "03-skills/intent-coordination/SKILL.md",
@@ -5517,7 +5517,7 @@
         "framework-08"
       ],
       "rigor_role": "command-hub",
-      "hash": "sha256:15e0389933ae8dc3bce048e425c08cd860daccad293f35911bce68d3dbd19277"
+      "hash": "sha256:8dd6f69c69e185eb95a160df148174696a6230fdbc4e0dedd69a7fd79f0d58c0"
     },
     "interactive-capture-eval": {
       "path": "03-skills/interactive-capture-eval/SKILL.md",
@@ -5556,7 +5556,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:505fcdbf6ccb17852734a7c5cfe7ca96ecb8037eb31191d5e1cc04a48b4401e7"
+      "hash": "sha256:07f0cbd15e231ee88f976eba2e5631e541939ad0a151ffe850e56347c93c1271"
     },
     "job-application-optimizer": {
       "path": "03-skills/job-application-optimizer/SKILL.md",
@@ -5585,7 +5585,7 @@
         "framework-13"
       ],
       "rigor_role": "load-chain",
-      "hash": "sha256:08797ccbbc68f771a09718c0266c019cc9d68b146b7642b50e07dd7ac51947f8"
+      "hash": "sha256:e9c834a359d77cba3cf31efabbe3e0c1ee52ce962fd1a1c1aac42dc09cbcdd61"
     },
     "job-search-strategist": {
       "path": "03-skills/job-search-strategist/SKILL.md",
@@ -5612,7 +5612,7 @@
         "framework-13"
       ],
       "rigor_role": "load-chain",
-      "hash": "sha256:303a21a625e7f6b2d1fcecfbaa46943cec0c16826e7e36292943bfa463465952",
+      "hash": "sha256:4b011a53b41d9e25af315a274ea703ea7671b1d0586d42572704cadb29d7683d",
       "area": "career"
     },
     "lead-3d-designer": {
@@ -5671,7 +5671,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:8c0f28ca11b0bf0c2023d374adc1f9c2f81f63f03443c6ab6094b2790d594684",
+      "hash": "sha256:07aa826cb16e751b5a9646ce7bf615b828a8332473517f3a0ad2d2bc01afdb8e",
       "area": "3d"
     },
     "lead-accessibility-architect": {
@@ -5756,7 +5756,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:d26e458039376d1bbb3d0dc6bcfd532572a95453c55bb749283cf5156312e510",
+      "hash": "sha256:0a75c9808d9c77649ded695d7d64ece4058aeb98aff58aed3a70d83682118077",
       "area": "accessibility"
     },
     "lead-art-director": {
@@ -5782,7 +5782,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:d7d99cbf46e3b58b11d5940020266db9e58a73e7fda0b9a21041eda6653aecb6",
+      "hash": "sha256:3ffea5b617465de0520662e920112c8aaa9e2e7ef0bdb698cffa07b7a1f4f6f0",
       "area": "art-direction"
     },
     "lead-backend-engineer": {
@@ -5838,7 +5838,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:defd8b6ddae101d9ed13734739031491fec823019357325a12ef3768b2bfcd5f",
+      "hash": "sha256:86256717b4982b1e576a1f445d0f9a02b5b411526072beeb2d42ed274889c4e7",
       "area": "backend"
     },
     "lead-browser-engineer": {
@@ -5890,7 +5890,7 @@
         "eng-foundations"
       ],
       "rigor_role": "command-hub",
-      "hash": "sha256:41b2335b92a58e560551350a1dbfb4fa74d7d1927b7b4fd0c86657294c94efc5",
+      "hash": "sha256:3e5b917feb8636c66c0293acae3c66f1826d65c4dbddadabd245d642116eb84a",
       "area": "browser"
     },
     "lead-content-designer": {
@@ -5939,7 +5939,7 @@
         "framework-06"
       ],
       "rigor_role": "command-hub",
-      "hash": "sha256:beacd98618f51373e43c39846744ad81120f7bc39cab83eb118e723beab533bb",
+      "hash": "sha256:78df4f4b79d8ce04f5e4d515d2048890d4538eb2dadbc62897b48df8a57d6076",
       "area": "content"
     },
     "lead-data-scientist": {
@@ -5966,7 +5966,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:575beb7a1400115f0605d14319ccb902620aa1a0945fb7466ef5d6344e14cfe7",
+      "hash": "sha256:b036f404735c689a405a49a6747349ee30b2a22477e1be60890b5176485178c9",
       "area": "data-science"
     },
     "lead-devops-engineer": {
@@ -6037,7 +6037,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:f27ba31d5c8b5392d2c11b2e9ed6d213b0a4767fcf8e121d07460d3c2ec6c102",
+      "hash": "sha256:c03432b6b8ff27a955467e86fe1fc55a9e72b0b0f43ac4f5c232c093a909a5f5",
       "area": "devops"
     },
     "lead-frontend-engineer": {
@@ -6092,7 +6092,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:36886f15fddb62cebe50b2a06fb3c84cf26cbc93d1d18b96fe1a544d8a84f2a4",
+      "hash": "sha256:159caf50ab0f41b91bb3ca3975eef8552c7f156a3c6b50df0ebfd561edf248cb",
       "area": "frontend"
     },
     "lead-game-designer": {
@@ -6119,7 +6119,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:245dc470ccbfe8bd1e8776a131f952ef88f5e2e085a62ac56e0b5078296ecfaa",
+      "hash": "sha256:6b7f28a708205f8e4c5aef1f90592dd5881dfbda2534c38181b2ca9071eff310",
       "area": "game-design"
     },
     "lead-game-developer": {
@@ -6145,7 +6145,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:61cd0ddc6c55a5fd733edd70efc1cd33266e08fd8ae86e81645eccba2f3d474f",
+      "hash": "sha256:8fb00cb0d193a9b3ac874672f834f67f34acefcdf7f0a2308b733012518fb350",
       "area": "game-development"
     },
     "lead-graphic-designer": {
@@ -6172,7 +6172,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:93021bf068c4dcc47f7b22c2f1d94a475a0a12acc62ebc71fdda8966ac5f1192",
+      "hash": "sha256:8056936640968962541c868e4b9e56f16b0c860b863000be2e657800fff5243d",
       "area": "graphic-design"
     },
     "lead-icon-artist": {
@@ -6201,7 +6201,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:9f971592e39e62b882a5880ca5a273aef35344459d23ee578d3e241a350ba156",
+      "hash": "sha256:11a4eabf69735ef09aefc155fae5214587449bfe93816e70457458119e6dff31",
       "area": "iconography"
     },
     "lead-information-architect": {
@@ -6226,7 +6226,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:bc043127e3d3719a09795a5abc4f16abb542bdaf4b6cbbd181cd9f40fce1f4a0",
+      "hash": "sha256:f9e4650a6f2b931ae5cd2ecabb330d4af42c964db0743c64b6432c1d53489e93",
       "area": "information-architecture"
     },
     "lead-information-designer": {
@@ -6280,7 +6280,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:0d10a69248823e8d1cb721df0c33ff8e4ffaf109c08afd704ca873024dee14ce",
+      "hash": "sha256:bcc25a55a4cb4788c53c55b5f8ec5fcb9d36521b4b6d1dab3beaec6224a882bf",
       "area": "information-design"
     },
     "lead-mobile-engineer": {
@@ -6326,7 +6326,7 @@
         "eng-foundations"
       ],
       "rigor_role": "command-hub",
-      "hash": "sha256:5c57a27d3e3ab35cb2a9999c1574f8a66d6e0357eb0cd67875c580fd10b38789",
+      "hash": "sha256:df9e59e9b7f0ac0400ca48ff0f508143cd2653682b6225816f7e8fc0f1643d47",
       "area": "mobile"
     },
     "lead-motion-designer": {
@@ -6377,7 +6377,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:90f74f8689e219b91e073f5670401aab10ea50099d104eaf86e5e7bb9c0ab598",
+      "hash": "sha256:afadf6ac8ca7b86aceca592ece6644ebe35c095f13d3e85cd4317fd1b51210a2",
       "area": "motion"
     },
     "lead-product-manager": {
@@ -6402,7 +6402,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:65eeaed7e20756ef1ab7ad5ead0f87b346e4e4a286427239c04ab4f999063835",
+      "hash": "sha256:e183b248fd145d15f9a82c70255678e7ff2f07b45424ce14b19fe0d4a5e32d34",
       "area": "product-management"
     },
     "lead-research": {
@@ -6441,7 +6441,7 @@
         "framework-19"
       ],
       "rigor_role": "command-hub",
-      "hash": "sha256:652fbb4fd02205f488ad320714c48199c782ee03d42309a9cd33142b28b87a7a",
+      "hash": "sha256:99f0543ffcbd9214816c59fd8890de8a0036a62804f441bc1cb8dc881717004d",
       "area": "research"
     },
     "lead-security-architect": {
@@ -6488,7 +6488,7 @@
         "framework-13"
       ],
       "rigor_role": "command-hub",
-      "hash": "sha256:83eccbcf49ae810f15e764bf27359b6af7eac546900d44812ba7fe3a13a936f8",
+      "hash": "sha256:34ebf0f45d3583da226c1fd13b2c40ecab2010765959854d5a4311751e97c351",
       "area": "security"
     },
     "lead-technical-digital-artist": {
@@ -6517,7 +6517,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:04c54cdf6131fedbfa792929a7033bf5e33675c38cc5edce6d5355d5c9adc194",
+      "hash": "sha256:efa477b7e5da58f78543fee518ec49eab6387105612743419d46edd89beed7ed",
       "area": "technical-art"
     },
     "lead-type-designer": {
@@ -6591,7 +6591,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:4a10f4a6b0f66175b91f474c23b25c3b5e130d4da9bb61113b551fe5e5fe6b35",
+      "hash": "sha256:255ea9f91f3753f60fae24bcc1a894a559a1451dfa6dfee1802c3e08e5d7d12d",
       "area": "type-design"
     },
     "lead-ui-designer": {
@@ -6622,7 +6622,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:44c1f8c6569bb8a5f012f735bd710f1880a13e51f6d7f8879cde86bc561b6f3b",
+      "hash": "sha256:7cbfee6be69e86d5d9f0953bbb23b20e9b525ce60a8349fc46f39423b71599d7",
       "area": "ui"
     },
     "lead-ux-designer": {
@@ -6667,7 +6667,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:869f84f0190967ff5011a76faf8bb6772b7c64896d4f520acdc1c2ce245efd93",
+      "hash": "sha256:bc6318e0b4a4ea365429e611528e4b1547e465e0277c86e1a2b45a6111ef424d",
       "area": "ux"
     },
     "lead-vector-designer": {
@@ -6699,7 +6699,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:0e8e974320a1c8a0473992ea534ca374409fafee088daad6ce4f51bccbc5b4b4",
+      "hash": "sha256:43f650d7e182f73108febf6e11262ace07f1288e4d7aa3cc1cd4b25e605a8ce6",
       "area": "vector-illustration"
     },
     "lead-visual-qa": {
@@ -6739,7 +6739,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:b83f13bd064d0bbaf97aa39c0dea10185863ea1377c3883b3694f1d50ab55890",
+      "hash": "sha256:8924c6e6fd6b906ba8daae15137729592de29e0a99cb8b1f63d82cf4d3dde68b",
       "area": "visual-qa"
     },
     "legion-narrative-design": {
@@ -6792,7 +6792,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:9fecd0693bebf2fe90850c8dc4a0fe124535057fa64d83592c307b874b8f3807"
+      "hash": "sha256:bcf6ac5d1bc78d93ab1b12ec669456cc3f84331a39ac2ad352d72ab6f80d5040"
     },
     "legion-project": {
       "path": "03-skills/legion-project/SKILL.md",
@@ -6817,7 +6817,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:01d8c5a92528f6490911edfd9d59515bc4ca8d4f3fc49208035302e75d5555ba",
+      "hash": "sha256:9512f1e1a8d559436998e1b5b579da2437a2bff29a0a4de6a304a692e2c5f965",
       "area": "legion"
     },
     "material-symbols-project": {
@@ -6839,7 +6839,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:2f4d065dde533736823b7ce59088f56b118cdfa0cc0e723abff401183f4859a7",
+      "hash": "sha256:576d717fc81d3bacba6bf284225f9df5a343ca4686cf6414ad592e40b03119e0",
       "area": "material-symbols"
     },
     "material-symbols-suite": {
@@ -6863,7 +6863,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:bcf36f0bb5b09646134a04dea7270c353cc23b29d38e170e6c6b4d5b45755940"
+      "hash": "sha256:a3bb50db66ff10e5a26108d61d663b50b2dacd222efeda5ad60df2fb7ad1b9af"
     },
     "material-symbols-svg-export": {
       "path": "03-skills/material-symbols-svg-export/SKILL.md",
@@ -6887,7 +6887,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:44abb60aa2060169e31743bfddfe60ce7c8ec2ea7a031d3896971038d069d0b2"
+      "hash": "sha256:13bf9ef31595b45c570b288a30587e77224a784f9d002c7a45108b47ebdf9223"
     },
     "math-bezier-spline-theory": {
       "path": "03-skills/math-bezier-spline-theory/SKILL.md",
@@ -6916,7 +6916,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:f1fd9942d1de4f6a0d5e872556a25685acd3c471c6a86e4a6848727c8d5131f9"
+      "hash": "sha256:32358cd3e8bb619d04c638346dbf7028c7514e907ac2741ceaef1c00e1679646"
     },
     "math-computational-geometry": {
       "path": "03-skills/math-computational-geometry/SKILL.md",
@@ -6941,7 +6941,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:8b3b12d1ed53685c5e3857b3b2b7c80d2f8af72daa5399e296244a63c114e015"
+      "hash": "sha256:7bc8a1ca954e8e2de1592d84b7df7f35749ae1a7aeeb0d73e5cf745cace1298a"
     },
     "math-interpolation-designspace": {
       "path": "03-skills/math-interpolation-designspace/SKILL.md",
@@ -6971,7 +6971,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:327735a38a4cdab07460cba34ff30a534017769ae7f58ed463477aaacc8c3752"
+      "hash": "sha256:e5b00d01e4fe53ad57696a2d0ccb5c30af298108c59021e3284a99b0e93baf7c"
     },
     "math-optical-optimization": {
       "path": "03-skills/math-optical-optimization/SKILL.md",
@@ -7000,7 +7000,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:69562048eda219b4e96572b6d00af32a2bd10a4f8f92fe7a4a5dd9bc4220db8d"
+      "hash": "sha256:c934eb9cdfaa34b7efe11e2a5393bf7d0b19853bb2b774adb12b2236d34d55e4"
     },
     "mission-fit": {
       "path": "03-skills/mission-fit/SKILL.md",
@@ -7036,7 +7036,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:bb9ec86d5dd4e850f3605e00f4a43da79e9aa9bf9433c6581109a58fde15d9f8"
+      "hash": "sha256:5cede8417a3a227f12577f0c8b15f1d84f637742b779162e1aad4d70e2bdf974"
     },
     "mobile-android-kotlin": {
       "path": "03-skills/mobile-android-kotlin/SKILL.md",
@@ -7068,7 +7068,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:a3ef1fb6c3066b4fb83700ad750646eac8fd835c9c2b44261a9d6aa6858077d0"
+      "hash": "sha256:72fd77ff9b9b91089da316df2d244e4bf84dcd0589461e1dec2220357fb8ccd6"
     },
     "mobile-ios-swiftui": {
       "path": "03-skills/mobile-ios-swiftui/SKILL.md",
@@ -7101,7 +7101,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:7a23e68145bbc0f59cd9de923957b4f55b03f87a8fa4e5b12c4fc4b2a70b2416"
+      "hash": "sha256:4af9914073071ec9514ad7cc4159a0f60b7f0bd659a7981338c24ff211221d3a"
     },
     "mobile-platform-craft": {
       "path": "03-skills/mobile-platform-craft/SKILL.md",
@@ -7136,7 +7136,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:8783dec0eb4ece4c21a508252af1eed326ced0e41f94e7cdb554cb068904fa9d"
+      "hash": "sha256:eaffc3a140c47a5a2fcbcb4b86458199c0dc58c1285e037c55d6ba69099cc737"
     },
     "mobile-react-native": {
       "path": "03-skills/mobile-react-native/SKILL.md",
@@ -7167,7 +7167,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:121330ce0aea9ec0dfdda4caf67174f0aeada5d1f656074dbe975a9984fd15e1"
+      "hash": "sha256:e2519e3a2e91d3837ea2d290b50b953401c0dc0fdae8d68b62cc94e5da638a91"
     },
     "motion": {
       "path": "03-skills/motion/SKILL.md",
@@ -7196,7 +7196,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:9c3ce4ae5cbefe3440e605cfee54f77468bb1cc454d5fc972a480d28e2209503"
+      "hash": "sha256:73260f929e571e458b600702843f9cf45c21437b91660880003e168d2256ed00"
     },
     "motion-3d-spatial": {
       "path": "03-skills/motion-3d-spatial/SKILL.md",
@@ -7226,7 +7226,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:9218e0a407a3a949fb20b85bc07944c0d89e0dd4e4a54113ecd96a64b129ebf8"
+      "hash": "sha256:ba6ba8386a0f2481c9d9442c7c89181a14dd0480ad4235c65445865c95abc113"
     },
     "motion-accessibility": {
       "path": "03-skills/motion-accessibility/SKILL.md",
@@ -7255,7 +7255,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:234699671803a9dfc3d67a6393ef93c4d2695737740f028255a480a1714709d5"
+      "hash": "sha256:f27863e0a27d216e2903f8ad5fd813c9f4507e8d245a0b013627a8638c366125"
     },
     "motion-choreography": {
       "path": "03-skills/motion-choreography/SKILL.md",
@@ -7284,7 +7284,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:4d091238771166b2905dc6c51cc5a1bad9a855421102bc0f730dd12354294654"
+      "hash": "sha256:437a24978cf0e55222f906c9bcfc218055a7647023e5f0bdea674d9ac74a60f0"
     },
     "motion-graphic-systems": {
       "path": "03-skills/motion-graphic-systems/SKILL.md",
@@ -7328,7 +7328,7 @@
         "motion"
       ],
       "rigor_role": "load-chain",
-      "hash": "sha256:69718cdb0c10442b8632e795c1f864a30123ae8625be8c797f9f59acb0bc8d13"
+      "hash": "sha256:a5832f8fe0f11238d82b4625f27b6bc35bfd0a5b2731f2c97889ca0e4838f138"
     },
     "motion-performance": {
       "path": "03-skills/motion-performance/SKILL.md",
@@ -7350,7 +7350,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:f11f9b40e0fa9ebf4f5aeb03c29f02d66c02ec02f422341a47cc68a823f20334"
+      "hash": "sha256:80a4071d3f0c75a724e46c39ab10d7ac1d15171b5b7bf87de66d6990bfc54665"
     },
     "motion-principles": {
       "path": "03-skills/motion-principles/SKILL.md",
@@ -7379,7 +7379,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:ff3f0e96accaed2fc3bb9c94b01972114885a3655503b68cfd66ed7274c5f9fe"
+      "hash": "sha256:e43d14b4b986c0ab917420f49d263313ab2c1cdc1fbe0006a8a269d480861368"
     },
     "motion-programmatic-video": {
       "path": "03-skills/motion-programmatic-video/SKILL.md",
@@ -7419,7 +7419,7 @@
         "motion"
       ],
       "rigor_role": "load-chain",
-      "hash": "sha256:51ef09d4ce296b645d99195bc65638d1efbb46983035ec7b3d0dc02e7becdcc7"
+      "hash": "sha256:a669e45f8a563a556caedc4d2e318dbffa8219d58bd6d554948e4a2d44270c6e"
     },
     "motion-tooling": {
       "path": "03-skills/motion-tooling/SKILL.md",
@@ -7442,7 +7442,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:af9e25be1ce1ff297a0be7eaa1ecc9fdb862b38db7b98c327c4ab76ed758beb7"
+      "hash": "sha256:94ec4883cdf3e17cf6be393a2304126ac46a645db533fb168f28c0b408561d72"
     },
     "motion-transitions": {
       "path": "03-skills/motion-transitions/SKILL.md",
@@ -7471,7 +7471,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:a2c5b2be78edbce5c82df88caae7fdd466eb1e7fe2a64245e3b30619b298d876"
+      "hash": "sha256:870592f2d685edd48c2e71506db3e1dd3407277d5d3a9bcf035d6973c493a3aa"
     },
     "native-visual-eval": {
       "path": "03-skills/native-visual-eval/SKILL.md",
@@ -7527,7 +7527,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:3be4242d25ba9fca9465e68227e616cc7aee23d7636c99ee619176b6d3dd0a39"
+      "hash": "sha256:4f21854527c69ea7990625e599e6bbb8bd70ef6c0f967073c279039af7c7da8d"
     },
     "new-project": {
       "path": "03-skills/new-project/SKILL.md",
@@ -7553,7 +7553,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:413f1a845ff293c34e8b27f863b116cd7562f473cfdbd7232d6445e79da726c1"
+      "hash": "sha256:b78a1e355fa5dca4d6826b8a31e233ea59177e086d8d911f5e4f983f5f2b6c11"
     },
     "omni-project": {
       "path": "03-skills/omni-project/SKILL.md",
@@ -7574,7 +7574,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:7655f635a3e8470c042bb64398088f06a70229ec620a46026ac31cc78cf4abdc"
+      "hash": "sha256:b4b63c80872a9f2d7d89988434249b4d87ec982b1588d8e91e751620c82a81d9"
     },
     "open-agent-engine": {
       "path": "03-skills/open-agent-engine/SKILL.md",
@@ -7612,7 +7612,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:dc7bac5427af6f71b92cedc5bf84949af09af88b82b6a2570dd80cc44f49c3d0"
+      "hash": "sha256:13821b4084387c62c39c1cc6b7768172c2e7b99628278568d192214a429311a3"
     },
     "optimize": {
       "path": "03-skills/optimize/SKILL.md",
@@ -7642,7 +7642,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:80c7aabe6fe339c3fa73d27639b436d175e071d008172bc1bb45e43516a7cf95"
+      "hash": "sha256:65c04eb6e2c869ec66ab4a45cbf24e047b33b205040a3de495c0ce56a8e95a2c"
     },
     "plan-ahead": {
       "path": "03-skills/plan-ahead/SKILL.md",
@@ -7682,7 +7682,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:f75005d8169de6b71747479feaccc715cdd1b010a9159eb354a59f63cf74a138"
+      "hash": "sha256:99016fd11a4b285f2a508fe8efad0c64a5b7b7b12389e658fd694bc06a5bc428"
     },
     "planetary-terrain-lod": {
       "path": "03-skills/planetary-terrain-lod/SKILL.md",
@@ -7723,7 +7723,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:d414773174ce0bf0e3174bd1e3435c80decbf90cc91de01b10579471d29dd200"
+      "hash": "sha256:32c803072de688db0d313a50eda0ca3834ab1338f4d3f04d0b8b58efa2253b8f"
     },
     "play-prove": {
       "path": "03-skills/play-prove/SKILL.md",
@@ -7755,7 +7755,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "measurement",
-      "hash": "sha256:2d6c3fde1dd321a95250e985fd3cc3b1f10c93f366c12aabf2b6c55037f0808c"
+      "hash": "sha256:2d1c76b8f371b456a59ab65cbfaece8fda06be43f38309bf8f3fc8b1a929d8c0"
     },
     "pm-competitive-intelligence": {
       "path": "03-skills/pm-competitive-intelligence/SKILL.md",
@@ -7783,7 +7783,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:9704917bdf7daccbf0068b25c4fea3be58488d2ae8a013f7aa70603fe56a38b4"
+      "hash": "sha256:89c6c9334000958e5fb38f3768181bbe86351d90c28377056ff7a2c7dd2607ed"
     },
     "pm-discovery-research": {
       "path": "03-skills/pm-discovery-research/SKILL.md",
@@ -7810,7 +7810,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:7a9f4ba59cc245abb9f5af8260d34dcafb874accdf4fecfecb2b51b09bdce1e5"
+      "hash": "sha256:053ec2ed0d7c13ec98b4d296ac2d54a555f0c38b1d536d8f492c3290335e62ee"
     },
     "pm-enterprise-gtm": {
       "path": "03-skills/pm-enterprise-gtm/SKILL.md",
@@ -7839,7 +7839,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:fc0d68f0a1024ace151682556660f7bf51c41a1924d6a8da59bd2496950245b5"
+      "hash": "sha256:9c82c1c44298fce6cc164d99b1036ce32a79b56e7d6a0a9fef9f76c46e3d8380"
     },
     "pm-metrics-analytics": {
       "path": "03-skills/pm-metrics-analytics/SKILL.md",
@@ -7866,7 +7866,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:b184e5aee1a9d82758e8212304a7efe24c761c3e53e3fedfcea8e772ff033853"
+      "hash": "sha256:e94955f7a8a9712b9339fa32f03c89cc3202f36387a41bdcaf75c3c2c9a201a1"
     },
     "pm-platform-api": {
       "path": "03-skills/pm-platform-api/SKILL.md",
@@ -7893,7 +7893,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:53c770c5fc12c305d85193708223dc62be7013352f7eaddafc5d57adb8953398"
+      "hash": "sha256:69023d62dc465bafaed41bc5e194bb128d34a94efd7ad3e68f13894b2226a739"
     },
     "pm-roadmap-strategy": {
       "path": "03-skills/pm-roadmap-strategy/SKILL.md",
@@ -7921,7 +7921,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:3ec16a9f369b01bff09066ffe515a50127d777263b9de7d253db55df455f2b8e"
+      "hash": "sha256:00832baf53b2bb94d9a3df476dd6f4aba931bd5283be80b89e276e1a14bbe1f8"
     },
     "pm-stakeholder-comms": {
       "path": "03-skills/pm-stakeholder-comms/SKILL.md",
@@ -7950,7 +7950,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:e9374ea06a7847e508d4a8accf7bea39b33b28e169187899bd7afaf300653cac"
+      "hash": "sha256:f1d3124c8610def489d8d0bae7d609404a1f71174503cfcfa64a3906ccb54873"
     },
     "process-plugins": {
       "path": "03-skills/process-plugins/SKILL.md",
@@ -7998,7 +7998,7 @@
         "framework-13"
       ],
       "rigor_role": "multi-voice",
-      "hash": "sha256:aefed079c162e8703eb98d01c0dd08b2ce5ca0dd85073137684758c89dcd67d8"
+      "hash": "sha256:32dbe135cba98b140376257e407541e155312db81b5abc627d4fb17426594bbf"
     },
     "product-foundations": {
       "path": "03-skills/product-foundations/SKILL.md",
@@ -8025,7 +8025,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:cedddf3a2a5f420ebf6934dd7950950749bf1db33f544d8904719cea276f7664"
+      "hash": "sha256:03b01df28f6b2a2ef7d0532b3cdf68fe276a65ea09e86f1868d6ca70e8efc379"
     },
     "project-doc-pack": {
       "path": "03-skills/project-doc-pack/SKILL.md",
@@ -8063,7 +8063,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:950ece3a37c82d1325a79f16ef631f0cd11fcfaece9afb4fc1089f3161ae54bb"
+      "hash": "sha256:c1b197378da471c1ea8c5e2c80e9aed98c7cfcd9566b58b3e4e0df640bb27194"
     },
     "python-cross-platform-gui": {
       "path": "03-skills/python-cross-platform-gui/SKILL.md",
@@ -8084,7 +8084,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:dbbbf15adcf4dd065c4d18642963605fd1a4be2b756f27778c0d0bc2a10a7dfb"
+      "hash": "sha256:04490c326a18a5ee477d7eca8a18dbff6baff7d84733923038f2395b9224491c"
     },
     "qa": {
       "path": "03-skills/qa/SKILL.md",
@@ -8131,7 +8131,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:024560c1a381c3197ae05f84f72da97e06ac45da2c045ebd865c1143dc4318a0"
+      "hash": "sha256:47f8a5b1970d69e3f5dd678c8b75476772abaab588c2a9e5353facd3d7753841"
     },
     "realtime-render-performance": {
       "path": "03-skills/realtime-render-performance/SKILL.md",
@@ -8189,7 +8189,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:0045d75d897610db9b7aac735259d31f26fe005902994d406af296c9d48a3265"
+      "hash": "sha256:aa3645bc066f1bad1fca9055231951e9ba452731e04cca7ef357a1a9188496b6"
     },
     "realtime-visual-craft": {
       "path": "03-skills/realtime-visual-craft/SKILL.md",
@@ -8249,7 +8249,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:47737da629d7685176cd395cf2f1270cde90cde7e9001dd6be251094ffb350e6",
+      "hash": "sha256:5510ad4ec5fcfee664148643d2530662495940f7c968266bf396a5dd955f0efe",
       "area": "realtime-visuals"
     },
     "reconcile": {
@@ -8276,7 +8276,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:ee33802de2a19f1a6bad38c9e63177b3fe847f8944cd550bfdf9f0e26b4f1ef8"
+      "hash": "sha256:c1ceeebfd9b3e7117d1c7cc87a48699b0b5ea3b4445ed48ff95d2176d1522fe8"
     },
     "redesign": {
       "path": "03-skills/redesign/SKILL.md",
@@ -8306,7 +8306,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:78bcd5b52f495bea9379dcfcf5b844c8787e4cc510101a0758454b1dc4f702db"
+      "hash": "sha256:2408e1aaa7c2e8844c5fafc967eee5604b85bff266cf2ab0c43ef60c04243888"
     },
     "reference-video-review": {
       "path": "03-skills/reference-video-review/SKILL.md",
@@ -8340,7 +8340,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:aa3be8c8830abf3563d8b60d98c37526b409c5ee652c11a18cefd33ffb953495"
+      "hash": "sha256:f4f028aaaadfdc325aadc16d1df70a7bc2d6d87c7d974552956dd7bcb3ea75aa"
     },
     "render-qa-toolkit": {
       "path": "03-skills/render-qa-toolkit/SKILL.md",
@@ -8388,7 +8388,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:5cb9fffa743f0eef008c92772c35b35b2a7d2e36a5494e998e847a97e33cdcfe"
+      "hash": "sha256:3a2c156eedf78d14559c1a065656ddbf84376df89d424f8444f0d55d4fcacfbd"
     },
     "rendering-guild": {
       "path": "03-skills/rendering-guild/SKILL.md",
@@ -8426,7 +8426,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:b625257a60ee8764dbc31776765bc28a6d07297d37d5c565fbd65fcace49690c"
+      "hash": "sha256:6f409eb27704e2e652350d7b9b964ea6936531389d26784edac497be742d96c4"
     },
     "research-computing": {
       "path": "03-skills/research-computing/SKILL.md",
@@ -8455,7 +8455,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:8df19085139bc0a20aa0f1b28263b175500aa71a6ee9d923abfad708a1e4a644"
+      "hash": "sha256:0c85cdc6581e26767b015209e1eff0a552da38cefe7d7c8c4096847d06e65a96"
     },
     "research-foundations": {
       "path": "03-skills/research-foundations/SKILL.md",
@@ -8483,7 +8483,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:78a50d173cb0322bab2cb8794a733dea031752494b0b51d0acec7e023b08deb8"
+      "hash": "sha256:a2542cb316356e170481f8d3bd4cd0413a8270eca37a8b2515117092420a70c3"
     },
     "research-historical": {
       "path": "03-skills/research-historical/SKILL.md",
@@ -8509,7 +8509,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:2d600e79b7dd6534fe0a5f7f7510ce722d72ac931170b9112084a098ad126e96"
+      "hash": "sha256:3307db09f33fcc033cef66e33a669a26646a5965d5cfa5788286ee02ffebfe2e"
     },
     "research-industry": {
       "path": "03-skills/research-industry/SKILL.md",
@@ -8538,7 +8538,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:29454cadf3c2b90de49b88c312480e701a7fcd149dbfb298fc396508bf2d36ad"
+      "hash": "sha256:f1fe8c4772837a03f3e9a695b7dd555ccf9ee404ea6309e5a1725d4d93919363"
     },
     "research-literature-review": {
       "path": "03-skills/research-literature-review/SKILL.md",
@@ -8565,7 +8565,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:d295048ddc670208ae2ae39ec9ec8d13105df13c49391b836c06bb5cbbf1089f"
+      "hash": "sha256:eac715c88746b4cbc7cea70797fbce769a5ea2d536a8933ea7cf2f565ad9835c"
     },
     "research-mathematical": {
       "path": "03-skills/research-mathematical/SKILL.md",
@@ -8593,7 +8593,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:15cacbee9c50a72d138a3a17052280fa627a7b3d21ecc2a1639537e40e050a27"
+      "hash": "sha256:8fc97f753876dea12b5668b00749f2ebb9786fad8cf6a5c2f6b72a65fec84b46"
     },
     "research-qualitative": {
       "path": "03-skills/research-qualitative/SKILL.md",
@@ -8621,7 +8621,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:f3bfe5c32967a28168b99f4dc91e9e86b8d78161ffc99ea7bb959a4904873f48"
+      "hash": "sha256:794422dca0b434fdf5db77f3a4e8073af0f73c7ac971ed41751cc094e0647169"
     },
     "research-retro": {
       "path": "03-skills/research-retro/SKILL.md",
@@ -8649,7 +8649,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:acc40b0484db0640d3a2fb9b7c82d07d899e95ba6d6f578108fd6a9a4bc98272"
+      "hash": "sha256:1d5b12564a129c53923375eaafbbff567fee0a0dfe6639c08d2e443395bdb919"
     },
     "research-scientific": {
       "path": "03-skills/research-scientific/SKILL.md",
@@ -8679,7 +8679,7 @@
         "framework-15"
       ],
       "rigor_role": null,
-      "hash": "sha256:7b540b97173ae8fa8ff626d646707f437fb957c970f60efe0e517e2c349df64c"
+      "hash": "sha256:dab25d0524903325401b0ea88f32dc08bc87c4b46acda9b35700bdee9220215b"
     },
     "research-scoping": {
       "path": "03-skills/research-scoping/SKILL.md",
@@ -8705,7 +8705,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:6bb076714e6f85835a6e82097e1a8d24f8d05b5b414019f8aabb230499283dc5"
+      "hash": "sha256:843b5b84827b605532a7db1e74aded8dcd1a4d63afd5d9f3ff7d8691f7cb3610"
     },
     "research-source-appraisal": {
       "path": "03-skills/research-source-appraisal/SKILL.md",
@@ -8732,7 +8732,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:0dc14ead8e23d6f6c3aa39d1e2cf61574468b93c2ce9add848cfec180bb2db27"
+      "hash": "sha256:60129ef795e854a29ae1a10624f0c979369cb81c8872b2e7efb2a625a5d79ef4"
     },
     "research-synthesis": {
       "path": "03-skills/research-synthesis/SKILL.md",
@@ -8760,7 +8760,7 @@
         "framework-04"
       ],
       "rigor_role": null,
-      "hash": "sha256:63b7dfdbac3b29ae021fafbeb8813e197e68b62e395381ecf9308922a500a9c1"
+      "hash": "sha256:687cc2f9f345d1a0f95d5cfd0bb68fcb4c1a6d67eebcf057832f0104fedb628d"
     },
     "sci-astro-objects": {
       "path": "03-skills/sci-astro-objects/SKILL.md",
@@ -8795,7 +8795,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:46bd4662433241d5a9500b1d009d18aea70dd519aaf830df73cc9c3b69761da0"
+      "hash": "sha256:41a90910f96059f1bbc434b40a798435f21c835e42f7c12039a74acfd055574e"
     },
     "sci-astro-structures": {
       "path": "03-skills/sci-astro-structures/SKILL.md",
@@ -8831,7 +8831,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:a326d7c48273709b626ec64afca2d390aadd8aa82e504ee5797a20e728fc9cf6"
+      "hash": "sha256:ff94015369961bb82f0aec7ca090945d89e18b796e445c0fe876d06b82514257"
     },
     "sci-linear-algebra": {
       "path": "03-skills/sci-linear-algebra/SKILL.md",
@@ -8868,7 +8868,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:6d21c7bb0970d811678d1779d56b142aa7808e24bd1f4113f33991ec75aeea1e"
+      "hash": "sha256:65b388f73559704745c0edaef614dbe07e6f6e2277b999deed732c5df3c4f184"
     },
     "sci-numerical-methods": {
       "path": "03-skills/sci-numerical-methods/SKILL.md",
@@ -8900,7 +8900,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:6e0081e576ec061d99b8ffe87c2d808b44fe2cfe0a13ff811a8bd18909dd9249"
+      "hash": "sha256:8fed87446cf378bd814a9403857ea7d5e7ff82936c5238afd816bf9d3b0f9e4b"
     },
     "sci-physics-simulation": {
       "path": "03-skills/sci-physics-simulation/SKILL.md",
@@ -8938,7 +8938,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:78237c9e0f6c1eb8f6f9f3cc3e9a31a355517c3608e13a0f2cc5e5fb222a9dd0"
+      "hash": "sha256:e258030777a3108752e5720f889a0dec15c4b35c8418c925a4889c0b23ce9788"
     },
     "sci-probability-stochastic": {
       "path": "03-skills/sci-probability-stochastic/SKILL.md",
@@ -8977,7 +8977,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:b4111dd9fb8c00c4e79977378730a57bf7ae91a46fcd1c584f4521099b12c70f"
+      "hash": "sha256:2d2945a2d256ddd15f31a6fa7312e70e9df26b27bf4d8fd0d9cdaa92a5ecee5c"
     },
     "science-foundations": {
       "path": "03-skills/science-foundations/SKILL.md",
@@ -9012,7 +9012,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:77d28a45e2e6e8caa3e09f0631ccaa7843d03d1fc8da6f2a64bc9c5c30a037a9"
+      "hash": "sha256:e1e376af1605de679d3ab1d1dd40194d042563800f5c30e7e8ab2cfa259abf51"
     },
     "sec-agent-code": {
       "path": "03-skills/sec-agent-code/SKILL.md",
@@ -9059,7 +9059,7 @@
         "framework-16"
       ],
       "rigor_role": "measurement",
-      "hash": "sha256:acb017c172f66b4ec366b27c3cddb5a50bb86f231f4043e734c161438f5419bf"
+      "hash": "sha256:7e4c786b497c6439807dd073aaf32a4c12f1b93b5bffdff98d0297fc73ae5659"
     },
     "sec-appsec-owasp": {
       "path": "03-skills/sec-appsec-owasp/SKILL.md",
@@ -9113,7 +9113,7 @@
         "framework-16"
       ],
       "rigor_role": "load-chain",
-      "hash": "sha256:b0964777f4e58b837bcc9bdbdd6210e5194e73b56fcff4085b1d2d1c4ef00b24"
+      "hash": "sha256:3086d689e2c36873e74a421f317b6e27fbe23282971a99908ddce72b8934d3da"
     },
     "sec-authn-authz": {
       "path": "03-skills/sec-authn-authz/SKILL.md",
@@ -9165,7 +9165,7 @@
         "framework-16"
       ],
       "rigor_role": "load-chain",
-      "hash": "sha256:083c8d743eabf0cac723725de192c319bdf9653b70863a3d4d9b8224dddcd694"
+      "hash": "sha256:2731d955ac34a56f7563bdec39ca9037682dfbdebcdf697b19c7be1e4ffb386c"
     },
     "sec-supply-chain": {
       "path": "03-skills/sec-supply-chain/SKILL.md",
@@ -9219,7 +9219,7 @@
         "framework-16"
       ],
       "rigor_role": "load-chain",
-      "hash": "sha256:4968131db818db6e90a7668e9e32d0fc2ce16823165312551316dc765c200b72"
+      "hash": "sha256:d9ebf1284c7eb510cbd8e36c9a058b1e6e72d76e0d558cd9107e2c27de66ce82"
     },
     "sec-threat-modeling": {
       "path": "03-skills/sec-threat-modeling/SKILL.md",
@@ -9264,7 +9264,7 @@
         "framework-16"
       ],
       "rigor_role": "measurement",
-      "hash": "sha256:938e00b143e15b4c6efcbe59e5fc514db03ed637bef13d829142f7875159a419"
+      "hash": "sha256:e22bc3c761a33ea16eb182b474f534109a462f36f6a90f75b1663bf57ca9029c"
     },
     "self-improve": {
       "path": "03-skills/self-improve/SKILL.md",
@@ -9297,7 +9297,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:f7ff115b535f3f59a226a5581b37ad98dca2c9e2878d7041fc9aa20ad63340b4"
+      "hash": "sha256:a634048ccbcf2bb14e2d539b92ef6f0fc555944b86c2549c21fa85f496d1e75a"
     },
     "session-end": {
       "path": "03-skills/session-end/SKILL.md",
@@ -9329,7 +9329,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:302bc5d23b04839819879b9340011f792657ae7c71b38c8ed05d3aebba899bde"
+      "hash": "sha256:6b13f918a24ee7cfb37ed264678fa0447e0a85b5814305ef0b58245b0083f36c"
     },
     "shadow-quality-craft": {
       "path": "03-skills/shadow-quality-craft/SKILL.md",
@@ -9369,7 +9369,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:cd5d857415eb003d18a7f7e3181d02d83c0480b1a47fc307b8b4434a32766230"
+      "hash": "sha256:85c9103a6fb52229545ba6820b9d3a73eb4ef329d6b0a0c94238e8ff012e9945"
     },
     "side-chat-handback": {
       "path": "03-skills/side-chat-handback/SKILL.md",
@@ -9401,7 +9401,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:d8423f9a34aeafcaf1d3cb3c9491399cf047c5af1a5465647628a6de8d346944"
+      "hash": "sha256:86303b234fe42181b118bb992893a085c81533ee796598b2cfb48bd0a208b2f2"
     },
     "skill-placement": {
       "path": "03-skills/skill-placement/SKILL.md",
@@ -9425,7 +9425,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:76b9a5409cf5a3a89676f6872890539425e011cbb966e6b50325a313610df3a9"
+      "hash": "sha256:4b50a618afe1d5ab49c9dc4649ef776185c135aee6c08303cf74dc0ff058ac24"
     },
     "spectacular-specs": {
       "path": "03-skills/spectacular-specs/SKILL.md",
@@ -9465,7 +9465,7 @@
         "figma"
       ],
       "rigor_role": "measurement",
-      "hash": "sha256:9d3bf23f466899a6bac85f9b932ebdff0b6a50cab3d9cf533294ef91f8b1ff2f"
+      "hash": "sha256:53afd4e85957b512c95c5d4d5d43c230542e3ebc30fa116fa99c1139939462fa"
     },
     "stellar-and-relativistic-hero-bodies": {
       "path": "03-skills/stellar-and-relativistic-hero-bodies/SKILL.md",
@@ -9512,7 +9512,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:8d601a9d2be3930d4bfc44f2ce09ce2f73f7e87fe755e724f3a204627423cb39"
+      "hash": "sha256:6d572a561ceda4022934cb5a68438c20aebfcb55845b5d5f281ca049d58ba051"
     },
     "svg-font-extraction": {
       "path": "03-skills/svg-font-extraction/SKILL.md",
@@ -9532,7 +9532,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:ee0eeefc43a266fa87b6b6e41b08fe65cb794b6363f9344678a9febaf9e5f1fc"
+      "hash": "sha256:5be7ae36762cfef31f4d620661655f20629b0b8e4243f8b40cc790b8d75a10a3"
     },
     "threejs-materials-master": {
       "path": "03-skills/threejs-materials-master/SKILL.md",
@@ -9559,7 +9559,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:837ac50e23443899e70c9358d5f08a1910b11fc4423d3c455d6c109ba5ffdb02"
+      "hash": "sha256:f7443a9e51c43b179b7e27dc5e0e249dde85d8bc06121e9820933d910c8fb2a7"
     },
     "threejs-vfx-atmosphere": {
       "path": "03-skills/threejs-vfx-atmosphere/SKILL.md",
@@ -9580,7 +9580,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:481ea8a09d5d97e9665eada1a664c950322603c667dbbfad24084d1e60d8d107"
+      "hash": "sha256:3af038da8669e0f178cb1fba4f65ed650cebd070ae2ee22209007bf4ce4003bd"
     },
     "today": {
       "path": "03-skills/today/SKILL.md",
@@ -9605,7 +9605,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:3ecef89729d6f9df6669fdf29d2e2f0950548b53b782d18f2a80268a952849ad"
+      "hash": "sha256:ecb47abc33dd77ad8bf21463841459c7f84134761d5669415f30e42cfe2ca5b4"
     },
     "token-architecture": {
       "path": "03-skills/token-architecture/SKILL.md",
@@ -9664,7 +9664,7 @@
         "ds"
       ],
       "rigor_role": "command-hub",
-      "hash": "sha256:3e4f71a9d839dae013390052477cc354c6c4f3b646ef736523d576d98502c762"
+      "hash": "sha256:ee6aecfe1a58536291a752376a902c9987cd9fdb351398ceec8560ab6acfa194"
     },
     "type": {
       "path": "03-skills/type/SKILL.md",
@@ -9697,7 +9697,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:faff2a3ec6d03708b54e0df0c7895ef06acf060980d1ccff367124fdc06a52ca"
+      "hash": "sha256:f8e53d062fc2ac5b6c037acdef22e99407ba359f51f1065c6d9d322db91087f6"
     },
     "type-classification-history": {
       "path": "03-skills/type-classification-history/SKILL.md",
@@ -9722,7 +9722,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:3e73fcb5aac942015ef99f42ea8d0b14809294dcdf6cc4f93574fd7cb51f5b2b"
+      "hash": "sha256:66d5bb8f8e8363fbcbfc0ac2fe3c82dbffab1ecf08a3d5afbe1a409acc0e858b"
     },
     "type-letterform-construction": {
       "path": "03-skills/type-letterform-construction/SKILL.md",
@@ -9751,7 +9751,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:05a5461a6d86fa1bf10e0ae5961d83e6630cd1562ffd3808b42b81fcaa7cec86"
+      "hash": "sha256:1ed05ea17d462edff9972be112654285fa74d9e390baa1350291421fdec818cc"
     },
     "type-multi-script": {
       "path": "03-skills/type-multi-script/SKILL.md",
@@ -9780,7 +9780,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:acaab19b22a441359e7e722ed934bdd1d0117c695402adee9011f2d597fd70f9"
+      "hash": "sha256:5c85e059811fdf7dcc3428fa3a213accfed906d5a7ca7528adb0db1b29712148"
     },
     "type-opentype-text": {
       "path": "03-skills/type-opentype-text/SKILL.md",
@@ -9806,7 +9806,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:5c0c8c1bcdb67f79aa0c7c22f187a732c8d6c7470fa8aab267a8fdc74788671f"
+      "hash": "sha256:47c18dd6ddd11187fca99485f68e6809a03a4ff1c1715c2927eddefccf46d6da"
     },
     "type-spacing-metrics": {
       "path": "03-skills/type-spacing-metrics/SKILL.md",
@@ -9835,7 +9835,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:b5e1cdf1a507efb943e7b3fa3a38dda8dff307e8976adbcb689374530aa3fec4"
+      "hash": "sha256:0633a35c85701a3ac2617dfb280319d469adf804d321c6d79423ac424784f302"
     },
     "type-typesetting": {
       "path": "03-skills/type-typesetting/SKILL.md",
@@ -9862,7 +9862,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:df2beca2b81f7f096d4a76756821e8fe0e8426e893953d8f5c21620cef07c77f"
+      "hash": "sha256:b27df872eccbd0edfbb929e56ebdd0394599e75975c6a3bbe8f4af37c1e9c68e"
     },
     "type-variable-text": {
       "path": "03-skills/type-variable-text/SKILL.md",
@@ -9888,7 +9888,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:b2273d36e439964953dd30c356e573df0cbe3032bac177d1de6bbc62527f4635"
+      "hash": "sha256:a0618bd4b0a097f54d63ed3088d741206f3040e894651b2ff15e0cbedb0728e4"
     },
     "uid-color-for-ui": {
       "path": "03-skills/uid-color-for-ui/SKILL.md",
@@ -9927,7 +9927,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:97952854f48c56152a21759b55692c3d412e9ef769dcf63788d15e5ce81918aa"
+      "hash": "sha256:f966994444d881c9f489a03b9354da81560705cc8dd8b812216046cdc13369b8"
     },
     "uid-iconography": {
       "path": "03-skills/uid-iconography/SKILL.md",
@@ -9951,7 +9951,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:22836ce61c7facd381e2afc310f1306249b7cd90ba01716f137fe399af7c3605"
+      "hash": "sha256:c04f18406729e30ca8b7ad7790e8d886118ec44cb6708fdbab9e555395141ac6"
     },
     "uid-spatial-composition": {
       "path": "03-skills/uid-spatial-composition/SKILL.md",
@@ -9979,7 +9979,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:6aee35a4c97147ef0262c648932d4db2941996e9819e6ff0c2b914e7d2ed136e"
+      "hash": "sha256:0c5486cf437fbc6f2c1b54684fd22f00860df97731f7ce8806552ee0c05d4d2b"
     },
     "uid-surface-depth": {
       "path": "03-skills/uid-surface-depth/SKILL.md",
@@ -10002,7 +10002,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:a03345fc424f9255012e1da585f85d0d629695759766e6c4089da27ab0cd303e"
+      "hash": "sha256:2bce996d0e436f4fd7e1d404a30c8d8db2d1e15cea61765c47a327211c40da73"
     },
     "uid-type-for-screens": {
       "path": "03-skills/uid-type-for-screens/SKILL.md",
@@ -10027,7 +10027,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:fad62b8491e74da15459dcb30b775b9758004bd1ccaf8cf8f29f174655fc84ac"
+      "hash": "sha256:3e9f4f8a43c101e2b06e9e25c38623f75fd8660c970680be1d917633c0fef9fd"
     },
     "uid-visual-critique": {
       "path": "03-skills/uid-visual-critique/SKILL.md",
@@ -10055,7 +10055,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:b6968543fc10d784ecff47baa4fb1bcdf0d4c947f688c5ebc61fd717e99dae3d"
+      "hash": "sha256:ad97766a91ef612b8cd967d6604c598365c912dfbcd9f17d61ad9c29b6f5cedf"
     },
     "uid-visual-system": {
       "path": "03-skills/uid-visual-system/SKILL.md",
@@ -10084,7 +10084,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:63ec7d46e7f2a90193c3d618b6f5f4b5d15643c216edc16c6faab7c79ef3c073"
+      "hash": "sha256:7885c30411fd89ebaf5dba1c5acb1cdbe7d5bcd6bb2179321b949934bdc4739a"
     },
     "ux-ai-product-design": {
       "path": "03-skills/ux-ai-product-design/SKILL.md",
@@ -10112,7 +10112,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:d26f50d2f36108d89941aee621eba4fa820d225b3b0e3ed50bc9e7f530c4bcb8"
+      "hash": "sha256:8972cf54faeadc64cd5339dfe3f61d92927957b50acc520a2e8746160bc50088"
     },
     "ux-component-library": {
       "path": "03-skills/ux-component-library/SKILL.md",
@@ -10154,7 +10154,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:80cf5127b0828c00fcde456629a3fc982317a832871bd782fed98fc3b3a2a4bf"
+      "hash": "sha256:a0bce6663ae27e4a3962a4f5767b389445a409eaeb14ad3de73d6a71f0b4bbe2"
     },
     "ux-interaction-design": {
       "path": "03-skills/ux-interaction-design/SKILL.md",
@@ -10183,7 +10183,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:e550db9554a6c6f0e39dc5dd239d55d4976d1e96a0bcb8a9927ad3f7fc860c8f"
+      "hash": "sha256:9afe72f549f5081e9112619ec9954c0621e8d9734fda28a4dbbddbc3e773c8e5"
     },
     "ux-performance-perception": {
       "path": "03-skills/ux-performance-perception/SKILL.md",
@@ -10213,7 +10213,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:1469074fda3e084f5339a02d95807bc09fe0a3fb933f0dc683712fe9fb612133"
+      "hash": "sha256:076a7e0f768d28e9020f4df9ad58fcf52ad182162300adb5bce5821beadb8068"
     },
     "ux-research-synthesis": {
       "path": "03-skills/ux-research-synthesis/SKILL.md",
@@ -10238,7 +10238,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:8f576b859af2e38e8e3ea1b58c191bd683090bb6dd605409ff238a11b74c9337"
+      "hash": "sha256:4647a27c957981008b82bc6268c864edfe23d4830cedef8f3e98f8e8e2422e3b"
     },
     "ux-service-design": {
       "path": "03-skills/ux-service-design/SKILL.md",
@@ -10262,7 +10262,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:9f29fbb9d1d4b0315b8526e21736bbf233b08eaa5f5fc86bbad8f7d9ae0674d2"
+      "hash": "sha256:7ee46a239da1dbee2fd92f087e99854b8acfebe4be0a227bc0a25729d6a474dc"
     },
     "ux-writing": {
       "path": "03-skills/ux-writing/SKILL.md",
@@ -10292,7 +10292,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:f79010c9ac371dc5b4677d2a31114d9b795b77021af8f26e0fbcec3780fa7f87"
+      "hash": "sha256:3f9e739f7e0e69b16dd437c88d0f0527b2c35a8ecc19c9ba807abe5f88e81de0"
     },
     "variable-icon-font-architect": {
       "path": "03-skills/variable-icon-font-architect/SKILL.md",
@@ -10317,7 +10317,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:05b1f323fdf22a658745779e4d507ca092fd636c53269c0c284e6d9570331b46",
+      "hash": "sha256:efc55fea75199c03d2b3edd380b00045d83b6f4de515933983470167f6857f86",
       "area": "icon-fonts"
     },
     "vfx-particle-systems": {
@@ -10354,7 +10354,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:1aa787b9e71d1b74ef31ee4a9d8d5fb1693a55a411a5021e9c4f6a79797a2191"
+      "hash": "sha256:4d8a55ff880bfad11ce02c5089668cd3c9a4d363c5ef52a39246babe4d408358"
     },
     "vfx-volumetrics": {
       "path": "03-skills/vfx-volumetrics/SKILL.md",
@@ -10395,7 +10395,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:fbb0e60c3829d07553380ba1ec545f70b9f7a6cd5783053ca7edbc86cbf0eae4"
+      "hash": "sha256:15237f56aba71671fdfbe60bc31dc4eee8d835c9116e1570b5eeed80af6101bc"
     },
     "vgpu-webgpu": {
       "path": "03-skills/vgpu-webgpu/SKILL.md",
@@ -10444,7 +10444,7 @@
         "framework-06"
       ],
       "rigor_role": "command-hub",
-      "hash": "sha256:555f4f6cd4981cf481ad00b5aefefaf8faaaa0b01c2addc021f23ce9b0c6b6bc"
+      "hash": "sha256:0427e8b4569984565857e58f9b83ee531eb72454b87713edf8ec27b4143bd1f7"
     },
     "virtual-texturing-ops": {
       "path": "03-skills/virtual-texturing-ops/SKILL.md",
@@ -10481,7 +10481,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:3c68e1e3f034a55aac55249552261acbba41479606c57355417cb9e13aefa0fc"
+      "hash": "sha256:69d59a0c39073f442ef370b0228d27c8c781db1ca969b531fa84a5962ad2cbbc"
     },
     "vis-classical-opencv": {
       "path": "03-skills/vis-classical-opencv/SKILL.md",
@@ -10528,7 +10528,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:60d485e856b0adee67291e3998fcfe54cab6232288a14ed9dfbe29e5ff4ba00d"
+      "hash": "sha256:74394ba3981c1afde962b94019310ab99e273eef3a255e26119a721dd7281d7f"
     },
     "vis-detection-tracking": {
       "path": "03-skills/vis-detection-tracking/SKILL.md",
@@ -10568,7 +10568,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:8665a2123ccb18e349c46a92bd2c16089e15abff40081e7f72bb98b8975aa2c7"
+      "hash": "sha256:6f4cbe23871b7e927c17a419b1a593f00638db5a9db9fe8a583cf64ed04ca7b1"
     },
     "vis-segmentation": {
       "path": "03-skills/vis-segmentation/SKILL.md",
@@ -10603,7 +10603,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:6a8220a2f9e806c168e43b4bfa0aacec9cb011e68070b85724624fdc35f6b67a"
+      "hash": "sha256:e045148d2183d4c401f48f8df326ad8b9bb4b914c12607a79451f082256245d2"
     },
     "vis-video-pipelines": {
       "path": "03-skills/vis-video-pipelines/SKILL.md",
@@ -10644,7 +10644,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:45c17968bdd3333d89034fdfd23e68b8a7720c6a2cf11f41c7756c87d8cf5902"
+      "hash": "sha256:e28fdab4d6c78016598977216f41ec210d9f88597c411fd0ad367890b9d5734a"
     },
     "vis-vlm-multimodal": {
       "path": "03-skills/vis-vlm-multimodal/SKILL.md",
@@ -10680,7 +10680,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:e98ba1040b058970599801ac0cbde9eeeb42375215bfa7ddccea541804b96c23"
+      "hash": "sha256:a202483ce5073ca091ea6a5eeeb3975716006d654c74425710425a1c653fea1e"
     },
     "vision-foundations": {
       "path": "03-skills/vision-foundations/SKILL.md",
@@ -10718,7 +10718,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:0b11e095ea9d692b2581853b48dc141c8156b546e5a127367ea02706e798af65"
+      "hash": "sha256:f9f0d87a314411a789ac68cb1a3851b0c0d23386f4ba3acd02cca4358f140f39"
     },
     "visual-prove-engine": {
       "path": "03-skills/visual-prove-engine/SKILL.md",
@@ -10777,7 +10777,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:92ff0e798b2038935c655381b73e46051b37de9680a6e2f21accda8881271fe7"
+      "hash": "sha256:a30adf4597b3e2d8a5c4cefd9d7bcfa499f6e1c0853c7b9831912931851d90cb"
     },
     "visual-qa-accessibility": {
       "path": "03-skills/visual-qa-accessibility/SKILL.md",
@@ -10804,7 +10804,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:88d602c4643a0104dacd4ab271d8746300b6404b5dbc611ebb93e97060515232"
+      "hash": "sha256:e6e80eab73494f5ada48ad513e33ae592512f3b1f35bca43e7338011172c5d1e"
     },
     "visual-qa-architecture": {
       "path": "03-skills/visual-qa-architecture/SKILL.md",
@@ -10831,7 +10831,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:35f16942bc8cdb9693eaf602b7da19de891ed12fe7495888f90bd2315f8e1b51"
+      "hash": "sha256:f36e0be71b27d3df817bebe878770c0f57939f91e91bd506885afcc0e60f9212"
     },
     "visual-qa-dataviz": {
       "path": "03-skills/visual-qa-dataviz/SKILL.md",
@@ -10879,7 +10879,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "multi-voice",
-      "hash": "sha256:9bd4a2037dc054bd4f8f7e8a23c54295bcc922df4b1b8f0d31e24a0959e3571e"
+      "hash": "sha256:c385e62a85de4f4df4ab64adf49e2ec71920f33a29e79306ea2062fe0c246382"
     },
     "visual-qa-game-design": {
       "path": "03-skills/visual-qa-game-design/SKILL.md",
@@ -10906,7 +10906,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:af07ed0b39d44cf80748ccf5ad5135c6f3795fa404a7534e8fb1fafe1cb91746"
+      "hash": "sha256:5dc055ea2550f129176624acc34e98a54e72e9426653f02a98d16176f36e9664"
     },
     "visual-qa-graphic-design": {
       "path": "03-skills/visual-qa-graphic-design/SKILL.md",
@@ -10929,7 +10929,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:f4b399da4cd29bfb8227404ca779bce2a2aca388b21e5cdc2a7575cfa7cced77"
+      "hash": "sha256:864d98c3195d90219776fd540351c558867722915de266f2e0f8a80d15822842"
     },
     "visual-qa-interior-design": {
       "path": "03-skills/visual-qa-interior-design/SKILL.md",
@@ -10958,7 +10958,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:2127e15d5f3e129d3f9387f77bf27ef780c2233092e795234310920db9904d51"
+      "hash": "sha256:91f00e7e45b4fbe69e904f9f3736c89ac8625109444c4bfff716d6e0348ab7ea"
     },
     "visual-qa-motion": {
       "path": "03-skills/visual-qa-motion/SKILL.md",
@@ -11017,7 +11017,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "multi-voice",
-      "hash": "sha256:f41d4044c2c12eef63793bb43758bfab5fabd3b63ab76b9f5a9f6c6e5826b948"
+      "hash": "sha256:d9993e50cecb0cc210f629bb826eaa08cb2f6d66f4b18f13112dcdccee452e83"
     },
     "visual-qa-photoreal-rendering": {
       "path": "03-skills/visual-qa-photoreal-rendering/SKILL.md",
@@ -11064,7 +11064,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:42438a1bddab847e93dee7f3a7c37d9126f3548000cfcb780df3ca154b3d9f59"
+      "hash": "sha256:d6f290c2988f303319080432dd74c7b0ccac458ec487d9c988aa62001f4295bc"
     },
     "visual-qa-toolkit": {
       "path": "03-skills/visual-qa-toolkit/SKILL.md",
@@ -11095,7 +11095,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:0726bd2e587f33aba572778ad6d300db3ccae8d0cfb5fe2a6d6283e1a6136708"
+      "hash": "sha256:28f49ab4aebfc456e85012175b1ed6e68f77fc23acd7915ad7e1ec9a652f0dcd"
     },
     "visual-qa-type": {
       "path": "03-skills/visual-qa-type/SKILL.md",
@@ -11139,7 +11139,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "multi-voice",
-      "hash": "sha256:d84321c012c66c773b8a9fcb2431232ad1d904dec5f0482890766867a2034e17"
+      "hash": "sha256:9124537e19aec37bb98b0d0813bf2d5e16d1044595adc39800d204fdb688deb5"
     },
     "visual-qa-ui-design": {
       "path": "03-skills/visual-qa-ui-design/SKILL.md",
@@ -11163,7 +11163,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:a66f2645089d3b532bc78bd854f84cd9e04184124f341a0b84103ded5396132e"
+      "hash": "sha256:bf39c06cc91be12775c8ef471878848b68b4194da6dcee4d6b16db26a0a69113"
     },
     "visual-qa-usability": {
       "path": "03-skills/visual-qa-usability/SKILL.md",
@@ -11190,7 +11190,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:2756b9f33a80278508c24ae9d740e9921006def238dc90875e355ccf1bf9581b"
+      "hash": "sha256:da583c211ea41288276c613fc43d0b09db08f76324bdd723e662375731f3b697"
     },
     "visual-qa-ux-design": {
       "path": "03-skills/visual-qa-ux-design/SKILL.md",
@@ -11217,7 +11217,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:4c093270f2df570494629d6d9f3699f504f6ba0f09f5fa81704b79d3cf3f7d5c"
+      "hash": "sha256:71cc657808b61c1acebb5326d76011274ec5c6b08578a18d0bd610dc09153676"
     },
     "visual-reference-replication": {
       "path": "03-skills/visual-reference-replication/SKILL.md",
@@ -11262,7 +11262,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:c68e462e5111d726d78bacadf5c997f77b050ed013957f535e7726825c1f87fb"
+      "hash": "sha256:70977e7347d1178aa856b3b62fad7dc8f71a15f6704f28c81fdc6add301f7709"
     },
     "web-3d-extensions": {
       "path": "03-skills/web-3d-extensions/SKILL.md",
@@ -11323,7 +11323,7 @@
         "framework-17"
       ],
       "rigor_role": "command-hub",
-      "hash": "sha256:b74a47b8119e3da204ca38adb33991a76b3ce7b96b4ab9e554add19febeac892"
+      "hash": "sha256:64a822e6572abd164f36f020db24e33541bef0d722a677bfd48aeb510844b7c1"
     },
     "web-automation": {
       "path": "03-skills/web-automation/SKILL.md",
@@ -11358,7 +11358,7 @@
       ],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:61fe67b3bbee95aa66c9e1cfb87df93f935159ade871e262e6769a1075f43fe9"
+      "hash": "sha256:5444821063d15ea49b93067471dbe5a76c86bc5ac85b5bf9220a08f3673b7c26"
     },
     "webgpu-advanced-rendering": {
       "path": "03-skills/webgpu-advanced-rendering/SKILL.md",
@@ -11380,7 +11380,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:3f76a8d1b317e5b6791a0fe39c93b2911f2791d49c37d476969c53dc3ec0cfb1"
+      "hash": "sha256:cc8b960cdddc2f13f2ab87eeef77d5ae6511021d36ec4721ad6b7befc75bd65f"
     },
     "why-check": {
       "path": "03-skills/why-check/SKILL.md",
@@ -11424,7 +11424,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": "command-hub",
-      "hash": "sha256:0dc897f0a3d14e55b9c4ea40fe06b117a0742386f861879511cf3207ff508e9c"
+      "hash": "sha256:ee7cd91e09d855912d0b3ac150f9fae1f1df9b03435808bdca00d2602cb9b33c"
     },
     "workspace-bootstrap": {
       "path": "03-skills/workspace-bootstrap/SKILL.md",
@@ -11458,7 +11458,7 @@
       "requires": [],
       "defers_to": [],
       "rigor_role": null,
-      "hash": "sha256:5ee3f038893658d2b41ed6d7b0614bfa84e6b6cee9ca627a6c2eaab88f41b49a"
+      "hash": "sha256:87d8e5f4f8d26a0009f34d929359b123064404a3cb4f23c796c6bceed9eab5c2"
     }
   },
   "load_chains": {

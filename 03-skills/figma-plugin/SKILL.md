@@ -1,13 +1,15 @@
 ---
 name: figma-plugin
 description: Figma plugin development with TypeScript. Use when creating or debugging Figma plugins, handling TypeScript compilation errors, bundling assets, or working with the Figma Plugin API. Covers common API quirks, sandbox limitations, and error patterns.
-aliases: [figma-plugin]
-spec_version: "2.0"
-tier: spoke
-domain: design
-hub: figma
-prerequisites: [figma]
-triggers: [figma plugin development, figma plugin typescript, plugin manifest.json]
+aliases:
+  - figma-plugin
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "figma"
+  synapse.prerequisites: "figma"
+  synapse.triggers: "figma plugin development, figma plugin typescript, plugin manifest.json"
 ---
 
 # Figma Plugin Development

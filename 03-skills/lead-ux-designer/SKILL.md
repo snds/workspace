@@ -10,15 +10,16 @@ description: >
   complex workflow design, or any design problem in a data-dense, power-user, or
   high-cognitive-load interface. Also trigger on any question that requires reasoning about
   design decisions against technical, data, or organizational constraints.
-aliases: [lead-ux-designer]
-triggers: [challenge this, tear this apart, information architecture, enterprise ux, how should this work, user flow, what's the right pattern for, is this ux good, how do enterprise users think about x, what loading state should i use, how do i design for x constraint, user experience, table design, form design, usability testing, wireframing, prototyping, component design, loading states, skeleton screens, navigation design]
-tier: hub
-domain: design
-area: ux
-prerequisites: [design-foundations]
-related: [why-check]
-spec_version: "2.1"
-
+aliases:
+  - lead-ux-designer
+metadata:
+  synapse.triggers: "challenge this, tear this apart, information architecture, enterprise ux, how should this work, user flow, what's the right pattern for, is this ux good, how do enterprise users think about x, what loading state should i use, how do i design for x constraint, user experience, table design, form design, usability testing, wireframing, prototyping, component design, loading states, skeleton screens, navigation design"
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.area: "ux"
+  synapse.prerequisites: "design-foundations"
+  synapse.related: "why-check"
+  synapse.spec_version: "3.0"
 ---
 
 # Lead UX Designer

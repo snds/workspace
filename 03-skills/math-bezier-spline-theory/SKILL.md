@@ -13,13 +13,15 @@ description: >
   parametric curves. This skill provides the theoretical foundation — not the
   Figma workflow (lead-vector-designer) or the FontTools implementation
   (lead-technical-digital-artist).
-aliases: [math-bezier-spline-theory]
-spec_version: "2.0"
-tier: spoke
-domain: design
-hub: variable-icon-font-architect
-prerequisites: [variable-icon-font-architect]
-triggers: [de casteljau evaluation, bernstein polynomial decomposition, cubic bezier parameterization, arc-length parameterization, torsion analysis, inflection point detection, offset curve computation, circle-to-bezier approximation error bounds]
+aliases:
+  - math-bezier-spline-theory
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "variable-icon-font-architect"
+  synapse.prerequisites: "variable-icon-font-architect"
+  synapse.triggers: "de casteljau evaluation, bernstein polynomial decomposition, cubic bezier parameterization, arc-length parameterization, torsion analysis, inflection point detection, offset curve computation, circle-to-bezier approximation error bounds"
 ---
 
 # Bezier & Spline Theory

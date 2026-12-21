@@ -15,14 +15,15 @@ description: >
 
   Current project context: Legion (Bobiverse-inspired 4X strategy game) + personal 3D
   modeling for game assets and parametric/CAD work.
-aliases: [lead-3d-designer]
-tier: hub
-domain: design
-area: 3d
-prerequisites: [design-foundations]
-triggers: [3d designer, dcc scene, blender scene, topology, subdivision surface, polygon modeling, NURBS, Blender, Maya, ZBrush, Cinema 4D, 3ds Max, UV unwrapping, metalness/roughness workflow, specular/gloss workflow, albedo, normal map, material authoring, Substance Painter, Substance Designer, HDRI lighting, skinning, armature, IK/FK, blend shapes, shape keys, game-ready mesh, real-time mesh, high-poly to low-poly baking, retopology, FBX, glTF, USDZ, level design, world-building with 3D, spatial composition, modular kit design]
-spec_version: "2.0"
-
+aliases:
+  - lead-3d-designer
+metadata:
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.area: "3d"
+  synapse.prerequisites: "design-foundations"
+  synapse.triggers: "3d designer, dcc scene, blender scene, topology, subdivision surface, polygon modeling, NURBS, Blender, Maya, ZBrush, Cinema 4D, 3ds Max, UV unwrapping, metalness/roughness workflow, specular/gloss workflow, albedo, normal map, material authoring, Substance Painter, Substance Designer, HDRI lighting, skinning, armature, IK/FK, blend shapes, shape keys, game-ready mesh, real-time mesh, high-poly to low-poly baking, retopology, FBX, glTF, USDZ, level design, world-building with 3D, spatial composition, modular kit design"
+  synapse.spec_version: "3.0"
 ---
 
 # Lead 3D Designer

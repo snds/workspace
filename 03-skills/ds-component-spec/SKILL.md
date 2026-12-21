@@ -10,15 +10,18 @@ description: >
   complete. Also the ripple ("what else moves") and system-fit ("do we need a new component")
   questions. Token architecture → token-architecture; DS strategy, triage and DDRs →
   ds-advisor; Figma authoring → figma; component code → design-engineer.
-aliases: [ds-component-spec, ux-design-systems]
-triggers: [what else moves, need a new component, system fit, component spec, component specification, variant or a prop, variant or prop, variant matrix, state matrix, variant coverage, state coverage, states this component needs, states this combobox needs, component anatomy, anatomy and slots, component slots, component api, prop api, pattern or a component, component behavior spec, component handoff]
-tier: spoke
-domain: design
-hub: ds
-prerequisites: [ds]
-related: [ux-component-library, ux-interaction-design, design-engineer, fe-component-architecture, figma-modes-for-variants]
-governed_by: [qa, a11y-visual, design-engineer]
-spec_version: "2.1"
+aliases:
+  - ds-component-spec
+  - ux-design-systems
+metadata:
+  synapse.triggers: "what else moves, need a new component, system fit, component spec, component specification, variant or a prop, variant or prop, variant matrix, state matrix, variant coverage, state coverage, states this component needs, states this combobox needs, component anatomy, anatomy and slots, component slots, component api, prop api, pattern or a component, component behavior spec, component handoff"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "ds"
+  synapse.prerequisites: "ds"
+  synapse.related: "ux-component-library, ux-interaction-design, design-engineer, fe-component-architecture, figma-modes-for-variants"
+  synapse.governed_by: "qa, a11y-visual, design-engineer"
+  synapse.spec_version: "3.0"
 ---
 
 # DS — Component Spec (Component Behavior Layer)

@@ -6,14 +6,16 @@ description: >
   averaged, a framework #04 tier per decision-facing claim, and what evidence would change the
   answer. Use for evidence synthesis, conflicting evidence, stating confidence, or writing up a
   research finding.
-aliases: [research-synthesis]
-triggers: [evidence synthesis, conflicting evidence, state the confidence, how sure are we, weigh the evidence]
-tier: spoke
-domain: research
-hub: lead-research
-prerequisites: [lead-research]
-defers_to: [framework-04]
-spec_version: "2.2"
+aliases:
+  - research-synthesis
+metadata:
+  synapse.triggers: "evidence synthesis, conflicting evidence, state the confidence, how sure are we, weigh the evidence"
+  synapse.tier: "spoke"
+  synapse.domain: "research"
+  synapse.hub: "lead-research"
+  synapse.prerequisites: "lead-research"
+  synapse.defers_to: "framework-04"
+  synapse.spec_version: "3.0"
 ---
 
 # Research Synthesis

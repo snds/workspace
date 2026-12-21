@@ -7,15 +7,17 @@ description: >
   planet-facing volumetric/scattering pipeline and its WebGPU-specific gaps. Triggers: atmospheric
   scattering, Rayleigh, Mie, Hillaire sky, aerial perspective, volumetric clouds, Nubis, cloud shadows,
   FFT ocean, Gerstner, planetary atmosphere, terminator.
-aliases: [atmospheric-scattering-and-clouds]
-triggers: [atmospheric scattering, rayleigh, mie, hillaire, sky atmosphere, aerial perspective, transmittance lut, multiple scattering, volumetric clouds, nubis, cloud shadows, perlin-worley, henyey-greenstein, ocean rendering, fft ocean, tessendorf, gerstner, planetary atmosphere, terminator, night side]
-tier: spoke
-hub: lead-game-developer
-domain: game
-prerequisites: [realtime-render-performance, vfx-volumetrics]
-related: [glsl-shader-architect, planetary-terrain-lod, threejs-vfx-atmosphere]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - atmospheric-scattering-and-clouds
+metadata:
+  synapse.triggers: "atmospheric scattering, rayleigh, mie, hillaire, sky atmosphere, aerial perspective, transmittance lut, multiple scattering, volumetric clouds, nubis, cloud shadows, perlin-worley, henyey-greenstein, ocean rendering, fft ocean, tessendorf, gerstner, planetary atmosphere, terminator, night side"
+  synapse.tier: "spoke"
+  synapse.hub: "lead-game-developer"
+  synapse.domain: "game"
+  synapse.prerequisites: "realtime-render-performance, vfx-volumetrics"
+  synapse.related: "glsl-shader-architect, planetary-terrain-lod, threejs-vfx-atmosphere"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Atmospheric Scattering & Clouds — the planet's gaseous/liquid layers

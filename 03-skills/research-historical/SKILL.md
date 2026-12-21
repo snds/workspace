@@ -7,13 +7,15 @@ description: >
   who argues what), anachronism, and citing archival material. Use for historical research,
   archival research, "where did this come from", the origin of a practice or term, or tracing a
   quote back in time.
-aliases: [research-historical]
-triggers: [historical research, archival research, history of the, primary source analysis, historiography]
-tier: spoke
-domain: research
-hub: lead-research
-prerequisites: [lead-research]
-spec_version: "2.0"
+aliases:
+  - research-historical
+metadata:
+  synapse.triggers: "historical research, archival research, history of the, primary source analysis, historiography"
+  synapse.tier: "spoke"
+  synapse.domain: "research"
+  synapse.hub: "lead-research"
+  synapse.prerequisites: "lead-research"
+  synapse.spec_version: "3.0"
 ---
 
 # Research: History and the Humanities

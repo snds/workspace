@@ -12,17 +12,21 @@ description: >
   procedure for someone else's skill, plugin or MCP server. Use whenever an agent writes or
   reviews code, adds a dependency, edits agent settings, hooks, skills or MCP config, or when
   installing third-party agent tooling.
-aliases: [sec-agent-code, agent security, ai code security]
-triggers: [agent security, agent-written code, ai generated code, slopsquatting, hallucinated package, prompt injection, mcp server security, agent permissions, bypass permissions, invisible unicode, agentic top 10, llm top 10, vet a repo, vet a skill, install a plugin, agent setup scan, security harness]
-tier: cross-cutting
-hub: lead-security-architect
-prerequisites: [lead-security-architect]
-related: [sec-supply-chain, sec-appsec-owasp, sec-threat-modeling, sec-authn-authz, why-check, devops-ci-cd]
-domain: security
-surfaces: ["*"]
-defers_to: [framework-16]
-rigor_role: measurement
-spec_version: "2.2"
+aliases:
+  - sec-agent-code
+  - agent security
+  - ai code security
+metadata:
+  synapse.triggers: "agent security, agent-written code, ai generated code, slopsquatting, hallucinated package, prompt injection, mcp server security, agent permissions, bypass permissions, invisible unicode, agentic top 10, llm top 10, vet a repo, vet a skill, install a plugin, agent setup scan, security harness"
+  synapse.tier: "cross-cutting"
+  synapse.hub: "lead-security-architect"
+  synapse.prerequisites: "lead-security-architect"
+  synapse.related: "sec-supply-chain, sec-appsec-owasp, sec-threat-modeling, sec-authn-authz, why-check, devops-ci-cd"
+  synapse.domain: "security"
+  synapse.surfaces: "*"
+  synapse.defers_to: "framework-16"
+  synapse.rigor_role: "measurement"
+  synapse.spec_version: "3.0"
 ---
 
 # Security: Agent-Written Code and Agent Setups

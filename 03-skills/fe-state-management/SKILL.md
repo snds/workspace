@@ -12,13 +12,15 @@ description: >
   forms, multi-step forms, dynamic field arrays, atom-based state, or any
   question about how to architect and manage state in an enterprise SaaS
   frontend application.
-aliases: [fe-state-management]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [state management, server state, client state, url state, form state, tanstack query, react query, vue query]
+aliases:
+  - fe-state-management
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "state management, server state, client state, url state, form state, tanstack query, react query, vue query"
 ---
 
 # FE State Management

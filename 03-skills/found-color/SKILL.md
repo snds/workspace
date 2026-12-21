@@ -7,13 +7,15 @@ description: >
   (screen), infod-encoding-theory (data), and motion/3d color. Load BEFORE any
   medium-specific color spoke. Triggers: color harmony, OKLCH, perceptual color,
   simultaneous contrast, Albers, color blindness, 60-30-10, color proportion.
-aliases: [found-color]
-triggers: [color harmony, oklch, perceptual color, simultaneous contrast, albers, color blindness, color vision deficiency, 60-30-10, color proportion]
-tier: foundation
-hub: design-foundations
-domain: design
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - found-color
+metadata:
+  synapse.triggers: "color harmony, oklch, perceptual color, simultaneous contrast, albers, color blindness, color vision deficiency, 60-30-10, color proportion"
+  synapse.tier: "foundation"
+  synapse.hub: "design-foundations"
+  synapse.domain: "design"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Foundations — Color

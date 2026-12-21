@@ -12,14 +12,16 @@ description: >
   both the `design-engineer` hub and `centric-ui-workflow` — load alongside
   both. For generic Storybook concepts (CSF 3 syntax, addon APIs, interaction
   testing patterns) defer to `fw-storybook`.
-aliases: [centric-ui-storybook]
-spec_version: "2.0"
-tier: spoke
-domain: design
-hub: ds
-prerequisites: [ds]
-governed_by: [design-engineer]
-triggers: [installing storybook into centric-ui, running storybook locally, deploying storybook to github pages, adding storybook scripts to package.json]
+aliases:
+  - centric-ui-storybook
+metadata:
+  synapse.spec_version: "3.0"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "ds"
+  synapse.prerequisites: "ds"
+  synapse.governed_by: "design-engineer"
+  synapse.triggers: "installing storybook into centric-ui, running storybook locally, deploying storybook to github pages, adding storybook scripts to package.json"
 ---
 
 # Centric UI — Storybook

@@ -6,13 +6,15 @@ description: >
   situational lenses (Integration, Workspace Contribution, Component & Pattern, Perception
   Integrity, Anticipatory Failure Analysis, Realtime Photoreal, Domain Rigor Stack, Engineering,
   Analysis, Security, Intent Coordination, Design Systems × AI) when the work touches their domain. Invoked as /framework-check or "run through the frameworks" / "framework critique".
-aliases: [framework-check]
-triggers: ["/framework-check", "framework check", "run through the frameworks", "framework critique"]
-tier: cross-cutting
-domain: workspace
-related: [qa, close-out, failure-mode-premortem]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - framework-check
+metadata:
+  synapse.triggers: "/framework-check, framework check, run through the frameworks, framework critique"
+  synapse.tier: "cross-cutting"
+  synapse.domain: "workspace"
+  synapse.related: "qa, close-out, failure-mode-premortem"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # /framework-check — Multi-framework critique

@@ -8,14 +8,16 @@ description: >
   that break naive huge-scale scenes. Three.js/WebGPU with engine corollaries. Triggers: scale
   traversal, floating origin, camera relative, logarithmic depth, reversed-z, z-fighting, LOD,
   impostor, powers of ten, galaxy zoom, flythrough, space camera, double precision, level of detail.
-aliases: [game-scale-traversal]
-triggers: [scale traversal, floating origin, camera relative rendering, logarithmic depth, reversed-z, z-fighting, lod, impostor, powers of ten, galaxy zoom, flythrough, space camera, double precision, level of detail]
-tier: spoke
-hub: lead-game-developer
-domain: game
-prerequisites: [lead-game-developer]
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - game-scale-traversal
+metadata:
+  synapse.triggers: "scale traversal, floating origin, camera relative rendering, logarithmic depth, reversed-z, z-fighting, lod, impostor, powers of ten, galaxy zoom, flythrough, space camera, double precision, level of detail"
+  synapse.tier: "spoke"
+  synapse.hub: "lead-game-developer"
+  synapse.domain: "game"
+  synapse.prerequisites: "lead-game-developer"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Game — Scale Traversal (galaxy → planet zoom/flythrough)

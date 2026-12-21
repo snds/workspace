@@ -12,18 +12,20 @@ description: >
   Triggers: owasp, injection, sql injection, xss, csrf, ssrf, input validation, output
   encoding, content security policy, sanitization, secure sdlc, deserialization, file
   upload, path traversal, xxe, sast, dast.
-aliases: [sec-appsec-owasp]
-triggers: [owasp, injection, sql injection, xss, csrf, ssrf, input validation, output encoding, content security policy, sanitization, secure sdlc, deserialization, file upload, path traversal, xxe, sast, dast, csv injection]
-tier: cross-cutting
-hub: lead-security-architect
-prerequisites: [lead-security-architect]
-related: [be-security-posture, be-api-design, fe-api-integration, sec-threat-modeling, sec-authn-authz, sec-supply-chain, sec-agent-code]
-domain: security
-surfaces: ["*"]
-requires: [semgrep]
-defers_to: [framework-16]
-rigor_role: load-chain
-spec_version: "2.2"
+aliases:
+  - sec-appsec-owasp
+metadata:
+  synapse.triggers: "owasp, injection, sql injection, xss, csrf, ssrf, input validation, output encoding, content security policy, sanitization, secure sdlc, deserialization, file upload, path traversal, xxe, sast, dast, csv injection"
+  synapse.tier: "cross-cutting"
+  synapse.hub: "lead-security-architect"
+  synapse.prerequisites: "lead-security-architect"
+  synapse.related: "be-security-posture, be-api-design, fe-api-integration, sec-threat-modeling, sec-authn-authz, sec-supply-chain, sec-agent-code"
+  synapse.domain: "security"
+  synapse.surfaces: "*"
+  synapse.requires: "semgrep"
+  synapse.defers_to: "framework-16"
+  synapse.rigor_role: "load-chain"
+  synapse.spec_version: "3.0"
 ---
 
 # Security: Application Security

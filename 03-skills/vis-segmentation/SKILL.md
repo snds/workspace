@@ -7,13 +7,17 @@ description: >
   evaluation reality. Reach here when a bounding box isn't enough and you need the exact shape —
   medical, satellite, manufacturing, matting, editing. Triggers: segmentation, semantic, instance,
   panoptic, mask, SAM, Segment Anything, U-Net, Mask R-CNN, mIoU, Dice, matting.
-aliases: [vis-segmentation, segmentation, sam]
-triggers: [segmentation, semantic segmentation, instance segmentation, panoptic, mask, segment anything, sam, sam2, sam3, u-net, mask r-cnn, mask2former, miou, dice coefficient, matting, video object segmentation]
-tier: spoke
-hub: vision-foundations
-domain: vision
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - vis-segmentation
+  - segmentation
+  - sam
+metadata:
+  synapse.triggers: "segmentation, semantic segmentation, instance segmentation, panoptic, mask, segment anything, sam, sam2, sam3, u-net, mask r-cnn, mask2former, miou, dice coefficient, matting, video object segmentation"
+  synapse.tier: "spoke"
+  synapse.hub: "vision-foundations"
+  synapse.domain: "vision"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Vision — Segmentation

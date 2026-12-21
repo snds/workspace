@@ -8,13 +8,15 @@ description: >
   Use this spoke when integrating charts into a design system, defining chart component
   tokens, specifying chart accessibility requirements, designing chart tooltips, or
   addressing SVG vs. Canvas rendering decisions for chart components.
-hub: lead-information-designer
-aliases: [infod-design-system-patterns]
-tier: spoke
-domain: design
-prerequisites: [lead-information-designer]
-spec_version: "2.0"
-triggers: [chart tokens, data viz tokens, dataviz tokens, chart components in a design system]
+aliases:
+  - infod-design-system-patterns
+metadata:
+  synapse.hub: "lead-information-designer"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.prerequisites: "lead-information-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "chart tokens, data viz tokens, dataviz tokens, chart components in a design system"
 ---
 
 # Design System Patterns for Visualization

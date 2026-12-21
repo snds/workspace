@@ -10,13 +10,15 @@ description: >
   any structured quality evaluation of visual design output. This spoke provides
   the frameworks for making aesthetic judgment precise, communicable, and
   actionable. Part of the lead-ui-designer hub skill network.
-aliases: [uid-visual-critique]
-tier: spoke
-domain: design
-hub: lead-ui-designer
-prerequisites: [lead-ui-designer]
-spec_version: "2.0"
-triggers: [critiquing a screen design, visual hierarchy evaluation, blur test, gestalt analysis of a layout, tonal range audits, type consistency audits, color discipline audits]
+aliases:
+  - uid-visual-critique
+metadata:
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-ui-designer"
+  synapse.prerequisites: "lead-ui-designer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "critiquing a screen design, visual hierarchy evaluation, blur test, gestalt analysis of a layout, tonal range audits, type consistency audits, color discipline audits"
 ---
 
 # UID: Visual Critique

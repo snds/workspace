@@ -9,16 +9,18 @@ description: >
   or building a living style guide. If the user mentions "Storybook", "stories",
   "CSF", ".stories.tsx", "Chromatic", or component documentation tooling — use this
   skill.
-pinned_version: "10.3.3"
-pinned_date: "2026-03-26"
-changelog_url: "https://github.com/storybookjs/storybook/releases"
-aliases: [fw-storybook]
-tier: spoke
-domain: engineering
-hub: lead-frontend-engineer
-prerequisites: [lead-frontend-engineer]
-spec_version: "2.0"
-triggers: [component state matrices, storybook, stories.tsx, chromatic]
+aliases:
+  - fw-storybook
+metadata:
+  synapse.pinned_version: "10.3.3"
+  synapse.pinned_date: "2026-03-26"
+  synapse.changelog_url: "https://github.com/storybookjs/storybook/releases"
+  synapse.tier: "spoke"
+  synapse.domain: "engineering"
+  synapse.hub: "lead-frontend-engineer"
+  synapse.prerequisites: "lead-frontend-engineer"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "component state matrices, storybook, stories.tsx, chromatic"
 ---
 
 # Storybook — Framework Skill

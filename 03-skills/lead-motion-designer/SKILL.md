@@ -11,15 +11,16 @@ description: >
   animation, transitions, micro-interactions, easing, timing, 3D in CSS, scroll
   animation, motion accessibility, choreography, animation performance, or any
   question about *how things move and why*.
-aliases: [lead-motion-designer]
-tier: hub
-domain: design
-area: motion
-prerequisites: [design-foundations]
-triggers: [motion designer, animation system, easing choice, keyframes, GSAP, Framer Motion, Lottie, CSS animation, Web Animations API, page transitions, state change animation, loading animation, skeleton screen animation, perspective transform, parallax, prefers-reduced-motion, staggering, will-change, compositor layer, spring physics, SVG animation, diegetic UI, film UI, HUD motion, Remotion, kinetic typography, programmatic video]
-governed_by: [qa]
-spec_version: "2.0"
-
+aliases:
+  - lead-motion-designer
+metadata:
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.area: "motion"
+  synapse.prerequisites: "design-foundations"
+  synapse.triggers: "motion designer, animation system, easing choice, keyframes, GSAP, Framer Motion, Lottie, CSS animation, Web Animations API, page transitions, state change animation, loading animation, skeleton screen animation, perspective transform, parallax, prefers-reduced-motion, staggering, will-change, compositor layer, spring physics, SVG animation, diegetic UI, film UI, HUD motion, Remotion, kinetic typography, programmatic video"
+  synapse.governed_by: "qa"
+  synapse.spec_version: "3.0"
 ---
 
 # Lead Motion Designer

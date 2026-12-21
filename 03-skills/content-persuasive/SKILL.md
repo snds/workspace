@@ -7,14 +7,18 @@ description: >
   claims, objection handling, one action per section, and the line between persuasion and dark
   patterns. Use for "write the landing page", "pricing page copy", "write the hero", "upgrade
   prompt", "CTA copy", "value proposition", or "marketing copy".
-aliases: [content-persuasive, marketing-copy, conversion-copy]
-triggers: [landing page copy, write the landing page, marketing copy, pricing page copy, hero copy, value proposition, upgrade prompt, paywall copy, cta copy, call to action copy, sales page]
-tier: spoke
-domain: content
-hub: lead-content-designer
-prerequisites: [lead-content-designer]
-related: [gd-brand-identity, pm-enterprise-gtm, ux-writing]
-spec_version: "2.0"
+aliases:
+  - content-persuasive
+  - marketing-copy
+  - conversion-copy
+metadata:
+  synapse.triggers: "landing page copy, write the landing page, marketing copy, pricing page copy, hero copy, value proposition, upgrade prompt, paywall copy, cta copy, call to action copy, sales page"
+  synapse.tier: "spoke"
+  synapse.domain: "content"
+  synapse.hub: "lead-content-designer"
+  synapse.prerequisites: "lead-content-designer"
+  synapse.related: "gd-brand-identity, pm-enterprise-gtm, ux-writing"
+  synapse.spec_version: "3.0"
 ---
 
 # Content — Persuasive

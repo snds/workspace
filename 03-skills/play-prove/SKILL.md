@@ -9,16 +9,18 @@ description: >
   MCTS playtest, simulation prove. Do NOT use for pixel/Literal UI (visual-prove-engine),
   render beauty, or VLM "does this look fun" judgments. A screenshot cannot
   prove feel.
-aliases: [play-prove]
-triggers: [play-prove, headless playtest, win-rate, dominant strategy, balance simulation, autosim, mcts playtest, simulation prove, playtest agent]
-tier: spoke
-domain: game
-hub: lead-game-designer
-related: [visual-prove-engine, visual-qa-motion, realtime-render-performance]
-governed_by: []
-rigor_role: measurement
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - play-prove
+metadata:
+  synapse.triggers: "play-prove, headless playtest, win-rate, dominant strategy, balance simulation, autosim, mcts playtest, simulation prove, playtest agent"
+  synapse.tier: "spoke"
+  synapse.domain: "game"
+  synapse.hub: "lead-game-designer"
+  synapse.related: "visual-prove-engine, visual-qa-motion, realtime-render-performance"
+  synapse.governed_by: ""
+  synapse.rigor_role: "measurement"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # Play Prove

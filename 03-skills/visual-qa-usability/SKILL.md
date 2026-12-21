@@ -12,12 +12,14 @@ description: >
   action safeguards, data density vs. comprehension, and any evaluation of
   whether a visual design enables users to accomplish their goals without
   frustration, confusion, or error. Spoke of lead-visual-qa.
-aliases: [visual-qa-usability]
-tier: cross-cutting
-domain: quality
-hub: lead-visual-qa
-spec_version: "2.0"
-triggers: [task completion paths, error prevention through visual design, learnability of interface patterns, efficiency of interaction flows, cognitive load assessment, visual feedback clarity, form usability, input affordances]
+aliases:
+  - visual-qa-usability
+metadata:
+  synapse.tier: "cross-cutting"
+  synapse.domain: "quality"
+  synapse.hub: "lead-visual-qa"
+  synapse.spec_version: "3.0"
+  synapse.triggers: "task completion paths, error prevention through visual design, learnability of interface patterns, efficiency of interaction flows, cognitive load assessment, visual feedback clarity, form usability, input affordances"
 ---
 
 # Visual QA — Usability

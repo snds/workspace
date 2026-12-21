@@ -15,14 +15,15 @@ description: >
 
   Current Project Context: Legion (interstellar hard sci-fi game —
   NASA-industrial aesthetic).
-aliases: [lead-art-director]
-tier: hub
-domain: design
-area: art-direction
-triggers: [art direction, visual direction, lookdev]
-spec_version: "2.0"
-prerequisites: [game-foundations, imaging-foundations]
-
+aliases:
+  - lead-art-director
+metadata:
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.area: "art-direction"
+  synapse.triggers: "art direction, visual direction, lookdev"
+  synapse.spec_version: "3.0"
+  synapse.prerequisites: "game-foundations, imaging-foundations"
 ---
 
 # Lead Art Director
