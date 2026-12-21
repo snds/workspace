@@ -191,6 +191,9 @@ copilot/memory/
 !09-tools/git_lanes.py
 !09-tools/gate_override.py
 !09-tools/limit_allowances.py
+# Test-items ledger tool and its tracker adapters (02-shared-references/test-items-practice.md).
+!09-tools/test_items.py
+!09-tools/test_item_trackers.py
 !09-tools/wall_guard.py
 !09-tools/gh_route.py
 !09-tools/closure.py
