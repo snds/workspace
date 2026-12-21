@@ -81,6 +81,41 @@ python3 09-tools/upkeep.py run --json
 python3 09-tools/upkeep.py --self-test
 ```
 
+## test_items.py (+ test_item_trackers.py)
+
+Tracks test items on any tracker or surface, and clears them when the test ends or the project goes
+quiet. The ledger is `06-context/test-items.jsonl` (append-only). `sweep` needs no agent: for each
+tracker in `02-shared-references/test-item-trackers.json` whose token is set, it logs marked items
+nobody logged, closes out the ones gone, and retires due ones with a reversible action. Linear,
+GitHub, Jira (REST) and MCP are built in; any tool with an MCP server joins through the `mcp` adapter (MCPorter,
+one browser sign-in per machine), anything else through the `command` adapter. Upkeep runs it
+nightly and `.github/workflows/test-items-sweep.yml` runs it daily. No keys to make: GitHub reuses
+`gh auth token` on a Mac and the built-in token in Actions. Doctrine:
+`02-shared-references/test-items-practice.md`.
+
+```
+python3 09-tools/test_items.py add --what "[test] …" --surface linear --where URL --remake "…"
+python3 09-tools/test_items.py list --due
+python3 09-tools/test_items.py sweep --dry-run
+python3 09-tools/test_items.py clear t-20261221-example --how deleted
+python3 09-tools/test_items.py --check && python3 09-tools/test_items.py --self-test
+```
+
+## job_runs.py
+
+Recurring jobs on whichever device is on, on any OS, with no agent. Device identity comes from
+`profile_resolve.current_device()`. Runs go into `06-context/job-runs.jsonl` (append-only), so a
+device skips a job another device already covered, and the session card flags a job no device has
+run in time. `schedule install` registers a wrapper with Task Scheduler (Windows), launchd (macOS)
+or cron (Linux). Used by the test-item sweep; local CI records its runs here too.
+
+```
+python3 09-tools/job_runs.py status
+python3 09-tools/job_runs.py schedule show --job test-items-sweep -- python3 09-tools/test_items.py sweep
+python3 09-tools/job_runs.py run --job demo --every-hours 24 -- python3 -c "print('hi')"
+python3 09-tools/job_runs.py --check && python3 09-tools/job_runs.py --self-test
+```
+
 ## validate-links.py
 
 Validates the typed `## Related` wikilink graph across skills: no dangling links, typed

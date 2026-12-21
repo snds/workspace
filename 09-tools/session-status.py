@@ -672,6 +672,31 @@ def allowance_notice() -> Optional[str]:
     return f"{len(due)} limit allowance(s) due a look ({names}) — python3 09-tools/limit_allowances.py"
 
 
+def test_items_notice() -> Optional[str]:
+    """Open test items due to clear (02-shared-references/test-items-practice.md). Reads the ledger
+    only, never a tracker. Fail-open: a broken ledger never blocks the card; its --check reports it."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from test_items import due
+        rows = due()
+    except Exception:  # noqa: BLE001
+        return None
+    if not rows:
+        return None
+    names = ", ".join(r["what"] for r in rows[:3]) + (" …" if len(rows) > 3 else "")
+    return f"{len(rows)} test item(s) due to clear ({names}) — python3 09-tools/test_items.py list --due"
+
+
+def job_run_notices() -> list[str]:
+    """Recurring jobs no device has run in time (09-tools/job_runs.py). Fail-open."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from job_runs import overdue_notices
+        return overdue_notices()[:3]
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def _notices() -> list[str]:
     out: list[str] = []
     out += cloud_notices()
@@ -680,6 +705,10 @@ def _notices() -> list[str]:
     due = allowance_notice()
     if due:
         out.append(due)
+    ti = test_items_notice()
+    if ti:
+        out.append(ti)
+    out += job_run_notices()
     big = big_batons()
     if big:
         names = ", ".join(f"{n} {s // 1024} KB" for n, s in big[:4]) + (" …" if len(big) > 4 else "")
