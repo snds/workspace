@@ -56,7 +56,9 @@ job when the commit is already covered. No agent runs any of it.
 4. **Sign-in.** It uses whatever `gh` sign-in the machine already has. The workspace's gh shim
    picks the owner's account. With no `gh`, it still runs and writes the receipt, but posts nothing.
 5. **Which device.** The device id comes from `profile_resolve.current_device()` and `devices.json`,
-   the same source as the lanes and the test-items `job_runs.py`.
+   the same source as the lanes and the test-items `job_runs.py`. Each run also adds one row to
+   the shared run record (`job_runs.py`, job `local-ci`, every_hours 0, so it is never overdue).
+   The row names no repo, because the workspace is public and some repos are not.
 6. **The CI side.** A cheap Linux job asks the gate, and the costly job depends on its answer:
    ```yaml
    jobs:
