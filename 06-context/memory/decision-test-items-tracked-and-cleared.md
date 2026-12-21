@@ -52,6 +52,10 @@ irrespective of an agent.
   a tracker swept anywhere in 20 h is skipped, and the card flags one no device swept in ~36 h.
   `job_runs.py schedule install` registers with Task Scheduler, launchd or cron. Local CI shares
   the device lookup and the record (no second mechanism). Work-identity devices skip the sweep.
+- Self-setup (Sean: "Can this be mechanically scripted if it's not detected as running?"):
+  `09-tools/test_item_setup.py` installs MCPorter, opens a tracker's own sign-in page when one
+  is missing, and schedules the sweep. Session start triggers it in the background (12 h max;
+  never CI/cloud/work device); nightly runs it without a browser. The click stays the person's.
 - Gap: MCP trackers don't sweep with every device off; a cloud run would need a stored key or an agent.
 - Employer trackers never join the sweep or the ledger; they use the marks only.
 - Deleting a ledger-listed test item inside the workspace is the one allowed exception to

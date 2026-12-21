@@ -164,6 +164,7 @@ QUALITY_CHAIN = [
     ("skill-size.py", ["--self-test"]),
     ("job_runs.py", ["--check"]),
     ("job_runs.py", ["--self-test"]),
+    ("test_item_setup.py", ["--self-test"]),
     ("skill-loadset.py", ["--self-test"]),
     ("browser-check.py", ["--self-test"]),
     ("output-check.py", ["--self-test"]),

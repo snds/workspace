@@ -215,7 +215,11 @@ def test_items_step(root: Path) -> Optional[dict]:
     """Sweep the trackers, then commit the ledger alone. None when the checkout has no sweep."""
     if not (root / "09-tools" / "test_items.py").is_file():
         return None
-    rc, out, err = run_py(root, "test_items.py", ["sweep", "--json"], DRIFT_TIMEOUT_S * 2)
+    # setup --auto first (installs the MCP CLI, schedules, records pending sign-ins), then the sweep.
+    if (root / "09-tools" / "test_item_setup.py").is_file():
+        rc, out, err = run_py(root, "test_item_setup.py", ["nightly", "--json"], DRIFT_TIMEOUT_S * 4)
+    else:
+        rc, out, err = run_py(root, "test_items.py", ["sweep", "--json"], DRIFT_TIMEOUT_S * 2)
     try:
         data = json.loads(out)
     except ValueError:
