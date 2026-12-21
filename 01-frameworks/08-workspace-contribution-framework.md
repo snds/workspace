@@ -132,7 +132,7 @@ Each layer: what belongs · when to add vs. extend · what never goes here · th
   principle. Decide tier (`foundation`/`hub`/`spoke`/`cross-cutting`) up front.
 - **Never:** rename a `SKILL.md` file/dir (add `aliases`); duplicate a skill per agent (extend
   frontmatter); restate in a spoke the principle its foundation owns.
-- **How:** author from `00-bootstrap/templates/skill.md` (frontmatter v2.2 + typed `## Related`);
+- **How:** author from `00-bootstrap/templates/skill.md` (frontmatter contract 3.0 + typed `## Related`);
   clear the [[13-domain-rigor-stack]] acceptance checklist (L1–L5 intents) before calling the
   cluster done; then `python3 09-tools/build-related.py` → `build-registry.py`; ensure cross-links
   are reciprocal. CI gates both. **On-the-fly L3** (a missing detector discovered mid-close-out)

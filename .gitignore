@@ -123,6 +123,8 @@ copilot/memory/
 !09-tools/sec_waivers.py
 !09-tools/python_gate.py
 !09-tools/build-registry.py
+!09-tools/skill-spec-check.py
+!09-tools/migrate-skill-fields.py
 !09-tools/build-gateway-config.py
 !09-tools/build-related.py
 !09-tools/validate-links.py

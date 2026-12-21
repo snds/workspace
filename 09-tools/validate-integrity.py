@@ -35,7 +35,6 @@ ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "03-skills"
 
 WIKILINK = re.compile(r"\[\[([^\]]+?)\]\]")
-ALIASES_RE = re.compile(r"^aliases:\s*\[(.*?)\]", re.MULTILINE)
 SUPERSEDED_RE = re.compile(r"^superseded_by:\s*(.+)$", re.MULTILINE)
 SCAFFOLD_TOKENS = ["<foundation>", "<parent-hub>", "<sibling-skill>", "<Tool>", "<TOOL>",
                    "tp.file.title", "<% tp."]   # note: "lorem ipsum" is a legit design term, not flagged
@@ -53,6 +52,17 @@ def excluded_from_scan(rel: str) -> bool:
     return ("/_archive/" in rel or rel.startswith("_archive/") or rel.endswith("session-log.md")
             or "node_modules/" in rel or "07-projects/18-bootstrap-generator/" in rel
             or rel.startswith("copilot/"))
+
+
+def aliases_in(text):
+    """Frontmatter `aliases`, as a flow list (`[a, b]`) or a block list (contract 3.0)."""
+    m = re.search(r"^aliases:[ \t]*\[(.*?)\]", text, re.MULTILINE)
+    if m:
+        return [a.strip().strip("\"'") for a in m.group(1).split(",") if a.strip()]
+    m = re.search(r"^aliases:[ \t]*\n((?:[ \t]+-[ \t]+.+\n?)+)", text, re.MULTILINE)
+    if m:
+        return [a.strip().strip("\"'") for a in re.findall(r"-[ \t]+(.+)", m.group(1)) if a.strip()]
+    return []
 
 
 def tracked_markdown():
@@ -73,11 +83,9 @@ def addressable_names(all_files):
     for p in all_files:
         if p.suffix == ".md":
             try:
-                m = ALIASES_RE.search(p.read_text(encoding="utf-8", errors="replace"))
+                names.update(aliases_in(p.read_text(encoding="utf-8", errors="replace")))
             except Exception:
-                m = None
-            if m:
-                names.update(a.strip().strip("\"'") for a in m.group(1).split(",") if a.strip())
+                pass
         if p.name == "SKILL.md":
             names.add(p.parent.name)          # skills addressed by dir name
         else:

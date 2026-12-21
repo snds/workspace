@@ -1,13 +1,44 @@
 ---
-title: Skill Frontmatter Spec (v2)
-spec_version: "2.1"
+title: Skill Frontmatter Spec (v3)
+spec_version: "3.0"
 status: canonical
 ---
 
-# Skill Frontmatter Spec — v2
+# Skill Frontmatter Spec — v3
 
-> **v2.1** adds optional `requires:` (capability dependencies). **v2.2** adds optional `defers_to:`
-> (doctrine / plugin precedence edges). Backward compatible — skills without them are unaffected.
+> **v3.0** (2026-12-21) puts the file on the [Agent Skills](https://agentskills.io) standard. The
+> top level holds the six spec keys plus the declared client keys. Every graph key below lives in
+> `metadata` as `synapse.<key>`, its value one string. **v2.1** added `requires`, **v2.2** added
+> `defers_to` and `rigor_role`. The keys and their meanings are unchanged; only where they live moved.
+
+## Where each key lives (contract 3.0)
+
+| Place | Keys | Who reads them |
+|---|---|---|
+| Top level, spec keys | `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools` | every agent that supports Agent Skills |
+| Top level, client keys | `aliases` (Obsidian), `argument-hint`, `user-invocable`, `disable-model-invocation` (Claude Code) | the named client only; declared in [skill-client-keys.json](skill-client-keys.json) |
+| `metadata`, `synapse.<key>` | every key in the Fields table below except `name`, `description`, `aliases` | `build-registry.py` and the tools that read the registry |
+| Body | prose that tells the agent how to act (was `migration_note`) | the agent, when it loads the skill |
+
+Rules for `metadata`:
+
+- One level of `key: "string"` pairs. No nested maps.
+- A list is one comma-separated string: `synapse.triggers: "design token, semantic token"`.
+  No item may hold a comma.
+- No flow lists (`[a, b]`) anywhere in frontmatter. The reference validator parses with strictyaml,
+  which refuses them. `aliases` is a block list (`aliases:` then `  - name` lines).
+- Keys without the `synapse.` prefix (such as `family`, `version`) belong to whoever wrote the skill.
+  The registry ignores them.
+
+**Why the move changes nothing for agents.** Agents pick a skill by `name` and `description`, then
+read the body. They ignore frontmatter keys they don't know, so the graph keys never steered them
+at the top level either. Only the workspace router read them, and it now reads `metadata`. Trigger
+language that should help a native agent belongs in `description`, which this move leaves alone.
+
+**Checks.** `python3 09-tools/skill-spec-check.py` runs the reference validator (`skills-ref`) when
+it is installed and a stdlib mirror of the same rules when it is not.
+`python3 09-tools/migrate-skill-fields.py --check` fails on a graph key at the top level, and
+`--apply` moves it (mechanical, lossless, re-read before write). Both run in the harness.
 
 Every `03-skills/<name>/SKILL.md` opens with a YAML frontmatter block. These keys are
 the **single source of truth** for the skill graph: `09-tools/build-registry.py` reads
@@ -21,6 +52,8 @@ without them still loads (the agent falls back to matching `description`) — it
 ordered or cross-linked until migrated.
 
 ## Fields
+
+Types below are the logical type a reader gets. In the file, every `synapse.*` value is a string.
 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
@@ -40,7 +73,7 @@ ordered or cross-linked until migrated.
 | `requires` | list | tool-dependent skills | Capability ids ([[capability-registry]]) for external tools (MCP servers / CLIs) the skill needs. The agent **preflights** these before use — see "Capability requirements" below. |
 | `defers_to` | list | wrappers / overlaps | Names of workspace skills or framework ids (`framework-13`, `qa`, `eng-foundations`, …) that win on conflict. Used by plugin wrappers and overlapping spokes so shallow marketplace skills cannot override doctrine. Pair with a body **Defers-to** section when human-readable detail is needed. |
 | `rigor_role` | enum | optional | Which Domain Rigor Stack layer this skill primarily realizes: `operating-model` \| `command-hub` \| `measurement` \| `load-chain` \| `multi-voice`. Informational; see [[13-domain-rigor-stack]]. |
-| `spec_version` | string | optional | Frontmatter contract version. Stamp `"2.0"`; `"2.1"` if using `requires`; `"2.2"` if using `defers_to` / `rigor_role`. |
+| `spec_version` | string | optional | Frontmatter contract version. Stamp `"3.0"`. |
 | `pinned_version` | string | rare | Keep as-is on framework skills (`fw-*`). Orthogonal to loading. |
 
 ## Load-precedence rule
@@ -56,7 +89,8 @@ A skill that depends on an external tool — an MCP server or a CLI — declares
 id**, not by hard-coding detection or install steps:
 
 ```yaml
-requires: [figma-mcp]      # ids defined in 02-shared-references/capability-registry.md
+metadata:
+  synapse.requires: "figma-mcp"      # ids defined in 02-shared-references/capability-registry.md
 ```
 
 The id resolves in [[capability-registry]], which holds the **detection probe**, **per-surface
@@ -66,7 +100,7 @@ current surface, follows the registry's fallback (`degrade` / `block` / `route`)
 opaquely. Reciprocity is enforced: the capability's `powers` list must name the skill, and vice
 versa (`09-tools/validate-capabilities.py`).
 
-This keeps skills portable — the same `requires: [figma-mcp]` works on Claude Code, Cursor, or any
+This keeps skills portable — the same `synapse.requires: "figma-mcp"` works on Claude Code, Cursor, or any
 MCP client, because *how* to detect/install lives in one surface-agnostic place.
 
 **Declare it only where the skill *drives* the tool.** `requires` is for skills whose execution
@@ -88,12 +122,14 @@ name: design-foundations
 description: >
   Context-free visual + UX first principles — perception, hierarchy, contrast,
   color, type, composition. Load before any specialty design hub or spoke.
-aliases: [design-foundations]
-triggers: [design, ui, ux, visual, layout, color, type, composition, critique]
-tier: foundation
-domain: design
-surfaces: ["*"]
-spec_version: "2.0"
+aliases:
+  - design-foundations
+metadata:
+  synapse.triggers: "design, ui, ux, visual, layout, color, type, composition, critique"
+  synapse.tier: "foundation"
+  synapse.domain: "design"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 ```
 
@@ -101,33 +137,38 @@ spec_version: "2.0"
 ```yaml
 ---
 name: lead-ui-designer
-description: >        # unchanged — full routing prose stays
+description: >
   Staff/Principal IC visual designer for digital interfaces. Hub for 7 spokes …
-aliases: [lead-ui-designer]
-triggers: [ui design, visual design, color palette, type hierarchy, dark mode, elevation]
-tier: hub
-domain: design
-prerequisites: [design-foundations]
-related: [lead-ux-designer, ds-advisor, lead-graphic-designer]
-spec_version: "2.0"
+aliases:
+  - lead-ui-designer
+metadata:
+  synapse.triggers: "ui design, visual design, color palette, type hierarchy, dark mode, elevation"
+  synapse.tier: "hub"
+  synapse.domain: "design"
+  synapse.prerequisites: "design-foundations"
+  synapse.related: "lead-ux-designer, ds-advisor, lead-graphic-designer"
+  synapse.spec_version: "3.0"
 ---
 ```
 
-**Spoke** (`uid-color-for-ui/SKILL.md`):
+**Spoke** (`uid-color-for-ui/SKILL.md`). The hub already requires design-foundations, so the
+spoke doesn't restate it:
 ```yaml
 ---
 name: uid-color-for-ui
-description: >        # unchanged
+description: >
   Color design decisions for digital UI — palettes, dark mode, semantic roles …
-aliases: [uid-color-for-ui]
-triggers: [ui color palette, dark mode color, oklch, semantic color, colorblind-safe]
-tier: spoke
-domain: design
-hub: lead-ui-designer
-prerequisites: [lead-ui-designer]   # hub already requires design-foundations — don't restate it
-related: [ds-advisor, uid-surface-depth]
-governed_by: [a11y-visual]
-spec_version: "2.0"
+aliases:
+  - uid-color-for-ui
+metadata:
+  synapse.triggers: "ui color palette, dark mode color, oklch, semantic color, colorblind-safe"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "lead-ui-designer"
+  synapse.prerequisites: "lead-ui-designer"
+  synapse.related: "ds-advisor, uid-surface-depth"
+  synapse.governed_by: "a11y-visual"
+  synapse.spec_version: "3.0"
 ---
 ```
 
@@ -158,8 +199,9 @@ the rest are navigational.
 When a skill wraps a plugin or overlaps another owner, declare who wins:
 
 ```yaml
-defers_to: [framework-13, qa, design-foundations]
-spec_version: "2.2"
+metadata:
+  synapse.defers_to: "framework-13, qa, design-foundations"
+  synapse.spec_version: "3.0"
 ```
 
 Resolution order for conflicts is fixed in [[AGENTS]] → "Doctrine precedence": frameworks >

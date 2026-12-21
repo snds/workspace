@@ -3,21 +3,26 @@ name: <% tp.file.title.toLowerCase().replace(/ /g, "-") %>
 description: >
   One or two sentences. What this skill is and the triggers it should fire on —
   this prose is how an agent decides to load the skill. Keep the trigger language rich.
-aliases: [<% tp.file.title.toLowerCase().replace(/ /g, "-") %>]
-triggers: [keyword, another phrase, task shape]
-tier: spoke          # foundation | hub | spoke | cross-cutting
-domain: design       # design | engineering | product | data | game | ...
-hub: <parent-hub>    # spokes only — creates the spoke→hub load edge
-prerequisites: [<parent-hub>]   # hard "load before me" edges; 0–2; resolver walks transitively
-related: []          # soft cross-refs; suggested, never auto-loaded
-governed_by: []      # cross-cutting lenses applied after this skill (e.g. a11y-visual)
-defers_to: []        # optional — doctrine winners on conflict (framework-13, qa, …)
-rigor_role: load-chain  # optional — operating-model | command-hub | measurement | load-chain | multi-voice
-surfaces: ["*"]
-spec_version: "2.2"
+aliases:
+  - <% tp.file.title.toLowerCase().replace(/ /g, "-") %>
+metadata:
+  synapse.triggers: "keyword, another phrase, task shape"
+  synapse.tier: "spoke"
+  synapse.domain: "design"
+  synapse.hub: "<parent-hub>"
+  synapse.prerequisites: "<parent-hub>"
+  synapse.rigor_role: "load-chain"
+  synapse.surfaces: "*"
+  synapse.spec_version: "3.0"
 ---
 
 # <% tp.file.title %>
+
+> **Frontmatter (contract 3.0):** graph keys live in `metadata` as `synapse.<key>`, each one
+> string; a list is comma-separated. `synapse.tier` is foundation, hub, spoke or cross-cutting.
+> `synapse.hub` and `synapse.prerequisites` are for spokes (0–2 hard edges). Add
+> `synapse.related`, `synapse.governed_by` or `synapse.defers_to` when they apply; delete lines
+> you don't use. No `[a, b]` lists. Spec: [[skill-frontmatter]].
 
 > **Domain Rigor:** before shipping this skill, clear [[13-domain-rigor-stack]] acceptance
 > checklist (L1–L5). Prefer connective tissue over volume. Hubs need `prerequisites`.

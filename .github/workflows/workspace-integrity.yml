@@ -47,6 +47,9 @@ on:
       - "09-tools/fixtures/wall_guard/**"
       - "09-tools/vault-health.py"
       - "09-tools/workspace-harness.py"
+      - "09-tools/skill-spec-check.py"
+      - "09-tools/migrate-skill-fields.py"
+      - "02-shared-references/skill-client-keys.json"
       - "09-tools/rule_of_three.py"
       - "09-tools/rule-of-three.baseline.json"
       - "06-context/rule-of-three.jsonl"
@@ -136,6 +139,9 @@ on:
       - "09-tools/fixtures/wall_guard/**"
       - "09-tools/vault-health.py"
       - "09-tools/workspace-harness.py"
+      - "09-tools/skill-spec-check.py"
+      - "09-tools/migrate-skill-fields.py"
+      - "02-shared-references/skill-client-keys.json"
       - "09-tools/rule_of_three.py"
       - "09-tools/rule-of-three.baseline.json"
       - "06-context/rule-of-three.jsonl"
@@ -223,6 +229,14 @@ jobs:
         run: python3 09-tools/evaluate-skill-routing.py --check
       - name: Skill loadset smoke
         run: python3 09-tools/skill-loadset.py --self-test
+      - name: Agent Skills spec (skills-ref, pinned) + frontmatter contract 3.0
+        run: |
+          python3 -m pip install skills-ref==0.1.1
+          python3 09-tools/skill-spec-check.py --engine skills-ref
+          python3 09-tools/skill-spec-check.py --engine builtin
+          python3 09-tools/skill-spec-check.py --self-test
+          python3 09-tools/migrate-skill-fields.py --check
+          python3 09-tools/migrate-skill-fields.py --self-test
       - name: Change ledger self-test (guess, test, verdict; Synapse plan 16)
         run: python3 09-tools/change-ledger.py --self-test
       - name: Command-hub L3 table

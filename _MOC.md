@@ -19,18 +19,18 @@ are auto-generated from each skill's `tier` frontmatter (single source of truth 
 ```dataview
 LIST rows.file.link
 FROM "03-skills"
-WHERE tier = "foundation"
-GROUP BY domain
-SORT domain ASC
+WHERE metadata["synapse.tier"] = "foundation"
+GROUP BY metadata["synapse.domain"]
+SORT key ASC
 ```
 
 ### Discipline hubs
 ```dataview
 LIST rows.file.link
 FROM "03-skills"
-WHERE tier = "hub"
-GROUP BY domain
-SORT domain ASC
+WHERE metadata["synapse.tier"] = "hub"
+GROUP BY metadata["synapse.domain"]
+SORT key ASC
 ```
 
 ### Cross-cutting lenses (accessibility, visual QA)
@@ -39,7 +39,7 @@ SORT domain ASC
 ```dataview
 LIST rows.file.link
 FROM "03-skills"
-WHERE tier = "cross-cutting"
+WHERE metadata["synapse.tier"] = "cross-cutting"
 SORT file.name ASC
 ```
 
@@ -47,7 +47,7 @@ SORT file.name ASC
 ```dataview
 LIST file.link
 FROM "03-skills"
-WHERE tier = "spoke" AND !hub
+WHERE metadata["synapse.tier"] = "spoke" AND !metadata["synapse.hub"]
 SORT file.name ASC
 ```
 
