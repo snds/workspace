@@ -1,7 +1,7 @@
 {
   "id": "n-sefts6e3",
   "name": "build-local-skill-plugin",
-  "description": "Generates every copy of a workspace skill that hosts discover from their own folders: pointer wrappers in the workspace, and a local plugin in the home folder. --check fails when a tracked wrapper has drifted from what it would write.",
+  "description": "Generates every copy of a workspace skill that hosts discover from their own folders: pointer wrappers in the workspace, the portable Agent Plugins package, and the Claude Code plugin in the home folder, written from that package by agent_plugin.py. --check fails when a tracked wrapper has drifted or the package breaks Agent Plugins or Agent Skills rules.",
   "language": "python",
   "entry": "build-local-skill-plugin.py",
   "runtime": "python>=3",
@@ -11,6 +11,7 @@
     "generated.untouched"
   ],
   "files": [
+    "agent_plugin.py",
     "intent_cases.py",
     "intent-cases/build-local-skill-plugin.py",
     "build-local-skill-plugin.intent.lock.json"
@@ -31,7 +32,7 @@
         "--plugin"
       ],
       "safety": "writes-outside",
-      "description": "Writes the local plugin under the home folder"
+      "description": "Writes the local plugin under the home folder (the Claude Code copy of the Agent Plugins package)"
     },
     "self-test": {
       "args": [
@@ -46,6 +47,15 @@
       "safety": "read-only",
       "output": "json",
       "description": "The intent gate's replay: the planted cases in intent-cases/build-local-skill-plugin.py, as intent-cases/1 JSON; build-local-skill-plugin.intent.lock.json pins them; writes only to the temporary folder"
+    },
+    "agent-plugin": {
+      "args": [
+        "--agent-plugin",
+        "--out",
+        "<dir>"
+      ],
+      "safety": "writes-outside",
+      "description": "Writes the Agent Plugins package into the folder named by --out"
     }
   },
   "output": "exit-code",
