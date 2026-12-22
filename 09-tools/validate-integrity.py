@@ -31,10 +31,12 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import vault_links  # noqa: E402  the shared [[link]] rules (09-tools/vault_links.py)
+
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "03-skills"
 
-WIKILINK = re.compile(r"\[\[([^\]]+?)\]\]")
 SUPERSEDED_RE = re.compile(r"^superseded_by:\s*(.+)$", re.MULTILINE)
 SCAFFOLD_TOKENS = ["<foundation>", "<parent-hub>", "<sibling-skill>", "<Tool>", "<TOOL>",
                    "tp.file.title", "<% tp."]   # note: "lorem ipsum" is a legit design term, not flagged
@@ -54,15 +56,7 @@ def excluded_from_scan(rel: str) -> bool:
             or rel.startswith("copilot/"))
 
 
-def aliases_in(text):
-    """Frontmatter `aliases`, as a flow list (`[a, b]`) or a block list (contract 3.0)."""
-    m = re.search(r"^aliases:[ \t]*\[(.*?)\]", text, re.MULTILINE)
-    if m:
-        return [a.strip().strip("\"'") for a in m.group(1).split(",") if a.strip()]
-    m = re.search(r"^aliases:[ \t]*\n((?:[ \t]+-[ \t]+.+\n?)+)", text, re.MULTILINE)
-    if m:
-        return [a.strip().strip("\"'") for a in re.findall(r"-[ \t]+(.+)", m.group(1)) if a.strip()]
-    return []
+aliases_in = vault_links.aliases_in
 
 
 def tracked_markdown():
@@ -81,15 +75,13 @@ def addressable_names(all_files):
     """All names a [[wikilink]] may resolve to: aliases, basenames (any tracked file), skill dir names."""
     names = set()
     for p in all_files:
+        text = None
         if p.suffix == ".md":
             try:
-                names.update(aliases_in(p.read_text(encoding="utf-8", errors="replace")))
-            except Exception:
+                text = p.read_text(encoding="utf-8", errors="replace")
+            except OSError:
                 pass
-        if p.name == "SKILL.md":
-            names.add(p.parent.name)          # skills addressed by dir name
-        else:
-            names.add(p.stem)                 # any note addressed by basename (incl. llms.txt -> "llms")
+        names.update(vault_links.names_of(p.name if p.name != "SKILL.md" else f"{p.parent.name}/SKILL.md", text))
     return names
 
 
@@ -114,14 +106,7 @@ def resolves(target, names, root=None, tracked_rels=None):
 
 def wikilink_targets(text):
     """Real wikilink targets in prose (fenced + inline code stripped)."""
-    scan = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
-    scan = re.sub(r"`[^`\n]*`", "", scan)
-    out = []
-    for raw in WIKILINK.findall(scan):
-        tgt = raw.split("|")[0].split("#")[0].strip()
-        if tgt and not tgt.startswith("<"):
-            out.append(tgt)
-    return out
+    return vault_links.targets(text)
 
 
 def dangling_wikilinks(rel, text, names, root=None, tracked_rels=None):

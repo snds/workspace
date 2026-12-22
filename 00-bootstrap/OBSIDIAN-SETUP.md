@@ -33,7 +33,7 @@ and history layer across machines.
 ## How the consumers see it
 
 **Obsidian** — opens the root as a vault; ignores `.claude/`, `.obsidian/`, `05-artifacts/archive/`, etc.
-(see `userIgnoreFilters` in `.obsidian/app.json`); renders MOCs with live Dataview queries; uses
+(see `userIgnoreFilters` in `.obsidian/app.json`); shows the MOCs' generated lists like any viewer (no Dataview needed); uses
 `[[wikilinks]]` (`useMarkdownLinks: false`). The Obsidian Git plugin can auto-commit + push on a timer.
 
 **Claude Code** — `cd` into the checkout, run `claude`. `CLAUDE.md` loads automatically; the `SessionStart`
@@ -77,7 +77,7 @@ locally; commit the regenerated `skills.registry.json`.
 
 Obsidian Graph is **not** the skill-load graph and **not** Dataview.
 
-- **Dataview `LIST` / `TABLE` does not create edges.** `_PROJECTS.md` tables can look complete while
+- **The generated tables link each project's README only.** `_PROJECTS.md` can look complete while
   project `SESSION-STATE.md` files still sit as islands. Use the static Graph index on [[_PROJECTS]].
 - **Stem collisions.** Many files are named `SKILL.md`, `SESSION-STATE.md`, or `README.md`. Bare
   `[[SESSION-STATE]]` cannot resolve. Path-qualify: `[[07-projects/19-workspace-brain/SESSION-STATE]]`.

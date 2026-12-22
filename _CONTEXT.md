@@ -21,13 +21,9 @@ Everything an agent needs to know before acting. All files in `06-context/`.
 
 ## Recent session entries
 
-```dataview
-LIST
-FROM "06-context"
-WHERE file.name = "session-log"
-```
+- [[06-context/session-log]] — read the head; older blocks are in `06-context/session-log-archive.md`.
 
-(For full content, click through. This MOC lists the file; the file itself holds the session blocks.)
+(For full content, click through. This page links the file; the file itself holds the session blocks.)
 
 ## Pending items
 

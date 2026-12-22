@@ -32,6 +32,9 @@ import sqlite3
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import vault_links  # noqa: E402  the shared [[link]] rules (09-tools/vault_links.py)
+
 ROOT = Path(__file__).resolve().parent.parent
 INDEX_VERSION = "2"
 
@@ -68,7 +71,6 @@ CONTEXT_ROOT_ALLOW = {
     "artifact-registry.md",
 }
 
-WIKILINK = re.compile(r"\[\[([^\]|#]+?)(?:[#|][^\]]*)?\]\]")
 HEADING = re.compile(r"^(#{1,3})\s+(.+?)\s*$")
 TLDR = re.compile(
     r"\*\*TL;DR:\*\*\s*(.+?)(?=\n\s*-\s*\*\*|\n## |\Z)",
@@ -189,13 +191,13 @@ def relations_edges(fm: str, src_path: str) -> list[tuple[str, str, str]]:
         block,
         re.MULTILINE,
     ):
-        for name in WIKILINK.findall(targets):
+        for name in vault_links.targets(targets):
             slug = name.split("/")[-1].strip()
             if slug:
                 edges.append((src_path, rel, slug.lower()))
     # also bare wikilinks under relations if flow form used differently
     if not edges:
-        for name in WIKILINK.findall(block):
+        for name in vault_links.targets(block):
             slug = name.split("/")[-1].strip()
             if slug:
                 edges.append((src_path, "relates-to", slug.lower()))
@@ -212,7 +214,7 @@ def related_skill_edges(body: str, src_path: str) -> list[tuple[str, str, str]]:
     if nxt:
         section = section[: nxt.start()]
     edges = []
-    for name in WIKILINK.findall(section):
+    for name in vault_links.targets(section):
         slug = name.split("/")[-1].strip()
         if slug:
             edges.append((src_path, "related", slug.lower()))

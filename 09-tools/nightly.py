@@ -18,6 +18,7 @@ Phases (run in this order; default fold,rebuild,verify,watch):
              4. build-trigger-routes
              5. build-area-index      (skill-areas.md: each area's one hub and its spokes)
              6. build-history-index   (each project's history/README.md, links both ways)
+             7. build-maps            (the map pages' generated lists: _MOC, _PROJECTS, _SKILLS)
   verify   workspace-harness.py — the whole gate chain. Read-only. With --from-diff (H11) the
            verify step is close-out-dispatch.py --from-diff --run instead: only the QUALITY_CHAIN
            steps the diff selects (--range R, else the working tree against HEAD; --fast drops the
@@ -102,6 +103,10 @@ PHASES: list[dict] = [
     # Each project's long-term tier stays linked: history/README.md and the links both ways
     # (decision-memory-tiers).
     {"phase": "rebuild", "tool": "build-history-index.py", "args": [], "check_args": ["--check"],
+     "mutating": True, "advisory": False},
+    # The map pages' lists as plain Markdown, from the final registry (obsidian-independence:
+    # every viewer shows them, not only Obsidian with Dataview).
+    {"phase": "rebuild", "tool": "build-maps.py", "args": [], "check_args": ["--check"],
      "mutating": True, "advisory": False},
     {"phase": "verify", "tool": "workspace-harness.py", "args": [], "check_args": [],
      "mutating": False, "advisory": False, "default_timeout": VERIFY_STEP_TIMEOUT},

@@ -24,6 +24,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import vault_links  # noqa: E402  the shared [[link]] rules (09-tools/vault_links.py)
+
 ROOT = Path(__file__).resolve().parent.parent
 # Where the epistemic notes live. Inbound links are counted across the WHOLE vault,
 # but only these dirs are checked FOR being orphans / stale / dangling.
@@ -32,7 +35,6 @@ LINK_SOURCES = ["00-bootstrap", "01-frameworks", "02-shared-references", "03-ski
                 "06-context", "08-knowledge", "AGENTS.md", "CLAUDE.md", "README.md"]
 SKIP_PARTS = {"_archive", ".obsidian", "node_modules", "dist", ".git"}
 
-WIKILINK = re.compile(r"\[\[([^\]|#]+?)(?:[#|][^\]]*)?\]\]")
 MDLINK = re.compile(r"\[[^\]]*\]\(([^)]+\.md)[^)]*\)")
 STALE = re.compile(r"(^|\s)#stale(\s|$)")
 ASOF = re.compile(r"as of (\d{4})-(\d{2})", re.IGNORECASE)
@@ -67,7 +69,7 @@ def relations_targets(text):
     if end == -1:
         return []
     m = re.search(r"^relations:\s*(.*?)(?=^\S|\Z)", text[3:end], re.MULTILINE | re.DOTALL)
-    return [t.split("/")[-1].lower() for t in WIKILINK.findall(m.group(1))] if m else []
+    return [t.split("/")[-1].lower() for t in vault_links.targets(m.group(1))] if m else []
 
 
 def dangling_relations(text, known_stems):
@@ -92,7 +94,7 @@ def main():
             continue
         seen = set()
         # wikilinks resolve by basename (Obsidian shortest-path), skills by dir name
-        for name in (t.split("/")[-1].lower() for t in WIKILINK.findall(text)):
+        for name in (t.split("/")[-1].lower() for t in vault_links.targets(text)):
             for tgt in by_name.get(name, []):
                 if tgt.resolve() != p.resolve():
                     seen.add(tgt.resolve())

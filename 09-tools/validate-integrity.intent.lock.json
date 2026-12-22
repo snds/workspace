@@ -86,6 +86,21 @@
    ],
    "n": 1,
    "why": "Origin: validate-integrity's intent as merged on 2026-10-29, the planted cases in 09-tools/intent-cases/validate-integrity.py for the checks it implements (Sean: \"go ahead with 1\")"
+  },
+  {
+   "at": "2026-12-21",
+   "changes": [
+    {
+     "case": "links.resolve/body-alias",
+     "kind": "added"
+    },
+    {
+     "case": "links.resolve/table-pipe",
+     "kind": "added"
+    }
+   ],
+   "n": 2,
+   "why": "Shared link rules (vault_links.py): a table's escaped \\| alias pipe resolves, and only front matter aliases count (SEA obsidian independence)."
   }
  ],
  "cases": {
@@ -104,6 +119,11 @@
    "observed": "exit=1; \u2717 08-knowledge/old.md: has `superseded_by` but is not under _archive/ (zombie: superseded-but-live)",
    "ok": true
   },
+  "links.resolve/body-alias": {
+   "expect": "an aliases: example in the body is not an alias",
+   "observed": "exit=1; \u2717 03-skills/uid-type/SKILL.md: dangling wikilink [[uid-grid]]",
+   "ok": true
+  },
   "links.resolve/code-ignored": {
    "expect": "a wikilink inside code is not a link",
    "observed": "exit=0; \u2713 integrity ok \u2014 3 markdown files scanned, 0 warnings",
@@ -112,6 +132,11 @@
   "links.resolve/dangling": {
    "expect": "a wikilink to nothing tracked is an error",
    "observed": "exit=1; \u2717 03-skills/uid-type/SKILL.md: dangling wikilink [[uid-grid]]",
+   "ok": true
+  },
+  "links.resolve/table-pipe": {
+   "expect": "a link in a table escapes its alias pipe as \\| and still resolves",
+   "observed": "exit=0; \u2713 integrity ok \u2014 3 markdown files scanned, 0 warnings",
    "ok": true
   },
   "links.resolve/untracked-path": {

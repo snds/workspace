@@ -27,11 +27,13 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import vault_links  # noqa: E402  the shared [[link]] rules (09-tools/vault_links.py)
+
 SCRIPT_DIR = Path(__file__).resolve().parent
 WORKSPACE_ROOT = SCRIPT_DIR.parent
 SKILLS_DIR = WORKSPACE_ROOT / "03-skills"
 
-WIKILINK = re.compile(r"\[\[([^\]|]+?)(?:\|[^\]]+)?\]\]")
 RELATION = re.compile(r"^\s*-\s*([a-z-]+)\s*(?:→|->|←|<-|↔|<->)\s*(.+)$")
 RECIPROCAL = {
     "foundation": "applies-in",
@@ -46,15 +48,7 @@ DESIGN_ENG_PREFIXES = ("uid-", "gd-", "ux-", "fe-", "be-", "type-", "motion-",
                        "infod-", "ia-", "3d-")
 
 
-def aliases_in(text):
-    """Frontmatter `aliases`, as a flow list (`[a, b]`) or a block list (contract 3.0)."""
-    m = re.search(r"^aliases:[ \t]*\[(.*?)\]", text, re.MULTILINE)
-    if m:
-        return [a.strip().strip("\"'") for a in m.group(1).split(",") if a.strip()]
-    m = re.search(r"^aliases:[ \t]*\n((?:[ \t]+-[ \t]+.+\n?)+)", text, re.MULTILINE)
-    if m:
-        return [a.strip().strip("\"'") for a in re.findall(r"-[ \t]+(.+)", m.group(1)) if a.strip()]
-    return []
+aliases_in = vault_links.aliases_in
 
 
 def aliases_for(skill_dir, text):
@@ -84,7 +78,7 @@ def parse_relations(block_lines):
         if not m:
             continue
         rel = m.group(1)
-        for target in WIKILINK.findall(m.group(2)):
+        for target in vault_links.targets(m.group(2)):
             yield rel, target.strip()
 
 

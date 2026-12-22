@@ -26,6 +26,12 @@ CASES = [
      "files": {**CLEAN, **skill("uid-type", body="\nSee [[notes/local]].")}, "git": True,
      "then": {"notes/local.md": "# On this laptop only\n"}, "exit": 1,
      "shows": ["dangling wikilink [[notes/local]]"]},
+    {"id": "links.resolve/table-pipe", "expect": "a link in a table escapes its alias pipe as \\| and still resolves",
+     "files": {**CLEAN, **skill("uid-type", body="\n| [[uid-color\\|colour]] |")}, "git": True, "exit": 0,
+     "shows": ["integrity ok"]},
+    {"id": "links.resolve/body-alias", "expect": "an aliases: example in the body is not an alias",
+     "files": {**CLEAN, **skill("uid-type", body="\n```yaml\naliases: [uid-grid]\n```\nSee [[uid-grid]].")},
+     "git": True, "exit": 1, "shows": ["dangling wikilink [[uid-grid]]"]},
     {"id": "links.resolve/code-ignored", "expect": "a wikilink inside code is not a link",
      "files": {**CLEAN, **skill("uid-type", body="\n`[[not-a-link]]`\n\n```\n[[nor-this]]\n```")},
      "git": True, "exit": 0, "shows": ["integrity ok"]},
@@ -60,3 +66,8 @@ CASES = [
      "files": {**CLEAN, **skill("uid-type", body="\nTODO")}, "git": True, "args": ["--strict"], "exit": 1,
      "shows": ["integrity check FAILED — 0 errors, 1 warnings"]},
 ]
+
+# Every fixture needs the shared link rules the checker imports (09-tools/vault_links.py).
+for _case in CASES:
+    if "files" in _case:
+        _case["copy"] = [*_case.get("copy", []), "vault_links.py"]

@@ -39,3 +39,8 @@ CASES = [
      "files": {**LINKED, "08-knowledge/_INDEX.md": "# Index #stale\n"},
      "exit": 0, "keep": KEEP, "shows": ["✓ health clean"]},
 ]
+
+# Every fixture needs the shared link rules the checker imports (09-tools/vault_links.py).
+for _case in CASES:
+    if "files" in _case:
+        _case["copy"] = [*_case.get("copy", []), "vault_links.py"]
