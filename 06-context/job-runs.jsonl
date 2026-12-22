@@ -2,3 +2,5 @@
 # Written by 09-tools/job_runs.py (record, run) and the test-item sweep; read by the session card.
 {"job": "test-items:linear", "device": "unknown", "ts": 1797884289, "ok": false, "every_hours": 24, "via": "", "note": "linear-mcp: mcporter isn't installed here (npm install -g mcporter); linear-api-key: LINEAR_API_KEY is not set"}
 {"job": "test-items:github", "device": "unknown", "ts": 1797884290, "ok": true, "every_hours": 24, "via": "gh-cli-or-actions", "note": ""}
+{"job": "test-items:linear", "device": "unknown", "ts": 1797962423, "ok": false, "every_hours": 24, "via": "", "note": "linear-mcp: mcporter isn't installed here (npm install -g mcporter); linear-api-key: LINEAR_API_KEY is not set"}
+{"job": "test-items:github", "device": "unknown", "ts": 1797962423, "ok": true, "every_hours": 24, "via": "gh-cli-or-actions", "note": ""}
