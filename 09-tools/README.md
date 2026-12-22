@@ -134,6 +134,9 @@ A dirty main makes the review-refresh timer go idle without a word, so the night
 this as a drift step and the session-start card names the writer. Read-only. Other branches
 are skipped. A new tool that writes into the tree gets a rule in the JSON file, not code.
 
+An `allow` entry in the rules file, written by Synapse when Sean allows an editor, lifts the at-once
+flag for that editor's paths until it ends. A file left uncommitted past `grace_hours` still flags.
+
 ```
 python3 09-tools/tracked-drift.py            # summary + one fix per flagged path; exit 1 if any
 python3 09-tools/tracked-drift.py --json

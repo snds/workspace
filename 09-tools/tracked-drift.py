@@ -14,7 +14,9 @@ default branch, and names the tool that most likely wrote it from
 A path is flagged when a tool rule or heuristic matches it (tools should never write tracked
 files), or when it has sat uncommitted on the default branch for longer than grace_hours (work
 left behind blocks the timer just the same). Other branches are skipped, because an agent's
-work in progress lives there. Read-only: it never restores, commits or deletes anything.
+work in progress lives there. An `allow` entry in the rules file (editor, paths, until, reason;
+Synapse writes it when Sean allows an editor) lifts the at-once flag for that editor and those
+paths until its end time; the grace_hours rule still holds. Read-only: it never restores, commits or deletes anything.
 The nightly upkeep runs it as a drift step, so a finding becomes a session-start card line.
 
 Stdlib only; Python 3.9+. Exit 0 clean or skipped, 1 something flagged, 2 could not run.
@@ -30,6 +32,7 @@ import posixpath
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Optional
 
@@ -102,6 +105,24 @@ def changed_paths(root: Path) -> Optional[List[tuple]]:
     return items
 
 
+def allowed(rules: dict, tool: Optional[str], path: str, now: float) -> bool:
+    """True when Sean allowed this editor to change this path and the time hasn't ended."""
+    for a in rules.get("allow") or []:
+        if a.get("editor") != tool or not match(path, a.get("paths") or []):
+            continue
+        if a.get("until") is None:
+            return True
+        try:
+            end = datetime.fromisoformat(str(a["until"]).replace("Z", "+00:00"))
+        except ValueError:
+            continue        # an end time that doesn't read never becomes "always"
+        if end.tzinfo is None:
+            end = end.replace(tzinfo=timezone.utc)
+        if now < end.timestamp():
+            return True
+    return False
+
+
 def classify(root: Path, xy: str, path: str, rules: dict, now: float) -> dict:
     deleted = "D" in xy
     item = {"path": path, "change": "deleted" if deleted else "changed", "tool": None, "fix": None}
@@ -125,7 +146,11 @@ def classify(root: Path, xy: str, path: str, rules: dict, now: float) -> dict:
     except OSError:
         item["age_h"] = None
     grace = float(rules.get("grace_hours") or 24)
-    item["flagged"] = bool(item["tool"]) or deleted or (item["age_h"] is not None and item["age_h"] > grace)
+    stale = item["age_h"] is not None and item["age_h"] > grace
+    item["allowed"] = bool(item["tool"]) and allowed(rules, item["tool"], path, now)
+    item["flagged"] = stale or (not item["allowed"] and (bool(item["tool"]) or deleted))
+    if item["allowed"]:
+        item["fix"] = "Allowed, but not committed. Commit it so the refresh timer can run."
     if item["flagged"] and not item["tool"]:
         item["tool"] = "unknown (a hand edit or an agent left it)"
         item["fix"] = "Commit it on a branch, or restore it with git restore."
@@ -239,6 +264,23 @@ def self_test() -> int:
         ok("fresh hand edit not flagged", not by["fresh.md"]["flagged"])
         ok("not ok overall", not rep["ok"])
         ok("summary names the tool", "Obsidian Copilot plugin" in summary(rep), summary(rep))
+
+        def with_allow(**kw):
+            r = json.loads((root / RULES).read_text(encoding="utf-8"))
+            r["allow"] = [{"editor": "Obsidian Copilot plugin", "paths": ["copilot/**"],
+                           "until": None, "reason": "test", **kw}]
+            f = tmp / "rules.json"
+            f.write_text(json.dumps(r), encoding="utf-8")
+            return {i["path"]: i["flagged"] for i in report(root, "main", rules_path=f)["items"]}
+
+        gone, link = "copilot/skills/x/SKILL.md", ".claude/skills/x"
+        by = with_allow()
+        ok("always allowed is quiet, only in its paths", not by[gone] and by[link] and by["note.md"], str(by))
+        ok("the whole workspace covers both", not with_allow(paths=["**"])[link])
+        ok("a time still running is quiet", not with_allow(until="2999-01-01T00:00:00-08:00")[gone])
+        ok("a time that ended flags", with_allow(until="2020-01-01T00:00:00Z")[gone])
+        ok("an unreadable time flags", with_allow(until="tomorrow")[gone])
+        ok("another editor's allow doesn't count", with_allow(editor="Someone")[gone])
 
         subprocess.run(["git", "-C", str(root), "checkout", "-q", "-b", "work"], check=True, env=env)
         rep = report(root, "main")
