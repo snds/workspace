@@ -8,3 +8,5 @@
 {"job": "test-items:github", "device": "unknown", "ts": 1798048625, "ok": true, "every_hours": 24, "via": "gh-cli-or-actions", "note": ""}
 {"job": "test-items:linear", "device": "unknown", "ts": 1798134508, "ok": false, "every_hours": 24, "via": "", "note": "linear-mcp: mcporter isn't installed here (npm install -g mcporter); linear-api-key: LINEAR_API_KEY is not set"}
 {"job": "test-items:github", "device": "unknown", "ts": 1798134508, "ok": true, "every_hours": 24, "via": "gh-cli-or-actions", "note": ""}
+{"job": "test-items:linear", "device": "unknown", "ts": 1798221001, "ok": false, "every_hours": 24, "via": "", "note": "linear-mcp: mcporter isn't installed here (npm install -g mcporter); linear-api-key: LINEAR_API_KEY is not set"}
+{"job": "test-items:github", "device": "unknown", "ts": 1798221001, "ok": true, "every_hours": 24, "via": "gh-cli-or-actions", "note": ""}
